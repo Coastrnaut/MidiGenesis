@@ -454,3 +454,15 @@ article text was read; equations are mathematics and were implemented independen
   findings, proposals with footprints and decisions, run log, budgets, approve/reject through MG-202 with one undo step,
   cancel); offline by default, provider use only after MG-171 consent, mock providers labelled as protocol tests.
   No external source is needed (internal presentation, per the register map).
+
+## Feature notes: MG-297 offline release regression
+
+- No external source is needed (per the register map). The endpoint observer's only platform facts are the
+  IP Helper table classes and row layouts (`TCP_TABLE_OWNER_PID_ALL` = 5, `UDP_TABLE_OWNER_PID` = 1,
+  `MIB_TCPROW_OWNER_PID`, `MIB_TCP6ROW_OWNER_PID`, `MIB_UDPROW_OWNER_PID`, `MIB_UDP6ROW_OWNER_PID`), read offline
+  from the installed Windows SDK 10.0.26100.0 headers `iprtrmib.h`, `tcpmib.h`, `udpmib.h` and `iphlpapi.h`.
+- Independent oracle for classification: loopback is 127.0.0.0/8 (RFC 1122) and ::1 (RFC 4291), IPv4-mapped forms
+  included; the self-test's positive control is a child process connecting to itself on loopback, observed with
+  loopback disallowed, so detection is proven without any traffic leaving the machine.
+- Limitation stated with the result: a polling observer can miss a connection opened and closed between two
+  samples outside the proxy path (details in docs/release/offline-regression.md).
