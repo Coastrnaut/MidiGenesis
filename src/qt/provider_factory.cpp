@@ -1,0 +1,211 @@
+// Unified provider factory (MG-482): the only construction site of the Claude Messages and OpenAI-compatible
+// adapters (ADR 0007). See include/midigenesis/qt/provider_factory.h for the chain order and the consent rules.
+#include "midigenesis/qt/provider_factory.h"
+
+#include <QElapsedTimer>
+
+#include "midigenesis/qt/payload.h"
+
+namespace mg::qt {
+
+namespace {
+using namespace mg::ai;
+
+// Outermost layer: a request that is invalid for the chain's capabilities never reaches audit, budget, consent or
+// the adapter; a response whose tool calls are malformed is reported as a malformed response.
+class ValidatingProvider : public ModelProvider {
+public:
+    explicit ValidatingProvider(ModelProvider& inner) : inner_(inner) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override { inner_.cancel(); }
+    StructuredResponse send(const StructuredRequest& req) override {
+        if (auto f = validateRequest(req, inner_.capabilities())) return failedResponse(inner_, *f);
+        StructuredResponse r = inner_.send(req);
+        if (r.ok) {
+            if (auto f = validateToolCalls(r.toolCalls)) {
+                StructuredResponse bad = failedResponse(inner_, makeFailure(FailureKind::MalformedResponse, "provider.malformed", f->message));
+                bad.model = r.model;
+                bad.usage = r.usage;
+                bad.requestId = r.requestId;
+                return bad;
+            }
+        }
+        return r;
+    }
+
+private:
+    ModelProvider& inner_;
+};
+
+std::unique_ptr<ModelProvider> realAdapter(const AdapterSpec& s) {
+    if (s.claude) return std::make_unique<ClaudeMessagesProvider>(*s.claude);
+    if (s.local) return std::make_unique<OpenAiCompatibleProvider>(*s.local);
+    return nullptr;
+}
+
+Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
+
+}  // namespace
+
+std::string entryPointName(ProviderEntryPoint e) {
+    switch (e) {
+        case ProviderEntryPoint::StudioComposeClaude: return "studio_compose_claude";
+        case ProviderEntryPoint::StudioComposeLocal: return "studio_compose_local";
+        case ProviderEntryPoint::ComposerSession: return "composer_session";
+        case ProviderEntryPoint::ProviderStudioCheck: return "provider_studio_check";
+        case ProviderEntryPoint::ModelsConnectionTest: return "models_connection_test";
+        case ProviderEntryPoint::SmokeTool: return "smoke_tool";
+        case ProviderEntryPoint::HybridRunTool: return "hybrid_run_tool";
+        case ProviderEntryPoint::Test: return "test";
+    }
+    return "unknown";
+}
+
+// ---------------- ProviderChain ----------------
+ProviderChain::~ProviderChain() {
+    // Destroy outermost first: every decorator holds a reference to the layer inside it.
+    while (!owned_.empty()) owned_.pop_back();
+}
+std::string ProviderChain::name() const { return top_->name(); }
+bool ProviderChain::isMock() const { return top_->isMock(); }
+mg::ai::ProviderCapabilities ProviderChain::capabilities() const { return top_->capabilities(); }
+void ProviderChain::cancel() { top_->cancel(); }
+
+mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& req) {
+    QElapsedTimer t;
+    t.start();
+    auto r = top_->send(req);
+    lastWallMs_ = t.elapsed();
+    return r;
+}
+
+mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, const std::string& user) {
+    mg::ai::StructuredRequest req;
+    req.model = planModel_;
+    req.system = system;
+    req.turns = {{"user", user, {}, {}}};
+    req.maxTokens = planMaxTokens_ > 0 ? planMaxTokens_ : 1;
+    const auto r = send(req);
+    mg::ai::ProviderResponse out;
+    out.ok = r.ok;
+    out.text = r.text;
+    out.model = r.ok ? r.model : planModel_;
+    out.error = r.ok ? std::string() : mg::ai::describeFailure(r.failure);
+    return out;
+}
+
+const mg::ai::BudgetLedger& ProviderChain::budgetLedger() const { return budget_->ledger(); }
+
+qint64 ProviderChain::adapterElapsedMs() const {
+    if (auto* c = dynamic_cast<const OpenAiCompatibleProvider*>(adapter_)) return c->last().elapsedMs;
+    return lastWallMs_;
+}
+
+// ---------------- ProviderFactory ----------------
+void ProviderFactory::setAdapterBuilder(AdapterBuilder b) {
+    std::lock_guard lock(m_);
+    builder_ = std::move(b);
+}
+void ProviderFactory::setObserver(std::function<void(const ChainRecord&)> o) {
+    std::lock_guard lock(m_);
+    observer_ = std::move(o);
+}
+
+Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptions o) const {
+    using namespace mg::ai;
+    if (o.claude.has_value() == o.local.has_value())
+        return fail("factory.adapter_config", "exactly one adapter configuration (Claude or local) is required");
+    if ((o.consentStore == nullptr) != !o.consentRequest.has_value())
+        return fail("factory.consent_incomplete", "a consent gate needs both the consent store and the consent request");
+    if (o.accounts && o.local)
+        return fail("factory.accounts_local", "key-file account failover applies to Claude only");
+    BudgetLimits limits;
+    if (o.budget) {
+        limits = *o.budget;
+    } else {
+        limits.maxRateLimitRetries = 0;  // no entry point gains automatic retries from the shared pipeline
+    }
+    if (auto v = validateLimits(limits); !v) return v.error();
+
+    AdapterBuilder builder;
+    {
+        std::lock_guard lock(m_);
+        builder = builder_;
+    }
+    AdapterSpec spec;
+    spec.kind = o.claude ? ProviderKind::Claude : ProviderKind::LocalCompatible;
+    spec.claude = o.claude ? &*o.claude : nullptr;
+    spec.local = o.local ? &*o.local : nullptr;
+    // Construction performs no I/O: the adapters only store their configuration.
+    std::unique_ptr<ModelProvider> adapter = builder ? builder(spec) : realAdapter(spec);
+    if (!adapter) return fail("factory.adapter_null", "the adapter builder returned no adapter");
+
+    // MG-171: a provider that requires consent needs a gate or an embedded consent check; loopback local needs none.
+    const bool embedded = o.claude ? static_cast<bool>(o.claude->consent) : static_cast<bool>(o.local->consent);
+    if (adapter->capabilities().requiresConsent && !o.consentStore && !embedded)
+        return fail("factory.consent_missing",
+                    "this provider needs network consent for its destination and model, and no consent source was supplied; nothing was sent");
+
+    std::unique_ptr<ProviderChain> chain(new ProviderChain());
+    chain->entry_ = o.entry;
+    if (o.claude) {
+        chain->planModel_ = o.claude->model.toStdString();
+        chain->planMaxTokens_ = o.claude->maxTokens;
+    } else {
+        chain->planModel_ = o.local->model.toStdString();
+        chain->planMaxTokens_ = o.local->maxTokens;
+    }
+    const bool mockAdapter = adapter->isMock();
+    std::vector<std::string> inner{"adapter"};  // innermost first while building
+    ModelProvider* cur = adapter.get();
+    chain->adapter_ = cur;
+    chain->owned_.push_back(std::move(adapter));
+    auto push = [&](std::unique_ptr<ModelProvider> layer, const char* name) {
+        cur = layer.get();
+        chain->owned_.push_back(std::move(layer));
+        inner.push_back(name);
+    };
+    if (o.innerGuard) {
+        auto g = o.innerGuard(*cur);
+        if (!g) return fail("factory.adapter_null", "the inner guard returned no provider");
+        push(std::move(g), "inner_guard");
+    }
+    if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
+    if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest), "consent_gate");
+    {
+        auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
+        b->setDefaultModel(chain->planModel_);
+        if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
+        chain->budget_ = b.get();
+        push(std::move(b), "budget");
+    }
+    const PrivacyPolicy policy = o.privacy ? *o.privacy : defaultPrivacyPolicy();
+    push(std::make_unique<PrivacyFilteredProvider>(*cur, policy), "privacy");
+    if (o.audit) {
+        chain->audit_ = o.audit;
+    } else {
+        chain->ownAudit_ = std::make_unique<SessionAudit>();
+        chain->ownAudit_->sessionId = entryPointName(o.entry);
+        chain->audit_ = chain->ownAudit_.get();
+    }
+    chain->audit_->transcriptIncluded = chain->audit_->transcriptIncluded || o.auditTranscript;
+    push(std::make_unique<RecordingProvider>(*cur, *chain->audit_, o.auditTranscript, policy), "audit");
+    push(std::make_unique<ValidatingProvider>(*cur), "validation");
+    chain->top_ = cur;
+    chain->layers_.assign(inner.rbegin(), inner.rend());
+
+    ChainRecord rec;
+    rec.entry = o.entry;
+    rec.kind = spec.kind;
+    rec.layers = chain->layers_;
+    rec.mockAdapter = mockAdapter;
+    {
+        std::lock_guard lock(m_);
+        if (observer_) observer_(rec);
+    }
+    return Result<std::unique_ptr<ProviderChain>>(std::move(chain));
+}
+
+}  // namespace mg::qt

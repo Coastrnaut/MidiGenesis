@@ -1,0 +1,438 @@
+// MG-482 unified provider factory: chain composition, consent sources, failover policy, budget and validation, all
+// through mock adapters installed with the factory's test seam (or the real adapters in offline mode, which never
+// contact anything). Protocol evidence only, never a real model run. Fake keys contain FAKE; account labels are not
+// e-mail addresses.
+#include <QTemporaryDir>
+#include <QtTest>
+#include <memory>
+#include <vector>
+
+#include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/provider_factory.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::qt;
+
+namespace {
+
+StructuredResponse okResponse(const std::string& text = "ok") {
+    StructuredResponse r;
+    r.ok = true;
+    r.text = text;
+    r.stopReason = StopReason::EndTurn;
+    r.model = "mock-model";
+    r.usage.reported = true;
+    r.usage.inputTokens = 3;
+    r.usage.outputTokens = 2;
+    return r;
+}
+StructuredResponse failResponse(FailureKind k, int status) {
+    StructuredResponse r;
+    r.failure = makeFailure(k, "http." + std::to_string(status), "scripted failure", status);
+    return r;
+}
+StructuredRequest simpleRequest() {
+    StructuredRequest r;
+    r.model = "mock-model";
+    r.system = "system";
+    r.turns = {{"user", "hello", {}, {}}};
+    r.maxTokens = 16;
+    return r;
+}
+
+// Installs a builder that returns a scripted mock with the given capabilities and records it.
+struct MockSeam {
+    ProviderCapabilities caps;
+    std::vector<StructuredResponse> script{okResponse()};
+    ScriptedModelProvider* last = nullptr;
+    int built = 0;
+    void install(ProviderFactory& f) {
+        f.setAdapterBuilder([this](const AdapterSpec&) -> std::unique_ptr<ModelProvider> {
+            auto p = std::make_unique<ScriptedModelProvider>("mock-adapter", caps, script);
+            last = p.get();
+            ++built;
+            return p;
+        });
+    }
+};
+
+ProviderCapabilities localCaps() { return localCompatibleCapabilities(false); }
+
+LlmEndpointConfig loopbackConfig() {
+    LlmEndpointConfig c;
+    c.baseUrl = "http://127.0.0.1:9/v1";
+    c.model = "mock-model";
+    c.maxTokens = 64;
+    return c;  // network mode Offline: a real adapter refuses before any connection
+}
+
+}  // namespace
+
+class ProviderFactoryTest : public QObject {
+    Q_OBJECT
+private slots:
+    void entryPointNamesAreStable() {
+        QCOMPARE(QString::fromStdString(entryPointName(ProviderEntryPoint::StudioComposeClaude)), QString("studio_compose_claude"));
+        QCOMPARE(QString::fromStdString(entryPointName(ProviderEntryPoint::ComposerSession)), QString("composer_session"));
+        QCOMPARE(QString::fromStdString(entryPointName(ProviderEntryPoint::ModelsConnectionTest)), QString("models_connection_test"));
+    }
+
+    void layerOrderLocal() {
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.entry = ProviderEntryPoint::Test;
+        o.local = loopbackConfig();
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        const std::vector<std::string> want{"validation", "audit", "privacy", "budget", "adapter"};
+        QCOMPARE(chain.value()->layers(), want);
+        auto r = chain.value()->send(simpleRequest());
+        QVERIFY(r.ok);
+        QCOMPARE(seam.last->calls(), 1);
+        QCOMPARE(chain.value()->budgetLedger().totals().requestsSent, 1);
+        QCOMPARE(chain.value()->audit().records.size(), std::size_t(1));
+        QCOMPARE(QString::fromStdString(chain.value()->audit().records.front().model), QString("mock-model"));
+        QVERIFY(!chain.value()->audit().transcriptIncluded);
+    }
+
+    void layerOrderClaudeFullChain() {
+        QTemporaryDir dir;
+        ConsentStore store(dir.filePath("consent.ini"));
+        ConsentRequest req;
+        req.providerName = "claude@api.anthropic.com";
+        req.destination = "https://api.anthropic.com:443";
+        req.model = "mock-model";
+        store.grant(req, ConsentScope::Session);
+        ProviderFactory f;
+        MockSeam seam{claudeCapabilities()};
+        seam.install(f);
+        auto pool = std::make_shared<AccountPool>();
+        pool->setAccounts({{"account-a", "sk-ant-api03-FAKEFAKEFAKE-aaaaaaaaaaaaaaaaaaaa-QA11", 1, 2}});
+        auto guardCalls = std::make_shared<int>(0);
+        ProviderChainOptions o;
+        o.entry = ProviderEntryPoint::Test;
+        o.claude = ClaudeConfig{};
+        o.consentStore = &store;
+        o.consentRequest = req;
+        o.accounts = pool;
+        o.innerGuard = [guardCalls](ModelProvider& inner) -> std::unique_ptr<ModelProvider> {
+            ++*guardCalls;
+            return std::make_unique<PrivacyFilteredProvider>(inner, PrivacyPolicy{});  // any decorator stands in for a guard
+        };
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        const std::vector<std::string> want{"validation", "audit", "privacy", "budget", "consent_gate", "account_failover", "inner_guard", "adapter"};
+        QCOMPARE(chain.value()->layers(), want);
+        QCOMPARE(*guardCalls, 1);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QCOMPARE(seam.last->calls(), 1);
+    }
+
+    void observerReceivesOneRecordPerBuild() {
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.install(f);
+        std::vector<ChainRecord> seen;
+        f.setObserver([&seen](const ChainRecord& r) { seen.push_back(r); });
+        ProviderChainOptions o;
+        o.entry = ProviderEntryPoint::ModelsConnectionTest;
+        o.local = loopbackConfig();
+        QVERIFY(f.build(o).ok());
+        QCOMPARE(seen.size(), std::size_t(1));
+        QCOMPARE(seen[0].entry, ProviderEntryPoint::ModelsConnectionTest);
+        QCOMPARE(seen[0].kind, ProviderKind::LocalCompatible);
+        QVERIFY(seen[0].mockAdapter);
+        QCOMPARE(seen[0].layers.back(), std::string("adapter"));
+    }
+
+    void refusesBadAdapterConfig() {
+        ProviderFactory f;
+        ProviderChainOptions none;
+        auto a = f.build(none);
+        QVERIFY(!a.ok());
+        QCOMPARE(QString::fromStdString(a.error().code), QString("factory.adapter_config"));
+        ProviderChainOptions both;
+        both.claude = ClaudeConfig{};
+        both.local = loopbackConfig();
+        auto b = f.build(both);
+        QVERIFY(!b.ok());
+        QCOMPARE(QString::fromStdString(b.error().code), QString("factory.adapter_config"));
+    }
+
+    void refusesIncompleteConsentAndLocalAccounts() {
+        QTemporaryDir dir;
+        ConsentStore store(dir.filePath("consent.ini"));
+        ProviderFactory f;
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.consentStore = &store;  // no request
+        auto a = f.build(o);
+        QVERIFY(!a.ok());
+        QCOMPARE(QString::fromStdString(a.error().code), QString("factory.consent_incomplete"));
+        ProviderChainOptions p;
+        p.local = loopbackConfig();
+        p.accounts = std::make_shared<AccountPool>();
+        auto b = f.build(p);
+        QVERIFY(!b.ok());
+        QCOMPARE(QString::fromStdString(b.error().code), QString("factory.accounts_local"));
+    }
+
+    void realClaudeWithoutConsentSourceIsRefused() {
+        ProviderFactory f;  // real adapters
+        ProviderChainOptions o;
+        o.claude = ClaudeConfig{};  // no consent check embedded, no gate
+        auto r = f.build(o);
+        QVERIFY(!r.ok());
+        QCOMPARE(QString::fromStdString(r.error().code), QString("factory.consent_missing"));
+    }
+
+    void realClaudeWithEmbeddedCheckBuildsAndStaysOffline() {
+        ProviderFactory f;
+        ProviderChainOptions o;
+        ClaudeConfig c;
+        c.model = "mock-model";
+        c.consent = [] { return true; };
+        o.claude = c;
+        auto r = f.build(o);
+        QVERIFY(r.ok());
+        const auto resp = r.value()->send(simpleRequest());
+        QVERIFY(!resp.ok);
+        QCOMPARE(resp.failure.kind, FailureKind::Offline);  // network mode Offline: refused before any connection
+    }
+
+    void loopbackLocalNeedsNoConsent() {
+        ProviderFactory f;  // real OpenAI-compatible adapter, loopback, offline network mode
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        auto r = f.build(o);
+        QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
+        QVERIFY(!r.value()->capabilities().requiresConsent);
+        QCOMPARE(r.value()->send(simpleRequest()).failure.kind, FailureKind::Offline);
+    }
+
+    void remoteMockWithoutGrantNeverReachesAdapter() {
+        QTemporaryDir dir;
+        ConsentStore store(dir.filePath("consent.ini"));
+        ConsentRequest req;
+        req.providerName = "mock";
+        req.destination = "https://example.invalid:443";
+        req.model = "mock-model";
+        ProviderFactory f;
+        MockSeam seam{claudeCapabilities()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.claude = ClaudeConfig{};
+        o.consentStore = &store;
+        o.consentRequest = req;
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        auto r = chain.value()->send(simpleRequest());
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.kind, FailureKind::ConsentRequired);
+        QCOMPARE(seam.last->calls(), 0);
+    }
+
+    void mockRequiringConsentWithoutSourceIsRefused() {
+        ProviderFactory f;
+        MockSeam seam{claudeCapabilities()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.claude = ClaudeConfig{};
+        auto r = f.build(o);
+        QVERIFY(!r.ok());
+        QCOMPARE(QString::fromStdString(r.error().code), QString("factory.consent_missing"));
+        QCOMPARE(seam.last->calls(), 0);
+    }
+
+    void invalidRequestNeverReachesAdapter() {
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        StructuredRequest bad = simpleRequest();
+        bad.turns.clear();
+        auto r = chain.value()->send(bad);
+        QCOMPARE(r.failure.kind, FailureKind::InvalidRequest);
+        QCOMPARE(seam.last->calls(), 0);
+        QCOMPARE(chain.value()->budgetLedger().totals().attempts, 0);
+        QVERIFY(chain.value()->audit().records.empty());
+    }
+
+    void malformedToolCallsAreRejected() {
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        auto r = okResponse();
+        r.toolCalls = {ToolCall{"", "bad name!", Json::object()}};
+        r.stopReason = StopReason::ToolUse;
+        seam.script = {r};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        auto resp = chain.value()->send(simpleRequest());
+        QVERIFY(!resp.ok);
+        QCOMPARE(resp.failure.kind, FailureKind::MalformedResponse);
+    }
+
+    void validationLayerRejectsMalformedToolCallsItself() {
+        // A raw adapter that does no validation of its own: only the chain's validation layer can catch this answer.
+        struct RawAdapter : ModelProvider {
+            std::string name() const override { return "raw-test-adapter"; }
+            bool isMock() const override { return true; }
+            ProviderCapabilities capabilities() const override { return localCompatibleCapabilities(false); }
+            StructuredResponse send(const StructuredRequest&) override {
+                StructuredResponse r = okResponse();
+                r.toolCalls = {ToolCall{"", "", Json::object()}};
+                return r;
+            }
+        };
+        ProviderFactory f;
+        f.setAdapterBuilder([](const AdapterSpec&) -> std::unique_ptr<ModelProvider> { return std::make_unique<RawAdapter>(); });
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        auto resp = chain.value()->send(simpleRequest());
+        QVERIFY(!resp.ok);
+        QCOMPARE(resp.failure.kind, FailureKind::MalformedResponse);
+        QCOMPARE(QString::fromStdString(resp.failure.code), QString("provider.malformed"));
+    }
+
+    void budgetExhaustionNeverReachesAdapter() {
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        BudgetLimits lim;
+        lim.maxRequests = 1;
+        lim.maxRateLimitRetries = 0;
+        o.budget = lim;
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        auto second = chain.value()->send(simpleRequest());
+        QVERIFY(!second.ok);
+        QCOMPARE(second.failure.kind, FailureKind::LimitExceeded);
+        QCOMPARE(seam.last->calls(), 1);
+    }
+
+    void defaultBudgetNeverRetriesRateLimits() {
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        auto limited = failResponse(FailureKind::RateLimited, 429);
+        limited.failure.retryable = true;
+        limited.failure.retryAfterMs = 1;
+        seam.script = {limited};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        QCOMPARE(chain.value()->send(simpleRequest()).failure.kind, FailureKind::RateLimited);
+        QCOMPARE(seam.last->calls(), 1);  // no automatic retry: the request count of every entry point is unchanged
+    }
+
+    void failoverOnlyOnUnusableKeys_data() {
+        QTest::addColumn<int>("kind");
+        QTest::addColumn<int>("status");
+        QTest::addColumn<bool>("switches");
+        QTest::newRow("401") << int(FailureKind::Authentication) << 401 << true;
+        QTest::newRow("403") << int(FailureKind::Permission) << 403 << true;
+        QTest::newRow("429") << int(FailureKind::RateLimited) << 429 << false;
+        QTest::newRow("400 spend limit") << int(FailureKind::SpendLimit) << 400 << false;
+        QTest::newRow("529") << int(FailureKind::Overloaded) << 529 << false;
+    }
+    void failoverOnlyOnUnusableKeys() {
+        QFETCH(int, kind);
+        QFETCH(int, status);
+        QFETCH(bool, switches);
+        QTemporaryDir dir;
+        ConsentStore store(dir.filePath("consent.ini"));
+        ConsentRequest req;
+        req.providerName = "mock";
+        req.destination = "https://example.invalid:443";
+        req.model = "mock-model";
+        store.grant(req, ConsentScope::Session);
+        ProviderFactory f;
+        MockSeam seam{claudeCapabilities()};
+        seam.script = {failResponse(static_cast<FailureKind>(kind), status), okResponse()};
+        seam.install(f);
+        auto pool = std::make_shared<AccountPool>();
+        pool->setAccounts({{"account-a", "sk-ant-api03-FAKEFAKEFAKE-aaaaaaaaaaaaaaaaaaaa-QA11", 1, 2},
+                           {"account-b", "sk-ant-api03-FAKEFAKEFAKE-bbbbbbbbbbbbbbbbbbbb-QB22", 4, 5}});
+        pool->selectIndex(0);
+        std::vector<AccountNotice> notices;
+        ProviderChainOptions o;
+        o.claude = ClaudeConfig{};
+        o.consentStore = &store;
+        o.consentRequest = req;
+        o.accounts = pool;
+        o.accountNotices = [&notices](const AccountNotice& n) { notices.push_back(n); };
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        auto r = chain.value()->send(simpleRequest());
+        QCOMPARE(r.ok, switches);
+        QCOMPARE(pool->activeIndex(), switches ? 1 : 0);
+        QCOMPARE(seam.last->calls(), switches ? 2 : 1);
+        if (switches) {
+            QVERIFY(!notices.empty());
+            QCOMPARE(notices.front().kind, AccountNoticeKind::Switched);
+        }
+    }
+
+    void completeMatchesCompatibleSemantics() {
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        auto r = chain.value()->complete("sys", "user text");
+        QVERIFY(r.ok);
+        QCOMPARE(QString::fromStdString(seam.last->lastRequest().model), QString("mock-model"));
+        QCOMPARE(seam.last->lastRequest().maxTokens, 64);
+        QCOMPARE(QString::fromStdString(seam.last->lastRequest().system), QString("sys"));
+        // A failure reports the configured model, as OpenAiCompatibleProvider::complete does.
+        MockSeam failing{localCaps()};
+        failing.script = {failResponse(FailureKind::ServerError, 500)};
+        failing.install(f);
+        auto chain2 = f.build(o);
+        QVERIFY(chain2.ok());
+        auto r2 = chain2.value()->complete("sys", "user");
+        QVERIFY(!r2.ok);
+        QCOMPARE(QString::fromStdString(r2.model), QString("mock-model"));
+        QVERIFY(!r2.error.empty());
+    }
+
+    void suppliedAuditIsUsed() {
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.install(f);
+        SessionAudit audit;
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.audit = &audit;
+        o.auditTranscript = true;
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QCOMPARE(audit.records.size(), std::size_t(1));
+        QVERIFY(audit.records.front().transcript.has_value());
+        QVERIFY(&chain.value()->audit() == &audit);
+    }
+};
+
+QTEST_GUILESS_MAIN(ProviderFactoryTest)
+#include "test_provider_factory.moc"

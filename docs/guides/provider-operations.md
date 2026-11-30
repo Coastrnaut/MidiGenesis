@@ -6,6 +6,49 @@ approved compatible HTTPS host). Every provider request goes through the same gu
 (networking policy, consent, TLS, no redirects). Mock providers only exercise protocols; they are never
 reported as real model results. Real-model validation is owner-run (MG-181).
 
+## One provider pipeline for every request (MG-482)
+
+Every part of the studio that can ask a model uses the same pipeline from one shared provider factory: Compose
+with a model plan (Claude or the local server), the composer session (and the orchestration coordinator it
+drives), the provider studio's Check status, and the Models panel's connection test. The developer smoke and
+hybrid-run tools use it too. Each request passes these layers, in this order:
+
+1. **Validation.** Malformed requests stop here, before anything is counted or sent. Malformed tool calls in an
+   answer are reported as a malformed response.
+2. **Audit (MG-180).** A hash-only record of every exchange (provider, model, request/response hashes, usage,
+   failure code). The redacted text is kept only when you enable transcripts.
+3. **Privacy (MG-179).** Paths, e-mail addresses, keys and personal terms are redacted, and each turn is capped.
+   This now also applies to Compose and to the composer session.
+4. **Budget (MG-176).** Session limits where you set them. Where none are set, the layer only keeps the ledger:
+   it never retries a rate-limited request automatically, so no feature sends more requests than before.
+5. **Consent (MG-171).** Remote destinations (Claude, approved compatible HTTPS hosts) are never contacted without
+   your session or persistent grant for that exact destination and model. A local server on this computer
+   (loopback) needs no consent, as before. If a remote provider has no consent source at all, the pipeline is
+   refused and nothing is sent.
+6. **Account failover** (Claude with key-file accounts, on Compose and Check status). It switches accounts only
+   when a key is rejected (HTTP 401/403), never on rate limits (429), spend limits or overload (529).
+7. **Adapter and guarded transport.** The network policy (offline by default, loopback, allowlist, DNS and TLS
+   checks, no redirects) is applied before any connection exists.
+
+A source check enforces this: only the factory may create the Claude or OpenAI-compatible adapters, and only the
+guarded transport may create network objects (`python -I scripts/arch_check.py`, ADR 0007).
+
+### Provider profiles and role routing (MG-483, MG-484)
+
+Every complete provider choice you save in the Models panel is remembered as a **provider profile**. A profile has
+an opaque id such as `pp_1a2b3c4d5e6f7a8b` and names the provider kind, the server origin (for example
+`https://api.anthropic.com` or `http://127.0.0.1:1234`), the model and its configured capabilities. It never
+contains a key, token, e-mail address or file path. The same provider and model give the same id on any computer.
+If a song refers to a profile that is not configured on this computer, MidiGenesis names the provider, server and
+model and tells you to configure it or choose another provider. That work stays offline until you do.
+
+Each of the 20 composer roles can be routed to offline (native algorithms) or to a profile, with a default for the
+other roles and per-task overrides. Roles that never consult a model (revision, reviewer, coordinator) always run
+offline. If the chosen profile is missing or unavailable, the task fails with the reason. MidiGenesis never switches
+to another provider by itself. Every dispatch records the profile, the requested model and the model the provider
+reported. The routing table is stored in your user settings. Editing it in the studio comes with the provider
+routing workspace (MG-485+).
+
 ## Claude API keys from a key file (MG-169/MG-172 amendment)
 
 Besides Windows Credential Manager, the studio can read Claude API keys from a plain-text key file that

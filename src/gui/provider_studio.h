@@ -7,7 +7,8 @@
 //
 // Nothing is contacted on construction, while idle or while settings are edited: the panel has no timers and creates
 // no network object. Every Local/Claude action asks for consent for the exact destination and model first (stricter
-// than the adapter minimum), then runs privacy filter -> budget -> (Claude: account failover) -> adapter. Mock mode
+// than the adapter minimum), then runs the shared MG-482 pipeline: validation -> audit -> privacy filter -> budget ->
+// (Claude: account failover) -> adapter. Mock mode
 // uses an in-process scripted provider and is always labelled as not a real model.
 #include <QString>
 #include <QWidget>
@@ -17,6 +18,7 @@
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/studioprefs.h"
 
 class QCheckBox;
@@ -49,6 +51,8 @@ public:
     void setConsentPrompter(ConsentPrompter p) { prompter_ = std::move(p); }
     // Asked for an attempt over a session budget limit; empty = never (fail closed).
     void setOverCapApprover(mg::ai::OverCapApprover a) { approver_ = std::move(a); }
+    // MG-482: the shared provider factory (the main window passes its own; otherwise a default one is used).
+    void setProviderFactory(std::shared_ptr<qt::ProviderFactory> f) { if (f) factory_ = std::move(f); }
     void setTranscriptDirectory(const QString& dir);
     QString transcriptDirectory() const { return transcriptDir_; }
 
@@ -88,6 +92,7 @@ private:
     qt::StudioProviderPrefs prefs_;
     ConsentPrompter prompter_;
     mg::ai::OverCapApprover approver_;
+    std::shared_ptr<qt::ProviderFactory> factory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
     int prompts_ = 0;
     QString lastCheck_;
     QString transcriptError_;  // last transcript write failure (reported, never fatal)
