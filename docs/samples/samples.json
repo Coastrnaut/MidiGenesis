@@ -1,0 +1,90 @@
+{
+  "schema": "midigenesis.samples",
+  "version": 1,
+  "samples": [
+    {
+      "id": "ambient_piano_sketch",
+      "title": "Ambient piano sketch",
+      "file": "ambient_piano_sketch.mid",
+      "args": [
+        "generate",
+        "--preset",
+        "ambient_piano",
+        "--form",
+        "a:8,b:8",
+        "--seed",
+        "300",
+        "--title",
+        "Ambient piano sketch",
+        "--out",
+        "{out}"
+      ],
+      "seed": 300,
+      "sha256": "c0500d173edd4a24bb67ea6964ca4b2da99bc55ac5447ef725a2f57c14260637",
+      "bytes": 1058,
+      "notes": "Genre profile ambient_piano (MG-250) with a short two-section form."
+    },
+    {
+      "id": "folk_waltz_sketch",
+      "title": "Folk waltz sketch",
+      "file": "folk_waltz_sketch.mid",
+      "args": [
+        "generate",
+        "--preset",
+        "folk_waltz",
+        "--form",
+        "verse:8,chorus:8",
+        "--seed",
+        "301",
+        "--title",
+        "Folk waltz sketch",
+        "--out",
+        "{out}"
+      ],
+      "seed": 301,
+      "sha256": "ff26796f7008fc3aa6857e77d656dd9c48fb646f4d5f4a9e667a767aea0ec6da",
+      "bytes": 2125,
+      "notes": "Genre profile folk_waltz in 3/4 (the profile's own metre)."
+    },
+    {
+      "id": "cool_jazz_sketch",
+      "title": "Cool jazz sketch",
+      "file": "cool_jazz_sketch.mid",
+      "args": [
+        "generate",
+        "--preset",
+        "cool_jazz",
+        "--form",
+        "a1:8,a2:8",
+        "--seed",
+        "302",
+        "--title",
+        "Cool jazz sketch",
+        "--out",
+        "{out}"
+      ],
+      "seed": 302,
+      "sha256": "c5c9541158418c5a0ea8ea8e0360e5a76f7e37bed79728b7c2de12a18c8de170",
+      "bytes": 4823,
+      "notes": "Genre profile cool_jazz with two eight-bar sections."
+    },
+    {
+      "id": "morning_canon",
+      "title": "Morning canon",
+      "file": "morning_canon.mid",
+      "args": [
+        "mgl",
+        "compile",
+        "samples/morning_canon.mgl",
+        "--seed",
+        "303",
+        "--out",
+        "{out}"
+      ],
+      "seed": 303,
+      "sha256": "cc0a5617bb88093c835367c89fad4a5a511319913df33063e1f7f17b3c4282db",
+      "bytes": 1449,
+      "notes": "MGL plan morning_canon.mgl written for this repository: a theme and its transposed retrograde over a pad and bass."
+    }
+  ]
+}
