@@ -1,0 +1,96 @@
+{
+  "genre": "synthwave",
+  "key": {
+    "scale": "minor",
+    "tonic": 4
+  },
+  "meter": [
+    4,
+    4
+  ],
+  "mood": "energetic",
+  "provenance": "algorithmic",
+  "sections": [
+    {
+      "bars": 8,
+      "energy": 0.3,
+      "label": "intro",
+      "type": "intro"
+    },
+    {
+      "bars": 16,
+      "energy": 0.5,
+      "label": "verse1",
+      "type": "verse"
+    },
+    {
+      "bars": 16,
+      "energy": 0.8,
+      "label": "chorus1",
+      "type": "chorus"
+    },
+    {
+      "bars": 16,
+      "energy": 0.5,
+      "label": "verse2",
+      "type": "verse"
+    },
+    {
+      "bars": 16,
+      "energy": 0.8,
+      "label": "chorus2",
+      "type": "chorus"
+    },
+    {
+      "bars": 8,
+      "energy": 0.55,
+      "label": "bridge",
+      "type": "bridge"
+    },
+    {
+      "bars": 16,
+      "energy": 0.8,
+      "label": "chorus3",
+      "type": "chorus"
+    },
+    {
+      "bars": 8,
+      "energy": 0.25,
+      "label": "outro",
+      "type": "outro"
+    }
+  ],
+  "tempo": 128.0,
+  "themes": [
+    "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 128002)"
+  ],
+  "title": "Untitled",
+  "tracks": [
+    {
+      "engine": "drums_rock",
+      "role": "drums"
+    },
+    {
+      "engine": "bass_octave",
+      "role": "bass"
+    },
+    {
+      "engine": "contour_wave",
+      "instrument": "synth_lead",
+      "role": "lead"
+    },
+    {
+      "engine": "pad_voice_led",
+      "role": "pad"
+    },
+    {
+      "engine": "arp_up",
+      "role": "arpeggio"
+    },
+    {
+      "engine": "comp_comping",
+      "instrument": "electric_piano",
+      "role": "chords"
+    }
+  ]
+}

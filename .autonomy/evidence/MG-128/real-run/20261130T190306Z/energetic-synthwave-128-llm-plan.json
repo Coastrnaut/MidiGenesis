@@ -1,0 +1,88 @@
+{
+  "genre": "synthwave",
+  "key": {
+    "scale": "minor",
+    "tonic": 9
+  },
+  "meter": [
+    4,
+    4
+  ],
+  "mood": "energetic",
+  "provenance": "llm:openai-compatible@127.0.0.1:1234 (nondeterministic)",
+  "sections": [
+    {
+      "bars": 8,
+      "energy": 0.35,
+      "label": "intro",
+      "type": "intro"
+    },
+    {
+      "bars": 8,
+      "energy": 0.55,
+      "label": "build",
+      "type": "build"
+    },
+    {
+      "bars": 16,
+      "energy": 0.9,
+      "label": "drop",
+      "type": "drop"
+    },
+    {
+      "bars": 8,
+      "energy": 0.5,
+      "label": "breakdown",
+      "type": "breakdown"
+    },
+    {
+      "bars": 16,
+      "energy": 0.95,
+      "label": "final_drop",
+      "type": "drop"
+    },
+    {
+      "bars": 8,
+      "energy": 0.4,
+      "label": "outro",
+      "type": "outro"
+    }
+  ],
+  "tempo": 128.0,
+  "themes": [
+    "neon horizon",
+    "retro pulse",
+    "midnight drive"
+  ],
+  "title": "Neon Circuit",
+  "tracks": [
+    {
+      "engine": "drums_rock",
+      "role": "drums"
+    },
+    {
+      "engine": "bass_octave",
+      "role": "bass"
+    },
+    {
+      "engine": "contour_wave",
+      "role": "lead"
+    },
+    {
+      "engine": "pad_voice_led",
+      "role": "pad"
+    },
+    {
+      "engine": "arp_up",
+      "role": "arpeggio"
+    },
+    {
+      "engine": "additive_meter_riff",
+      "role": "guitar"
+    },
+    {
+      "engine": "comp_comping",
+      "role": "chords"
+    }
+  ]
+}

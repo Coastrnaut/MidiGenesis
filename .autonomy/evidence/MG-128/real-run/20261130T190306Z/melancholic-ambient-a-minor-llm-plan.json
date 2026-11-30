@@ -1,0 +1,76 @@
+{
+  "genre": "ambient",
+  "key": {
+    "scale": "minor",
+    "tonic": 9
+  },
+  "meter": [
+    4,
+    4
+  ],
+  "mood": "melancholic",
+  "provenance": "llm:openai-compatible@127.0.0.1:1234 (nondeterministic)",
+  "sections": [
+    {
+      "bars": 8,
+      "energy": 0.2,
+      "label": "Intro",
+      "type": "intro"
+    },
+    {
+      "bars": 16,
+      "energy": 0.45,
+      "label": "Development",
+      "type": "development"
+    },
+    {
+      "bars": 12,
+      "energy": 0.65,
+      "label": "Climax",
+      "type": "climax"
+    },
+    {
+      "bars": 8,
+      "energy": 0.25,
+      "label": "Outro",
+      "type": "outro"
+    }
+  ],
+  "tempo": 66.0,
+  "themes": [
+    "gentle descending minor phrases",
+    "slow evolving pads",
+    "sparse piano figures"
+  ],
+  "title": "A Minor Stillness",
+  "tracks": [
+    {
+      "engine": "ambient_texture",
+      "role": "pad"
+    },
+    {
+      "engine": "drone_fifths",
+      "role": "bass"
+    },
+    {
+      "engine": "comp_broken",
+      "role": "piano"
+    },
+    {
+      "engine": "pink_noise_melody",
+      "role": "lead"
+    },
+    {
+      "engine": "pad_voice_led",
+      "role": "strings"
+    },
+    {
+      "engine": "arp_updown",
+      "role": "arpeggio"
+    },
+    {
+      "engine": "comp_comping",
+      "role": "chords"
+    }
+  ]
+}

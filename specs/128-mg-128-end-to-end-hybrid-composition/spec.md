@@ -29,6 +29,10 @@ instruction, not owner approvals.
   calls, no downloads. Result: model identity and runtime recorded; all three plans were schema-valid but
   rejected semantically (invented engine ids), so every brief fell back offline (evidence:
   `.autonomy/evidence/MG-128/real-run/20261130T180734Z/`). The earlier "no model, blocked" answer is superseded.
+- Note: the finding of that run (engine ids never listed to the model) was fixed under MG-173 (amendment
+  2026-11-30, engine catalogue: allowed ids per role in the prompt, engine enum in the schema, repair turn naming
+  the bad id and the valid ids). The real run was repeated with the same model, briefs and settings after the fix;
+  the earlier run stays as the "before" evidence (see `tasks.md` T008 for the "after" evidence path).
 
 ## User Scenarios & Testing *(mandatory)*
 
