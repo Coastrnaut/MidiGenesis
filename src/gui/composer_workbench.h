@@ -1,0 +1,112 @@
+#pragma once
+// Composer workbench (MG-293): MGL plan view, offline role proposals, compare (semantic diff + critic summaries),
+// audition, revise and approve, plus a read-only musical tool browser and the role profiles. All decisions are made by
+// the Qt-free core (midigenesis/orchestration/workbench.h). The document changes only through loadPlanText and
+// approveSelected, each exactly one StudioDocument undo step; generate, select, compare, audition and revise never
+// change it. No provider is consulted and no network object exists: proposals are offline algorithmic.
+// Contract: specs/293-mg-293-composer-workbench/contracts/workbench.md.
+#include <QString>
+#include <QWidget>
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+#include "document.h"
+#include "midigenesis/orchestration/workbench.h"
+
+class QLabel;
+class QLineEdit;
+class QListWidget;
+class QPlainTextEdit;
+class QPushButton;
+class QSpinBox;
+class QTabWidget;
+class QTableWidget;
+class QTreeWidget;
+
+namespace mg::qt { class PreviewPlayer; }
+
+namespace mg::gui {
+
+class ComposerWorkbench : public QWidget {
+    Q_OBJECT
+public:
+    // `player` may be null (the panel then owns a logical player for audition).
+    ComposerWorkbench(StudioDocument* doc, qt::PreviewPlayer* player, QWidget* parent = nullptr);
+
+    // Plan tab
+    bool loadPlanText(const QString& text, std::uint64_t seed);  // one undo step; diagnostics and no change on failure
+    QPlainTextEdit* planView() const { return planView_; }
+    QTreeWidget* outline() const { return outline_; }
+    QString diagnosticsText() const;
+
+    // Proposals tab
+    bool generateProposals();
+    void selectProposal(int row);
+    bool compareSelected();
+    bool reviseSelected(const orch::wb::OpRevision& r);
+    bool approveSelected();
+    bool auditionCandidate();
+    bool auditionCurrent();
+    const std::vector<orch::wb::Proposal>& proposals() const { return proposals_; }
+    const std::optional<orch::wb::Preview>& currentPreview() const { return preview_; }
+    QListWidget* proposalList() const { return proposalList_; }
+    QPlainTextEdit* compareView() const { return compareView_; }
+    QPushButton* generateButton() const { return generateBtn_; }
+    QPushButton* compareButton() const { return compareBtn_; }
+    QPushButton* approveButton() const { return approveBtn_; }
+    QPushButton* reviseButton() const { return reviseBtn_; }
+    QSpinBox* reviseOpBox() const { return reviseOp_; }
+    QLineEdit* reviseChordsEdit() const { return reviseChords_; }
+    QSpinBox* reviseBarBox() const { return reviseBar_; }
+    QSpinBox* reviseVelocityBox() const { return reviseVelocity_; }
+    QSpinBox* reviseTransposeBox() const { return reviseTranspose_; }
+    QSpinBox* reviseProgramBox() const { return reviseProgram_; }
+    QSpinBox* reviseSeedBox() const { return reviseSeed_; }
+
+    // Tools and roles tabs
+    QTableWidget* toolTable() const { return toolTable_; }
+    QLineEdit* toolFilter() const { return toolFilter_; }
+    int visibleToolCount() const;
+    QListWidget* roleList() const { return roleList_; }
+
+    QTabWidget* tabs() const { return tabs_; }
+    QString statusText() const;
+    QString lastError() const { return lastError_; }  // stable code of the last refusal ("" after a success)
+
+signals:
+    void approved();
+    void auditionLoaded();
+
+private:
+    StudioDocument* doc_;
+    qt::PreviewPlayer* player_;
+    QTabWidget* tabs_;
+    QPlainTextEdit *planView_, *planInput_, *diagnostics_, *compareView_;
+    QTreeWidget* outline_;
+    QPushButton *loadBtn_, *generateBtn_, *compareBtn_, *approveBtn_, *auditionCandBtn_, *auditionCurBtn_, *reviseBtn_, *removeOpBtn_;
+    QSpinBox *seed_, *reviseOp_, *reviseBar_, *reviseVelocity_, *reviseTranspose_, *reviseProgram_, *reviseSeed_;
+    QLineEdit *reviseChords_, *toolFilter_;
+    QListWidget *proposalList_, *roleList_;
+    QPlainTextEdit* opsView_;
+    QTableWidget* toolTable_;
+    QLabel* status_;
+    std::vector<orch::wb::Proposal> proposals_;
+    std::optional<orch::wb::Preview> preview_;
+    int selected_ = -1;
+    QString lastError_;
+
+    void refreshPlan();
+    void refreshButtons();
+    void refreshOps();
+    void showPreview();
+    void populateTools();
+    void populateRoles();
+    void filterTools(const QString& text);
+    void reviseFromForm();
+    void removeSelectedOp();
+    void refuse(const QString& code, const QString& message);
+    void setStatus(const QString& s);
+};
+
+}  // namespace mg::gui

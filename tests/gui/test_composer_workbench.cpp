@@ -1,0 +1,348 @@
+// MG-293 composer workbench (offscreen): the full native journey inside the studio main window
+//   load plan -> lock material -> proposals -> select -> compare -> audition -> revise (locked refusal, then valid)
+//   -> approve -> undo -> redo
+// with the piece fingerprint (MG-159 revision of stored plan + piece), full JSON and the lock digest checked after
+// every step. Oracles: the Qt-free core (independent applyTransaction on a project built from the stored plan) and
+// fingerprints recorded before each step. Plans are original (tests/fixtures/mgl/workbench/plan.mgl).
+#include <QAbstractButton>
+#include <QAction>
+#include <QDockWidget>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QNetworkAccessManager>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTabBar>
+#include <QTabWidget>
+#include <QTableWidget>
+#include <QTemporaryDir>
+#include <QTreeWidget>
+#include <QtTest>
+
+#include <algorithm>
+
+#include "composer_workbench.h"
+#include "mainwindow.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/workbench.h"
+
+using namespace mg;
+using namespace mg::gui;
+namespace wb = mg::orch::wb;
+namespace mgl = mg::mgl;
+
+namespace {
+QString fixtureText() {
+    QFile f(QStringLiteral(MG_FIXTURE_DIR) + "/mgl/workbench/plan.mgl");
+    if (!f.open(QIODevice::ReadOnly)) qFatal("fixture missing");
+    return QString::fromUtf8(f.readAll());
+}
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    return o;
+}
+std::string dump(const Composition& c) { return toJson(c).dump(); }
+int rowOfRole(ComposerWorkbench& w, const std::string& role) {
+    for (std::size_t i = 0; i < w.proposals().size(); ++i)
+        if (w.proposals()[i].role == role) return static_cast<int>(i);
+    return -1;
+}
+struct State {
+    std::string fp, json, locks;
+};
+State stateOf(const StudioDocument& d) { return {wb::fingerprint(d.comp()), dump(d.comp()), wb::lockDigest(d.comp())}; }
+}  // namespace
+
+class TestComposerWorkbench : public QObject {
+    Q_OBJECT
+private slots:
+    void dockAndAccessibility();
+    void fullJourneyPreservesUndoAndLocks();
+    void approvalRequiresCurrentPreview();
+    void invalidPlanAndNoPlan();
+    void toolBrowserAndRoles();
+    void reviseFormDiscardsPreview();
+};
+
+void TestComposerWorkbench::dockAndAccessibility() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY(w.composerWorkbench() != nullptr);
+    auto* dock = w.findChild<QDockWidget*>("dockComposerWorkbench");
+    QVERIFY(dock != nullptr);
+    QCOMPARE(dock->widget(), static_cast<QWidget*>(w.composerWorkbench()));
+    QVERIFY(!dock->accessibleName().isEmpty());
+    QVERIFY(w.findChild<QAction*>("actionComposerWorkbench") != nullptr);
+    // the pre-existing docks are still there (no regression of the studio layout)
+    QVERIFY(w.findChild<QDockWidget*>("dockMgl") != nullptr);
+    QVERIFY(w.findChild<QDockWidget*>("instrumentPreviewDock") != nullptr);
+    // every interactive control of the workbench (its own widgets; Qt-internal parts such as spin box editors, scroll
+    // bars and header buttons excluded) has an object name and an accessible name
+    int controls = 0;
+    for (auto* c : w.composerWorkbench()->findChildren<QWidget*>()) {
+        const bool interactive = qobject_cast<QAbstractButton*>(c) || qobject_cast<QLineEdit*>(c) || qobject_cast<QSpinBox*>(c) ||
+                                 qobject_cast<QListWidget*>(c) || qobject_cast<QTableWidget*>(c) || qobject_cast<QTreeWidget*>(c) ||
+                                 qobject_cast<QPlainTextEdit*>(c) || qobject_cast<QTabWidget*>(c);
+        if (!interactive || c->objectName().startsWith("qt_")) continue;
+        auto* p = c->parentWidget();
+        bool internal = false;  // part of a composite Qt widget (e.g. the table corner button)
+        for (; p && p != w.composerWorkbench(); p = p->parentWidget())
+            if (qobject_cast<QTableWidget*>(p) || qobject_cast<QTreeWidget*>(p) || qobject_cast<QListWidget*>(p) || qobject_cast<QSpinBox*>(p) || qobject_cast<QTabBar*>(p)) internal = true;
+        if (internal) continue;
+        ++controls;
+        QVERIFY2(c->objectName().startsWith("wb"), qPrintable(c->metaObject()->className() + QString(" '") + c->objectName() + "'"));
+        QVERIFY2(!c->accessibleName().isEmpty(), qPrintable(c->metaObject()->className() + QString(" ") + c->objectName()));
+    }
+    QVERIFY(controls >= 20);
+    // offline: the workbench owns no network access object
+    QVERIFY(w.composerWorkbench()->findChildren<QNetworkAccessManager*>().isEmpty());
+}
+
+void TestComposerWorkbench::fullJourneyPreservesUndoAndLocks() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioDocument* doc = w.document();
+    ComposerWorkbench& wbp = *w.composerWorkbench();
+
+    // 1. load plan: one undo step that stores the plan with the piece
+    const State empty = stateOf(*doc);
+    QVERIFY(wbp.loadPlanText(fixtureText(), 5));
+    QVERIFY(doc->comp().metadata.count(wb::kPlanMetadataKey) == 1);
+    QVERIFY(wbp.planView()->toPlainText().contains("HARMONY"));
+    QCOMPARE(wbp.planView()->toPlainText().toStdString(), doc->comp().metadata.at(wb::kPlanMetadataKey));
+    QVERIFY(wbp.outline()->topLevelItemCount() > 0);
+
+    // 2. lock material through the studio document (separate undo steps)
+    QVERIFY(doc->apply("Lock PAD", [](Composition& c) {
+        for (auto& t : c.tracks)
+            if (t.name == "PAD") t.locked = true;
+        return okStatus();
+    }));
+    QVERIFY(doc->apply("Lock first BASS note", [](Composition& c) {
+        for (auto& t : c.tracks)
+            if (t.name == "BASS" && !t.notes.empty()) t.notes[0].locked = true;
+        return okStatus();
+    }));
+    QVERIFY(doc->comp().chords.size() >= 2 && doc->comp().chords[1].locked);  // plan LOCK BAR 2
+    const State base = stateOf(*doc);
+    const std::string lockedSnapshot = wb::lockSnapshot(doc->comp());
+    QVERIFY(lockedSnapshot.find("PAD") != std::string::npos);
+    QVERIFY(wbp.outline()->findItems("locked", Qt::MatchContains | Qt::MatchRecursive).size() >= 2);
+
+    auto unchanged = [&](const char* step) {
+        const State s = stateOf(*doc);
+        QVERIFY2(s.fp == base.fp && s.json == base.json, step);
+    };
+
+    // 3. proposals (no change)
+    QVERIFY(wbp.generateProposals());
+    unchanged("generate");
+    QVERIFY(wbp.proposalList()->count() >= 4);
+    for (const auto& p : wbp.proposals()) QCOMPARE(QString::fromStdString(p.provenance.label()), QStringLiteral("offline algorithmic (no model)"));
+    QVERIFY(!wbp.approveButton()->isEnabled());
+
+    // 4. select the combined revision proposal (harmony + expression), no change; approve refused without a preview
+    const int row = rowOfRole(wbp, "revision_specialist");
+    QVERIFY(row >= 0);
+    wbp.selectProposal(row);
+    unchanged("select");
+    QVERIFY(!wbp.approveSelected());
+    QCOMPARE(wbp.lastError(), QStringLiteral("workbench.no_preview"));
+    unchanged("approve without preview");
+
+    // 5. revise onto the locked chord bar -> compare refuses with the lock code, nothing changes
+    {
+        const auto& ops = wbp.proposals()[static_cast<std::size_t>(row)].transaction.ops;
+        const auto it = std::find_if(ops.begin(), ops.end(), [](const mgl::TxOp& o) { return o.kind == mgl::TxOpKind::ReviseChord; });
+        QVERIFY(it != ops.end());
+        wb::OpRevision r;
+        r.op = static_cast<std::size_t>(it - ops.begin());
+        r.bar = 2;
+        QVERIFY(wbp.reviseSelected(r));
+        QVERIFY(!wbp.compareSelected());
+        QVERIFY(wbp.compareView()->toPlainText().contains("mgl.tx.locked_chord"));
+        QVERIFY(!wbp.approveButton()->isEnabled());
+        unchanged("compare locked revision");
+        QVERIFY(!wbp.approveSelected());
+        QCOMPARE(wbp.lastError(), QStringLiteral("workbench.refused_preview"));
+        unchanged("approve refused preview");
+        // revise back to an unlocked bar with other chords
+        wb::OpRevision back;
+        back.op = r.op;
+        back.bar = 3;
+        back.chords = std::vector<std::string>{"Dm"};
+        QVERIFY(wbp.reviseSelected(back));
+    }
+
+    // 6. compare (timed) and audition, no change
+    QElapsedTimer timer;
+    timer.start();
+    QVERIFY(wbp.compareSelected());
+    QVERIFY2(timer.elapsed() < 5000, "compare took too long");
+    unchanged("compare");
+    QVERIFY(wbp.approveButton()->isEnabled());
+    QVERIFY(wbp.compareView()->toPlainText().contains("critic"));
+    QVERIFY(wbp.auditionCandidate());
+    QVERIFY(w.player()->duration() > 0.0);
+    QVERIFY(wbp.auditionCurrent());
+    unchanged("audition");
+    const wb::Preview pv = *wbp.currentPreview();
+    QCOMPARE(pv.beforeRevision, base.fp);
+
+    // independent oracle: apply the revised transaction to a project built from the stored plan text
+    mgl::Project q{*mgl::parseText(doc->comp().metadata.at(wb::kPlanMetadataKey)).document, doc->comp()};
+    const mgl::Transaction tx = wbp.proposals()[static_cast<std::size_t>(row)].transaction;
+    QVERIFY(mgl::applyTransaction(q, tx).ok);
+    Composition oracle = q.score;
+    oracle.metadata[wb::kPlanMetadataKey] = *mgl::formatText(q.plan).text;
+
+    // 7. approve: exactly one undo step, equals preview and oracle, locks identical
+    QVERIFY(wbp.approveSelected());
+    const State after = stateOf(*doc);
+    QVERIFY(after.fp != base.fp);
+    QCOMPARE(after.fp, pv.afterRevision);
+    QCOMPARE(after.json, dump(*pv.candidate));
+    QCOMPARE(after.json, dump(oracle));
+    QCOMPARE(after.locks, base.locks);
+    QCOMPARE(wb::lockSnapshot(doc->comp()), lockedSnapshot);
+    QVERIFY(wbp.planView()->toPlainText().contains("Dm"));
+    QVERIFY(!wbp.approveButton()->isEnabled());  // the preview is stale now
+
+    // 8. undo through the studio Edit menu: exact prior state; plan view follows
+    auto* undo = w.findChild<QAction*>("actionUndo");
+    auto* redo = w.findChild<QAction*>("actionRedo");
+    QVERIFY(undo && redo);
+    undo->trigger();
+    {
+        const State s = stateOf(*doc);
+        QCOMPARE(s.fp, base.fp);
+        QCOMPARE(s.json, base.json);
+        QCOMPARE(s.locks, base.locks);
+        QVERIFY(!wbp.planView()->toPlainText().contains("Dm"));
+    }
+    // 9. redo: exact approved state
+    redo->trigger();
+    {
+        const State s = stateOf(*doc);
+        QCOMPARE(s.fp, after.fp);
+        QCOMPARE(s.json, after.json);
+        QCOMPARE(s.locks, base.locks);
+    }
+    // 10. undo back past approval and locks to the load, and before it
+    undo->trigger();
+    undo->trigger();
+    undo->trigger();
+    undo->trigger();
+    QCOMPARE(stateOf(*doc).json, empty.json);
+}
+
+void TestComposerWorkbench::approvalRequiresCurrentPreview() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioDocument* doc = w.document();
+    ComposerWorkbench& wbp = *w.composerWorkbench();
+    QVERIFY(wbp.loadPlanText(fixtureText(), 5));
+    QVERIFY(wbp.generateProposals());
+    const int row = rowOfRole(wbp, "expression_specialist");
+    QVERIFY(row >= 0);
+    wbp.selectProposal(row);
+    QVERIFY(wbp.compareSelected());
+    QVERIFY(wbp.approveButton()->isEnabled());
+    // the piece changes after the preview: approval is refused as stale and nothing changes
+    QVERIFY(doc->apply("Transpose MEL", [](Composition& c) {
+        for (auto& t : c.tracks)
+            if (t.name == "MEL")
+                for (auto& n : t.notes) n.pitch += 1;
+        return okStatus();
+    }));
+    QVERIFY(!wbp.approveButton()->isEnabled());
+    const std::string before = dump(doc->comp());
+    QVERIFY(!wbp.approveSelected());
+    QCOMPARE(wbp.lastError(), QStringLiteral("workbench.stale_preview"));
+    QCOMPARE(dump(doc->comp()), before);
+    // undo of the unrelated edit makes the same preview current again (same fingerprint)
+    doc->undo();
+    QVERIFY(wbp.approveButton()->isEnabled());
+    QVERIFY(wbp.approveSelected());
+}
+
+void TestComposerWorkbench::invalidPlanAndNoPlan() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioDocument* doc = w.document();
+    ComposerWorkbench& wbp = *w.composerWorkbench();
+    QVERIFY(wbp.planView()->toPlainText().isEmpty());
+    QVERIFY(wbp.statusText().contains("no plan", Qt::CaseInsensitive));
+    QVERIFY(!wbp.generateButton()->isEnabled());
+    const std::string before = dump(doc->comp());
+    const bool couldUndo = doc->canUndo();
+    QVERIFY(!wbp.loadPlanText("MGL 1\nTRACK {", 1));
+    QVERIFY(!wbp.diagnosticsText().isEmpty());
+    QCOMPARE(dump(doc->comp()), before);
+    QCOMPARE(doc->canUndo(), couldUndo);
+    QVERIFY(!wbp.generateProposals());
+}
+
+void TestComposerWorkbench::toolBrowserAndRoles() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    ComposerWorkbench& wbp = *w.composerWorkbench();
+    const auto reg = mcp::builtinRegistry();
+    QCOMPARE(static_cast<std::size_t>(wbp.toolTable()->rowCount()), reg.size());
+    QCOMPARE(wbp.visibleToolCount(), static_cast<int>(reg.size()));
+    QCOMPARE(wbp.toolTable()->item(0, 0)->text().toStdString(), reg.tools().front()->name);
+    wbp.toolFilter()->setText("mgl.validate");
+    QVERIFY(wbp.visibleToolCount() >= 1);
+    QVERIFY(wbp.visibleToolCount() < static_cast<int>(reg.size()));
+    wbp.toolFilter()->setText("zz-no-such-tool");
+    QCOMPARE(wbp.visibleToolCount(), 0);
+    QCOMPARE(static_cast<std::size_t>(wbp.roleList()->count()), orch::builtinRoleProfiles().size());
+}
+
+void TestComposerWorkbench::reviseFormDiscardsPreview() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioDocument* doc = w.document();
+    ComposerWorkbench& wbp = *w.composerWorkbench();
+    QVERIFY(wbp.loadPlanText(fixtureText(), 5));
+    QVERIFY(wbp.generateProposals());
+    const int row = rowOfRole(wbp, "harmony_specialist");
+    QVERIFY(row >= 0);
+    wbp.selectProposal(row);
+    QVERIFY(wbp.compareSelected());
+    QVERIFY(wbp.approveButton()->isEnabled());
+    const std::string before = dump(doc->comp());
+    // the revise form: new chords for op 0 through the widgets
+    wbp.reviseOpBox()->setValue(0);
+    wbp.reviseChordsEdit()->setText("Em");
+    QTest::mouseClick(wbp.reviseButton(), Qt::LeftButton);
+    QVERIFY(!wbp.currentPreview().has_value());
+    QVERIFY(!wbp.approveButton()->isEnabled());
+    QCOMPARE(wbp.proposals()[static_cast<std::size_t>(row)].transaction.ops[0].chords, std::vector<std::string>{"Em"});
+    QCOMPARE(dump(doc->comp()), before);
+    // a field that does not fit the op kind is refused
+    wbp.reviseChordsEdit()->clear();
+    wbp.reviseSeedBox()->setValue(42);
+    QTest::mouseClick(wbp.reviseButton(), Qt::LeftButton);
+    QCOMPARE(wbp.lastError(), QStringLiteral("workbench.revise.not_applicable"));
+    wbp.reviseSeedBox()->setValue(0);
+    QVERIFY(wbp.compareSelected());
+    QVERIFY(wbp.approveSelected());
+    QVERIFY(doc->comp().metadata.at(wb::kPlanMetadataKey).find("Em") != std::string::npos);
+}
+
+QTEST_MAIN(TestComposerWorkbench)
+#include "test_composer_workbench.moc"

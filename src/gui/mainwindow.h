@@ -17,6 +17,7 @@
 #include "evaluation.h"
 #include "generator_browser.h"
 
+#include "composer_workbench.h"
 #include "instrument_preview.h"
 #include "panels.h"
 
@@ -61,6 +62,7 @@ public:
     GeneratorBrowserPanel* generatorBrowser() { return generators_; }  // MG-256 "Generators" dock
     qt::PreviewPlayer* player() { return player_; }
     InstrumentPreviewPanel* instrumentPreview() { return instrumentPreview_; }  // MG-294
+    ComposerWorkbench* composerWorkbench() { return workbench_; }  // MG-293 "Composer workbench" dock
     void togglePlayback();
     void stopPlayback();
 
@@ -126,6 +128,7 @@ private:
     QTimer* autosave_;
     qt::PreviewPlayer* player_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
+    ComposerWorkbench* workbench_ = nullptr;
     bool playerStale_ = true;
     QString theme_ = "light";
     bool reducedMotion_ = false;

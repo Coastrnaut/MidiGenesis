@@ -90,6 +90,13 @@ mg_apply_flags(orchestration_core_check)
 add_test(NAME core.orchestration_standalone COMMAND orchestration_core_check)
 set_tests_properties(core.orchestration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_check: OK")
 
+# MG-293: Qt-free composer workbench check (plan storage, offline proposals, preview, approval gate), every preset.
+add_executable(composer_workbench_core_check core_standalone/composer_workbench_check.cpp)
+target_link_libraries(composer_workbench_core_check PRIVATE mg_core)
+mg_apply_flags(composer_workbench_core_check)
+add_test(NAME core.composer_workbench_standalone COMMAND composer_workbench_core_check)
+set_tests_properties(core.composer_workbench_standalone PROPERTIES PASS_REGULAR_EXPRESSION "composer_workbench_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
