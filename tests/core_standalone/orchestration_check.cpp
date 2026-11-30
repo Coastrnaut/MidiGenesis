@@ -18,6 +18,7 @@
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/theorist.h"
 #include "midigenesis/orchestration/transition_specialist.h"
+#include "midigenesis/orchestration/form_specialist.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -304,6 +305,35 @@ int main() {
         auto res = orch::proposeTransitions(*snap, req);
         CHECK(res.ok() && !res.candidates.empty() && res.candidates.front().outOfRange == 0);
         auto staged = fresh.state->stage(orch::transitionProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-214: form devices; a three-section plan has a review and a contrast candidate stages
+    {
+        CHECK(orch::formDeviceName(orch::FormDevice::Development) == "development");
+        auto fmPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS { ENERGY 0.3 }\nSECTION B 4 BARS { ENERGY 0.8 }\n"
+                                         "SECTION A2 4 BARS { ENERGY 0.5 }\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n");
+        CHECK(fmPlan.ok());
+        mg::mgl::Project fp;
+        fp.plan = *fmPlan.document;
+        auto fc = mg::mgl::compile(fp.plan);
+        CHECK(fc.ok());
+        fp.score = *fc.composition;
+        auto fresh = orch::CompositionState::create(fp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        const auto review = orch::analyseForm(*snap);
+        CHECK(review.error.empty() && review.sections.size() == 3 && review.climax == "B");
+        orch::FormRequest req;
+        req.device = "contrast";
+        req.section = "B";
+        req.reference = "A";
+        req.track = "LEAD";
+        req.candidates = 1;
+        auto res = orch::proposeForm(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty() && res.candidates.front().confirmed);
+        auto staged = fresh.state->stage(orch::formProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
     }
 

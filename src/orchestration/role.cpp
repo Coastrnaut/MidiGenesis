@@ -64,6 +64,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"analyse every section boundary (energy, pickups, fills, pauses, harmonic connection)", "report abrupt changes, hanging notes and out-of-range events",
           "bridge boundaries with catalog transition devices in the window only", "keep the planned engine and every other note unchanged"},
          {"boundary-linked transition review", "window bridge candidates", "transaction proposal"}, true, true},
+        {"form_specialist", "Form specialist",
+         {"classify sections as theme, return, development, contrast or empty by measured similarity", "check recurrence constraints and the climax",
+          "plan theme returns, contrasting sections, developments and the climax", "change only the allowed region and keep every locked note"},
+         {"section-linked form review", "form candidates", "transaction proposal", "plan_revision proposal"}, true, true},
     };
     return profiles;
 }

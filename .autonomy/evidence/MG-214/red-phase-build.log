@@ -1,0 +1,62 @@
+﻿# MG-214 red phase: test_orch_form and orchestration_core_check before form_specialist.cpp exists
+# source revision: 2b960d1189850606764afad3294904b91c24f230
+
+test_orch_form.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > __cdecl mg::orch::formDeviceName(enum mg::orch::FormDevice)" 
+(?formDeviceName@orch@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@W4FormDevice@12@@Z) 
+referenced in function "private: void __cdecl TestOrchForm::deviceNames(void)" (?deviceNames@TestOrchForm@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2f7586cc1d8077c\build\windows-msvc\tests\test_orch_form.vcxproj]
+test_orch_form.obj : error LNK2019: unresolved external symbol "class std::optional<enum mg::orch::FormDevice> __cdecl 
+mg::orch::formDeviceFromName(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > 
+const &)" (?formDeviceFromName@orch@mg@@YA?AV?$optional@W4FormDevice@orch@mg@@@std@@AEBV?$basic_string@DU?$char_traits@
+D@std@@V?$allocator@D@2@@4@@Z) referenced in function "private: void __cdecl TestOrchForm::deviceNames(void)" 
+(?deviceNames@TestOrchForm@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2f7586cc1d8077c\build\windows-msvc\tests\test_orch_form.vcxproj]
+test_orch_form.obj : error LNK2019: unresolved external symbol "class std::vector<struct 
+mg::orch::FormConstraint,class std::allocator<struct mg::orch::FormConstraint> > __cdecl 
+mg::orch::formConstraintsFromScheme(class std::basic_string<char,struct std::char_traits<char>,class 
+std::allocator<char> > const &,class std::vector<class std::basic_string<char,struct std::char_traits<char>,class 
+std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class 
+std::allocator<char> > > > const &,class std::basic_string<char,struct std::char_traits<char>,class 
+std::allocator<char> > *)" (?formConstraintsFromScheme@orch@mg@@YA?AV?$vector@UFormConstraint@orch@mg@@V?$allocator@UFo
+rmConstraint@orch@mg@@@std@@@std@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@4@AEBV?$vector@V?$basic_s
+tring@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@
+2@@std@@@2@@4@PEAV54@@Z) referenced in function "private: void __cdecl TestOrchForm::schemeParsing(void)" 
+(?schemeParsing@TestOrchForm@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2f7586cc1d8077c\build\windows-msvc\tests\test_orch_form.vcxproj]
+test_orch_form.obj : error LNK2019: unresolved external symbol "class std::optional<double> __cdecl 
+mg::orch::formSectionSimilarity(struct mg::Composition const &,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &)" (?formSectionSimilarity@orch@mg@@YA?AV?$optional@N@std@@A
+EBUComposition@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@4@1@Z) referenced in function "private: 
+void __cdecl TestOrchForm::emptyAndUnknown(void)" (?emptyAndUnknown@TestOrchForm@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2f7586cc1d8077c\build\windows-msvc\tests\test_orch_form.vcxproj]
+test_orch_form.obj : error LNK2019: unresolved external symbol "struct mg::orch::FormReview __cdecl 
+mg::orch::analyseForm(struct mg::orch::Snapshot const &,struct mg::orch::FormOptions const &,struct 
+mg::orch::RoleContext const &)" 
+(?analyseForm@orch@mg@@YA?AUFormReview@12@AEBUSnapshot@12@AEBUFormOptions@12@AEBURoleContext@12@@Z) referenced in 
+function "private: void __cdecl TestOrchForm::climaxCandidate(void)" (?climaxCandidate@TestOrchForm@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2f7586cc1d8077c\build\windows-msvc\tests\test_orch_form.vcxproj]
+test_orch_form.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl 
+mg::orch::formReviewToJson(struct mg::orch::FormReview const &)" 
+(?formReviewToJson@orch@mg@@YA?AVJson@2@AEBUFormReview@12@@Z) referenced in function "private: void __cdecl 
+TestOrchForm::providerCommentary(void)" (?providerCommentary@TestOrchForm@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2f7586cc1d8077c\build\windows-msvc\tests\test_orch_form.vcxproj]
+test_orch_form.obj : error LNK2019: unresolved external symbol "struct mg::orch::FormResult __cdecl 
+mg::orch::proposeForm(struct mg::orch::Snapshot const &,struct mg::orch::FormRequest const &,struct 
+mg::orch::RoleContext const &)" 
+(?proposeForm@orch@mg@@YA?AUFormResult@12@AEBUSnapshot@12@AEBUFormRequest@12@AEBURoleContext@12@@Z) referenced in 
+function "public: __cdecl `private: void __cdecl TestOrchForm::badRequests(void)'::`2'::<lambda_1>::operator()(struct 
+mg::orch::FormRequest)const " (??R<lambda_1>@?1??badRequests@TestOrchForm@@AEAAXXZ@QEBA@UFormRequest@orch@mg@@@Z) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2f7586cc1d8077c\build\windows-msvc\tests\test_orch_form.vcxproj]
+test_orch_form.obj : error LNK2019: unresolved external symbol "struct mg::orch::ChangeRequest __cdecl 
+mg::orch::formProposal(struct mg::orch::Snapshot const &,struct mg::orch::FormCandidate const &)" 
+(?formProposal@orch@mg@@YA?AUChangeRequest@12@AEBUSnapshot@12@AEBUFormCandidate@12@@Z) referenced in function 
+"private: void __cdecl TestOrchForm::climaxCandidate(void)" (?climaxCandidate@TestOrchForm@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2f7586cc1d8077c\build\windows-msvc\tests\test_orch_form.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2f7586cc1d8077c\build\windows-msvc\Release\test_orch_form.exe : fatal 
+error LNK1120: 8 unresolved externals 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2f7586cc1d8077c\build\windows-msvc\tests\test_orch_form.vcxproj]
+
+
+exit code: 1
