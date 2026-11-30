@@ -1,37 +1,59 @@
 # Engines guide
 
-MidiGenesis composes with deterministic algorithmic engines that are always available offline. Optional AI
-is an add-on that is off by default. In version 0.1.0 no model is approved and no shipped code path
-contacts one.
+MidiGenesis composes with deterministic algorithmic engines that are always available offline. Optional language
+models (Claude over the official API, or a local OpenAI-compatible server) can plan a piece, but the notes are always
+written by these engines. Nothing on this page needs a network connection.
 
 ## Algorithmic strategies
 
-`midigenesis catalog` lists every registered strategy as `id`, `category`, version and name. The last line
-is the total (`292 strategies`, checked by the `cli.catalog` test). The full table, with roles, parameter
-ranges, provenance and a fixture hash for each strategy, is
-[docs/catalog/strategies.md](../catalog/strategies.md). `test_catalog` checks that every strategy is valid
-and that no two are aliases (no two produce the same output from the same random stream).
+The catalog holds <!--count:strategies-->292 strategies; each is a distinct, versioned, parameterised generator with
+roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
+and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
+searches them by text, category, role and seed policy. The full table is
+[docs/catalog/strategies.md](../catalog/strategies.md); the [catalog overview](../catalog/README.md) has worked
+examples. `test_catalog` checks every strategy and that no two are aliases (no two produce the same output from the
+same random stream); the semantic-diversity check compares them across seeds and contexts.
 
-| Family (catalog categories) | Count | Examples |
+| Family | Catalog categories | Examples |
 |---|---|---|
-| Melody, motif, phrase, technique | 18 | contour phrases (arch, wave, ...), motif sequences, inversion and retrograde answers, call and response, hocket, tintinnabuli |
-| Sequence, math | 20 | Fibonacci, Recaman, Thue-Morse, Collatz and other integer sequences; Fourier contour, Lissajous |
-| Stochastic, chaos | 16 | Markov melodies, 1/f, Brownian and Levy-flight walks; logistic-map, Lorenz, Henon melodies |
-| Automata, L-system, fractal | 13 | Rule 30/90/110 and Game of Life, L-system dragon curve and plant, Mandelbrot escape melody |
-| Rhythm, drums, groove | 13 | Euclidean layers, additive meter, polyrhythms, son clave, drum styles, swung riff |
-| Bass, accompaniment, arpeggio | 20 | walking, octave, pedal and tresillo bass; Alberti, block and broken comping; eight arpeggiators |
-| Canon, counterpoint, serial, minimalism | 10 | crab and mirror canons, first-species counterpoint, twelve-tone row, isorhythm, phasing |
-| Ambient, texture, spectral, transition, search | 8 | drone fifths, voice-led pads, harmonic-series melody, riser build, beam-search melody |
+| Melody and phrase | melody, motif, phrase, technique, expectation, search | contour phrases, motif sequences and answers, constrained and beam-search melodies |
+| Harmony and voice leading | progression, tonal, voice_leading | progression grammars, tonal motion, voice-leading optimisation |
+| Counterpoint and canon | counterpoint, canon, serial | species counterpoint, canons at intervals, augmentation and diminution, fugal exposition, twelve-tone rows |
+| Rhythm, drums and groove | rhythm, drums, groove | Euclidean layers, additive meter, polyrhythms, drum styles, micro-timing grooves |
+| Bass, accompaniment, arpeggio | bass, accompaniment, arpeggio | walking and pedal bass, comping textures, arpeggiators |
+| Mathematical and generative | sequence, math, stochastic, chaos, automata, lsystem, fractal, graph | integer sequences, Markov and random walks, logistic map and Lorenz, cellular automata, L-systems, graph walks |
+| Minimalism, spectral, texture | minimalism, spectral, ambient, texture | phasing and additive processes, harmonic-series melodies, drones and pads |
+| Form, energy, orchestration, expression | form, energy, transition, orchestration, idiom, expression | form builders, energy arcs, risers and fills, orchestration textures, instrument idioms, dynamics |
 
-The counts come from the category column of the catalog and add up to 118.
+Pick a strategy for a role when composing with `generate --strategy ROLE=ID[,ROLE=ID]`, preview one with
+`midigenesis preview ID`, or chain several with a [generator pipeline](generator-pipelines.md).
 
-## Genre presets
+```console mg-verify
+$ midigenesis generate --preset techno --form a:8 --seed 4 --strategy lead=contour_wave --out lead.mid
+wrote lead.mid bars=8 ...
+...
+track lead strategy=contour_wave notes=...
+```
 
-Each preset sets a form, harmony style, tempo range, track roles and the strategy used for each role. The
-presets come from [include/midigenesis/generators/song.h](../../include/midigenesis/generators/song.h) and
-`src/generators/song.cpp`. `test_song` checks that all 10 produce valid MIDI.
+## Genre presets and profiles
 
-| `--preset` | Character |
+`--preset` accepts <!--count:presets-->52 genre profiles: the 10 historical presets below (unchanged since round 1)
+and the profiles added in MG-250, each with its family, metre, tempo range, form and the strategy for each role.
+`midigenesis presets` lists them (id, family, metre, default tempo, name); [genre profiles](genre-profiles.md)
+documents every one. Profiles describe generic stylistic conventions; none names or imitates an artist or a work.
+
+```console mg-verify
+$ midigenesis presets
+progressive_trance	electronic	4/4	128	Progressive trance	historical
+...
+folk_waltz	acoustic	3/4	96	Folk waltz
+...
+52 presets
+$ midigenesis generate --preset folk_waltz --form verse:8 --seed 2 --out waltz.mid
+wrote waltz.mid bars=8 ...
+```
+
+| Historical `--preset` | Character |
 |---|---|
 | `progressive_trance` | four-on-the-floor, long builds, recurring lead theme (default) |
 | `techno` | hypnotic, percussive, pedal bass, layering |
@@ -45,7 +67,7 @@ presets come from [include/midigenesis/generators/song.h](../../include/midigene
 | `experimental` | chaotic melodies, automaton harmony, Euclidean percussion |
 
 `generation_settings.json` in every bundle records which strategy played each role, for example
-`"lead": "contour_arch"`.
+`"lead": "contour_arch"`. [Arrangement templates](arrangement-templates.md) describe the section forms.
 
 ## Determinism, seeds and reproduction
 
@@ -63,36 +85,35 @@ presets come from [include/midigenesis/generators/song.h](../../include/midigene
 
 ## Prompts
 
-`generate --prompt` and the studio wizard's *Apply prompt* turn text into a request with an offline,
-rule-based parser. Explicit options such as `--preset`, `--tempo` and `--key` override what the parser
-reads from the text. No model is involved, and the output always reports `engine=algorithmic`.
+`generate --prompt` turns text into a request with an offline, rule-based parser. Explicit options such as
+`--preset`, `--tempo` and `--key` override what the parser reads from the text. The command-line tool never contacts
+a model, and its output always reports `engine=algorithmic`.
 
-## Optional AI (off by default)
+## Optional language models (off by default)
 
-Round 2 policy: Claude over HTTPS and explicitly approved general-purpose LLM connections are allowed only through the explicit network modes and allowlist (MG-139), alongside local Qwen. Specialized neural music models were removed from active scope (MG-138). No training or model downloads. See [AutoCreator](../../autocreator.md) and [research](../research/round2-musical-intelligence.md).
+Round 2 uses general-purpose language models as planners for MidiGenesis' own engines; see
+[API and MCP setup](api-mcp-setup.md) and [provider operations](provider-operations.md).
 
-- **Local LLM endpoint.** The studio's *Models* panel accepts an OpenAI-compatible endpoint on this machine
-  (`127.0.0.1`, `::1` or `localhost`). Networking is off by default: choose *Local only* (or *Approved
-  remote*) as the network mode first (MG-139, see [security](../security.md)). Accepting the URL does not
-  contact it.
-  In 0.1.0 neither the CLI nor the studio sends planning requests to an endpoint. The client and its
-  fallback logic exist and are tested against mock servers only. A real run with a local model (Qwen
-  profile in [models/profiles/qwen.json](../../models/profiles/qwen.json)) is `blocked` (MG-063
-  real-validation).
-- **Mock versus real.** Mock providers report `isMock() == true` and the provenance `mock`. Real providers
-  record `llm:<model>@<endpoint>`. The ledger never accepts mock-only evidence as a real-model result.
-- **Specialized neural music models were removed in round 2** (MG-138). MidiGenesis uses general-purpose
-  LLMs (optional local endpoint now, Claude in later round-2 features) to drive its own deterministic engines;
-  it does not ship, download or connect symbolic-music neural models, and has no model tokenizer. The
-  historical round-1 candidate list is kept in [docs/archive/round1-neural-candidates.json](../archive/round1-neural-candidates.json).
-  Old requests or projects that name a `neural:*` engine still work: routing uses the track's algorithmic
-  fallback and records "legacy neural engine removed (round 2)". The *Models* panel lists manifest entries
-  read-only; entries of a removed kind show as unsupported and can never be enabled.
-- **SoundFonts / FluidSynth.** None bundled
-  ([models/manifests/soundfonts.json](../../models/manifests/soundfonts.json) stays empty). By default audio
-  previews use the built-in oscillator synth. A user-installed FluidSynth library and a SoundFont approved by
-  SHA-256 can be selected in the studio's Instrument preview panel (MG-294,
-  [instrument-preview.md](instrument-preview.md)); the CLI always uses the oscillator.
+- **Providers.** In the studio's *Models* panel choose a network mode (*Local only* or *Approved remote*), then
+  Claude (official API, key in Windows Credential Manager or a key file you keep) or a local OpenAI-compatible server
+  such as LM Studio. Accepting a URL does not contact it; each destination and model asks for consent first.
+- **What a model does.** *Generate > Compose...* with a prompt sends a minimised, previewable request and receives a
+  structured plan (form, harmony, tracks with engine ids from this catalog); the plan is validated, repaired with
+  at most one follow-up turn, and composed by the engines. If no valid plan arrives, the offline rule-based planner
+  is used instead; there is never a silent switch to another provider.
+- **Mock versus real.** Mock providers report `isMock() == true` and the provenance `mock`; they are used only in
+  tests and never count as real model results. A real local-model run is recorded (MG-128); a real Claude smoke run
+  is owner-run and pending (MG-181).
+- **MCP.** The `midigenesis_mcp` server lets an MCP host call MidiGenesis tools directly ([API and MCP setup](api-mcp-setup.md)).
+- **Specialized neural music models were removed in round 2** (MG-138). MidiGenesis does not ship, download or
+  connect symbolic-music neural models and has no model tokenizer. The historical round-1 candidate list is kept in
+  [docs/archive/round1-neural-candidates.json](../archive/round1-neural-candidates.json). Old requests or projects
+  that name a legacy `neural:*` engine still work: routing uses the track's algorithmic fallback and records
+  "legacy neural engine removed (round 2)".
+- **SoundFonts / FluidSynth.** None bundled ([models/manifests/soundfonts.json](../../models/manifests/soundfonts.json)
+  stays empty). Audio previews use the built-in oscillator synth by default. A user-installed FluidSynth library and
+  a SoundFont approved by SHA-256 can be selected in the studio's instrument preview
+  ([instrument-preview.md](instrument-preview.md)); the command-line tool always uses the oscillator.
 
 ## Extension SDK
 

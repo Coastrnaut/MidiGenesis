@@ -389,6 +389,13 @@ if(Python3_FOUND)
     add_test(NAME governance.research_backlog COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/research_backlog.py" check)
     set_tests_properties(governance.research_backlog PROPERTIES PASS_REGULAR_EXPRESSION "research backlog: OK")
     add_test(NAME governance.research_backlog_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_backlog.py")
+    # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
+    # removed-model rule, internal links, sample compositions) and its negative self-test.
+    add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"
+        --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:metric_tool>)
+    set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*; 0 defects")
+    add_test(NAME docs.check_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_docs_check.py" $<TARGET_FILE:midigenesis>)
+    set_tests_properties(docs.check_negative PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
     add_test(NAME oracle.rng_reference COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/xoshiro_oracle.py" 0)
     set_tests_properties(oracle.rng_reference PROPERTIES PASS_REGULAR_EXPRESSION "^0x99ec5f36cb75f2b4 ")
     set_tests_properties(governance.ledger_validator PROPERTIES RUN_SERIAL TRUE)
@@ -519,6 +526,11 @@ set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
 set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
+# MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
+add_test(NAME cli.presets COMMAND midigenesis presets)
+set_tests_properties(cli.presets PROPERTIES PASS_REGULAR_EXPRESSION "progressive_trance\t[a-z]+\t4/4\t.*historical.*\n[0-9]+ presets")
+add_test(NAME cli.presets_rejects_arguments COMMAND midigenesis presets extra)
+set_tests_properties(cli.presets_rejects_arguments PROPERTIES WILL_FAIL TRUE)
 # MG-252: describe/run one strategy by id; select strategies per role when composing (one per role group + negatives).
 add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
 set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")

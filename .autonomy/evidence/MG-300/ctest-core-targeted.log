@@ -1,0 +1,21 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a8d43953be5ba3828/build/windows-msvc-core
+    Start  43: policy.repo_hygiene
+    Start  49: governance.active_scope_negative
+    Start  50: governance.active_scope
+    Start  64: docs.check
+    Start  65: docs.check_negative
+    Start  99: cli.catalog
+    Start 104: cli.presets
+    Start 105: cli.presets_rejects_arguments
+1/8 Test #105: cli.presets_rejects_arguments ......   Passed    0.01 sec
+2/8 Test #104: cli.presets ........................   Passed    0.01 sec
+3/8 Test  #99: cli.catalog ........................   Passed    0.05 sec
+4/8 Test  #49: governance.active_scope_negative ...   Passed    1.11 sec
+5/8 Test  #65: docs.check_negative ................   Passed    2.77 sec
+6/8 Test  #50: governance.active_scope ............   Passed    3.46 sec
+7/8 Test  #43: policy.repo_hygiene ................   Passed   17.36 sec
+8/8 Test  #64: docs.check .........................   Passed   31.12 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =  31.17 sec

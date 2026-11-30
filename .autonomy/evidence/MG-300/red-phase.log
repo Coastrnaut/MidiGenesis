@@ -1,0 +1,6 @@
+﻿# MG-300 red phase: self-test run before scripts/docs_check.py existed
+source_revision: fe8d14049c71b16000fcd65fcf7b866d006bd9a5 (plus uncommitted test)
+command: python -I tests/scripts/test_docs_check.py <midigenesis.exe>
+exit: 1
+--- output ---
+FAIL checker missing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a8d43953be5ba3828\scripts\docs_check.py

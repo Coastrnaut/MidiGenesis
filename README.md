@@ -6,44 +6,58 @@
 ![Qt](https://img.shields.io/badge/GUI-Qt%206-green)
 
 An open-source, local-first music composition engine for generating original, editable multitrack MIDI
-using music theory, procedural algorithms, optional generative AI and evolutionary refinement.
+using music theory, procedural algorithms, optional language models and evolutionary refinement.
 
-It has three parts: a Qt-free C++20 core (`mg_core`), a command-line tool (`midigenesis`) and a Qt 6
-Widgets studio (`midigenesis_studio`). Composition is offline and deterministic: the same request and seed
-give byte-identical MIDI. Nothing is downloaded and, by default, no network is used: networking is off until you choose a mode in the studio's Models panel (local only, or explicitly allowlisted HTTPS providers). See [security](docs/security.md).
+It has four parts: a Qt-free C++20 core (`mg_core`), a command-line tool (`midigenesis`), a Qt 6 Widgets studio
+(`midigenesis_studio`) and a local MCP server (`midigenesis_mcp`). Composition is offline and deterministic: the
+same request and seed give byte-identical MIDI. Nothing is downloaded and, by default, no network is used:
+networking is off until you choose a mode in the studio's *Models* panel (local only, or explicitly allowlisted
+HTTPS providers such as the Claude API). See [security](docs/security.md).
+
+## What it does today
+
+- **Engines.** <!--count:strategies-->292 catalog strategies (melody, harmony, counterpoint and canon, rhythm and
+  groove, bass, accompaniment, arpeggio, mathematical, stochastic, automata, spectral, form, orchestration,
+  expression, transitions) and <!--count:presets-->52 genre profiles. See the [engines guide](docs/guides/engines.md).
+- **MGL.** A plan language with validator, formatter, compiler, decompiler, patches and previews
+  ([MGL reference](docs/mgl/README.md)); MGL 1 has <!--count:mgl-constructs-->126 constructs.
+- **Evaluation.** <!--count:metrics-->110 explained metrics with calibration, multiobjective ranking and an evaluation
+  view ([metrics](docs/metrics/README.md)); evolution, mutation and crossover catalogs and resumable campaigns.
+- **Language models (optional).** Claude over the official API, or a local OpenAI-compatible server such as
+  LM Studio, plan pieces that MidiGenesis' own engines then compose; budgets, consent, privacy filtering, audit and
+  replay apply ([API and MCP setup](docs/guides/api-mcp-setup.md)). A real local-model run is recorded (MG-128).
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->69 tools for inspection, generation, harmony, melody,
+  rhythm, arrangement, evaluation, evolution, transactional edits and export, behind explicit grants.
+- **Studio.** Timeline, piano roll, chords, tracks with mute, solo and locks, transport, variations, library, MGL
+  editor, evaluation dock, provider settings, instrument preview with a user-installed FluidSynth and an approved
+  SoundFont ([instrument preview](docs/guides/instrument-preview.md)).
+- **Export.** MIDI, per-track MIDI, MusicXML (validated against the official 4.0 XSD in CTest), oscillator WAV
+  preview, reproducible bundles, audiovisual packages with a frame-accurate visual feed that an optional, locally
+  installed projectM can render ([visual bridge](docs/guides/visual-bridge.md)).
 
 ## Status
 
-Version 0.1.0, native Windows x64. The [AutoCreator plan](autocreator.md) now defines 301 cumulative features: 136 historical (132 passed, 4 blocked at baseline), 165 new pending features. Round 2 focuses on optional Claude and local general-purpose LLM composition, MGL, MCP, musical quality, expanded strategies and evaluation. Networking stays off by default; remote HTTPS providers are possible only through an explicit network mode and allowlist (MG-139), and the Claude transport itself is still being implemented.
-Gate states live in [`.autonomy/ledger.json`](.autonomy/ledger.json). Every feature, with its tests and
-evidence, is listed in [docs/guides/feature-evidence.md](docs/guides/feature-evidence.md).
-
-**Round 1 passing automated gates (132 of 136, recorded baseline):** MIDI read/write/validate, the score model, theory, 118 algorithmic
-strategies, 10 genre presets, analysis and quality metrics, evolution and resumable campaigns, an offline
-oscillator renderer, the export bundle, visual-event and audiovisual export, the studio (timeline, piano roll,
-chords, tracks, transport, variations, library, extensions), the CLI, fuzzing, the SBOM and the Windows ZIP
-package. Hosted Windows CI is green since round 2 (MG-142, run 46370442125; the historical MG-008 record stays as written). Blocked (owner action): formal MusicXML XSD validation (MG-102), historical real LLM/neural model
-run (MG-128; active scope replaced by new Claude/Qwen validation) and the release candidate (MG-135). Full status: [final report](docs/final-report.md).
+Version 0.1.0, native Windows x64. The [AutoCreator plan](autocreator.md) defines 301 cumulative features: 136
+historical round-1 features and 165 round-2 features. Gate states live in
+[`.autonomy/ledger.json`](.autonomy/ledger.json); every feature with its tests and evidence is listed in
+[feature evidence](docs/guides/feature-evidence.md), and the owner's open decisions in the
+[owner review](docs/round2-owner-review.md). Hosted Windows CI (GitHub Actions) builds and tests every push to main.
 
 **Not done or not verified (claims we do not make):**
 
 | Area | State |
 |---|---|
-| DAW import (FL Studio, Ableton, Cubase, REAPER) | Never observed: no DAW on the reference host. See [DAW compatibility](docs/guides/daw-compatibility.md) |
-| LLM composition | Claude/MCP and MGL are planned; existing local LLM path mock-tested only. Specialized neural model candidates are legacy, being removed from active scope; none bundled |
-| MusicXML | Well-formedness and structure are checked. Formal MusicXML 4.0 XSD validation is pending (MG-102 `blocked`) |
-| Audio | The oscillator render is real. Audibility on a local speaker has not been confirmed by a person. FluidSynth/SoundFonts are not approved |
-| Packaging | Install and ZIP pass a clean-PATH launch on the dev host. A clean Windows VM run is pending; distribution is on license hold ([review register](docs/licenses/review-register.md)) |
-| CI | The workflow is committed but has never run (historically not run; current Actions status must be checked) |
-| Listening / accessibility | No human listening test and no manual screen-reader review yet |
-| Long runs / visualizers | No overnight campaign run (a 48 s real campaign was measured); no VisualCore/projectM/video integration |
-
-Round 2 research: [literature and experiment plan](docs/research/round2-musical-intelligence.md). All new features are pending; no quality improvement or real Claude run is claimed.
+| Still being implemented | MCP host configuration, tool fuzzing and quotas, tool-count target and end-to-end host run (MG-198..MG-201); agent coordination, critique iteration, context compression and the composer session UI (MG-218..MG-221); provider studio and composer workbench (MG-292, MG-293); MIDI production enhancements (MG-295); offline and cloud regression (MG-297, MG-298); packaging and licensing (MG-299) |
+| Real provider runs | A real local-model run is recorded (MG-128). A real Claude API smoke run is owner-run and pending (MG-181) |
+| Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
+| DAW import | Never observed: no DAW on the reference host. See [DAW compatibility](docs/guides/daw-compatibility.md) |
+| Packaging | The release candidate on a clean machine is blocked (MG-135); no release has been published |
+| Removed scope | Specialized neural music models were removed in round 2 (MG-138); none is bundled, downloaded or used |
 
 ## Quick start
 
-Full walkthrough: [docs/guides/build.md](docs/guides/build.md). You need Visual Studio 2026 (or 2022) with the
-C++ workload, CMake 3.25 or newer, and Qt 6.5 or newer for MSVC x64.
+Full walkthrough: [build guide](docs/guides/build.md). You need Visual Studio 2026 (or 2022) with the C++ workload,
+CMake 3.25 or newer, and Qt 6.5 or newer for MSVC x64.
 
 ```powershell
 cmake --preset windows-msvc
@@ -51,15 +65,25 @@ cmake --build --preset windows-msvc-release
 ctest --preset windows-msvc-release
 
 $mg = ".\build\windows-msvc\Release\midigenesis.exe"
-& $mg generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out song.mid --project song.mgproj
-& $mg validate song.mid
-& $mg export song.mgproj --dir out --name MySong
-& $mg reproduce out\MySong\generation_settings.json      # prints "identical: ..."
-
 $env:PATH = "C:\Qt\6.11.1\msvc2022_64\bin;$env:PATH"    # your Qt kit; the installed package ships Qt
 .\build\windows-msvc\Release\midigenesis_studio.exe      # studio: Generate > Compose... (Ctrl+G)
 ```
 
+With `midigenesis` standing for `& $mg`, a first song, checked by the documentation checker against the current
+build:
+
+```console mg-verify
+$ midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out song.mid --project song.mgproj
+wrote song.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
+$ midigenesis validate song.mid
+...
+$ midigenesis export song.mgproj --dir out --name MySong
+bundle ...MySong files=19
+$ midigenesis reproduce out/MySong/generation_settings.json
+identical: identical canonical MIDI
+```
+
+Short pieces made this way, with their exact commands and hashes, are in [sample compositions](docs/samples/README.md).
 Batch examples: [examples/](examples/README.md).
 
 ## Documentation
@@ -67,21 +91,30 @@ Batch examples: [examples/](examples/README.md).
 | Guide | Contents |
 |---|---|
 | [Build and install](docs/guides/build.md) | Fresh Windows 11 setup, presets, tests, install, ZIP package |
-| [Tutorial](docs/guides/tutorial.md) | Your first song with the CLI and in the studio |
-| [Engines](docs/guides/engines.md) | Strategy families, presets, seeds, optional AI, extension SDK |
+| [Tutorial](docs/guides/tutorial.md) | Your first song with the command line and in the studio |
+| [Engines](docs/guides/engines.md) | Strategy families, genre profiles, seeds and reproduction, optional models, extension SDK |
+| [API and MCP setup](docs/guides/api-mcp-setup.md) | Claude and local model providers; registering the MCP server in a host |
+| [MGL reference](docs/mgl/README.md) | The plan language, its commands and generated reference pages |
+| [Strategy catalog](docs/catalog/README.md) | Every strategy and genre profile, with fixtures |
+| [Metrics](docs/metrics/README.md) | Metric catalog, calibration, ranking and evaluation view |
+| [Sample compositions](docs/samples/README.md) | Four short pieces generated by MidiGenesis, reproducible by SHA-256 |
+| [Provider operations](docs/guides/provider-operations.md) | Keys, budgets, resilience, LM Studio, privacy, audit and replay |
+| [Instrument preview](docs/guides/instrument-preview.md), [visual bridge](docs/guides/visual-bridge.md) | FluidSynth preview and the projectM feed |
 | [Troubleshooting](docs/guides/troubleshooting.md) | Exit codes, Qt problems, recovery journal, library database |
 | [Feature evidence](docs/guides/feature-evidence.md) | Every MG ID with its state, tests and evidence (generated) |
 | [DAW compatibility](docs/guides/daw-compatibility.md) | Automated checks and the manual import procedure |
-| [Strategy catalog](docs/catalog/strategies.md) | All 292 strategies with parameters and fixture hashes |
-| [Experimental protocol](docs/protocol/protocol.md) | Frozen round-2 preregistration, sealed holdout prompts, reproducibility manifest; human listening evidence pending (owner-run) |
-| [Owner review](docs/round2-owner-review.md) | Generated list of blocked features, real-validation sub-gates and autonomous decisions awaiting the owner |
+| [Experimental protocol](docs/protocol/protocol.md) | Frozen round-2 preregistration, sealed holdout prompts, reproducibility manifest |
 | [Licenses](docs/licenses/THIRD_PARTY_NOTICES.md) | Third-party notices and [dependencies](docs/licenses/dependencies.json) |
+
+The documentation is checked by `scripts/docs_check.py` (CTest `docs.check`): verified command examples, counts,
+generated MGL pages, sample hashes, links, and the rule that no removed model is described as active.
 
 ## Contributing
 
 Contributions are welcome. Please discuss significant changes first, follow the engineering specifications,
 and include tests and dependency/license provenance. If you change the ledger, regenerate the evidence table
-with `python scripts/feature_evidence.py`.
+with `python scripts/feature_evidence.py`. If you change documented commands or counts, run the documentation
+checker (`ctest --preset windows-msvc-release -R "^docs\."`).
 
 ## License
 
