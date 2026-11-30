@@ -29,4 +29,28 @@ void registerHarmonyTools(ToolRegistry& r);
 // melody.apply_motif (candidate write via replace_motif) (MG-189). Contract: specs/189-mg-189-melody-tools/contracts/melody-tools.md
 void registerMelodyTools(ToolRegistry& r);
 
+// rhythm.drums|groove|accent|polyrhythm|fill (read only; every event inside the requested passage, which reports its meter and
+// bar count, with a preservation record) and rhythm.apply (candidate write; drums/percussion strategies only; meters, sections and
+// total bars of the candidate checked against the base) (MG-190). Contract: specs/190-mg-190-rhythm-tools/contracts/rhythm-tools.md
+void registerRhythmTools(ToolRegistry& r);
+
+// arrangement.roles|density|orchestrate (read only over a project or candidate; orchestration is a preview on a copy of the
+// unlocked parts), arrangement.templates|sections|transition (read only, catalog) and arrangement.apply (candidate write; part
+// settings via adjust_track; change scope verified, candidate discarded when anything outside the named parts changed) (MG-191).
+// Contract: specs/191-mg-191-arrangement-tools/contracts/arrangement-tools.md
+void registerArrangementTools(ToolRegistry& r);
+
+// evaluate.gate|metrics|diagnose|compare|uncertainty (read only over a project or candidate). Measuring tools refuse a score
+// with structural validation errors (mcp.evaluate.invalid_score) and every measuring result carries assessment
+// {aesthetic_judgement: false}: metric values are estimates of measurable properties, never quality judgements (MG-192).
+// Contract: specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md
+void registerEvaluationTools(ToolRegistry& r);
+
+// evolve.operators (read only, catalog), evolve.rank|mutate|recombine|refine (read only; previews on copies) and evolve.search
+// (candidate write): a bounded, seeded search over region regenerations expressed as MGL transactions, with hard caps
+// (population <= 16, generations <= 8, evaluations <= 64, kept candidates <= 4), full lineage and deterministic replay; stored
+// candidates are created only through the workspace transaction path and carry their transaction (MG-193).
+// Contract: specs/193-mg-193-evolution-tools/contracts/evolution-tools.md
+void registerEvolutionTools(ToolRegistry& r);
+
 }  // namespace mg::mcp

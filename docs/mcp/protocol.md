@@ -221,6 +221,83 @@ Contract: `specs/189-mg-189-melody-tools/contracts/melody-tools.md`.
   and `rhythm` (fractions of a whole note) through an MGL `replace_motif` transaction; tracks that play the theme without an
   engine are re-tiled, locked tracks and sections are refused, the base revision must match; the project and files are unchanged.
 
+## Rhythm tools (MG-190)
+
+Contract: `specs/190-mg-190-rhythm-tools/contracts/rhythm-tools.md`.
+
+- Read-only (`catalog.read`) over a passage = ticks [start of `start_bar`, start of `start_bar + bars`) in the stated meter
+  (MG-187 `meter`, `bpm`, `start_bar`, `bars`): `rhythm.drums` (drum style, `energy`, `ghost_notes`, `fill_at_end`; seeded),
+  `rhythm.groove` (a given line with exactly one of `template` — groove templates, every note stays in its bar — or `feel` — the
+  `gv_*` feel transformations, input pitches and durations kept, ghost notes may be added; `amount`; seeded), `rhythm.accent`
+  (velocity only: `metric`, `backbeat` or `euclidean` with `pulses`/`steps`/`rotation`), `rhythm.polyrhythm` (2..4 `ratios` over
+  cycles of `cycle_bars` bars, exact onsets; inexact divisions refused with `gen.inexact_poly`) and `rhythm.fill` (`window_beats`
+  ending exactly at the passage end).
+- Meter and duration preserved: every result reports `passage` {`meter`, `start_tick`, `end_tick`, `bars`, `ticks_per_bar`}
+  (`end_tick - start_tick == bars × ticks_per_bar`) and `preservation` {`meter_unchanged`, `span_ticks`, `notes_in`, `notes_out`,
+  `dropped`, `shortened`, `added`, `max_onset_shift`, `bar_changes`}; every note lies inside the passage (generator output outside is
+  dropped or shortened and counted). Given lines must lie inside the passage (`mcp.rhythm.span`).
+- `rhythm.apply` (candidate_write; `candidate.write`, `score.read`): `adjust_track {engine}` + `regenerate_phrase {seed}` like
+  `generator.apply`, with `strategy` restricted to the live catalog's drums/percussion strategies; the candidate's plan meters,
+  sections, compiled meters and total bars are compared with the base (`preservation`) and a mismatch discards it
+  (`mcp.rhythm.meter_changed`). Locks and the base revision are enforced by the transaction engine; nothing is written to disk.
+
+## Arrangement tools (MG-191)
+
+Contract: `specs/191-mg-191-arrangement-tools/contracts/arrangement-tools.md`.
+
+- Read-only over an opened project or candidate (`score.read`): `arrangement.roles` (per part role, engine, notes, pitch range,
+  expected register = the role's orchestration lane — absent for drums and percussion — and `out_of_lane`; distinct `roles` and
+  `role_count`), `arrangement.density` (page of sections: bar range, beats, per part onsets and onsets per beat, `active_roles`) and
+  `arrangement.orchestrate` (preview of the orchestration pass — octave moves into lanes, thinning beyond each lane's per-beat
+  budget measured with the first bar's beat, clash resolution — on a copy of the unlocked parts: `pitches_moved`,
+  `notes_thinned`, `skipped_locked`, `clashes_before`/`clashes_after`; nothing stored).
+- Read-only catalog (`catalog.read`): `arrangement.templates` (paged catalog, optional `family`), `arrangement.sections` (exactly
+  one of `template` id/alias or `spec` "label:bars:energy:ROLES,..."; 1-based inclusive bar ranges, roles (empty = all), total
+  bars, beats, minutes at `tempo`) and `arrangement.transition` (`kind` fill|pickup|riser|bridge over `window_beats` ending at
+  `boundary_bar`, optional `next_key`; every event inside `window`).
+- `arrangement.apply` (candidate_write; `candidate.write`, `score.read`): `changes` 1..16 {`track`, `mute`, `program`, `channel`,
+  `transpose`, `velocity_offset`} as one MGL transaction of `adjust_track` operations (locks, base revision). Change scope: every
+  part not named, the sections, chords and meters must be identical in the candidate, otherwise it is discarded
+  (`mcp.arrangement.scope`); the result reports `scope` {`declared`, `changed`, `unchanged`}. Seven-role test:
+  `test_mcp_arrangement`.
+
+## Evaluation tools (MG-192)
+
+Contract: `specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md`. All read-only (`score.read`) over an opened project
+or candidate; nothing in the session changes.
+
+- `evaluate.gate`: hard gate (structural validity, optional `required_roles`, `exact_bars`, `enforce_ranges`; a candidate is checked
+  against its project's locked material, `lock_reference: project`); `passed`, counts and at most 200 diagnostics. Never refuses.
+- Measuring tools — `evaluate.metrics` (symbolic registered metrics, paged, `family`/`ids` filters, optional `style` interpreted
+  against the MG-273 calibrated band when available, else the MG-261 advisory range: `fit`, `fit_source`), `evaluate.diagnose`
+  (MG-272 localization: flagged bar/part/phrase slices with note ids, confidence and advisory suggestions never applied),
+  `evaluate.compare` (project or `candidate_a` versus `candidate_b`: MG-276 differences; with `objectives` the MG-274 dominance
+  relation on those objectives only) and `evaluate.uncertainty` (MG-273 sensitivity sweep, `steps` 1..6, confidence summary).
+- Reject invalid score: measuring tools validate the score first and refuse a score with structural errors
+  (`mcp.evaluate.invalid_score`, e.g. `score.invalid_pitch`); invalid objectives are refused (`mcp.evaluate.bad_objective`,
+  `mcp.evaluate.unknown_metric`).
+- No aesthetic certainty claim: every measuring result carries `assessment` {`aesthetic_judgement`: false, `statement`}; unknown
+  metric values are omitted (never reported as 0); descriptions and results use no quality wording.
+
+## Evolution tools (MG-193)
+
+Contract: `specs/193-mg-193-evolution-tools/contracts/evolution-tools.md`.
+
+- `evolve.search` (candidate_write; `candidate.write`, `score.read`): bounded search over region regenerations. `genes` 1..4
+  {`track`, `section` | `from_bar`+`to_bar`, `strategies` 1..8}; a genome picks a strategy and a seed per gene and is the MGL
+  transaction `adjust_track {engine}` + `regenerate_phrase {seed, region}` per gene, evaluated on a copy of the target (locks and
+  base revision enforced; refusals are rejected evaluations). Selection by the MG-274 ranking on `objectives` (1..8), binary
+  tournament, uniform recombination (p = 0.5), one-gene mutation (seed p = 0.7, else strategy). Budget caps: `population` ≤ 16,
+  `generations` ≤ 8, `max_evaluations` ≤ 64 (rejected evaluations count), `keep` ≤ 4; stop reasons `budget`, `generations`,
+  `deadline`. Lineage: every evaluated individual (`i<n>`) with `parents`, `operation` initial|mutation|recombination,
+  `generation`, `genome`, objective values or `rejected`. Deterministic replay: all draws from `seed`; the same request reproduces
+  lineage and candidate revisions (`replay.deterministic` false only after a deadline stop), and each `stored[].transaction` re-creates
+  its candidate with `candidate.create`. All-rejected searches store nothing (`mcp.evolve.no_candidate`).
+- Read-only: `evolve.operators` (`catalog.read`; MG-277 mutation catalog, MG-278 crossover kinds, MG-280 methods), `evolve.rank`
+  (project and ≤ 16 candidates, MG-274 fronts, crowding, preference, archive; on the stated objectives only), and previews on copies
+  `evolve.mutate` (one catalog operator, seeded; note ids ≤ 256), `evolve.recombine` (crossover with provenance spans and origins)
+  and `evolve.refine` (hill climb, beam, annealing or Pareto; `iterations` ≤ 100). Locked material is never changed.
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its
