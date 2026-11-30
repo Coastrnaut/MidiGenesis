@@ -1,4 +1,6 @@
 #include "panels.h"
+
+#include "midigenesis/qt/provider_profiles.h"
 #include "editors.h"
 #include <memory>
 #include <QSignalBlocker>
@@ -767,6 +769,16 @@ QString ModelManager::testConnection() {
 void ModelManager::persistProvider() {
     std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
     qt::saveProviderSettings(*st, prov_);
+    // MG-483: remember the nonsecret profile (opaque id, kind, origin, model, capabilities) of a complete provider
+    // choice; incomplete settings (e.g. no model yet) register nothing. Never a key or an e-mail address.
+    if (auto profile = qt::profileFromSettings(prov_); profile && profile.value().kind != mg::ai::ProviderKind::Offline) {
+        auto reg = qt::loadProviderProfiles(*st);
+        if (reg.add(profile.value())) qt::saveProviderProfiles(*st, reg);
+    }
+}
+mg::ai::ProviderProfileRegistry ModelManager::providerProfiles() const {
+    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    return qt::loadProviderProfiles(*st);
 }
 void ModelManager::refreshProvider() {
     if (!providerKind_) return;

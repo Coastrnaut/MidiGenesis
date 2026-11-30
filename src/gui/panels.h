@@ -15,6 +15,7 @@
 #include "midigenesis/qt/library.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 
@@ -160,6 +161,8 @@ public:
     QString llmGateReason() const;
     // Sends one tiny request to the approved endpoint and reports the outcome; refused (no network) otherwise.
     QString testConnection();
+    // MG-483: the provider profiles registered on this computer (per-user settings; offline always included).
+    mg::ai::ProviderProfileRegistry providerProfiles() const;
     // MG-482: the shared provider factory (the main window passes its own; a standalone panel owns a default one).
     void setProviderFactory(std::shared_ptr<qt::ProviderFactory> f) { if (f) factory_ = std::move(f); }
 

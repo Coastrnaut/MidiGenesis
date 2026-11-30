@@ -1352,7 +1352,31 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 - Alternatives: Display names or aliases (rejected: not stable identities).
 - Test: test_provider_factory layerOrderLocal (audit model); test_provider_profile identity tests.
 - Decision: MG-482 records the exact configured model id in the audit and budget ledger of every chain; MG-483 stores it in the nonsecret provider profile, with capabilities supplied by the user configuration.
-- Informs: MG-482
+- Informs: MG-482, MG-483
+
+
+**S404** A. Barth (IETF) (2011). *RFC 6454: The Web Origin Concept*. IETF RFC Series (Standards Track). No DOI; <https://www.rfc-editor.org/rfc/rfc6454>. Accessed 2026-11-30; verification: full text (One read-only page fetch of the RFC Editor HTML on 2026-11-30 (MG-483 research); sections 4 and 6 read).
+
+- Claim (Section 4 (Origin of a URI) and section 6.2 (ASCII Serialization of an Origin)): The origin of a URI is the triple of scheme, host and port, with scheme and host lower-cased and the protocol's default port used when the URI gives none; non-hierarchical or unsupported URIs get a unique opaque origin. The ASCII serialization is scheme, '://', host, plus ':' and the port only when it differs from the default.
+- Limitations / opposing findings: Defines web origins for browser security; MidiGenesis uses only its normalization rule for naming provider endpoints, not its security model.
+- Provenance / licence: IETF RFC (Trust Legal Provisions) paraphrased; nothing copied.
+- Design hypothesis: Normalizing to an origin makes profile ids stable across spellings and removes every URL part that could carry a token.
+- Alternatives: Store the full base URL (rejected: unstable ids, may carry credentials).
+- Test: tests/unit/test_provider_profile.cpp canonicalOrigins and idsAreOpaqueAndDeterministic.
+- Decision: MG-483: a provider profile stores the RFC 6454 origin of its endpoint (default port omitted, base path dropped) and refuses user information, query and fragment, so equal endpoints get one id and no credential can be carried in the endpoint.
+- Informs: MG-483
+
+
+**S405** OWASP Cheat Sheet Series (living document). *Secrets Management Cheat Sheet*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-483 research)).
+
+- Claim (Sections 1 (Introduction), 8 (Detection), 8.1 and 8.2): Organizations often keep secrets hardcoded in plaintext in source and configuration files; detection should run early (before commit) and cover API keys, connection strings, passwords, private keys and session tokens; secrets should come from a secrets manager at runtime.
+- Limitations / opposing findings: Organizational guidance for services and pipelines; applied here only to the rule that portable configuration must never carry a secret.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: Refusing secrets at the data-structure boundary is more reliable than trusting every caller.
+- Alternatives: Rely on callers and later redaction only (rejected: defence in depth).
+- Test: tests/unit/test_provider_profile.cpp secretsEmailsAndPathsAreRefused, jsonRoundTripAndNoSecrets; tests/qt/test_provider_profiles_store.cpp registryRoundTripWithoutSecrets.
+- Decision: MG-483: provider profiles and the references stored with songs refuse key-, token- and e-mail-shaped values and credential-named fields by construction; keys stay in the Windows Credential Manager (MG-169).
+- Informs: MG-483
 
 
 ## Feature-to-evidence map (MG-137..MG-301)
@@ -1535,6 +1559,7 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S385, S386, S396, S397, S398 |
 | MG-482 | S400, S401, S402, S403 |
+| MG-483 | S404, S405, S403 |
 
 ## Excluded candidates (not counted)
 
