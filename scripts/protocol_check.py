@@ -8,7 +8,8 @@
 check   validates docs/protocol: version index and frozen-version hashes, preregistration fields, outcomes
         against docs/metrics/metric-registry.json, arms, analysis plan, original prompt sets (disjoint by id
         and normalised text, sizes, holdout fraction), the holdout hash commitment, holdout leaks into the
-        declared tuning paths, and the human-evidence record (pending = no studies; only owner-run studies).
+        declared tuning paths, the human-evidence record (pending = no studies; only owner-run studies) and, when
+        present, the MG-285 human-study status record (owner-blocked / ready = no participants, ratings or results).
 freeze  records a draft version's SHA-256 in the index; refuses an already-frozen version or a failing check.
 manifest validates a reproducibility manifest against the frozen protocol.
 Exit 0 clean, 1 problems (`PROTOCOL ...`, `MANIFEST ...`, `REFUSED ...`), 2 IO/JSON error.
@@ -215,6 +216,30 @@ def check_human(proto: Protocol, problems):
     return he
 
 
+STUDY_STATUSES = {"owner-blocked", "ready", "collected"}
+
+
+def check_human_study(proto: Protocol, he, problems):
+    """MG-285: the human-study status record may not claim data that the human-evidence record does not hold."""
+    path = proto.dir / "human-study" / "status.json"
+    if not path.is_file():
+        return
+    st = load(path)
+    status = st.get("status")
+    if st.get("schema") != "midigenesis.human-study-status":
+        problems.append("PROTOCOL human-study status bad schema")
+    if status not in STUDY_STATUSES:
+        problems.append(f"PROTOCOL human-study status bad status '{status}'")
+        return
+    if status != "collected":
+        if st.get("participants", 0) != 0 or st.get("ratings", 0) != 0 or st.get("results"):
+            problems.append(f"PROTOCOL human-study status '{status}' must report 0 participants, 0 ratings and no results")
+    if status == "collected" and he.get("status") != "collected":
+        problems.append("PROTOCOL human-study status 'collected' but human-evidence is not collected (owner-run studies only)")
+    if he.get("status") == "pending" and status == "collected":
+        problems.append("PROTOCOL human-study status contradicts pending human evidence")
+
+
 def run_check(proto: Protocol):
     problems = []
     if proto.index.get("schema") != "midigenesis.protocol-index":
@@ -230,7 +255,8 @@ def run_check(proto: Protocol):
     for n, (entry, p) in sorted(proto.versions.items()):
         if entry.get("status") == "frozen" or n == latest_n:
             check_holdout_and_leaks(p, n, sets, proto, problems)
-    check_human(proto, problems)
+    he = check_human(proto, problems)
+    check_human_study(proto, he, problems)
     return problems
 
 

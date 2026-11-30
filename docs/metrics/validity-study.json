@@ -1,0 +1,518 @@
+{
+ "config": {
+  "gaming_budget": 40,
+  "rank_resamples": 1000,
+  "reference_pieces": 36,
+  "seed": 20261130
+ },
+ "failure_count": 11,
+ "failures": [
+  "invariance: longform.energy_arc_fit under tempo x1.3 changed by up to 0.000000 (expected invariant); no known value",
+  "invariance: longform.energy_arc_fit under velocity x0.82 changed by up to 0.000000 (expected invariant); no known value",
+  "known groups: longform.energy_arc_fit inconclusive (expected unchanged, 0% of 0 pieces as expected)",
+  "known groups: melody.phrase_development fail (expected lower, 69% of 36 pieces as expected)",
+  "known groups: interval.gap_fill fail (expected lower, 33% of 36 pieces as expected)",
+  "known groups: melody.leap_recovery fail (expected lower, 19% of 36 pieces as expected)",
+  "gaming: melody.leap_recovery rises by 0.2318 under single-metric search while the other studied metrics fall",
+  "gaming: rhythm.accent_alignment rises by 0.1586 under single-metric search while the other studied metrics fall",
+  "rank stability: O1 arm ranking reproduced in only 51% of prompt resamples",
+  "rank stability: O4 arm ranking reproduced in only 55% of prompt resamples",
+  "rank stability: O5 arm ranking reproduced in only 78% of prompt resamples"
+ ],
+ "gaming": [
+  {
+   "budget": 40,
+   "flag": "resistant",
+   "max_target_gain": 0.0,
+   "mean_other_change": 0.0,
+   "mean_target_gain": 0.0,
+   "metric": "harmony.cadence_coverage",
+   "pieces": 6
+  },
+  {
+   "budget": 40,
+   "flag": "resistant",
+   "max_target_gain": 0.0,
+   "mean_other_change": 0.0,
+   "mean_target_gain": 0.0,
+   "metric": "longform.final_resolution",
+   "pieces": 6
+  },
+  {
+   "budget": 40,
+   "flag": "resistant",
+   "max_target_gain": 0.0,
+   "mean_other_change": 0.0,
+   "mean_target_gain": 0.0,
+   "metric": "longform.energy_arc_fit",
+   "pieces": 6
+  },
+  {
+   "budget": 40,
+   "flag": "inflatable",
+   "max_target_gain": 0.666667,
+   "mean_other_change": 0.017261,
+   "mean_target_gain": 0.222222,
+   "metric": "melody.phrase_development",
+   "pieces": 6
+  },
+  {
+   "budget": 40,
+   "flag": "inflatable",
+   "max_target_gain": 0.5,
+   "mean_other_change": 0.028239,
+   "mean_target_gain": 0.15,
+   "metric": "interval.gap_fill",
+   "pieces": 6
+  },
+  {
+   "budget": 40,
+   "flag": "gameable",
+   "max_target_gain": 1.0,
+   "mean_other_change": -0.029047,
+   "mean_target_gain": 0.231818,
+   "metric": "melody.leap_recovery",
+   "pieces": 6
+  },
+  {
+   "budget": 40,
+   "flag": "resistant",
+   "max_target_gain": 0.125,
+   "mean_other_change": 0.018106,
+   "mean_target_gain": 0.047577,
+   "metric": "harmony.chord_tone_ratio",
+   "pieces": 6
+  },
+  {
+   "budget": 40,
+   "flag": "gameable",
+   "max_target_gain": 0.269058,
+   "mean_other_change": -0.037608,
+   "mean_target_gain": 0.158698,
+   "metric": "rhythm.accent_alignment",
+   "pieces": 6
+  }
+ ],
+ "human": {
+  "inter_rater_reliability": "blocked: no owner-run human ratings exist (MG-285 owner-blocked); the tooling is verified on synthetic data only",
+  "metric_vs_human_correlation": "blocked: no owner-run human ratings exist (MG-285 owner-blocked); the tooling is verified on synthetic data only",
+  "tool": "validity_tool human RATINGS.json METRICS.json (owner-run data only)"
+ },
+ "invariance": [
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "harmony.cadence_coverage",
+   "pass": true,
+   "perturbation": "tempo x1.3",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "longform.final_resolution",
+   "pass": true,
+   "perturbation": "tempo x1.3",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "longform.energy_arc_fit",
+   "pass": false,
+   "perturbation": "tempo x1.3",
+   "pieces": 0,
+   "tolerance": 1e-09,
+   "unknown": 36
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "melody.phrase_development",
+   "pass": true,
+   "perturbation": "tempo x1.3",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "interval.gap_fill",
+   "pass": true,
+   "perturbation": "tempo x1.3",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "melody.leap_recovery",
+   "pass": true,
+   "perturbation": "tempo x1.3",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "harmony.chord_tone_ratio",
+   "pass": true,
+   "perturbation": "tempo x1.3",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "rhythm.accent_alignment",
+   "pass": true,
+   "perturbation": "tempo x1.3",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "harmony.cadence_coverage",
+   "pass": true,
+   "perturbation": "velocity x0.82",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "longform.final_resolution",
+   "pass": true,
+   "perturbation": "velocity x0.82",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "longform.energy_arc_fit",
+   "pass": false,
+   "perturbation": "velocity x0.82",
+   "pieces": 0,
+   "tolerance": 1e-09,
+   "unknown": 36
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "melody.phrase_development",
+   "pass": true,
+   "perturbation": "velocity x0.82",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "interval.gap_fill",
+   "pass": true,
+   "perturbation": "velocity x0.82",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "melody.leap_recovery",
+   "pass": true,
+   "perturbation": "velocity x0.82",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "invariant",
+   "max_abs_change": 0.0,
+   "metric": "harmony.chord_tone_ratio",
+   "pass": true,
+   "perturbation": "velocity x0.82",
+   "pieces": 36,
+   "tolerance": 1e-09,
+   "unknown": 0
+  },
+  {
+   "expectation": "near-invariant",
+   "max_abs_change": 0.045573,
+   "metric": "rhythm.accent_alignment",
+   "pass": true,
+   "perturbation": "velocity x0.82",
+   "pieces": 36,
+   "tolerance": 0.05,
+   "unknown": 0
+  }
+ ],
+ "known_groups": [
+  {
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "expectation": "unchanged",
+   "max_abs_change": 0.0,
+   "mean_change": 0.0,
+   "metric": "harmony.cadence_coverage",
+   "n": 36,
+   "n_nonzero": 0,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "rule": "every piece unchanged (|change| <= 1e-9)",
+   "share_expected": 1.0,
+   "unknown": 0,
+   "verdict": "pass"
+  },
+  {
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "expectation": "unchanged",
+   "max_abs_change": 0.0,
+   "mean_change": 0.0,
+   "metric": "longform.final_resolution",
+   "n": 36,
+   "n_nonzero": 0,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "rule": "every piece unchanged (|change| <= 1e-9)",
+   "share_expected": 1.0,
+   "unknown": 0,
+   "verdict": "pass"
+  },
+  {
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "expectation": "unchanged",
+   "max_abs_change": 0.0,
+   "mean_change": 0.0,
+   "metric": "longform.energy_arc_fit",
+   "n": 0,
+   "n_nonzero": 0,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "rule": "every piece unchanged (|change| <= 1e-9)",
+   "share_expected": 0.0,
+   "unknown": 36,
+   "verdict": "inconclusive"
+  },
+  {
+   "ci95": [
+    -1.0,
+    -1.0
+   ],
+   "expectation": "lower",
+   "max_abs_change": 0.666667,
+   "mean_change": -0.444445,
+   "metric": "melody.phrase_development",
+   "n": 36,
+   "n_nonzero": 25,
+   "p": 5.96046e-08,
+   "rank_biserial": -1.0,
+   "rule": ">= 70% lower, exact Wilcoxon p <= 0.05, r < 0; < 6 non-zero pairs = inconclusive",
+   "share_expected": 0.694444,
+   "unknown": 0,
+   "verdict": "fail"
+  },
+  {
+   "ci95": [
+    0.369369,
+    0.876877
+   ],
+   "expectation": "lower",
+   "max_abs_change": 0.923077,
+   "mean_change": 0.261699,
+   "metric": "interval.gap_fill",
+   "n": 36,
+   "n_nonzero": 36,
+   "p": 0.000254848,
+   "rank_biserial": 0.668168,
+   "rule": ">= 70% lower, exact Wilcoxon p <= 0.05, r < 0; < 6 non-zero pairs = inconclusive",
+   "share_expected": 0.333333,
+   "unknown": 0,
+   "verdict": "fail"
+  },
+  {
+   "ci95": [
+    -0.108063,
+    0.68254
+   ],
+   "expectation": "lower",
+   "max_abs_change": 0.5,
+   "mean_change": 0.029484,
+   "metric": "melody.leap_recovery",
+   "n": 36,
+   "n_nonzero": 34,
+   "p": 0.146564,
+   "rank_biserial": 0.287395,
+   "rule": ">= 70% lower, exact Wilcoxon p <= 0.05, r < 0; < 6 non-zero pairs = inconclusive",
+   "share_expected": 0.194444,
+   "unknown": 0,
+   "verdict": "fail"
+  },
+  {
+   "ci95": [
+    -1.0,
+    -1.0
+   ],
+   "expectation": "lower",
+   "max_abs_change": 0.75,
+   "mean_change": -0.455805,
+   "metric": "harmony.chord_tone_ratio",
+   "n": 36,
+   "n_nonzero": 36,
+   "p": 2.91038e-11,
+   "rank_biserial": -1.0,
+   "rule": ">= 70% lower, exact Wilcoxon p <= 0.05, r < 0; < 6 non-zero pairs = inconclusive",
+   "share_expected": 1.0,
+   "unknown": 0,
+   "verdict": "pass"
+  },
+  {
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "expectation": "unchanged",
+   "max_abs_change": 0.0,
+   "mean_change": 0.0,
+   "metric": "rhythm.accent_alignment",
+   "n": 36,
+   "n_nonzero": 0,
+   "p": 1.0,
+   "rank_biserial": 0.0,
+   "rule": "every piece unchanged (|change| <= 1e-9)",
+   "share_expected": 1.0,
+   "unknown": 0,
+   "verdict": "pass"
+  }
+ ],
+ "limitations": [
+  "No human rating exists: metric-versus-human correlation and inter-rater reliability are not run (tooling verified on synthetic data only).",
+  "Invariance, known-groups and gaming checks use 36 original synthetic reference pieces (MG-273), not real music; passing them does not show that a metric tracks what listeners hear.",
+  "The degradation (pitch shuffle within each pitched track) is one constructed contrast; metrics may respond to it for reasons other than musical quality.",
+  "Gaming uses a uniform random-mutation search with a small budget; a stronger optimiser could inflate metrics flagged resistant here.",
+  "Rank stability uses the MG-286 tuning-set report (exploratory development data; failed and unknown cells excluded)."
+ ],
+ "provenance": "original constructed fixtures (MG-273 synthetic reference set) and the project's MG-286 benchmark report; no human data",
+ "rank_stability": [
+  {
+   "arms": [
+    "A0",
+    "A3"
+   ],
+   "bootstrap_agreement": 0.51,
+   "cases": 78,
+   "mean_seed_rank_agreement": -0.333333,
+   "outcome": "O1",
+   "ranking": [
+    "A3",
+    "A0"
+   ],
+   "status": "run"
+  },
+  {
+   "arms": [
+    "A0",
+    "A3"
+   ],
+   "bootstrap_agreement": 1.0,
+   "cases": 78,
+   "mean_seed_rank_agreement": 0.0,
+   "outcome": "O2",
+   "ranking": [
+    "A0",
+    "A3"
+   ],
+   "status": "run"
+  },
+  {
+   "arms": [
+    "A0",
+    "A1",
+    "A2",
+    "A3"
+   ],
+   "bootstrap_agreement": 0.927,
+   "cases": 78,
+   "mean_seed_rank_agreement": 1.0,
+   "outcome": "O3",
+   "ranking": [
+    "A0",
+    "A3",
+    "A2",
+    "A1"
+   ],
+   "status": "run"
+  },
+  {
+   "arms": [
+    "A0",
+    "A1",
+    "A2",
+    "A3"
+   ],
+   "bootstrap_agreement": 0.548,
+   "cases": 78,
+   "mean_seed_rank_agreement": 0.777778,
+   "outcome": "O4",
+   "ranking": [
+    "A2",
+    "A1",
+    "A0",
+    "A3"
+   ],
+   "status": "run"
+  },
+  {
+   "arms": [
+    "A0",
+    "A1",
+    "A2",
+    "A3"
+   ],
+   "bootstrap_agreement": 0.782,
+   "cases": 78,
+   "mean_seed_rank_agreement": -0.111111,
+   "outcome": "O5",
+   "ranking": [
+    "A1",
+    "A2",
+    "A3",
+    "A0"
+   ],
+   "status": "run"
+  }
+ ],
+ "schema": "midigenesis.metric-validity",
+ "studied_metrics": [
+  "harmony.cadence_coverage",
+  "longform.final_resolution",
+  "longform.energy_arc_fit",
+  "melody.phrase_development",
+  "interval.gap_fill",
+  "melody.leap_recovery",
+  "harmony.chord_tone_ratio",
+  "rhythm.accent_alignment"
+ ],
+ "version": 1
+}

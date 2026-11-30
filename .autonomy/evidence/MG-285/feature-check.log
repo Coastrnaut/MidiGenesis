@@ -1,0 +1,137 @@
+﻿# MG-285 feature check; base revision e196d30cf48955b92bb11c8ffb0109497cb89809 + uncommitted MG-285 changes; 2026-11-30T12:30:39.8480891-05:00
+## cmake --preset windows-msvc
+-- Configuring done (0.6s)
+-- Generating done (16.7s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/build/windows-msvc
+## build Debug
+
+  test_mgl_editor.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\Debug\test_mgl_editor.exe
+  test_studio.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\Debug\test_studio.exe
+  test_evaluation.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\Debug\test_evaluation.exe
+
+
+debug exit=0
+## build Release
+  test_ranking.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\Release\test_ranking.exe
+  test_tool_use_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\Release\test_tool_use_claude.exe
+  test_human_study.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\Release\test_human_study.exe
+release exit=0
+## ctest --preset windows-msvc-release -R "test_paired_stats|test_human_study|evaluation|study|blind|protocol|metric|research"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/build/windows-msvc
+      Start 158: governance.protocol_negative
+      Start 163: governance.research_register
+      Start  42: test_human_study
+      Start 168: oracle.study_statistics
+      Start  22: test_blind_listening
+      Start 159: governance.protocol
+      Start  11: core.evaluation_standalone
+      Start 101: test_paired_stats
+      Start  52: test_mcp_protocol
+      Start  58: test_metric_audio
+      Start  59: test_metric_catalog
+      Start  60: test_metric_development
+      Start  61: test_metric_expressive
+      Start  62: test_metric_form
+      Start  63: test_metric_groove
+      Start  64: test_metric_harmonic
+ 1/29 Test #101: test_paired_stats ................   Passed    0.37 sec
+ 2/29 Test  #52: test_mcp_protocol ................   Passed    0.35 sec
+ 3/29 Test  #58: test_metric_audio ................   Passed    0.31 sec
+ 4/29 Test  #22: test_blind_listening .............   Passed    0.38 sec
+ 5/29 Test  #60: test_metric_development ..........   Passed    0.22 sec
+      Start  65: test_metric_interval
+      Start  66: test_metric_pitch
+      Start  67: test_metric_registry
+      Start  68: test_metric_rhythm
+      Start  69: test_metric_tension
+ 6/29 Test  #11: core.evaluation_standalone .......   Passed    0.65 sec
+ 7/29 Test #159: governance.protocol ..............   Passed    0.65 sec
+ 8/29 Test  #63: test_metric_groove ...............   Passed    0.35 sec
+ 9/29 Test  #61: test_metric_expressive ...........   Passed    0.45 sec
+10/29 Test  #65: test_metric_interval .............   Passed    0.25 sec
+      Start  70: test_metric_texture
+      Start  71: test_metric_voice
+      Start 139: test_evaluation
+      Start 165: oracle.metric_families
+      Start 166: oracle.metric_calibration
+11/29 Test  #62: test_metric_form .................   Passed    0.57 sec
+12/29 Test  #67: test_metric_registry .............   Passed    0.32 sec
+13/29 Test  #68: test_metric_rhythm ...............   Passed    0.27 sec
+      Start 173: core.metric_baseline
+      Start 174: core.metric_freeze_refuses
+      Start 175: core.metric_catalog_target
+14/29 Test  #64: test_metric_harmonic .............   Passed    0.54 sec
+15/29 Test #174: core.metric_freeze_refuses .......   Passed    0.01 sec
+16/29 Test  #70: test_metric_texture ..............   Passed    0.22 sec
+17/29 Test #173: core.metric_baseline .............   Passed    0.08 sec
+18/29 Test #175: core.metric_catalog_target .......   Passed    0.04 sec
+19/29 Test  #69: test_metric_tension ..............   Passed    0.35 sec
+20/29 Test #139: test_evaluation ..................   Passed    0.21 sec
+21/29 Test #166: oracle.metric_calibration ........   Passed    0.18 sec
+22/29 Test  #66: test_metric_pitch ................   Passed    0.58 sec
+23/29 Test  #42: test_human_study .................   Passed    1.10 sec
+24/29 Test #168: oracle.study_statistics ..........   Passed    1.11 sec
+25/29 Test  #71: test_metric_voice ................   Passed    0.47 sec
+26/29 Test  #59: test_metric_catalog ..............   Passed    1.30 sec
+27/29 Test #163: governance.research_register .....   Passed    2.44 sec
+28/29 Test #158: governance.protocol_negative .....   Passed    4.18 sec
+29/29 Test #165: oracle.metric_families ...........   Passed   15.79 sec
+
+100% tests passed out of 29
+
+Total Test time (real) =  16.71 sec
+## core-only: cmake --preset windows-msvc-core; build windows-msvc-core-debug; ctest -R core
+-- Generating done (0.1s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/build/windows-msvc-core
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/CMakeLists.txt
+core build exit=0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/build/windows-msvc-core
+      Start 118: core.regression_repin_clean
+      Start   1: core.standalone
+      Start   2: core.mgl_standalone
+      Start   3: core.mcp_standalone
+      Start  10: core.orchestration_standalone
+      Start  11: core.evaluation_standalone
+      Start  42: core.metric_baseline
+      Start  43: core.metric_freeze_refuses
+      Start  44: core.metric_catalog_target
+      Start  86: cli.mgl_compile_refused_score
+      Start 116: core.regression_library
+      Start 117: core.regression_selftest
+      Start 123: core.regression_check_missing_pins
+ 1/17 Test #118: core.regression_repin_clean ..........   Passed    0.32 sec
+      Start 121: core.regression_repin_new
+      Start 119: core.regression_repin_no_reason
+      Start 120: core.regression_repin_empty_reason
+ 2/17 Test   #1: core.standalone ......................   Passed    0.32 sec
+ 3/17 Test  #43: core.metric_freeze_refuses ...........   Passed    0.09 sec
+ 4/17 Test  #11: core.evaluation_standalone ...........   Passed    0.15 sec
+ 5/17 Test  #86: cli.mgl_compile_refused_score ........   Passed    0.09 sec
+ 6/17 Test  #44: core.metric_catalog_target ...........   Passed    0.09 sec
+ 7/17 Test #123: core.regression_check_missing_pins ...   Passed    0.03 sec
+ 8/17 Test #119: core.regression_repin_no_reason ......   Passed    0.03 sec
+ 9/17 Test #120: core.regression_repin_empty_reason ...   Passed    0.04 sec
+10/17 Test  #10: core.orchestration_standalone ........   Passed    0.31 sec
+11/17 Test  #42: core.metric_baseline .................   Passed    0.26 sec
+12/17 Test   #3: core.mcp_standalone ..................   Passed    1.73 sec
+13/17 Test #116: core.regression_library ..............   Passed    4.51 sec
+14/17 Test #121: core.regression_repin_new ............   Passed    4.50 sec
+      Start 122: core.regression_repin_exists
+15/17 Test #122: core.regression_repin_exists .........   Passed    0.02 sec
+16/17 Test   #2: core.mgl_standalone ..................   Passed    8.06 sec
+17/17 Test #117: core.regression_selftest .............   Passed    8.72 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =   9.05 sec
+## python -I scripts/protocol_check.py check
+protocol clean (2 version(s), frozen [1], 30 tuning + 10 holdout prompts, human evidence pending)
+## python -I scripts/research_check.py
+categories: algorithmic=20, api-spec=10, cognition=9, evaluation=17, format-spec=3, legal-license=3, math-stochastic=24, mir-features=5, orchestration=2, protocol=2, rhythm=9, security=5, theory=7
+verification: abstract=30, bibliographic record=54, full text=4, official page=26, publisher page=2
+excluded candidates: 15
+OK: 116 sources, 165/165 features covered (139 by source, 26 by rationale)

@@ -1,0 +1,153 @@
+// MG-286 comparative benchmark tool (links mg_core only, no Qt, no network).
+//   compare_tool run [--repo DIR] [--prompts N] [--seeds 2026,7,99] [--budget 24] [--resamples 10000]
+//                    [--out FILE] [--timing FILE]
+//       runs the offline arms on docs/protocol/prompts/tuning.json (development mode: a holdout set is refused)
+//   compare_tool check REPO
+//       rebuilds docs/benchmarks/round2-comparative-tuning.json from its own cells, recomputes every comparison and
+//       regenerates sample cells exactly; exit 1 on any difference
+//   compare_tool final-evaluation PROMPTS.json --confirm-sealed-run [--repo DIR] [--out FILE]
+//       OWNER-RUN ONLY: the sealed holdout evaluation. Refuses unless the file's hash equals the holdout commitment
+//       of the frozen preregistration. Never run by tests or in development.
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/evolution/comparative_benchmark.h"
+
+namespace {
+namespace fs = std::filesystem;
+bool readFile(const fs::path& p, std::string& out) {
+    std::ifstream in(p, std::ios::binary);
+    if (!in) return false;
+    std::stringstream ss; ss << in.rdbuf();
+    out = ss.str();
+    return true;
+}
+bool writeFile(const fs::path& p, const std::string& s) {
+    std::ofstream out(p, std::ios::binary);
+    out << s;
+    return static_cast<bool>(out);
+}
+int usage() {
+    std::fprintf(stderr, "usage: compare_tool run [...] | check REPO | final-evaluation PROMPTS.json --confirm-sealed-run [...]\n");
+    return 2;
+}
+std::vector<std::uint64_t> parseSeeds(const std::string& s) {
+    std::vector<std::uint64_t> v;
+    std::stringstream ss(s);
+    std::string item;
+    while (std::getline(ss, item, ',')) if (!item.empty()) v.push_back(std::strtoull(item.c_str(), nullptr, 10));
+    return v;
+}
+void printSummary(const mg::bench::BenchReport& r) {
+    std::printf("cells: %zu\n", r.cells.size());
+    for (const auto& c : r.comparisons)
+        if (c.run)
+            std::printf("%-9s %-3s pairs %2d excl %d  mean diff %+.4f  r %+.3f [%+.3f, %+.3f]  p %.4g  %s\n", c.comparison.c_str(), c.outcome.c_str(), c.pairs,
+                        c.excluded, c.meanDifference, c.r, c.ci.low, c.ci.high, c.test.pTwoSided,
+                        c.primary ? (c.holmRejected ? "holm: rejected" : "holm: not rejected") : "secondary (exploratory)");
+        else
+            std::printf("%-9s %-3s not run: %s\n", c.comparison.c_str(), c.outcome.c_str(), c.note.c_str());
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc < 2) return usage();
+    const std::string cmd = argv[1];
+    if (cmd == "run" || cmd == "final-evaluation") {
+        mg::bench::BenchConfig cfg;
+        fs::path repo = ".", out, timing, promptFile;
+        bool confirmed = false;
+        int i = 2;
+        if (cmd == "final-evaluation") {
+            if (argc < 3) return usage();
+            promptFile = argv[2];
+            i = 3;
+        }
+        for (; i < argc; ++i) {
+            const std::string k = argv[i];
+            auto next = [&]() -> std::string { return i + 1 < argc ? argv[++i] : std::string(); };
+            if (k == "--repo") repo = next();
+            else if (k == "--prompts") cfg.maxPrompts = std::atoi(next().c_str());
+            else if (k == "--seeds") cfg.seeds = parseSeeds(next());
+            else if (k == "--arms") { cfg.arms.clear(); std::stringstream ss(next()); std::string a; while (std::getline(ss, a, ',')) if (!a.empty()) cfg.arms.push_back(a); }
+            else if (k == "--budget") cfg.critiqueBudget = std::atoi(next().c_str());
+            else if (k == "--resamples") cfg.resamples = std::atoi(next().c_str());
+            else if (k == "--out") out = next();
+            else if (k == "--timing") timing = next();
+            else if (k == "--confirm-sealed-run") confirmed = true;
+            else return usage();
+        }
+        std::string text, expected;
+        mg::bench::PromptMode mode = mg::bench::PromptMode::Development;
+        if (cmd == "final-evaluation") {
+            if (!confirmed) {
+                std::fprintf(stderr, "REFUSED: the final evaluation opens the sealed holdout; it is owner-run and needs --confirm-sealed-run\n");
+                return 1;
+            }
+            std::string pre;
+            if (!readFile(repo / "docs" / "protocol" / "preregistration-v1.json", pre)) { std::fprintf(stderr, "cannot read preregistration\n"); return 2; }
+            auto pj = mg::Json::parse(pre);
+            if (!pj) return 2;
+            expected = pj.value()["holdout_sha256"].asString();
+            mode = mg::bench::PromptMode::FinalEvaluation;
+        } else {
+            promptFile = repo / "docs" / "protocol" / "prompts" / "tuning.json";
+        }
+        if (!readFile(promptFile, text)) { std::fprintf(stderr, "cannot read prompts\n"); return 2; }
+        auto set = mg::bench::loadPromptSet(text, expected, mode);
+        if (!set) { std::fprintf(stderr, "REFUSED %s: %s\n", set.error().code.c_str(), set.error().message.c_str()); return 1; }
+        auto rep = mg::bench::runBenchmark(set.value(), cfg);
+        if (!rep) { std::fprintf(stderr, "%s: %s\n", rep.error().code.c_str(), rep.error().message.c_str()); return 1; }
+        printSummary(rep.value());
+        if (!out.empty() && !writeFile(out, mg::bench::reportToJson(rep.value()).dump(1) + "\n")) return 2;
+        if (!timing.empty() && !writeFile(timing, mg::bench::timingToJson(rep.value()).dump(1) + "\n")) return 2;
+        return 0;
+    }
+    if (cmd == "check") {
+        if (argc < 3) return usage();
+        const fs::path repo = argv[2];
+        std::string text, prompts;
+        if (!readFile(repo / "docs" / "benchmarks" / "round2-comparative-tuning.json", text)) { std::fprintf(stderr, "cannot read report\n"); return 2; }
+        auto j = mg::Json::parse(text);
+        if (!j) { std::fprintf(stderr, "report is not JSON\n"); return 1; }
+        auto rep = mg::bench::reportFromJson(j.value());
+        if (!rep) { std::fprintf(stderr, "%s: %s\n", rep.error().code.c_str(), rep.error().message.c_str()); return 1; }
+        if (mg::bench::reportToJson(rep.value()).dump() != j.value().dump()) {
+            std::fprintf(stderr, "MISMATCH: recomputed comparisons differ from the committed report\n");
+            return 1;
+        }
+        if (!readFile(repo / "docs" / "protocol" / "prompts" / "tuning.json", prompts)) return 2;
+        auto set = mg::bench::loadPromptSet(prompts, rep.value().promptSha256, mg::bench::PromptMode::Development);
+        if (!set) { std::fprintf(stderr, "%s: %s\n", set.error().code.c_str(), set.error().message.c_str()); return 1; }
+        // regenerate sample cells exactly: first, middle and last prompt, every arm, first seed
+        int regenerated = 0, mismatches = 0;
+        const auto& ps = set.value().prompts;
+        const std::size_t picks[] = {0, ps.size() / 2, ps.size() - 1};
+        for (std::size_t pi : picks) {
+            if (rep.value().config.maxPrompts > 0 && pi >= static_cast<std::size_t>(rep.value().config.maxPrompts)) continue;
+            for (const auto& arm : mg::bench::offlineArms()) {
+                const auto seed = rep.value().config.seeds.front();
+                mg::bench::Cell fresh;
+                (void)mg::bench::generateArm(arm, ps[pi], seed, rep.value().config, &fresh);
+                for (const auto& c : rep.value().cells)
+                    if (c.arm == arm && c.promptId == ps[pi].id && c.seed == seed) {
+                        ++regenerated;
+                        if (c.midiSha256 != fresh.midiSha256 || c.outcomes != fresh.outcomes || c.evaluations != fresh.evaluations) {
+                            ++mismatches;
+                            std::fprintf(stderr, "MISMATCH cell %s %s %llu\n", arm.c_str(), ps[pi].id.c_str(), static_cast<unsigned long long>(seed));
+                        }
+                    }
+            }
+        }
+        std::printf("comparative report: %zu cells, comparisons recomputed, %d cells regenerated, %d mismatches\n", rep.value().cells.size(), regenerated,
+                    mismatches);
+        return mismatches || regenerated == 0 ? 1 : 0;
+    }
+    return usage();
+}

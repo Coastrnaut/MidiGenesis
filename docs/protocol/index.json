@@ -9,6 +9,11 @@
       "sha256": "5cc128a6ad101ed7ae8cfef9997bd64bd8ba432322501c0e447b0966608b11af",
       "frozen_utc": "2026-11-30T08:26:53Z",
       "frozen_by": "lead session (autonomous run; not owner approval)"
+    },
+    {
+      "version": 2,
+      "file": "preregistration-v2.json",
+      "status": "draft"
     }
   ]
 }

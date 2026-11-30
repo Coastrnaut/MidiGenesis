@@ -73,6 +73,35 @@ mg_apply_flags(provider_ops_check)
 add_test(NAME core.provider_ops COMMAND provider_ops_check)
 set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
 
+# MG-285+: Qt-free evaluation check (paired statistics, human-study analysis on synthetic data), every preset.
+add_executable(evaluation_core_check core_standalone/evaluation_check.cpp)
+target_link_libraries(evaluation_core_check PRIVATE mg_core)
+mg_apply_flags(evaluation_core_check)
+add_test(NAME core.evaluation_standalone COMMAND evaluation_core_check)
+set_tests_properties(core.evaluation_standalone PROPERTIES PASS_REGULAR_EXPRESSION "evaluation_check: OK")
+
+# MG-285: human study analysis tool (owner/developer tool; Qt-free, every preset).
+add_executable(study_tool tools/study_tool.cpp)
+target_link_libraries(study_tool PRIVATE mg_core)
+mg_apply_flags(study_tool)
+
+# MG-286: comparative benchmark tool (Qt-free, every preset). The committed tuning-set report is recomputed from
+# its own cells and sample cells are regenerated exactly; a reduced run checks the pipeline end to end.
+add_executable(compare_tool tools/compare_tool.cpp)
+target_link_libraries(compare_tool PRIVATE mg_core)
+mg_apply_flags(compare_tool)
+add_test(NAME benchmark.comparative_report COMMAND compare_tool check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(benchmark.comparative_report PROPERTIES PASS_REGULAR_EXPRESSION "cells regenerated, 0 mismatches" TIMEOUT 900)
+add_test(NAME benchmark.comparative_reduced COMMAND compare_tool run --repo "${PROJECT_SOURCE_DIR}" --prompts 3 --seeds 7 --budget 4 --resamples 200)
+set_tests_properties(benchmark.comparative_reduced PROPERTIES PASS_REGULAR_EXPRESSION "cells: 12" TIMEOUT 900)
+
+# MG-287: metric validity tool (Qt-free, every preset); the committed no-human validity report must reproduce exactly.
+add_executable(validity_tool tools/validity_tool.cpp)
+target_link_libraries(validity_tool PRIVATE mg_core)
+mg_apply_flags(validity_tool)
+add_test(NAME metrics.validity_report COMMAND validity_tool check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(metrics.validity_report PROPERTIES PASS_REGULAR_EXPRESSION "validity report reproduced exactly" TIMEOUT 1200)
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -173,6 +202,12 @@ if(Python3_FOUND)
     # MG-274: brute-force Pareto dominance and front oracle on synthetic objective vectors.
     add_test(NAME oracle.multiobjective_ranking COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/ranking_oracle.py" "$<TARGET_FILE:metric_tool>")
     set_tests_properties(oracle.multiobjective_ranking PROPERTIES PASS_REGULAR_EXPRESSION "policies, 0 mismatches")
+    # MG-285: brute-force signed-rank enumeration and Holm oracle on constructed differences (no ratings).
+    add_test(NAME oracle.study_statistics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/study_stats_oracle.py" "$<TARGET_FILE:study_tool>")
+    set_tests_properties(oracle.study_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
+    # MG-287: independent Spearman, Kendall tau-b and Krippendorff alpha oracle on constructed data (no ratings).
+    add_test(NAME oracle.validity_statistics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/validity_stats_oracle.py" "$<TARGET_FILE:validity_tool>")
+    set_tests_properties(oracle.validity_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
 endif()
 
 # Catalog fixture/doc generator (explicit developer tool, not a test).
