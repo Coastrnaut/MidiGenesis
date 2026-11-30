@@ -161,6 +161,31 @@ QJsonValue toQJson(const Json& j) {
 }
 }  // namespace
 
+QByteArray buildChatCompletionsBody(const mg::ai::StructuredRequest& req, const QString& model, double temperature, double topP) {
+    QJsonArray messages;
+    if (!req.system.empty()) messages.append(QJsonObject{{"role", "system"}, {"content", QString::fromStdString(req.system)}});
+    for (const auto& t : req.turns) messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", QString::fromStdString(t.text)}});
+    QJsonObject body{{"model", model},
+                     {"messages", messages},
+                     {"temperature", temperature},
+                     {"top_p", topP},
+                     {"max_tokens", req.maxTokens},
+                     {"stream", false}};
+    if (!req.tools.empty()) {
+        QJsonArray tools;
+        for (const auto& t : req.tools)
+            tools.append(QJsonObject{{"type", "function"},
+                                     {"function", QJsonObject{{"name", QString::fromStdString(t.name)},
+                                                              {"description", QString::fromStdString(t.description)},
+                                                              {"parameters", toQJson(t.inputSchema)}}}});
+        body["tools"] = tools;
+    }
+    if (req.outputSchema)
+        body["response_format"] = QJsonObject{{"type", "json_schema"},
+                                              {"json_schema", QJsonObject{{"name", "output"}, {"strict", true}, {"schema", toQJson(*req.outputSchema)}}}};
+    return QJsonDocument(body).toJson(QJsonDocument::Compact);
+}
+
 mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
     auto c = mg::ai::localCompatibleCapabilities(!hostIsLoopback(cfg_.baseUrl));
     c.maxOutputTokens = cfg_.maxTokens > 0 ? cfg_.maxTokens : 0;
@@ -199,27 +224,6 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     if (cancelled_) return failedResponse(*this, makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request"));
     QUrl url = decision.url;
     url.setPath(url.path().endsWith('/') ? url.path() + "chat/completions" : url.path() + "/chat/completions");
-    QJsonArray messages;
-    if (!req.system.empty()) messages.append(QJsonObject{{"role", "system"}, {"content", QString::fromStdString(req.system)}});
-    for (const auto& t : req.turns) messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", QString::fromStdString(t.text)}});
-    QJsonObject body{{"model", model},
-                     {"messages", messages},
-                     {"temperature", cfg_.temperature},
-                     {"top_p", cfg_.topP},
-                     {"max_tokens", req.maxTokens},
-                     {"stream", false}};
-    if (!req.tools.empty()) {
-        QJsonArray tools;
-        for (const auto& t : req.tools)
-            tools.append(QJsonObject{{"type", "function"},
-                                     {"function", QJsonObject{{"name", QString::fromStdString(t.name)},
-                                                              {"description", QString::fromStdString(t.description)},
-                                                              {"parameters", toQJson(t.inputSchema)}}}});
-        body["tools"] = tools;
-    }
-    if (req.outputSchema)
-        body["response_format"] = QJsonObject{{"type", "json_schema"},
-                                              {"json_schema", QJsonObject{{"name", "output"}, {"strict", true}, {"schema", toQJson(*req.outputSchema)}}}};
     GuardedHttpRequest hr;
     hr.url = url.toString();
     hr.network = cfg_.network;
@@ -234,7 +238,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
         if (token) r.failure.message = redactSecrets(QString::fromStdString(r.failure.message), {token->trimmed()}).toStdString();
         return r;
     };
-    hr.body = QJsonDocument(body).toJson(QJsonDocument::Compact);
+    hr.body = buildChatCompletionsBody(req, model, cfg_.temperature, cfg_.topP);  // MG-179: shared with the payload preview
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
     last_.elapsedMs = res.elapsedMs;

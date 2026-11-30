@@ -116,3 +116,40 @@ model and the DNS checks of MG-170. Such a server is never used as a silent fall
 
 Automated tests use a mock server on 127.0.0.1 only. Running a real model in LM Studio and recording
 the result is the owner-run validation MG-181; a mock reply never counts as a real model result.
+
+## Privacy and retention (MG-179)
+
+**What leaves the machine.** Every provider request passes through a redaction wrapper
+(`PrivacyFilteredProvider`, `midigenesis/ai/privacy.h`) before any adapter sees it:
+
+- The score is described by a minimal musical summary: tempo, meter, key, sections (label, type,
+  bars, energy, chords) and tracks (role, note count, range). The song title, track names and all
+  project metadata (author, comments, file locations) are withheld unless you choose to share the
+  title or track names; the summary is capped at 8 000 characters.
+- File paths (`C:\...`, `\\server\share\...`, `/home/...`, `~/...`, `file://...`), e-mail
+  addresses, key-like secrets (`sk-ant-...`, `Bearer ...`, `x-api-key: ...`) and your Windows user
+  and computer names are replaced by `[path]`, `[email]`, `[secret]` and `[personal]`. Musical
+  notation such as `C/G` or `4/4` is left alone.
+- Audio, project files and API keys are never part of a prompt.
+
+**Payload preview.** `previewClaudePayload` / `previewCompatiblePayload` (`midigenesis/qt/payload.h`)
+show the destination ("this computer" for a local server), provider, model, whether the network
+policy would allow it, the redaction counts, the headers (credentials as `[REDACTED]`; the key is not
+even read) and the exact request body, byte-identical to what is then sent.
+
+**What the provider keeps.** Each preview carries a retention disclosure. For Claude it quotes
+Anthropic's "API and data retention" page as read on 2026-11-30: retained data is not used for model
+training without your express permission; prompts and outputs are not retained by default except for
+models Anthropic designates as Covered Models (30-day retention); zero data retention arrangements
+exist on request; flagged content or legal requirements can mean retention of inputs and outputs for
+up to 2 years; structured-output schemas (not prompts) are cached up to 24 hours. Terms change and
+depend on your own agreement: check the source. A local server keeps data on this computer under its
+own settings; for another approved server MidiGenesis cannot know its retention.
+
+**What MidiGenesis keeps.** Nothing by default. If you enable transcripts (1 to 365 days), each
+session is stored as redacted JSON in your application data folder (`transcripts/`), entries older
+than the retention are purged, and you can delete a session or everything at any time.
+
+**No telemetry.** MidiGenesis has no telemetry and no update or usage pings. The only network client
+code is the guarded provider transport; an automated test fails if network code appears anywhere else.
+In "local only" mode a remote provider is refused before any connection (the preview shows why).

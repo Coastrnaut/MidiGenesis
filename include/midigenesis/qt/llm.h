@@ -75,6 +75,8 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
 std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult& r);
 // MG-177/178: transportFailure() or, for HTTP >= 400, the typed failure from an OpenAI-compatible error body.
 std::optional<mg::ai::ProviderFailure> compatibleFailure(const GuardedHttpResult& r);
+// MG-179: the exact /chat/completions body; used by OpenAiCompatibleProvider::send and the payload preview.
+QByteArray buildChatCompletionsBody(const mg::ai::StructuredRequest& req, const QString& model, double temperature, double topP);
 inline constexpr int kMaxCompatibleTimeoutMs = 900000;  // MG-178: 15 minutes, the upper bound for any compatible request
 
 // Local-only evaluation of the networking policy: accepts http(s) URLs whose host is 127.0.0.0/8, ::1 or localhost.

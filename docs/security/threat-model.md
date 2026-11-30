@@ -20,7 +20,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 24; fully mitigated with tests: 15; open (planned work remains): 9.
+- Threats: 24; fully mitigated with tests: 16; open (planned work remains): 8.
 
 - Spoofing (S): 2
 - Tampering (T): 7
@@ -42,7 +42,7 @@ when every mitigation is implemented and cites a registered automated test.
 | T07 | S | provider-endpoints | prompts and project data | provider URL configuration | A spoofed or attacker-chosen endpoint receives requests | medium | high | implemented |
 | T08 | I | provider-endpoints | prompts and project data | HTTP redirect from a provider | A redirect sends the request and credentials to another host | medium | high | implemented |
 | T09 | I | provider-endpoints | user privacy | any outbound connection | Silent network use or remote fallback leaks data without consent | low | high | implemented |
-| T10 | I | secrets-logs | API key | settings, project files, logs | The Claude API key is stored in plain text, written to a project or printed in logs | medium | high | planned |
+| T10 | I | secrets-logs | API key | settings, project files, logs | The Claude API key is stored in plain text, written to a project or printed in logs | medium | high | implemented |
 | T11 | R | secrets-logs | accountability for remote calls | provider session | Remote calls and their cost cannot be attributed or reviewed afterwards | medium | medium | planned |
 | T12 | D | provider-endpoints | user money and time | provider requests | Runaway requests spend money or hang the application | medium | high | implemented |
 | T13 | T | filesystem | user projects | save/export while interrupted | A crash or interruption leaves a truncated project file | medium | medium | implemented |
@@ -107,7 +107,7 @@ when every mitigation is implemented and cites a registered automated test.
 ### T10: The Claude API key is stored in plain text, written to a project or printed in logs
 
 - implemented: Windows Credential Manager storage for keys (validated, wiped buffers, deletion); keys never in projects or settings files; provider failure text redacted (tests: `test_credentials::roundTripAndDeleteInCredentialManager`, `test_credentials::invalidKeyIsNeverStored`, `test_credentials::secretNeverPersistedInPlaintext`, `test_credentials::claudeFailureTextIsRedacted`, `test_claude_messages::keyNeverInFailureText`)
-- planned in MG-179: Redacted logs and minimised retained payloads
+- implemented: Redacted logs and minimised retained payloads: every provider request passes a redaction wrapper (paths, e-mails, key-like and listed secrets, user and computer names) with a minimal musical score context (no title, track names or metadata by default) and caps; a payload preview built by the same code shows exactly what is sent with credentials as [REDACTED]; retention disclosure per provider; local transcripts off by default, redacted, purged after the configured days and deletable; network client code only in the guarded transport (tests: `test_privacy::redactsPathsInManyForms`, `test_privacy::redactsEmailsSecretsAndPersonalTerms`, `test_privacy::minimalContextWithholdsTitleNamesAndMetadata`, `test_privacy::filteredProviderSendsOnlyRedactedText`, `test_privacy_payload::noSeededStringReachesTheServer`, `test_privacy_payload::claudePreviewEqualsSentBody`, `test_privacy_payload::transcriptRetentionOffByDefault`, `test_privacy_payload::transcriptPurgeAndDelete`, `test_privacy_payload::noTelemetrySurface`, `core.provider_ops`)
 
 ### T11: Remote calls and their cost cannot be attributed or reviewed afterwards
 
@@ -175,7 +175,6 @@ when every mitigation is implemented and cites a registered automated test.
 - T04 (tool-calls): A tool client passes paths or arguments that escape the workspace or invoke unintended operations — closes with MG-185, MG-196
 - T05 (tool-calls): Flooding or malformed tool requests exhaust CPU or memory — closes with MG-199
 - T06 (tool-calls): A tool response carries injected instructions that a model then follows — closes with MG-174, MG-194
-- T10 (secrets-logs): The Claude API key is stored in plain text, written to a project or printed in logs — closes with MG-179
 - T11 (secrets-logs): Remote calls and their cost cannot be attributed or reviewed afterwards — closes with MG-180
 - T20 (malformed-input): Hostile MGL input crashes the compiler or applies a partial patch — closes with MG-159, MG-166
 

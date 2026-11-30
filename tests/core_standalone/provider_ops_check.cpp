@@ -6,6 +6,7 @@
 #include <string>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/resilience.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -81,11 +82,32 @@ int resilienceStep() {
     CHECK(r.failure.kind == FailureKind::RemoteFallbackRefused && remote.calls() == 0 && primary.calls() == 0);
     return 0;
 }
+
+int privacyStep() {
+    // MG-179: redaction counts and a minimal score context without title, track names or metadata.
+    PrivacyPolicy p;
+    p.personalTerms = {"Alexandra"};
+    RedactionReport r;
+    const auto out = redactText(R"(Alexandra at C:\Users\x\a.mid, alexandra@example.com, C/G in 4/4)", p, &r);
+    CHECK(r.paths == 1 && r.emails == 1 && r.personal == 1);
+    CHECK(out.find("C/G in 4/4") != std::string::npos);
+    Composition c;
+    c.title = "Alexandra song";
+    c.metadata["source"] = R"(C:\Users\x\a.mid)";
+    Track t;
+    t.name = "Alexandra lead";
+    t.role = TrackRole::Lead;
+    c.tracks.push_back(t);
+    const auto ctx = minimalScoreContext(c, p);
+    CHECK(ctx.find("Alexandra") == std::string::npos && ctx.find("Users") == std::string::npos && ctx.find("tempo:") != std::string::npos);
+    return 0;
+}
 }  // namespace
 
 int main() {
     if (int rc = budgetStep()) return rc;
     if (int rc = resilienceStep()) return rc;
+    if (int rc = privacyStep()) return rc;
     std::printf("provider_ops_check: OK\n");
     return 0;
 }
