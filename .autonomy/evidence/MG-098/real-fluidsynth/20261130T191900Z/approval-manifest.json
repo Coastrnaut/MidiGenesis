@@ -1,0 +1,7 @@
+{
+  "schema": "midigenesis.soundfont-manifest",
+  "note": "User-local SoundFont approvals (MG-294). Owner approval 2026-11-30: install FluidSynth (LGPL) and a free GM SoundFont after license checks. License verified from the Debian copyright file of fluid-soundfont-gm 3.1-5.3.",
+  "soundfonts": [
+    {"name": "FluidR3_GM", "file": "FluidR3_GM.sf2", "license": "MIT", "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0", "bytes": 148398306, "approved": true, "approver": "owner (approval 2026-11-30)", "approved_on": "2026-11-30", "source": "https://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont-gm_3.1-5.3_all.deb"}
+  ]
+}

@@ -16,6 +16,8 @@
 #include "mgl_editor.h"
 #include "evaluation.h"
 #include "generator_browser.h"
+
+#include "instrument_preview.h"
 #include "panels.h"
 
 class QTimer;
@@ -58,6 +60,7 @@ public:
     EvaluationPanel* evaluation() { return evaluation_; }  // MG-276
     GeneratorBrowserPanel* generatorBrowser() { return generators_; }  // MG-256 "Generators" dock
     qt::PreviewPlayer* player() { return player_; }
+    InstrumentPreviewPanel* instrumentPreview() { return instrumentPreview_; }  // MG-294
     void togglePlayback();
     void stopPlayback();
 
@@ -122,6 +125,7 @@ private:
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
     qt::PreviewPlayer* player_ = nullptr;
+    InstrumentPreviewPanel* instrumentPreview_ = nullptr;
     bool playerStale_ = true;
     QString theme_ = "light";
     bool reducedMotion_ = false;

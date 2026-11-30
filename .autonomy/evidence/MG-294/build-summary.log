@@ -1,0 +1,9 @@
+== debug2 build: warnings/errors 0
+  test_studio.vcxproj -> <worktree>\build\windows-msvc\Debug\test_studio.exe
+  test_instrument_preview.vcxproj -> <worktree>\build\windows-msvc\Debug\test_instrument_preview.exe
+  test_mgl_editor.vcxproj -> <worktree>\build\windows-msvc\Debug\test_mgl_editor.exe
+== release2 build: warnings/errors 0
+  test_key_file_panel.vcxproj -> <worktree>\build\windows-msvc\Release\test_key_file_panel.exe
+  test_provider_panel.vcxproj -> <worktree>\build\windows-msvc\Release\test_provider_panel.exe
+  test_studio.vcxproj -> <worktree>\build\windows-msvc\Release\test_studio.exe
+== core-only debug build: warnings/errors 0
