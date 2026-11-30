@@ -1,0 +1,115 @@
+MG-250 genre profiles - evidence notes
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6.11.1 msvc2022_64
+gate run 20261130T141538Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; console in gate-console.log):
+  source_revision 78ad4c0 (feat(mg-250) commit), worktree_dirty false
+  configure 0; build-debug 0; test-debug 193/193 passed (660 s); build-release 0; test-release 193/193 passed (384 s);
+  core-configure 0; core-build 0; core-test 103/103 passed (Qt-free)
+red phase: red-phase-build.log (C1083 missing midigenesis/generators/genre_profiles.h; exit code 1)
+before-count: 10 genre presets (MG-060, src/generators/song.cpp); no other profile registry in src/, include/, docs/.
+after: 52 profiles = 10 historical (unchanged; genrePresets() still 10) + 42 new
+  (electronic 10, acoustic 6, jazz 7, classical 7, ambient 4, experimental 6, popular 2).
+distinctness: 12-field categorical descriptor recomputed independently in the test; Hamming >= 4 for every pair
+  involving a new profile (minimum 4; closest pairs ambient~generative_ambient, classical~sonata_allegro,
+  jazz~jazz_waltz, piano_solo~serial_twelve_tone). Historical-only pair classical~piano_solo = 3 is a pinned,
+  documented exception (frozen presets); the other 51 profiles are pairwise distinct.
+pre-commit local Debug run (not the gate): ctest --preset windows-msvc-debug -j 6 -> 193/193 passed.
+defects found and fixed during implementation (before the feature commit):
+  - baroque_fugue took 19.7-24.8 s per compose in Debug (cpx_florid + cnf_fugal_exposition on 16-bar sections):
+    replaced cpx_florid by motif_inversion_answer and halved the section lengths (now <= 0.4 s).
+  - sonata_allegro failed: cpx_contrary_motion found no counterpoint over theme2; replaced by vl_register_aware.
+  - renaissance_polyphony took 4-6 s (cpx_rhythmic_imitation); replaced by canon_at_octave (~20 ms).
+  - test bound initially aborted on the first slow profile; the bound is now checked after all profiles ran.
+sources: existing register entries only (S001, S017, S020, S021, S048, S049, S052, S053, S054, S055, S058, S059);
+  no network, no new source; sources.json informs lists not extended (open item for the lead; the Markdown
+  register has no generator in this branch).
+not done: GUI genre drop-down still lists the 10 historical presets (src/gui out of scope); the CLI composes new
+  profiles in 4/4 (no metre option); no listening evaluation; no claim of stylistic authenticity.
+measured test output (Debug, test_genre_profiles, local run before commit):
+catalogCounts() profiles: 52 total, 10 historical, 42 new
+distinctness() pairs involving a new profile: minimum Hamming 4; closest: ambient~generative_ambient classical~sonata_allegro jazz~jazz_waltz piano_solo~serial_twelve_tone 
+distinctness() historical-only pairs: minimum Hamming 3; below 4: classical~piano_solo(3) 
+distinctness() Hamming histogram over all 1326 pairs: 3:1 4:4 5:12 6:41 7:73 8:178 9:324 10:366 11:269 12:58 
+boundedDeterministicGeneration() compose house seed 1: 33 ms, 112 bars
+boundedDeterministicGeneration() compose house seed 2: 32 ms, 112 bars
+boundedDeterministicGeneration() compose deep_house seed 1: 65 ms, 112 bars
+boundedDeterministicGeneration() compose deep_house seed 2: 65 ms, 112 bars
+boundedDeterministicGeneration() compose drum_and_bass seed 1: 25 ms, 112 bars
+boundedDeterministicGeneration() compose drum_and_bass seed 2: 24 ms, 112 bars
+boundedDeterministicGeneration() compose halftime_bass seed 1: 24 ms, 88 bars
+boundedDeterministicGeneration() compose halftime_bass seed 2: 24 ms, 88 bars
+boundedDeterministicGeneration() compose breakbeat seed 1: 20 ms, 72 bars
+boundedDeterministicGeneration() compose breakbeat seed 2: 20 ms, 72 bars
+boundedDeterministicGeneration() compose uk_two_step seed 1: 56 ms, 80 bars
+boundedDeterministicGeneration() compose uk_two_step seed 2: 56 ms, 80 bars
+boundedDeterministicGeneration() compose electro seed 1: 25 ms, 64 bars
+boundedDeterministicGeneration() compose electro seed 2: 25 ms, 64 bars
+boundedDeterministicGeneration() compose downtempo seed 1: 15 ms, 72 bars
+boundedDeterministicGeneration() compose downtempo seed 2: 15 ms, 72 bars
+boundedDeterministicGeneration() compose trip_hop seed 1: 96 ms, 88 bars
+boundedDeterministicGeneration() compose trip_hop seed 2: 95 ms, 88 bars
+boundedDeterministicGeneration() compose chiptune seed 1: 26 ms, 56 bars
+boundedDeterministicGeneration() compose chiptune seed 2: 25 ms, 56 bars
+boundedDeterministicGeneration() compose folk_waltz seed 1: 14 ms, 72 bars
+boundedDeterministicGeneration() compose folk_waltz seed 2: 14 ms, 72 bars
+boundedDeterministicGeneration() compose bluegrass_breakdown seed 1: 12 ms, 84 bars
+boundedDeterministicGeneration() compose bluegrass_breakdown seed 2: 12 ms, 84 bars
+boundedDeterministicGeneration() compose celtic_jig seed 1: 11 ms, 48 bars
+boundedDeterministicGeneration() compose celtic_jig seed 2: 11 ms, 48 bars
+boundedDeterministicGeneration() compose slip_jig seed 1: 15 ms, 32 bars
+boundedDeterministicGeneration() compose slip_jig seed 2: 16 ms, 32 bars
+boundedDeterministicGeneration() compose singer_songwriter seed 1: 20 ms, 72 bars
+boundedDeterministicGeneration() compose singer_songwriter seed 2: 20 ms, 72 bars
+boundedDeterministicGeneration() compose country_shuffle seed 1: 36 ms, 96 bars
+boundedDeterministicGeneration() compose country_shuffle seed 2: 36 ms, 96 bars
+boundedDeterministicGeneration() compose bebop seed 1: 52 ms, 128 bars
+boundedDeterministicGeneration() compose bebop seed 2: 50 ms, 128 bars
+boundedDeterministicGeneration() compose cool_jazz seed 1: 38 ms, 96 bars
+boundedDeterministicGeneration() compose cool_jazz seed 2: 36 ms, 96 bars
+boundedDeterministicGeneration() compose bossa_nova seed 1: 19 ms, 56 bars
+boundedDeterministicGeneration() compose bossa_nova seed 2: 30 ms, 56 bars
+boundedDeterministicGeneration() compose jazz_waltz seed 1: 29 ms, 72 bars
+boundedDeterministicGeneration() compose jazz_waltz seed 2: 29 ms, 72 bars
+boundedDeterministicGeneration() compose jazz_blues seed 1: 35 ms, 68 bars
+boundedDeterministicGeneration() compose jazz_blues seed 2: 36 ms, 68 bars
+boundedDeterministicGeneration() compose modal_jazz seed 1: 62 ms, 128 bars
+boundedDeterministicGeneration() compose modal_jazz seed 2: 53 ms, 128 bars
+boundedDeterministicGeneration() compose latin_jazz seed 1: 25 ms, 96 bars
+boundedDeterministicGeneration() compose latin_jazz seed 2: 28 ms, 96 bars
+boundedDeterministicGeneration() compose chorale seed 1: 51 ms, 32 bars
+boundedDeterministicGeneration() compose chorale seed 2: 54 ms, 32 bars
+boundedDeterministicGeneration() compose baroque_fugue seed 1: 27 ms, 32 bars
+boundedDeterministicGeneration() compose baroque_fugue seed 2: 355 ms, 32 bars
+boundedDeterministicGeneration() compose minuet seed 1: 34 ms, 48 bars
+boundedDeterministicGeneration() compose minuet seed 2: 35 ms, 48 bars
+boundedDeterministicGeneration() compose nocturne seed 1: 22 ms, 28 bars
+boundedDeterministicGeneration() compose nocturne seed 2: 25 ms, 28 bars
+boundedDeterministicGeneration() compose sonata_allegro seed 1: 71 ms, 112 bars
+boundedDeterministicGeneration() compose sonata_allegro seed 2: 70 ms, 112 bars
+boundedDeterministicGeneration() compose march seed 1: 23 ms, 76 bars
+boundedDeterministicGeneration() compose march seed 2: 22 ms, 76 bars
+boundedDeterministicGeneration() compose renaissance_polyphony seed 1: 18 ms, 48 bars
+boundedDeterministicGeneration() compose renaissance_polyphony seed 2: 17 ms, 48 bars
+boundedDeterministicGeneration() compose dark_ambient seed 1: 9 ms, 64 bars
+boundedDeterministicGeneration() compose dark_ambient seed 2: 9 ms, 64 bars
+boundedDeterministicGeneration() compose drone_meditation seed 1: 11 ms, 96 bars
+boundedDeterministicGeneration() compose drone_meditation seed 2: 12 ms, 96 bars
+boundedDeterministicGeneration() compose ambient_piano seed 1: 13 ms, 56 bars
+boundedDeterministicGeneration() compose ambient_piano seed 2: 12 ms, 56 bars
+boundedDeterministicGeneration() compose generative_ambient seed 1: 132 ms, 128 bars
+boundedDeterministicGeneration() compose generative_ambient seed 2: 131 ms, 128 bars
+boundedDeterministicGeneration() compose serial_twelve_tone seed 1: 16 ms, 48 bars
+boundedDeterministicGeneration() compose serial_twelve_tone seed 2: 16 ms, 48 bars
+boundedDeterministicGeneration() compose minimalist_process seed 1: 116 ms, 128 bars
+boundedDeterministicGeneration() compose minimalist_process seed 2: 118 ms, 128 bars
+boundedDeterministicGeneration() compose stochastic_sieve seed 1: 39 ms, 72 bars
+boundedDeterministicGeneration() compose stochastic_sieve seed 2: 38 ms, 72 bars
+boundedDeterministicGeneration() compose fractal_lsystem seed 1: 42 ms, 72 bars
+boundedDeterministicGeneration() compose fractal_lsystem seed 2: 41 ms, 72 bars
+boundedDeterministicGeneration() compose polymetric_additive seed 1: 58 ms, 64 bars
+boundedDeterministicGeneration() compose polymetric_additive seed 2: 60 ms, 64 bars
+boundedDeterministicGeneration() compose spectral_drift seed 1: 41 ms, 80 bars
+boundedDeterministicGeneration() compose spectral_drift seed 2: 40 ms, 80 bars
+boundedDeterministicGeneration() compose funk seed 1: 74 ms, 80 bars
+boundedDeterministicGeneration() compose funk seed 2: 73 ms, 80 bars
+boundedDeterministicGeneration() compose boom_bap seed 1: 43 ms, 80 bars
+boundedDeterministicGeneration() compose boom_bap seed 2: 43 ms, 80 bars

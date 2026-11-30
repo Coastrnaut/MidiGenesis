@@ -1,0 +1,15 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa44ac3a3bebcdf89\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa44ac3a3bebcdf89/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_genre_profiles
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa44ac3a3bebcdf89/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa44ac3a3bebcdf89/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_genre_profiles.cpp
+  Generating Code...
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa44ac3a3bebcdf89\tests\unit\test_genre_profiles.cpp(13,1): error C1083: Cannot open include file: 'midigenesis/generators/genre_profiles.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa44ac3a3bebcdf89\build\windows-msvc\tests\test_genre_profiles.vcxproj]
+exit code: 1

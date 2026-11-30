@@ -3,9 +3,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <set>
 
 #include "midigenesis/core/validate.h"
+#include "midigenesis/generators/arrangement_templates.h"
+#include "midigenesis/generators/genre_profiles.h"
 
 namespace mg::gen {
 
@@ -71,6 +74,8 @@ const std::vector<GenrePreset>& genrePresets() {
 Result<GenrePreset> findPreset(const std::string& id) {
     for (const auto& p : genrePresets())
         if (p.id == id) return p;
+    for (const auto& g : genreProfiles())  // MG-250 profiles (historical entries were matched above)
+        if (!g.historical && g.preset.id == id) return g.preset;
     return Result<GenrePreset>::fail("song.unknown_preset", "unknown genre preset '" + id + "'");
 }
 
@@ -113,11 +118,19 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     }
     std::string formSpec = req.form.empty() ? preset.form : req.form;
     auto form = formSpec.find(':') != std::string::npos ? parseForm(formSpec) : formTemplate(formSpec);
+    std::optional<ArrangementTemplate> arrangement;  // MG-251 template (explicit energies, per-section roles)
+    if (!form && formSpec.find(':') == std::string::npos) {
+        if (auto t = findArrangementTemplate(formSpec); t && !t.value().historical) {
+            arrangement = t.value();
+            form = templateFormSections(*arrangement);
+        }
+    }
     if (!req.sections.empty()) {
         for (const auto& s : req.sections)
             if (s.bars <= 0 || s.bars > 2048 || s.label.empty()) return R::fail("song.bad_form", "explicit sections need labels and 1..2048 bars");
         form = req.sections;
         formSpec = "explicit";
+        arrangement.reset();
     }
     if (!form) return form.error();
     if (auto st = planSections(c, form.value()); !st) return st.error();
@@ -214,6 +227,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         for (std::size_t si = 0; si < c.sections.size(); ++si) {
             const auto& s = c.sections[si];
             if (s.energy < rs.minEnergy) continue;
+            if (arrangement && si < arrangement->sections.size() && !templateSectionHasRole(arrangement->sections[si], rs.role)) continue;
             StrategyInput in;
             in.ctx = ctx;
             in.role = rs.role;
@@ -254,6 +268,22 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         c.tracks.push_back(std::move(t));
     }
     orchestrate(c.tracks, lanes, c.timeMap);
+    if (arrangement) {
+        // MG-251: a track only sounds in sections whose role list includes its role (also removes theme
+        // recurrences placed in excluded sections). Applied before groove and humanization.
+        for (auto& t : c.tracks) {
+            t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(),
+                                         [&](const Note& n) {
+                                             for (std::size_t si = 0; si < c.sections.size() && si < arrangement->sections.size(); ++si) {
+                                                 const auto& s = c.sections[si];
+                                                 if (n.start >= c.timeMap.barToTick(s.startBar) && n.start < c.timeMap.barToTick(s.startBar + s.bars))
+                                                     return !templateSectionHasRole(arrangement->sections[si], t.role);
+                                             }
+                                             return false;
+                                         }),
+                          t.notes.end());
+        }
+    }
 
     // Groove and humanization
     Tick songEnd = c.timeMap.barToTick(c.totalBars());

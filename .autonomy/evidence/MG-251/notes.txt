@@ -1,0 +1,45 @@
+MG-251 arrangement template catalog - evidence notes
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6.11.1 msvc2022_64
+gate run 20261130T145415Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; console in gate-console.log):
+  source_revision 8c224da (feat(mg-251) commit), worktree_dirty false
+  configure 0; build-debug 0; test-debug 194/194 passed (655 s); build-release 0; test-release 194/194 passed (385 s);
+  core-configure 0; core-build 0; core-test 103/103 passed (Qt-free)
+red phase: red-phase-build.log (C1083 missing midigenesis/generators/arrangement_templates.h; exit code 1)
+before-count: 8 form templates (MG-060, src/generators/rhythm_arrangement.cpp; label:bars only, no metre, tempo,
+  duration, roles or aliases).
+after: 108 templates = 8 historical (unchanged; formTemplates() still 8) + 100 new (song 16, dance 18, jazz 12,
+  classical 16, score 10, ambient 10, folk 8, experimental 10); 11 metres, 30 non-4/4; duration bands
+  [1,3) 23, [3,6) 49, [6,10) 14, [10,15) 6, [15,20] 8; 208 unique names (ids + aliases).
+song engine: a new template id or alias is accepted wherever a form name is; explicit energies; a track's notes are
+  dropped in sections whose role list excludes its role (after orchestration, before groove/humanization).
+defects found and fixed during implementation (before the feature commit):
+  - 31 of the first template drafts had nominal durations outside their declared windows (design-time Python check
+    mirroring the C++ validator); corrected by structure, tempo or window.
+  - rhythm-changes template drafted at 220 BPM, above the song engine limit (200); set to 200.
+  - twelve-bar blues choruses vs minor blues choruses were 0.075 apart; minor blues recast in 3/4.
+  - first native run: pop (historical) vs dance_trip_hop 0.021 and rock vs dance_synthwave 0.032 (same section
+    sequence as the historical forms); both restructured (now >= 0.13).
+  - parser accepted a trailing comma ("a:8:0.5:P,"); now gen.bad_template.
+  - time-map cross-check tolerance: tempo is stored as integer microseconds per quarter, so the bound is 1 ms plus
+    2 ppm of the duration (largest measured difference 0.9 ms); spec amended.
+sources: existing register entries only (S001, S017, S020, S021, S048, S049, S052, S053, S054, S055, S059, S062);
+  no network, no new source; sources.json informs lists not extended (open item for the lead).
+convergence: T019 added validateArrangementTemplate() with 13 negative template-level cases (all gen.bad_template).
+pre-commit local Debug run (not the gate): ctest --preset windows-msvc-debug -j 6 -> 194/194 passed (before T019).
+not done: GUI not touched; CLI composes templates in 4/4 (no metre option); no listening evaluation.
+measured test output (Debug, test_arrangement_templates, local run before commit):
+catalogCountsAndFields() templates: 108 total, 8 historical, 100 new
+catalogCountsAndFields() new templates in ambient: 10
+catalogCountsAndFields() new templates in classical: 16
+catalogCountsAndFields() new templates in dance: 18
+catalogCountsAndFields() new templates in experimental: 10
+catalogCountsAndFields() new templates in folk: 8
+catalogCountsAndFields() new templates in jazz: 12
+catalogCountsAndFields() new templates in score: 10
+catalogCountsAndFields() new templates in song: 16
+durationAndMetreCoverage() duration bands [1,3) 23, [3,6) 49, [6,10) 14, [10,15) 6, [15,20] 8; metres (11): 11/8 12/8 13/8 2/4 3/4 4/4 5/4 6/8 7/4 7/8 9/8 ; non-4/4 30
+durationsValidated() largest formula vs time-map difference: 0.000917 s
+uniqueNamesAndAliases() names in the form namespace: 208
+structuralDistance() pairs involving a new template: 5750, minimum distance 0.1195; closest: classical_aba~classical_ternary_song(0.119) song_ballad~song_acoustic_session(0.130) song_extended_single~dance_synthwave(0.131) rock~dance_two_step(0.133) dance_dj_tool~dance_techno_hypnotic(0.133) 
+structuralDistance() historical-only pairs: minimum distance 0.0830 (reported only; frozen)
+composeRespectsRolesAndIsDeterministic() composed 100 templates twice each; slowest single compose: jazz_suite 79 ms
