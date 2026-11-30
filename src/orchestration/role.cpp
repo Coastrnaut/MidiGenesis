@@ -48,6 +48,22 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"keep drum parts playable: GM channel 10, GM keys, grid timing, two hands and two feet", "create genre-sensitive grooves from the genre profiles",
           "control density in hits per bar", "place fills at section ends"},
          {"bar- and track-linked playability review", "groove candidates", "transaction proposal"}, true, true},
+        {"counterpoint_specialist", "Counterpoint specialist",
+         {"review voice pairs for crossings, parallel perfects and spacing", "control dissonance on strong and weak beats",
+          "apply a named, configurable counterpoint style", "compose independent two-voice passages from catalog strategies"},
+         {"bar- and voice-linked counterpoint review", "two-voice candidates", "transaction proposal"}, true, true},
+        {"orchestrator", "Orchestrator",
+         {"keep every part inside its instrument's range, polyphony and articulations", "balance foreground, harmony, bass and rhythm layers",
+          "avoid register masking of the foreground and report doublings", "recolour and re-texture parts within instrument constraints"},
+         {"bar-, section- and track-linked orchestration review", "orchestration candidates", "transaction proposal"}, true, true},
+        {"expression_specialist", "Expression specialist",
+         {"profile dynamics, timing and articulation per track and section", "detect arbitrary velocity and timing jitter",
+          "shape phrases with deterministic, bounded curves", "keep pitches, note order and locked bars exactly"},
+         {"bar- and track-linked expression review", "shape candidates", "plan_revision proposal"}, true, true},
+        {"transition_specialist", "Transition specialist",
+         {"analyse every section boundary (energy, pickups, fills, pauses, harmonic connection)", "report abrupt changes, hanging notes and out-of-range events",
+          "bridge boundaries with catalog transition devices in the window only", "keep the planned engine and every other note unchanged"},
+         {"boundary-linked transition review", "window bridge candidates", "transaction proposal"}, true, true},
     };
     return profiles;
 }
