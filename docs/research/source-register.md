@@ -1685,15 +1685,15 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Test: MG-413 test: clicking a ghost note does not change the active track unless the documented activation gesture is used; MG-306 checker verifies S321 in the convention table.
 - Informs: MG-306
 
-**S322** Apple Inc. (2026 (living guide)). *Logic Pro User Guide for Mac: Project alternatives and backups*. Apple Support, Logic Pro User Guide. No DOI; <https://support.apple.com/guide/logicpro/project-alternatives-and-backups-lgcpa158ef77/mac>. Accessed 2026-11-30; verification: bibliographic record (The page title and URL were confirmed, but four automated fetches (en, en-gb, en-lamr 10.7 URLs) returned only navigation without the article body; no instruction text was read.).
+**S322** Apple Inc. (2026 (living guide; version selector shows Logic Pro for Mac 13.0 as current)). *Logic Pro User Guide for Mac: Use project alternatives and backups*. Apple Support, Logic Pro User Guide. No DOI; <https://support.apple.com/guide/logicpro/use-project-alternatives-and-backups-lgcpa158ef77/mac>. Accessed 2026-11-30; verification: official page (Read by the lead in a real browser on 2026-11-30 (read-only); final URL after redirect as recorded; page title 'Use project alternatives and backups in Logic Pro for Mac', Logic Pro for Mac 13.0. Earlier automated fetches (en, en-gb, en-lamr 10.7, and two MG-316 retries) returned navigation only; the content below rests on the lead's browser reading, not on an automated fetch.).
 
-- Claim (Article lgcpa158ef77 (title only)): Bibliographic only: Apple documents a Logic Pro feature named project alternatives and backups; no content claim is made from this source because the body could not be read.
-- Method: Vendor documentation; body not retrieved.
-- Limitations / opposing findings: Body unread: details such as how alternatives are created, how many backups are kept or how revert works are NOT verified and are not used for design decisions.
-- Provenance / licence: Cited by title and URL only.
-- Decision (design hypothesis): Record named alternatives with restore as a design option to be justified by MidiGenesis's own revision model (MG-377..MG-391), not by unverified Logic behaviour; re-verify in a browser if the lead needs Logic specifics.
-- Alternatives: Use Bitwig's verified editor history (S324) and Ableton/Cubase documentation as the verified DAW reference for versions; leave Logic as an unverified lead.
-- Test: MG-306 checker requires that a bibliographic-record source is marked unverified wherever the note mentions it.
+- Claim (Article 'Use project alternatives and backups' (lgcpa158ef77), Logic Pro for Mac 13.0): Project alternatives are named snapshots of a project in different states (for example different cuts or mixes) saved inside the project and sharing its assets, listed under File > Project Alternatives; the main alternative cannot be removed; switching alternatives with unsaved changes prompts to save first. Each save keeps a backup of the current alternative, up to ten per alternative, listed newest first under File > Revert to, and reverting asks for confirmation.
+- Method: Vendor documentation read in a browser by the lead; paraphrased.
+- Limitations / opposing findings: Vendor documentation of intended behaviour, not usability evidence; single read by the lead in a browser (automated fetches could not render the body); Logic Pro 13.0 only; describes project-level versions, not note-editor conventions; the backup count is Logic's own policy, not a requirement.
+- Provenance / licence: Apple documentation cited and paraphrased; nothing copied.
+- Decision (design hypothesis): Named alternatives share the project's content store; bounded per-branch automatic backups are listed newest first; restore/revert asks for confirmation and creates a new revision; the main line can never be removed (MG-377..MG-391).
+- Alternatives: Unbounded backups (storage growth); destructive revert without confirmation; deletable main line.
+- Test: MG-380/MG-386/MG-389 tests: named versions share blobs; automatic backups are bounded and listed newest first; restore asks for confirmation and creates a new revision; deleting the main branch is refused.
 - Informs: MG-306
 
 **S323** Bitwig GmbH (2026 (latest guide; images tagged v2.4)). *Bitwig Studio User Guide, chapter 11 Working with Note Events: Layered Editing Mode*. Bitwig Studio User Guide (online, latest). No DOI; <https://www.bitwig.com/userguide/latest/working_with_note_events/>. Accessed 2026-11-30; verification: official page (Fetched the chapter page and read the Layered Editing Mode subsection; also fetched the Edit View page, which mentions layered editing only in passing.).
@@ -1924,6 +1924,204 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Informs: MG-308
 
 
+### Round 3 research review gate sources (MG-316) (16)
+
+Added by the MG-316 research review: section-3 plan sources that were missing from the register, two further primary music co-creation studies and sources for decisions in plan sections 4-6. Each was read with a read-only page fetch on 2026-11-30; the decision map is in `docs/round3/research/research-review.md` and is validated by `python -I scripts/research_review_check.py`.
+
+**S450** The Qt Company (2026 (Qt 6.12.1 documentation)). *QPainter Class (Qt 6 documentation): Performance and paint devices*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/qpainter.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-316); read the Detailed Description subsections Drawing, Rendering Quality and Performance (first 100k characters of the page).).
+
+- Claim (Detailed Description: 'Performance' (Raster and OpenGL 2.0 (ES) backends; list of reliably fast operations); paint devices QWidget (paintEvent only), QImage, QOpenGLWidget): QPainter paints on any QPaintDevice; on a QWidget only inside paintEvent. The raster engine is pure software and the default for QWidget and QPixmap, and is fastest with premultiplied ARGB32, RGB32 or RGB16 formats; painting on a QOpenGLWidget uses the OpenGL 2.0 (ES) backend for acceleration. Simple transforms, unscaled pixmap drawing, solid or simple gradient rectangle fills, rectangular clipping and Source/SourceOver composition are reliably fast; other operations should be benchmarked on the target platform.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Vendor guidance without measurements; 'reliably fast' is qualitative; the second part of the page (member documentation after 100k characters) was not read; says nothing about remote desktop.
+- Provenance / licence: Qt documentation cited and paraphrased; nothing copied.
+- Design hypothesis: A raster QPainter baseline that draws batched solid rectangles with rectangular clipping and cached grid pixmaps can meet the frame budget without GPU acceleration.
+- Alternatives: GPU-first rendering (QOpenGLWidget or QRhiWidget) as the only path; per-note QGraphicsItem scene.
+- Test: MG-407/MG-429/MG-544 benchmarks: raster backend p95 frame time on the 100k-note fixture recorded with hardware; only reliably fast operations used in the hot path.
+- Decision: Baseline piano roll on QWidget plus QPainter raster with a shared scene; restrict the hot path to the documented fast operations and benchmark before adding acceleration.
+- Informs: MG-316
+
+**S451** The Qt Company (2026 (Qt 6.12 documentation)). *QOpenGLWidget Class (Qt 6 documentation)*. doc.qt.io Qt 6 (Qt OpenGL Widgets). No DOI; <https://doc.qt.io/qt-6/qopenglwidget.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-316); read Painting Techniques, Threading, Resource Initialization and Cleanup, and Limitations and Other Considerations.).
+
+- Claim (Sections 'Painting Techniques', 'Threading', 'Resource Initialization and Cleanup', 'Limitations and Other Considerations', 'Alternatives'): QOpenGLWidget renders into a framebuffer object and, once present, makes the top-level window composite through OpenGL; QPainter can be used in paintGL. Widgets under a transparent QOpenGLWidget do not show; reparenting to another window recreates the context so resources must be reinitialised; worker-thread rendering needs explicit context moves; QOpenGLWindow with createWindowContainer avoids the extra composition step and is faster, while QOpenGLWidget is described as the stable cross-platform solution.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: No performance numbers; remote-session behaviour is described only for X11 colour depth, not Windows Remote Desktop; adding the widget can recreate the native window (Qt 6.4+), affecting the whole shell.
+- Provenance / licence: Qt documentation cited and paraphrased; nothing copied.
+- Design hypothesis: Optional acceleration via QOpenGLWidget is worthwhile only if measured faster than raster on the reference host, and the composition cost and context-loss handling are acceptable.
+- Alternatives: QOpenGLWindow in a window container (faster but stacking limits); QRhiWidget (S453).
+- Test: MG-429/MG-549 tests: accelerated backend behind a setting; context loss and reparenting re-initialise resources; benchmark compares raster vs accelerated on the same scene.
+- Decision: Treat QOpenGLWidget as an optional, benchmarked backend sharing the same scene; never mandatory; detect failure and fall back to raster.
+- Informs: MG-316
+
+**S452** The Qt Company (2026 (Qt 6.12 documentation)). *2D Painting Example (Qt OpenGL, Qt 6 documentation)*. doc.qt.io Qt 6 examples. No DOI; <https://doc.qt.io/qt-6/qtopengl-2dpainting-example.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the example page on 2026-11-30 (MG-316); read the whole page.).
+
+- Claim (Whole example: Helper class, Widget and GLWidget classes, Window class; closing remarks on driver support): One Helper class holds the painting code and is called from both a QWidget and a QOpenGLWidget so both render identical content; painting on the OpenGL widget is hardware accelerated only if the system's OpenGL driver supports it, quality and speed depend on driver multisampling support, and a driver may fall back to a software renderer.
+- Method: Vendor example with narrative.
+- Limitations / opposing findings: Toy animation at about 20 frames per second, not a benchmark; no statement about large scenes or remote desktop.
+- Provenance / licence: Qt example cited and paraphrased; no example code copied.
+- Design hypothesis: A single scene/paint routine shared by raster and GL widgets keeps both backends functionally identical, so the software path stays fully functional.
+- Alternatives: Separate renderers per backend (risk of divergent behaviour).
+- Test: MG-411/MG-549 test: the same fixture rendered through both backends produces equivalent hit-test results and the raster image matches a golden within tolerance.
+- Decision: Share one scene and paint routine across backends; backend choice must not change editing behaviour.
+- Informs: MG-316
+
+**S453** The Qt Company (2026 (Qt 6.8.9 documentation; class since Qt 6.7)). *QRhiWidget Class (Qt 6.8 documentation)*. doc.qt.io Qt 6.8. No DOI; <https://doc.qt.io/qt-6.8/qrhiwidget.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the Qt 6.8 class page on 2026-11-30 (MG-316).).
+
+- Claim (Header note (since Qt 6.7); Detailed Description (compatibility note on QRhi, QShader, QShaderDescription); enum Api; signal renderFailed()): QRhiWidget (since Qt 6.7) renders through QRhi with backends Null, OpenGL, Metal, Vulkan, Direct3D 11 and 12, defaulting to Direct3D 11 on Windows; QRhi classes carry no source or binary compatibility guarantee beyond the Qt version built against and require private Qt GUI headers; renderFailed() is emitted when no QRhi is available. No software fallback is described.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Requires Qt 6.7+ while the project baseline is Qt 6.5; private-API dependency; behaviour of the Null API and of remote sessions not documented on the page.
+- Provenance / licence: Qt documentation cited and paraphrased; nothing copied.
+- Design hypothesis: QRhiWidget is unsuitable as a mandated backend under the 6.5 baseline and private-API churn; research-only until an owner-approved Qt upgrade.
+- Alternatives: Adopt now with a Qt upgrade (owner decision required).
+- Test: MG-407 ADR records the supported Qt matrix; build check proves the piano roll compiles without QRhi headers.
+- Decision: Do not mandate QRhiWidget; keep it as a documented future option in the render ADR.
+- Informs: MG-316
+
+**S454** Microsoft (2025 (ms.date 2025-11-13)). *CryptProtectData function (dpapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata>. Accessed 2026-11-30; verification: official page (Read-only fetch of the reference page on 2026-11-30 (MG-316); read Parameters, Remarks and Requirements.).
+
+- Claim (Summary; Parameters (pOptionalEntropy, pPromptStruct deprecation note, dwFlags table); Remarks): CryptProtectData encrypts a blob so that typically only a user with the same logon credentials can decrypt it, usually only on the same computer (roaming profiles are an exception); CRYPTPROTECT_LOCAL_MACHINE lets any user of the machine decrypt; optional entropy must be supplied again to decrypt; a MAC guards against tampering; the prompt-structure flow is deprecated with removal announced for April 2027; output must be freed with LocalFree.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Does not describe key backup, password reset or domain recovery consequences; protection is only as strong as the Windows account; not a format for portable archives.
+- Provenance / licence: Microsoft documentation cited and paraphrased; no code copied.
+- Design hypothesis: Optional transcripts encrypted with user-scope DPAPI (no LOCAL_MACHINE flag, no prompt struct) cannot be read by another account and must be excluded from portable archives.
+- Alternatives: Machine scope (any local user can decrypt); application-managed keys (key storage problem); plaintext (forbidden by plan).
+- Test: MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.
+- Decision: Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.
+- Informs: MG-316
+
+**S455** Anthropic (living document (read 2026-11-30)). *API and data retention (Claude Platform documentation)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/manage-claude/api-and-data-retention>. Accessed 2026-11-30; verification: official page (Read-only fetch of the page on 2026-11-30 (MG-316); read every section including the feature eligibility tables and FAQ.).
+
+- Claim (Sections 'How Anthropic approaches data retention', 'Legacy zero data retention', 'Model-specific data retention requirements', 'Feature eligibility', 'Retention regardless of arrangement', FAQ): Retention depends on the arrangement, product, feature and model: zero data retention is an arrangement enabled per organization by Anthropic, some features (batch, files, code execution, MCP connector) are not eligible, some designated models require 30-day retention, and flagged content or legal holds may be retained for up to 2 years regardless of arrangement; the page points to contract terms as authoritative for eligibility.
+- Method: Vendor policy documentation.
+- Limitations / opposing findings: Living page that changes; describes Anthropic as processor only for listed platforms; does not state the default commercial retention period itself (links to a separate policy article not read); not legal advice and not a contract.
+- Provenance / licence: Anthropic documentation cited and paraphrased; nothing copied.
+- Design hypothesis: Because remote retention varies by account, model and feature and cannot be observed by the client, the app must disclose that local deletion does not delete provider copies and must never promise zero retention.
+- Alternatives: Blanket 'no data retained' statement (contradicted by the page); omit disclosure (violates consent requirements).
+- Test: MG-495/MG-486 tests: consent and privacy text name the provider, link the applicable terms and contain no zero-retention promise; local transcript deletion text states provider copies are unaffected.
+- Decision: Disclose provider retention as account-, model- and feature-dependent; keep local saving separate from remote retention; no blanket zero-retention promise.
+- Informs: MG-316
+
+**S456** Francesca Ronchini; Luca Comanducci; Simone Marcucci; Fabio Antonacci (2025). *AI-Assisted Music Production: A User Study on Text-to-Music Models*. Proceedings of the 17th International Symposium on Computer Music Multidisciplinary Research (CMMR 2025); arXiv 2509.23364. DOI 10.48550/arXiv.2509.23364; <https://arxiv.org/abs/2509.23364>. Accessed 2026-11-30; verification: full text (Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); sections 3-6 read.).
+
+- Claim (Sec. 3 (participants, setting, tasks); Sec. 4.2-4.3 (questionnaire results and themes: need for greater control, lack of editability, partial usability, ethical considerations); Sec. 5-6): Seventeen producers made excerpts with a text-to-music model plus source separation in one-hour sessions; they found the loops inspiring for ideation but wanted control over tempo, key, beat alignment and loop length, iterative partial re-generation, piano-roll-style editing and DAW integration, and raised copyright, compensation and homogenisation concerns.
+- Method: Single-session user study with pre/post questionnaires (descriptive statistics) and semi-structured interviews with inductive thematic analysis.
+- Sample: 17 music producers (Sec. 3)
+- Limitations / opposing findings: Audio text-to-music, not symbolic MIDI composition; one-hour sessions; mixed in-person and remote setups; no dedicated limitations section; participant counts in the paper are internally inconsistent; preprint numbers may differ from the proceedings.
+- Provenance / licence: Paper cited and paraphrased; no text, figures or audio copied.
+- Design hypothesis: Musicians need editable symbolic output with partial re-generation inside the existing editor rather than whole-take regeneration.
+- Alternatives: Whole-piece regenerate-only workflows.
+- Test: MG-453/MG-456 tests: region-scoped regeneration leaves notes outside the region and locked tracks unchanged; candidates are editable in the piano roll before approval.
+- Decision: Region-scoped regeneration and direct editing of candidates; keep musical constraints (tempo, key, meter, length) explicit inputs.
+- Informs: MG-316
+
+**S457** Stephen James Krol; Maria Teresa Llano; Jon McCormack (2025). *Supporting Creative Ownership through Deep Learning-Based Music Variation*. arXiv preprint 2509.25834 (cs.HC). DOI 10.48550/arXiv.2509.25834; <https://arxiv.org/abs/2509.25834>. Accessed 2026-11-30; verification: full text (Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); method, findings (4.1-4.4), discussion and limitations read. The PDF rendering could not be read as text and was not used.).
+
+- Claim (Sec. 2 (Rhapsody Refiner); Sec. 3 (method, Table 1); Sec. 4.1-4.4 (themes); Sec. 5.1-5.3 (discussion); Sec. 6 (limitations)): Eight practising musicians used a MIDI variation tool for four weeks in their own environments; they valued fragments rather than whole outputs, felt in control because the system depended on their input, mostly claimed full or near-full ownership, and wanted to supply the initial idea themselves; the authors argue ownership-supporting tools should require user effort and support rather than lead.
+- Method: Four-week ecological evaluation with composition journals, system logs and semi-structured interviews; inductive thematic analysis by two independent coders.
+- Sample: 8 practising musicians (Sec. 3, Table 1)
+- Limitations / opposing findings: n = 8 from the authors' networks; unpublished preprint; tool not a DAW plugin; no comparison condition; authors note imperfect outputs may disadvantage novices.
+- Provenance / licence: Paper cited and paraphrased; no text, figures or music copied.
+- Design hypothesis: Letting the musician seed the material and harvest fragments of candidates (selective acceptance) supports ownership better than all-or-nothing acceptance of AI output.
+- Alternatives: Accept/reject whole candidates only; AI-initiated full songs as default.
+- Test: MG-508 test: a subset of notes or bars of a candidate can be accepted as one revision with provenance; MG-471 provenance badges distinguish user-seeded from AI material.
+- Decision: Support selective (partial) acceptance and user-seeded generation; record provenance at note level.
+- Informs: MG-316
+
+**S458** Microsoft (2018 (ms.date 2018-12-05; page updated 2024)). *CredWriteW function (wincred.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credwritew>. Accessed 2026-11-30; verification: official page (Read-only fetch of the reference page on 2026-11-30 (MG-316); read Parameters, Return value and Remarks.).
+
+- Claim (Summary; Return value table (ERROR_NO_SUCH_LOGON_SESSION etc.); Remarks): CredWrite creates or replaces a credential in the current user's credential set, keyed by target name and type, associated with the logon session of the current token; network logon sessions have no credential set and fail with ERROR_NO_SUCH_LOGON_SESSION.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Persistence and blob-size limits are documented on the CREDENTIAL structure page, which was not read; says nothing about malware running as the same user.
+- Provenance / licence: Microsoft documentation cited and paraphrased; nothing copied.
+- Design hypothesis: Storing provider keys in Credential Manager keyed by an opaque profile ID keeps secrets out of the workspace database and exports.
+- Alternatives: Plaintext key file (kept only as an explicitly warned legacy option); keys in the workspace database (forbidden).
+- Test: MG-483/MG-576 tests: workspace and archive contain only profile IDs; a failed credential read surfaces a configuration issue instead of a fallback to another provider.
+- Decision: Prefer Windows Credential Manager for provider secrets; workspaces store opaque provider profile IDs only.
+- Informs: MG-316
+
+**S459** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *Atomic Commit In SQLite*. sqlite.org. No DOI; <https://www.sqlite.org/atomiccommit.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the page on 2026-11-30 (MG-316); sections 2, 3, 6.2, 9 and 10 read.).
+
+- Claim (Sec. 2 Hardware Assumptions; Sec. 9 Things That Can Go Wrong (9.1 broken locking, 9.2 incomplete disk flushes, 9.5 deleting a hot journal); Sec. 10): SQLite's atomic commit assumes that a flush returns only after data is durable; on some Windows versions FlushFileBuffers can be disabled by registry settings and some disks report writes complete while still cached, in which case corruption after power loss is possible and SQLite cannot detect it; broken locking on network filesystems and deleting or moving a hot journal also defeat recovery.
+- Method: Vendor design documentation.
+- Limitations / opposing findings: Describes rollback-journal mode; WAL commit (S360) uses a different mechanism though the flush assumption still applies; no measurements.
+- Provenance / licence: SQLite documentation is public domain (S364); paraphrased, nothing copied.
+- Design hypothesis: Durability claims must be bounded by the storage stack: process-kill and simulated I/O-error tests can be passed, but power-cut durability depends on hardware honouring flushes and must be reported separately.
+- Alternatives: Promise zero data loss (unsupported).
+- Test: MG-351/MG-337 tests: process-kill matrix passes; power-loss results reported separately with the actual hardware; documentation contains no hardware-level zero-loss promise.
+- Decision: Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.
+- Informs: MG-316
+
+**S460** Model Context Protocol project (Anthropic and contributors) (2025 (protocol revision 2025-06-18)). *Model Context Protocol specification 2025-06-18: Transports*. modelcontextprotocol.io specification. No DOI; <https://modelcontextprotocol.io/specification/2025-06-18/basic/transports>. Accessed 2026-11-30; verification: official page (Read-only fetch of the specification page on 2026-11-30 (MG-316); read stdio and Streamable HTTP sections.).
+
+- Claim (Sections 'stdio' and 'Streamable HTTP' (Security Warning)): With stdio the client launches the server as a subprocess and exchanges newline-delimited JSON-RPC over stdin/stdout, with stderr for logs; clients should support stdio whenever possible. Streamable HTTP servers must validate Origin to prevent DNS rebinding, should bind to localhost when local and should authenticate connections.
+- Method: Protocol specification.
+- Limitations / opposing findings: One protocol revision; newer revisions may differ; the transport says nothing about what an external MCP host does with the data it receives.
+- Provenance / licence: Specification cited and paraphrased; nothing copied.
+- Design hypothesis: Keeping MCP on local stdio with explicit capability grants avoids opening a network listener; data shared with an external host is governed by that host.
+- Alternatives: HTTP MCP server (needs Origin validation, localhost binding and authentication).
+- Test: MG-331 test: the MCP bridge starts only on stdio, rejects tool calls outside granted capabilities and arbitrary paths; no listening socket is opened.
+- Decision: MCP remains local stdio with capability grants; warn that the external host's own terms govern shared data.
+- Informs: MG-316
+
+**S461** Element Labs (LM Studio) (living document (read 2026-11-30)). *LM Studio: OpenAI Compatibility Endpoints*. lmstudio.ai developer documentation. No DOI; <https://lmstudio.ai/docs/app/api/endpoints/openai>. Accessed 2026-11-30; verification: official page (Read-only fetch of the page on 2026-11-30 (MG-316).).
+
+- Claim (Whole page: base URL example, supported endpoints list): LM Studio exposes OpenAI-compatible endpoints (models, responses, chat completions, completions, embeddings) at a base URL such as http://localhost:1234/v1, with the model field set to the LM Studio model identifier.
+- Method: Vendor documentation.
+- Limitations / opposing findings: Living page; no statement about where a loaded model or plug-in may send data; port is configurable so 1234 is only the example default.
+- Provenance / licence: LM Studio documentation cited and paraphrased; nothing copied.
+- Design hypothesis: A local Qwen profile can use the same OpenAI-compatible request shape through the shared guarded transport, restricted to a loopback endpoint by default.
+- Alternatives: Custom native inference (out of scope per constitution).
+- Test: MG-482/MG-493 tests: local profile accepts loopback URLs only unless explicitly approved; no remote fallback when the local server is down.
+- Decision: Treat LM Studio as an approved local HTTP endpoint through the unified provider factory; loopback by default.
+- Informs: MG-316
+
+**S462** Element Labs (LM Studio) (living document (read 2026-11-30)). *LM Studio: Server Settings*. lmstudio.ai developer documentation. No DOI; <https://lmstudio.ai/docs/developer/core/server/settings>. Accessed 2026-11-30; verification: official page (Read-only fetch of the page on 2026-11-30 (MG-316).).
+
+- Claim (Settings: Server Port, Serve on Local Network, CORS, Require Authentication): The LM Studio server has a configurable port, a switch to serve on the local network so other devices can reach it, a CORS switch, and an optional requirement for an API token in the Authorization header.
+- Method: Vendor documentation.
+- Limitations / opposing findings: Short settings page; defaults of each switch not stated on the page; nothing about telemetry or model-side network access.
+- Provenance / licence: LM Studio documentation cited and paraphrased; nothing copied.
+- Design hypothesis: A 'local' endpoint can be exposed to the LAN or proxied elsewhere by user configuration, so the app cannot promise that local inference keeps data on the machine.
+- Alternatives: Label local endpoints as fully private (unsupported).
+- Test: MG-495 test: privacy text for local providers says data goes to the configured endpoint and may leave the machine depending on its settings; no blanket privacy guarantee.
+- Decision: Disclose that local endpoints may forward or expose data depending on their own settings.
+- Informs: MG-316
+
+**S463** Jakob Nielsen (Nielsen Norman Group) (1993 (2014 update)). *Response Times: The 3 Important Limits*. nngroup.com article (excerpt from Usability Engineering, 1993). No DOI; <https://www.nngroup.com/articles/response-times-3-important-limits/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the article on 2026-11-30 (MG-316).).
+
+- Claim (Sections on the 0.1 s, 1 s and 10 s limits; progress-indicator advice; 2014 update): About 0.1 s feels instantaneous, about 1 s keeps the flow of thought, and about 10 s is the limit of attention; longer operations need percent-done or running progress shown in absolute terms (for example naming the item being processed) and a way to interrupt.
+- Method: Expert synthesis of perception and HCI research (book excerpt).
+- Limitations / opposing findings: Rule-of-thumb thresholds from 1968-1993 literature; not specific to music editing or audio latency; says nothing about frame rate.
+- Provenance / licence: Article cited and paraphrased; nothing copied.
+- Design hypothesis: Input feedback within 100 ms and progress shown as actual task states (not invented percentages) for long AI work fit these limits without fabricating ETAs.
+- Alternatives: Estimated percent-complete bars for AI tasks (would require invented ETAs).
+- Test: MG-545 latency test (<=100 ms input feedback on the reference host); MG-400/MG-469 tests: long tasks show counts and per-task state and offer cancel.
+- Decision: 100 ms input feedback target; long AI work shows real task counts/states and cancel, never a fabricated ETA.
+- Informs: MG-316
+
+**S464** Anthropic (living document (read 2026-11-30)). *Handling stop reasons (Claude API documentation)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons>. Accessed 2026-11-30; verification: official page (Read-only fetch on 2026-11-30 (MG-316); stop_reason values and the max_tokens, refusal and context-window sections read (first 100k characters).).
+
+- Claim (Sections 'Stop reason values', 'Handling max_tokens truncation' (incomplete tool_use blocks), 'Handling refusal', 'Handling model_context_window_exceeded'): Successful HTTP 200 responses carry a stop_reason; max_tokens and model_context_window_exceeded mean truncated output (a final tool_use block may be incomplete), refusal is returned as a 200 response, and errors are separate 4xx/5xx responses.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Claude-specific; local OpenAI-compatible servers use different finish reasons; page tail beyond 100k characters not read.
+- Provenance / licence: Anthropic documentation cited and paraphrased; nothing copied.
+- Design hypothesis: An HTTP 200 is not proof of a complete musical result: truncation and refusal must be detected before a candidate is validated and committed.
+- Alternatives: Treat any 200 as success (would store truncated patches).
+- Test: MG-362 tests: responses with max_tokens, context-window or refusal stop reasons are never committed as candidates and are stored only as safe diagnostics.
+- Decision: Validate completeness (stop reason plus schema and musical validation) before committing a candidate.
+- Informs: MG-316
+
+**S465** The Qt Company (2026 (Qt 6.12 documentation)). *Qt for Windows - Graphics Acceleration*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/windows-graphics.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the page on 2026-11-30 (MG-316).).
+
+- Claim (Sections on Qt Quick default (Direct3D 11, WARP via QSG_RHI_PREFER_SOFTWARE_RENDERER), 'Dynamically Loading OpenGL' (opengl32sw.dll / Mesa llvmpipe fallback, QT_OPENGL, Qt::AA_UseSoftwareOpenGL), 'Direct dependency to opengl32.dll'): Default Qt Windows builds load OpenGL dynamically: if the system opengl32.dll lacks OpenGL 2 the bundled software rasteriser opengl32sw.dll (Mesa llvmpipe) is used; QT_OPENGL=software or Qt::AA_UseSoftwareOpenGL forces it; builds linked directly to opengl32.dll cannot use the fallback; Qt Quick defaults to Direct3D 11 and may fall back to software in VMs without GPU passthrough.
+- Method: Vendor platform documentation.
+- Limitations / opposing findings: Remote Desktop behaviour is not covered; software OpenGL availability depends on deploying opengl32sw.dll; Qt Quick statements do not apply directly to Widgets.
+- Provenance / licence: Qt documentation cited and paraphrased; nothing copied.
+- Design hypothesis: GL availability on Windows varies (VMs, remote sessions, driver blocklists), so the raster QPainter path must remain the fully functional default and acceleration must be opt-in and detectable.
+- Alternatives: Require hardware OpenGL (fails on VMs and some remote sessions).
+- Test: MG-549 test: forcing software GL or disabling acceleration leaves every piano-roll feature working; remote-desktop check recorded separately as manual evidence.
+- Decision: Raster default; acceleration opt-in with automatic fallback; deployment includes or explicitly omits the software GL DLL as recorded in the render ADR.
+- Informs: MG-316
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2113,6 +2311,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
+| MG-316 | S450, S451, S452, S453, S454, S455, S456, S457, S458, S459, S460, S461, S462, S463, S464, S465 |
 
 ## Excluded candidates (not counted)
 
