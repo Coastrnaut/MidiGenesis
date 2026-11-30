@@ -8,6 +8,8 @@
 #include <set>
 
 #include "midigenesis/mcp/music_tools.h"
+#include "midigenesis/mcp/permissions.h"
+#include "midigenesis/mcp/resources.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/workspace.h"
 
@@ -55,9 +57,11 @@ ToolOutcome issuesOutcome(const std::string& lead, const std::vector<ValidationI
 
 Json annotationsFor(SideEffect s) {
     Json a = Json::object();
-    a["readOnlyHint"] = Json(s == SideEffect::ReadOnly);
+    // Export tools change no state (content is returned to the client), so they are read-only and idempotent hints too.
+    const bool noStateChange = s == SideEffect::ReadOnly || s == SideEffect::Export;
+    a["readOnlyHint"] = Json(noStateChange);
     a["destructiveHint"] = Json(s == SideEffect::ProjectMutation);
-    a["idempotentHint"] = Json(s == SideEffect::ReadOnly);
+    a["idempotentHint"] = Json(noStateChange);
     a["openWorldHint"] = Json(false);
     return a;
 }
@@ -75,12 +79,13 @@ std::string sideEffectName(SideEffect s) {
         case SideEffect::ReadOnly: return "read_only";
         case SideEffect::CandidateWrite: return "candidate_write";
         case SideEffect::ProjectMutation: return "project_mutation";
+        case SideEffect::Export: return "export";
     }
     return "read_only";
 }
 
 const std::vector<std::string>& capabilitySet() {
-    static const std::vector<std::string> c{"candidate.write", "catalog.read", "mgl.read", "project.mutate", "score.read", "workspace.session"};
+    static const std::vector<std::string> c{"audit.read", "candidate.write", "catalog.read", "export.render", "mgl.read", "project.mutate", "score.read", "workspace.session"};
     return c;
 }
 
@@ -102,7 +107,11 @@ bool isValidToolName(std::string_view name) {
 
 bool containsForbiddenToken(std::string_view text) {
     static const std::set<std::string, std::less<>> bad{"shell", "exec", "process", "spawn", "cmd", "file", "path", "fs",
-                                                       "dir", "net", "http", "url", "socket", "download"};
+                                                       "dir", "net", "http", "url", "socket", "download",
+                                                       // MG-196: credential and network access
+                                                       "credential", "credentials", "secret", "secrets", "password", "passwd",
+                                                       "token", "tokens", "apikey", "keychain", "keyring", "vault", "network",
+                                                       "web", "fetch", "upload", "curl", "wget", "browser"};
     std::string seg;
     const std::string t = lower(text) + ".";
     for (char c : t) {
@@ -142,11 +151,13 @@ Status ToolRegistry::add(ToolSpec spec) {
     const bool mut = hasCap(spec, "project.mutate");
     const bool cand = hasCap(spec, "candidate.write");
     const bool sess = hasCap(spec, "workspace.session");
+    const bool exp = hasCap(spec, "export.render");
     bool consistent = true;
     switch (spec.sideEffect) {
-        case SideEffect::ReadOnly: consistent = !mut && !cand; break;
-        case SideEffect::CandidateWrite: consistent = !mut && (cand || sess); break;
-        case SideEffect::ProjectMutation: consistent = mut; break;
+        case SideEffect::ReadOnly: consistent = !mut && !cand && !exp; break;
+        case SideEffect::CandidateWrite: consistent = !mut && !exp && (cand || sess); break;
+        case SideEffect::ProjectMutation: consistent = mut && !exp; break;
+        case SideEffect::Export: consistent = exp && !mut && !cand; break;
     }
     if (!consistent) return Status::fail("mcp.registry.side_effect_mismatch", "capabilities do not match side effect " + sideEffectName(spec.sideEffect));
     if (auto issues = checkSchema(spec.inputSchema, SchemaRules{true, true}); !issues.empty())
@@ -259,6 +270,10 @@ ToolRegistry builtinRegistry() {
     registerArrangementTools(r);
     registerEvaluationTools(r);
     registerEvolutionTools(r);
+    registerEditTools(r);
+    registerExportTools(r);
+    registerPermissionTools(r);
+    registerGuideTools(r);
     return r;
 }
 

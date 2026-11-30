@@ -1,0 +1,160 @@
+# MG-197 feature check
+# source revision: eb76eff80e31adcd8157ed200a0532ddac820f78 (+ uncommitted MG-197 working tree)
+# date: 2026-11-30T13:59:16.0301522-05:00
+
+## cmake --preset windows-msvc
+-- Configuring done (0.5s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a6be11ea8ebfa5468/build/windows-msvc
+# exit code: 0
+
+## cmake --build --preset windows-msvc-debug -j 16
+# exit code: 0
+
+## cmake --build --preset windows-msvc-release -j 16
+# exit code: 0
+
+## ctest --preset windows-msvc-release -R "mcp|export"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a6be11ea8ebfa5468/build/windows-msvc
+      Start  42: test_export
+      Start 203: cli.generate
+      Start 207: export.musicxml_xsd
+      Start   4: mcp.export_musicxml_xsd
+      Start  58: test_mcp_evolution
+      Start  62: test_mcp_inspection
+      Start   3: core.mcp_standalone
+      Start  57: test_mcp_evaluation
+      Start  60: test_mcp_generators
+      Start  70: test_mcp_workspace
+      Start  59: test_mcp_export
+      Start   9: mcp.stdio_modern
+      Start  63: test_mcp_melody
+      Start  10: mcp.stdio_noise
+      Start   8: mcp.stdio_legacy
+      Start  56: test_mcp_edit
+ 1/32 Test  #62: test_mcp_inspection ..............   Passed    0.49 sec
+ 2/32 Test  #58: test_mcp_evolution ...............   Passed    0.54 sec
+ 3/32 Test  #57: test_mcp_evaluation ..............   Passed    0.36 sec
+ 4/32 Test  #60: test_mcp_generators ..............   Passed    0.29 sec
+      Start  64: test_mcp_permissions
+      Start  68: test_mcp_rhythm
+      Start  61: test_mcp_harmony
+      Start  55: test_mcp_arrangement
+ 5/32 Test #203: cli.generate .....................   Passed    0.81 sec
+ 6/32 Test   #3: core.mcp_standalone ..............   Passed    0.66 sec
+ 7/32 Test   #9: mcp.stdio_modern .................   Passed    0.37 sec
+ 8/32 Test  #70: test_mcp_workspace ...............   Passed    0.47 sec
+ 9/32 Test  #59: test_mcp_export ..................   Passed    0.40 sec
+10/32 Test  #63: test_mcp_melody ..................   Passed    0.35 sec
+11/32 Test  #56: test_mcp_edit ....................   Passed    0.28 sec
+12/32 Test  #64: test_mcp_permissions .............   Passed    0.21 sec
+      Start 208: cli.export
+      Start  69: test_mcp_server
+      Start  11: mcp.stdio_purity_negative
+      Start  12: mcp.stdio_bad_root
+      Start  13: mcp.stdio_usage
+      Start  66: test_mcp_registry
+      Start  65: test_mcp_protocol
+      Start  67: test_mcp_resources
+13/32 Test   #8: mcp.stdio_legacy .................   Passed    0.53 sec
+14/32 Test  #10: mcp.stdio_noise ..................   Passed    0.53 sec
+15/32 Test  #68: test_mcp_rhythm ..................   Passed    0.36 sec
+16/32 Test  #61: test_mcp_harmony .................   Passed    0.31 sec
+17/32 Test  #55: test_mcp_arrangement .............   Passed    0.26 sec
+18/32 Test  #69: test_mcp_server ..................   Passed    0.17 sec
+      Start   5: mcp.stdio_bad_grant
+      Start   7: mcp.stdio_grant_project_mutate
+      Start   6: mcp.stdio_resources
+19/32 Test  #11: mcp.stdio_purity_negative ........   Passed    0.15 sec
+20/32 Test  #12: mcp.stdio_bad_root ...............   Passed    0.14 sec
+21/32 Test  #13: mcp.stdio_usage ..................   Passed    0.14 sec
+22/32 Test   #4: mcp.export_musicxml_xsd ..........   Passed    1.03 sec
+23/32 Test  #65: test_mcp_protocol ................   Passed    0.05 sec
+24/32 Test   #5: mcp.stdio_bad_grant ..............   Passed    0.03 sec
+25/32 Test   #7: mcp.stdio_grant_project_mutate ...   Passed    0.03 sec
+26/32 Test   #6: mcp.stdio_resources ..............   Passed    0.04 sec
+27/32 Test  #67: test_mcp_resources ...............   Passed    0.08 sec
+28/32 Test  #66: test_mcp_registry ................   Passed    0.20 sec
+29/32 Test #207: export.musicxml_xsd ..............   Passed    1.26 sec
+30/32 Test  #42: test_export ......................   Passed    1.28 sec
+      Start 202: oracle.export_bundle
+31/32 Test #202: oracle.export_bundle .............   Passed    0.08 sec
+32/32 Test #208: cli.export .......................   Passed    1.85 sec
+
+100% tests passed out of 32
+
+Total Test time (real) =   2.72 sec
+# exit code: 0
+
+## cmake --preset windows-msvc-core
+-- Configuring done (0.4s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a6be11ea8ebfa5468/build/windows-msvc-core
+# exit code: 0
+
+## cmake --build --preset windows-msvc-core-debug -j 16
+# exit code: 0
+
+## ctest --preset windows-msvc-core-debug -R "mcp|core"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a6be11ea8ebfa5468/build/windows-msvc-core
+      Start 122: core.regression_repin_clean
+      Start   2: core.mgl_standalone
+      Start 121: core.regression_selftest
+      Start 120: core.regression_library
+      Start   3: core.mcp_standalone
+      Start   4: mcp.export_musicxml_xsd
+      Start  14: core.orchestration_standalone
+      Start  47: core.metric_catalog_target
+      Start  45: core.metric_baseline
+      Start  10: mcp.stdio_noise
+      Start   9: mcp.stdio_modern
+      Start   8: mcp.stdio_legacy
+      Start   5: mcp.stdio_bad_grant
+      Start   7: mcp.stdio_grant_project_mutate
+      Start  11: mcp.stdio_purity_negative
+      Start  90: cli.mgl_compile_refused_score
+ 1/27 Test #122: core.regression_repin_clean ..........   Passed    0.11 sec
+      Start 125: core.regression_repin_new
+ 2/27 Test  #11: mcp.stdio_purity_negative ............   Passed    0.04 sec
+      Start  13: mcp.stdio_usage
+ 3/27 Test   #7: mcp.stdio_grant_project_mutate .......   Passed    0.05 sec
+      Start   6: mcp.stdio_resources
+ 4/27 Test   #5: mcp.stdio_bad_grant ..................   Passed    0.06 sec
+      Start  12: mcp.stdio_bad_root
+ 5/27 Test  #90: cli.mgl_compile_refused_score ........   Passed    0.05 sec
+      Start 123: core.regression_repin_no_reason
+ 6/27 Test  #13: mcp.stdio_usage ......................   Passed    0.04 sec
+      Start 127: core.regression_check_missing_pins
+ 7/27 Test  #47: core.metric_catalog_target ...........   Passed    0.12 sec
+      Start   1: core.standalone
+ 8/27 Test  #12: mcp.stdio_bad_root ...................   Passed    0.05 sec
+      Start 124: core.regression_repin_empty_reason
+ 9/27 Test #123: core.regression_repin_no_reason ......   Passed    0.04 sec
+      Start  15: core.provider_ops
+10/27 Test   #1: core.standalone ......................   Passed    0.02 sec
+      Start  46: core.metric_freeze_refuses
+11/27 Test #127: core.regression_check_missing_pins ...   Passed    0.04 sec
+12/27 Test  #15: core.provider_ops ....................   Passed    0.02 sec
+13/27 Test  #46: core.metric_freeze_refuses ...........   Passed    0.01 sec
+14/27 Test #124: core.regression_repin_empty_reason ...   Passed    0.04 sec
+15/27 Test   #6: mcp.stdio_resources ..................   Passed    0.20 sec
+16/27 Test   #9: mcp.stdio_modern .....................   Passed    0.28 sec
+17/27 Test   #8: mcp.stdio_legacy .....................   Passed    0.29 sec
+18/27 Test  #10: mcp.stdio_noise ......................   Passed    0.31 sec
+19/27 Test  #45: core.metric_baseline .................   Passed    0.33 sec
+20/27 Test  #14: core.orchestration_standalone ........   Passed    0.52 sec
+21/27 Test   #4: mcp.export_musicxml_xsd ..............   Passed    1.56 sec
+22/27 Test   #3: core.mcp_standalone ..................   Passed    3.93 sec
+23/27 Test #120: core.regression_library ..............   Passed    5.30 sec
+24/27 Test #125: core.regression_repin_new ............   Passed    5.32 sec
+      Start 126: core.regression_repin_exists
+25/27 Test #126: core.regression_repin_exists .........   Passed    0.02 sec
+26/27 Test   #2: core.mgl_standalone ..................   Passed    9.18 sec
+27/27 Test #121: core.regression_selftest .............   Passed    9.82 sec
+
+100% tests passed out of 27
+
+Total Test time (real) =   9.86 sec
+# exit code: 0
+
+# summary: cbld=0 ccfg=0 cctest=0 cfg=0 ctest=0 dbg=0 rel=0
+
+## extra regressions: ctest -R governance.threat|repo_hygiene -> 3/3 passed (governance.threat_model, governance.threat_model_negative, policy.repo_hygiene)

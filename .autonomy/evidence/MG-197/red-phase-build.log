@@ -1,0 +1,17 @@
+# MG-197 red phase (test-first): test_mcp_resources and the MG-197 mcp_check step written, resources/prompts stubbed, server not dispatching them
+# source revision: eb76eff80e31adcd8157ed200a0532ddac820f78 (+ uncommitted MG-197 test files)
+# commands: cmake --build --preset windows-msvc-release -j 16 --target test_mcp_resources; test_mcp_resources.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a6be11ea8ebfa5468\build\windows-msvc\src\Release\mg_core.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a6be11ea8ebfa5468\build\windows-msvc\src\Release\mg_mcp.lib
+  test_mcp_resources.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a6be11ea8ebfa5468\build\windows-msvc\Release\test_mcp_resources.exe
+# build exit code: 0
+PASS   : TestMcpResources::initTestCase()
+FAIL!  : TestMcpResources::capabilitiesAnnouncedInBothEras() '!caps["resources"]["subscribe"].asBool(true)' returned FALSE. ()
+FAIL!  : TestMcpResources::resourcesEqualLibrary() Compared values are not the same
+FAIL!  : TestMcpResources::projectSummaryByOpaqueIds() Compared values are not the same
+FAIL!  : TestMcpResources::promptsListAndGet() Compared values are not the same
+FAIL!  : TestMcpResources::promptInjectionStaysInsideDataBlocks() 'base.contains("result")' returned FALSE. ({"error":{"code":-32601,"message":"Method not found: prompts/get"},"id":1,"jsonrpc":"2.0"})
+FAIL!  : TestMcpResources::guideToolMatchesResources() 't' returned FALSE. ()
+PASS   : TestMcpResources::cleanupTestCase()
+Totals: 2 passed, 6 failed, 0 skipped, 0 blacklisted, 176ms
+# test exit code: 6

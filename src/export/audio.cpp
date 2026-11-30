@@ -158,8 +158,9 @@ Descriptors describe(const Buffer& b) {
     if (frames == 0) return d;
     std::vector<double> mono(frames);
     double peak = 0, sq = 0;
+    const std::size_t ch = b.channels > 0 ? static_cast<std::size_t>(b.channels) : 1;  // mono or interleaved stereo
     for (std::size_t i = 0; i < frames; ++i) {
-        double l = b.samples[i * 2], r = b.channels > 1 ? b.samples[i * 2 + 1] : l;
+        double l = b.samples[i * ch], r = ch > 1 ? b.samples[i * ch + 1] : l;
         for (double x : {l, r}) { peak = std::max(peak, std::abs(x)); if (std::abs(x) >= 0.999) ++d.clippedSamples; }
         mono[i] = 0.5 * (l + r);
         sq += mono[i] * mono[i];
@@ -167,13 +168,13 @@ Descriptors describe(const Buffer& b) {
     auto db = [](double v) { return v > 1e-6 ? 20.0 * std::log10(v) : -120.0; };
     d.peakDbfs = db(peak);
     d.rmsDbfs = db(std::sqrt(sq / double(frames)));
-    std::size_t win = static_cast<std::size_t>(b.sampleRate / 10);
+    std::size_t win = std::max<std::size_t>(1, static_cast<std::size_t>(b.sampleRate / 10));
     for (std::size_t s = 0; s < frames; s += win) {
         double e = 0; std::size_t n = std::min(win, frames - s);
         for (std::size_t i = 0; i < n; ++i) e += mono[s + i] * mono[s + i];
         d.loudnessDbfs.push_back(db(std::sqrt(e / double(n))));
     }
-    std::size_t hop = static_cast<std::size_t>(b.sampleRate / 200);  // 5 ms
+    std::size_t hop = std::max<std::size_t>(1, static_cast<std::size_t>(b.sampleRate / 200));  // 5 ms
     double prev = 0, globalMax = 0;
     std::vector<double> env;
     for (std::size_t s = 0; s + hop <= frames; s += hop) {

@@ -31,6 +31,11 @@ WebSocket transport and no listening socket (ADR 0005; `scripts/threat_check.py`
 | P8 | https://modelcontextprotocol.io/specification/2025-11-25/server/tools | legacy tool shapes (no `resultType`); `structuredContent` is an object. |
 | P9 | https://code.claude.com/docs/en/mcp | Claude Code `claude mcp add [options] <name> -- <command> [args...]`, `--transport stdio`, scopes local/project/user, project scope in `.mcp.json` (`mcpServers` → `command`, `args`, `env`); `MCP_TIMEOUT`; tool output warning at 10,000 tokens, default `MAX_MCP_OUTPUT_TOKENS` 25,000, text results over 50,000 characters saved to a file; v1 client runtime (MCP TypeScript SDK 1.x, legacy revisions) and v2 runtime (SDK 2.0, adds 2026-07-28, used with servers that support it), selected per session / `MCP_SDK_GENERATION`. |
 | P10 | https://modelcontextprotocol.io/docs/develop/connect-local-servers | Claude Desktop config `%APPDATA%\Claude\claude_desktop_config.json`, `mcpServers` → `command`, `args`, `env`; restart Desktop after edits; logs `%APPDATA%\Claude\logs\mcp.log` and `mcp-server-SERVERNAME.log` (server stderr). |
+| P11 | https://modelcontextprotocol.io/specification/2026-07-28/server/resources (MG-197) | `resources` capability (optional `listChanged`, `subscribe` via `subscriptions/listen`); `resources/list`, `resources/read` (`contents` of `{uri, mimeType, text|blob}`), `resources/templates/list` (RFC 6570 `uriTemplate`); Resource fields `uri`, `name`, `title`, `description`, `mimeType`, `size`; list MUST NOT vary per connection; unknown resource MUST be `-32602` (clients SHOULD also accept `-32002`); custom URI schemes per RFC 3986; servers MUST validate URIs. |
+| P12 | https://modelcontextprotocol.io/specification/2026-07-28/server/prompts (MG-197) | `prompts` capability (optional `listChanged`); `prompts/list`, `prompts/get` (`name`, `arguments`) -> `description`, `messages` (`role` user/assistant; text, image, audio, `resource_link`, embedded `resource`); invalid name or missing required argument `-32602`; servers MUST validate prompt inputs and outputs against injection. |
+| P13 | https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching (MG-197) | complete results of `server/discover`, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, `resources/read` MUST carry `ttlMs` (>= 0) and `cacheScope` (`public`/`private`). |
+| P14 | https://modelcontextprotocol.io/specification/2025-11-25/server/resources (MG-197) | same methods without `resultType`/caching; `resources/subscribe`; "Resource not found" SHOULD be `-32002`. |
+| P15 | https://modelcontextprotocol.io/specification/2025-11-25/server/prompts (MG-197) | same prompt shapes; `-32602` for invalid name and missing arguments; input/output validation against injection. |
 
 Also: JSON-RPC 2.0 (https://www.jsonrpc.org/specification, register S077) and MCP security best practices (register S076).
 The register entry S075 in `docs/research/sources.json` records the same revision decision.
@@ -75,14 +80,16 @@ captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixture
 
 | # | Session (client shape) | Expected outcome | Evidence |
 |---|---|---|---|
-| 13 | Legacy 2025-11-25 client: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call` (ok, invalid arguments, unknown tool), `notifications/cancelled`, unknown method, second `initialize` | 8 responses in order, golden-equal; logs only on stderr; exit 0 at EOF | tested: `mcp.stdio_legacy`, `test_mcp_server` |
+| 13 | Legacy 2025-11-25 client: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call` (ok, invalid arguments, unknown tool), `notifications/cancelled`, `resources/list` (an unknown method before MG-197, served since), second `initialize` | 8 responses in order, golden-equal; logs only on stderr; exit 0 at EOF | tested: `mcp.stdio_legacy`, `test_mcp_server` |
 | 14 | Modern 2026-07-28 client: `server/discover`, `tools/list`, `tools/call` with trace context, unsupported revision, missing capabilities, missing metadata, `ping` | 7 responses, `resultType` + serverInfo `_meta`, `-32022`/`-32602` as above | tested: `mcp.stdio_modern`, `test_mcp_server` |
 | 15 | Hostile input: garbage, truncated JSON, batch, null id, wrong `jsonrpc`, client response, invalid notification, escape sequences in arguments, non-object params, a 1.1 MiB line | 11 responses, server keeps serving after each, stdout stays pure | tested: `mcp.stdio_noise`; the checker itself rejects a stdout banner (`mcp.stdio_purity_negative`) |
 | 16 | Legacy client then modern request on the same process | modern request served statelessly | tested: `test_mcp_server::modernVersionErrors` |
+| 17 | Modern 2026-07-28 client using resources and prompts: discover, `resources/list`, `resources/templates/list`, `resources/read` (workflow, `file:` URI, unknown summary), `prompts/list`, `prompts/get` (injection attempt, missing argument, unknown prompt), `resources/subscribe`, cursor | 12 responses golden-equal; capabilities announced; caching hints; `-32602`/`-32601` refusals; injected marker escaped | tested: `mcp.stdio_resources`, `test_mcp_resources` (MG-197) |
+| 18 | Legacy 2025-11-25 client using resources and prompts after `initialize` | same methods and shapes without `resultType` or caching hints; unknown resource `-32602` (deviation from the legacy SHOULD `-32002`, see Resources and prompts) | tested: `mcp.stdio_legacy` (`resources/list`), `test_mcp_resources::capabilitiesAnnouncedInBothEras` (MG-197) |
 
 ## Running the server (MG-184)
 
-`midigenesis_mcp [--verbose|--quiet] [--root DIR]...` — stdio only. stdout carries only JSON-RPC responses (one per line,
+`midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]` — stdio only. stdout carries only JSON-RPC responses (one per line,
 flushed); stderr carries `midigenesis_mcp <level>: <text>` log lines (`--verbose` adds one debug line per message). The server
 exits 0 when stdin reaches end of file (or stdout is closed by the client — not covered by an automated test) and 2 on an
 unknown argument (usage on stderr, nothing on stdout). `--version` and `--help` print and exit without serving. Tool calls have
@@ -97,11 +104,13 @@ Every tool is registered in `mg::mcp::ToolRegistry` (`include/midigenesis/mcp/to
 - **Names**: 1..64 characters, `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$` (a strict subset of the P6 recommendation), unique
   also when letter case is ignored; duplicates are refused (`mcp.registry.duplicate_name`) and the registry stays unchanged.
 - **Capabilities** (closed set): `mgl.read`, `score.read`, `catalog.read`, `workspace.session`, `candidate.write`,
-  `project.mutate`. There is no shell, process, file-system, path or network capability; names or capabilities containing
-  the segments `shell`, `exec`, `process`, `spawn`, `cmd`, `file`, `path`, `fs`, `dir`, `net`, `http`, `url`, `socket` or
-  `download` are refused.
+  `project.mutate`, `export.render` (MG-195), `audit.read` (MG-196). There is no shell, process, file-system, path or network capability; names or capabilities containing
+  the segments `shell`, `exec`, `process`, `spawn`, `cmd`, `file`, `path`, `fs`, `dir`, `net`, `http`, `url`, `socket`,
+  `download` and (MG-196) `credential`, `credentials`, `secret`, `secrets`, `password`, `passwd`, `token`, `tokens`, `apikey`,
+  `keychain`, `keyring`, `vault`, `network`, `web`, `fetch`, `upload`, `curl`, `wget`, `browser` are refused.
 - **Side-effect class** → advertised annotations: `read_only` (readOnly, idempotent), `candidate_write` (not read-only, not
-  destructive), `project_mutation` (destructive); `openWorldHint` is always false. The class, capabilities and version are
+  destructive), `project_mutation` (destructive), `export` (MG-195: readOnly, idempotent; requires `export.render`, which no other
+  class may declare); `openWorldHint` is always false. The class, capabilities and version are
   also in the tool's `_meta` under `io.midigenesis/sideEffect`, `io.midigenesis/capabilities`, `io.midigenesis/version`.
   Annotations are hints; enforcement stays in the server.
 - **Schemas**: a bounded JSON Schema 2020-12 subset — `type` (single), `properties`, `required`, `additionalProperties`
@@ -298,6 +307,100 @@ Contract: `specs/193-mg-193-evolution-tools/contracts/evolution-tools.md`.
   `evolve.mutate` (one catalog operator, seeded; note ids ≤ 256), `evolve.recombine` (crossover with provenance spans and origins)
   and `evolve.refine` (hill climb, beam, annealing or Pareto; `iterations` ≤ 100). Locked material is never changed.
 
+## Transactional edit tools (MG-194)
+
+Contract: `specs/194-mg-194-transactional-edit-tools/contracts/edit-tools.md`. A patch is the MG-159 patch document
+`{"mgl_patch":1,"base_revision":"r1-...","ops":[...]}` (1..256 operations, at most 262144 bytes), the same format
+`candidate.create` accepts. The target is an opened project (`project_id`) or one of its candidates (`candidate_id`).
+
+- `edit.preview` (read_only; `score.read`): dry run on a copy; `ok`, `base_revision`, would-be `revision`, `summary` (notes
+  added/removed/modified with ids, at most 256 per list; chords before/after/changed; parts, sections and plan locations, at most
+  100; `truncated`) or `refusal` {`code`, `message`, `op`}. Nothing is stored.
+- `edit.apply` (candidate_write; `candidate.write`, `score.read`): atomic write. The patch runs all-or-nothing through the
+  transaction engine on a copy and exactly one candidate is stored only when every operation succeeds; it records its parent
+  (`parent_candidate_id`, empty for the project) and the patch. Any refusal leaves the session identical: a failing operation or
+  locked material (`mcp.edit.refused` with the engine code, e.g. `mgl.tx.locked_track`), a stale base revision
+  (`mcp.edit.stale_revision`), a malformed patch (`mcp.edit.bad_patch`), full storage (`mcp.workspace.too_many_candidates`) or a
+  candidate of another project (`mcp.edit.project_mismatch`). Results state `project_changed: false`; applying a candidate to the
+  project is a user action in the studio.
+- `edit.undo` (candidate_write; `candidate.write`): removes a candidate whose revision equals `expected_revision` and returns
+  `restored` {`candidate_id` of the parent or empty, `revision`} (= the removed candidate's base revision). A stale expectation
+  (`mcp.edit.stale_revision`) or a candidate with derived candidates (`mcp.edit.has_descendants`) is refused; nothing is removed.
+- `edit.compare` (read_only; `score.read`): `from_revision`, `to_revision`, `identical` and the same `summary` for any two states
+  of one opened project (absent candidate id = the project).
+- Tests: `test_mcp_edit` (session snapshots before and after every refusal), `core.mcp_standalone` (MG-194 step).
+
+## Audio and export tools (MG-195)
+
+Contract: `specs/195-mg-195-audio-and-export-tools/contracts/export-tools.md`. Class `export`; capabilities `export.render` and
+`score.read`; target `session_id`, `project_id`, optional `candidate_id` (closed schemas: no path, folder, file name or
+destination argument exists).
+
+- Explicit confirmation: export is off by default. The user enables it when starting the server (`--grant export.render` in the
+  host's server configuration; the embedding studio sets `ServerOptions::grantExport`). Without it every export tool returns
+  `mcp.export.not_confirmed` before resolving the target or rendering anything. A model cannot enable export.
+- No arbitrary file write: exports come back as content in the result, never as files. `export.midi` returns the Standard
+  MIDI File as base64 (RFC 4648) with `bytes` and `sha256`; `export.musicxml` returns the uncompressed MusicXML 4.0 partwise
+  text (percussion parts listed in `unsupported`; validated against the vendored MusicXML 4.0 XSD by `mcp.export_musicxml_xsd`);
+  content is at most 180000 bytes before encoding (`mcp.export.too_large`). Every result carries `provenance`
+  {`revision`, `source` project|candidate, `written_to_disk`: false}. Saving the content is a user action.
+- `export.audio_preview`: the first `seconds` (1..30, default 8; notes starting before the window end, cut at it) rendered by
+  the built-in original oscillator synthesizer (`midigenesis-osc-v1`; no samples, SoundFonts, players or devices) at 16 kHz,
+  mixed to mono; returns frames, seconds, peak and RMS dBFS, clipped samples, onsets and notes rendered; `include_wav` adds the
+  16-bit WAV as base64 for `seconds` <= 3.
+- Tests: `test_mcp_export` (confirmation, folder snapshot, source scan for file-writing APIs, equality with the library),
+  `mcp.export_musicxml_xsd`, `core.mcp_standalone` (MG-195 step).
+
+## Permissions (MG-196)
+
+Contract: `specs/196-mg-196-mcp-permissions/contracts/permissions.md`. Every tool is classified by the capabilities it declares:
+read only, candidate write, project mutation, export. A `tools/call` runs only when every declared capability is granted.
+
+- Defaults (no user action): `mgl.read`, `score.read`, `catalog.read`, `workspace.session`, `audit.read`. Reading,
+  previews, inspection and opening/closing sessions work; nothing is written.
+- User grants at launch (in the host's server configuration): `--grant candidate.write` (temporary candidates: `candidate.*`
+  writes, `edit.apply`/`edit.undo`, `*.apply`, `evolve.search`) and `--grant export.render` (MG-195 export tools). Any
+  other value, including `project.mutate` and any shell, file, network or credential name, exits 2 (`mcp.stdio_bad_grant`,
+  `mcp.stdio_grant_project_mutate`). `project.mutate` can only be granted by an embedding application; no built-in tool uses it.
+- Denial: checked before argument validation; the result is `isError: true` with `mcp.permission.denied: <tool> needs <caps>
+  (class <class>) ...`; nothing runs; stderr gets an info line. Unknown tools stay `-32602`. `tools/list` is unchanged by grants
+  (stable list); each tool's `_meta` names its capabilities.
+- Per-session restriction (embedding API `WorkspaceSessions::restrictSession`): calls naming that session get the server grants
+  intersected with the restriction (`workspace.session` and `audit.read` always kept); narrowing only.
+- Audit: the server records every call (tool, class, capabilities, decision `allowed`/`denied`/`unknown_tool`, outcome
+  `ok`/`error`/`not_run`, duration) in a 256-entry ring with a running total; arguments, results and session ids are never
+  recorded. `permissions.status` (read only, `audit.read`; optional `session_id`, `audit_limit` 0..100) returns
+  `granted`, `not_granted`, `launch_grantable`, `session_restriction` and the latest audit entries.
+- Tests: `test_mcp_permissions` (denials by class with a synthetic project-mutation tool whose handler must never run, grants,
+  session narrowing, forbidden words, audit without arguments), `core.mcp_standalone` (MG-196 step).
+
+## Resources and prompts (MG-197)
+
+Contract: `specs/197-mg-197-mcp-resources-and-prompts/contracts/resources-prompts.md`; sources P11..P15.
+
+- Capabilities (discover and initialize): `prompts` {`listChanged`: false}, `resources` {`listChanged`: false,
+  `subscribe`: false}, `tools`. Served in both eras; modern results add `resultType`, server info and the caching hints
+  `ttlMs`/`cacheScope` (static material public 3600000 ms, project summaries private 0 ms). `resources/subscribe`,
+  `resources/unsubscribe`, `subscriptions/listen` and `completion/complete` are `-32601`; a non-empty `cursor` is `-32602`.
+- Resources (scheme `midigenesis://`, versioned): `guide/mgl/v1` (the MG-163 MGL reference), `schema/mgl/v1` (MGL JSON schema),
+  `catalog/engines/v1` (registered generator strategies with roles and parameter ranges), `guide/composer-workflow/v1`
+  (original workflow). Template `midigenesis://session/{session_id}/project/{project_id}/summary` (opaque ids only; needs
+  `score.read`, honours session restrictions). Static reads need `catalog.read`. Any other URI (`file:`, `https:`, traversal,
+  other versions, unknown ids) is `-32602` "Resource not found" with `data.uri`; denied reads add `data.reason`
+  `mcp.permission.denied`.
+- Error-code note: 2025-11-25 suggests `-32002` for unknown resources (SHOULD); this server keeps its six-code policy and returns
+  `-32602` in both eras, which 2026-07-28 requires and tells clients to accept alongside `-32002`.
+- Prompts: `compose_with_midigenesis` (`goal` 1..1000 chars required, `style` 1..80 optional), `learn_mgl` (embeds the MGL
+  guide resource), `review_candidate` (opaque `session_id`, `project_id`, `candidate_id`). Injection boundary: argument values
+  are strings without C0 controls (tab and newline allowed in text), bounded, and inserted only inside
+  `<user_data name="...">...</user_data>` with `&`, `<`, `>` escaped, after a fixed statement that the blocks are user data.
+  Fixed texts never grant permissions or apply candidates. Unknown names/arguments, missing required arguments and invalid values
+  are `-32602` with `data.argument`.
+- Tools-only hosts: `guide.read` (read only, `catalog.read`) returns the same text as a static resource.
+- Tests: `test_mcp_resources`, `mcp.stdio_resources` (golden session), `core.mcp_standalone` (MG-197 step).
+- Open item: `server/discover` and `tools/list` do not yet carry the 2026-07-28 caching hints (P13); adding them changes
+  existing golden lines and is left for a separate change.
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its
@@ -311,7 +414,7 @@ Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`, then fully restar
   "mcpServers": {
     "midigenesis": {
       "command": "C:\\Program Files\\MidiGenesis\\bin\\midigenesis_mcp.exe",
-      "args": ["--root", "C:\\Users\\you\\Music\\MidiGenesis"]
+      "args": ["--root", "C:\\Users\\you\\Music\\MidiGenesis", "--grant", "candidate.write"]
     }
   }
 }
@@ -320,7 +423,7 @@ Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`, then fully restar
 Claude Code (local scope; `--scope project` writes the same entry to `.mcp.json`):
 
 ```text
-claude mcp add --transport stdio midigenesis -- "C:\Program Files\MidiGenesis\bin\midigenesis_mcp.exe" --root "C:\Users\you\Music\MidiGenesis"
+claude mcp add --transport stdio midigenesis -- "C:\Program Files\MidiGenesis\bin\midigenesis_mcp.exe" --root "C:\Users\you\Music\MidiGenesis" --grant candidate.write
 ```
 
 Claude Code shows a warning above 10,000 output tokens and saves text results over 50,000 characters to a file, so tools page
@@ -328,5 +431,5 @@ their output (MG-186). The server starts in well under the 3 s that Claude Code'
 
 ## Updating this pin
 
-Re-fetch P1..P10, compare with the facts above, then change the constant, this file, the oracle fixture and the matrix in
+Re-fetch P1..P15, compare with the facts above, then change the constant, this file, the oracle fixture and the matrix in
 one commit; tests fail if the documented list and the constant diverge.

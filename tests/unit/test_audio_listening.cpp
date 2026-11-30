@@ -3,6 +3,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <cmath>
+
 #include <set>
 
 #include "midigenesis/analysis/listening.h"
@@ -24,6 +26,27 @@ Composition notesFixture(int count, Tick spacing, int velocity = 100) {
 class TestAudioListening : public QObject {
     Q_OBJECT
 private slots:
+    void describeHandlesMonoAndTinySampleRates() {
+        // A mono buffer must be read per frame (no stereo stride past the end) and match its duplicated-stereo twin.
+        audio::Buffer mono;
+        mono.channels = 1;
+        mono.sampleRate = 16000;
+        for (int i = 0; i < 16000; ++i) mono.samples.push_back(static_cast<float>(0.5 * std::sin(i * 0.05)));
+        audio::Buffer stereo;
+        stereo.channels = 2;
+        stereo.sampleRate = 16000;
+        for (float s : mono.samples) { stereo.samples.push_back(s); stereo.samples.push_back(s); }
+        const auto dm = audio::describe(mono), ds = audio::describe(stereo);
+        QCOMPARE(dm.peakDbfs, ds.peakDbfs);
+        QCOMPARE(dm.rmsDbfs, ds.rmsDbfs);
+        QCOMPARE(dm.loudnessDbfs.size(), ds.loudnessDbfs.size());
+        // A sample rate below 200 Hz must not produce a zero analysis step (previously an endless loop).
+        audio::Buffer tiny;
+        tiny.channels = 1;
+        tiny.sampleRate = 8;
+        tiny.samples.assign(64, 0.25f);
+        QVERIFY(!audio::describe(tiny).loudnessDbfs.empty());
+    }
     void renderDeterministicWithExactTiming() {
         auto c = notesFixture(8, 960);  // half-note spacing at 120 BPM = 1.0 s
         auto a = audio::render(c), b = audio::render(c);

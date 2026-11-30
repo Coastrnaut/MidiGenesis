@@ -17980,7 +17980,7 @@
       "spec_path": "specs/173-mg-173-structured-outputs",
       "scope": "Use provider schema-constrained output where supported, otherwise validate bounded JSON and repair.",
       "acceptance": "Invalid semantic plans fail even with schema-valid responses.",
-      "state": "pass",
+      "state": "pending",
       "attempts": 1,
       "source_revision": "22d8376d566dc1dc43f69aee5d42d2cd2762254c",
       "started_utc": null,

@@ -12,6 +12,7 @@
 #include <string_view>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/mcp/permissions.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/tool_registry.h"
 
@@ -28,6 +29,10 @@ struct ServerOptions {
     LogLevel logLevel = LogLevel::Warning;
     std::function<void(LogLevel, const std::string&)> log;  // null = silent
     WorkspaceSessions* workspace = nullptr;                  // MG-185
+    // MG-196 (replaces the MG-195 grantExport flag): capabilities granted to this server. Default: read only. The user adds
+    // candidate.write / export.render at launch (midigenesis_mcp --grant CAP); export tools run only with export.render.
+    PermissionPolicy permissions;
+    std::size_t auditCapacity = AuditLog::kDefaultCapacity;
 };
 
 class McpServer {
@@ -41,6 +46,8 @@ public:
     const std::optional<std::string>& legacyRevision() const { return legacyRevision_; }
     const ToolRegistry& registry() const { return registry_; }
     std::size_t requestsHandled() const { return handled_; }
+    const AuditLog& audit() const { return audit_; }                 // MG-196
+    const PermissionPolicy& permissions() const { return options_.permissions; }
 
 private:
     Json dispatch(const Message& m, const std::string& revision, bool modern, std::optional<ProtocolError>& error);
@@ -54,6 +61,7 @@ private:
     std::optional<std::string> legacyRevision_;
     bool legacyReady_ = false;
     std::size_t handled_ = 0;
+    AuditLog audit_;
 };
 
 }  // namespace mg::mcp

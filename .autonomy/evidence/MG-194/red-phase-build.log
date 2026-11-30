@@ -1,0 +1,8 @@
+# MG-194 red phase (test-first): tests and MG-194 mcp_check step written, tools stubbed, workspace not extended
+# source revision: 00cc441b158949224da6eb1cae1815ba81732f3b (+ uncommitted MG-194 test files)
+# command: cmake --build --preset windows-msvc-release -j 16 --target test_mcp_edit mcp_core_check
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a6be11ea8ebfa5468\build\windows-msvc\src\Release\mg_core.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a6be11ea8ebfa5468\build\windows-msvc\src\Release\mg_mcp.lib
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a6be11ea8ebfa5468\tests\unit\test_mcp_edit.cpp(47,67): error C2039: 'parentCandidateId': is not a member of 'mg::mcp::Candidate' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a6be11ea8ebfa5468\build\windows-msvc\tests\test_mcp_edit.vcxproj]
+# exit code: 1
+# (mcp_core_check was not linked in this run because the build stopped at the first failing target)

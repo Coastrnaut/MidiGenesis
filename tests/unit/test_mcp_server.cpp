@@ -138,7 +138,8 @@ void TestMcpServer::protocolErrors() {
     QCOMPARE(errorCode(reply(s, R"([{"jsonrpc":"2.0","id":1,"method":"ping"}])")), mcp::code::InvalidRequest);
     QCOMPARE(errorCode(reply(s, R"({"jsonrpc":"2.0","id":null,"method":"ping"})")), mcp::code::InvalidRequest);
     QCOMPARE(errorCode(reply(s, R"({"jsonrpc":"2.0","id":9,"result":{}})")), mcp::code::InvalidRequest);
-    QCOMPARE(errorCode(reply(s, req(1, "resources/list", std::string("{") + kMeta + "}"))), mcp::code::MethodNotFound);
+    // MG-197: resources/list is served now; subscriptions remain unsupported
+    QCOMPARE(errorCode(reply(s, req(1, "resources/subscribe", std::string("{") + kMeta + "}"))), mcp::code::MethodNotFound);
     QCOMPARE(errorCode(reply(s, req(1, "tools/list", std::string(R"({"cursor":"page2",)") + kMeta + "}"))), mcp::code::InvalidParams);
     std::string big(mcp::kMaxMessageBytes + 10, ' ');
     QCOMPARE(errorCode(reply(s, big)), mcp::code::ParseError);

@@ -1,7 +1,11 @@
 // MG-184 MCP stdio server core (see header and docs/mcp/protocol.md "Version selection").
 #include "midigenesis/mcp/server.h"
 
+#include <set>
 #include <utility>
+
+#include "midigenesis/mcp/resources.h"
+#include "midigenesis/mcp/workspace.h"
 
 namespace mg::mcp {
 
@@ -20,8 +24,16 @@ Json serverInfo() {
     return i;
 }
 
+// MG-197: tools, resources (no subscriptions, no change notifications) and prompts (no change notifications).
 Json toolsCapability() {
     Json c = Json::object();
+    Json p = Json::object();
+    p["listChanged"] = Json(false);
+    c["prompts"] = std::move(p);
+    Json r = Json::object();
+    r["listChanged"] = Json(false);
+    r["subscribe"] = Json(false);
+    c["resources"] = std::move(r);
     Json t = Json::object();
     t["listChanged"] = Json(false);
     c["tools"] = std::move(t);
@@ -31,7 +43,22 @@ Json toolsCapability() {
 const char* kInstructions =
     "MidiGenesis exposes typed musical tools only (MGL validation and formatting, workspace sessions over opaque project ids). "
     "There are no shell, file-system or network tools; projects are addressed by ids returned from workspace tools, never by "
-    "paths.";
+    "paths. Resources (midigenesis://) hold the versioned MGL guide, MGL schema, engine catalog and composer workflow; prompts "
+    "offer a composing workflow, a candidate review and the MGL guide.";
+
+constexpr std::int64_t kStaticTtlMs = 3600000;
+
+// 2026-07-28 caching hints (results of the resources and prompts methods only).
+void cacheHints(Json& result, bool modern, bool personal) {
+    if (!modern) return;
+    result["ttlMs"] = Json(personal ? std::int64_t{0} : kStaticTtlMs);
+    result["cacheScope"] = Json(personal ? "private" : "public");
+}
+
+bool badCursor(const Json& params) {
+    const Json& cursor = params["cursor"];
+    return !cursor.isNull() && !(cursor.isString() && cursor.asString().empty());
+}
 
 ProtocolError err(int code, std::string message) { return ProtocolError{code, std::move(message), Json()}; }
 
@@ -45,7 +72,8 @@ std::string serverVersion() {
 #endif
 }
 
-McpServer::McpServer(ToolRegistry registry, ServerOptions options) : registry_(std::move(registry)), options_(std::move(options)) {}
+McpServer::McpServer(ToolRegistry registry, ServerOptions options)
+    : registry_(std::move(registry)), options_(std::move(options)), audit_(options_.auditCapacity) {}
 
 void McpServer::log(LogLevel level, const std::string& text) const {
     if (options_.log && static_cast<int>(level) <= static_cast<int>(options_.logLevel)) options_.log(level, text);
@@ -148,6 +176,36 @@ Json McpServer::dispatch(const Message& m, const std::string& revision, bool mod
     } else if (m.method == "tools/call") {
         result = toolsCall(m.params, error);
         if (error) return Json();
+    } else if (m.method == "resources/list" || m.method == "resources/templates/list" || m.method == "prompts/list") {
+        // MG-197: one page; any non-empty cursor is unknown
+        const Json& params = m.params;
+        if (badCursor(params)) {
+            error = err(code::InvalidParams, "Invalid params: unknown cursor");
+            return Json();
+        }
+        if (m.method == "resources/list") result["resources"] = resourceListJson();
+        else if (m.method == "resources/templates/list") result["resourceTemplates"] = resourceTemplateListJson();
+        else result["prompts"] = promptListJson();
+        cacheHints(result, modern, false);
+    } else if (m.method == "resources/read") {
+        const Json& params = m.params;
+        ResourceError re;
+        auto read = readResource(params["uri"], options_.workspace, options_.permissions, re);
+        if (!read) {
+            error = ProtocolError{code::InvalidParams, re.message, re.data};
+            return Json();
+        }
+        result["contents"] = std::move(read->contents);
+        cacheHints(result, modern, read->personal);
+    } else if (m.method == "prompts/get") {
+        const Json& params = m.params;
+        ResourceError re;
+        auto prompt = getPrompt(params["name"], params["arguments"], re);
+        if (!prompt) {
+            error = ProtocolError{code::InvalidParams, re.message, re.data};
+            return Json();
+        }
+        result = std::move(*prompt);
     } else {
         error = err(code::MethodNotFound, "Method not found: " + clip(m.method, 64));
         return Json();
@@ -192,16 +250,62 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
         error = err(code::InvalidParams, "Invalid params: arguments must be an object");
         return Json();
     }
+    // MG-196: unknown tools stay protocol errors; known tools run only when every declared capability is granted (server policy,
+    // narrowed by the restriction of the session the call names). A denial runs nothing, not even argument validation.
+    const ToolSpec* spec = registry_.find(name);
+    AuditEntry audit;
+    audit.tool = clip(name, 64);
+    if (!spec) {
+        audit.decision = "unknown_tool";
+        audit.outcome = "not_run";
+        audit_.record(std::move(audit));
+        error = err(code::InvalidParams, "Unknown tool: " + clip(name, 64));
+        return Json();
+    }
+    audit.sideEffect = sideEffectName(spec->sideEffect);
+    audit.capabilities = spec->capabilities;
+    const std::set<std::string, std::less<>>* restriction = nullptr;
+    const Json& cargs = args;  // const access: never inserts keys into the arguments
+    if (options_.workspace && cargs["session_id"].isString())
+        if (Session* s = options_.workspace->session(cargs["session_id"].asString()); s && s->restriction) restriction = &*s->restriction;
+    const auto missing = options_.permissions.missing(spec->capabilities, restriction);
+    if (!missing.empty()) {
+        std::string caps;
+        for (const auto& c : missing) caps += (caps.empty() ? "" : ", ") + c;
+        audit.decision = "denied";
+        audit.outcome = "not_run";
+        audit_.record(std::move(audit));
+        log(LogLevel::Info, "denied " + spec->name + " (missing " + caps + ")");
+        Json result = Json::object();
+        JsonArray content;
+        Json text = Json::object();
+        text["type"] = Json("text");
+        text["text"] = Json("mcp.permission.denied: " + spec->name + " needs " + caps + " (class " + sideEffectName(spec->sideEffect) +
+                            ") which is not granted" + (restriction ? " for this session" : "") +
+                            ". Nothing was run. The user can grant candidate.write or export.render when starting the server "
+                            "(midigenesis_mcp --grant CAP); project.mutate is never granted to tools.");
+        content.push_back(std::move(text));
+        result["content"] = Json(std::move(content));
+        result["isError"] = Json(true);
+        return result;
+    }
+    audit.decision = "allowed";
     ToolContext ctx;
     ctx.deadline = std::chrono::steady_clock::now() + options_.toolBudget;
     ctx.workspace = options_.workspace;
+    ctx.exportAllowed = options_.permissions.granted("export.render") && (!restriction || restriction->count("export.render"));
+    ctx.permissions = &options_.permissions;
+    ctx.audit = &audit_;
     const auto started = std::chrono::steady_clock::now();
     auto outcome = registry_.call(name, args, ctx);
-    if (!outcome) {
+    if (!outcome) {  // cannot happen (the tool was found above); kept for safety
         error = err(code::InvalidParams, "Unknown tool: " + clip(name, 64));
         return Json();
     }
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
+    audit.outcome = outcome->isError ? "error" : "ok";
+    audit.durationMs = static_cast<std::int64_t>(ms);
+    audit_.record(std::move(audit));
     log(outcome->isError ? LogLevel::Info : LogLevel::Debug,
         "tool " + clip(name, 64) + (outcome->isError ? " returned an error" : " ok") + " in " + std::to_string(ms) + " ms");
     Json result = Json::object();
