@@ -323,6 +323,58 @@ def profile_mg306(ctx):
     return f"{n} conventions, {len(verified)} verified DAWs, {alts} alternatives"
 
 
+# ------------------------------------------------------------------------------------------- MG-307 profile
+MG307_COLS = ("Source", "Study", "Method", "Sample", "Verification", "Key findings", "Limits", "Design implications",
+              "Features")
+MG307_THEMES = ("Theme", "Studies", "Decision", "Features")
+
+
+def profile_mg307(ctx):
+    by_id = {s.get("id"): s for s in ctx.register.get("sources", []) if isinstance(s, dict)}
+    h = "## Studies"
+    header, rows = table(ctx.text, h)
+    studies, full = set(), 0
+    if expect_header(ctx, h, header, MG307_COLS):
+        for r in rows:
+            if "__malformed__" in r:
+                ctx.err(f"{h}: malformed row")
+                continue
+            sid = r["Source"]
+            if not re.fullmatch(r"S\d{3}", sid) or sid not in by_id or sid in studies:
+                ctx.err(f"{h}: bad, unknown or duplicate source '{sid}'")
+                continue
+            studies.add(sid)
+            nonempty_cells(ctx, sid, r, MG307_COLS)
+            want = by_id[sid].get("verification_level")
+            if r["Verification"] != want:
+                ctx.err(f"{sid}: verification '{r['Verification']}' != register '{want}'")
+            if want == "bibliographic record":
+                ctx.err(f"{sid}: a bibliographic-only record cannot count as a reviewed primary study")
+            full += want == "full text"
+            check_feature_cell(ctx, f"{sid} Features", r["Features"])
+        if len(studies) < 5:
+            ctx.err(f"{h}: {len(studies)} studies; at least 5 primary studies required")
+        if full < 2:
+            ctx.err(f"{h}: {full} full-text studies; at least 2 required")
+    h = "## Synthesis"
+    header, rows = table(ctx.text, h)
+    themes = 0
+    if expect_header(ctx, h, header, MG307_THEMES):
+        for r in rows:
+            if "__malformed__" in r:
+                ctx.err(f"{h}: malformed row")
+                continue
+            themes += 1
+            nonempty_cells(ctx, r["Theme"] or f"theme {themes}", r, MG307_THEMES)
+            ids = set(f"S{n}" for n in SRC_RE.findall(r["Studies"]))
+            if len(ids & studies) < 2:
+                ctx.err(f"theme '{r['Theme']}' needs at least 2 studies from the study table")
+            check_feature_cell(ctx, f"theme '{r['Theme']}' Features", r["Features"])
+        if themes < 4:
+            ctx.err(f"{h}: at least 4 themes required")
+    return f"{len(studies)} primary studies, {full} full text, {themes} themes"
+
+
 FEATURES = {
     "MG-304": {"doc": "docs/round3/research/human-ai-guidelines.md", "sources": ("S310", "S311"),
                "sections": ("## Traceability matrix", "## Trade-offs"), "profile": profile_mg304},
@@ -332,6 +384,9 @@ FEATURES = {
     "MG-306": {"doc": "docs/round3/research/daw-editing.md", "sources": ("S320", "S321", "S322", "S323", "S325"),
                "sections": ("## Convention comparison", "## Alternatives", "## Assets and copying"),
                "profile": profile_mg306},
+    "MG-307": {"doc": "docs/round3/research/music-co-creation.md",
+               "sources": ("S326", "S327", "S328", "S329", "S330", "S331", "S332"),
+               "sections": ("## Studies", "## Synthesis"), "profile": profile_mg307},
 }
 
 

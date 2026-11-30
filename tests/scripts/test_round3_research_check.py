@@ -20,6 +20,7 @@ DOCS = {
     "MG-304": "human-ai-guidelines.md",
     "MG-305": "usability-heuristics.md",
     "MG-306": "daw-editing.md",
+    "MG-307": "music-co-creation.md",
 }
 
 
@@ -279,6 +280,46 @@ class Round3ResearchCheckTest(unittest.TestCase):
         root = self.make_root()
         self.edit_note(root, "MG-306", lambda t: re.sub(r"^(\| A1 \|(?:[^|]*\|){4}) [^|]*\|", r"\1 maybe |", t, count=1, flags=re.M))
         self.assertFails(root, "MG-306", "A1: decision")
+
+    # ------------------------------------------------------------------ MG-307 profile
+    def section_rows(self, t, heading, first_col):
+        a = t.index(heading)
+        b = t.find("\n## ", a + 5)
+        b = len(t) if b < 0 else b
+        sec = t[a:b].splitlines(keepends=True)
+        rows = [i for i, ln in enumerate(sec) if ln.startswith("| ") and not ln.startswith(f"| {first_col}")]
+        return a, b, sec, rows
+
+    def test_mg307_too_few_studies(self):
+        root = self.make_root()
+        def cut(t):
+            a, b, sec, rows = self.section_rows(t, "## Studies", "Source")
+            drop = set(rows[4:])
+            return t[:a] + "".join(ln for i, ln in enumerate(sec) if i not in drop) + t[b:]
+        self.edit_note(root, "MG-307", cut)
+        self.assertFails(root, "MG-307", "at least 5 primary studies")
+
+    def test_mg307_empty_limits(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-307", lambda t: re.sub(r"^(\| S328 \|(?:[^|\n]*\|){5})[^|\n]*\|", r"\1  |", t, count=1, flags=re.M))
+        self.assertFails(root, "MG-307", "column 'Limits' empty")
+
+    def test_mg307_verification_mismatch(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-307", lambda t: re.sub(r"^(\| S327 \|(?:[^|\n]*\|){3}) abstract \|", r"\1 full text |", t, count=1, flags=re.M))
+        self.assertFails(root, "MG-307", "S327: verification")
+
+    def test_mg307_single_study_theme(self):
+        root = self.make_root()
+        def one(t):
+            a, b, sec, rows = self.section_rows(t, "## Synthesis", "Theme")
+            cells = sec[rows[0]].split("|")
+            ids = re.findall(r"S\d{3}", cells[2])
+            cells[2] = " " + ids[0] + " "
+            sec[rows[0]] = "|".join(cells)
+            return t[:a] + "".join(sec) + t[b:]
+        self.edit_note(root, "MG-307", one)
+        self.assertFails(root, "MG-307", "needs at least 2 studies")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

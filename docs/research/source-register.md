@@ -1129,7 +1129,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.
 - Informs: MG-299
 
-### Round 3 human factors and DAW research (MG-304..MG-308) (14)
+### Round 3 human factors and DAW research (MG-304..MG-308) (21)
 
 Round 3 entries carry the extra fields method, alternatives and test; they inform Round 3 features only and are validated per feature by `python -I scripts/round3_research_check.py`.
 
@@ -1286,6 +1286,90 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Alternatives: Editable ghosts by default (higher risk of accidental edits to context tracks).
 - Test: MG-412 tests: ghost notes are not hit-testable unless explicit multitrack editing is on; ghost rendering includes a noncolour (outline) cue.
 - Informs: MG-306
+
+**S326** Cheng-Zhi Anna Huang; Hendrik Vincent Koops; Ed Newton-Rex; Monica Dinculescu; Carrie J. Cai (2020). *AI Song Contest: Human-AI Co-Creation in Songwriting*. Proceedings of the 21st International Society for Music Information Retrieval Conference (ISMIR 2020); arXiv 2010.05388. DOI 10.48550/arXiv.2010.05388; <https://arxiv.org/abs/2010.05388>. Accessed 2026-11-30; verification: full text (arXiv abstract page and the ar5iv HTML full text (method and findings sections); the Google Research publication page was used as a pointer only.).
+
+- Claim (Abstract; survey and thematic-analysis method; findings on modular approach, generate-and-curate and steering): Teams in the 2020 AI Song Contest split songwriting into parts handled by separate models and recombined the outputs, generated large numbers of samples and curated most of them away, and edited what they kept; because steering the models was hard they relied on workarounds such as fine-tuning, priming and interpolation. The authors call for more decomposable, steerable, interpretable and adaptive tools.
+- Method: Post-contest survey of participating teams with inductive thematic analysis of the responses.
+- Sample: 13 teams, 61 participants (team size 2-15, median 4)
+- Limitations / opposing findings: One contest with self-selected, mostly technically skilled teams; self-reported qualitative data; no measured outcomes; models of 2020.
+- Provenance / licence: Paper cited and paraphrased; no text, figures or music copied.
+- Decision (design hypothesis): Support per-track and per-section generation with recombination, bulk candidate generation with fast audition and ranking, and editing of candidates rather than accept/reject only.
+- Alternatives: Whole-song one-shot generation (contradicted by the reported loss of control).
+- Test: MG-457/MG-497/MG-500 tests: a candidate can be generated for one track and bar range, auditioned A/B and edited before acceptance.
+- Informs: MG-307
+
+**S327** Ryan Louie; Andy Coenen; Cheng Zhi Huang; Michael Terry; Carrie J. Cai (2020). *Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models*. Proceedings of the 2020 CHI Conference on Human Factors in Computing Systems (CHI 2020), ACM. DOI 10.1145/3313831.3376739; <https://doi.org/10.1145/3313831.3376739>. Accessed 2026-11-30; verification: abstract (Crossref bibliographic record and the OpenAlex abstract for the DOI; the author-hosted PDF could not be read as text and the ACM page was not fetched.).
+
+- Claim (Abstract): A needfinding study found novices overwhelmed by the amount of generated music and frustrated by its non-determinism; a summative study of an interface with steering tools (restricting generation to chosen voices, example-based and semantic sliders, and multiple alternatives) reported higher trust, control, comprehension, sense of collaboration, self-efficacy and ownership.
+- Method: Needfinding study followed by a summative user study comparing the steering interface with a baseline (details beyond the abstract unverified).
+- Sample: Summative study N=21 (abstract); needfinding sample unverified
+- Limitations / opposing findings: Abstract-level verification only: study conditions, needfinding sample and stated limitations unverified; novices only; one chorale-style model.
+- Provenance / licence: Paper cited and paraphrased from its abstract; nothing copied.
+- Decision (design hypothesis): Offer scoped generation (lock or select tracks, voices and bars), a small bounded set of alternatives side by side, and semantic adjustment controls rather than a single regenerate button.
+- Alternatives: Unbounded regenerate loop without scoping (reported as overwhelming).
+- Test: MG-457 test: candidate generation respects a selected track/bar scope and returns a bounded, reproducible (seeded) set of alternatives.
+- Informs: MG-307
+
+**S328** Minhyang (Mia) Suh; Emily Youngblom; Michael Terry; Carrie J. Cai (2021). *AI as Social Glue: Uncovering the Roles of Deep Generative AI during Social Music Composition*. Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems (CHI 2021), ACM. DOI 10.1145/3411764.3445219; <https://doi.org/10.1145/3411764.3445219>. Accessed 2026-11-30; verification: abstract (Crossref bibliographic record and the OpenAlex abstract for the DOI; the Google Research page returned 404.).
+
+- Claim (Abstract): In pairs composing together, generative AI took on social roles: it helped establish common ground early, acted as a psychological safety net that encouraged creative risk-taking, helped groups progress past stalls and shifted collaborators' roles; the authors note AI could enrich, impede or alter social creativity.
+- Method: Qualitative lab study of pairs composing a short musical phrase with and without AI.
+- Sample: 30 participants in 15 pairs (abstract)
+- Limitations / opposing findings: Abstract-level verification; pairs only, short phrase task, lab setting; participant backgrounds and stated limitations unverified.
+- Provenance / licence: Paper cited and paraphrased from its abstract; nothing copied.
+- Decision (design hypothesis): Treat AI output as a cheap, discardable starting point: non-destructive draft branches, retained rejected candidates and approval before any change to accepted music.
+- Alternatives: Direct application of AI output to the score (removes the safety-net quality).
+- Test: MG-509/MG-369 tests: rejected candidates remain retrievable and autonomous output stays on a draft branch until promoted.
+- Informs: MG-307
+
+**S329** Emma Frid; Celso Gomes; Zeyu Jin (2020). *Music Creation by Example*. Proceedings of the 2020 CHI Conference on Human Factors in Computing Systems (CHI 2020), ACM. DOI 10.1145/3313831.3376514; <https://doi.org/10.1145/3313831.3376514>. Accessed 2026-11-30; verification: abstract (Crossref bibliographic record and the OpenAlex abstract for the DOI.).
+
+- Claim (Abstract): An interface lets video creators supply an example song and then interactively regenerate and mix AI-generated background music; studies across the iterative design process indicated the by-example approach suited creators lacking audio-editing skills and yielded insights on designing and evaluating mixed-initiative creative interfaces.
+- Method: Iterative design with user studies at several stages (study types per stage unverified).
+- Sample: 104 video creators across the studies (abstract)
+- Limitations / opposing findings: Abstract-level verification; target users are video creators needing background music, not composers; per-study breakdown unverified.
+- Provenance / licence: Paper cited and paraphrased from its abstract; nothing copied.
+- Decision (design hypothesis): Allow conditioning on the user's own reference material (their MIDI or a section of the current song) and partial, component-wise regeneration; never imitate named artists or copied songs.
+- Alternatives: Text-only prompting (harder to express musical intent precisely).
+- Test: MG-453 test: a region instruction can reference an existing section of the song as the example; MG-307 checker keeps the artist-imitation non-goal.
+- Informs: MG-307
+
+**S330** Michele Newman; Lidia J. Morris; Jin Ha Lee (2023). *Human-AI Music Creation: Understanding the Perceptions and Experiences of Music Creators for Ethical and Productive Collaboration*. Proceedings of the 24th International Society for Music Information Retrieval Conference (ISMIR 2023), pp. 80-88. DOI 10.5281/zenodo.10265227; <https://zenodo.org/records/10265227>. Accessed 2026-11-30; verification: abstract (Zenodo record (abstract and metadata) and the ISMIR 2023 programme page; the PDF could not be read as text.).
+
+- Claim (Abstract): Music creators' reactions to AI music tools are polarized; from case studies analysed thematically the authors identify opportunities and challenges from creators' perspective and argue for a middle path of productive and ethical human-AI collaboration, drawing design implications.
+- Method: Exploratory multiple case studies of music creators with thematic analysis (interview basis indicated by search snippets, unverified).
+- Sample: Not stated in the verified abstract (snippets suggest six case studies; unverified)
+- Limitations / opposing findings: Abstract-level verification; number of cases and roles seen only in search snippets (unverified); small qualitative sample; self-report.
+- Provenance / licence: Paper cited and paraphrased from its abstract; nothing copied.
+- Decision (design hypothesis): Let the musician choose which subtasks and roles to delegate (per role and per task), and make AI provenance visible on every contribution.
+- Alternatives: Fixed automation level for all users.
+- Test: MG-479/MG-471 tests: per-role delegation settings persist and every note change carries a provenance badge (role/provider or manual).
+- Informs: MG-307
+
+**S331** Renaud Bougueng Tchemeube; Jeffrey Ens; Cale Plut; Philippe Pasquier; Maryam Safi; Yvan Grabit; Jean-Baptiste Rolland (2023). *Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition*. Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence (IJCAI-23), AI and Arts track, pp. 5769-5778. DOI 10.24963/ijcai.2023/640; <https://www.ijcai.org/proceedings/2023/640>. Accessed 2026-11-30; verification: full text (IJCAI proceedings page (venue, DOI) and the arXiv HTML full text (arXiv 2504.14071, posted 2025).).
+
+- Claim (Sec. 4 Methodology; Sec. 5 Study; Sec. 6 Results; Secs. 7-8 Discussion and Conclusion): Composers using a generative plugin with a single temperature-like control inside a DAW rated usability as acceptable but ease of control low while wanting much more control; enjoyment scored highest and expressiveness lowest on an adapted creativity-support measure; repeated regeneration, non-determinism and surprise were recurring themes, and participants felt they kept authorship.
+- Method: Mixed-methods field study over 4-5 weeks with standardized questionnaires (SUS, adapted CSI, TAM) plus controllability and open-ended experience questions.
+- Sample: 18 composers who completed at least one task (8 hobbyist and 10 professional expert composers); CSI completed by 13
+- Limitations / opposing findings: Deliberately minimal one-parameter interface; one recruitment pool (vendor beta testers); modified CSI with fewer respondents; acceptance results inconclusive; one DAW.
+- Provenance / licence: Paper cited and paraphrased; no text, figures or data copied.
+- Decision (design hypothesis): Expose musically meaningful constraints (range, density, rhythm, harmony, tracks, bars) instead of a single creativity knob; make regeneration cheap with a persistent candidate history.
+- Alternatives: Single temperature/creativity control (reported insufficient for expert control).
+- Test: MG-457/MG-363 tests: constraint fields are passed to the task and recorded with each candidate; candidate history survives restart.
+- Informs: MG-307
+
+**S332** Ryan Louie; Jesse Engel; Cheng-Zhi Anna Huang (2022). *Expressive Communication: Evaluating Developments in Generative Models and Steering Interfaces for Music Creation*. Proceedings of the 27th International Conference on Intelligent User Interfaces (IUI 2022), ACM, pp. 405-417. DOI 10.1145/3490099.3511159; <https://arxiv.org/abs/2111.14951>. Accessed 2026-11-30; verification: full text (Crossref record for the IUI DOI; arXiv abstract and ar5iv HTML full text of the preprint (titled 'Expressive Communication: A Common Framework for Evaluating Developments in Generative Models and Steering Interfaces'); the published IUI text was not read and may differ slightly.).
+
+- Claim (Abstract; Sec. 4 systems; Sec. 5 composer and listener studies; Secs. 6-7 results): Comparing a pick-from-random-samples baseline with a chunk-wise steering interface on the same model, composers reported significantly more ownership, control and efficacy with steering, and listeners judged steered pieces better at conveying the intended imagery; a stronger model was preferred by listeners independently, so model and interface improvements helped in complementary ways.
+- Method: Within-subjects counterbalanced composer study with think-aloud, questionnaires and interviews, plus a crowdsourced pairwise listener study.
+- Sample: 26 composers (12 women, 14 men, ages 24-60); 20 crowd listeners rating 51 pairs
+- Limitations / opposing findings: Composers were largely non-musicians; short solo piano pieces; picture-card goals; preprint numbers may differ from the published version.
+- Provenance / licence: Paper cited and paraphrased; nothing copied.
+- Decision (design hypothesis): Support incremental, section-by-section generation with choice and continuation, and evaluate candidates with blind A/B audition kept separate from symbolic metrics.
+- Alternatives: Only improving the generator or provider model (study shows interface steering adds independent value).
+- Test: MG-500 test: A/B audition can hide candidate identity until the choice is recorded; MG-375 section-wise workflow test.
+- Informs: MG-307
 
 
 ## Feature-to-evidence map (MG-137..MG-301)
