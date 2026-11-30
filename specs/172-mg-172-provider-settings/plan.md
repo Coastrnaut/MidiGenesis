@@ -90,3 +90,7 @@ native Debug/Release and core gates; `governance.threat_model` clean.
 ## Complexity Tracking
 
 None.
+
+## Amendment: key file and accounts (owner decision 2026-11-30)
+
+`ProviderSettings` gains `keyFilePath` and `selectedAccount` (sanitised: no key-like text, e-mail or `credential-manager`). `ModelManager` owns a shared `mg::ai::AccountPool`, loads the configured file at startup (`reloadKeyFile`), applies `resolveKeySelection`, and exposes `loadKeyFile`, `stopUsingKeyFile`, `switchAccount`, `saveAccountToKeyFile`, `saveAccountToCredentialManager`, `showAccountNotice`. `claudeConfig` uses `makeAccountCredentialSource`; `MainWindow::composeWithProvider` wraps the adapter in `AccountFailoverProvider` and posts notices to the GUI thread. The gate reason reports an exhausted key file. Details and the failover policy: MG-169 plan amendment.

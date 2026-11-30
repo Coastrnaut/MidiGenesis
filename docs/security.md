@@ -67,6 +67,16 @@ guarded LLM transport.
   `redactSecrets` (explicit key, `sk-ant-` tokens, `Bearer` and `x-api-key` forms -> `[REDACTED]`). Tests
   use generated fake keys and uniquely named targets that are deleted afterwards (`test_credentials`).
   The key entry field in the Models panel arrives with provider settings (MG-172).
+- **Key file (MG-169/MG-172 amendment, owner decision 2026-11-30).** An owner-managed, git-ignored
+  plain-text key file (`claude-api.txt`; `*.keys.txt`, `*-api-keys.txt` are ignored too) can be chosen in
+  the Models panel as an explicit, opt-in key source: one account per block (e-mail line, key line).
+  Precedence: explicit selection > first key-file account > Credential Manager key; only the path and the
+  selected e-mail are persisted. Keys are shown masked, registered for redaction (`redactSecrets`,
+  `redactText`) and never written to settings, projects, exports, logs, audit records or transcripts.
+  Only 401/403 (unusable key) switch to the next account automatically, with a visible notice; usage
+  limits (429, spend limits, 529) never do. The file is plaintext at rest (threat T25): keep it out of
+  git (the hygiene test `policy.repo_hygiene` fails on a tracked key file or a real-looking key) and on
+  your own machine. Guide: `docs/guides/provider-operations.md`.
 - **Network consent (MG-171).** A provider that contacts another computer (Claude, an approved
   compatible HTTPS host) is wrapped in a consent gate: nothing is sent until the user chose *Allow* in
   the consent prompt, which shows the destination, provider, model, the data that would be sent (request

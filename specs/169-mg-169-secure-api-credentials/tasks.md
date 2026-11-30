@@ -56,3 +56,14 @@ MVP = US1 (validated storage). US2/US3/US5 complete the P1 safety scope; US4 is 
 
 - [X] T014 Add `malformedStoredValueIsIgnored` to `tests/qt/test_credentials.cpp`: write a generic credential with an invalid blob directly through CredWriteW under a unique target and assert `makeCredentialSource` returns no key and origin None, then delete it per Spec Edge Cases (partial)
 - [X] T015 Assert in `redactionCoversKeysAndHeaders` that secrets shorter than 4 characters are not used as redaction patterns per Spec Edge Cases (partial)
+
+## Phase 10: Key-file amendment (owner decision 2026-11-30)
+
+- [X] T016 Core parser, masking, upsert, precedence, account pool and failover decorator in `include/midigenesis/ai/keyfile.h` / `src/ai/keyfile.cpp` (FR-009..FR-011, FR-013)
+- [X] T017 Session secret registry in `privacy.h`/`privacy.cpp`; `redactSecrets` and `makeCredentialSource` apply/register it (FR-012)
+- [X] T018 Qt key-file access and account-aware credential source in `include/midigenesis/qt/keyfile.h` / `src/qt/keyfile.cpp`
+- [X] T019 Per-account ledger attribution (`AttemptRecord::account`, `BudgetLedger::perAccount`, `BudgetedProvider::setAccountLabel`)
+- [X] T020 Tests: `tests/unit/test_key_accounts.cpp`, `tests/qt/test_key_file.cpp`, `tests/core_standalone/key_accounts_check.cpp` (`core.key_accounts`)
+- [X] T021 Hygiene: tracked-file secret scan in `tests/cmake/repo_hygiene_test.cmake`, negative control `tests/cmake/secret_scan_negative_test.cmake` (`policy.secret_scan_negative`) (FR-014)
+- [X] T022 Threat register entry for the plaintext key file; `python -I scripts/threat_check.py --write` and check clean
+- [X] T023 User guide: key-file setup, precedence and failover policy in `docs/guides/provider-operations.md` and `docs/security.md`
