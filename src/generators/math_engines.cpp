@@ -48,6 +48,21 @@ Status GeneratorRegistry::setEnabled(const std::string& id, bool en) {
     e->enabled = en;
     return okStatus();
 }
+Status GeneratorRegistry::declareSeedPolicy(const std::string& id, SeedPolicy policy, std::string reason) {
+    Entry* e = find(id);
+    if (!e) return Status::fail("registry.unknown", "unknown strategy '" + id + "'");
+    if (policy != SeedPolicy::Open && reason.empty()) return Status::fail("registry.bad_policy", "seed policy of '" + id + "' needs a reason");
+    e->info.seedPolicy = policy;
+    e->info.seedPolicyReason = std::move(reason);
+    return okStatus();
+}
+std::string seedPolicyName(SeedPolicy p) {
+    switch (p) {
+        case SeedPolicy::Limited: return "limited";
+        case SeedPolicy::Independent: return "independent";
+        default: return "open";
+    }
+}
 bool GeneratorRegistry::enabled(const std::string& id) const { const Entry* e = find(id); return e && e->enabled; }
 bool GeneratorRegistry::contains(const std::string& id) const { return find(id) != nullptr; }
 Result<StrategyInfo> GeneratorRegistry::info(const std::string& id) const {

@@ -3,7 +3,9 @@
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
+#include <algorithm>
 #include <map>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -14,6 +16,7 @@
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/midi/smf.h"
 
 using namespace mg;
@@ -45,7 +48,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -54,7 +57,7 @@ int usage() {
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]\n"
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
                  "  midigenesis reproduce generation_settings.json\n"
-                 "  midigenesis catalog\n"
+                 "  midigenesis catalog [ID]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)\n";
     return 2;
 }
@@ -89,6 +92,34 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
     }
     if (a.has("form")) { r.form = a.get("form"); r.sections.clear(); }
     if (a.has("title")) r.title = a.get("title");
+    if (a.has("strategy")) {  // MG-252: select catalog strategies per role
+        auto preset = gen::findPreset(r.preset);
+        if (!preset) return preset.error();
+        const auto& reg = gen::GeneratorRegistry::builtin();
+        std::stringstream ss(a.get("strategy"));
+        std::string item;
+        bool any = false;
+        while (std::getline(ss, item, ',')) {
+            auto eq = item.find('=');
+            if (eq == std::string::npos || eq == 0 || eq + 1 == item.size()) return R::fail("cli.strategy", "--strategy item '" + item + "' must be ROLE=ID");
+            auto role = roleFromName(item.substr(0, eq));
+            if (!role) return R::fail("cli.strategy", "unknown role '" + item.substr(0, eq) + "'");
+            std::string id = item.substr(eq + 1);
+            auto info = reg.info(id);
+            if (!info) return R::fail("cli.strategy", "unknown strategy '" + id + "' (see: midigenesis catalog)");
+            if (!reg.enabled(id)) return R::fail("cli.strategy", "strategy '" + id + "' is disabled");
+            r.strategyOverride[role.value()] = id;
+            // A role outside the preset joins the song: list the preset roles explicitly plus the new one.
+            bool inPreset = false;
+            for (const auto& rs : preset.value().roles) inPreset = inPreset || rs.role == role.value();
+            if (!inPreset) {
+                if (r.roles.empty()) for (const auto& rs : preset.value().roles) r.roles.push_back(rs.role);
+                if (std::find(r.roles.begin(), r.roles.end(), role.value()) == r.roles.end()) r.roles.push_back(role.value());
+            }
+            any = true;
+        }
+        if (!any) return R::fail("cli.strategy", "--strategy needs ROLE=ID");
+    }
     r.seed = seed;
     return r;
 }
@@ -111,6 +142,8 @@ int cmdGenerate(const Args& a) {
     for (auto& t : c.value().tracks) notes += t.notes.size();
     std::cout << "wrote " << a.get("out") << " bars=" << c.value().totalBars() << " tracks=" << c.value().tracks.size() << " notes=" << notes
               << " seconds=" << c.value().timeMap.tickToSeconds(c.value().endTick()) << " engine=algorithmic\n";
+    if (a.has("strategy"))
+        for (const auto& t : c.value().tracks) std::cout << "track " << roleName(t.role) << " strategy=" << t.engine << " notes=" << t.notes.size() << "\n";
     return 0;
 }
 
@@ -256,10 +289,27 @@ int cmdReproduce(const Args& a) {
     return r.identical ? 0 : 5;
 }
 
-int cmdCatalog() {
+int cmdCatalog(const Args& a) {
     const auto& reg = gen::GeneratorRegistry::builtin();
-    for (const auto& s : reg.list(true)) std::cout << s.id << "\t" << s.category << "\tv" << s.version << "\t" << s.name << "\n";
-    std::cout << reg.size() << " strategies\n";
+    if (a.positional.empty()) {
+        for (const auto& s : reg.list(true)) std::cout << s.id << "\t" << s.category << "\tv" << s.version << "\t" << s.name << "\n";
+        std::cout << reg.size() << " strategies\n";
+        return 0;
+    }
+    if (a.positional.size() != 1) return usage();
+    // MG-252: describe one strategy and run it on the catalog fixture (D minor, 128 BPM, 8 bars, seed 2026).
+    auto info = reg.info(a.positional[0]);
+    if (!info) return fail(5, "unknown strategy '" + a.positional[0] + "'");
+    const auto& s = info.value();
+    std::string roles;
+    for (auto r : s.roles) roles += (roles.empty() ? "" : ",") + roleName(r);
+    std::cout << "id=" << s.id << "\nname=" << s.name << "\nversion=" << s.version << "\ncategory=" << s.category << "\nroles=" << roles
+              << "\nenabled=" << (reg.enabled(s.id) ? "true" : "false") << "\ndescription=" << s.description << "\nprovenance=" << s.provenance << "\nseed_policy=" << gen::seedPolicyName(s.seedPolicy) << "\n";
+    if (s.seedPolicy != gen::SeedPolicy::Open) std::cout << "seed_policy_reason=" << s.seedPolicyReason << "\n";
+    for (const auto& p : s.params) std::cout << "param=" << p.name << " min=" << p.min << " max=" << p.max << " default=" << p.def << "\n";
+    auto out = reg.run(s.id, gen::catalogFixtureInput(s), RandomStream(gen::kCatalogFixtureSeed));
+    if (!out) return fail(6, out.error().message);
+    std::cout << "fixture_sha256=" << gen::catalogFingerprint(out.value()) << "\nnotes=" << out.value().size() << "\n";
     return 0;
 }
 }  // namespace
@@ -285,7 +335,7 @@ int main(int argc, char** argv) {
         if (cmd == "batch") return cmdBatch(a);
         if (cmd == "campaign") return cmdCampaign(a);
         if (cmd == "reproduce") return cmdReproduce(a);
-        if (cmd == "catalog") return cmdCatalog();
+        if (cmd == "catalog") return cmdCatalog(a);
     } catch (const std::exception& e) {
         return fail(2, std::string("invalid argument: ") + e.what());
     }

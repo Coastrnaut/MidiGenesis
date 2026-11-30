@@ -12,6 +12,11 @@ namespace mg::gen {
 
 // ---------------- MG-051 registry ----------------
 struct ParamSpec { std::string name; double min; double max; double def; std::string description; };
+// MG-253: how the random seed affects a strategy. Open (default): different seeds give semantically different
+// material. Limited: the seed only chooses among a small fixed set of options by design. Independent: the output is
+// a deterministic function of context and parameters. Non-open policies carry a reason; output is never affected.
+enum class SeedPolicy { Open, Limited, Independent };
+std::string seedPolicyName(SeedPolicy p);  // open | limited | independent
 struct StrategyInfo {
     std::string id;           // stable, unique, snake_case
     std::string name;
@@ -21,6 +26,8 @@ struct StrategyInfo {
     std::string description;
     std::string provenance;   // origin of the method (literature / original), never copied code
     std::vector<ParamSpec> params;
+    SeedPolicy seedPolicy = SeedPolicy::Open;  // MG-253 (declared after registration, see declareSeedPolicy)
+    std::string seedPolicyReason;              // required when seedPolicy != Open
 };
 struct StrategyInput {
     Context ctx;
@@ -37,6 +44,8 @@ class GeneratorRegistry {
 public:
     Status add(StrategyInfo info, StrategyFn fn);
     Status setEnabled(const std::string& id, bool enabled);
+    // MG-253: registry.unknown for an unknown id, registry.bad_policy for a non-open policy without a reason.
+    Status declareSeedPolicy(const std::string& id, SeedPolicy policy, std::string reason);
     bool enabled(const std::string& id) const;
     bool contains(const std::string& id) const;
     Result<StrategyInfo> info(const std::string& id) const;

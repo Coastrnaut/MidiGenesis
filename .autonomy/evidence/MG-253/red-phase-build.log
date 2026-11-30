@@ -1,0 +1,5 @@
+﻿# MG-253 red phase: catalog_tool diversity-check/-report/-selftest and the CTest entries written before include/midigenesis/generators/semantic_diversity.h and SeedPolicy exist
+# source revision: 3a706e78c82916ef431b4126cffddd1741c47e69 (plus uncommitted test-first changes)
+# command: cmake --build --preset windows-msvc-release -j 16 --target catalog_tool
+# exit: 1
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac4a3719acb52cdd6\tests\tools\catalog_tool.cpp(34,1): error C1083: Cannot open include file: 'midigenesis/generators/semantic_diversity.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac4a3719acb52cdd6\build\windows-msvc\tests\catalog_tool.vcxproj]
