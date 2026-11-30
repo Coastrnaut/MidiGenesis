@@ -1,0 +1,17 @@
+MG-495 Provider privacy review - agent notes (2026-11-30, worktree branch from main a52d4c0)
+
+Divergence: moved forward by the lead ahead of MG-494; documentation + notice + checker only. No src/ change
+(MG-482..MG-484 provider code is being changed concurrently by another agent). Provider code was read only.
+Research: read-only fetches on 2026-11-30 of S414 Anthropic API and data retention page, S415 Anthropic commercial
+data retention article (updated July 1, 2026), S416 Anthropic Commercial Terms, S417 LM Studio Offline Operation,
+S418 LM Studio Serve on Local Network (+ server overview page), S419 LM Studio Server Settings. No provider requests.
+Key findings: S414 ("not retained by default", Covered Models 30 days) and S415 ("deleted within 30 days") word the
+default differently, so effective retention is disclosed as unknown; S415 adds 7-year classification score and 5-year
+feedback retention not in the in-app disclosure; in-app local summary uses stays-local wording stronger than LM
+Studio's documented MCP/LAN behaviour. Follow-ups F1..F7 for MG-487, MG-486, MG-576, MG-483, MG-496.
+Deliverables: docs/guides/provider-privacy-notice.md, docs/round3/research/provider-privacy-review.md,
+scripts/provider_privacy_check.py, tests/scripts/test_provider_privacy_check.py (21 planted defects + 1 allowed
+attributed quotation), CTest governance.provider_privacy + governance.provider_privacy_negative.
+Evidence: red.log (exit 1 before checker/docs), green-*.log, ctest log after the one Release configure+build.
+Spec Kit: specify, clarify (5 autonomous defaults), plan, checklist (privacy-claims.md, 18 items unchecked), tasks
+(10), analyze (0 critical/high), implement, converge (converged, no new tasks). requirements.md 16 items unchecked.

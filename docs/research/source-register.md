@@ -1194,6 +1194,76 @@ Round 3 entries carry the extra fields method, alternatives and test and inform 
 - Test: Checker rejects participant sessions without a consent record and any wording presenting owner walkthroughs or automation as participant research.
 - Informs: MG-315
 
+### Round 3 provider privacy review (MG-495) (6)
+
+Round 3 entries carry the extra fields method, alternatives and test and inform Round 3 features only.
+
+**S414** Anthropic (2026 (living page; no update date shown)). *API and data retention (Claude Platform documentation)*. platform.claude.com documentation, Manage Claude. No DOI; <https://platform.claude.com/docs/en/manage-claude/api-and-data-retention>. Accessed 2026-11-30; verification: official page (One read-only fetch of the full page on 2026-11-30 for MG-495 (re-verification of the page first registered as S072 for MG-179)).
+
+- Claim (Introduction (processor per platform); 'How Anthropic approaches data retention'; 'Legacy zero data retention'; 'Model-specific data retention requirements'; 'Feature eligibility' tables (Structured outputs, Batch processing, Files API, MCP connector, Code execution); 'Retention regardless of arrangement'): Anthropic states that retained data is not used for model training without express permission; conversation content is not retained by default except for designated Covered Models, which require 30-day retention; Legacy ZDR is an arrangement requested through sales and applies per organization; structured-output JSON schemas are cached up to 24 hours since last use; stateful features (Batch 29 days, Files API until deleted, code execution containers up to 30 days, MCP connector standard policy) are outside ZDR; regardless of arrangement, data may be retained where required by law or when flagged by trust and safety systems, inputs and outputs for up to 2 years. On Amazon Bedrock and Google-managed Google Cloud the cloud provider is the processor.
+- Method: Vendor documentation read in full; statements paraphrased with section locators; no request to the API was made.
+- Limitations / opposing findings: Living page that changes with products and models (Covered Models list was new compared with the MG-179 reading); it defers standard commercial retention to a separate privacy article (S415) and states that the contract governs. Which arrangement applies to a given user's organization is unknown to MidiGenesis.
+- Provenance / licence: Anthropic documentation cited and paraphrased; nothing copied beyond short field names.
+- Decision (design hypothesis): The Claude notice discloses Anthropic as recipient, names the facts above as Anthropic statements with this source ID and date, and states that the retention for a given request is unknown to MidiGenesis (depends on model, features and account arrangement). No zero-retention or blanket privacy claim.
+- Alternatives: Quote only the in-app MG-179 disclosure (stale wording, omits Covered Models naming and the commercial 30-day article); link only without facts (less useful to users).
+- Test: python -I scripts/provider_privacy_check.py requires S414 cited in the Claude notice and rejects blanket claims unless quoted with a source ID (CTest governance.provider_privacy).
+- Informs: MG-495
+
+**S415** Anthropic (2026 (article states Updated July 1, 2026)). *How long do you store my organization's data? (commercial data retention article)*. Anthropic Privacy Center (privacy.claude.com). No DOI; <https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data>. Accessed 2026-11-30; verification: official page (One read-only fetch on 2026-11-30, followed from the S414 page link to the commercial data retention policy).
+
+- Claim (Sections 'Standard Retention Timeframe', 'Usage Policy Violations', 'Feedback Data'; header 'Updated'): For API customers Anthropic states inputs and outputs are deleted from its backend within 30 days of receipt or generation, except where the customer uses a service with longer retention (such as the Files API), agrees other terms (such as zero data retention), for Usage Policy enforcement or legal compliance; flagged inputs and outputs may be kept up to 2 years and classification scores up to 7 years; feedback data is kept 5 years; data may be anonymised and kept longer where the contract allows.
+- Method: Vendor policy article read in full; paraphrased.
+- Limitations / opposing findings: Its 30-day default reads differently from S414's 'not retained by default' wording; MidiGenesis cannot resolve which applies to a given organization and model, so both statements are disclosed and the effective retention is labelled unknown. Living article; contract terms prevail.
+- Provenance / licence: Anthropic article cited and paraphrased.
+- Decision (design hypothesis): Disclose the commercial 30-day statement next to S414 and label effective retention unknown; never summarise as zero retention.
+- Alternatives: Rely on S414 alone (omits the 30-day statement and the 7-year classification score retention).
+- Test: Checker requires S415 cited in the Claude notice and the phrase 'unknown' for effective retention.
+- Informs: MG-495
+
+**S416** Anthropic (2026 (living terms; effective on first acceptance or access per preamble)). *Commercial Terms of Service*. anthropic.com legal. No DOI; <https://www.anthropic.com/legal/commercial-terms>. Accessed 2026-11-30; verification: official page (One read-only fetch on 2026-11-30; sections B, C and E read).
+
+- Claim (Section B (Customer Content), Section C (Data Processing Addendum reference), Sections E.1-E.2 (confidentiality); preamble (effective date)): Under the commercial terms the customer retains rights to inputs and owns outputs as far as law permits; Anthropic may not train models on customer content from the services; customer content is treated as the customer's confidential information and processed under Anthropic's Data Processing Addendum.
+- Method: Terms read and paraphrased; not legal advice.
+- Limitations / opposing findings: Applies to the user's own agreement with Anthropic, which MidiGenesis does not see; consumer plans and other agreements differ; the DPA itself was not read. License and terms facts, not legal advice.
+- Provenance / licence: Terms cited and paraphrased.
+- Decision (design hypothesis): The notice states that requests are governed by the user's own agreement with Anthropic, summarises the training and ownership terms as Anthropic statements, and tells users to check their own terms.
+- Alternatives: Consumer terms (not applicable to API keys); no terms summary (users lack context).
+- Test: Checker requires S416 cited in the Claude notice.
+- Informs: MG-495
+
+**S417** LM Studio (Element Labs) (living document). *LM Studio: Offline Operation*. lmstudio.ai/docs. No DOI; <https://lmstudio.ai/docs/app/offline>. Accessed 2026-11-30; verification: official page (One read-only fetch on 2026-11-30).
+
+- Claim (Sections 'Using downloaded LLMs', 'Running a local server', 'Searching for models', 'Downloading runtimes', 'Checking for app updates'): LM Studio states that with downloaded models chats and document processing stay on the device and the local server works without internet; network requests are made for model search and catalog details, model and runtime downloads, and update checks at launch on Windows and macOS.
+- Method: Vendor documentation read; paraphrased.
+- Limitations / opposing findings: Vendor statement about its own app, not verified by traffic inspection in this feature; it describes LM Studio only, not other servers on the same port or proxies; plugins/MCP features are covered separately (S419).
+- Provenance / licence: Documentation cited and paraphrased.
+- Decision (design hypothesis): The local notice attributes 'chat data stays on the device' to LM Studio (S417) rather than stating it as a MidiGenesis guarantee, and lists LM Studio's own outbound network activity.
+- Alternatives: Claim local equals private (rejected: blanket claim); packet capture by the owner (optional future evidence, not performed).
+- Test: Checker requires S417 cited in the local notice and rejects unquoted blanket local-privacy claims.
+- Informs: MG-495
+
+**S418** LM Studio (Element Labs) (living document). *LM Studio: Serve on Local Network*. lmstudio.ai/docs (developer, core, server). No DOI; <https://lmstudio.ai/docs/developer/core/server/serve-on-network>. Accessed 2026-11-30; verification: official page (One read-only fetch on 2026-11-30; the server overview page https://lmstudio.ai/docs/developer/core/server was also read).
+
+- Claim (Section 'Serve on Local Network' and its 'Heads Up' callout): Enabling Serve on Local Network makes the API server reachable by other devices and binds it to a non-localhost address (CLI: lms server start --bind 0.0.0.0); LM Studio warns that binding beyond 127.0.0.1 exposes the server and recommends enabling authentication.
+- Method: Vendor documentation read; paraphrased.
+- Limitations / opposing findings: The page does not state the default explicitly (localhost-only is implied); the default port is not stated on the pages read (MidiGenesis uses 1234 from LM Studio examples, S078).
+- Provenance / licence: Documentation cited and paraphrased.
+- Decision (design hypothesis): The local notice tells users that a server reachable on the network can receive requests from other devices and that a LAN profile sends data to that other computer; MidiGenesis does not change LM Studio settings.
+- Alternatives: Ignore LAN mode (rejected: MidiGenesis supports approved local-network profiles).
+- Test: Checker requires S418 cited in the local notice.
+- Informs: MG-495
+
+**S419** LM Studio (Element Labs) (living document). *LM Studio: Server Settings*. lmstudio.ai/docs (developer, core, server). No DOI; <https://lmstudio.ai/docs/developer/core/server/settings>. Accessed 2026-11-30; verification: official page (One read-only fetch on 2026-11-30).
+
+- Claim (Sections 'Server Port', 'Serve on Local Network', 'Enable CORS', 'Require Authentication', 'Allow Per-Request MCPs', 'Allow Calling Servers from mcp.json'): Server settings include the port, Serve on Local Network, CORS, just-in-time model loading, Require Authentication (API tokens), Allow Per-Request MCPs (clients may use remote MCP servers not in mcp.json for the duration of a request) and Allow Calling Servers from mcp.json (can expose file systems or private data; requires authentication).
+- Method: Vendor documentation read; paraphrased.
+- Limitations / opposing findings: Does not document request logging or retention of prompts by the server; defaults are not stated for every setting. MidiGenesis does not send MCP fields, but other clients or server-side configuration could route data elsewhere.
+- Provenance / licence: Documentation cited and paraphrased.
+- Decision (design hypothesis): The local notice states that LM Studio settings such as MCP integrations can forward data to other services and that what the local server logs or keeps is unknown to MidiGenesis.
+- Alternatives: State that loopback requests never leave the computer (rejected: the server, a proxy or MCP settings may forward them).
+- Test: Checker requires S419 cited in the local notice and 'unknown' retention for local servers.
+- Informs: MG-495
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
