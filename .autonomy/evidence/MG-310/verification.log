@@ -1,0 +1,11 @@
+﻿# MG-310 verification 2026-11-30T17:50:13; base revision e6372543a118af25b01db88145dc710e148ffac8 plus this feature's uncommitted work; Python 3.12 checkers; ctest --preset windows-msvc-release -R "^ux\.glossary" (no native build: design/doc-only feature per lead speed rule 2026-11-30)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac0778c3a71955abc/build/windows-msvc
+    Start 285: ux.glossary_negative
+    Start 284: ux.glossary
+1/2 Test #284: ux.glossary ......................   Passed    0.09 sec
+2/2 Test #285: ux.glossary_negative .............   Passed    1.14 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.20 sec
+ctest exit 0
