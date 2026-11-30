@@ -52,6 +52,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"review voice pairs for crossings, parallel perfects and spacing", "control dissonance on strong and weak beats",
           "apply a named, configurable counterpoint style", "compose independent two-voice passages from catalog strategies"},
          {"bar- and voice-linked counterpoint review", "two-voice candidates", "transaction proposal"}, true, true},
+        {"orchestrator", "Orchestrator",
+         {"keep every part inside its instrument's range, polyphony and articulations", "balance foreground, harmony, bass and rhythm layers",
+          "avoid register masking of the foreground and report doublings", "recolour and re-texture parts within instrument constraints"},
+         {"bar-, section- and track-linked orchestration review", "orchestration candidates", "transaction proposal"}, true, true},
     };
     return profiles;
 }
