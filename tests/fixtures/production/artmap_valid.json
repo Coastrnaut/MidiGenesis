@@ -1,0 +1,30 @@
+{
+ "format": "mg.articulation_map",
+ "version": 1,
+ "id": "fixture-low-keys",
+ "lead_ticks": 20,
+ "length_ticks": 10,
+ "velocity": 64,
+ "articulations": {
+  "normal": {
+   "mode": "keyswitch",
+   "pitch": 0
+  },
+  "staccato": {
+   "mode": "keyswitch",
+   "pitch": 1
+  },
+  "legato": {
+   "mode": "keyswitch",
+   "pitch": 2
+  },
+  "accent": {
+   "mode": "cc",
+   "controller": 21,
+   "value": 90
+  },
+  "tenuto": {
+   "mode": "none"
+  }
+ }
+}

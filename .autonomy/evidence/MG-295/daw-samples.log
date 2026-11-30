@@ -1,0 +1,21 @@
+$ midigenesis generate --preset synthwave --seed 295 --form intro:4,verse:8,chorus:8,outro:4 --out <samples>\synthwave-295.mid --project <samples>\synthwave-295.mgproj
+wrote <samples>\synthwave-295.mid bars=24 tracks=6 notes=1040 seconds=57.6 engine=algorithmic
+exit 0
+$ midigenesis generate --preset jazz --seed 2950 --out <samples>\jazz-2950.mid --project <samples>\jazz-2950.mgproj
+wrote <samples>\jazz-2950.mid bars=32 tracks=4 notes=1097 seconds=54.8571 engine=algorithmic
+exit 0
+$ midigenesis midi-export <samples>\synthwave-295.mgproj --dir <samples> --name 01-synthwave-default
+midi-export <samples>\01-synthwave-default stems=6 excluded=0 keyswitches=0 lane_events=0 song_sha256=153a53303c74f427894edc2683d27d452c117e217d4bf7ede331be54144c9821
+exit 0
+$ midigenesis midi-export <samples>\synthwave-295.mgproj --dir <samples> --name 02-synthwave-keyswitch-lanes --articulations keyswitch-basic --lanes <repo>\tests\fixtures\production\lanes_expression.json
+midi-export <samples>\02-synthwave-keyswitch-lanes stems=6 excluded=0 keyswitches=5 lane_events=78 song_sha256=d06ddb26d271b9a875a8044b7014fcac204c518d8964bf4f9c45b1d0a846260e
+exit 0
+$ midigenesis midi-export <samples>\synthwave-295.mgproj --dir <samples> --name 03-synthwave-cc-basic --articulations cc-basic
+midi-export <samples>\03-synthwave-cc-basic stems=6 excluded=0 keyswitches=0 lane_events=0 song_sha256=0d686f3518609a3552288e70e2bf538b682c95cb10d99609b71c231b50389fec
+exit 0
+$ midigenesis midi-export <samples>\jazz-2950.mgproj --dir <samples> --name 04-jazz-user-map --articulations <repo>\tests\fixtures\production\artmap_valid.json
+midi-export <samples>\04-jazz-user-map stems=4 excluded=0 keyswitches=3 lane_events=0 song_sha256=b577ceeb1b1497e37bd7afca843094f9777273d7425876e2f0f0063a7b9e02e0
+exit 0
+$ midigenesis midi-export <samples>\articulation-fixture.mgproj --dir <samples> --name 05-articulation-fixture-keyswitch --articulations keyswitch-basic --lanes <repo>\tests\fixtures\production\lanes_expression.json --exclude-muted
+midi-export <samples>\05-articulation-fixture-keyswitch stems=3 excluded=2 keyswitches=8 lane_events=78 song_sha256=721ccc16dcbef1e7d3961b6100cf5deee70a5c67cf3b546fb8ca39ddb1e76e0f
+exit 0

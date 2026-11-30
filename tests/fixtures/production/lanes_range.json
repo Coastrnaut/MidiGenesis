@@ -1,0 +1,16 @@
+{
+ "format": "mg.controller_lanes",
+ "version": 1,
+ "lanes": [
+  {
+   "track": 1,
+   "target": "pitch_bend",
+   "points": [
+    {
+     "tick": 0,
+     "value": 8192
+    }
+   ]
+  }
+ ]
+}

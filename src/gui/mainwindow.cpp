@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 
+#include "midigenesis/export/production_midi.h"
+
 #include <QAction>
 #include <algorithm>
 #include <QApplication>
@@ -169,6 +171,13 @@ void MainWindow::buildMenus() {
         if (dir.isEmpty()) return;
         exportBundleTo(dir, QString::fromStdString(doc_->comp().title));
     });
+    // MG-295: production MIDI (song + per-track stems + stems.json + DAW import checklist) with default options.
+    auto* prod = act(file, tr("Export production &MIDI..."), "actionExportProductionMidi", QKeySequence(), [this] {
+        QString dir = QFileDialog::getExistingDirectory(this, tr("Export production MIDI into"));
+        if (dir.isEmpty()) return;
+        exportProductionMidiTo(dir, QString::fromStdString(doc_->comp().title));
+    });
+    prod->setStatusTip(tr("Write the song, one MIDI file per track, stem metadata and a DAW import checklist"));
     file->addSeparator();
     act(file, tr("&Quit"), "actionQuit", QKeySequence::Quit, [this] { close(); });
     auto* edit = menuBar()->addMenu(tr("&Edit"));
@@ -517,6 +526,15 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     QString dir = QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)));
     indexInLibrary(doc_->path().isEmpty() ? dir + "/composition.json" : QDir::cleanPath(doc_->path()), "exported");
     statusBar()->showMessage(tr("Exported to %1%2").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)")));
+    return okStatus();
+}
+
+Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QString& name) {
+    exporter::ProductionOptions opt;  // defaults: no articulation events, no lanes, every non-empty track
+    opt.name = name.toStdString();
+    auto r = exporter::exportProductionMidi(doc_->comp(), parentDir.toStdString(), opt);
+    if (!r) { statusBar()->showMessage(QString::fromStdString(r.error().message)); return r.error(); }
+    statusBar()->showMessage(tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems));
     return okStatus();
 }
 

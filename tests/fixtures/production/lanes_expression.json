@@ -1,0 +1,65 @@
+{
+ "format": "mg.controller_lanes",
+ "version": 1,
+ "lanes": [
+  {
+   "track": 1,
+   "target": "cc:11",
+   "interpolation": "linear",
+   "resolution_ticks": 60,
+   "points": [
+    {
+     "bar": 1,
+     "value": 0
+    },
+    {
+     "bar": 2,
+     "value": 127
+    },
+    {
+     "bar": 3,
+     "value": 64
+    }
+   ]
+  },
+  {
+   "track": 2,
+   "target": "pitch_bend",
+   "interpolation": "step",
+   "points": [
+    {
+     "tick": 0,
+     "value": 0
+    },
+    {
+     "tick": 960,
+     "value": 4096
+    },
+    {
+     "tick": 1440,
+     "value": -8192
+    },
+    {
+     "tick": 1920,
+     "value": 0
+    }
+   ]
+  },
+  {
+   "track": 2,
+   "target": "channel_pressure",
+   "interpolation": "linear",
+   "resolution_ticks": 120,
+   "points": [
+    {
+     "tick": 0,
+     "value": 10
+    },
+    {
+     "tick": 1000,
+     "value": 20
+    }
+   ]
+  }
+ ]
+}

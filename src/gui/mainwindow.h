@@ -81,6 +81,7 @@ public:
     // File actions without dialogs (the menu actions call these after asking for a location).
     Status saveProjectAs(const QString& path);  // saves and adds/updates the library entry
     Status exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo = {});
+    Status exportProductionMidiTo(const QString& parentDir, const QString& name);  // MG-295
     Status openLibraryEntry(const QString& path);  // .mgproj project or an exported bundle's composition.json
 
     // Generation actions (job-backed)

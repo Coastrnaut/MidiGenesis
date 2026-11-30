@@ -198,6 +198,49 @@ if(Python3_EXECUTABLE)
         PASS_REGULAR_EXPRESSION "alignment ok: frames=[0-9]+ section_cues=[0-9]+ beat_cues=[0-9]+ mismatches=0")
 endif()
 
+# MG-295: production MIDI export (Qt-free, every preset). Reference export via the CLI, checked by an independent
+# standard-library SMF reader written from the SMF 1.0 structure (not the product reader). The real DAW import is
+# human-only (docs/production/daw-import-checklist.md) and never a CTest result.
+set(MG_PROD_FIX "${MG_FIXTURE_DIR}/production")
+set(MG_PROD_WORK "${CMAKE_CURRENT_BINARY_DIR}/production_midi")
+add_executable(production_midi_check core_standalone/production_midi_check.cpp)
+target_link_libraries(production_midi_check PRIVATE mg_core)
+mg_apply_flags(production_midi_check)
+add_test(NAME core.production_midi COMMAND production_midi_check)
+set_tests_properties(core.production_midi PROPERTIES PASS_REGULAR_EXPRESSION "production_midi_check: OK" RUN_SERIAL TRUE)
+add_test(NAME cli.midi_export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
+         "-DLANES=${MG_PROD_FIX}/lanes_expression.json" "-DMAP=${MG_PROD_FIX}/artmap_valid.json"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_test.cmake")
+set_tests_properties(cli.midi_export PROPERTIES FIXTURES_SETUP production_midi_pkg
+    PASS_REGULAR_EXPRESSION "midi-export .* stems=[0-9]+ excluded=[0-9]+ keyswitches=[0-9]+ lane_events=[0-9]+ song_sha256=[0-9a-f]+")
+add_test(NAME cli.midi_export_usage COMMAND midigenesis midi-export)
+set_tests_properties(cli.midi_export_usage PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.midi_export_missing_input COMMAND midigenesis midi-export "${CMAKE_CURRENT_BINARY_DIR}/no-such-piece.mgproj" --dir "${CMAKE_CURRENT_BINARY_DIR}")
+set_tests_properties(cli.midi_export_missing_input PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.midi_export_reserved_lane COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
+         "-DARGS=--lanes|${MG_PROD_FIX}/lanes_reserved.json" "-DEXPECT_EXIT=5" "-DEXPECT_ERR=lanes\\.reserved_controller"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")
+add_test(NAME cli.midi_export_bad_profile COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
+         "-DARGS=--articulations|vendor-x" "-DEXPECT_EXIT=5" "-DEXPECT_ERR=artmap\\.unknown_profile"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")
+add_test(NAME cli.midi_export_bad_map COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
+         "-DARGS=--articulations|${MG_PROD_FIX}/artmap_bad_version.json" "-DEXPECT_EXIT=5" "-DEXPECT_ERR=artmap\\.version"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")
+set_tests_properties(cli.midi_export_reserved_lane cli.midi_export_bad_profile cli.midi_export_bad_map PROPERTIES
+    FIXTURES_REQUIRED production_midi_pkg PASS_REGULAR_EXPRESSION "midi_export_negative: OK")
+if(Python3_EXECUTABLE)
+    add_test(NAME oracle.production_midi COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/smf_reader_independent.py"
+             "${MG_PROD_WORK}/ref/piece" --project "${MG_PROD_WORK}/piece.mgproj" --lanes "${MG_PROD_FIX}/lanes_expression.json")
+    set_tests_properties(oracle.production_midi PROPERTIES FIXTURES_REQUIRED production_midi_pkg
+        PASS_REGULAR_EXPRESSION "production ok: files=[0-9]+ notes=[0-9]+ keyswitches=[0-9]+ lane_events=[0-9]+ mismatches=0")
+    add_test(NAME oracle.production_midi_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_production_oracle_negative.py"
+             "${MG_PROD_WORK}/ref/piece" "${MG_PROD_WORK}/piece.mgproj" "${MG_PROD_FIX}/lanes_expression.json")
+    set_tests_properties(oracle.production_midi_negative PROPERTIES FIXTURES_REQUIRED production_midi_pkg
+        PASS_REGULAR_EXPRESSION "production_oracle_negative: OK")
+    add_test(NAME oracle.smf_reader_selftest COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_smf_reader_independent.py")
+    set_tests_properties(oracle.smf_reader_selftest PROPERTIES PASS_REGULAR_EXPRESSION "smf_reader_selftest: OK")
+endif()
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -433,6 +476,13 @@ if(MIDIGENESIS_BUILD_QT AND Python3_FOUND)
     set_tests_properties(test_export PROPERTIES FIXTURES_SETUP export_bundle)
     add_test(NAME oracle.export_bundle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/bundle_oracle.py" "${CMAKE_BINARY_DIR}/artifacts/Composition_ref")
     set_tests_properties(oracle.export_bundle PROPERTIES FIXTURES_REQUIRED export_bundle)
+    # MG-295: exact keyswitch / clamp / mixed-chord / lane re-derivation on the articulation fixture.
+    set_tests_properties(test_production_midi PROPERTIES FIXTURES_SETUP production_ref)
+    add_test(NAME oracle.production_midi_fixture COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/smf_reader_independent.py"
+             "${CMAKE_BINARY_DIR}/artifacts/production_ref/fixture" --project "${CMAKE_BINARY_DIR}/artifacts/production_ref/fixture.mgproj"
+             --lanes "${MG_FIXTURE_DIR}/production/lanes_expression.json")
+    set_tests_properties(oracle.production_midi_fixture PROPERTIES FIXTURES_REQUIRED production_ref
+        PASS_REGULAR_EXPRESSION "production ok: files=[0-9]+ notes=[0-9]+ keyswitches=[1-9][0-9]* lane_events=[1-9][0-9]* mismatches=0")
 endif()
 
 # ---- MG-121 CLI integration (headless; same mg_core as the studio) ----

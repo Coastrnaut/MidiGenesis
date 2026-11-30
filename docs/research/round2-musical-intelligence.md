@@ -237,6 +237,25 @@ article text was read; equations are mathematics and were implemented independen
 - **Limitations:** real renders record measured facts only (hashes, durations, peak/RMS, non-silence,
   determinism). Audibility, sound quality and the local speaker check are human-only and pending.
 
+## Feature notes: MG-295 MIDI production enhancements
+
+- **Sources:** new S150 (MIDI 1.0 controller table: bank select 0/32, data entry 6/38, increment/decrement and
+  NRPN/RPN 96-101, channel mode 120-127, undefined 20-31) decides the reserved controllers and the `cc-basic`
+  articulation controller 20; S151 (MIDI 1.0 message summary: message lengths, pitch bend 14-bit LSB first, centre
+  2000H) bounds lane values and the independent reader; S152 (Ableton Live 12 manual 5.2 "MIDI Files": import from
+  the browser or Create > Import MIDI File, insert-marker placement) defines the human DAW procedure. Existing S085
+  (SMF RP-001 page; document not in the repository) and S086 (General MIDI page) are context; the GM program-name
+  table is metadata only and independently maintained.
+- **Design (ours, not attributed to sources):** keyswitch-or-controller articulation maps written only at changes,
+  chords decided by their lowest note; lanes with step or exact rational linear interpolation; stems that repeat the
+  song's conductor track so every stem has the same tempo map and end; `mg.stems` v1 metadata; a per-export DAW
+  checklist generated from the metadata. Vendor articulation sets were not consulted (Steinberg and Apple help pages
+  returned navigation text only) and none are reproduced.
+- **Oracle:** `tests/oracles/smf_reader_independent.py` is written from the SMF chunk/VLQ/running-status structure,
+  does not import or copy any repository parser, and re-derives every metadata value, keyswitch and lane event.
+- **Limitations:** the real Ableton Live 12 import is human-only and pending; no DAW behaviour, listening result or
+  sample-library compatibility is claimed.
+
 - **MG-242 Spectral and acoustic mappings** (spec `specs/242-mg-242-spectral-and-acoustic-mappings/research.md`):
   - S112 Fletcher (1964), J. Acoust. Soc. Am. 36(1):203-209 - stiff-string partials f_n = n f0 sqrt(1 + B n^2).
   - S113 Fletcher and Rossing (1998), The Physics of Musical Instruments, 2nd ed. - ideal string modes, harmonic series, beats.
