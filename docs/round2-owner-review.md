@@ -93,6 +93,10 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-183 (Tool registry): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-184 (MCP stdio transport): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-185 (Workspace sessions): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-202 (Composition state): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-203 (Lead composer): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-204 (Music theorist role): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-205 (Melody specialist): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-222 (Constrained melody search): divergence: MG-145..221 pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
 - MG-223 (Motivic transformation library): divergence: MG-145..221 pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
 - MG-224 (Phrase architecture): divergence: MG-145..221 pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
@@ -112,6 +116,10 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-238 (Dynamical systems research): divergence: Developed in a parallel agent worktree; one clean merged-main gate (MG-240) records MG-238..240.
 - MG-239 (Reaction-diffusion and automata): divergence: Developed in a parallel agent worktree; one clean merged-main gate (MG-240) records MG-238..240.
 - MG-240 (Graph-based composition): divergence: Developed in a parallel agent worktree; one clean merged-main gate (MG-240) records MG-238..240.
+- MG-242 (Spectral and acoustic mappings): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-243 (Minimalism and phase): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-244 (Algorithmic form): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-245 (Narrative energy planning): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-250 (Genre profiles): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-251 (Arrangement template catalog): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-257 (Metric baseline audit): divergence: Independent of pending MG-142..MG-256: analysis-only additions in mg_core (metric registry and families); baseline 39 metrics frozen and unchanged (core.metric_baseline, benchmark.round1_baseline).
@@ -132,7 +140,11 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-270 (Originality and diversity): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
 - MG-271 (Prompt and structure adherence): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
 - MG-272 (Metric localization): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-277 (Mutation catalog): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-278 (Crossover catalog): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-279 (Diversity search): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-280 (Local refinement): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-288 (Musical regression library): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-289 (Performance profiling): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 
-Totals: 6 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 81 recorded decision(s).
+Totals: 6 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 93 recorded decision(s).
