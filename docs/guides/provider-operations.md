@@ -75,3 +75,37 @@ deterministic jitter. Cancelling stops at once.
 provider is refused as a fallback before anything is sent; a cancelled request is never "rescued";
 when a fallback answers, the result carries a notice such as "openai-compatible@127.0.0.1:1234
 failed (overloaded: http.529); answered by offline".
+
+## Local models with LM Studio (MG-178)
+
+MidiGenesis talks to any OpenAI-compatible server. LM Studio is the documented example; nothing is
+downloaded or selected by MidiGenesis, and no model id is built in.
+
+1. In LM Studio, download and load a model of your choice (for example a Qwen 27B instruct build
+   such as `qwen/qwen3.8-27b`; any instruct model works) and start the server in the Developer tab.
+2. Choose the **LM Studio** preset: `http://127.0.0.1:1234/v1` (the port used in LM Studio's
+   documentation; change it if you changed it in LM Studio), network mode **local only**, request
+   timeout 5 minutes (allowed 1 s to 15 min) because a large model can take a while to start
+   answering.
+3. Refresh the model list (`GET /v1/models` on your server) and select the loaded model.
+4. Set **context length** to the value LM Studio shows for the loaded model and an **output limit**
+   below it. A request whose estimated input plus output limit cannot fit is refused before sending
+   (`context_exhausted`); the estimate is deliberately pessimistic (about one token per two
+   characters), so raise the context length if you know the model has more.
+5. Structured output is requested with `response_format` `json_schema`; tools are sent as `tools`.
+   LM Studio notes that small models may not support structured output and that models without
+   native tool support may return tool calls as plain text. If your model cannot use tools or
+   schemas, switch those options off: such requests are then refused cleanly as `unsupported`
+   instead of producing unusable answers.
+6. If you enabled **Require Authentication** in LM Studio, store the token in the provider settings.
+   It is kept in the Windows Credential Manager under `MidiGenesis/compatible-token/<host>:<port>`,
+   sent as `Authorization: Bearer`, and removed from every error text. Without it the server's 401
+   becomes an `authentication` failure telling you to add the token.
+
+A server on this computer needs no consent and no API key. A server elsewhere is used only when you
+choose it explicitly: an approved private-network profile (LM Studio's "Serve on Local Network") or
+a remote HTTPS host on the allowlist in approved-remote mode, with consent for that destination and
+model and the DNS checks of MG-170. Such a server is never used as a silent fallback.
+
+Automated tests use a mock server on 127.0.0.1 only. Running a real model in LM Studio and recording
+the result is the owner-run validation MG-181; a mock reply never counts as a real model result.
