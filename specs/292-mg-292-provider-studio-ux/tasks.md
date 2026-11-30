@@ -53,7 +53,7 @@
 
 - [X] T015 Register tests (auto-glob) and confirm names in tests/CMakeLists.txt; run Debug+Release builds, `ctest --preset windows-msvc-release -R` targeted suites and the Qt-free core build; save logs to `.autonomy/evidence/MG-292/`
 - [X] T016 [P] Add the MG-292 entry (S072, S074; no new source) to docs/research/round2-musical-intelligence.md
-- [ ] T017 Converge: compare spec FRs/SCs with code and tests; append any gaps as tasks
+- [X] T017 Converge: compare spec FRs/SCs with code and tests; append any gaps as tasks
 
 ## Dependencies
 
@@ -75,3 +75,7 @@ FR-009 T010, FR-010 T013, FR-011 T014, FR-012 T006, FR-013 T007-T014; SC-001..SC
 
 MVP = US1 (offline default and proof of no background network), then US2 (consent gate), then credentials,
 cost/transcripts and mock in one panel file.
+
+## Phase 9: Convergence
+
+- [X] T018 Add a test that an unwritable transcript location is reported in the transcript note while the status check still succeeds, in tests/gui/test_provider_studio.cpp per Spec Edge Cases (partial)

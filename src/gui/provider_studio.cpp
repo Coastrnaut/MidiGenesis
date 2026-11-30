@@ -370,7 +370,8 @@ void ProviderStudio::refresh() {
         shareTracks_->setChecked(prefs_.shareTrackNames);
     }
     cost_->setText(costText());
-    transcriptNote_->setText(prefs_.transcriptRetentionDays == 0
+    if (!transcriptError_.isEmpty()) transcriptNote_->setText(transcriptError_);
+    else transcriptNote_->setText(prefs_.transcriptRetentionDays == 0
                                  ? tr("Transcripts are off: nothing is written.")
                                  : tr("Redacted transcripts are kept for %1 days in %2.").arg(prefs_.transcriptRetentionDays).arg(QDir::toNativeSeparators(transcriptDir_)));
 }
@@ -621,7 +622,8 @@ void ProviderStudio::recordTranscript(const QString& provider, const QString& mo
     e.request = request;
     e.response = response;
     auto w = store.append(e);
-    if (!w.ok()) transcriptNote_->setText(tr("Transcript not written: %1").arg(QString::fromStdString(w.error().message)));
+    transcriptError_ = w.ok() ? QString() : tr("Transcript not written: %1").arg(QString::fromStdString(w.error().message));
+    refresh();
 }
 
 }  // namespace mg::gui

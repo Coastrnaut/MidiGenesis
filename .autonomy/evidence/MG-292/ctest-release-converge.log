@@ -1,0 +1,21 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc
+    Start 215: test_provider_studio
+    Start 217: test_studio
+    Start 214: test_provider_panel
+    Start 216: test_streaming_studio
+    Start 186: test_consent
+    Start 212: test_key_file_panel
+    Start 205: test_studio_prefs
+    Start 208: test_consent_dialog
+1/8 Test #205: test_studio_prefs ................   Passed    2.30 sec
+2/8 Test #186: test_consent .....................   Passed    2.40 sec
+3/8 Test #212: test_key_file_panel ..............   Passed    2.35 sec
+4/8 Test #216: test_streaming_studio ............   Passed    2.45 sec
+5/8 Test #214: test_provider_panel ..............   Passed    2.52 sec
+6/8 Test #217: test_studio ......................   Passed    2.58 sec
+7/8 Test #208: test_consent_dialog ..............   Passed    0.07 sec
+8/8 Test #215: test_provider_studio .............   Passed    6.64 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   6.73 sec

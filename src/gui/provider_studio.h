@@ -90,6 +90,7 @@ private:
     mg::ai::OverCapApprover approver_;
     int prompts_ = 0;
     QString lastCheck_;
+    QString transcriptError_;  // last transcript write failure (reported, never fatal)
     std::optional<mg::ai::AccountNotice> lastNotice_;
     // Session usage across checks (the budget applies to the whole studio session).
     int usedRequests_ = 0;
