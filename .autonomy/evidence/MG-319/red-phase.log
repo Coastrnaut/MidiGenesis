@@ -1,0 +1,46 @@
+# MG-319 red phase (tests registered; schema.h/schema.cpp/embedding absent; the 0001 DDL draft already existed, see tasks.md analysis F1) 2026-11-30T23:06:41Z base rev 44fcd45 (uncommitted work tree)
+$ python -I tests/scripts/test_workspace_schema.py
+workspace_schema_oracle: FAIL
+...E...
+======================================================================
+ERROR: test_pinned_hash_matches (__main__.SchemaOracle.test_pinned_hash_matches)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-abdf3ed4e67dba437\tests\scripts\test_workspace_schema.py", line 119, in test_pinned_hash_matches
+    self.assertIn(f'"{digest}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-abdf3ed4e67dba437\\src\\workspace\\schema.cpp'
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.047s
+
+FAILED (errors=1)
+exit=1
+$ cmake --preset windows-msvc
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.7s)
+-- Generating done (13.0s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/build/windows-msvc
+exit=0
+$ cmake --build --preset windows-msvc-release --target workspace_schema_core_check -j 16
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-abdf3ed4e67dba437\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target workspace_schema_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/tests/CMakeLists.txt
+  workspace_schema_check.cpp
+  mocs_compilation_Release.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abdf3ed4e67dba437\tests\core_standalone\workspace_schema_check.cpp(10,1): error C1083: Cannot open include file: 'midigenesis/workspace/schema.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-abdf3ed4e67dba437\build\windows-msvc\tests\workspace_schema_core_check.vcxproj]
+  Generating Code...
+exit=1
