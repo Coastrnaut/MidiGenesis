@@ -538,6 +538,16 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Four register layers enter one per section, from a bar-long foundation to two half-beat lines. |  |  |  |  |  |  |
 | 266 | `ot_melody_foreground` | Melody foregrounding | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `08fafdda87f1` |
 |  |  | A loud melody always on top, with a soft beat accompaniment kept at least a minor third below it. |  |  |  |  |  |  |
+| 267 | `ii_piano_hands` | Piano hand allocation | 1 | idiom | piano | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `636e2ea51b75` |
+|  |  | Beat blocks split into a left hand (bass plus optional chord tone) and a right hand of up to three chord tones, each within an octave, hands never crossing. |  |  |  |  |  |  |
+| 268 | `ii_string_divisi` | String section divisi | 1 | idiom | strings | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `92867df8b6b6` |
+|  |  | A violin section in unison or divided into two or three parts per bar, parts 3-12 semitones apart under a stepwise top line. |  |  |  |  |  |  |
+| 269 | `ii_guitar_voicing` | Guitar-friendly voicing | 1 | idiom | guitar | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `c6543a685ef2` |
+|  |  | Strummed chords of three to six notes, one per string in standard tuning, fretted notes inside a four-fret window, open strings allowed. |  |  |  |  |  |  |
+| 270 | `ii_wind_breath` | Wind breath rests | 1 | idiom | winds | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `0f3b4b3a47f1` |
+|  |  | A legato wind line in phrases of four to eight beats, each followed by a half-beat breath, leaps of at most a fifth. |  |  |  |  |  |  |
+| 271 | `ii_brass_call_response` | Brass call and response | 1 | idiom | brass | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `ce824e8ba7c5` |
+|  |  | Bar-long calls in the upper register answered by the same rhythm in the lower register, each bar ending with a breath. |  |  |  |  |  |  |
 
 ## Counts by category
 
@@ -556,6 +566,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - fractal: 3
 - graph: 5
 - groove: 7
+- idiom: 5
 - lsystem: 5
 - math: 2
 - melody: 7
@@ -576,4 +587,4 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - transition: 1
 - voice_leading: 6
 
-Total: 266 strategies.
+Total: 271 strategies.

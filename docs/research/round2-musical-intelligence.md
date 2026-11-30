@@ -234,6 +234,10 @@ article text was read; equations are mathematics and were implemented independen
   - Existing S060 McAdams, Goodchild and Soden (2022): register decision followed - stratification as non-overlapping register bands (register partition, sparse-to-dense), segmental contrast and antiphony as group changes at boundaries (timbral handoff, antiphonal choirs). Existing S061 Huron (1989) as context for limiting concurrent layers (three in register partition; four only in the last sparse-to-dense section). S048 as context. No new source.
   - Roles are encoded in the single note list by band over scale ranks (band i of B = ranks floor(i P / B) .. floor((i + 1) P / B) - 1), onset grid, duration and velocity, and are checked exactly from the notes; doubling, handoff, antiphony, layering and foregrounding are general practice with original constants; no named work or performer is imitated.
   - Limitations: colours and choirs are declared encodings, not timbre; no instrument ranges (MG-247); no listening or perceptual claim.
+- **MG-247 Instrument idioms** (spec `specs/247-mg-247-instrument-idioms/research.md`):
+  - Existing S060 (segmental contrast between registers for call/response, stratified divisi parts) and S061 (at most three divisi parts) as context. No new source.
+  - Piano hand span (one octave, hands not crossing), violin-section divisi spacing (3-12 semitones), standard guitar tuning E2 A2 D3 G3 B3 E4 with frets 0-12 and a four-fret window, wind breaths (phrases of at most 8 beats plus a half-beat rest) and brass call/response are simplified general-practice defaults recorded as project values, not claims from a cited source; each is an exact check on the notes with stated exceptions (inversion bass, scale-pitch divisi fallback, open strings, final phrase without breath).
+  - Limitations: no playability guarantee beyond the stated constraints; sounding pitches only; no player test, listening or perceptual claim.
 
 ## Composer orchestration implementation notes (MG-202..MG-205)
 

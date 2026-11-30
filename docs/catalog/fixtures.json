@@ -1,5 +1,5 @@
 {
- "count": 266,
+ "count": 271,
  "fixtures": {
   "additive_meter_riff": {
    "notes": 64,
@@ -785,6 +785,36 @@
    "notes": 32,
    "provenance": "Applied (secondary) dominants (common-practice pedagogy); original implementation",
    "sha256": "3160adf4b7b848ebefcfd65cafaf76ca65290623fa1e9b7874a5c46f11e59f71",
+   "version": 1
+  },
+  "ii_brass_call_response": {
+   "notes": 36,
+   "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "ce824e8ba7c5162e73a586bdb032669572ba55b5b67a0ba21ef58a1212f19cd9",
+   "version": 1
+  },
+  "ii_guitar_voicing": {
+   "notes": 102,
+   "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "c6543a685ef2ac8923660fd2febeb4d765456614cba675fe57dbd35fc58b9fa9",
+   "version": 1
+  },
+  "ii_piano_hands": {
+   "notes": 136,
+   "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "636e2ea51b75d8f1f9976225f306e1a9f25a474786628438c76e8eeab431c214",
+   "version": 1
+  },
+  "ii_string_divisi": {
+   "notes": 68,
+   "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "92867df8b6b689868839bda69f6cc49323a7a02379877aeab0cea7d7838cd5a7",
+   "version": 1
+  },
+  "ii_wind_breath": {
+   "notes": 40,
+   "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "0f3b4b3a47f169afb6d58e6a613940b3bad415b5ce71e8369ff78a925f4b6186",
    "version": 1
   },
   "is_beatty_hocket": {
