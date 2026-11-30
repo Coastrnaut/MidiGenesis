@@ -1,10 +1,13 @@
 #pragma once
 // MidiGenesis Studio shell (MG-107) with session resilience (MG-122) and accessibility options (MG-119).
 #include <QMainWindow>
+#include <atomic>
 #include <functional>
 #include <memory>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/extensions.h"
 #include "midigenesis/qt/playback.h"
 
@@ -29,6 +32,8 @@ public:
         QString extensionDir;   // empty = <app>/extensions
         int autosaveMs = 60000;
         bool audioDevice = true;  // false = transport logic without opening an output device (tests)
+        std::shared_ptr<qt::CredentialStore> credentialStore;  // MG-172: empty = Windows Credential Manager
+        QString credentialTarget;                               // MG-172: empty = MG-169 default target
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
@@ -79,6 +84,13 @@ public:
     // no network when the Model manager has no approved loopback endpoint. The plan provenance is recorded.
     int composeWithLocalLlm(const QString& prompt, std::uint64_t seed, const QString& title = QString());
     void configureWizard(CompositionWizard& w) const;
+    // MG-172: plans with the provider selected in the Models panel and composes. A provider that requires consent
+    // (Claude) asks the consent prompter first (MG-171 dialog by default) unless a grant exists; without Allow, or
+    // when the provider is unusable, returns -1 and creates no job and no network object.
+    using ConsentPrompter = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
+    void setConsentPrompter(ConsentPrompter p) { consentPrompter_ = std::move(p); }
+    qt::ConsentStore& consentStore() { return *consent_; }
+    int composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title = QString());
     Status regenerateSelection(std::uint64_t seed);
     Status makeVariations(std::uint64_t seed);  // fills the variation browser; the document is not changed
 
@@ -114,6 +126,10 @@ private:
     std::function<int()> closeDecider_;
     qt::ExtensionHost extHost_;
     ExtensionsDialog* extDialog_ = nullptr;
+    std::unique_ptr<qt::ConsentStore> consent_;
+    ConsentPrompter consentPrompter_;
+    std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
+    std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
     void indexInLibrary(const QString& path, const QString& status);
     int startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn);
     QStringList enabledExtensionIds();

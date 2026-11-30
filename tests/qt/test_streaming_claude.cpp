@@ -1,0 +1,215 @@
+// MG-175: streamed Claude Messages responses through the single guarded transport against a 127.0.0.1 mock server
+// that writes hand-written documented SSE events in fragments, with delays, stalls and early closes. Fake key; no
+// real network call; a real Claude call is MG-181.
+#include <QElapsedTimer>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QtTest>
+
+#include "../support/mock_http_server.h"
+#include "midigenesis/ai/structured.h"
+#include "midigenesis/qt/claude.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::qt;
+using mgtest::MockHttpServer;
+
+namespace {
+QByteArray ev(const char* name, const QByteArray& data) { return QByteArray("event: ") + name + "\n" + "data: " + data + "\n\n"; }
+QByteArray start() {
+    return ev("message_start", R"({"type":"message_start","message":{"id":"msg_s","type":"message","role":"assistant","content":[],"model":"test-model","stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":12,"output_tokens":1}}})");
+}
+QByteArray blockStart() { return ev("content_block_start", R"({"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}})"); }
+QByteArray delta(const QByteArray& text) {
+    return ev("content_block_delta", R"({"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":")" + text + R"("}})");
+}
+QByteArray finish(const char* stop = "end_turn") {
+    return ev("content_block_stop", R"({"type":"content_block_stop","index":0})") +
+           ev("message_delta", QByteArray(R"({"type":"message_delta","delta":{"stop_reason":")") + stop + R"(","stop_sequence":null},"usage":{"output_tokens":9}})") +
+           ev("message_stop", R"({"type":"message_stop"})");
+}
+QList<QByteArray> fragments(const QByteArray& all, int size) {
+    QList<QByteArray> out;
+    for (int i = 0; i < all.size(); i += size) out << all.mid(i, size);
+    return out;
+}
+ClaudeConfig cfgFor(const MockHttpServer& s) {
+    ClaudeConfig c;
+    c.baseUrl = QString("http://127.0.0.1:%1").arg(s.port());
+    c.model = "test-model";
+    c.timeoutMs = 10000;
+    c.network.mode = NetworkMode::LocalOnly;
+    c.credential = [] { return std::optional<QString>("test-key-not-real-0000"); };
+    c.consent = [] { return true; };
+    c.stream = true;
+    c.streamIdleTimeoutMs = 2000;
+    return c;
+}
+StructuredRequest req() {
+    StructuredRequest r;
+    r.turns = {{"user", "Say hello."}};
+    r.maxTokens = 64;
+    return r;
+}
+}  // namespace
+
+class TestStreamingClaude : public QObject {
+    Q_OBJECT
+private slots:
+    void fragmentedStreamIsAssembled();
+    void idleTimeoutDiscardsPartialOutput();
+    void cancellationMidStream();
+    void providerCancelWhileStalled();
+    void errorEventInStream();
+    void earlyCloseIsIncomplete();
+    void httpErrorBeforeStreaming();
+    void structuredPlanOverStream();
+    void bytesAfterMessageStopAreIgnored();
+};
+
+void TestStreamingClaude::fragmentedStreamIsAssembled() {
+    MockHttpServer srv;
+    const QByteArray all = start() + blockStart() + ev("ping", R"({"type": "ping"})") + delta("Hel") + delta("lo \xc3\xb6") + finish();
+    srv.chunks = fragments(all, 7);  // splits event names, JSON and the two-byte UTF-8 sequence
+    srv.chunkIntervalMs = 2;
+    auto c = cfgFor(srv);
+    QStringList previews;
+    c.onPartialText = [&](const std::string& t) { previews << QString::fromStdString(t); };
+    ClaudeMessagesProvider p(c);
+    QVERIFY(p.capabilities().streaming);
+    const auto r = p.send(req());
+    QVERIFY2(r.ok, r.failure.message.c_str());
+    QCOMPARE(r.text, std::string("Hello \xc3\xb6"));
+    QCOMPARE(r.stopReason, StopReason::EndTurn);
+    QCOMPARE(r.usage.outputTokens, std::int64_t(9));
+    QVERIFY(previews.size() >= 2);
+    QCOMPARE(previews.last(), QString::fromUtf8("Hello \xc3\xb6"));
+    QCOMPARE(QJsonDocument::fromJson(srv.lastBody()).object()["stream"].toBool(false), true);
+    QCOMPARE(srv.lastHeader("accept"), QByteArray("text/event-stream"));
+}
+
+void TestStreamingClaude::idleTimeoutDiscardsPartialOutput() {
+    MockHttpServer srv;
+    srv.chunks = {start(), blockStart() + delta("partial")};
+    srv.chunkIntervalMs = 10;
+    srv.holdOpenAfterChunks = true;  // then silence
+    auto c = cfgFor(srv);
+    c.streamIdleTimeoutMs = 300;
+    QString preview;
+    c.onPartialText = [&](const std::string& t) { preview = QString::fromStdString(t); };
+    ClaudeMessagesProvider p(c);
+    QElapsedTimer t;
+    t.start();
+    const auto r = p.send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.kind, FailureKind::Timeout);
+    QCOMPARE(r.failure.code, std::string("provider.stream_idle"));
+    QVERIFY(r.text.empty());
+    QCOMPARE(preview, QString("partial"));  // it was only ever a preview
+    QVERIFY2(t.elapsed() < 3000, qPrintable(QString::number(t.elapsed())));
+}
+
+void TestStreamingClaude::cancellationMidStream() {
+    MockHttpServer srv;
+    QList<QByteArray> chunks{start(), blockStart()};
+    for (int i = 0; i < 100; ++i) chunks << delta("x");
+    chunks << finish();
+    srv.chunks = chunks;
+    srv.chunkIntervalMs = 20;  // about 2 s for the whole stream
+    auto c = cfgFor(srv);
+    std::atomic<bool> cancel{false};
+    c.onPartialText = [&](const std::string& t) { if (t.size() >= 3) cancel = true; };
+    c.cancelRequested = [&] { return cancel.load(); };
+    ClaudeMessagesProvider p(c);
+    QElapsedTimer t;
+    t.start();
+    const auto r = p.send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.kind, FailureKind::Cancelled);
+    QVERIFY(r.text.empty());
+    QVERIFY2(t.elapsed() < 1500, qPrintable(QString::number(t.elapsed())));
+    QVERIFY(srv.chunksWritten < 100);
+}
+
+void TestStreamingClaude::providerCancelWhileStalled() {
+    MockHttpServer srv;
+    srv.chunks = {start(), blockStart() + delta("waiting")};
+    srv.holdOpenAfterChunks = true;
+    auto c = cfgFor(srv);
+    c.streamIdleTimeoutMs = 20000;
+    ClaudeMessagesProvider p(c);
+    QTimer::singleShot(200, [&] { p.cancel(); });
+    QElapsedTimer t;
+    t.start();
+    const auto r = p.send(req());
+    QCOMPARE(r.failure.kind, FailureKind::Cancelled);
+    QVERIFY(r.text.empty());
+    QVERIFY(t.elapsed() < 2000);
+}
+
+void TestStreamingClaude::errorEventInStream() {
+    MockHttpServer srv;
+    srv.chunks = {start() + blockStart() + delta("Hel"),
+                  ev("error", R"({"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}})")};
+    srv.chunkIntervalMs = 5;
+    ClaudeMessagesProvider p(cfgFor(srv));
+    const auto r = p.send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.kind, FailureKind::Overloaded);
+    QVERIFY(r.failure.retryable);
+    QVERIFY(r.text.empty());
+}
+
+void TestStreamingClaude::earlyCloseIsIncomplete() {
+    MockHttpServer srv;
+    srv.chunks = {start(), blockStart() + delta("cut off")};  // then the server closes
+    srv.chunkIntervalMs = 5;
+    ClaudeMessagesProvider p(cfgFor(srv));
+    const auto r = p.send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.code, std::string("stream.incomplete"));
+    QVERIFY(r.text.empty());
+}
+
+void TestStreamingClaude::httpErrorBeforeStreaming() {
+    MockHttpServer srv;
+    srv.status = 529;
+    srv.reason = "Overloaded";
+    srv.body = R"({"type":"error","error":{"type":"overloaded_error","message":"Overloaded"},"request_id":"req_1"})";
+    ClaudeMessagesProvider p(cfgFor(srv));
+    const auto r = p.send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.kind, FailureKind::Overloaded);
+    QCOMPARE(r.failure.httpStatus, 529);
+}
+
+void TestStreamingClaude::structuredPlanOverStream() {
+    MockHttpServer srv;
+    const QByteArray plan = R"({\"title\":\"S\",\"genre\":\"synthwave\",\"tempo\":100,\"key\":{\"tonic\":4,\"scale\":\"minor\"},\"sections\":[{\"label\":\"a\",\"bars\":8,\"energy\":0.5}],\"tracks\":[{\"role\":\"lead\",\"engine\":\"contour_wave\"}]})";
+    srv.chunks = fragments(start() + blockStart() + delta(plan) + finish(), 11);
+    ClaudeMessagesProvider p(cfgFor(srv));
+    StructuredResult rep;
+    auto r = requestPlanStructured(p, "plan", {}, &rep);
+    QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
+    QCOMPARE(r.value().tempo, 100.0);
+    QCOMPARE(QJsonDocument::fromJson(srv.lastBody()).object()["output_config"].toObject()["format"].toObject()["type"].toString(), QString("json_schema"));
+}
+
+void TestStreamingClaude::bytesAfterMessageStopAreIgnored() {
+    MockHttpServer srv;
+    srv.chunks = {start() + blockStart() + delta("done") + finish(), ev("ping", R"({"type": "ping"})") + "garbage that is not SSE\n\n"};
+    srv.holdOpenAfterChunks = true;  // the server never closes; the reader must stop by itself at message_stop
+    auto c = cfgFor(srv);
+    c.streamIdleTimeoutMs = 5000;
+    ClaudeMessagesProvider p(c);
+    QElapsedTimer t;
+    t.start();
+    const auto r = p.send(req());
+    QVERIFY2(r.ok, r.failure.message.c_str());
+    QCOMPARE(r.text, std::string("done"));
+    QVERIFY2(t.elapsed() < 3000, qPrintable(QString::number(t.elapsed())));  // did not wait for the idle timeout
+}
+
+QTEST_GUILESS_MAIN(TestStreamingClaude)
+#include "test_streaming_claude.moc"

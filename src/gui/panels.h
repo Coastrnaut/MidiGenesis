@@ -14,6 +14,7 @@
 #include "midigenesis/qt/extensions.h"
 #include "midigenesis/qt/library.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/providersettings.h"
 
 class QCheckBox;
 class QComboBox;
@@ -138,7 +139,9 @@ inline constexpr const char* kLocalLlmManifestEntry = "Local LLM endpoint";
 class ModelManager : public QWidget {
     Q_OBJECT
 public:
-    explicit ModelManager(const QString& manifestDir, const QString& settingsFile = QString(), QWidget* parent = nullptr);
+    // MG-172: `store`/`credentialTarget` default to the Windows Credential Manager entry used by MG-169.
+    explicit ModelManager(const QString& manifestDir, const QString& settingsFile = QString(), QWidget* parent = nullptr,
+                          std::shared_ptr<qt::CredentialStore> store = {}, const QString& credentialTarget = QString());
     int engineCount() const;
     int manifestEntryCount() const;  // rows in the read-only manifest table
     // MG-139 provider networking: explicit, persisted mode and HTTPS allowlist (offline by default).
@@ -156,8 +159,30 @@ public:
     // Sends one tiny request to the approved endpoint and reports the outcome; refused (no network) otherwise.
     QString testConnection();
 
+    // MG-172 provider settings (persisted in providers/*, offline by default, no built-in model id).
+    const qt::ProviderSettings& providerSettings() const { return prov_; }
+    void setProvider(qt::ProviderChoice c);
+    bool setProviderModel(const QString& model);     // for the selected provider; false (unchanged) if invalid
+    void setProviderEndpoint(const QString& url);    // for the selected provider; the policy decides at send time
+    bool setLimits(const qt::ProviderLimits& l);     // false (unchanged) if out of range
+    bool setWorkspaceId(const QString& id);          // empty clears; false (unchanged) if invalid
+    void setCredentialStore(std::shared_ptr<qt::CredentialStore> store, const QString& target);
+    bool saveApiKey(const QString& key);             // MG-169 store only; never settings, logs or labels
+    void removeApiKey();
+    bool hasApiKey() const;
+    bool addLocalProfile(const QString& host, int port, const QString& label);  // MG-170 private-network approval
+    void removeLocalProfile(int index);
+    QString providerGateReason() const;              // empty = the selected provider may be asked (after consent)
+    // Claude adapter configuration for the selected settings (credential source from the store), or nullopt.
+    std::optional<qt::ClaudeConfig> claudeConfig(qt::ConsentCheck consent) const;
+    const qt::ProviderMigrationReport& migrationReport() const { return migration_; }
+    // MG-175: Claude streaming (persisted, off by default) and the stream idle timeout (advanced; default 30 s).
+    void setStreaming(bool on);
+    void setStreamIdleTimeoutMs(int ms) { streamIdleMs_ = ms > 0 ? ms : 30000; }
+
 signals:
     void llmAvailabilityChanged();
+    void providerChanged();
 
 private:
     QString manifestDir_;
@@ -174,6 +199,28 @@ private:
     QLabel* status_;
     QLabel* testResult_;
     void refreshLlmGate();
+    // MG-172
+    qt::ProviderSettings prov_;
+    qt::ProviderMigrationReport migration_;
+    std::shared_ptr<qt::CredentialStore> store_;
+    QString credentialTarget_;
+    QComboBox* providerKind_ = nullptr;
+    QLineEdit* providerModel_ = nullptr;
+    QLineEdit* providerEndpoint_ = nullptr;
+    QSpinBox* maxTokens_ = nullptr;
+    QSpinBox* timeout_ = nullptr;
+    QSpinBox* maxRequests_ = nullptr;
+    QLabel* capabilities_ = nullptr;
+    QLabel* providerStatus_ = nullptr;
+    QLineEdit* workspace_ = nullptr;
+    QLineEdit* apiKey_ = nullptr;
+    QLabel* apiKeyStatus_ = nullptr;
+    QListWidget* localProfiles_ = nullptr;
+    QCheckBox* streaming_ = nullptr;
+    int streamIdleMs_ = 30000;
+    void persistProvider();
+    void refreshProvider();
+    void refreshLocalProfiles();
 };
 
 // ---------------- MG-118 ----------------

@@ -20,9 +20,12 @@
 #include <QTimer>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/structured.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/llm.h"
+#include "consentdialog.h"
 
 namespace mg::gui {
 
@@ -80,7 +83,10 @@ void MainWindow::build() {
     variations_ = new VariationBrowser(doc_, this);
     evaluation_ = new EvaluationPanel(doc_, this);  // MG-276
     jobs_ = new JobManager(this);
-    models_ = new ModelManager(opt_.manifestDir, opt_.settingsFile, this);
+    models_ = new ModelManager(opt_.manifestDir, opt_.settingsFile, this, opt_.credentialStore, opt_.credentialTarget);
+    // MG-172: consent grants live next to the other per-user settings; a revocation invalidates running jobs.
+    consent_ = std::make_unique<qt::ConsentStore>(opt_.settingsFile);
+    consent_->addRevocationListener([epoch = consentEpoch_](const QString&) { ++*epoch; });
     library_ = std::make_unique<qt::LibraryDb>();
     if (library_->open(opt_.libraryPath).ok()) { library_->markInterruptedJobs(); libraryPanel_ = new LibraryPanel(library_.get(), this); }
     dock(tracks_, tr("Tracks"), "dockTracks", Qt::LeftDockWidgetArea);
@@ -156,7 +162,10 @@ void MainWindow::buildMenus() {
         if (w.exec() != QDialog::Accepted) return;
         if (w.planWithLlm()) {
             QString title = w.promptText().left(60);
-            composeWithLocalLlm(w.promptText(), w.seed(), title.isEmpty() ? QString("Untitled") : title);
+            if (models_->providerSettings().provider == qt::ProviderChoice::Claude)
+                composeWithProvider(w.promptText(), w.seed(), title.isEmpty() ? QString("Untitled") : title);
+            else
+                composeWithLocalLlm(w.promptText(), w.seed(), title.isEmpty() ? QString("Untitled") : title);
         } else {
             composeAsync(w.request());
         }
@@ -318,8 +327,70 @@ int MainWindow::composeAsync(const gen::ComposeRequest& req) {
 }
 
 void MainWindow::configureWizard(CompositionWizard& w) const {
+    if (models_->providerSettings().provider == qt::ProviderChoice::Claude) {  // MG-172
+        const QString why = models_->providerGateReason();
+        w.setLocalLlmAvailable(why.isEmpty(), why.isEmpty() ? tr("Claude (asks for consent before sending)") : tr("Disabled: %1.").arg(why));
+        return;
+    }
     auto cfg = models_->approvedLlm();
     w.setLocalLlmAvailable(cfg.has_value(), cfg ? cfg->baseUrl : tr("Disabled: %1.").arg(models_->llmGateReason()));
+}
+
+int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title) {
+    const auto ps = models_->providerSettings();
+    const QString why = models_->providerGateReason();
+    if (ps.provider == qt::ProviderChoice::LocalCompatible && why.isEmpty()) return composeWithLocalLlm(prompt, seed, title);
+    if (ps.provider != qt::ProviderChoice::Claude || !why.isEmpty()) {  // gate: no job, no network object
+        statusBar()->showMessage(tr("Model planning unavailable: %1").arg(why));
+        return -1;
+    }
+    // MG-171: affirmative consent for this destination and model before anything is constructed or sent.
+    const qt::ConsentRequest request = qt::consentRequestFor(ps);
+    qt::ConsentScope scope = consent_->grantFor(request);
+    if (scope == qt::ConsentScope::None) {
+        scope = consentPrompter_ ? consentPrompter_(request) : [&] {
+            ConsentDialog dlg(request, this);
+            dlg.exec();
+            return dlg.chosenScope();
+        }();
+        if (scope == qt::ConsentScope::None) {
+            statusBar()->showMessage(tr("Not sent: network use was not allowed."));
+            return -1;
+        }
+        consent_->grant(request, scope);
+    }
+    // The job's consent check fails after any revocation (epoch) or once the consented per-session request limit
+    // is used up; the adapter then refuses with consent_required and sends nothing more.
+    const int epoch = consentEpoch_->load();
+    const int limit = ps.limits.maxRequestsPerSession;
+    qt::ConsentCheck check = [e = consentEpoch_, epoch, n = providerRequests_, limit] {
+        if (e->load() != epoch) return false;
+        return limit <= 0 || n->fetch_add(1) < limit;
+    };
+    auto cfg = models_->claudeConfig(std::move(check));
+    if (!cfg) return -1;
+    const std::string p = prompt.toStdString(), t = title.toStdString();
+    return startComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed](JobContext ctx) -> Result<Composition> {
+        qt::ClaudeConfig jc = c;
+        jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
+        qt::ClaudeMessagesProvider provider(jc);
+        ai::FallbackReport rep;
+        // MG-173: schema-constrained plan, validated against the schema and then semantically; offline fallback only.
+        auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep);
+        if (!plan) return plan.error();
+        ctx.progress->store(40);
+        auto req = ai::requestFromPlan(plan.value(), seed);
+        if (!t.empty()) req.title = t;
+        if (req.title.empty()) req.title = "Untitled";
+        auto comp = gen::composeSong(req);
+        if (!comp) return comp;
+        Composition out = comp.value();
+        out.metadata["request"] = exporter::requestToJson(req).dump();
+        // Provider output is nondeterministic and labelled as such; a fallback is labelled algorithmic.
+        out.metadata["planProvenance"] = rep.usedProvider ? plan.value().provenance : std::string("algorithmic");
+        out.metadata["planNote"] = rep.note;
+        return out;
+    });
 }
 
 int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, const QString& title) {

@@ -67,7 +67,31 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     QTimer poll;
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; reply->abort(); });
-    QObject::connect(&poll, &QTimer::timeout, &loop, [&] { if (cancel.load()) { out.cancelled = true; reply->abort(); } });
+    QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
+        if (cancel.load() || (r.shouldCancel && r.shouldCancel())) { out.cancelled = true; reply->abort(); }
+    });
+    // MG-175: streaming reader with an idle bound; 2xx bytes go to onChunk, error bodies are collected (bounded).
+    QTimer idle;
+    idle.setSingleShot(true);
+    QObject::connect(&idle, &QTimer::timeout, &loop, [&] { out.timedOut = out.idleTimedOut = true; reply->abort(); });
+    auto pump = [&] {
+        if (out.timedOut || out.cancelled || out.tooLarge || out.stoppedByReader) return;
+        const QByteArray chunk = reply->readAll();
+        if (chunk.isEmpty()) return;
+        if (r.idleTimeoutMs > 0) idle.start(r.idleTimeoutMs);
+        out.streamedBytes += chunk.size();
+        if (out.streamedBytes > r.maxResponseBytes) { out.tooLarge = true; reply->abort(); return; }
+        const int st = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (st >= 200 && st < 300) {
+            if (!r.onChunk(chunk)) { out.stoppedByReader = true; reply->abort(); }
+        } else {
+            out.body += chunk;
+        }
+    };
+    if (r.onChunk) {
+        QObject::connect(reply, &QNetworkReply::readyRead, &loop, pump);
+        if (r.idleTimeoutMs > 0) idle.start(r.idleTimeoutMs);
+    }
     QObject::connect(reply, &QNetworkReply::downloadProgress, &loop, [&](qint64 received, qint64) {
         if (received > r.maxResponseBytes) { out.tooLarge = true; reply->abort(); }
     });
@@ -77,9 +101,10 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     out.elapsedMs = timer.elapsed();
     out.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     for (const auto& [name, value] : reply->rawHeaderPairs()) out.headers[name.toLower()] = value;
-    if (!out.timedOut && !out.cancelled && !out.tooLarge) out.body = reply->readAll();
+    if (r.onChunk) pump();  // bytes that arrived together with the end of the reply
+    else if (!out.timedOut && !out.cancelled && !out.tooLarge) out.body = reply->readAll();
     if (out.body.size() > r.maxResponseBytes) { out.tooLarge = true; out.body.clear(); }
-    out.networkError = reply->error() != QNetworkReply::NoError;
+    out.networkError = reply->error() != QNetworkReply::NoError && !out.stoppedByReader;
     out.errorString = reply->errorString();
     reply->deleteLater();
     return out;
@@ -92,6 +117,7 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
         return makeFailure(r.decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, r.decision.code.toStdString(),
                            r.decision.reason.toStdString());
     if (r.cancelled) return makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled");
+    if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; partial output discarded");
     if (r.timedOut) return makeFailure(FailureKind::Timeout, "provider.timeout", "timeout after " + std::to_string(r.timeoutMs) + " ms");
     if (r.tooLarge) return makeFailure(FailureKind::MalformedResponse, "response.malformed", "response too large", r.status);
     if (r.status >= 300 && r.status < 400)
@@ -152,7 +178,22 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     url.setPath(url.path().endsWith('/') ? url.path() + "chat/completions" : url.path() + "/chat/completions");
     QJsonArray messages;
     if (!req.system.empty()) messages.append(QJsonObject{{"role", "system"}, {"content", QString::fromStdString(req.system)}});
-    for (const auto& t : req.turns) messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", QString::fromStdString(t.text)}});
+    for (const auto& t : req.turns) {
+        // MG-174: OpenAI-compatible tool turns (assistant tool_calls, then one "tool" message per result).
+        if (!t.toolCalls.empty()) {
+            QJsonArray calls;
+            for (const auto& c : t.toolCalls)
+                calls.append(QJsonObject{{"id", QString::fromStdString(c.id)}, {"type", "function"},
+                                         {"function", QJsonObject{{"name", QString::fromStdString(c.name)}, {"arguments", QString::fromStdString(c.input.dump())}}}});
+            messages.append(QJsonObject{{"role", "assistant"}, {"content", QString::fromStdString(t.text)}, {"tool_calls", calls}});
+            continue;
+        }
+        for (const auto& r : t.toolResults)
+            messages.append(QJsonObject{{"role", "tool"}, {"tool_call_id", QString::fromStdString(r.toolUseId)},
+                                        {"content", QString::fromStdString(r.isError ? "Error: " + r.content : r.content)}});
+        if (!t.text.empty() || t.toolResults.empty())
+            messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", QString::fromStdString(t.text)}});
+    }
     const QString model = req.model.empty() ? cfg_.model : QString::fromStdString(req.model);
     QJsonObject body{{"model", model},
                      {"messages", messages},

@@ -327,8 +327,11 @@ void JobManager::refreshRow(int id) {
 }
 
 // ---------------- MG-117 ----------------
-ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFile, QWidget* parent)
-    : QWidget(parent), manifestDir_(manifestDir), settingsFile_(settingsFile) {
+ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFile, QWidget* parent,
+                           std::shared_ptr<qt::CredentialStore> store, const QString& credentialTarget)
+    : QWidget(parent), manifestDir_(manifestDir), settingsFile_(settingsFile),
+      store_(store ? std::move(store) : std::make_shared<qt::WindowsCredentialStore>()),
+      credentialTarget_(credentialTarget.isEmpty() ? QString(qt::kClaudeCredentialTarget) : credentialTarget) {
     setObjectName("modelManager");
     setAccessibleName(tr("Model manager"));
     auto* lay = new QVBoxLayout(this);
@@ -432,6 +435,126 @@ ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFi
     lay->addWidget(test_);
     lay->addWidget(testResult_);
     refreshLlmGate();
+    // MG-172: provider selection, model id, endpoint, limits, capabilities, API key, workspace id, local profiles.
+    {
+        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+        migration_ = qt::migrateProviderSettings(*st, store_.get(), credentialTarget_);  // secrets never stay in settings
+        prov_ = qt::loadProviderSettings(*st);
+    }
+    auto* provBox = new QLabel(tr("Model provider (offline unless you choose one; you type the model id yourself):"), this);
+    provBox->setWordWrap(true);
+    lay->addWidget(provBox);
+    providerKind_ = new QComboBox(this);
+    providerKind_->setObjectName("providerKind");
+    providerKind_->setAccessibleName(tr("Model provider"));
+    providerKind_->addItem(tr("Offline (algorithmic planning only)"), int(qt::ProviderChoice::Offline));
+    providerKind_->addItem(tr("Local OpenAI-compatible server"), int(qt::ProviderChoice::LocalCompatible));
+    providerKind_->addItem(tr("Claude (official Anthropic API)"), int(qt::ProviderChoice::Claude));
+    connect(providerKind_, &QComboBox::currentIndexChanged, this,
+            [this](int i) { setProvider(qt::ProviderChoice(providerKind_->itemData(i).toInt())); });
+    providerModel_ = new QLineEdit(this);
+    providerModel_->setObjectName("providerModel");
+    providerModel_->setAccessibleName(tr("Provider model id"));
+    providerModel_->setPlaceholderText(tr("model id exactly as the provider names it (no default)"));
+    connect(providerModel_, &QLineEdit::editingFinished, this, [this] { setProviderModel(providerModel_->text()); });
+    providerEndpoint_ = new QLineEdit(this);
+    providerEndpoint_->setObjectName("providerEndpoint");
+    providerEndpoint_->setAccessibleName(tr("Provider endpoint"));
+    connect(providerEndpoint_, &QLineEdit::editingFinished, this, [this] { setProviderEndpoint(providerEndpoint_->text()); });
+    auto* limitRow = new QHBoxLayout();
+    auto spin = [this, limitRow](const char* name, const QString& acc, const QString& label, int lo, int hi) {
+        auto* sb = new QSpinBox(this);
+        sb->setObjectName(name);
+        sb->setAccessibleName(acc);
+        sb->setRange(lo, hi);
+        limitRow->addWidget(new QLabel(label, this));
+        limitRow->addWidget(sb);
+        return sb;
+    };
+    maxTokens_ = spin("providerMaxTokens", tr("Maximum output tokens per request"), tr("Max tokens"), 1, 64000);
+    timeout_ = spin("providerTimeout", tr("Request timeout in seconds"), tr("Timeout (s)"), 1, 600);
+    maxRequests_ = spin("providerMaxRequests", tr("Maximum requests per session (0 = no limit)"), tr("Requests/session"), 0, 10000);
+    for (auto* sb : {maxTokens_, timeout_, maxRequests_})
+        connect(sb, &QSpinBox::valueChanged, this, [this] { setLimits({maxTokens_->value(), timeout_->value(), maxRequests_->value()}); });
+    capabilities_ = new QLabel(this);
+    capabilities_->setObjectName("providerCapabilities");
+    capabilities_->setAccessibleName(tr("Provider capabilities"));
+    capabilities_->setWordWrap(true);
+    providerStatus_ = new QLabel(this);
+    providerStatus_->setObjectName("providerStatus");
+    providerStatus_->setAccessibleName(tr("Provider status"));
+    providerStatus_->setWordWrap(true);
+    workspace_ = new QLineEdit(this);
+    workspace_->setObjectName("claudeWorkspaceId");
+    workspace_->setAccessibleName(tr("Claude workspace id (optional)"));
+    workspace_->setPlaceholderText(tr("optional: wrkspc_... (only for API keys not scoped to a workspace)"));
+    connect(workspace_, &QLineEdit::editingFinished, this, [this] { setWorkspaceId(workspace_->text()); });
+    streaming_ = new QCheckBox(tr("Stream Claude answers (cancellable; partial answers are never applied)"), this);
+    streaming_->setObjectName("providerStreaming");
+    streaming_->setAccessibleName(tr("Stream Claude answers"));
+    connect(streaming_, &QCheckBox::toggled, this, [this](bool on) { setStreaming(on); });
+    apiKey_ = new QLineEdit(this);
+    apiKey_->setObjectName("apiKeyField");
+    apiKey_->setAccessibleName(tr("Claude API key"));
+    apiKey_->setEchoMode(QLineEdit::Password);
+    apiKey_->setPlaceholderText(tr("paste your API key; it is stored only in Windows Credential Manager"));
+    auto* saveKey = new QPushButton(tr("Save key"), this);
+    saveKey->setObjectName("saveApiKey");
+    saveKey->setAccessibleName(tr("Save the API key to Windows Credential Manager"));
+    connect(saveKey, &QPushButton::clicked, this, [this] { saveApiKey(apiKey_->text()); });
+    auto* removeKey = new QPushButton(tr("Remove key"), this);
+    removeKey->setObjectName("removeApiKey");
+    removeKey->setAccessibleName(tr("Remove the stored API key"));
+    connect(removeKey, &QPushButton::clicked, this, [this] { removeApiKey(); });
+    apiKeyStatus_ = new QLabel(this);
+    apiKeyStatus_->setObjectName("apiKeyStatus");
+    apiKeyStatus_->setAccessibleName(tr("API key status"));
+    auto* keyRow = new QHBoxLayout();
+    keyRow->addWidget(apiKey_);
+    keyRow->addWidget(saveKey);
+    keyRow->addWidget(removeKey);
+    localProfiles_ = new QListWidget(this);
+    localProfiles_->setObjectName("localProfiles");
+    localProfiles_->setAccessibleName(tr("Approved local-network servers"));
+    auto* lpHost = new QLineEdit(this);
+    lpHost->setObjectName("localProfileHost");
+    lpHost->setAccessibleName(tr("Local-network server IP address"));
+    lpHost->setPlaceholderText(tr("private IP of a studio computer, e.g. 192.168.1.20"));
+    auto* lpPort = new QSpinBox(this);
+    lpPort->setObjectName("localProfilePort");
+    lpPort->setAccessibleName(tr("Local-network server port"));
+    lpPort->setRange(1, 65535);
+    lpPort->setValue(1234);
+    auto* lpAdd = new QPushButton(tr("Approve server"), this);
+    lpAdd->setObjectName("addLocalProfile");
+    lpAdd->setAccessibleName(tr("Approve the local-network server"));
+    connect(lpAdd, &QPushButton::clicked, this, [this, lpHost, lpPort] {
+        if (addLocalProfile(lpHost->text(), lpPort->value(), tr("studio computer"))) lpHost->clear();
+        else providerStatus_->setText(tr("Rejected: use the canonical private IP address (10.x, 172.16-31.x, 192.168.x or fc00::/7) and a port."));
+    });
+    auto* lpRemove = new QPushButton(tr("Remove server"), this);
+    lpRemove->setObjectName("removeLocalProfile");
+    lpRemove->setAccessibleName(tr("Remove the selected local-network server"));
+    connect(lpRemove, &QPushButton::clicked, this, [this] { if (localProfiles_->currentRow() >= 0) removeLocalProfile(localProfiles_->currentRow()); });
+    auto* lpRow = new QHBoxLayout();
+    lpRow->addWidget(lpHost);
+    lpRow->addWidget(lpPort);
+    lpRow->addWidget(lpAdd);
+    lpRow->addWidget(lpRemove);
+    lay->addWidget(providerKind_);
+    lay->addWidget(providerModel_);
+    lay->addWidget(providerEndpoint_);
+    lay->addLayout(limitRow);
+    lay->addWidget(capabilities_);
+    lay->addWidget(workspace_);
+    lay->addWidget(streaming_);
+    lay->addLayout(keyRow);
+    lay->addWidget(apiKeyStatus_);
+    lay->addWidget(providerStatus_);
+    lay->addWidget(localProfiles_);
+    lay->addLayout(lpRow);
+    refreshLocalProfiles();
+    refreshProvider();
     auto* limits = new QLabel(tr("Resource limits for optional workers: 30 s per request, 8 MiB output, sandboxed experiments: 256 MiB / 5 s CPU."), this);
     limits->setWordWrap(true);
     lay->addWidget(limits);
@@ -442,6 +565,7 @@ void ModelManager::persistNetwork() {
     std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
     qt::saveNetworkSettings(*st, net_);
     st->sync();
+    refreshProvider();  // MG-172: the provider gate depends on the network mode, allowlist and local profiles
 }
 void ModelManager::refreshAllowlist() {
     allowlist_->clear();
@@ -539,6 +663,181 @@ QString ModelManager::testConnection() {
                                        .arg(QString::fromStdString(p.name()), QString::fromStdString(r.model)).arg(p.last().elapsedMs));
     else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
     return testResult_->text();
+}
+
+// ---------------- MG-172 provider settings ----------------
+void ModelManager::persistProvider() {
+    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    qt::saveProviderSettings(*st, prov_);
+}
+void ModelManager::refreshProvider() {
+    if (!providerKind_) return;
+    const bool claude = prov_.provider == qt::ProviderChoice::Claude;
+    const bool local = prov_.provider == qt::ProviderChoice::LocalCompatible;
+    {
+        QSignalBlocker b1(providerKind_), b2(maxTokens_), b3(timeout_), b4(maxRequests_);
+        providerKind_->setCurrentIndex(providerKind_->findData(int(prov_.provider)));
+        maxTokens_->setValue(prov_.limits.maxOutputTokens);
+        timeout_->setValue(prov_.limits.timeoutSeconds);
+        maxRequests_->setValue(prov_.limits.maxRequestsPerSession);
+    }
+    providerModel_->setText(claude ? prov_.claudeModel : local ? prov_.localModel : QString());
+    providerModel_->setEnabled(claude || local);
+    providerEndpoint_->setText(claude ? prov_.claudeEndpoint : local ? prov_.localEndpoint : QString());
+    providerEndpoint_->setPlaceholderText(claude ? QString(qt::kAnthropicApiBase) + tr(" (official API; leave empty)") : QStringLiteral("http://127.0.0.1:1234/v1"));
+    providerEndpoint_->setEnabled(claude || local);
+    workspace_->setText(prov_.workspaceId);
+    workspace_->setEnabled(claude);
+    {
+        QSignalBlocker b(streaming_);
+        streaming_->setChecked(prov_.streaming);
+    }
+    streaming_->setEnabled(claude);
+    capabilities_->setText(qt::describeCapabilities(qt::capabilitiesFor(prov_)));
+    apiKeyStatus_->setText(hasApiKey() ? tr("API key stored in %1").arg(store_->backendName()) : tr("No API key stored"));
+    const QString why = providerGateReason();
+    providerStatus_->setText(why.isEmpty() ? tr("Ready: nothing is sent until you start a request (and allow it).") : tr("Not available: %1").arg(why));
+    emit providerChanged();
+}
+void ModelManager::setProvider(qt::ProviderChoice c) {
+    prov_.provider = c;
+    persistProvider();
+    if (c == qt::ProviderChoice::LocalCompatible) {  // keep the MG-117 loopback gate in sync
+        setEndpoint(prov_.localEndpoint);
+        model_->setText(prov_.localModel);
+    }
+    refreshProvider();
+}
+bool ModelManager::setProviderModel(const QString& model) {
+    auto v = qt::validateModelId(model);
+    if (!v) {
+        providerStatus_->setText(tr("Rejected model id: %1").arg(QString::fromStdString(v.error().message)));
+        return false;
+    }
+    if (prov_.provider == qt::ProviderChoice::Claude) prov_.claudeModel = v.value();
+    else if (prov_.provider == qt::ProviderChoice::LocalCompatible) {
+        prov_.localModel = v.value();
+        model_->setText(v.value());
+    } else return false;
+    persistProvider();
+    refreshProvider();
+    return true;
+}
+void ModelManager::setProviderEndpoint(const QString& url) {
+    const QString u = url.trimmed().left(qt::kMaxEndpointUrlLength);
+    if (prov_.provider == qt::ProviderChoice::Claude) prov_.claudeEndpoint = u;
+    else if (prov_.provider == qt::ProviderChoice::LocalCompatible) {
+        prov_.localEndpoint = u;
+        setEndpoint(u);
+    } else return;
+    persistProvider();
+    refreshProvider();
+}
+bool ModelManager::setLimits(const qt::ProviderLimits& l) {
+    auto v = qt::validateLimits(l);
+    if (!v) {
+        refreshProvider();  // restores the previous valid values in the spin boxes
+        providerStatus_->setText(tr("Rejected limits: %1").arg(QString::fromStdString(v.error().message)));
+        return false;
+    }
+    prov_.limits = v.value();
+    persistProvider();
+    refreshProvider();
+    return true;
+}
+bool ModelManager::setWorkspaceId(const QString& id) {
+    if (id.trimmed().isEmpty()) prov_.workspaceId.clear();
+    else {
+        auto v = qt::validateWorkspaceId(id);
+        if (!v) {
+            workspace_->setText(prov_.workspaceId);
+            providerStatus_->setText(tr("Rejected workspace id: %1").arg(QString::fromStdString(v.error().message)));
+            return false;
+        }
+        prov_.workspaceId = v.value();
+    }
+    persistProvider();
+    refreshProvider();
+    return true;
+}
+void ModelManager::setStreaming(bool on) {
+    prov_.streaming = on;
+    persistProvider();
+    refreshProvider();
+}
+void ModelManager::setCredentialStore(std::shared_ptr<qt::CredentialStore> store, const QString& target) {
+    if (store) store_ = std::move(store);
+    if (!target.isEmpty()) credentialTarget_ = target;
+    refreshProvider();
+}
+bool ModelManager::hasApiKey() const {
+    auto k = store_->read(credentialTarget_);
+    return k && qt::validateApiKey(*k).ok();
+}
+bool ModelManager::saveApiKey(const QString& key) {
+    auto r = store_->write(credentialTarget_, key);  // validates first (MG-169)
+    if (apiKey_) apiKey_->clear();
+    refreshProvider();
+    if (!r) {
+        apiKeyStatus_->setText(tr("Key not saved: %1").arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key})));
+        return false;
+    }
+    return true;
+}
+void ModelManager::removeApiKey() {
+    (void)store_->remove(credentialTarget_);
+    refreshProvider();
+}
+bool ModelManager::addLocalProfile(const QString& host, int port, const QString& label) {
+    const QString h = host.trimmed().toLower();
+    if (h.isEmpty() || port < 1 || port > 65535) return false;
+    qt::NetworkSettings probe;
+    probe.mode = qt::NetworkMode::LocalOnly;
+    probe.localProfiles.push_back({h, port, label});
+    const QString url = (h.contains(':') ? QString("http://[%1]:%2/") : QString("http://%1:%2/")).arg(h).arg(port);
+    if (qt::evaluateEndpoint(url, probe).code != "net.ok_local_profile") return false;  // canonical private IP literal only
+    for (const auto& p : net_.localProfiles) if (p.host == h && p.port == port) return true;
+    net_.localProfiles.push_back(probe.localProfiles.front());
+    persistNetwork();
+    refreshLocalProfiles();
+    refreshLlmGate();
+    refreshProvider();
+    return true;
+}
+void ModelManager::removeLocalProfile(int index) {
+    if (index < 0 || index >= int(net_.localProfiles.size())) return;
+    net_.localProfiles.erase(net_.localProfiles.begin() + index);
+    persistNetwork();
+    refreshLocalProfiles();
+    refreshLlmGate();
+    refreshProvider();
+}
+void ModelManager::refreshLocalProfiles() {
+    if (!localProfiles_) return;
+    localProfiles_->clear();
+    for (const auto& p : net_.localProfiles) localProfiles_->addItem(QString("%1:%2  %3").arg(p.host).arg(p.port).arg(p.label));
+}
+QString ModelManager::providerGateReason() const {
+    switch (prov_.provider) {
+        case qt::ProviderChoice::Offline: return tr("the provider is Offline; choose a provider in the Models panel");
+        case qt::ProviderChoice::LocalCompatible:
+            if (!qt::validateModelId(prov_.localModel).ok()) return tr("no model id entered for the local server");
+            return llmGateReason();
+        case qt::ProviderChoice::Claude: break;
+    }
+    if (!qt::validateModelId(prov_.claudeModel).ok()) return tr("no Claude model id entered");
+    if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline network mode); choose a network mode first");
+    const QString base = prov_.claudeEndpoint.trimmed().isEmpty() ? QString(qt::kAnthropicApiBase) : prov_.claudeEndpoint.trimmed();
+    const auto d = qt::evaluateEndpoint(base + "/v1/messages", net_);
+    if (!d.allowed) return tr("the endpoint is refused by the network policy: %1").arg(d.reason);
+    if (!hasApiKey()) return tr("no API key stored; paste your key and choose Save key");
+    return QString();
+}
+std::optional<qt::ClaudeConfig> ModelManager::claudeConfig(qt::ConsentCheck consent) const {
+    if (prov_.provider != qt::ProviderChoice::Claude || !providerGateReason().isEmpty()) return std::nullopt;
+    auto cfg = qt::claudeConfigFrom(prov_, net_, qt::makeCredentialSource(store_, {credentialTarget_, false}), std::move(consent));
+    cfg.streamIdleTimeoutMs = streamIdleMs_;
+    return cfg;
 }
 
 // ---------------- MG-118 ----------------

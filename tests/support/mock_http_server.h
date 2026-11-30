@@ -10,6 +10,9 @@
 #include <QString>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QTimer>
+#include <functional>
+#include <memory>
 
 namespace mgtest {
 
@@ -23,7 +26,14 @@ public:
     QByteArray extraHeaders;    // e.g. "retry-after: 2\r\n" or a Location header
     QByteArray lastRequest;     // raw bytes of the most recent request (headers + body)
     QList<QByteArray> requests; // every complete request
+    QList<QByteArray> bodies;   // MG-174: response queue, one per request (then `body`) for multi-turn exchanges
     int connections = 0;
+    // MG-175 streaming: when non-empty, the response is sent without Content-Length as these pieces, each
+    // chunkIntervalMs after the previous one; the connection then closes unless holdOpenAfterChunks.
+    QList<QByteArray> chunks;
+    int chunkIntervalMs = 0;
+    bool holdOpenAfterChunks = false;
+    int chunksWritten = 0;
     QTcpServer server;
 
     MockHttpServer() {
@@ -45,9 +55,33 @@ public:
                     lastRequest = *buf;
                     requests.append(*buf);
                     if (silent) return;
+                    if (!chunks.isEmpty()) {
+                        s->write("HTTP/1.1 " + QByteArray::number(status) + " " + reason + "\r\nContent-Type: text/event-stream\r\n" +
+                                 extraHeaders + "Connection: close\r\n\r\n");
+                        s->flush();
+                        // Pieces are sent strictly in order: each one schedules the next (independent timers with
+                        // nearby deadlines may fire out of order on coarse system timers).
+                        auto next = std::make_shared<std::function<void(int)>>();
+                        const QList<QByteArray> pieces = chunks;
+                        const int interval = chunkIntervalMs;
+                        const bool hold = holdOpenAfterChunks;
+                        *next = [this, s, pieces, interval, hold, next](int i) {
+                            if (i >= pieces.size()) {
+                                if (!hold) s->disconnectFromHost();
+                                return;
+                            }
+                            s->write(pieces[i]);
+                            s->flush();
+                            ++chunksWritten;
+                            QTimer::singleShot(interval, Qt::PreciseTimer, s, [next, i] { (*next)(i + 1); });
+                        };
+                        QTimer::singleShot(interval, Qt::PreciseTimer, s, [next] { (*next)(0); });
+                        return;
+                    }
+                    const QByteArray payload = bodies.isEmpty() ? body : bodies.takeFirst();
                     const QByteArray resp = "HTTP/1.1 " + QByteArray::number(status) + " " + reason + "\r\nContent-Type: " + contentType +
-                                            "\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n" + extraHeaders +
-                                            "Connection: close\r\n\r\n" + body;
+                                            "\r\nContent-Length: " + QByteArray::number(payload.size()) + "\r\n" + extraHeaders +
+                                            "Connection: close\r\n\r\n" + payload;
                     s->write(resp);
                     s->disconnectFromHost();
                 });

@@ -9,8 +9,10 @@
 #include <atomic>
 #include <functional>
 #include <optional>
+#include <string>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/result.h"
 #include "midigenesis/qt/netpolicy.h"
 
 namespace mg::qt {
@@ -30,7 +32,18 @@ struct ClaudeConfig {
     NetworkSettings network;            // default Offline
     CredentialSource credential;
     ConsentCheck consent;               // MG-171: empty or false -> consent_required, nothing is sent
+    QString workspaceId;                // MG-172: optional anthropic-workspace-id (wrkspc_...); empty -> header not sent
+    // MG-175 streaming (server-sent events). A result is returned only after message_stop; cancellation, idle
+    // timeout, an error event or a broken stream return a failure and discard partial output.
+    bool stream = false;
+    int streamIdleTimeoutMs = 30000;
+    std::function<void(const std::string& partialText)> onPartialText;  // preview only, never a result
+    std::function<bool()> cancelRequested;                             // external cancellation (polled)
 };
+
+// MG-172: `wrkspc_` followed by 1..64 ASCII letters or digits (official API overview, verified 2026-11-30). Returns the
+// trimmed id; code workspace.invalid otherwise. Not a secret, but validated so it can never inject header text.
+Result<QString> validateWorkspaceId(const QString& id);
 
 class ClaudeMessagesProvider : public mg::ai::ModelProvider {
 public:
@@ -48,7 +61,7 @@ private:
 };
 
 // Pure helpers (no I/O), exposed for contract tests.
-QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString& model);
+QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString& model, bool stream = false);
 mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& body);
 mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, const QByteArray& retryAfter, const QByteArray& shouldRetry,
                                            std::string* requestId = nullptr);

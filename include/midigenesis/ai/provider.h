@@ -38,9 +38,22 @@ struct ToolDefinition {
     Json inputSchema;         // JSON-Schema object
     bool strict = true;
 };
+struct ToolCall {
+    std::string id;
+    std::string name;
+    Json input;  // JSON object
+};
+// MG-174: the answer to one tool call, sent in the user turn that follows the assistant's tool calls.
+struct ToolResult {
+    std::string toolUseId;  // the id of the tool call it answers (correlation)
+    std::string content;
+    bool isError = false;
+};
 struct ChatTurn {
     std::string role;  // "user" | "assistant"; the first turn is "user"
     std::string text;
+    std::vector<ToolCall> toolCalls;      // MG-174: assistant turns only
+    std::vector<ToolResult> toolResults;  // MG-174: user turns only; answers every call of the previous assistant turn
 };
 struct StructuredRequest {
     std::string model;
@@ -49,12 +62,6 @@ struct StructuredRequest {
     std::vector<ToolDefinition> tools;
     std::optional<Json> outputSchema;  // JSON-Schema object for structured output
     int maxTokens = 1024;
-};
-
-struct ToolCall {
-    std::string id;
-    std::string name;
-    Json input;  // JSON object
 };
 
 enum class StopReason { None, EndTurn, MaxTokens, StopSequence, ToolUse, PauseTurn, Refusal, ContextWindowExceeded, Unknown };
