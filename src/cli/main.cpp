@@ -16,6 +16,7 @@
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/midi/smf.h"
 
@@ -81,7 +82,14 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
         if (!plan) return plan.error();
         r = ai::requestFromPlan(plan.value(), seed);
     }
-    if (a.has("preset")) { if (!gen::findPreset(a.get("preset"))) return R::fail("cli.preset", "unknown preset '" + a.get("preset") + "'"); r.preset = a.get("preset"); r.sections.clear(); r.roles.clear(); r.strategyOverride.clear(); }
+    if (a.has("preset")) { if (!gen::findPreset(a.get("preset"))) return R::fail("cli.preset", "unknown preset '" + a.get("preset") + "'"); r.preset = a.get("preset"); r.sections.clear(); r.roles.clear(); r.strategyOverride.clear();
+        // A genre profile carries its own metre (e.g. 3/4 waltz, 6/8 jig); historical presets stay 4/4.
+        if (auto gp = gen::findGenreProfile(r.preset)) {
+            const auto pr = gen::profileRequest(gp.value(), seed);
+            r.meterNumerator = pr.meterNumerator;
+            r.meterDenominator = pr.meterDenominator;
+        }
+    }
     if (a.has("tempo")) r.tempo = std::stod(a.get("tempo"));
     if (a.has("key")) {
         std::string k = a.get("key");
