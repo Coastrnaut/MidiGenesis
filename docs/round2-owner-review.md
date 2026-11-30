@@ -1,4 +1,4 @@
-# Round-2 owner review
+# Cumulative owner review (Rounds 1–3)
 
 Generated from `.autonomy/ledger.json` by `python scripts/ledger.py owner-review --write` (MG-146).
 Do not edit by hand; CTest `governance.owner_review` fails when this file is stale.
@@ -26,6 +26,22 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-294 | real speaker and approved instrument validation | pending | Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session). |
 | MG-295 | actual DAW import | pending | Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md). |
 | MG-299 | clean Windows VM | pending | Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step). |
+| MG-302 | native actual GUI screenshot inventory | pending | not started |
+| MG-314 | native measured task baseline | pending | not started |
+| MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | not started |
+| MG-375 | approved real Claude/Qwen full-song run | pending | not started |
+| MG-429 | native GPU and remote desktop evidence | pending | not started |
+| MG-431 | native visual/interaction smoke | pending | not started |
+| MG-496 | approved real Claude/Qwen smoke if needed | pending | not started |
+| MG-521 | actual MIDI input device | pending | not started |
+| MG-523 | actual MIDI output device | pending | not started |
+| MG-526 | actual speaker/DAW validation as available | pending | not started |
+| MG-540 | owner Narrator walkthrough | pending | not started |
+| MG-541 | owner accessibility walkthrough | pending | not started |
+| MG-567 | clean machine transfer if available | pending | not started |
+| MG-569 | owner feedback/listening, optional | pending | not started |
+| MG-571 | owner release approvals and real validation | pending | not started |
+| MG-579 | clean Windows VM and distribution rights | pending | not started |
 
 ## Autonomous decisions recorded in the ledger
 
@@ -166,4 +182,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-294 (Instrument preview): divergence: Built and gated independently of MG-293 (composer workbench, in progress): the sampled FluidSynth backend touches playback/export and its own preview dock, not the workbench.
 - MG-296 (VisualCore/projectM interchange): divergence: Built and gated independently of MG-295 (MIDI production, in progress): the visual feed and projectM host do not depend on articulation/controller-lane export.
 
-Totals: 2 blocked feature(s), 12 real-validation sub-gate(s) awaiting the owner, 134 recorded decision(s).
+Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 134 recorded decision(s).
