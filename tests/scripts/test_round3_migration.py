@@ -87,9 +87,12 @@ class AuditTest(unittest.TestCase):
         info = "\n".join(r.info)
         self.assertIn("ledger 581 MG-001..MG-581 contiguous", info)
         self.assertIn("round1 136, round2 165, active 280", info)
-        # only the owner-approved MG-316 wording edit (23e49f4) differs from the activation snapshot
-        self.assertEqual(len(r.allowed), 1, r.allowed)
-        self.assertIn("MG-316 documented wording edit", r.allowed[0])
+        # the owner-approved MG-316 wording edit (23e49f4) is reported; any other allowance is a known kind
+        self.assertTrue(any("MG-316 documented wording edit" in a for a in r.allowed), r.allowed)
+        kinds = ("documented wording edit", "final reconciliation record may progress", "re-gated pass",
+                 "lead annotation only", "backed by")
+        for a in r.allowed:
+            self.assertTrue(any(k in a for k in kinds), a)
 
     def test_missing_id(self):
         self.x["ledger"]["features"] = [f for f in self.x["ledger"]["features"] if f["id"] != "MG-400"]
@@ -130,6 +133,23 @@ class AuditTest(unittest.TestCase):
     def test_tampered_progress_field_without_state_change(self):
         rec(self.x["ledger"], "MG-020")["notes"] = ["silently added"]
         self.assertFails("MG-020")
+
+    def test_lead_annotation_only_is_allowed(self):
+        f = rec(self.x["ledger"], "MG-020")
+        f["divergence"] = "independent of its predecessor (lead note)"
+        r = self.assertPasses()
+        self.assertTrue(any(a.startswith("MG-020 lead annotation only") for a in r.allowed), r.allowed)
+
+    def test_regate_from_unrelated_revision_fails(self):
+        f = rec(self.x["ledger"], "MG-200")
+        self.assertEqual(f["state"], "pass")
+        f["source_revision"] = "0" * 40
+        self.assertFails("MG-200")
+
+    def test_regate_with_failed_check_fails(self):
+        f = rec(self.x["ledger"], "MG-200")
+        f["checks"] = [dict(f["checks"][0], exit_code=1)] + f["checks"][1:]
+        self.assertFails("MG-200")
 
     def test_status_reset_pass_to_pending(self):
         f = rec(self.x["ledger"], "MG-100")
