@@ -149,3 +149,17 @@ article text was read; equations are mathematics and were implemented independen
   - Existing S045/S046 (Pachet, Roy et al.) are context only. All MG-241 weights and rules are original fixtures written for the feature; no corpus is used.
   - The constrained first-order strategy was withdrawn by owner decision; MG-241 ships four strategies.
   - Limitations: bibliographic verification only; statistical checks use fixed seeds and 0.02 tolerances; no listening or perceptual claim.
+
+## Feature notes: MG-288 musical regression library
+
+- **Sources:** none new. `feature_map` records MG-288 as needing no external source (original fixtures). Contrast
+  justifications reuse registered sources only where a convention is involved: parallel perfect intervals and part
+  crossing (S002, Huron 2001), voice-leading distance (S014, Tymoczko 2006).
+- **Material:** every case in `tests/support/regression_library.h` is original and hand-constructed (or produced by the
+  project's own deterministic engines); no copied melodies, songs or corpora.
+
+## Feature notes: MG-289 performance profiling
+
+- **Sources:** none new. `feature_map` records MG-289 as needing no external source; warm-up plus repeated
+  wall-clock timing with median reporting is used as plain engineering practice and no claim is attributed to the
+  literature. Measurements cover only the recorded development machine (`docs/benchmarks/perf-baseline-v1.json`).

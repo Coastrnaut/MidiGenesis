@@ -290,3 +290,63 @@ if(MIDIGENESIS_BUILD_QT AND Python3_FOUND)
     add_test(NAME oracle.visual_av_delayed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/visual_adapter.py" av "${CMAKE_BINARY_DIR}/artifacts/AV_ref_delayed")
     set_tests_properties(oracle.visual_av_delayed PROPERTIES FIXTURES_REQUIRED visual_av PASS_REGULAR_EXPRESSION "av ok: ")
 endif()
+
+# ---- MG-288 musical regression library (Qt-free; runs in every preset incl. core-only) ----
+# Pins: tests/fixtures/regression/library_vN.txt (highest N). Contrasts and intentional exceptions live in
+# tests/support/regression_library.h and cannot be re-pinned. Re-pin writes into the build tree in tests only.
+add_executable(regression_tool tools/regression_tool.cpp)
+target_link_libraries(regression_tool PRIVATE mg_core)
+mg_apply_flags(regression_tool)
+add_test(NAME core.regression_library COMMAND regression_tool check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.regression_library PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "regression: OK ")
+add_test(NAME core.regression_selftest COMMAND regression_tool selftest "${PROJECT_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/regression-selftest")
+set_tests_properties(core.regression_selftest PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "selftest: OK ")
+set(MG_REG_OUT "${CMAKE_BINARY_DIR}/regression-repin")
+function(mg_regression_expect name expect args)
+    add_test(NAME core.regression_${name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:regression_tool>" "-DARGS=${args}" "-DEXPECT=${expect}" ${ARGN}
+             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
+    set_tests_properties(core.regression_${name} PROPERTIES TIMEOUT 600)
+endfunction()
+add_test(NAME core.regression_repin_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_REG_OUT}" "${MG_REG_OUT}-refused")
+set_tests_properties(core.regression_repin_clean PROPERTIES FIXTURES_SETUP regression_repin_clean)
+mg_regression_expect(repin_no_reason 2 "repin|${PROJECT_SOURCE_DIR}|--out-dir|${MG_REG_OUT}-refused" "-DREGEX=reason" "-DABSENT=${MG_REG_OUT}-refused")
+mg_regression_expect(repin_empty_reason 2 "repin|${PROJECT_SOURCE_DIR}|--out-dir|${MG_REG_OUT}-refused|--reason|" "-DABSENT=${MG_REG_OUT}-refused")
+mg_regression_expect(repin_new 0 "repin|${PROJECT_SOURCE_DIR}|--out-dir|${MG_REG_OUT}|--reason|ctest: repin into the build tree" "-DREGEX=wrote .*library_v[0-9]+[.]txt")
+mg_regression_expect(repin_exists 3 "repin|${PROJECT_SOURCE_DIR}|--out-dir|${MG_REG_OUT}|--reason|ctest: must refuse to overwrite" "-DREGEX=exists")
+mg_regression_expect(check_missing_pins 1 "check-file|${PROJECT_SOURCE_DIR}|${MG_REG_OUT}/no-such-pins.txt")
+set_tests_properties(core.regression_repin_no_reason core.regression_repin_empty_reason PROPERTIES FIXTURES_REQUIRED regression_repin_clean)
+set_tests_properties(core.regression_repin_new PROPERTIES FIXTURES_REQUIRED regression_repin_clean FIXTURES_SETUP regression_repin_written)
+set_tests_properties(core.regression_repin_exists PROPERTIES FIXTURES_REQUIRED regression_repin_written)
+
+# ---- MG-289 performance profiling (Qt-free; runs in every preset incl. core-only) ----
+# Default gate: generous ceilings only (p50 <= 100x Release-baseline p50 + 2 s for optimized builds, 1000x + 2 s for
+# Debug; peak working set <= 4x + 512 MiB), 1 warm-up + 3 repetitions, robust to concurrent builds. Tight budgets are
+# opt-in (-DMIDIGENESIS_PERF_BUDGETS=ON, Release configuration only, label "perf"). Baseline:
+# docs/benchmarks/perf-baseline-v1.json (machine recorded inside).
+option(MIDIGENESIS_PERF_BUDGETS "Register the opt-in tight performance budget test (Release only)" OFF)
+add_executable(profile_tool tools/profile_tool.cpp)
+target_link_libraries(profile_tool PRIVATE mg_core)
+if(WIN32)
+    target_link_libraries(profile_tool PRIVATE psapi)
+endif()
+mg_apply_flags(profile_tool)
+add_test(NAME perf.selftest COMMAND profile_tool selftest)
+set_tests_properties(perf.selftest PROPERTIES PASS_REGULAR_EXPRESSION "selftest: OK")
+add_test(NAME perf.ceiling COMMAND profile_tool check "${PROJECT_SOURCE_DIR}" --tier ceiling)
+set_tests_properties(perf.ceiling PROPERTIES TIMEOUT 3600 PASS_REGULAR_EXPRESSION "perf: OK tier=ceiling" RUN_SERIAL TRUE)
+function(mg_perf_expect name expect args)
+    add_test(NAME perf.${name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:profile_tool>" "-DARGS=${args}" "-DEXPECT=${expect}" ${ARGN}
+             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
+endfunction()
+mg_perf_expect(run_unknown_workload 2 "run|${PROJECT_SOURCE_DIR}|no_such_workload|0|1" "-DREGEX=unknown workload")
+mg_perf_expect(run_bad_reps 2 "run|${PROJECT_SOURCE_DIR}|idle|0|0")
+mg_perf_expect(baseline_refuses_overwrite 3 "baseline|${PROJECT_SOURCE_DIR}|--out|${PROJECT_SOURCE_DIR}/docs/benchmarks/perf-baseline-v1.json|--revision|x|--load-note|ctest" "-DREGEX=never overwritten")
+mg_perf_expect(baseline_requires_note 2 "baseline|${PROJECT_SOURCE_DIR}|--out|${CMAKE_BINARY_DIR}/perf-never-written.json" "-DABSENT=${CMAKE_BINARY_DIR}/perf-never-written.json")
+mg_perf_expect(run_deterministic_short 0 "run|${PROJECT_SOURCE_DIR}|compose_short|1|2" "-DREGEX=RESULT workload=compose_short .*hash=[0-9a-f]+")
+# Only meaningful in the unoptimized configuration: the tight tier must refuse (exit 2) instead of reporting a pass.
+add_test(NAME perf.tight_refused_unoptimized CONFIGURATIONS Debug COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:profile_tool>"
+         "-DARGS=check|${PROJECT_SOURCE_DIR}|--tier|tight" "-DEXPECT=2" "-DREGEX=Not a pass" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
+if(MIDIGENESIS_PERF_BUDGETS)
+    add_test(NAME perf.budget_tight CONFIGURATIONS Release COMMAND profile_tool check "${PROJECT_SOURCE_DIR}" --tier tight)
+    set_tests_properties(perf.budget_tight PROPERTIES LABELS perf TIMEOUT 3600 RUN_SERIAL TRUE PASS_REGULAR_EXPRESSION "perf: OK tier=tight")
+endif()

@@ -58,3 +58,61 @@ $env:PATH = "C:\Qt\6.11.1\msvc2022_64\bin;$env:PATH"
 build\windows-msvc\Release\bench_tool.exe pipeline 30 $env:TEMP\mg-bench
 build\windows-msvc\Release\bench_tool.exe compose 50
 ```
+
+## Core workload profile and budgets (MG-289)
+
+Tool: `profile_tool` (`tests/tools/profile_tool.cpp`, Qt-free, links `mg_core` only plus Windows `psapi`).
+Baseline: `docs/benchmarks/perf-baseline-v1.json` (Release, measured 2026-11-30 on the machine in the table above:
+Intel Core i9-14900K, 32 logical processors, 64 GB, Windows 11 Pro build 26300, MSVC 19.51 (`_MSC_FULL_VER`
+195136260)). Raw check outputs are in `.autonomy/evidence/MG-289/measurements/`.
+
+**Method.** Each workload runs in its own child process: warm-up runs (not counted), then timed repetitions with a
+steady clock. Every repetition must produce the same output hash, or the measurement is rejected. Percentiles use the
+nearest rank: p-th = sorted[ceil(p x n) - 1]. Peak memory is the child's peak working set and peak private bytes, so
+it includes the fixed start-up footprint, which is reported separately as `idle`. Throughput = notes / p50.
+Baseline: 3 warm-ups + 30 repetitions per workload (10 repetitions if a probe run exceeds 1 s).
+
+**Load during the baseline:** 54 compiler, link, MSBuild and ctest processes from other agents were running. p95 and
+max include that contention; p50 is the representative figure. Results on other hardware will differ.
+
+| Workload | Notes | p50 | p95 | Peak WS | Notes/s at p50 |
+|---|---|---|---|---|---|
+| `compose_reference` (160-bar reference song) | 6,970 | 9.28 ms | 9.87 ms | 7.5 MiB | 750,722 |
+| `compose_short` (24-bar synthwave) | 1,037 | 0.93 ms | 1.00 ms | 6.0 MiB | 1,113,976 |
+| `mgl_compile_reference` (parse + compile) | 325 | 0.58 ms | 0.66 ms | 6.3 MiB | 563,845 |
+| `mgl_compile_corpus_song` (five-minute song) | 7,311 | 14.94 ms | 26.44 ms | 10.0 MiB | 489,357 |
+| `metrics_baseline_reference` (39 metrics) | 6,970 | 21.76 ms | 23.87 ms | 6.6 MiB | 320,340 |
+| `metrics_registry_reference` (all registered metrics incl. audio preview) | 6,970 | 1,913 ms | 1,955 ms | 85.1 MiB | 3,643 |
+| `evolve_small` (population 4, 2 generations) | 1,024 | 5.13 ms | 5.43 ms | 7.1 MiB | 199,715 |
+| `midi_roundtrip_reference` (export + parse + import) | 6,970 | 3.32 ms | 3.61 ms | 7.9 MiB | 2,102,057 |
+| `regression_library_hand_cases` (16 MG-288 cases, all metrics) | 1,112 | 898 ms | 920 ms | 14.4 MiB | 1,238 |
+| `idle` (start-up footprint) | 0 | - | - | 4.4 MiB | - |
+
+**Cost:** 0 provider calls, 0 tokens, 0 money (measured: every workload is offline `mg_core` code and the profiler
+links no network code).
+
+**Budgets.** Statistic: the median, because it is robust to the occasional slow repetition on a shared machine.
+- *Ceiling tier (default gate, CTest `perf.ceiling`, all presets):* 1 warm-up + 3 repetitions. p50 <= M x baseline
+  p50 + 2 s, with M = 100 for optimized builds and M = 1000 for Debug. Peak working set <= 4 x baseline + 512 MiB.
+  The measured Debug/Release p50 ratio is at most 25.7 (`debug-release-ratio.txt`), so the Debug ceiling leaves about
+  39x headroom for load. This tier catches order-of-magnitude regressions and hangs, not small slow-downs.
+- *Tight tier (opt-in, Release only):* 2 warm-ups + 15 repetitions. p50 <= 1.5 x baseline + 5 ms, p95 <= 2.5 x
+  baseline p95 + 10 ms, peak working set <= 1.5 x baseline + 32 MiB. Enable it with
+  `cmake --preset windows-msvc -DMIDIGENESIS_PERF_BUDGETS=ON`, then `ctest --preset windows-msvc-release -L perf`. On an
+  unoptimized build the tool refuses this tier (exit 2) and never reports a pass. It passed on the baseline machine
+  (`check-tight-release.txt`).
+- The `idle` workload has a memory budget only.
+
+**Not measured (no number is given):**
+- Provider orchestration (Claude or a compatible HTTPS provider, MCP tool loop). It is not part of `mg_core` and
+  needs explicit opt-in, credentials and spend approval. No real-model run was performed.
+- Optional local inference on the NVIDIA RTX A6000. No local model is approved or installed, and every profiled engine
+  runs on the CPU.
+
+**Reproduce / new baseline (never overwrites):**
+
+```powershell
+cmake --build --preset windows-msvc-release --target profile_tool
+build\windows-msvc\tests\Release\profile_tool.exe check . --tier ceiling
+build\windows-msvc\tests\Release\profile_tool.exe baseline . --out docs\benchmarks\perf-baseline-v2.json --revision <sha> --load-note "<load>"
+```

@@ -1,0 +1,12 @@
+# Debug ceiling-check p50 (1 warm-up, 3 reps, core-only Debug build) / Release baseline p50 (perf-baseline-v1.json)
+# Justifies the Debug ceiling multiplier M = 1000 (observed maximum is far below it); same machine, concurrent load.
+compose_reference debug_p50_ms=148.072 release_p50_ms=9.284 ratio=15.9
+compose_short debug_p50_ms=19.203 release_p50_ms=0.931 ratio=20.6
+mgl_compile_reference debug_p50_ms=9.687 release_p50_ms=0.576 ratio=16.8
+mgl_compile_corpus_song debug_p50_ms=368.657 release_p50_ms=14.940 ratio=24.7
+metrics_baseline_reference debug_p50_ms=107.115 release_p50_ms=21.758 ratio=4.9
+metrics_registry_reference debug_p50_ms=10602.636 release_p50_ms=1913.294 ratio=5.5
+evolve_small debug_p50_ms=89.794 release_p50_ms=5.127 ratio=17.5
+midi_roundtrip_reference debug_p50_ms=85.298 release_p50_ms=3.316 ratio=25.7
+regression_library_hand_cases debug_p50_ms=7594.928 release_p50_ms=898.485 ratio=8.5
+max_ratio=25.7

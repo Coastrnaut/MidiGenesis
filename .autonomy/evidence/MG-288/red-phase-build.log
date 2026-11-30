@@ -1,0 +1,23 @@
+﻿# MG-288 red phase: CTest entries and regression_tool target registered before tests/tools/regression_tool.cpp exists
+# revision: a75ee3d13c6441d8f66501be3242abeffc6967a5 (+ uncommitted tests/CMakeLists.txt block)
+# command: cmake --preset windows-msvc-core
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Configuring done (0.3s)
+cmake : CMake Error at tests/CMakeLists.txt:289 (add_executable):
+At line:1 char:770
++ ... Encoding utf8 $log; cmake --preset windows-msvc-core *>> $log; "# exi ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CMake Error at ...dd_executable)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Cannot find source file:
+
+    tools/regression_tool.cpp
+
+
+CMake Error at tests/CMakeLists.txt:289 (add_executable):
+  No SOURCES given to target: regression_tool
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+# exit: 1

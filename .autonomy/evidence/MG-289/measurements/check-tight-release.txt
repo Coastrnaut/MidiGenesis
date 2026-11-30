@@ -1,0 +1,30 @@
+tier=tight warmup=2 reps=15 build=optimized baseline=perf-baseline-v1.json (Intel(R) Core(TM) i9-14900K, 2026-11-30)
+BUDGET idle peak_ws_mib PASS value=4.367 limit=38.539
+BUDGET compose_reference p50_ms PASS value=10.771 limit=18.927
+BUDGET compose_reference p95_ms PASS value=12.883 limit=34.672
+BUDGET compose_reference peak_ws_mib PASS value=7.469 limit=43.285
+BUDGET compose_short p50_ms PASS value=1.017 limit=6.396
+BUDGET compose_short p95_ms PASS value=1.589 limit=12.489
+BUDGET compose_short peak_ws_mib PASS value=5.930 limit=40.982
+BUDGET mgl_compile_reference p50_ms PASS value=0.645 limit=5.865
+BUDGET mgl_compile_reference p95_ms PASS value=0.712 limit=11.651
+BUDGET mgl_compile_reference peak_ws_mib PASS value=6.219 limit=41.457
+BUDGET mgl_compile_corpus_song p50_ms PASS value=16.086 limit=27.410
+BUDGET mgl_compile_corpus_song p95_ms PASS value=19.338 limit=76.110
+BUDGET mgl_compile_corpus_song peak_ws_mib PASS value=9.703 limit=47.000
+BUDGET metrics_baseline_reference p50_ms PASS value=25.309 limit=37.637
+BUDGET metrics_baseline_reference p95_ms PASS value=31.065 limit=69.664
+BUDGET metrics_baseline_reference peak_ws_mib PASS value=6.598 limit=41.949
+BUDGET metrics_registry_reference p50_ms PASS value=1946.922 limit=2874.941
+BUDGET metrics_registry_reference p95_ms PASS value=1964.616 limit=4897.604
+BUDGET metrics_registry_reference peak_ws_mib PASS value=85.199 limit=159.699
+BUDGET evolve_small p50_ms PASS value=5.307 limit=12.691
+BUDGET evolve_small p95_ms PASS value=6.071 limit=23.580
+BUDGET evolve_small peak_ws_mib PASS value=6.941 limit=42.629
+BUDGET midi_roundtrip_reference p50_ms PASS value=3.302 limit=9.974
+BUDGET midi_roundtrip_reference p95_ms PASS value=3.502 limit=19.021
+BUDGET midi_roundtrip_reference peak_ws_mib PASS value=7.844 limit=43.783
+BUDGET regression_library_hand_cases p50_ms PASS value=911.846 limit=1352.728
+BUDGET regression_library_hand_cases p95_ms PASS value=929.034 limit=2309.797
+BUDGET regression_library_hand_cases peak_ws_mib PASS value=14.188 limit=53.574
+perf: OK tier=tight workloads=10 not_evaluated=0

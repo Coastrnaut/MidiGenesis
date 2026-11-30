@@ -1,0 +1,187 @@
+{
+ "build": {
+  "compiler": "MSVC",
+  "config": "optimized (NDEBUG; Release preset)",
+  "msc_full_ver": 195136260
+ },
+ "cost": {
+  "input_tokens": 0,
+  "money_usd": 0.0,
+  "note": "Measured zero: every profiled workload is offline mg_core code and profile_tool links no network code. GPU, model and provider costs were not measured.",
+  "output_tokens": 0,
+  "provider_calls": 0
+ },
+ "date": "2026-11-30",
+ "load_note": "Measured while other agents built and tested the project on the same machine (54 cl/link/MSBuild/ctest processes at start); p95 and max include that contention, p50 is the representative figure.",
+ "machine": {
+  "cpu": "Intel(R) Core(TM) i9-14900K",
+  "logical_processors": 32,
+  "memory_bytes": 68422488064,
+  "os": "Windows 10.0.26300 x64"
+ },
+ "not_measured": [
+  {
+   "reason": "Not part of mg_core; requires explicit provider opt-in, credentials and spend approval. No real-model run was performed, so no latency, token or cost figure exists.",
+   "workload": "provider orchestration (Claude or compatible HTTPS provider, MCP tool loop)"
+  },
+  {
+   "reason": "No local model is approved or installed; every profiled engine runs on the CPU. Nothing to measure.",
+   "workload": "optional local inference on an NVIDIA RTX A6000"
+  }
+ ],
+ "revision": "6c8fce6 + uncommitted MG-289 profile_tool (feat(mg-289) commit)",
+ "schema": "mg.perf.baseline.v1",
+ "statistic": "wall time per repetition (steady clock) after warm-ups; nearest-rank percentiles p = sorted[ceil(p*n)-1]; peak memory = peak working set / peak private bytes of a child process running only that workload",
+ "workloads": {
+  "compose_reference": {
+   "description": "compose the 160-bar progressive-trance reference song (128 BPM, D minor, seed 2026)",
+   "hash": "f15bc0c6e41a140072e82a31b5fb04de613d9c349db6b88b9b1a38791a7a891e",
+   "max_ms": 9.9794,
+   "mean_ms": 9.344137,
+   "min_ms": 8.8699,
+   "n": 30,
+   "notes": 6970,
+   "notes_per_s": 750721.6406014389,
+   "p50_ms": 9.2844,
+   "p95_ms": 9.8686,
+   "peak_private_bytes": 3342336.0,
+   "peak_ws_bytes": 7888896.0,
+   "warmup": 3
+  },
+  "compose_short": {
+   "description": "compose a 24-bar synthwave song (intro:4,verse:8,chorus:8,outro:4, seed 288)",
+   "hash": "c9416f7fd85e67da3fe68fe84b829a849c663b0756999498088ab6740a6bc003",
+   "max_ms": 1.0019,
+   "mean_ms": 0.93792,
+   "min_ms": 0.8995,
+   "n": 30,
+   "notes": 1037,
+   "notes_per_s": 1113975.7224191644,
+   "p50_ms": 0.9309,
+   "p95_ms": 0.9954,
+   "peak_private_bytes": 1880064.0,
+   "peak_ws_bytes": 6279168.0,
+   "warmup": 3
+  },
+  "evolve_small": {
+   "description": "evolution: population 4, 2 generations, 24-bar synthwave request, seed 288",
+   "hash": "b899306bf0e99157d077afa409660462ecbdab109d31278c15e3f8be6837bd2c",
+   "max_ms": 5.926,
+   "mean_ms": 5.171937,
+   "min_ms": 4.9614,
+   "n": 30,
+   "notes": 1024,
+   "notes_per_s": 199715.2497415794,
+   "p50_ms": 5.1273,
+   "p95_ms": 5.432,
+   "peak_private_bytes": 3022848.0,
+   "peak_ws_bytes": 7430144.0,
+   "warmup": 3
+  },
+  "idle": {
+   "description": "process start-up footprint only (memory budget only)",
+   "hash": "idle",
+   "max_ms": 3e-04,
+   "mean_ms": 2e-05,
+   "min_ms": 0.0,
+   "n": 30,
+   "notes": 0,
+   "notes_per_s": 0.0,
+   "p50_ms": 0.0,
+   "p95_ms": 1e-04,
+   "peak_private_bytes": 774144.0,
+   "peak_ws_bytes": 4571136.0,
+   "warmup": 3
+  },
+  "metrics_baseline_reference": {
+   "description": "the 39 round-1 metrics on the reference song",
+   "hash": "097c90626c075b6b53f6f73d4e4dc72bcfc5fe7c4f0cfcabfa3bc183dfbae7de",
+   "max_ms": 26.7038,
+   "mean_ms": 21.971503,
+   "min_ms": 20.7641,
+   "n": 30,
+   "notes": 6970,
+   "notes_per_s": 320340.47090508824,
+   "p50_ms": 21.7581,
+   "p95_ms": 23.8657,
+   "peak_private_bytes": 2338816.0,
+   "peak_ws_bytes": 6955008.0,
+   "warmup": 3
+  },
+  "metrics_registry_reference": {
+   "description": "every registered metric (incl. audio preview descriptors) on the reference song",
+   "hash": "80cdfd4b671ec17b806712a0b245e6ec55449b894017cec00ec3dbd1382d974a",
+   "max_ms": 1956.8675,
+   "mean_ms": 1788.348067,
+   "min_ms": 1081.2644,
+   "n": 30,
+   "notes": 6970,
+   "notes_per_s": 3642.9316515985884,
+   "p50_ms": 1913.2942,
+   "p95_ms": 1955.0416,
+   "peak_private_bytes": 84901888.0,
+   "peak_ws_bytes": 89268224.0,
+   "warmup": 3
+  },
+  "mgl_compile_corpus_song": {
+   "description": "parse + compile the five-minute corpus song tests/fixtures/mgl/corpus/songs/jazz_late_set.mgl (seed 1)",
+   "hash": "a238a6492e5d6ff2571787a7b58593f90eead2e1a790328f7b1fe742e51a72fa",
+   "max_ms": 27.0725,
+   "mean_ms": 16.414773,
+   "min_ms": 14.0018,
+   "n": 30,
+   "notes": 7311,
+   "notes_per_s": 489357.4297188755,
+   "p50_ms": 14.94,
+   "p95_ms": 26.4441,
+   "peak_private_bytes": 5627904.0,
+   "peak_ws_bytes": 10485760.0,
+   "warmup": 3
+  },
+  "mgl_compile_reference": {
+   "description": "parse + compile tests/fixtures/mgl/compile/reference.mgl (seed 7)",
+   "hash": "07600c7b4ae9018e915d67bf6a76462e9b6425d4e18caad1b7697b941c020226",
+   "max_ms": 0.9779,
+   "mean_ms": 0.598223,
+   "min_ms": 0.5522,
+   "n": 30,
+   "notes": 325,
+   "notes_per_s": 563844.5523941707,
+   "p50_ms": 0.5764,
+   "p95_ms": 0.6602,
+   "peak_private_bytes": 1544192.0,
+   "peak_ws_bytes": 6610944.0,
+   "warmup": 3
+  },
+  "midi_roundtrip_reference": {
+   "description": "export the reference song to SMF bytes, parse and import it back",
+   "hash": "f15bc0c6e41a140072e82a31b5fb04de613d9c349db6b88b9b1a38791a7a891e:6970",
+   "max_ms": 3.6473,
+   "mean_ms": 3.34293,
+   "min_ms": 3.1437,
+   "n": 30,
+   "notes": 6970,
+   "notes_per_s": 2102056.818867242,
+   "p50_ms": 3.3158,
+   "p95_ms": 3.6084,
+   "peak_private_bytes": 3813376.0,
+   "peak_ws_bytes": 8237056.0,
+   "warmup": 3
+  },
+  "regression_library_hand_cases": {
+   "description": "build the 16 MG-288 hand-built cases and compute every registered metric for each",
+   "hash": "56f2953c6b9de9f153642e54417c5263f79cdfe914e8d264f2dcfee78ddca1ab",
+   "max_ms": 957.7279,
+   "mean_ms": 854.75556,
+   "min_ms": 461.8849,
+   "n": 30,
+   "notes": 1112,
+   "notes_per_s": 1237.6383634057938,
+   "p50_ms": 898.4854,
+   "p95_ms": 919.9188,
+   "peak_private_bytes": 10780672.0,
+   "peak_ws_bytes": 15081472.0,
+   "warmup": 3
+  }
+ }
+}

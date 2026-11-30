@@ -1,0 +1,17 @@
+﻿# MG-289 red phase: profile_tool target and perf.* CTest entries registered before tests/tools/profile_tool.cpp exists
+# revision: 6c8fce63059729126db36fe40cf0092d368faf9c (+ uncommitted tests/CMakeLists.txt block)
+# command: cmake --preset windows-msvc-core
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Configuring done (0.3s)
+CMake Error at tests/CMakeLists.txt:319 (add_executable):
+  Cannot find source file:
+
+    tools/profile_tool.cpp
+
+
+CMake Error at tests/CMakeLists.txt:319 (add_executable):
+  No SOURCES given to target: profile_tool
+
+
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+# exit: 1

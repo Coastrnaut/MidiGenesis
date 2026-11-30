@@ -1,0 +1,21 @@
+tier=ceiling warmup=1 reps=3 build=unoptimized baseline=perf-baseline-v1.json (Intel(R) Core(TM) i9-14900K, 2026-11-30)
+BUDGET idle peak_ws_mib PASS value=5.293 limit=529.438
+BUDGET compose_reference p50_ms PASS value=148.072 limit=11284.400
+BUDGET compose_reference peak_ws_mib PASS value=13.500 limit=542.094
+BUDGET compose_short p50_ms PASS value=19.203 limit=2930.900
+BUDGET compose_short peak_ws_mib PASS value=9.402 limit=535.953
+BUDGET mgl_compile_reference p50_ms PASS value=9.687 limit=2576.400
+BUDGET mgl_compile_reference peak_ws_mib PASS value=10.164 limit=537.219
+BUDGET mgl_compile_corpus_song p50_ms PASS value=368.657 limit=16940.000
+BUDGET mgl_compile_corpus_song peak_ws_mib PASS value=16.137 limit=552.000
+BUDGET metrics_baseline_reference p50_ms PASS value=107.115 limit=23758.100
+BUDGET metrics_baseline_reference peak_ws_mib PASS value=11.109 limit=538.531
+BUDGET metrics_registry_reference p50_ms PASS value=10602.636 limit=1915294.200
+BUDGET metrics_registry_reference peak_ws_mib PASS value=90.453 limit=852.531
+BUDGET evolve_small p50_ms PASS value=89.794 limit=7127.300
+BUDGET evolve_small peak_ws_mib PASS value=11.055 limit=540.344
+BUDGET midi_roundtrip_reference p50_ms PASS value=85.298 limit=5315.800
+BUDGET midi_roundtrip_reference peak_ws_mib PASS value=14.707 limit=543.422
+BUDGET regression_library_hand_cases p50_ms PASS value=7594.928 limit=900485.400
+BUDGET regression_library_hand_cases peak_ws_mib PASS value=16.910 limit=569.531
+perf: OK tier=ceiling workloads=10 not_evaluated=0
