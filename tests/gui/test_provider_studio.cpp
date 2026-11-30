@@ -1,0 +1,562 @@
+// MG-292 Provider studio (offscreen). Proves the acceptance "Qt offline/mock/provider workflows with no background
+// network": Offline is the default, startup and idle make no transport attempt, host lookup or network object in any
+// mode, every Local/Claude action asks for consent first (declined = nothing sent), credentials are shown masked
+// only, accounts are never switched on usage limits, cost/transcript settings persist without secrets, and mock mode
+// is labelled as a mock. Fake keys and example.com addresses only; the only server contacted is a 127.0.0.1 mock and
+// its replies are never a real model result.
+#include <QAbstractButton>
+#include <QComboBox>
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QLabel>
+#include <QLineEdit>
+#include <QNetworkAccessManager>
+#include <QPlainTextEdit>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <map>
+
+#include "../support/mock_http_server.h"
+#include "mainwindow.h"
+#include "provider_studio.h"
+#include "midigenesis/ai/keyfile.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/transcripts.h"
+#include "midigenesis/qt/transport_counters.h"
+
+using namespace mg;
+using namespace mg::gui;
+using mgtest::MockHttpServer;
+using Mode = ProviderStudio::Mode;
+using Outcome = ProviderStudio::Outcome;
+
+namespace {
+const QString kKeyA = "sk-ant-api03-FAKEFAKEFAKE-studioaaaaaaaaaaaaaaa-SA11";
+const QString kKeyB = "sk-ant-api03-FAKEFAKEFAKE-studiobbbbbbbbbbbbbbb-SB22";
+const QString kCmKey = "test-key-not-real-0000-provider-studio";
+const char* kTarget = "MidiGenesis/test-mg292-memory";
+
+class MemoryStore : public qt::CredentialStore {
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override {
+        auto v = qt::validateApiKey(s);
+        if (!v) return v.error();
+        items[t] = v.value();
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory"; }
+};
+
+void writeApprovedLlmManifest(const QString& dir) {
+    QDir().mkpath(dir);
+    QFile f(dir + "/local_llm.json");
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(R"({"schema":"midigenesis.model-manifest","version":1,"entries":[{"name":"Local LLM endpoint","kind":"local-llm-endpoint",)"
+            R"("approval":{"status":"approved","approver":"test-owner","evidence":"test fixture","reason":"test"}}]})");
+}
+MainWindow::Options opts(QTemporaryDir& d, std::shared_ptr<qt::CredentialStore> store) {
+    writeApprovedLlmManifest(d.filePath("manifests"));
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = d.filePath("manifests");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.credentialStore = std::move(store);
+    o.credentialTarget = kTarget;
+    return o;
+}
+QByteArray fileBytes(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+void writeKeyFile(const QString& path) {
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(("alice@example.com\n" + kKeyA + "\n\nbob@example.com\n" + kKeyB + "\n").toUtf8());
+}
+QByteArray claudeReply() {
+    return R"({"id":"m","type":"message","role":"assistant","model":"test-model","content":[{"type":"text","text":"OK"}],"stop_reason":"end_turn","usage":{"input_tokens":3,"output_tokens":1}})";
+}
+QByteArray localReply() {
+    return R"({"id":"c","object":"chat.completion","model":"test-model","choices":[{"index":0,"message":{"role":"assistant","content":"OK"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":1,"total_tokens":4}})";
+}
+void readyForClaude(ModelManager* m, const MockHttpServer& srv) {
+    m->setProvider(qt::ProviderChoice::Claude);
+    QVERIFY(m->setProviderModel("test-model"));
+    m->setProviderEndpoint(QString("http://127.0.0.1:%1").arg(srv.port()));
+    m->setNetworkMode(qt::NetworkMode::LocalOnly);
+}
+void readyForLocal(ModelManager* m, const MockHttpServer& srv) {
+    m->setNetworkMode(qt::NetworkMode::LocalOnly);
+    m->setProvider(qt::ProviderChoice::LocalCompatible);
+    QVERIFY(m->setProviderModel("test-model"));
+    m->setProviderEndpoint(QString("http://127.0.0.1:%1/v1").arg(srv.port()));
+}
+bool sameCounters(const qt::TransportCounters& a, const qt::TransportCounters& b) {
+    return a.attempts == b.attempts && a.hostLookups == b.hostLookups && a.networkObjects == b.networkObjects;
+}
+QString describe(const qt::TransportCounters& c) {
+    return QString("attempts=%1 lookups=%2 objects=%3").arg(c.attempts).arg(c.hostLookups).arg(c.networkObjects);
+}
+// Every user-visible text of every widget below `root`.
+QStringList visibleTexts(QWidget* root) {
+    QStringList out;
+    for (auto* l : root->findChildren<QLabel*>()) out << l->text() << l->toolTip();
+    for (auto* e : root->findChildren<QLineEdit*>()) out << e->text() << e->placeholderText();
+    for (auto* e : root->findChildren<QPlainTextEdit*>()) out << e->toPlainText();
+    for (auto* c : root->findChildren<QComboBox*>())
+        for (int i = 0; i < c->count(); ++i) out << c->itemText(i);
+    for (auto* b : root->findChildren<QAbstractButton*>()) out << b->text() << b->toolTip();
+    return out;
+}
+}  // namespace
+
+class TestProviderStudio : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
+    void offlineIsTheDefaultAndStartupIsSilent();
+    void noNetworkInAnyModeIdleOrWhileEditing();
+    void configuredProviderWithGrantStaysSilentAtStartup();
+    void onlyTheTransportCreatesNetworkObjects();
+    void claudeDeclinedConsentSendsNothing();
+    void localDeclinedConsentSendsNothing();
+    void allowedCheckSendsOneRequestAndReusesTheGrant();
+    void revokeAsksAgain();
+    void localAllowedCheckUsesTheLoopbackMock();
+    void gateFailureNeitherPromptsNorSends();
+    void credentialsAreMaskedAndSwitchIsManual();
+    void usageLimitNeverSwitchesAccounts();
+    void costAndTranscriptSettingsPersistWithoutSecrets();
+    void transcriptsOffByDefaultAndRedactedWhenEnabled();
+    void unwritableTranscriptLocationIsReportedNotFatal();
+    void budgetFailsClosedWithoutApproval();
+    void mockModeIsLabelledAndOffline();
+    void controlsHaveAccessibleNames();
+};
+
+void TestProviderStudio::offlineIsTheDefaultAndStartupIsSilent() {
+    const auto before = qt::transportCounters();
+    QTemporaryDir d;
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    auto* ps = w.providerStudio();
+    QVERIFY(ps);
+    QCOMPARE(ps->mode(), Mode::Offline);
+    QCOMPARE(w.models()->providerSettings().provider, qt::ProviderChoice::Offline);
+    QVERIFY2(ps->statusText().contains("nothing is contacted"), qPrintable(ps->statusText()));
+    QVERIFY(ps->lastCheckText().contains("not checked"));
+    QTest::qWait(1200);  // idle
+    const auto after = qt::transportCounters();
+    QVERIFY2(sameCounters(before, after), qPrintable(describe(before) + " -> " + describe(after)));
+    QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
+}
+
+void TestProviderStudio::noNetworkInAnyModeIdleOrWhileEditing() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MainWindow w(opts(d, store));
+    auto* ps = w.providerStudio();
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });  // never asked: no action
+    const auto before = qt::transportCounters();
+    for (Mode m : {Mode::Mock, Mode::Local, Mode::Claude, Mode::Offline, Mode::Claude}) {
+        ps->setMode(m);
+        QCOMPARE(ps->mode(), m);
+        QVERIFY(ps->setPrices("test-model", "3", "15", "USD"));
+        QVERIFY(ps->setBudget(10, 100000, 1.0));
+        QVERIFY(ps->setTranscriptRetention(3));
+        ps->setSharing(true, true);
+        QVERIFY(w.models()->setProviderModel("test-model") || m == Mode::Offline || m == Mode::Mock);
+        w.models()->setNetworkMode(qt::NetworkMode::LocalOnly);
+        QVERIFY(w.models()->saveApiKey(kCmKey));
+        ps->refresh();
+        QTest::qWait(250);
+    }
+    QCOMPARE(ps->consentPrompts(), 0);
+    const auto after = qt::transportCounters();
+    QVERIFY2(sameCounters(before, after), qPrintable(describe(before) + " -> " + describe(after)));
+    QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
+}
+
+void TestProviderStudio::configuredProviderWithGrantStaysSilentAtStartup() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    {
+        MainWindow w(opts(d, store));
+        readyForClaude(w.models(), srv);
+        QVERIFY(w.models()->saveApiKey(kCmKey));
+        w.consentStore().grant(qt::consentRequestFor(w.models()->providerSettings()), qt::ConsentScope::Persistent);
+    }
+    const auto before = qt::transportCounters();
+    MainWindow w(opts(d, store));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    QCOMPARE(w.providerStudio()->mode(), Mode::Claude);
+    QVERIFY(w.providerStudio()->consentStateText().contains("persistent"));
+    QVERIFY(w.providerStudio()->lastCheckText().contains("not checked"));
+    QTest::qWait(1200);
+    const auto after = qt::transportCounters();
+    QVERIFY2(sameCounters(before, after), qPrintable(describe(before) + " -> " + describe(after)));
+    QCOMPARE(srv.connections, 0);
+}
+
+void TestProviderStudio::onlyTheTransportCreatesNetworkObjects() {
+    // Product code may construct network objects and resolve names only inside the guarded transport (MG-168) and the
+    // resolver, where the counters live; a new call site elsewhere would bypass the proof above.
+    const QString src = QString(MG_FIXTURE_DIR) + "/../../src";
+    QVERIFY(QDir(src).exists());
+    QStringList offenders;
+    QDirIterator it(src, {"*.cpp", "*.h"}, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString path = it.next();
+        const QString text = QString::fromUtf8(fileBytes(path));
+        const QString rel = QDir(src).relativeFilePath(path);
+        if (text.contains("QNetworkAccessManager ") || text.contains("QNetworkAccessManager>") || text.contains("QTcpSocket") || text.contains("QUdpSocket"))
+            if (rel != "qt/llm.cpp") offenders << rel;
+        if (text.contains("QHostInfo::") && rel != "qt/netpolicy.cpp") offenders << rel;
+    }
+    QVERIFY2(offenders.isEmpty(), qPrintable(offenders.join(", ")));
+}
+
+void TestProviderStudio::claudeDeclinedConsentSendsNothing() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    auto* ps = w.providerStudio();
+    QCOMPARE(ps->mode(), Mode::Claude);
+    QStringList shown;
+    ps->setConsentPrompter([&](const qt::ConsentRequest& r) {
+        shown << qt::describeConsentRequest(r);
+        return qt::ConsentScope::None;
+    });
+    const auto before = qt::transportCounters();
+    QCOMPARE(ps->checkStatus(), Outcome::ConsentDeclined);
+    QCOMPARE(ps->consentPrompts(), 1);
+    QCOMPARE(shown.size(), 1);
+    QVERIFY(shown[0].contains("test-model"));
+    QVERIFY(sameCounters(before, qt::transportCounters()));
+    QCOMPARE(srv.connections, 0);
+    QVERIFY(ps->lastCheckText().contains("consent", Qt::CaseInsensitive));
+    QVERIFY(ps->consentStateText().contains("none"));
+}
+
+void TestProviderStudio::localDeclinedConsentSendsNothing() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = localReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    readyForLocal(w.models(), srv);
+    auto* ps = w.providerStudio();
+    QCOMPARE(ps->mode(), Mode::Local);
+    QVERIFY2(w.models()->providerGateReason().isEmpty(), qPrintable(w.models()->providerGateReason()));
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::None; });
+    const auto before = qt::transportCounters();
+    QCOMPARE(ps->checkStatus(), Outcome::ConsentDeclined);
+    QCOMPARE(ps->consentPrompts(), 1);
+    QVERIFY(sameCounters(before, qt::transportCounters()));
+    QCOMPARE(srv.connections, 0);
+}
+
+void TestProviderStudio::allowedCheckSendsOneRequestAndReusesTheGrant() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    auto* ps = w.providerStudio();
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    const auto before = qt::transportCounters();
+    QCOMPARE(ps->checkStatus(), Outcome::Done);
+    QCOMPARE(srv.requests.size(), 1);
+    QCOMPARE(qt::transportCounters().attempts, before.attempts + 1);
+    QVERIFY(srv.lastRequest.contains("\"max_tokens\":8"));
+    QVERIFY(ps->consentStateText().contains("session"));
+    QVERIFY2(ps->lastCheckText().contains("reachable", Qt::CaseInsensitive), qPrintable(ps->lastCheckText()));
+    QVERIFY(!ps->lastCheckText().contains("mock", Qt::CaseInsensitive));
+    QCOMPARE(ps->checkStatus(), Outcome::Done);  // grant reused: no second prompt
+    QCOMPARE(ps->consentPrompts(), 1);
+    QCOMPARE(srv.requests.size(), 2);
+}
+
+void TestProviderStudio::revokeAsksAgain() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    auto* ps = w.providerStudio();
+    qt::ConsentScope answer = qt::ConsentScope::Persistent;
+    ps->setConsentPrompter([&](const qt::ConsentRequest&) { return answer; });
+    QCOMPARE(ps->checkStatus(), Outcome::Done);
+    QVERIFY(ps->consentStateText().contains("persistent"));
+    ps->revokeConsent();
+    QVERIFY(ps->consentStateText().contains("none"));
+    answer = qt::ConsentScope::None;
+    QCOMPARE(ps->checkStatus(), Outcome::ConsentDeclined);
+    QCOMPARE(ps->consentPrompts(), 2);
+    QCOMPARE(srv.requests.size(), 1);
+    answer = qt::ConsentScope::Session;
+    QCOMPARE(ps->checkStatus(), Outcome::Done);
+    ps->revokeAllConsent();
+    QVERIFY(ps->consentStateText().contains("none"));
+    QCOMPARE(w.consentStore().grantFor(qt::consentRequestFor(w.models()->providerSettings())), qt::ConsentScope::None);
+}
+
+void TestProviderStudio::localAllowedCheckUsesTheLoopbackMock() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = localReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    readyForLocal(w.models(), srv);
+    auto* ps = w.providerStudio();
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    QCOMPARE(ps->checkStatus(), Outcome::Done);
+    QCOMPARE(ps->consentPrompts(), 1);
+    QCOMPARE(srv.requests.size(), 1);
+    QVERIFY(srv.lastRequest.startsWith("POST /v1/chat/completions"));
+}
+
+void TestProviderStudio::gateFailureNeitherPromptsNorSends() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    auto* ps = w.providerStudio();
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    const auto before = qt::transportCounters();
+    QCOMPARE(ps->checkStatus(), Outcome::Gated);  // Offline
+    ps->setMode(Mode::Claude);                       // no model id, networking off, no key
+    QCOMPARE(ps->checkStatus(), Outcome::Gated);
+    QVERIFY(ps->lastCheckText().contains("model", Qt::CaseInsensitive));
+    QVERIFY(w.models()->setProviderModel("test-model"));
+    QCOMPARE(ps->checkStatus(), Outcome::Gated);     // networking off
+    ps->setMode(Mode::Local);
+    QCOMPARE(ps->checkStatus(), Outcome::Gated);     // no local model / endpoint
+    QCOMPARE(ps->consentPrompts(), 0);
+    QVERIFY(sameCounters(before, qt::transportCounters()));
+}
+
+void TestProviderStudio::credentialsAreMaskedAndSwitchIsManual() {
+    QTemporaryDir d;
+    const QString keyFile = d.filePath("fake-keys.txt");
+    writeKeyFile(keyFile);
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    auto* ps = w.providerStudio();
+    ps->setMode(Mode::Claude);
+    QVERIFY(ps->credentialText().contains("none", Qt::CaseInsensitive));
+    QVERIFY(ps->loadKeyFile(keyFile));
+    const QString maskA = QString::fromStdString(ai::maskApiKey(kKeyA.toStdString()));
+    const QString maskB = QString::fromStdString(ai::maskApiKey(kKeyB.toStdString()));
+    QVERIFY2(ps->credentialText().contains("alice@example.com"), qPrintable(ps->credentialText()));
+    QVERIFY(ps->credentialText().contains(maskA));
+    auto* accounts = ps->findChild<QComboBox*>("studioAccounts");
+    QVERIFY(accounts);
+    QCOMPARE(accounts->count(), 2);
+    QVERIFY(accounts->itemText(1).contains(maskB));
+    QVERIFY(ps->switchAccount("bob@example.com"));
+    QCOMPARE(w.models()->activeAccountEmail(), QString("bob@example.com"));
+    QVERIFY(ps->credentialText().contains(maskB));
+    QVERIFY(!ps->switchAccount("nobody@example.com"));
+    for (const auto& t : visibleTexts(&w)) {
+        QVERIFY2(!t.contains(kKeyA) && !t.contains(kKeyB), "key text visible");
+    }
+    const QByteArray settings = fileBytes(d.filePath("settings.ini"));
+    QVERIFY(!settings.contains(kKeyA.toUtf8()) && !settings.contains(kKeyB.toUtf8()));
+}
+
+void TestProviderStudio::usageLimitNeverSwitchesAccounts() {
+    QTemporaryDir d;
+    const QString keyFile = d.filePath("fake-keys.txt");
+    writeKeyFile(keyFile);
+    MockHttpServer srv;
+    srv.status = 429;
+    srv.reason = "Too Many Requests";
+    srv.extraHeaders = "retry-after: 30\r\n";
+    srv.body = R"({"type":"error","error":{"type":"rate_limit_error","message":"rate limited"}})";
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    readyForClaude(w.models(), srv);
+    auto* ps = w.providerStudio();
+    QVERIFY(ps->loadKeyFile(keyFile));
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    ps->setOverCapApprover([](const ai::OverCapRequest&) { return false; });
+    QCOMPARE(ps->checkStatus(), Outcome::Failed);
+    QCOMPARE(w.models()->activeAccountEmail(), QString("alice@example.com"));  // no automatic switch
+    QVERIFY2(ps->credentialText().contains("Switch account"), qPrintable(ps->credentialText()));
+    QCOMPARE(srv.requests.size() >= 1, true);
+    for (const auto& r : srv.requests) QVERIFY(!r.contains(kKeyB.toUtf8()));  // bob's key never sent
+}
+
+void TestProviderStudio::costAndTranscriptSettingsPersistWithoutSecrets() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    {
+        MainWindow w(opts(d, store));
+        auto* ps = w.providerStudio();
+        ps->setMode(Mode::Claude);
+        QVERIFY(w.models()->setProviderModel("test-model"));
+        qt::ProviderLimits lim;
+        lim.maxOutputTokens = 1000;
+        QVERIFY(w.models()->setLimits(lim));
+        QVERIFY(w.models()->saveApiKey(kCmKey));
+        QVERIFY(ps->costText().contains("unknown"));
+        QVERIFY(ps->setPrices("test-model", "3", "15", "USD"));
+        QVERIFY2(ps->costText().contains("0.015000 USD"), qPrintable(ps->costText()));
+        QVERIFY(!ps->setPrices("test-model", "-1", "15", "USD"));
+        QCOMPARE(*ps->prefs().inputPerMTok, 3.0);
+        QVERIFY(!ps->setPrices("test-model", "3", "abc", "USD"));
+        QCOMPARE(*ps->prefs().outputPerMTok, 15.0);
+        QVERIFY(ps->setBudget(5, 9000, 0.5));
+        QVERIFY(!ps->setBudget(-1, 9000, 0.5));
+        QVERIFY(ps->setTranscriptRetention(7));
+        QVERIFY(!ps->setTranscriptRetention(400));
+        ps->setSharing(true, false);
+    }
+    MainWindow w(opts(d, store));
+    auto* ps = w.providerStudio();
+    QCOMPARE(ps->mode(), Mode::Claude);
+    QCOMPARE(ps->prefs().priceModel, QString("test-model"));
+    QCOMPARE(*ps->prefs().outputPerMTok, 15.0);
+    QCOMPARE(ps->prefs().budgetMaxRequests, 5);
+    QCOMPARE(ps->prefs().budgetMaxTotalTokens, qint64(9000));
+    QCOMPARE(ps->prefs().budgetMaxCost, 0.5);
+    QCOMPARE(ps->prefs().transcriptRetentionDays, 7);
+    QCOMPARE(ps->prefs().shareTitle, true);
+    QCOMPARE(ps->prefs().shareTrackNames, false);
+    QVERIFY(ps->costText().contains("0.015000 USD"));
+    QVERIFY(!fileBytes(d.filePath("settings.ini")).contains(kCmKey.toUtf8()));
+}
+
+void TestProviderStudio::transcriptsOffByDefaultAndRedactedWhenEnabled() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    auto* ps = w.providerStudio();
+    ps->setTranscriptDirectory(d.filePath("transcripts"));
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    QCOMPARE(ps->checkStatus(), Outcome::Done);
+    qt::TranscriptStore reader(d.filePath("transcripts"), 7, qt::defaultPrivacyPolicy());
+    QVERIFY(reader.sessions().isEmpty());  // retention 0 (default): nothing written
+    QVERIFY(ps->setTranscriptRetention(7));
+    QCOMPARE(ps->checkStatus(), Outcome::Done);
+    const auto sessions = reader.sessions();
+    QCOMPARE(sessions.size(), 1);
+    const auto entries = reader.load(sessions[0]);
+    QCOMPARE(int(entries.size()), 1);
+    QVERIFY(!entries[0].request.contains(kCmKey));
+    QCOMPARE(entries[0].model, QString("test-model"));
+    QCOMPARE(ps->deleteAllTranscripts(), 1);
+    QVERIFY(reader.sessions().isEmpty());
+}
+
+void TestProviderStudio::unwritableTranscriptLocationIsReportedNotFatal() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    auto* ps = w.providerStudio();
+    {
+        QFile blocker(d.filePath("not-a-directory"));  // a file where the transcript folder should be
+        QVERIFY(blocker.open(QIODevice::WriteOnly));
+        blocker.write("x");
+    }
+    ps->setTranscriptDirectory(d.filePath("not-a-directory"));
+    QVERIFY(ps->setTranscriptRetention(7));
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    QCOMPARE(ps->checkStatus(), Outcome::Done);  // the check result stands
+    auto* note = ps->findChild<QLabel*>("studioTranscriptNote");
+    QVERIFY(note);
+    QVERIFY2(note->text().contains("not written", Qt::CaseInsensitive), qPrintable(note->text()));
+}
+
+void TestProviderStudio::budgetFailsClosedWithoutApproval() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    auto* ps = w.providerStudio();
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    QVERIFY(ps->setBudget(1, 0, 0));
+    QCOMPARE(ps->checkStatus(), Outcome::Done);
+    QCOMPARE(srv.requests.size(), 1);
+    QCOMPARE(ps->checkStatus(), Outcome::Failed);  // no approver: fail closed
+    QVERIFY2(ps->lastCheckText().contains("budget", Qt::CaseInsensitive), qPrintable(ps->lastCheckText()));
+    QCOMPARE(srv.requests.size(), 1);
+    int asked = 0;
+    ps->setOverCapApprover([&](const ai::OverCapRequest&) { ++asked; return true; });
+    QCOMPARE(ps->checkStatus(), Outcome::Done);
+    QVERIFY(asked >= 1);
+    QCOMPARE(srv.requests.size(), 2);
+    QVERIFY(ps->costText().contains("2 requests"));
+}
+
+void TestProviderStudio::mockModeIsLabelledAndOffline() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    auto* ps = w.providerStudio();
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    ps->setMode(Mode::Mock);
+    QCOMPARE(w.models()->providerSettings().provider, qt::ProviderChoice::Offline);
+    const auto before = qt::transportCounters();
+    QCOMPARE(ps->checkStatus(), Outcome::Mock);
+    QVERIFY2(ps->lastCheckText().contains("not a real model"), qPrintable(ps->lastCheckText()));
+    QVERIFY(ps->statusText().contains("mock", Qt::CaseInsensitive));
+    QCOMPARE(ps->consentPrompts(), 0);
+    QVERIFY(sameCounters(before, qt::transportCounters()));
+    {
+        MainWindow w2(opts(d, std::make_shared<MemoryStore>()));  // mock mode is restored, provider stays Offline
+        QCOMPARE(w2.providerStudio()->mode(), Mode::Mock);
+    }
+}
+
+void TestProviderStudio::controlsHaveAccessibleNames() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    auto* ps = w.providerStudio();
+    QVERIFY(!ps->accessibleName().isEmpty());
+    int controls = 0;
+    for (auto* b : ps->findChildren<QAbstractButton*>()) { QVERIFY2(!b->accessibleName().isEmpty(), qPrintable(b->objectName())); ++controls; }
+    for (auto* e : ps->findChildren<QLineEdit*>()) {
+        if (e->parent() && qobject_cast<QAbstractSpinBox*>(e->parent())) continue;  // spin box internals
+        if (e->parent() && qobject_cast<QComboBox*>(e->parent())) continue;
+        QVERIFY2(!e->accessibleName().isEmpty(), qPrintable(e->objectName()));
+        ++controls;
+    }
+    for (auto* c : ps->findChildren<QComboBox*>()) { QVERIFY2(!c->accessibleName().isEmpty(), qPrintable(c->objectName())); ++controls; }
+    for (auto* s : ps->findChildren<QAbstractSpinBox*>()) { QVERIFY2(!s->accessibleName().isEmpty(), qPrintable(s->objectName())); ++controls; }
+    QVERIFY(controls >= 15);
+    for (const char* name : {"studioMode", "studioCheck", "studioRevoke", "studioRevokeAll", "studioAccounts", "studioSwitchAccount",
+                             "studioKeyFilePath", "studioLoadKeyFile", "studioInputPrice", "studioOutputPrice", "studioCurrency",
+                             "studioMaxRequests", "studioMaxTokens", "studioMaxCost", "studioRetention", "studioShareTitle",
+                             "studioShareTracks", "studioDeleteTranscripts", "studioStatus", "studioConsent", "studioCredentials", "studioCost",
+                             "studioLastCheck"})
+        QVERIFY2(ps->findChild<QWidget*>(name), name);
+}
+
+QTEST_MAIN(TestProviderStudio)
+#include "test_provider_studio.moc"

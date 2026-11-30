@@ -146,6 +146,10 @@ void MainWindow::build() {
         return a;
     });
     tabifyDockWidget(m, dock(session_, tr("Composer session"), "dockComposerSession", Qt::RightDockWidgetArea));
+
+    // MG-292: provider studio (offline by default; shares this window's consent store; never contacts anything by itself).
+    providerStudio_ = new ProviderStudio(models_, consent_.get(), opt_.settingsFile, this);
+    tabifyDockWidget(m, dock(providerStudio_, tr("Provider studio"), "dockProviderStudio", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
