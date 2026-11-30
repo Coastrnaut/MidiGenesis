@@ -7,6 +7,7 @@
 #include <QtTest>
 
 #include "../support/mock_http_server.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/qt/claude.h"
 
@@ -66,6 +67,9 @@ private slots:
     void httpErrorBeforeStreaming();
     void structuredPlanOverStream();
     void bytesAfterMessageStopAreIgnored();
+    void budgetChargesFinalCumulativeUsage();
+    void budgetChargesWorstCaseForUnfinishedStream();
+    void streamedStopReasonsAreNormalized();
 };
 
 void TestStreamingClaude::fragmentedStreamIsAssembled() {
@@ -209,6 +213,61 @@ void TestStreamingClaude::bytesAfterMessageStopAreIgnored() {
     QVERIFY2(r.ok, r.failure.message.c_str());
     QCOMPARE(r.text, std::string("done"));
     QVERIFY2(t.elapsed() < 3000, qPrintable(QString::number(t.elapsed())));  // did not wait for the idle timeout
+}
+
+// MG-175 x MG-176: the budget wraps a streamed request like any other; the final cumulative usage of
+// message_delta replaces the message_start value (12 in / 9 out, never 1 + 9).
+void TestStreamingClaude::budgetChargesFinalCumulativeUsage() {
+    MockHttpServer srv;
+    srv.chunks = {start(), blockStart() + delta("Hello"), finish()};
+    ClaudeMessagesProvider p(cfgFor(srv));
+    BudgetedProvider b(p, {}, {});
+    const auto r = b.send(req());
+    QVERIFY2(r.ok, r.failure.message.c_str());
+    QCOMPARE(r.text, std::string("Hello"));
+    QCOMPARE(b.ledger().totals().attempts, 1);
+    QCOMPARE(b.ledger().totals().inputTokens, std::int64_t(12));
+    QCOMPARE(b.ledger().totals().outputTokens, std::int64_t(9));
+    QVERIFY(b.ledger().attempts().front().usageReported);
+}
+
+// An early close (or a cancel) leaves only a lower bound of the usage: the budget charges the worst case.
+void TestStreamingClaude::budgetChargesWorstCaseForUnfinishedStream() {
+    MockHttpServer srv;
+    srv.chunks = {start(), blockStart() + delta("cut off")};  // then the server closes
+    ClaudeMessagesProvider p(cfgFor(srv));
+    BudgetedProvider b(p, {}, {});
+    const auto r = b.send(req());
+    QVERIFY(!r.ok);
+    QVERIFY(r.text.empty());
+    QVERIFY(b.ledger().totals().attempts >= 1);
+    const auto& a = b.ledger().attempts().front();
+    QVERIFY(a.sent);
+    QVERIFY(!a.usageReported);
+    QCOMPARE(a.chargedOutput, std::int64_t(64));  // the request's output limit
+}
+
+// MG-177/178 normalization applies to streamed results: a context-window stop and an empty max_tokens answer
+// are typed failures, not answers.
+void TestStreamingClaude::streamedStopReasonsAreNormalized() {
+    {
+        MockHttpServer srv;
+        srv.chunks = {start(), blockStart() + delta("partial"), finish("model_context_window_exceeded")};
+        ClaudeMessagesProvider p(cfgFor(srv));
+        const auto r = p.send(req());
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
+        QVERIFY(r.text.empty());
+    }
+    {
+        MockHttpServer srv;
+        srv.chunks = {start(), blockStart(), finish("max_tokens")};
+        ClaudeMessagesProvider p(cfgFor(srv));
+        const auto r = p.send(req());
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.code, std::string("response.truncated"));
+        QVERIFY(r.usage.reported);  // a completed stream keeps its usage for the budget ledger
+    }
 }
 
 QTEST_GUILESS_MAIN(TestStreamingClaude)

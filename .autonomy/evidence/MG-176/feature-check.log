@@ -1,0 +1,76 @@
+# MG-176 feature check
+# date: 2026-11-30T11:18:30.0139900-05:00
+# source revision: b700dfd320f42b61c1bf0de277741dd62d4eb5c2 + working tree (feature changes uncommitted at check time)
+# host: DESKTOP; cmake: cmake version 4.4.0
+
+## cmake --preset windows-msvc
+-- Generating done (7.2s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc
+exit code: 0
+
+## cmake --build --preset windows-msvc-debug -j 16
+(build output filtered to errors/warnings; 226 lines total; matches: 0)
+  test_budget.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\test_budget.exe
+  test_budget_http.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\test_budget_http.exe
+exit code: 0
+
+## cmake --build --preset windows-msvc-release -j 16
+(build output filtered to errors/warnings; 226 lines total; matches: 0)
+  test_budget.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Release\test_budget.exe
+  test_budget_http.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Release\test_budget_http.exe
+exit code: 0
+
+## ctest --preset windows-msvc-release -R "test_budget|core.provider_ops|test_provider_contract|test_claude_messages|test_consent|test_llm_client|governance.threat_model|governance.architecture" -j 8 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc
+      Start  84: test_budget_http
+      Start   3: core.provider_ops
+      Start  12: test_budget
+      Start  72: test_provider_contract
+      Start  85: test_claude_messages
+      Start  86: test_consent
+      Start  90: test_llm_client
+      Start  96: test_consent_dialog
+ 1/12 Test  #72: test_provider_contract .............   Passed    0.20 sec
+ 2/12 Test  #12: test_budget ........................   Passed    0.24 sec
+      Start 110: governance.architecture_negative
+      Start 111: governance.architecture
+ 3/12 Test   #3: core.provider_ops ..................   Passed    0.29 sec
+      Start 112: governance.threat_model_negative
+ 4/12 Test  #96: test_consent_dialog ................   Passed    0.05 sec
+      Start 113: governance.threat_model
+ 5/12 Test  #84: test_budget_http ...................   Passed    0.38 sec
+ 6/12 Test  #86: test_consent .......................   Passed    0.76 sec
+ 7/12 Test  #85: test_claude_messages ...............   Passed    0.81 sec
+ 8/12 Test #113: governance.threat_model ............   Passed    0.68 sec
+ 9/12 Test #111: governance.architecture ............   Passed    1.19 sec
+10/12 Test #110: governance.architecture_negative ...   Passed    1.44 sec
+11/12 Test  #90: test_llm_client ....................   Passed    3.77 sec
+12/12 Test #112: governance.threat_model_negative ...   Passed    4.57 sec
+
+100% tests passed out of 12
+
+Total Test time (real) =   4.97 sec
+exit code: 0
+
+## cmake --preset windows-msvc-core
+-- Generating done (0.1s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc-core
+exit code: 0
+
+## cmake --build --preset windows-msvc-core-debug -j 16
+(build output filtered to errors/warnings; 132 lines total; matches: 0)
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc-core\src\Debug\midigenesis.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/CMakeLists.txt
+exit code: 0
+
+## ctest --preset windows-msvc-core-debug -R "core.provider_ops" --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc-core
+    Start 3: core.provider_ops
+1/1 Test #3: core.provider_ops ................   Passed    0.03 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.07 sec
+exit code: 0
+
+overall: PASSED

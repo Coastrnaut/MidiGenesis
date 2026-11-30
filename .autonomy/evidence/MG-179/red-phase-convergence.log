@@ -1,0 +1,39 @@
+# MG-179 convergence red phase (T015): new test before summarizeForCritic withholds the title
+# source revision: 49a6b85dc975b01b13c2fe400f23ef853a58412f (+ uncommitted MG-179 changes)
+# command: build test_privacy (Release) and run it
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target test_privacy
+  test_privacy.cpp
+  test_privacy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Release\test_privacy.exe
+
+********* Start testing of TestPrivacy *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestPrivacy::initTestCase()
+PASS   : TestPrivacy::redactsPathsInManyForms()
+PASS   : TestPrivacy::redactsEmailsSecretsAndPersonalTerms()
+PASS   : TestPrivacy::musicalSlashesAreNotPaths()
+PASS   : TestPrivacy::redactionIsIdempotent()
+PASS   : TestPrivacy::minimalContextWithholdsTitleNamesAndMetadata()
+PASS   : TestPrivacy::titleCanBeSharedButStaysScrubbed()
+PASS   : TestPrivacy::contextIsCapped()
+PASS   : TestPrivacy::sanitizeRequestCoversAllText()
+PASS   : TestPrivacy::filteredProviderSendsOnlyRedactedText()
+PASS   : TestPrivacy::retentionDisclosures()
+FAIL!  : TestPrivacy::criticSummaryWithholdsTitleAndTrackNames() 's.find("Alexandra") == std::string::npos && s.find("projects") == std::string::npos' returned FALSE. (title: Alexandra private demo
+tempo: 120 BPM
+key: D minor
+sections:
+- intro (intro) bars 0-4 energy 0.3 chords:
+tracks:
+- Alexandra lead from D:/projects/song.mid [lead] notes 2 range 90-90 density/section: 0.5
+)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\unit\test_privacy.cpp(60) : failure location
+PASS   : TestPrivacy::cleanupTestCase()
+Totals: 12 passed, 1 failed, 0 skipped, 0 blacklisted, 2ms
+********* Finished testing of TestPrivacy *********
+
+test exit code: 1

@@ -1,0 +1,26 @@
+# MG-178 red phase: test written before include/midigenesis/qt/localserver.h exists
+# source revision: e16f9bbeabdeeac056ff88657c41e1505c71e9c3 (+ uncommitted test file)
+# command: cmake --build --preset windows-msvc-debug --target test_local_compatible -j 16
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\src\Debug\mg_core.lib
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\adversarial_worker.exe
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_local_compatible
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_local_compatible.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\qt\test_local_compatible.cpp(19,1): error C1083: Cannot open include file: 'midigenesis/qt/localserver.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\tests\test_local_compatible.vcxproj]
+  Generating Code...
+
+exit code: 1

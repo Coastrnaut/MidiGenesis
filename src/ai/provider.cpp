@@ -96,6 +96,7 @@ std::string failureKindName(FailureKind k) {
         case FailureKind::Unsupported: return "unsupported";
         case FailureKind::RemoteFallbackRefused: return "remote_fallback_refused";
         case FailureKind::LimitExceeded: return "limit_exceeded";
+        case FailureKind::ContextExhausted: return "context_exhausted";
         default: return "none";
     }
 }

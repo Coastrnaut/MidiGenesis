@@ -1,0 +1,18 @@
+# MG-180 red phase: tests written before include/midigenesis/ai/audit.h and qt/auditstore.h exist
+# source revision: 0b08dafdbe1a58263cb9b70bec74c4afc0fae72a (+ uncommitted test files)
+# command: cmake --build --preset windows-msvc-debug --target test_audit test_audit_replay provider_ops_check -j 16
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_audit
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_audit.cpp
+  Generating Code...
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\unit\test_audit.cpp(8,1): error C1083: Cannot open include file: 'midigenesis/ai/audit.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\tests\test_audit.vcxproj]
+
+exit code: 1

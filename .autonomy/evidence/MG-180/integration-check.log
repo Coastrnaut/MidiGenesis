@@ -1,0 +1,19 @@
+MG-176..180 integration onto main (merge of worktree-agent-ac791e2eca985c433 with MG-172..175)
+Date: 2026-11-30
+
+cmake --preset windows-msvc: configured
+cmake --build --preset windows-msvc-debug -j 16: success (/W4 /WX, no warnings)
+cmake --build --preset windows-msvc-release -j 16: success (/W4 /WX, no warnings)
+ctest --preset windows-msvc-release (full suite):
+100% tests passed out of 270
+Total Test time (real) = 249.03 sec
+cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-debug -j 16: success
+ctest --preset windows-msvc-core-debug:
+100% tests passed out of 130
+Total Test time (real) = 230.01 sec
+python scripts/threat_check.py: threat model clean (24 threats, 124 scanned files, 5 allowlist entries)
+python scripts/research_check.py: OK: 113 sources, 165/165 features covered (139 by source, 26 by rationale)
+python scripts/ledger.py validate: ledger valid
+git grep -i -E 'patent|ip[_ -]?policy': empty
+cmdkey /list MidiGenesis test targets: none
+Network: tests use 127.0.0.1 mock servers and fake keys only.

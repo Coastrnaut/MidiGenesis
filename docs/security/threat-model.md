@@ -20,7 +20,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 24; fully mitigated with tests: 16; open (planned work remains): 8.
+- Threats: 24; fully mitigated with tests: 19; open (planned work remains): 5.
 
 - Spoofing (S): 2
 - Tampering (T): 7
@@ -42,9 +42,9 @@ when every mitigation is implemented and cites a registered automated test.
 | T07 | S | provider-endpoints | prompts and project data | provider URL configuration | A spoofed or attacker-chosen endpoint receives requests | medium | high | implemented |
 | T08 | I | provider-endpoints | prompts and project data | HTTP redirect from a provider | A redirect sends the request and credentials to another host | medium | high | implemented |
 | T09 | I | provider-endpoints | user privacy | any outbound connection | Silent network use or remote fallback leaks data without consent | low | high | implemented |
-| T10 | I | secrets-logs | API key | settings, project files, logs | The Claude API key is stored in plain text, written to a project or printed in logs | medium | high | planned |
-| T11 | R | secrets-logs | accountability for remote calls | provider session | Remote calls and their cost cannot be attributed or reviewed afterwards | medium | medium | planned |
-| T12 | D | provider-endpoints | user money and time | provider requests | Runaway requests spend money or hang the application | medium | high | planned |
+| T10 | I | secrets-logs | API key | settings, project files, logs | The Claude API key is stored in plain text, written to a project or printed in logs | medium | high | implemented |
+| T11 | R | secrets-logs | accountability for remote calls | provider session | Remote calls and their cost cannot be attributed or reviewed afterwards | medium | medium | implemented |
+| T12 | D | provider-endpoints | user money and time | provider requests | Runaway requests spend money or hang the application | medium | high | implemented |
 | T13 | T | filesystem | user projects | save/export while interrupted | A crash or interruption leaves a truncated project file | medium | medium | implemented |
 | T14 | E | filesystem | files outside the library | export and library file names | Path traversal in names writes outside the chosen folder | low | high | implemented |
 | T15 | E | extensions-workers | host machine | third-party extension executable | A hostile extension reads user files or uses the network | medium | high | implemented |
@@ -105,22 +105,23 @@ when every mitigation is implemented and cites a registered automated test.
 - implemented: Offline default makes zero connections; fallback is the offline engine, never a remote one (tests: `test_netpolicy::offlineDefaultMakesZeroConnections`, `test_llm_client::offlineDefaultNeverConnects`, `test_ai::hybridRouterFallsBackOffline`)
 - implemented: Explicit per-provider consent before the first remote call: service-layer gate per destination, provider and model (session or persistent), disclosure dialog defaulting to Do not allow, consented limits, revocation cancels in-flight and queued work (tests: `test_consent::noRequestBeforeOptIn`, `test_consent::directProviderRequiresConsent`, `test_consent::revokeCancelsInFlightAndQueuedWork`, `test_consent::limitsAreEnforced`, `test_consent::consentIsPerDestinationAndModel`, `test_consent_dialog::showsEverythingAndDefaultsToDeny`, `test_consent_dialog::requestConsentRecordsOnlyAffirmativeChoice`)
 - implemented: MG-172: studio provider workflows show the consent prompt before any job is created; denial creates no job and makes zero connections; a session grant is reused; provider settings default to Offline (tests: `test_provider_panel::consentDeniedSendsNothing`, `test_provider_panel::consentAllowedSendsAndIsReused`, `test_provider_panel::gateReasons`, `test_provider_settings::defaultsAreOffline`)
+- implemented: Typed provider failures with visible, local-only fallback: a remote provider is refused as a fallback before anything is sent, a cancelled request is never rescued by a fallback, a fallback that answers is named in a notice together with the primary failure; transient failures are retried with bounded deterministic backoff inside the budget loop (tests: `test_resilience::remoteFallbackIsRefused`, `test_resilience::localFallbackIsVisible`, `test_resilience::cancelledPrimaryHasNoFallback`, `test_resilience::retriesAreBounded`, `test_resilience::nonRetryableKindsAreNotRetried`, `test_resilience_http::remoteCompatibleFallbackIsRefusedBeforeAnyConnection`, `test_resilience_http::claudeFailureTable`, `test_resilience_http::compatibleFailureTable`)
 
 ### T10: The Claude API key is stored in plain text, written to a project or printed in logs
 
 - implemented: Windows Credential Manager storage for keys (validated, wiped buffers, deletion); keys never in projects or settings files; provider failure text redacted (tests: `test_credentials::roundTripAndDeleteInCredentialManager`, `test_credentials::invalidKeyIsNeverStored`, `test_credentials::secretNeverPersistedInPlaintext`, `test_credentials::claudeFailureTextIsRedacted`, `test_claude_messages::keyNeverInFailureText`)
-- planned in MG-179: Redacted logs and minimised retained payloads
 - implemented: MG-172: the Models panel key field writes only to Windows Credential Manager (masked, cleared after save); settings migration moves key-like values into the credential store and erases them from the settings file, never overwriting a stored key (tests: `test_provider_panel::apiKeyFieldUsesCredentialStoreOnly`, `test_provider_panel::apiKeyWindowsCredentialManagerRoundTrip`, `test_provider_panel::migrationRunsAtStartup`, `test_provider_settings::migrationMovesAndErasesSecrets`, `test_provider_settings::migrationNeverOverwritesStoredKey`)
+- implemented: Redacted logs and minimised retained payloads: every provider request passes a redaction wrapper (paths, e-mails, key-like and listed secrets, user and computer names) with a minimal musical score context (no title, track names or metadata by default) and caps; a payload preview built by the same code shows exactly what is sent with credentials as [REDACTED]; retention disclosure per provider; local transcripts off by default, redacted, purged after the configured days and deletable; network client code only in the guarded transport (tests: `test_privacy::redactsPathsInManyForms`, `test_privacy::redactsEmailsSecretsAndPersonalTerms`, `test_privacy::minimalContextWithholdsTitleNamesAndMetadata`, `test_privacy::filteredProviderSendsOnlyRedactedText`, `test_privacy_payload::noSeededStringReachesTheServer`, `test_privacy_payload::claudePreviewEqualsSentBody`, `test_privacy_payload::transcriptRetentionOffByDefault`, `test_privacy_payload::transcriptPurgeAndDelete`, `test_privacy_payload::noTelemetrySurface`, `core.provider_ops`)
 
 ### T11: Remote calls and their cost cannot be attributed or reviewed afterwards
 
-- planned in MG-180: Session audit log with replay
+- implemented: Session audit log with replay: one record per provider exchange (provider, model, mock flag, request schema hash, tool names, request/response hashes, usage, stop reason, failure, redacted request id) plus the accepted score hash; optional redacted transcript, plain with an integrity hash or encrypted for the current Windows user; offline replay reproduces the accepted score and stops on divergence; retention and deletion (tests: `test_audit::recordsEveryExchange`, `test_audit::hashesMatchOracle`, `test_audit::noTextWithoutTranscript`, `test_audit::replayFailuresAreTyped`, `test_audit_replay::replayReproducesAcceptedScore`, `test_audit_replay::divergentReplayStops`, `test_audit_replay::encryptedFileIsUnreadableAndRoundTrips`, `test_audit_replay::plainFileHoldsNoSecretsAndDetectsTampering`, `test_audit_replay::storeRetentionAndDeletion`, `core.provider_ops`)
 
 ### T12: Runaway requests spend money or hang the application
 
 - implemented: Request timeouts and cancellation in the LLM client (tests: `test_llm_client::timeoutAndCancellation`)
-- planned in MG-176: Token, cost and rate budgets
 - implemented: MG-175: streamed responses are bounded (line, event, text, tool input, total size), end on an idle timeout or cancellation (including a cancelled studio job) within the poll interval, and are used only after message_stop; partial output is never returned or committed to the score (tests: `test_streaming_claude::idleTimeoutDiscardsPartialOutput`, `test_streaming_claude::cancellationMidStream`, `test_streaming_claude::providerCancelWhileStalled`, `test_streaming_claude::earlyCloseIsIncomplete`, `test_streaming_studio::cancelledStreamDoesNotTouchTheScore`, `test_streaming_studio::stalledStreamTimesOutWithoutCommit`, `test_stream::boundsAreEnforced`, `test_stream::incompleteStreamHasNoResult`)
+- implemented: Token, cost and rate budgets: worst-case preflight before every attempt (requests, input/output/total tokens, user-priced cost, session time, pace) failing closed without explicit per-attempt approval; ledger of every attempt with unknown prices labeled; bounded, budget-checked 429 retries that honour retry-after, x-should-retry and spend limits; cancellable waits (tests: `test_budget::requestLimitFailsClosed`, `test_budget::worstCaseOutputIsCheckedBeforeSending`, `test_budget::approvalCoversOneAttempt`, `test_budget::costLimitWithUnknownPriceNeedsApproval`, `test_budget::unknownPriceIsLabeledNeverZero`, `test_budget::retryNeedsBudget`, `test_budget_http::alwaysRateLimitedIsBoundedAndVisible`, `test_budget_http::spendLimitIsNotRetried`, `test_budget_http::shouldRetryFalseIsNotRetried`, `test_budget_http::cancelDuringRetryWait`, `test_streaming_claude::budgetChargesFinalCumulativeUsage`, `test_streaming_claude::budgetChargesWorstCaseForUnfinishedStream`, `core.provider_ops`)
 
 ### T13: A crash or interruption leaves a truncated project file
 
@@ -177,9 +178,6 @@ when every mitigation is implemented and cites a registered automated test.
 - T04 (tool-calls): A tool client passes paths or arguments that escape the workspace or invoke unintended operations — closes with MG-196
 - T05 (tool-calls): Flooding or malformed tool requests exhaust CPU or memory — closes with MG-199
 - T06 (tool-calls): A tool response carries injected instructions that a model then follows — closes with MG-194
-- T10 (secrets-logs): The Claude API key is stored in plain text, written to a project or printed in logs — closes with MG-179
-- T11 (secrets-logs): Remote calls and their cost cannot be attributed or reviewed afterwards — closes with MG-180
-- T12 (provider-endpoints): Runaway requests spend money or hang the application — closes with MG-176
 - T20 (malformed-input): Hostile MGL input crashes the compiler or applies a partial patch — closes with MG-159, MG-166
 
 ## Tool-surface allowlist

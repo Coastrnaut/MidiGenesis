@@ -587,6 +587,11 @@ private slots:
         w.configureWizard(wz);
         QVERIFY(wz.llmCheck()->isEnabled());
         QString res = w.models()->testConnection();
+        // MG-178: no built-in default model; nothing is sent until the user selects one.
+        QVERIFY2(res.contains("compatible.model_missing"), qPrintable(res));
+        QCOMPARE(fake.requests, 0);
+        w.models()->setModelName("fake-model");
+        res = w.models()->testConnection();
         QVERIFY2(res.contains("fake-model"), qPrintable(res));
         QVERIFY(fake.requests >= 1);
         int id = w.composeWithLocalLlm("ambient at 70 bpm in C major, 2 minutes", 3);

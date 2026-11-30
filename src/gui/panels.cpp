@@ -366,7 +366,8 @@ ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFi
     model_ = new QLineEdit(this);
     model_->setObjectName("localLlmModel");
     model_->setAccessibleName(tr("Local LLM model identifier"));
-    model_->setPlaceholderText(tr("model id as reported by the local server (optional)"));
+    // MG-178: there is no built-in default model; requests without a selected model are refused before sending.
+    model_->setPlaceholderText(tr("model id as reported by the local server (required)"));
     test_ = new QPushButton(tr("Test connection"), this);
     test_->setObjectName("testLlmConnection");
     test_->setAccessibleName(tr("Test local LLM connection"));
