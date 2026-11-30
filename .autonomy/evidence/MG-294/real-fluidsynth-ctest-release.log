@@ -1,0 +1,7 @@
+# ctest --preset windows-msvc-release -L real-fluidsynth -V (final MG-294 build; FluidSynth 2.6.3, FluidR3_GM)
+330: backend: fluidsynth.ok (FluidSynth 2.6.3 with FluidR3_GM.sf2 (approved by owner (approval 2026-11-30), license MIT))
+330: piece 1 synthwave: 39.400 s peak -6.20 dBFS rms -24.65 dBFS non_silent=yes wav_sha256=fcca2fdaf6889803f4628a4f3f738451694d664aa7c38b92d54aeca699d37a9b
+330: piece 2 jazz: 28.429 s peak -7.48 dBFS rms -24.93 dBFS non_silent=yes wav_sha256=d72339e8841cb24a70a2abeef7688e9d0c184f408e9dc66a382876316c47edb7
+330: fluidsynth_tool: OK pieces=2 nonsilent=2
+1/1 Test #330: real_fluidsynth.render ...........   Passed    1.80 sec
+100% tests passed out of 1

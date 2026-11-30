@@ -1,0 +1,110 @@
+#pragma once
+// MG-294 runtime-loaded FluidSynth backend and instrument preview (pure C++20, no OS loader, no Qt, no network).
+// The core only knows a table of C function pointers with the FluidSynth 2.x signatures; a platform loader outside
+// the core (mg_qtsupport) fills it from a user-installed library. MidiGenesis never links, bundles or downloads
+// FluidSynth or any SoundFont; the original oscillator remains the default (MG-098 fallback).
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "midigenesis/export/package.h"
+
+namespace mg::exporter {
+
+// Opaque FluidSynth handles are passed as void*; signatures match fluidsynth/settings.h, synth.h and misc.h (v2.x).
+struct FluidApi {
+    void* (*newSettings)() = nullptr;
+    void (*deleteSettings)(void*) = nullptr;
+    int (*settingsSetnum)(void*, const char*, double) = nullptr;
+    int (*settingsSetint)(void*, const char*, int) = nullptr;
+    void* (*newSynth)(void*) = nullptr;
+    void (*deleteSynth)(void*) = nullptr;
+    int (*sfload)(void*, const char*, int) = nullptr;
+    int (*programChange)(void*, int, int) = nullptr;
+    int (*bankSelect)(void*, int, int) = nullptr;
+    int (*noteon)(void*, int, int, int) = nullptr;
+    int (*noteoff)(void*, int, int) = nullptr;
+    int (*cc)(void*, int, int, int) = nullptr;
+    int (*pitchBend)(void*, int, int) = nullptr;
+    int (*writeFloat)(void*, int, void*, int, int, void*, int, int) = nullptr;
+    const char* (*versionStr)() = nullptr;
+    // Names of required entry points that are not bound (empty = complete).
+    std::vector<std::string> missing() const;
+};
+// Exported symbol names the table binds, in table order.
+const std::vector<std::string>& requiredFluidSymbols();
+// Fills `api` from a symbol resolver (GetProcAddress in the loader, a map in tests). Unresolved entries stay null.
+void bindFluidApi(FluidApi& api, const std::function<void*(const char*)>& resolve);
+// Leading integer of a version string ("2.6.3" -> 2); -1 when absent.
+int fluidMajorVersion(const std::string& version);
+inline constexpr int kMinFluidMajor = 2;
+
+struct FluidSynthConfig {
+    std::string libraryPath;    // absolute path of the user-installed library (informational in the core)
+    std::string soundFontPath;  // absolute path of the approved SoundFont
+    double gain = 0.6;          // synth.gain, clamped to 0.05..2.0
+};
+
+struct SoundFontInfo { std::string path; std::uint64_t bytes = 0; std::string sha256; };
+inline constexpr std::uint64_t kMaxSoundFontBytes = 1ull << 30;  // 1 GiB
+// Checks existence, regular file, size 12..maxBytes and the RIFF "sfbk" header, then fingerprints the file.
+// Errors: soundfont.missing, soundfont.invalid.
+Result<SoundFontInfo> inspectSoundFont(const std::string& path, std::uint64_t maxBytes = kMaxSoundFontBytes);
+// The approved manifest entry whose sha256 equals `sha256` (case-insensitive), or nullptr.
+const SoundFontEntry* findApproval(const std::vector<SoundFontEntry>& manifest, const std::string& sha256);
+// Loads the SoundFont into a throw-away synth (used before selecting the backend). Error: soundfont.load_failed.
+Status probeSoundFont(const FluidApi& api, const std::string& soundFontPath);
+
+class FluidSynthBackend : public SynthBackend {
+public:
+    FluidSynthBackend(std::shared_ptr<const FluidApi> api, FluidSynthConfig cfg, std::string soundFontSha256);
+    // "fluidsynth-<version>/<SoundFont file name>#<first 12 hex of the SoundFont SHA-256>"
+    std::string name() const override;
+    bool available(std::string* why = nullptr) const override;
+    // Same schedule as the oscillator (MG-097), mute/solo, channel program/bank, CC and pitch bend; reverb and chorus
+    // off, one CPU core. Errors: fluidsynth.unavailable, fluidsynth.settings_failed, fluidsynth.synth_failed,
+    // soundfont.load_failed, audio.bad_rate, audio.too_long.
+    Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const override;
+    std::string version() const;
+    const FluidSynthConfig& config() const { return cfg_; }
+
+private:
+    std::shared_ptr<const FluidApi> api_;
+    FluidSynthConfig cfg_;
+    std::string sha_;
+};
+
+// ---------------- instrument identity and preview ----------------
+struct InstrumentIdentity {
+    std::string instrumentSet;
+    int channel = 0;
+    int bank = 0;  // 128 on the GM percussion channel (index 9), else 0
+    int program = 0;
+    std::string str() const;
+    bool operator==(const InstrumentIdentity&) const = default;
+};
+InstrumentIdentity instrumentIdentity(const SynthBackend& backend, const Track& track);
+
+// Channels shared by tracks with different programs: a synth has one program per channel, so the last program
+// change wins during a render. Reported (render report, studio) rather than silently ignored.
+struct ChannelConflict { int channel = 0; std::vector<std::pair<StableId, int>> tracks; };  // (track id, program)
+std::vector<ChannelConflict> channelProgramConflicts(const Composition& c);
+
+enum class PreviewMode { Phrase, Excerpt };
+struct PreviewRequest {
+    StableId trackId = 0;
+    PreviewMode mode = PreviewMode::Phrase;
+    int programOverride = -1;  // -1 = the track's program
+    double tempoBpm = 100.0;   // phrase mode
+    int bars = 4;              // excerpt mode: the track's first N bars
+};
+// A one-track composition that auditions the track's instrument (same channel and program). Phrase: two bars, an
+// ascending arpeggio (root, +4, +7, +12) then a held triad around the track's median pitch (role default when
+// empty), velocity 90; drum channel: up to four of the track's most used keys (36/38/42 when empty). Excerpt: the
+// track's own notes in its first `bars` bars at the composition tempo (phrase when that range is empty).
+// Errors: preview.no_track, preview.bad_program.
+Result<Composition> makeInstrumentPreview(const Composition& c, const PreviewRequest& r);
+
+}  // namespace mg::exporter

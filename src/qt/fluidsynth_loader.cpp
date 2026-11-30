@@ -1,0 +1,235 @@
+// MG-294 run-time FluidSynth loader and backend resolution (service layer). No network, no downloads.
+#include "midigenesis/qt/fluidsynth_loader.h"
+
+#include <QDate>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QHash>
+#include <QMutex>
+#include <QStandardPaths>
+
+#include <algorithm>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
+
+namespace mg::qt {
+
+namespace {
+using LogFn = void (*)(int, const char*, void*);
+using SetLogFn = LogFn (*)(int, LogFn, void*);
+
+// Validates the PE image before any LoadLibrary call so a wrong file yields a typed error and never a system
+// "Bad Image" dialog: "MZ" DOS header, e_lfanew in range, "PE\0\0" signature and an AMD64 machine field.
+bool isX64PeImage(const QString& path, QString* why) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) { *why = "the file cannot be read"; return false; }
+    QByteArray dos = f.read(64);
+    if (dos.size() < 64 || dos[0] != 'M' || dos[1] != 'Z') { *why = "not a Windows library (no MZ header)"; return false; }
+    const quint32 off = quint32(quint8(dos[60])) | quint32(quint8(dos[61])) << 8 | quint32(quint8(dos[62])) << 16 | quint32(quint8(dos[63])) << 24;
+    if (off < 64 || off > 4096 || !f.seek(off)) { *why = "not a Windows library (bad PE offset)"; return false; }
+    QByteArray pe = f.read(6);
+    if (pe.size() < 6 || pe.left(4) != QByteArray("PE\0\0", 4)) { *why = "not a Windows library (no PE signature)"; return false; }
+    const int machine = quint8(pe[4]) | quint8(pe[5]) << 8;
+    if (machine != 0x8664) { *why = "not an x64 library"; return false; }
+    return true;
+}
+
+QString lastErrorText() {
+    DWORD e = GetLastError();
+    return QString("Windows error %1").arg(e);
+}
+}  // namespace
+
+Result<std::shared_ptr<FluidSynthLibrary>> FluidSynthLibrary::load(const QString& path) {
+    using R = Result<std::shared_ptr<FluidSynthLibrary>>;
+    if (path.trimmed().isEmpty()) return R::fail("fluidsynth.not_configured", "no FluidSynth library configured");
+    QFileInfo fi(path);
+    if (fi.isRelative()) return R::fail("fluidsynth.library_missing", "the FluidSynth library path must be absolute");
+    if (!fi.exists() || !fi.isFile() || fi.suffix().compare("dll", Qt::CaseInsensitive) != 0)
+        return R::fail("fluidsynth.library_missing", "FluidSynth library not found (expected an existing .dll file)");
+    const QString native = QDir::toNativeSeparators(fi.absoluteFilePath());
+    if (QString why; !isX64PeImage(fi.absoluteFilePath(), &why))
+        return R::fail("fluidsynth.load_failed", ("the FluidSynth library could not be loaded: " + why).toStdString());
+
+    // No error dialogs for missing dependencies; dependencies resolve from the library's own directory and the
+    // system directories only (not the current directory or PATH).
+    DWORD oldMode = 0;
+    SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &oldMode);
+    HMODULE h = LoadLibraryExW(reinterpret_cast<LPCWSTR>(native.utf16()), nullptr,
+                               LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+    const QString err = h ? QString() : lastErrorText();
+    SetThreadErrorMode(oldMode, nullptr);
+    if (!h) return R::fail("fluidsynth.load_failed", ("the FluidSynth library could not be loaded (" + err + ")").toStdString());
+
+    std::shared_ptr<FluidSynthLibrary> lib(new FluidSynthLibrary());
+    lib->self_ = lib;
+    lib->module_ = h;
+    lib->path_ = fi.absoluteFilePath();
+    exporter::bindFluidApi(lib->api_, [h](const char* name) { return reinterpret_cast<void*>(GetProcAddress(h, name)); });
+    auto missing = lib->api_.missing();
+    if (!missing.empty()) {
+        std::string list;
+        for (const auto& m : missing) list += (list.empty() ? "" : ", ") + m;
+        return R::fail("fluidsynth.entry_points_missing", "the library does not export the FluidSynth entry points: " + list);
+    }
+    const char* v = lib->api_.versionStr();
+    lib->version_ = v ? QString::fromUtf8(v) : QString();
+    if (exporter::fluidMajorVersion(lib->version_.toStdString()) < exporter::kMinFluidMajor)
+        return R::fail("fluidsynth.version_unsupported", ("FluidSynth " + lib->version_ + " is not supported (2.0 or newer required)").toStdString());
+    // Keep FluidSynth's own log output off stdout/stderr (it is optional in the table).
+    if (auto setLog = reinterpret_cast<SetLogFn>(reinterpret_cast<void*>(GetProcAddress(h, "fluid_set_log_function"))))
+        for (int level = 0; level <= 4; ++level) setLog(level, nullptr, nullptr);
+    return lib;
+}
+
+FluidSynthLibrary::~FluidSynthLibrary() {
+    if (module_) FreeLibrary(static_cast<HMODULE>(module_));
+}
+
+std::shared_ptr<const exporter::FluidApi> FluidSynthLibrary::api() const {
+    auto self = self_.lock();
+    return self ? std::shared_ptr<const exporter::FluidApi>(self, &api_) : nullptr;
+}
+
+// ---------------- settings ----------------
+AudioBackendSettings AudioBackendSettings::load(QSettings& s) {
+    AudioBackendSettings a;
+    a.library = s.value("audio/fluidsynthLibrary").toString();
+    a.soundFont = s.value("audio/soundFont").toString();
+    a.gain = std::clamp(s.value("audio/fluidsynthGain", 0.6).toDouble(), 0.05, 2.0);
+    return a;
+}
+
+void AudioBackendSettings::save(QSettings& s) const {
+    s.setValue("audio/fluidsynthLibrary", library);
+    s.setValue("audio/soundFont", soundFont);
+    s.setValue("audio/fluidsynthGain", std::clamp(gain, 0.05, 2.0));
+    s.sync();
+}
+
+QString defaultUserSoundFontManifest() {
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/soundfonts.json";
+}
+
+Status recordSoundFontApproval(const QString& manifestPath, const exporter::SoundFontInfo& info, const QString& license,
+                               const QString& approver) {
+    const QString lic = license.trimmed(), who = approver.trimmed();
+    if (lic.isEmpty() || lic.compare("unknown", Qt::CaseInsensitive) == 0 || who.isEmpty())
+        return Status::fail("soundfont.bad_entry", "an approval needs the reviewed license and the approver");
+    if (info.sha256.size() != 64) return Status::fail("soundfont.bad_entry", "missing SoundFont fingerprint");
+    Json root = Json::object();
+    if (QFile::exists(manifestPath)) {
+        auto text = readText(manifestPath.toStdString());
+        if (!text) return text.error();
+        auto parsed = Json::parse(text.value());
+        if (!parsed || !parsed.value().isObject()) return Status::fail("soundfont.bad_manifest", "the approval manifest is not a JSON object");
+        root = parsed.value();
+    }
+    auto existing = exporter::parseSoundFontManifest(root.dump());
+    if (existing && exporter::findApproval(existing.value(), info.sha256)) return okStatus();
+    const std::string file = QFileInfo(QString::fromStdString(info.path)).fileName().toStdString();
+    Json e = Json::object();
+    e["name"] = file;
+    e["file"] = file;
+    e["license"] = lic.toStdString();
+    e["sha256"] = info.sha256;
+    e["bytes"] = static_cast<std::int64_t>(info.bytes);
+    e["approved"] = true;
+    e["approver"] = who.toStdString();
+    e["approved_on"] = QDate::currentDate().toString(Qt::ISODate).toStdString();
+    Json arr = Json::array();
+    for (const auto& old : root["soundfonts"].asArray()) arr.push(old);
+    arr.push(e);
+    root["schema"] = "midigenesis.soundfont-manifest";
+    root["note"] = "User-local SoundFont approvals (MG-294). SoundFonts are user-installed and never bundled.";
+    root["soundfonts"] = arr;
+    if (auto check = exporter::parseSoundFontManifest(root.dump()); !check) return check.error();
+    QDir().mkpath(QFileInfo(manifestPath).absolutePath());
+    const std::string out = root.dump(2) + "\n";
+    return midi::writeFileAtomic(manifestPath.toStdString(), std::vector<std::uint8_t>(out.begin(), out.end()));
+}
+
+// ---------------- resolution ----------------
+namespace {
+Result<exporter::SoundFontInfo> fingerprint(const QString& path) {
+    static QMutex mutex;
+    static QHash<QString, exporter::SoundFontInfo> cache;
+    QFileInfo fi(path);
+    const QString key = fi.absoluteFilePath() + "|" + QString::number(fi.size()) + "|" +
+                        QString::number(fi.lastModified().toMSecsSinceEpoch());
+    {
+        QMutexLocker lock(&mutex);
+        if (fi.exists() && cache.contains(key)) return cache.value(key);
+    }
+    auto info = exporter::inspectSoundFont(path.toStdString());
+    if (info) {
+        QMutexLocker lock(&mutex);
+        cache.insert(key, info.value());
+    }
+    return info;
+}
+
+BackendResolution fallback(const QString& code, const QString& reason) {
+    BackendResolution r;
+    r.backend = std::make_shared<exporter::OscillatorBackend>();
+    r.code = code;
+    r.reason = reason + " - using the original oscillator instruments";
+    return r;
+}
+}  // namespace
+
+BackendResolution resolveBackend(const AudioBackendSettings& s, const QStringList& manifestFiles) {
+    if (s.library.trimmed().isEmpty())
+        return fallback("fluidsynth.not_configured", "FluidSynth is not configured");
+    auto lib = FluidSynthLibrary::load(s.library);
+    if (!lib) return fallback(QString::fromStdString(lib.error().code), QString::fromStdString(lib.error().message));
+    if (s.soundFont.trimmed().isEmpty()) return fallback("soundfont.missing", "no SoundFont configured");
+    if (QFileInfo(s.soundFont).isRelative()) return fallback("soundfont.missing", "the SoundFont path must be absolute");
+    auto info = fingerprint(s.soundFont);
+    if (!info) return fallback(QString::fromStdString(info.error().code), QString::fromStdString(info.error().message));
+
+    std::vector<exporter::SoundFontEntry> entries;
+    for (const auto& mf : manifestFiles) {
+        if (!QFile::exists(mf)) continue;
+        auto text = readText(mf.toStdString());
+        if (!text) continue;
+        auto parsed = exporter::parseSoundFontManifest(text.value());
+        if (parsed) entries.insert(entries.end(), parsed.value().begin(), parsed.value().end());
+    }
+    const QString sha = QString::fromStdString(info.value().sha256);
+    const auto* approval = exporter::findApproval(entries, info.value().sha256);
+    if (!approval)
+        return fallback("soundfont.unapproved", QString("SoundFont %1 (SHA-256 %2...) is not approved; review its license and record the approval")
+                                                     .arg(QFileInfo(s.soundFont).fileName(), sha.left(12)));
+    auto api = lib.value()->api();
+    if (auto st = exporter::probeSoundFont(*api, QDir::toNativeSeparators(s.soundFont).toStdString()); !st)
+        return fallback(QString::fromStdString(st.error().code), QString::fromStdString(st.error().message));
+
+    exporter::FluidSynthConfig cfg;
+    cfg.libraryPath = lib.value()->path().toStdString();
+    cfg.soundFontPath = QDir::toNativeSeparators(s.soundFont).toStdString();
+    cfg.gain = s.gain;
+    BackendResolution r;
+    r.backend = std::make_shared<exporter::FluidSynthBackend>(api, cfg, info.value().sha256);
+    r.usingFluidSynth = true;
+    r.code = "fluidsynth.ok";
+    r.fluidVersion = lib.value()->version();
+    r.soundFontSha256 = sha;
+    r.reason = QString("FluidSynth %1 with %2 (approved by %3, license %4)")
+                   .arg(r.fluidVersion, QFileInfo(s.soundFont).fileName(), QString::fromStdString(approval->approver),
+                        QString::fromStdString(approval->license));
+    return r;
+}
+
+}  // namespace mg::qt

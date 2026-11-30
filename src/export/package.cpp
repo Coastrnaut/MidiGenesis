@@ -59,7 +59,7 @@ BackendChoice chooseBackend(const std::vector<SoundFontEntry>& sfs, bool libPres
     bool approved = std::any_of(sfs.begin(), sfs.end(), [](const SoundFontEntry& s) { return s.approved; });
     if (!approved) c.reason = "no approved SoundFont; fallback to original oscillator instruments";
     else if (!libPresent) c.reason = "FluidSynth library not present; fallback to original oscillator instruments";
-    else c.reason = "FluidSynth backend not built into this release (license review pending, MG-133); fallback to original oscillator instruments";
+    else c.reason = "FluidSynth is never linked: the studio loads a user-installed library at run time (MG-294, qt::resolveBackend); this core-only choice falls back to original oscillator instruments";
     return c;
 }
 
@@ -538,12 +538,12 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     MG_TRY(writeText("quality_report.json", q.dump(1) + "\n"));
     Json audioInfo = Json::object();
     if (opt.renderAudio) {
-        auto buf = audio::render(c, opt.audio);
+        auto buf = opt.audioBackend ? opt.audioBackend->render(c, opt.audio) : audio::render(c, opt.audio);
         if (!buf) { cleanup(); return buf.error(); }
         MG_TRY(writeBytes("preview.wav", audio::encodeWav16(buf.value())));
         audioInfo["sampleRate"] = buf.value().sampleRate;
         audioInfo["seconds"] = buf.value().seconds();
-        audioInfo["instrumentSet"] = audio::kInstrumentSetId;
+        audioInfo["instrumentSet"] = opt.audioBackend ? opt.audioBackend->name() : std::string(audio::kInstrumentSetId);
     }
     if (opt.includeMusicXml) {
         auto mx = toMusicXml(c);

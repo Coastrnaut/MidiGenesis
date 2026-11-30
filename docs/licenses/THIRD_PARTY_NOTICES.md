@@ -20,3 +20,18 @@ linked above; how corresponding source is offered for a public release is an ope
 
 Not included: no SoundFonts, samples, model weights or datasets are shipped. Optional components
 need explicit owner approval.
+
+## Optional, user-installed, not distributed
+
+MidiGenesis can use these components when the user installs them and configures their paths in the
+studio (Instrument preview > Audio backend). They are not part of any MidiGenesis package, are never
+downloaded by MidiGenesis, and are not linked at build time; the FluidSynth library is loaded at run time
+and can be replaced by the user.
+
+| Component | Version reviewed | License | Source |
+|---|---|---|---|
+| FluidSynth (libfluidsynth-3.dll; its official Windows zip also contains SDL3 under the zlib license and libsndfile under LGPL-2.1-or-later) | 2.6.3 | LGPL-2.1-or-later | https://github.com/FluidSynth/fluidsynth/releases |
+| FluidR3_GM General MIDI SoundFont (Frank Wen) | 3.1 (Debian package 3.1-5.3) | MIT | https://packages.debian.org/trixie/fluid-soundfont-gm |
+
+A SoundFont is used only when its SHA-256 has an approved entry in a SoundFont manifest; see
+`docs/guides/instrument-preview.md` and `docs/licenses/review-register.md` (rows 14 and 15).

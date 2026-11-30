@@ -19,8 +19,8 @@
     {"name": "xoshiro256** / SplitMix64 (src/core/random.cpp)", "origin": "original implementation of public-domain algorithms by Blackman & Vigna", "license": "MIT (project); algorithm public domain"}
   ],
   "optional_not_bundled": [
-    {"name": "FluidSynth", "license": "LGPL-2.1-or-later", "status": "not integrated; evaluation in MG-098"},
-    {"name": "SoundFonts", "status": "none bundled; each requires an approved manifest entry (MG-098)"},
+    {"name": "FluidSynth", "license": "LGPL-2.1-or-later", "verified": "2.6.3 (official GitHub release FluidSynth/fluidsynth v2.6.3, fluidsynth-v2.6.3-win10-x64-cpp11.zip, SHA-256 5522023a247de0e7d27c7678733d5abe7a591ef3b5fa400a520b8b50e0ae3791)", "status": "optional, user-installed, not distributed: loaded at run time from a user-configured path (MG-294); never linked, bundled or downloaded by MidiGenesis; the oscillator is the default. The official zip also contains SDL3 (zlib) and libsndfile (LGPL-2.1-or-later), which stay in the user install"},
+    {"name": "SoundFonts", "status": "none bundled; each requires an approved manifest entry by SHA-256 (MG-098, MG-294). Reviewed and approved for user installation: FluidR3_GM (MIT, Frank Wen), Debian fluid-soundfont-gm 3.1-5.3, FluidR3_GM.sf2 SHA-256 74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0; not distributed"},
     {"name": "Model weights", "status": "none downloaded or bundled. Specialized neural music models were removed from scope in round 2 (MG-138; historical list in docs/archive/round1-neural-candidates.json). An optional local general-purpose LLM (Qwen via LM Studio) is user-supplied and requires owner approval"},
     {"name": "vcpkg", "status": "not used: the only third-party runtime dependency is Qt, installed via the official Qt installer (a vcpkg Qt build is a multi-hour source build with no added assurance)"}
   ]

@@ -1,0 +1,12 @@
+== arch_check.py
+architecture clean (1095 source files, 11 rules, 6 ADRs, 26 linked targets)
+== threat_check.py
+threat model clean (25 threats, 152 scanned files, 5 allowlist entries)
+== research_check.py
+excluded candidates: 15
+OK: 119 sources, 165/165 features covered (139 by source, 26 by rationale)
+== scope_check.py
+active scope clean (682 files scanned; 3 allowlisted with justification)
+== sbom.py
+SBOM %LOCALAPPDATA%\Temp\mg294.spdx.json: 9 packages, 368 files, 0 unresolved
+No unresolved items: every inventoried file maps to a license rule. License facts only; this does not clear notice/source-offer obligations (see docs/licenses/review-register.md).
