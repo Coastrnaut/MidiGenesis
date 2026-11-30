@@ -375,6 +375,94 @@ def profile_mg307(ctx):
     return f"{len(studies)} primary studies, {full} full text, {themes} themes"
 
 
+# ------------------------------------------------------------------------------------------- MG-308 profile
+MG308_CHECK = ("ID", "Requirement", "Reference", "Measurable criterion", "Qt mapping", "Test", "Features")
+MG308_CONTRAST = ("ID", "Context", "Foreground", "Background", "Ratio", "Target", "Result", "Colour source")
+WCAG_REQUIRED = ("1.1.1", "1.3.1", "1.4.1", "1.4.3", "1.4.11", "2.1.1", "2.1.2", "2.1.4", "2.2.2", "2.4.3", "2.4.7",
+                 "2.4.11", "2.5.7", "2.5.8", "3.3.1", "4.1.2", "4.1.3")
+PLATFORM_REQUIRED = ("S339", "S341", "S342")  # reduced motion/contrast hints, Narrator smoke, Windows high contrast
+HEX_RE = re.compile(r"^#([0-9A-Fa-f]{6})$")
+SC_RE = re.compile(r"\b(\d\.\d\.\d{1,2})\b")
+KEYS = ("Tab", "Enter", "Esc", "Space", "arrow", "Shift", "Ctrl", "Alt", "F6", "Delete")
+
+
+def _lin(c):
+    c = c / 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def relative_luminance(hexcolor):
+    """WCAG 2.2 relative luminance of an sRGB colour given as RRGGBB."""
+    r, g, b = (int(hexcolor[i:i + 2], 16) for i in (0, 2, 4))
+    return 0.2126 * _lin(r) + 0.7152 * _lin(g) + 0.0722 * _lin(b)
+
+
+def contrast_ratio(a, b):
+    la, lb = sorted((relative_luminance(a), relative_luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def profile_mg308(ctx):
+    h = "## Desktop checklist"
+    header, rows = table(ctx.text, h)
+    items, covered, refs = 0, set(), set()
+    if expect_header(ctx, h, header, MG308_CHECK):
+        for r in rows:
+            if "__malformed__" in r:
+                ctx.err(f"{h}: malformed row")
+                continue
+            iid = r["ID"]
+            if not re.fullmatch(r"A11Y-\d{2}", iid):
+                ctx.err(f"{h}: bad item id '{iid}'")
+                continue
+            items += 1
+            nonempty_cells(ctx, iid, r, MG308_CHECK)
+            covered |= set(SC_RE.findall(r["Reference"]))
+            refs |= {f"S{n}" for n in SRC_RE.findall(r["Reference"])}
+            crit = r["Measurable criterion"]
+            if not (re.search(r"\d", crit) or any(k.lower() in crit.lower() for k in KEYS)
+                    or re.search(r"\b(Name|Role|ControlType|Value|State)\b", crit)):
+                ctx.err(f"{iid}: measurable criterion needs a number, key name or named property")
+            if not re.match(r"^(Automated|Manual):", r["Test"]):
+                ctx.err(f"{iid}: Test must start with 'Automated:' or 'Manual:'")
+            check_feature_cell(ctx, f"{iid} Features", r["Features"])
+        if items < 20:
+            ctx.err(f"{h}: {items} items; at least 20 required")
+        for sc in WCAG_REQUIRED:
+            if sc not in covered:
+                ctx.err(f"{h}: WCAG criterion {sc} not covered by any item")
+        for sid in PLATFORM_REQUIRED:
+            if sid not in refs:
+                ctx.err(f"{h}: platform source {sid} not referenced by any item")
+    h = "## Contrast measurements"
+    header, rows = table(ctx.text, h)
+    n = 0
+    if expect_header(ctx, h, header, MG308_CONTRAST):
+        for r in rows:
+            if "__malformed__" in r:
+                ctx.err(f"{h}: malformed row")
+                continue
+            cid = r["ID"]
+            n += 1
+            nonempty_cells(ctx, cid, r, MG308_CONTRAST)
+            fg, bg = HEX_RE.match(r["Foreground"]), HEX_RE.match(r["Background"])
+            ratio = re.fullmatch(r"(\d+\.\d\d):1", r["Ratio"])
+            target = re.fullmatch(r"(\d+(?:\.\d)?):1", r["Target"])
+            if not (fg and bg and ratio and target):
+                ctx.err(f"{cid}: colours must be #RRGGBB, ratio N.NN:1 and target N:1")
+                continue
+            actual = contrast_ratio(fg.group(1), bg.group(1))
+            if abs(actual - float(ratio.group(1))) > 0.01:
+                ctx.err(f"{cid}: stated ratio {ratio.group(1)} != computed {actual:.2f}")
+            want = "meets" if actual >= float(target.group(1)) else "below"
+            if r["Result"] != want:
+                ctx.err(f"{cid}: result '{r['Result']}' != '{want}'")
+            verify_evidence(ctx, cid, r["Colour source"])
+        if n < 6:
+            ctx.err(f"{h}: at least 6 contrast rows required")
+    return f"{items} checklist items, {len(covered & set(WCAG_REQUIRED))}/{len(WCAG_REQUIRED)} required criteria, {n} contrast rows recomputed"
+
+
 FEATURES = {
     "MG-304": {"doc": "docs/round3/research/human-ai-guidelines.md", "sources": ("S310", "S311"),
                "sections": ("## Traceability matrix", "## Trade-offs"), "profile": profile_mg304},
@@ -387,6 +475,9 @@ FEATURES = {
     "MG-307": {"doc": "docs/round3/research/music-co-creation.md",
                "sources": ("S326", "S327", "S328", "S329", "S330", "S331", "S332"),
                "sections": ("## Studies", "## Synthesis"), "profile": profile_mg307},
+    "MG-308": {"doc": "docs/round3/research/accessibility.md",
+               "sources": ("S335", "S336", "S337", "S340", "S341", "S342"),
+               "sections": ("## Desktop checklist", "## Contrast measurements"), "profile": profile_mg308},
 }
 
 

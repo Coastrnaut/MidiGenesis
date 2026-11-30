@@ -1129,7 +1129,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.
 - Informs: MG-299
 
-### Round 3 human factors and DAW research (MG-304..MG-308) (21)
+### Round 3 human factors and DAW research (MG-304..MG-308) (31)
 
 Round 3 entries carry the extra fields method, alternatives and test; they inform Round 3 features only and are validated per feature by `python -I scripts/round3_research_check.py`.
 
@@ -1370,6 +1370,116 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Alternatives: Only improving the generator or provider model (study shows interface steering adds independent value).
 - Test: MG-500 test: A/B audition can hide candidate identity until the choice is recorded; MG-375 section-wise workflow test.
 - Informs: MG-307
+
+**S335** W3C Accessibility Guidelines Working Group (2024). *Web Content Accessibility Guidelines (WCAG) 2.2, W3C Recommendation 12 December 2024*. W3C Recommendation (https://www.w3.org/TR/2024/REC-WCAG22-20241212/). No DOI; <https://www.w3.org/TR/WCAG22/>. Accessed 2026-11-30; verification: full text (Fetched the Recommendation and read the success criteria listed in the locator and the glossary entries for relative luminance, contrast ratio, large-scale text and focus indicator.).
+
+- Claim (SC 1.1.1, 1.3.1, 1.4.1, 1.4.3, 1.4.4, 1.4.6, 1.4.11, 2.1.1, 2.1.2, 2.1.4, 2.2.2, 2.3.3, 2.4.3, 2.4.7, 2.4.11, 2.4.13, 2.5.7, 2.5.8, 3.2.1, 3.3.1, 3.3.4, 4.1.2, 4.1.3; glossary: relative luminance, contrast ratio, large-scale text): WCAG 2.2 sets testable criteria including: colour not the only means of conveying information (1.4.1); text contrast at least 4.5:1, 3:1 for large text (1.4.3), 7:1 and 4.5:1 enhanced (1.4.6); 3:1 for UI component and graphic boundaries and states (1.4.11); all functionality operable by keyboard without traps (2.1.1, 2.1.2); visible, unobscured focus (2.4.7, 2.4.11); single-pointer alternatives to dragging (2.5.7); 24 by 24 px minimum targets with exceptions (2.5.8); programmatic name, role, value and status messages (4.1.2, 4.1.3). Contrast ratio is (L1+0.05)/(L2+0.05) with relative luminance from linearized sRGB using 0.2126, 0.7152, 0.0722 and a 0.04045 threshold.
+- Method: Normative W3C technical standard developed through the W3C process; not an empirical study.
+- Limitations / opposing findings: Normative for web content; desktop software applicability is via WCAG2ICT interpretation (S336); CSS pixels need a platform-unit mapping; passing criteria does not establish usability for any person.
+- Provenance / licence: W3C document cited and paraphrased; criterion numbers and names only; W3C Document License not needed because nothing is copied.
+- Decision (design hypothesis): Use WCAG 2.2 AA thresholds as MidiGenesis desktop design targets (not a conformance claim) with contrast computed by the documented formula on the actual theme palettes.
+- Alternatives: EN 301 549 software clauses (they reference WCAG via WCAG2ICT); platform-only guidance without numeric thresholds.
+- Test: MG-308 checker recomputes every contrast ratio in the note from hex colours with the WCAG formula; MG-533 owns runtime contrast validation of theme tokens.
+- Informs: MG-308
+
+**S336** W3C Accessibility Guidelines Working Group (editors Mary Jo Mueller, Phil Day, Daniel Montalvo) (2025). *Guidance on Applying WCAG 2 to Non-Web Information and Communications Technologies (WCAG2ICT), W3C Group Note 11 December 2025*. W3C Group Note (https://www.w3.org/TR/2025/NOTE-wcag2ict-22-20251211/). No DOI; <https://www.w3.org/TR/wcag2ict-22/>. Accessed 2026-11-30; verification: official page (Fetched the Group Note and read most of it (about 300k of 330k characters), including the interpretations of 1.3.1, 1.4.4, 1.4.11, 2.1.1, 2.4.7, 2.4.11, 2.5.8, 4.1.2, 4.1.3 and the definition mapping for CSS pixel; the text for 1.4.3 and 2.4.13 was not read.).
+
+- Claim (Key terms (web page as software program; CSS pixel); SC interpretations 1.3.1, 1.4.4, 1.4.11, 2.1.1, 2.4.7, 2.4.11, 2.5.8, 4.1.2, 4.1.3; Appendix A closed functionality): For non-web software, WCAG's 'web page' is read as a software program; programmatic determination of structure, name, role and value is achieved through platform accessibility services, so custom components must expose name, role, settable states, values, change notifications and actions there; status messages must be exposed without moving focus; keyboard operability refers to the platform's keyboard interface; software may rely on platform text scaling; CSS pixel maps to the platform's density-independent unit.
+- Method: Informative W3C Group Note interpreting WCAG for non-web ICT; not normative.
+- Limitations / opposing findings: Informative only; wording for 1.4.3 and 2.4.13 not read in this pass (presumed direct application, unverified); regulatory exclusions differ by jurisdiction.
+- Provenance / licence: W3C document cited and paraphrased; nothing copied.
+- Decision (design hypothesis): Map each WCAG target to Qt Widgets via platform accessibility (UI Automation) and Windows density-independent pixels: 24 px targets at 100% scaling scale with DPI.
+- Alternatives: Apply WCAG literally to the desktop app (CSS and web page terms do not map).
+- Test: Checklist items for 4.1.2/4.1.3 require Accessibility Insights or UIA tree inspection (manual) and Qt accessibility unit tests (automated).
+- Informs: MG-308
+
+**S337** The Qt Company (2026 (Qt 6.12 documentation)). *Qt 6 documentation: Accessibility for QWidget Applications*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/accessible-qwidget.html>. Accessed 2026-11-30; verification: official page (Fetched the page (Qt 6.12 documentation) and read the sections on QAccessibleInterface, convenience classes, roles/states/text, events, child elements, actions and plugins/factories.).
+
+- Claim (Sections: Accessibility in Qt Widgets; QAccessibleInterface; Using QAccessibleWidget/QAccessibleObject; Updating accessibility; Implementing accessibility for custom widgets; QAccessibleActionInterface; installFactory): Qt describes UI elements to assistive technology through a tree of QAccessibleInterface objects with role, state, relations and text per kind (name, value, description). After a state or value change the widget must send an accessibility event (QAccessible::updateAccessibility) after the change. Parts of a widget without their own QObject must be exposed as child elements with rectangle, role, state and text; custom widgets need their own interface, provided by a plugin or an installed factory, and actions should use standard non-localized names.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Documentation of Qt 6.12 while MidiGenesis baselines Qt 6.5+ (API present since Qt 5; re-check per version); accessible name/description setters are documented on the QWidget class page, not here.
+- Provenance / licence: Qt documentation cited and paraphrased (GFDL docs not copied).
+- Decision (design hypothesis): Implement a QAccessibleInterface for the piano roll exposing notes and keys as child elements (role, name like 'C4, bar 3 beat 1, velocity 96, track Bass, locked'), plus an accessible equivalent note list; emit value/selection events after each committed edit.
+- Alternatives: Rely only on a separate list view of notes (equivalent but loses spatial context); per-note QWidget children (rejected by the AutoCreator for performance).
+- Test: MG-530 test: QAccessible::queryAccessibleInterface on the roll returns child count equal to visible notes and a name containing pitch, position, velocity and lock state; events fire after edits.
+- Informs: MG-308
+
+**S338** The Qt Company (2026 (Qt 6.12 documentation)). *Qt 6 documentation: Accessibility (overview)*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/accessible.html>. Accessed 2026-11-30; verification: official page (Fetched the overview page and read its sections on system settings, keyboard navigation and assistive technology support.).
+
+- Claim (Overview sections: system palette and fonts; keyboard focus, navigation and shortcuts; do not rely on colour or sound alone; platform accessibility APIs): Qt widgets follow the system palette and fonts by default, support keyboard focus, navigation and shortcuts, and expose semantic structure through each platform's accessibility API; applications should not rely on colour alone or sound alone, and custom controls can expose additional information.
+- Method: Vendor documentation.
+- Limitations / opposing findings: The page does not name the Windows backend; that Qt uses UI Automation on Windows is known from Qt source and change logs (secondary, unverified on doc.qt.io).
+- Provenance / licence: Qt documentation cited and paraphrased.
+- Decision (design hypothesis): Prefer standard Qt widgets for every control except the canvas widgets; do not override the system palette in high-contrast mode; pair every colour cue with a shape, text or pattern.
+- Alternatives: Custom-styled controls throughout (loses platform accessibility and system colours).
+- Test: MG-532 test enumerates colour-coded states and asserts each has a noncolour cue; MG-541 gate.
+- Informs: MG-308
+
+**S339** The Qt Company (2026 (Qt 6.12 documentation)). *Qt 6 documentation: QStyleHints (colorScheme, accessibility) and QAccessibilityHints (contrastPreference, motionPreference)*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/qaccessibilityhints.html>. Accessed 2026-11-30; verification: official page (Fetched the QStyleHints (https://doc.qt.io/qt-6/qstylehints.html) and QAccessibilityHints class pages and read the colorScheme, accessibility, contrastPreference and motionPreference entries with their 'since' versions.).
+
+- Claim (QStyleHints::colorScheme (since 6.5), setColorScheme (6.8), accessibility() (6.10); QAccessibilityHints::contrastPreference (6.10), motionPreference (6.12)): Qt reports the system light/dark scheme from 6.5 and, from 6.10, an accessibility-hints object exposing the system contrast preference (with change signal) and, from 6.12, a motion preference; on scheme changes Qt re-reads the system palette and custom-painted widgets should react to palette change events.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: contrastPreference and motionPreference need Qt 6.10/6.12, newer than the 6.5 baseline; enum values not verified; on older Qt the Win32 high-contrast flag (S342) is the fallback.
+- Provenance / licence: Qt documentation cited and paraphrased.
+- Decision (design hypothesis): Detect high contrast via QAccessibilityHints when built with Qt >= 6.10, else via SPI_GETHIGHCONTRAST; detect reduced motion via motionPreference on >= 6.12, else keep the existing user toggle (actionReducedMotion).
+- Alternatives: Only a manual theme switch (ignores the system setting).
+- Test: MG-536/MG-533 tests: simulated contrast/motion preference changes switch the palette and disable animations; version-gated compile test.
+- Informs: MG-308
+
+**S340** Microsoft (2025 (ms.date 2025-07-14)). *UI Automation Overview (Win32)*. Microsoft Learn, Windows Accessibility documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-uiautomationoverview>. Accessed 2026-11-30; verification: official page (Fetched the overview page and read the components, element tree, properties, control patterns and events sections.).
+
+- Claim (UI Automation components; UI Automation tree (raw, control, content views); properties (Name, ControlType); control patterns; events): UI Automation gives assistive technology and test tools programmatic access to UI elements arranged in a tree rooted at the desktop; providers expose properties such as Name and ControlType and control patterns describing behaviour, and clients subscribe to events; the Inspect tool shows the tree views.
+- Method: Vendor platform documentation.
+- Limitations / opposing findings: Platform overview only; does not describe Qt's mapping; AutomationId wording not on this page.
+- Provenance / licence: Microsoft documentation cited and paraphrased.
+- Decision (design hypothesis): Verify MidiGenesis accessibility at the UIA level (Name and ControlType of every interactive element, piano roll children visible in the control view) rather than only at the Qt API level.
+- Alternatives: Rely on Qt-level unit tests only (cannot prove what Narrator receives).
+- Test: MG-540 manual review with Inspect or Accessibility Insights records UIA Name/ControlType for the checklist elements (owner/manual, labelled as such).
+- Informs: MG-308
+
+**S341** Microsoft (2026 (living support pages; undated)). *Complete guide to Narrator: Appendix B Narrator keyboard commands and touch gestures; Chapter 3 Using scan mode*. Microsoft Support. No DOI; <https://support.microsoft.com/en-us/help/22806>. Accessed 2026-11-30; verification: official page (Fetched Appendix B (help/22806), Chapter 2 Narrator basics (help/22808), Chapter 3 Using scan mode (help/22809) and the standard keyboard layout page.).
+
+- Claim (Appendix B General commands; Chapter 3 scan mode; Standard keyboard layout): Narrator starts and stops with Windows logo key + Ctrl + Enter; the Narrator key is Caps Lock or Insert; scan mode toggles with Narrator + Space and moves with arrow keys; commands read the window title, the current item and repeat the last phrase; Ctrl stops reading.
+- Method: Vendor end-user documentation.
+- Limitations / opposing findings: Commands differ between standard and legacy layouts; pages undated; Narrator behaviour with a given Qt version is not documented here.
+- Provenance / licence: Microsoft documentation cited and paraphrased.
+- Decision (design hypothesis): Define a Narrator smoke script (start Narrator, Tab through the main window, read current item on the piano roll and note list, trigger a status message) as an optional owner/manual check.
+- Alternatives: NVDA or JAWS screen readers (third-party; not required by the AutoCreator).
+- Test: MG-540 manual Narrator review recorded as manual evidence only, never as automated pass.
+- Informs: MG-308
+
+**S342** Microsoft (2025 (ms.date 2025-07-14)). *High contrast parameter (SPI_GETHIGHCONTRAST)*. Microsoft Learn, Windows Accessibility documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/winauto/high-contrast-parameter>. Accessed 2026-11-30; verification: official page (Fetched the page and read the guidance for applications.).
+
+- Claim (High contrast parameter: detecting the mode and rendering guidance): Applications check SystemParametersInfo with SPI_GETHIGHCONTRAST at startup and on WM_SYSCOLORCHANGE; when the HCF_HIGHCONTRASTON flag is set they should map colours to system foreground/background pairs (window text on window, button text on button face), avoid images behind text and draw multicolour images in the text colours.
+- Method: Vendor platform documentation.
+- Limitations / opposing findings: Win32 guidance; Qt applications reach it through Qt's palette handling or a direct Win32 call (platform code outside mg_core).
+- Provenance / licence: Microsoft documentation cited and paraphrased.
+- Decision (design hypothesis): When Windows high contrast is on, use the system palette pairs instead of MidiGenesis theme colours and convey track identity by labels and patterns, since track colours collapse to system colours.
+- Alternatives: Keep the app's own high-contrast theme regardless of the system theme (conflicts with the user's chosen system colours).
+- Test: MG-533 test: with a simulated high-contrast flag the roll uses palette Window/WindowText/Highlight pairs; owner check in the four Windows contrast themes.
+- Informs: MG-308
+
+**S343** Microsoft (2026 (ms.date 2026-08-29)). *Contrast themes (Windows apps design guidance)*. Microsoft Learn, Windows apps design: accessibility. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes>. Accessed 2026-11-30; verification: official page (Fetched the page and read the sections on built-in themes, system colour pairs and testing.).
+
+- Claim (Contrast themes: built-in themes, system colour pairs, testing guidance): Windows contrast themes use a constrained palette with typically at least 7:1 contrast; there are four built-in themes (Aquatic, Desert, Dusk, Night sky), toggled with Left Alt + Left Shift + Print Screen; apps should use the system colour pairs (window/window text, highlight/highlight text, button face/button text, hotlight for links, gray text for disabled) and never mix incompatible pairs or hard-code colours, and should test in all four themes.
+- Method: Vendor design guidance.
+- Limitations / opposing findings: Written for WinUI/Windows App SDK; Qt Widgets must apply it through the palette; detection API on this page is WinUI-specific.
+- Provenance / licence: Microsoft documentation cited and paraphrased.
+- Decision (design hypothesis): Add the four contrast themes to the owner/manual test matrix and forbid hard-coded colours in custom painting outside theme tokens.
+- Alternatives: Test only the app's own dark/light/high-contrast themes (misses system themes).
+- Test: MG-533 automated lint: no literal QColor in custom paint code outside the theme token file; manual check in four contrast themes.
+- Informs: MG-308
+
+**S344** Microsoft (2026 (undated page)). *Accessibility Insights for Windows: overview (Live Inspect, FastPass, Color Contrast Analyzer)*. accessibilityinsights.io documentation. No DOI; <https://accessibilityinsights.io/docs/windows/overview/>. Accessed 2026-11-30; verification: official page (Fetched the overview page and read the feature descriptions.).
+
+- Claim (Overview: Live Inspect, FastPass, Color contrast analyzer, Event monitor): Accessibility Insights for Windows is built on UI Automation; Live Inspect shows UIA properties, patterns and the element tree; FastPass runs automated checks against more than 60 requirements plus a tab-stop test in a few minutes; it includes a colour contrast analyzer and an event monitor.
+- Method: Vendor tool documentation.
+- Limitations / opposing findings: Passing automated checks does not establish conformance or usability; tool is optional and user-installed (no automatic download by MidiGenesis).
+- Provenance / licence: Microsoft documentation cited and paraphrased; tool not bundled.
+- Decision (design hypothesis): Recommend FastPass and Live Inspect as the manual review instruments for MG-540, results recorded as manual evidence with tool version.
+- Alternatives: Windows SDK Inspect only (no automated rule set).
+- Test: MG-540 records FastPass output (manual run) separately from CTest results.
+- Informs: MG-308
 
 
 ## Feature-to-evidence map (MG-137..MG-301)

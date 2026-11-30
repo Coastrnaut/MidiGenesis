@@ -21,6 +21,7 @@ DOCS = {
     "MG-305": "usability-heuristics.md",
     "MG-306": "daw-editing.md",
     "MG-307": "music-co-creation.md",
+    "MG-308": "accessibility.md",
 }
 
 
@@ -320,6 +321,36 @@ class Round3ResearchCheckTest(unittest.TestCase):
             return t[:a] + "".join(sec) + t[b:]
         self.edit_note(root, "MG-307", one)
         self.assertFails(root, "MG-307", "needs at least 2 studies")
+
+    # ------------------------------------------------------------------ MG-308 profile
+    def test_mg308_wrong_ratio(self):
+        root = self.make_root()
+        def bump(t):
+            m = re.search(r"^(\| C01 \|(?:[^|\n]*\|){3}) (\d+\.\d\d):1 \|", t, flags=re.M)
+            v = float(m.group(2)) + 0.5
+            return t[:m.start()] + m.group(1) + f" {v:.2f}:1 |" + t[m.end():]
+        self.edit_note(root, "MG-308", bump)
+        self.assertFails(root, "MG-308", "C01: stated ratio")
+
+    def test_mg308_wrong_result(self):
+        root = self.make_root()
+        def flip(t):
+            m = re.search(r"^\| C01 \|.*$", t, flags=re.M)
+            row = m.group(0)
+            row = row.replace("| meets |", "| below |") if "| meets |" in row else row.replace("| below |", "| meets |")
+            return t[:m.start()] + row + t[m.end():]
+        self.edit_note(root, "MG-308", flip)
+        self.assertFails(root, "MG-308", "C01: result")
+
+    def test_mg308_missing_criterion(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-308", lambda t: t.replace("2.5.7", "2.5.x"))
+        self.assertFails(root, "MG-308", "criterion 2.5.7 not covered")
+
+    def test_mg308_unlabelled_test(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-308", lambda t: re.sub(r"^(\| A11Y-01 \|(?:[^|\n]*\|){4}) (Automated|Manual):", r"\1 Someday:", t, count=1, flags=re.M))
+        self.assertFails(root, "MG-308", "A11Y-01: Test must start")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
