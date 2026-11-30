@@ -155,3 +155,36 @@ it (`refine.constraint_violated`).
 - **Errors**: `refine.bad_config`, `refine.constraint_violated`, `refine.invalid_result` (defensive audit),
   `mutation.unknown_op`, `mutation.bad_target`.
 - Refinement optimizes only the supplied objective; it makes no claim of musical improvement.
+
+# Critic-guided evolution (MG-281)
+
+Qt-free API: `include/midigenesis/evolution/critic_guided.h`. Tests: `tests/unit/test_critic_guided.cpp`.
+
+- **Critique schema** `midigenesis.critique` v1: `source` (`offline`, `mock` or `model`), optional `provider` and
+  `model`, and 0..64 findings. Each finding has `id` (1..64 chars, unique), `area` (melody, rhythm, harmony,
+  arrangement, expression), `track` (-1 = any unlocked track), 0-based `startBar`, `bars` >= 1, `severity` in
+  [0, 1], optional registered `metric` and `text` (<= 500 chars). `critiqueFromJson` is strict (unknown keys,
+  wrong types and out-of-range values give `critique.invalid`); `critiqueJsonSchema()` is the same contract as a
+  JSON Schema for a provider's structured output. No provider is called here: a real Claude critique arrives as
+  JSON through the owner-enabled provider path.
+- **Conversion** (`critiqueToOperators`): each finding becomes an MG-277 target (track, bars) plus the catalog
+  operators of its family (melody -> motif, rhythm -> rhythm, harmony -> harmony, arrangement -> arrangement,
+  expression -> expression; pitched-only operators dropped on drum tracks), weighted by severity. Unusable
+  findings are kept as rejections: `bad_region`, `locked`, `no_operator`, `zero_severity`.
+- **Offline critic** (`offlineCritique`): flagged bar and track slices of MG-272 metric localization become
+  findings (severity = flag confidence), ranked by severity, at most 64.
+- **Arms**: guided search draws a finding by severity and one of its operators uniformly and applies it inside
+  the finding's region; the random baseline draws uniformly from the whole catalog with an automatic whole-piece
+  target. Both use the same loop: one proposal = one budget unit (refused proposals count), keep a proposal only
+  when the fitness rises by more than 1e-12.
+- **Ablation** (`runCriticAblation`): both arms for every seed on the same start, fitness, seed and budget; per
+  seed start, final, improvement, proposals, evaluations, accepted and refused; mean improvement per arm and the
+  guided arm's wins/ties/losses (tie within 1e-9). `ablationToJson` writes offline results and real-provider
+  results in separate sections. Only a critique with source `model` fills `real_provider`; otherwise it reads
+  "not run". Mock critiques are labelled "protocol test, not a real model".
+- **Reference fixture result** (8 seeds, 80 proposals, test fitness = negative excess lead leap size, critique
+  pointing at the leap bars): guided mean improvement 126.1, random 120.4, guided wins 3 / ties 0 / losses 5. The
+  mean favours the guided arm, but random mutation wins on most seeds: whole-piece contour operators also reach
+  the leap bars. This is a synthetic fitness comparison, not a measure of musical quality, and no significance
+  test is claimed.
+- **Errors**: `critique.invalid`, `critic.bad_config`, `critic.no_operators`, `critic.cancelled`.
