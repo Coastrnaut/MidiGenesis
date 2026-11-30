@@ -52,3 +52,8 @@ Notation-oriented MusicXML for notes, meter, key and parts with ties across barl
 ## Assumptions
 
 - Real devices and DAWs are verified separately; automated tests do not claim them.
+
+## Schema validation update (2026-11-30)
+
+The owner approved obtaining the official MusicXML 4.0 XSD. Exported MusicXML is now validated against it with
+MSXML 6 (part of Windows, offline) in CTest `export.musicxml_xsd`; a deliberately invalid copy must be rejected.
