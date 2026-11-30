@@ -1,0 +1,84 @@
+﻿# MG-186 red phase (stub registerInspectionTools, tests written first)
+# source revision: 496045fbbfc9724b52ba8149cbd67a2f21f9fbe2 + uncommitted MG-186 test files
+# 2026-11-30T11:09:40.3553418-05:00
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.4s)
+-- Generating done (6.9s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a1868057dddcdd166/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  inspection_tools.cpp
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\Release\mg_mcp.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a1868057dddcdd166/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mcp_inspection
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a1868057dddcdd166/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a1868057dddcdd166/tests/CMakeLists.txt
+  test_mcp_inspection.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_mcp_inspection.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mcp_inspection.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\Release\mg_mcp.lib
+  1>Automatic MOC and UIC for target mcp_core_check
+  mcp_check.cpp
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\mcp_core_check.exe
+build exit=0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1868057dddcdd166/build/windows-msvc
+    Start  3: core.mcp_standalone
+    Start 39: test_mcp_inspection
+1/2 Test #39: test_mcp_inspection ..............***Failed    0.08 sec
+A crash occurred in C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mcp_inspection.exe.
+Function time: 3ms Total time: 3ms
+
+Exception address: 0x00007FFD7F60569A
+Exception code   : 0xe06d7363
+Nearby symbol    : RaiseException
+
+Stack:
+#  1: QTest::CrashHandler::prepareStackTrace() - 0x00007FFD20029F50
+#  2: UnhandledExceptionFilter() - 0x00007FFD7F64F8B0
+#  3: strncpy() - 0x00007FFD8237C790
+#  4: _C_specific_handler() - 0x00007FFD823376A0
+#  5: _chkstk() - 0x00007FFD8237AAA0
+#  6: RtlWow64GetCurrentMachine() - 0x00007FFD822D6330
+#  7: RtlRaiseException() - 0x00007FFD82229DB0
+#  8: RaiseException() - 0x00007FFD7F605610
+#  9: Unable to obtain symbol
+# 10: RtlCaptureContext2() - 0x00007FFD82336D40
+# 11: QTest::qRun() - 0x00007FFD2000B5B0
+# 12: QTest::qExec() - 0x00007FFD20008B60
+# 13: Unable to obtain symbol
+# 14: Unable to obtain symbol
+# 15: BaseThreadInitThunk() - 0x00007FFD8006DD90
+# 16: RtlUserThreadStart() - 0x00007FFD822D9C30
+
+
+2/2 Test  #3: core.mcp_standalone ..............Exit code 0xc0000409***Exception:   3.05 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   3.11 sec
+
+The following tests FAILED:
+	  3 - core.mcp_standalone (Exit code 0xc0000409)
+	 39 - test_mcp_inspection (Failed)
+ctest : Errors while running CTest
+At line:1 char:1030
++ ...  utf8 $log; ctest --preset windows-msvc-release -R "test_mcp_inspecti ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ctest exit=8
