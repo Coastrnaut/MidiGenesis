@@ -1,0 +1,62 @@
+# Calibration Quality Checklist: MG-273 Metric calibration
+
+**Purpose**: Unit tests for the requirements text of metric calibration.
+**Created**: 2026-11-30
+**Defaults (autonomous run)**: depth Standard; audience PR reviewer (lead); focus held-out calibration, no maximize-everything objective and reported confidence, plus provenance, offline, dependency and regression constraints.
+
+Ownership: `[x]` means the reviewer judged the requirement-quality criterion satisfied; not implementation status. `/speckit-implement` reads checklist state but does not modify markers.
+
+## Requirement Completeness
+
+- [x] CHK001 Is the reference set fully specified (styles, number of pieces, construction rules, labels, provenance)? [Completeness, Spec §Clarifications, §FR-001]
+- [x] CHK002 Is the split rule fixed before calibration and stated exactly? [Completeness, Spec §Clarifications]
+- [x] CHK003 Are all distribution fields (counts, min, max, mean, quantiles) and the quantile definition specified? [Completeness, Spec §FR-002]
+- [x] CHK004 Is the band formula including margin and clamping specified? [Completeness, Spec §Clarifications]
+- [x] CHK005 Is the insufficient-data rule (minimum known values) specified, with its fallback for interpretation? [Completeness, Spec §Edge Cases]
+- [x] CHK006 Are the sweep perturbations, step range and per-metric outputs specified? [Completeness, Spec §FR-005]
+- [x] CHK007 Are all error codes and their triggers listed? [Completeness, Spec §FR-006]
+
+## Requirement Clarity
+
+- [x] CHK008 Is "held-out calibration" defined as bands derived only from calibration-split values plus a reported coverage on held-out values? [Clarity, Spec §US2]
+- [x] CHK009 Is the confidence formula stated with its range and its dependence on sample size? [Clarity, Spec §FR-003]
+- [x] CHK010 Is the calibrated fit defined so that it is highest inside the band and decreasing on both sides? [Clarity, Spec §FR-004]
+- [x] CHK011 Is the invariant/sensitive classification threshold quantified? [Clarity, Spec §Clarifications]
+- [x] CHK012 Is it unambiguous which metrics are calibrated (symbolic) and which are excluded (audio) and why? [Clarity, Spec §Edge Cases]
+
+## Requirement Consistency
+
+- [x] CHK013 Is the relationship between calibrated bands and the existing advisory style table consistent (table unchanged, calibrated interpretation separate)? [Consistency, Spec §FR-007]
+- [x] CHK014 Do the style names of the reference set match the style vocabulary already used by the product? [Consistency, Spec §Clarifications]
+- [x] CHK015 Are "duplicate" and "overlapping" reference ids treated by one consistent rule and error code? [Consistency, Spec §FR-006, §Clarifications]
+
+## Acceptance Criteria Quality
+
+- [x] CHK016 Is "no maximize-everything objective" expressed as measurable conditions (fit above band lower than inside; maximum vector vs median vector)? [Measurability, Spec §SC-003]
+- [x] CHK017 Is held-out independence measurable (bands identical when a held-out piece changes)? [Measurability, Spec §SC-002]
+- [x] CHK018 Is coverage of all symbolic metrics for all styles measurable? [Measurability, Spec §SC-001]
+- [x] CHK019 Is an independent oracle for quantiles, bands and coverage required? [Gap, Plan]
+
+## Scenario and Edge Case Coverage
+
+- [x] CHK020 Are unknown metric values excluded from distributions and never treated as zero? [Coverage, Spec §Edge Cases]
+- [x] CHK021 Is the case of identical reference values (zero-width quantile range) addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK022 Are empty reference sets and styles without calibration pieces addressed? [Exception Flow, Spec §US2]
+- [x] CHK023 Is the case of no held-out known values for a target (coverage undefined) addressed? [Edge Case, Data model]
+- [x] CHK024 Are invalid sweep options addressed? [Exception Flow, Spec §US4]
+
+## Honesty, Provenance and Non-Functional Constraints
+
+- [x] CHK025 Does the spec state that bands describe the synthetic references, not real-world genres or quality? [Assumption, Spec §Assumptions]
+- [x] CHK026 Does the spec exclude human ratings, listening data and the protocol's sealed held-out prompts? [Assumption, Spec §Assumptions, §Edge Cases]
+- [x] CHK027 Are offline operation, no new dependency and no network access stated? [Non-Functional, Spec §Assumptions]
+- [x] CHK028 Are lock invariants addressed (read-only analysis; perturbations act on copies)? [Coverage, Spec §Assumptions, Plan]
+- [x] CHK029 Are the cited sources recorded with claims, limitations and provenance? [Traceability, Research]
+- [x] CHK030 Is preservation of the frozen baseline, registry count and existing tests required? [Regression, Spec §FR-007, §SC-005]
+- [x] CHK031 Is a performance bound for the built-in calibration stated? [Non-Functional, Plan]
+- [x] CHK032 Is required native evidence (Debug, Release, core-only, red-phase log) specified? [Evidence, Plan]
+
+## Notes
+
+- Generated by `/speckit-checklist` in an autonomous run; all items left unchecked for the lead reviewer.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; spot-checked the fixed held-out split, the definition-7 quantile bands with margin, the confidence cap (at most 0.3 on 12 variants per style) and the explicit statement that bands describe synthetic references only (no human data, sealed held-out prompts unread). Register ids S088/S089 assigned in the agent branch were renumbered to S110/S111 at merge (clash with MG-238 sources).

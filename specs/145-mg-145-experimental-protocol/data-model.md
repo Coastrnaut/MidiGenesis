@@ -1,0 +1,7 @@
+# Data model: MG-145
+
+- `index.json`: `{schema "midigenesis.protocol-index", version 1, versions: [{version, file, status "draft"|"frozen", sha256?, frozen_utc?, frozen_by}]}`. `sha256` is required when frozen, computed over the file with CRLF normalised to LF.
+- `preregistration-vN.json`: `{schema "midigenesis.preregistration", version N, predecessor (N-1 or null), rationale, hypotheses[{id, statement, outcomes[]}], outcomes[{id, kind "metric"|"human", metric?|scale?, primary bool, direction?}], human_scales[{id, question, levels}], arms[{id, kind "baseline"|"ablation"|"system", reference?, changes[]}], blinding{...}, sample_size{min_pairs_per_comparison, seeds}, analysis{test, alpha, correction, effect_size, bootstrap}, holdout{file, sha256, min_fraction}, tuning_paths[]}`
+- Prompt files: `{schema "midigenesis.prompts", set "tuning"|"holdout", prompts[{id "P###", text, hints{genre?, tempo?}}]}`
+- Reproducibility manifest: `{schema "midigenesis.repro-manifest", source_revision (40 hex), preregistration_version, arm, prompt_id, seed (int), engine_versions{}, metric_registry_version, outputs[{path, sha256}]}`
+- `human-evidence.json`: `{schema "midigenesis.human-evidence", status "pending"|"collected", studies[{id, preregistration_version, provenance "owner-run", raters, results}]}`. Status pending requires an empty studies list. Any study whose provenance is not "owner-run" is refused.

@@ -1,0 +1,8 @@
+{
+  "schema": "midigenesis.batch",
+  "items": [
+    {"name": "Trance full length", "preset": "progressive_trance", "seed": 2026},
+    {"name": "Techno short", "preset": "techno", "seed": 7, "form": "intro:8,groove:16,break:8,drop:16,outro:8"},
+    {"name": "Synthwave sketch", "preset": "synthwave", "seed": 84, "form": "verse:8,chorus:8,verse2:8,chorus2:8"}
+  ]
+}

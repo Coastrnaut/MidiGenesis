@@ -1,0 +1,126 @@
+#pragma once
+// Generator registry (MG-051) and mathematical composition engines (MG-052..MG-058).
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "midigenesis/generators/generators.h"
+
+namespace mg::gen {
+
+// ---------------- MG-051 registry ----------------
+struct ParamSpec { std::string name; double min; double max; double def; std::string description; };
+struct StrategyInfo {
+    std::string id;           // stable, unique, snake_case
+    std::string name;
+    int version = 1;
+    std::string category;     // melody, rhythm, harmony, bass, texture, drums, math, serial, ...
+    std::vector<TrackRole> roles;
+    std::string description;
+    std::string provenance;   // origin of the method (literature / original), never copied code
+    std::vector<ParamSpec> params;
+};
+struct StrategyInput {
+    Context ctx;
+    TrackRole role = TrackRole::Lead;
+    int startBar = 0;
+    int bars = 8;
+    int low = 55, high = 84;
+    std::map<std::string, double> params;  // validated & defaulted by the registry
+    double param(const std::string& name) const;
+};
+using StrategyFn = std::function<Result<std::vector<Note>>(const StrategyInput&, RandomStream&)>;
+
+class GeneratorRegistry {
+public:
+    Status add(StrategyInfo info, StrategyFn fn);
+    Status setEnabled(const std::string& id, bool enabled);
+    bool enabled(const std::string& id) const;
+    bool contains(const std::string& id) const;
+    Result<StrategyInfo> info(const std::string& id) const;
+    std::vector<StrategyInfo> list(bool includeDisabled = false) const;
+    // Validates parameters (unknown/out-of-range rejected), fills defaults, runs with a substream named by id.
+    // substreamById=false runs every strategy on the same stream (used by the catalog alias check).
+    Result<std::vector<Note>> run(const std::string& id, StrategyInput input, const RandomStream& seedStream, bool substreamById = true) const;
+    std::size_t size() const { return entries_.size(); }
+    static const GeneratorRegistry& builtin();  // the documented catalog (MG-059)
+
+private:
+    struct Entry { StrategyInfo info; StrategyFn fn; bool enabled = true; };
+    std::vector<Entry> entries_;
+    const Entry* find(const std::string& id) const;
+    Entry* find(const std::string& id);
+};
+void registerBuiltinStrategies(GeneratorRegistry& r);  // implemented in catalog.cpp
+
+// Catalog fixtures (MG-059): standard input per strategy and a stable output fingerprint.
+Context catalogFixtureContext();                           // D minor, 128 BPM, 4/4, i-VI-III-VII over 8 bars
+StrategyInput catalogFixtureInput(const StrategyInfo& s);  // range chosen from the strategy's first role
+std::string catalogFingerprint(const std::vector<Note>& notes);  // SHA-256 of canonical note list
+inline constexpr std::uint64_t kCatalogFixtureSeed = 2026;
+
+// ---------------- MG-052 fractal ----------------
+struct FractalSpec { int depth = 3; int branching = 2; std::size_t maxEvents = 512; double keepProbability = 0.85; };
+// Recursively subdivides [start, start+span) into `branching` parts per level; returns leaf segments (start, duration, level).
+struct Segment { Tick start; Tick duration; int level; int path; };
+Result<std::vector<Segment>> fractalSubdivide(Tick start, Tick span, const FractalSpec& s, RandomStream& rng);
+std::vector<bool> cantorRhythm(int levels);  // 3^levels steps, middle thirds removed
+
+// ---------------- MG-053 integer sequences ----------------
+namespace seq {
+std::vector<std::int64_t> fibonacci(int n);
+std::vector<std::int64_t> lucas(int n);
+std::vector<std::int64_t> tribonacci(int n);
+std::vector<std::int64_t> pell(int n);
+std::vector<std::int64_t> padovan(int n);
+std::vector<std::int64_t> catalan(int n);
+std::vector<std::int64_t> primes(int n);
+std::vector<std::int64_t> collatz(std::int64_t start, int maxLen);
+std::vector<int> thueMorse(int n);
+std::vector<int> rudinShapiro(int n);
+std::vector<int> kolakoski(int n);
+std::vector<std::int64_t> golomb(int n);
+std::vector<std::int64_t> recaman(int n);
+std::vector<double> vanDerCorput(int n, int base);
+std::vector<int> fibonacciWord(int n);
+std::vector<std::int64_t> sternDiatomic(int n);
+std::vector<std::int64_t> norgard(int n);  // Per Nørgård infinity series
+std::vector<std::int64_t> lookAndSayLengths(int n);
+}  // namespace seq
+// Normalizing maps from sequences to musical values.
+std::vector<int> mapToDegrees(const std::vector<std::int64_t>& v, int span);         // v mod span, then centered
+std::vector<Tick> mapToDurations(const std::vector<std::int64_t>& v, const std::vector<Tick>& palette);
+std::vector<int> mapToAccents(const std::vector<int>& bits, int low, int high);
+
+// ---------------- MG-054 cellular automata ----------------
+std::vector<std::vector<int>> elementaryCA(int rule, int width, int generations, const std::vector<int>& init = {});
+std::vector<std::vector<int>> lifeSteps(std::vector<std::vector<int>> grid, int steps);  // toroidal
+Result<std::vector<std::vector<int>>> boundedGrid(int width, int height, std::size_t maxCells = 65536);
+
+// ---------------- MG-055 chaotic systems ----------------
+struct Vec3 { double x, y, z; };
+struct AttractorSpec { std::string system = "lorenz"; double a = 10, b = 28, c = 8.0 / 3.0; double dt = 0.01; int steps = 1000; Vec3 init{1, 1, 1}; };
+Result<std::vector<Vec3>> attractor(const AttractorSpec& s);  // lorenz, rossler; RK4; bounded params; NaN/inf refused
+Result<std::vector<double>> discreteMap(const std::string& map, double r, double x0, int steps, double y0 = 0.0);  // logistic, tent, henon (x)
+std::vector<int> mapToPitches(const std::vector<double>& v, int low, int high, const Context& ctx);  // normalize -> scale pitches
+
+// ---------------- MG-056 L-systems ----------------
+struct LSystem { std::string axiom; std::map<char, std::string> rules; };
+Result<std::string> expandLSystem(const LSystem& l, int depth, std::size_t maxLength = 100000);
+// Turtle interpretation: F/G note, f rest, + up a degree, - down a degree, [ push, ] pop, > double duration, < halve.
+Result<std::vector<Note>> interpretLSystem(const std::string& s, Tick start, Tick unit, Tick limit, const Context& ctx, int tonicPitch, std::size_t maxEvents = 4096);
+
+// ---------------- MG-057 probability ----------------
+Result<int> weightedIndex(const std::vector<double>& w, RandomStream& rng);  // typed error for impossible weights
+double sampleDistribution(const std::string& name, double a, double b, RandomStream& rng);  // uniform, gaussian, exponential, triangular, poisson
+int zipf(int n, double s, RandomStream& rng);  // 1..n
+std::vector<int> constrainedWalk(int start, int steps, int low, int high, int maxStep, int maxRepeats, RandomStream& rng);
+std::vector<double> pinkNoise(int n, int rows, RandomStream& rng);  // Voss-McCartney
+
+// ---------------- MG-058 ambience ----------------
+struct AmbienceSpec { int startBar = 0; int bars = 32; int low = 36, high = 96; double maxNotesPerBar = 6.0; double drone = 1.0; double swells = 0.5; double sparkle = 0.3; };
+Result<std::vector<Note>> generateAmbience(const AmbienceSpec& s, const Context& ctx, RandomStream& rng);
+
+}  // namespace mg::gen

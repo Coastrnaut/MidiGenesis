@@ -1,0 +1,14 @@
+{
+  "schema": "midigenesis.campaign",
+  "version": 1,
+  "name": "cli small campaign",
+  "timeBudgetSeconds": 0,
+  "evolution": {"population": 4, "generations": 2, "survivors": 2, "elites": 1, "diversityWeight": 0.3,
+                "mutationRate": 0.8, "crossoverRate": 0.3, "stagnationLimit": 2},
+  "jobs": [
+    {"id": "synthwave-1", "preset": "synthwave", "seed": 1, "form": "intro:4,verse:4,outro:4", "evolutionSeed": 11},
+    {"id": "techno-1", "preset": "techno", "seed": 2, "form": "intro:4,drop:4,outro:4", "evolutionSeed": 12},
+    {"id": "jazz-1", "preset": "jazz", "seed": 3, "form": "a1:4,b:4,a2:4", "evolutionSeed": 13},
+    {"id": "ambient-1", "preset": "ambient", "seed": 4, "form": "a:4,b:4", "evolutionSeed": 14}
+  ]
+}

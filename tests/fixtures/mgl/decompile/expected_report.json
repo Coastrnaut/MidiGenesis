@@ -1,0 +1,19 @@
+{
+  "_comment": "Hand-written expected report for rich_composition.json (MG-158): one diagnostic per kind, count in the message prefix 'N '.",
+  "diagnostics": [
+    {"code": "mgl.decompile.pressure", "severity": "warning", "count": 2, "path": "/tracks/0/controls/4"},
+    {"code": "mgl.decompile.program_change", "severity": "warning", "count": 1, "path": "/tracks/0/controls/6"},
+    {"code": "mgl.decompile.overlap", "severity": "warning", "count": 1, "path": "/tracks/0/notes/4"},
+    {"code": "mgl.decompile.duplicate_control", "severity": "warning", "count": 1, "path": "/tracks/0/controls/2"},
+    {"code": "mgl.decompile.lock", "severity": "note", "count": 4, "path": "/sections/1"},
+    {"code": "mgl.decompile.motif", "severity": "note", "count": 2, "path": "/motifs/0"},
+    {"code": "mgl.decompile.key_change", "severity": "note", "count": 1, "path": "/keyChanges/0"},
+    {"code": "mgl.decompile.mute_solo", "severity": "note", "count": 1, "path": "/tracks/1"},
+    {"code": "mgl.decompile.engine", "severity": "note", "count": 1, "path": "/tracks/2/engine"},
+    {"code": "mgl.decompile.metadata", "severity": "note", "count": 1, "path": "/metadata"},
+    {"code": "mgl.decompile.chord_split", "severity": "note", "count": 1, "path": "/chords/0"},
+    {"code": "mgl.decompile.rename", "severity": "note", "count": 3, "path": "/sections/0/label"},
+    {"code": "mgl.decompile.section_fill", "severity": "note", "count": 2, "path": "/sections"}
+  ],
+  "absent": ["mgl.decompile.unrepresentable", "mgl.decompile.chord", "mgl.decompile.sections"]
+}

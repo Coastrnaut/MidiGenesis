@@ -1,0 +1,6 @@
+MGL 1
+// MG-152 fixture: key-relative progression in 4/4 with a locked opening and an authentic cadence goal.
+KEY D_MINOR
+METER 4/4
+SECTION A 4 BARS { HARMONY main }
+HARMONY main { i | VI | iv V7 | i ; VOICING CLOSE; CADENCE AUTHENTIC; LOCK BARS 1..2 }

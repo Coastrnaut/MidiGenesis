@@ -1,0 +1,30 @@
+MGL 1
+/* Every MGL v1 construct including the MG-152..155 additions, written loosely. */
+PICKUP 1/8
+PPQ 960
+COMPOSITION "Tab\there \"q\" \\ é"
+KEY F#_dorian
+METER 3/4
+METER 7/8 AT BAR 9
+TEMPO 90 BPM
+TEMPO 96.5 BPM AT BAR 9 BEAT 5/2
+SECTION A 8 BARS { HARMONY verse_prog; TENSION 0.25; ENERGY 0.2 TO 0.6; TYPE verse }
+SECTION B 8 BAR
+HARMONY verse_prog { i | iv V7/V | [ VI | [ #ivo ] x2 ] x3 ; LOCK BARS 2..3; LOCK BARS 1..1; MODULATE A_minor AT BAR 3; CADENCE half AT BAR 2; VOICING drop2 }
+THEME BASE { TRANSFORM transpose -2; TRANSFORM augment 3/2; RHYTHM 1/8t 1/8t3:2 2/16t 1/4.; INTERVALS F#4 2 R -3 }
+THEME VAR FROM BASE { TRANSFORM INVERT F#4; DEVELOPMENT retrograde_inversion; TRANSFORM FRAGMENT 1..2 }
+PHRASE P { BASE; REST 1/4; VAR transpose 12 retrograde }
+TRACK BASS {
+  IN B { MUTE; VARIATION 0.1; PARAM swing = 0.5; DENSITY 0.75; ENGINE bass_walking }
+  DENSITY 0.5
+  INSTRUMENT electric_bass
+  PROGRAM 33; CHANNEL 2
+  SECTIONS A, B
+  REGISTER F#1..F#3
+  FOLLOW HARMONY verse_prog
+  ROLE bass
+  ENGINE bass_octave
+}
+TRACK ECHO { PARAM rest = 0.2; PARAM density = 2.5; VARIATION 0.1; THEME VAR; FOLLOW TRACK BASS; ROLE lead; ENGINE contour_arch }
+// patches
+PATCH TRACK ECHO BARS 2..3 { CLEAR; NOTE C#5 AT BAR 2 BEAT 3/2 LENGTH 1/8 VELOCITY 96 ARTICULATION staccato; VELOCITY 70; ARTICULATION legato; CC 64 = 127 AT BAR 3 BEAT 1; BEND -200 AT BAR 3 BEAT 2 }

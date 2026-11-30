@@ -1,0 +1,180 @@
+// MG-270 originality and diversity measurements (see diversity.h). Units are kept as explicit token tuples
+// (no hashing) so matches are exact and inspectable. Concepts: interval / inter-onset-ratio n-grams
+// (Doraisamy & Rueger 2003), k-NN coverage (Naeem et al. 2020), intra/inter-set distances (Yang & Lerch 2020).
+// Independent implementation; Qt-free; no I/O.
+#include "midigenesis/analysis/diversity.h"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+namespace mg::analysis {
+
+const char* const kSimilarityDisclaimer =
+    "Similarity measurement of shared symbolic interval/rhythm units against the given batch and the project's own references only; "
+    "not a legal determination of originality, infringement or non-infringement.";
+
+namespace {
+bool pitchedTrack(const Track& t) { return t.role != TrackRole::Drums && t.role != TrackRole::Percussion; }  // metric-family policy
+
+std::vector<Note> skyline(const Track& t) {
+    std::map<Tick, Note> top;
+    for (const auto& n : t.notes) {
+        if (n.duration <= 0) continue;
+        auto it = top.find(n.start);
+        if (it == top.end() || n.pitch > it->second.pitch) top[n.start] = n;
+    }
+    std::vector<Note> line;
+    for (auto& [tick, n] : top) line.push_back(n);
+    return line;
+}
+
+double jaccard(const InvariantFingerprint& a, const InvariantFingerprint& b, std::size_t* shared) {
+    std::size_t inter = 0;
+    for (const auto& [u, occ] : a.units) if (b.units.count(u)) ++inter;
+    if (shared) *shared = inter;
+    std::size_t uni = a.units.size() + b.units.size() - inter;
+    return uni ? double(inter) / double(uni) : 0.0;
+}
+
+bool approvedProvenance(const std::string& p) {
+    return p == "original" || (p.rfind("project:fixture:", 0) == 0 && p.size() > 16) || (p.rfind("project:output:", 0) == 0 && p.size() > 15);
+}
+}  // namespace
+
+InvariantFingerprint invariantFingerprint(const Composition& c, int unitSteps) {
+    InvariantFingerprint f;
+    f.unitSteps = unitSteps;
+    if (unitSteps < 1) return f;
+    const std::size_t k = static_cast<std::size_t>(unitSteps);
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        const Track& t = c.tracks[ti];
+        if (!pitchedTrack(t)) continue;
+        auto line = skyline(t);
+        if (line.size() < k + 2) continue;
+        std::vector<FingerprintStep> steps;  // steps[j] is the step into note j + 2
+        for (std::size_t i = 2; i < line.size(); ++i) {
+            double ratio = double(line[i].start - line[i - 1].start) / double(line[i - 1].start - line[i - 2].start);
+            int rhythm = std::clamp(static_cast<int>(std::lround(2.0 * std::log2(ratio))), -6, 6);
+            steps.push_back({std::clamp(line[i].pitch - line[i - 1].pitch, -12, 12), rhythm});
+        }
+        for (std::size_t j = 0; j + k <= steps.size(); ++j) {
+            FingerprintUnit u(steps.begin() + static_cast<std::ptrdiff_t>(j), steps.begin() + static_cast<std::ptrdiff_t>(j + k));
+            UnitOccurrence o;
+            o.track = static_cast<int>(ti);
+            o.start = line[j].start;
+            Tick end = 0;
+            for (std::size_t n = j; n < j + k + 2; ++n) {
+                o.noteIds.push_back(line[n].id);
+                end = std::max(end, line[n].end());
+            }
+            o.end = end;
+            f.units[u].push_back(std::move(o));
+        }
+    }
+    return f;
+}
+
+FingerprintComparison compareFingerprints(const InvariantFingerprint& a, const InvariantFingerprint& b) {
+    FingerprintComparison r;
+    r.disclaimer = kSimilarityDisclaimer;
+    if (a.empty() || b.empty()) return r;
+    r.known = true;
+    std::size_t shared = 0;
+    r.similarity = jaccard(a, b, &shared);
+    r.distance = 1.0 - r.similarity;
+    r.containmentAinB = double(shared) / double(a.units.size());
+    r.containmentBinA = double(shared) / double(b.units.size());
+    for (const auto& [u, occ] : a.units) {
+        auto it = b.units.find(u);
+        if (it != b.units.end()) r.matches.push_back({u, occ, it->second});
+    }
+    return r;
+}
+
+Result<BatchDiversityReport> analyzeBatchDiversity(const std::vector<NamedComposition>& batch, const std::vector<ReferencePiece>& references,
+                                                   const DiversityOptions& o) {
+    using R = Result<BatchDiversityReport>;
+    if (o.unitSteps < 1 || !(o.duplicateThreshold > 0.0 && o.duplicateThreshold <= 1.0) || o.coverageK < 1)
+        return R::fail("originality.bad_options", "unitSteps >= 1, 0 < duplicateThreshold <= 1 and coverageK >= 1 are required");
+    for (const auto& ref : references)
+        if (!approvedProvenance(ref.provenance))
+            return R::fail("originality.unapproved_reference",
+                           "reference '" + ref.name + "' has provenance '" + ref.provenance + "'; only original material or the project's own fixtures/outputs are accepted");
+    BatchDiversityReport rep;
+    rep.disclaimer = kSimilarityDisclaimer;
+    const std::size_t n = batch.size();
+    std::vector<InvariantFingerprint> fp;
+    for (const auto& [name, c] : batch) fp.push_back(invariantFingerprint(c, o.unitSteps));
+    rep.similarity.assign(n, std::vector<double>(n, -1.0));
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t j = 0; j < n; ++j)
+            if (!fp[i].empty() && !fp[j].empty()) rep.similarity[i][j] = jaccard(fp[i], fp[j], nullptr);
+    std::size_t withFp = 0, duplicates = 0, nearestCount = 0;
+    double nearestSum = 0.0, nearestMin = std::numeric_limits<double>::infinity();
+    for (std::size_t i = 0; i < n; ++i) {
+        BatchItemResult it;
+        it.name = batch[i].first;
+        it.hasFingerprint = !fp[i].empty();
+        it.units = fp[i].units.size();
+        if (it.hasFingerprint) {
+            ++withFp;
+            for (std::size_t j = 0; j < i; ++j)
+                if (rep.similarity[i][j] >= o.duplicateThreshold) { it.duplicateOf = static_cast<int>(j); ++duplicates; break; }
+            for (std::size_t j = 0; j < n; ++j) {
+                if (j == i || rep.similarity[i][j] < 0) continue;
+                double d = 1.0 - rep.similarity[i][j];
+                if (it.nearest < 0 || d < it.nearestDistance) { it.nearest = static_cast<int>(j); it.nearestDistance = d; }
+            }
+            if (it.nearest >= 0) {
+                ++nearestCount;
+                nearestSum += it.nearestDistance;
+                nearestMin = std::min(nearestMin, it.nearestDistance);
+            }
+        }
+        rep.items.push_back(std::move(it));
+    }
+    if (withFp >= 2) { rep.duplicateRateKnown = true; rep.duplicateRate = double(duplicates) / double(withFp); }
+    if (nearestCount > 0) { rep.nearestKnown = true; rep.meanNearestDistance = nearestSum / double(nearestCount); rep.minNearestDistance = nearestMin; }
+
+    std::vector<std::pair<std::string, InvariantFingerprint>> refs;
+    for (const auto& ref : references) {
+        auto f = invariantFingerprint(ref.composition, o.unitSteps);
+        if (!f.empty()) refs.push_back({ref.name, std::move(f)});
+    }
+    rep.referencesWithFingerprint = refs.size();
+    for (std::size_t i = 0; i < n; ++i) {
+        if (fp[i].empty()) continue;
+        for (const auto& [name, f] : refs) {
+            double d = 1.0 - jaccard(fp[i], f, nullptr);
+            if (!rep.items[i].referenceKnown || d < rep.items[i].nearestReferenceDistance) {
+                rep.items[i].referenceKnown = true;
+                rep.items[i].nearestReference = name;
+                rep.items[i].nearestReferenceDistance = d;
+            }
+        }
+    }
+    if (refs.size() >= 2 && withFp >= 1) {
+        rep.coverageKnown = true;
+        std::size_t covered = 0;
+        const std::size_t k = std::min(static_cast<std::size_t>(o.coverageK), refs.size() - 1);
+        for (std::size_t r = 0; r < refs.size(); ++r) {
+            std::vector<double> others;
+            for (std::size_t q = 0; q < refs.size(); ++q)
+                if (q != r) others.push_back(1.0 - jaccard(refs[r].second, refs[q].second, nullptr));
+            std::sort(others.begin(), others.end());
+            const double radius = others[k - 1];
+            bool hit = false;
+            for (std::size_t i = 0; i < n && !hit; ++i) {
+                if (fp[i].empty()) continue;
+                double d = 1.0 - jaccard(fp[i], refs[r].second, nullptr);
+                hit = d < radius || d == 0.0;
+            }
+            if (hit) { ++covered; rep.coveredReferences.push_back(refs[r].first); }
+        }
+        rep.coverage = double(covered) / double(refs.size());
+    }
+    return rep;
+}
+
+}  // namespace mg::analysis

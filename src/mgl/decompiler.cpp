@@ -1,0 +1,579 @@
+// MGL decompiler (MG-158). Contract: specs/158-mg-158-mgl-decompiler/contracts/decompiler.md and mgl-ast-v1.md §9.7.
+// Composition -> plan: time map, key, tiled sections (fillers for gaps and tail), per-section harmony, engine-less tracks and
+// one exact-note PATCH per track. Every item MGL v1 cannot carry is counted and reported once per kind.
+#include "midigenesis/mgl/decompiler.h"
+
+#include <algorithm>
+#include <cctype>
+#include <map>
+#include <numeric>
+#include <set>
+#include <sstream>
+
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/mgl/lexer.h"
+#include "midigenesis/mgl/patch.h"
+#include "midigenesis/mgl/semantic.h"
+#include "midigenesis/mgl/timeline.h"
+#include "midigenesis/theory/theory.h"
+
+namespace mg::mgl {
+namespace {
+
+struct Counter {
+    std::size_t count = 0;
+    std::string firstPath;
+    void add(const std::string& path) {
+        if (count++ == 0) firstPath = path;
+    }
+};
+
+struct Kind {
+    const char* code;
+    Severity severity;
+    const char* what;
+    const char* hint;
+};
+// Report order (one diagnostic per kind).
+const Kind kKinds[] = {
+    {"mgl.decompile.unrepresentable", Severity::Warning, "value(s) MGL cannot represent exactly were dropped", "see the MGL limits (tempo, duration terms, names)"},
+    {"mgl.decompile.sections", Severity::Warning, "overlapping or empty section(s); the plan uses one section ALL", "make sections contiguous to keep them"},
+    {"mgl.decompile.chord", Severity::Warning, "chord(s) could not be placed as per-bar harmony; the harmony was dropped", "chords must split bars equally, use MGL chord symbols and cover every bar of a section"},
+    {"mgl.decompile.pressure", Severity::Warning, "channel or polyphonic pressure event(s) are not expressible in MGL and were dropped", "convert pressure to a CC if it matters"},
+    {"mgl.decompile.program_change", Severity::Warning, "program change(s) other than the track program at tick 0 were dropped", "split the track per program"},
+    {"mgl.decompile.overlap", Severity::Warning, "same-pitch overlapping note(s) were dropped (invalid in MIDI)", "shorten the earlier note"},
+    {"mgl.decompile.duplicate_control", Severity::Warning, "duplicate controller or pitch-bend event(s) at the same tick were dropped (the last one is kept)", ""},
+    {"mgl.decompile.lock", Severity::Note, "lock(s) are not carried by the plan (MGL v1 plans have no track, section or note locks)", "re-lock after compiling"},
+    {"mgl.decompile.motif", Severity::Note, "motif definition(s) or motif tag(s) are not carried by the plan", ""},
+    {"mgl.decompile.key_change", Severity::Note, "key change(s) are not carried by the plan", "use harmony MODULATE for chord spelling"},
+    {"mgl.decompile.mute_solo", Severity::Note, "mute/solo flag(s) are not carried by the plan", ""},
+    {"mgl.decompile.engine", Severity::Note, "recorded engine(s) are not re-run; their notes are kept exactly", "add ENGINE to regenerate a track"},
+    {"mgl.decompile.metadata", Severity::Note, "metadata entr(ies) are not carried by the plan", ""},
+    {"mgl.decompile.chord_split", Severity::Note, "chord(s) spanning bar lines were split per bar", ""},
+    {"mgl.decompile.rename", Severity::Note, "name(s) were changed into valid, unique MGL identifiers", ""},
+    {"mgl.decompile.section_fill", Severity::Note, "filler section(s) were added for gaps, the tail or the whole piece", ""},
+};
+
+std::string idx(const char* kind, std::size_t i) { return std::string("/") + kind + "/" + std::to_string(i); }
+
+std::string pitchName(int p) {
+    static const char* names[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+    return std::string(names[p % 12]) + std::to_string(p / 12 - 1);
+}
+
+std::string articulationName(Articulation a) {
+    static const char* names[] = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};
+    return names[static_cast<int>(a)];
+}
+
+// Exact note value for `ticks` at `ppq`; non-power-of-two denominators become tuplets A:N (A odd factor, N largest power of
+// two below A).
+std::optional<Duration> encodeDuration(Tick ticks, int ppq) {
+    if (ticks <= 0) return std::nullopt;
+    std::int64_t p = ticks, q = 4LL * ppq;
+    const std::int64_t g = std::gcd(p, q);
+    p /= g;
+    q /= g;
+    std::int64_t pow2 = 1;
+    while (q % 2 == 0) { q /= 2; pow2 *= 2; }
+    Duration d;
+    if (q == 1) {
+        d.num = p;
+        d.den = pow2;
+    } else {
+        std::int64_t normal = 1;
+        while (normal * 2 < q) normal *= 2;
+        if (q > kMaxDurationTerm) return std::nullopt;
+        d.num = p;
+        d.den = pow2 * normal;
+        while (d.num % 2 == 0 && d.den % 2 == 0) { d.num /= 2; d.den /= 2; }
+        d.tupletActual = static_cast<int>(q);
+        d.tupletNormal = static_cast<int>(normal);
+    }
+    if (d.num > kMaxDurationTerm || d.den > kMaxDurationTerm) return std::nullopt;
+    const Rational v = d.value();
+    if (Rational(v.num * 4LL * ppq, v.den) == Rational(ticks, 1)) return d;
+    return std::nullopt;
+}
+
+class Names {
+public:
+    // Valid, unique, non-keyword identifier; records whether it differs from the original.
+    std::string make(const std::string& original, const std::string& prefix, std::size_t index, bool& renamed) {
+        std::string s;
+        for (unsigned char ch : original) s += (std::isalnum(ch) && ch < 128) || ch == '_' ? static_cast<char>(ch) : '_';
+        if (s.empty()) s = prefix + std::to_string(index + 1);
+        else if (std::isdigit(static_cast<unsigned char>(s[0]))) s = prefix + s;
+        if (s.size() > 56) s.resize(56);
+        if (isKeyword(s)) s += "_";
+        std::string candidate = s;
+        for (int k = 2; used_.count(candidate); ++k) candidate = s + "_" + std::to_string(k);
+        used_.insert(candidate);
+        renamed = candidate != original;
+        return candidate;
+    }
+    void reserve(const std::string& s) { used_.insert(s); }
+
+private:
+    std::set<std::string> used_;
+};
+
+int barsToCover(const TimeMap& tm, Tick end) {
+    if (end <= 0) return 0;
+    const auto pos = tm.tickToBar(end);
+    return pos.bar + (pos.tickInBar > 0 ? 1 : 0);
+}
+
+struct PlanSection {
+    std::string name;
+    int start = 0;  // score bar
+    int bars = 0;
+    long original = -1;
+};
+
+}  // namespace
+
+static DecompileResult decompileImpl(const Composition& c) {
+    DecompileResult out;
+    std::map<std::string, Counter> counters;
+    auto count = [&](const char* code, const std::string& path) { counters[code].add(path); };
+    const TimeMap& tm = c.timeMap;
+    const int ppq = tm.ppq();
+    Document d;
+    if (!c.title.empty()) {
+        if (c.title.size() <= kMaxTitleBytes && isValidUtf8(c.title)) d.title = c.title;
+        else count("mgl.decompile.unrepresentable", "/title");
+    }
+    if (ppq != kDefaultPpq) d.ppq = ppq;
+
+    // key
+    {
+        const std::string tonic = theory::spellPitchClass(c.key.tonic, theory::keyPrefersFlats(c.key.tonic, c.key.scale));
+        if (isEnumWord(c.key.scale) && theory::findScale(c.key.scale) && isPitchClassName(tonic)) d.key = KeySpec{tonic, c.key.scale, {}};
+        else count("mgl.decompile.unrepresentable", "/key");
+    }
+    for (std::size_t i = 0; i < c.keyChanges.size(); ++i) count("mgl.decompile.key_change", idx("keyChanges", i));
+    for (std::size_t i = 0; i < c.motifs.size(); ++i) count("mgl.decompile.motif", idx("motifs", i));
+    if (!c.metadata.empty())
+        for (std::size_t i = 0; i < c.metadata.size(); ++i) count("mgl.decompile.metadata", "/metadata");
+
+    // meters
+    for (const auto& m : tm.meters()) {
+        MeterStmt ms;
+        ms.numerator = m.numerator;
+        ms.denominator = m.denominator;
+        if (m.bar > 0) ms.bar = m.bar + 1;
+        d.meters.push_back(ms);
+    }
+
+    // extent of the piece in score bars
+    Tick lastTick = 0;
+    for (const auto& t : c.tracks) {
+        for (const auto& n : t.notes) lastTick = std::max(lastTick, n.end());
+        for (const auto& e : t.controls) lastTick = std::max(lastTick, e.tick + 1);
+    }
+    for (const auto& ch : c.chords) lastTick = std::max(lastTick, ch.start + ch.duration);
+    int totalBars = std::max(1, barsToCover(tm, lastTick));
+    for (const auto& s : c.sections) totalBars = std::max(totalBars, s.startBar + s.bars);
+
+    // names
+    Names sectionNames, trackNames;
+    auto noteRename = [&](bool renamed, const std::string& path) {
+        if (renamed) count("mgl.decompile.rename", path);
+    };
+    out.sectionNames.resize(c.sections.size());
+    for (std::size_t i = 0; i < c.sections.size(); ++i) {
+        bool renamed = false;
+        out.sectionNames[i] = sectionNames.make(c.sections[i].label, "S_", i, renamed);
+        noteRename(renamed, idx("sections", i) + "/label");
+    }
+    out.trackNames.resize(c.tracks.size());
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        bool renamed = false;
+        out.trackNames[i] = trackNames.make(c.tracks[i].name, "T_", i, renamed);
+        noteRename(renamed, idx("tracks", i) + "/name");
+    }
+
+    // sections: tile from score bar 0
+    std::vector<PlanSection> plan;
+    {
+        std::vector<std::size_t> order(c.sections.size());
+        std::iota(order.begin(), order.end(), 0);
+        std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return c.sections[a].startBar < c.sections[b].startBar; });
+        bool valid = true;
+        int pos = 0;
+        for (std::size_t k : order) {
+            const auto& s = c.sections[k];
+            if (s.bars <= 0 || s.startBar < pos) { valid = false; count("mgl.decompile.sections", idx("sections", k)); }
+            pos = std::max(pos, s.startBar + std::max(s.bars, 0));
+        }
+        auto filler = [&](const std::string& base, int start, int bars) {
+            bool renamed = false;
+            PlanSection p{sectionNames.make(base, "S_", 0, renamed), start, bars, -1};
+            out.fillerSections.push_back(p.name);
+            count("mgl.decompile.section_fill", "/sections");
+            plan.push_back(p);
+        };
+        if (!valid || c.sections.empty()) {
+            if (!valid) {
+                out.sectionNames.assign(c.sections.size(), std::string());
+                sectionNames = Names();
+            }
+            filler("ALL", 0, totalBars);
+        } else {
+            int gap = 0;
+            pos = 0;
+            for (std::size_t k : order) {
+                const auto& s = c.sections[k];
+                if (s.startBar > pos) filler("GAP_" + std::to_string(++gap), pos, s.startBar - pos);
+                plan.push_back(PlanSection{out.sectionNames[k], s.startBar, s.bars, static_cast<long>(k)});
+                pos = s.startBar + s.bars;
+            }
+            if (pos < totalBars) filler("TAIL", pos, totalBars - pos);
+        }
+        for (std::size_t i = 0; i < c.sections.size(); ++i)
+            if (c.sections[i].locked) count("mgl.decompile.lock", idx("sections", i));
+    }
+
+    for (const auto& p : plan) {
+        SectionStmt s;
+        s.name = p.name;
+        s.bars = p.bars;
+        if (p.original >= 0) {
+            const Section& src = c.sections[static_cast<std::size_t>(p.original)];
+            if (!src.type.empty() && src.type != "custom") {
+                if (isEnumWord(src.type)) s.type = src.type;
+                else count("mgl.decompile.unrepresentable", idx("sections", static_cast<std::size_t>(p.original)) + "/type");
+            }
+            if (src.energy >= 0.0 && src.energy <= 1.0) s.energy = src.energy;
+            else count("mgl.decompile.unrepresentable", idx("sections", static_cast<std::size_t>(p.original)) + "/energy");
+            if (src.tension >= 0.0 && src.tension <= 1.0) s.tension = src.tension;
+            else count("mgl.decompile.unrepresentable", idx("sections", static_cast<std::size_t>(p.original)) + "/tension");
+        }
+        d.sections.push_back(std::move(s));
+    }
+
+    // timeline of the plan (positions of tempos and events)
+    auto tlr = buildTimeline(d);
+    if (!tlr.ok()) {
+        out.diagnostics = tlr.diagnostics;
+        return out;
+    }
+    const MusicalTimeline& tl = *tlr.timeline;
+
+    // tempos
+    for (std::size_t i = 0; i < tm.tempos().size(); ++i) {
+        const auto& t = tm.tempos()[i];
+        TempoStmt ts;
+        ts.bpm = 60'000'000.0 / static_cast<double>(t.microsPerQuarter);
+        if (TempoChange::microsFromBpm(ts.bpm) != t.microsPerQuarter) { count("mgl.decompile.unrepresentable", idx("tempos", i)); continue; }
+        if (t.tick > 0) {
+            auto p = tl.tickToPosition(t.tick);
+            if (!p.ok()) { count("mgl.decompile.unrepresentable", idx("tempos", i)); continue; }
+            ts.at = p.value();
+        }
+        d.tempos.push_back(ts);
+    }
+
+    // harmony: chords cut at bar lines, one harmony per plan section
+    {
+        struct Piece { Tick start, end; std::size_t chord; };
+        std::vector<std::vector<Piece>> bars(static_cast<std::size_t>(totalBars));
+        bool ok = true;
+        std::size_t bad = 0;
+        std::string badPath;
+        for (std::size_t k = 0; k < c.chords.size(); ++k) {
+            const auto& ch = c.chords[k];
+            if (ch.locked) count("mgl.decompile.lock", idx("chords", k));  // MG-155 patches cannot add notes under locked harmony
+            auto parsed = theory::parseChordSymbol(ch.symbol);
+            std::vector<int> a = ch.pitchClasses;
+            std::sort(a.begin(), a.end());
+            bool same = isChordSymbol(ch.symbol) && parsed.ok() && ch.duration > 0;
+            if (same) {
+                std::vector<int> b = parsed.value().pitchClasses();
+                std::sort(b.begin(), b.end());
+                same = parsed.value().root == ch.root && a == b && parsed.value().bass == ch.bass;
+            }
+            if (!same) { ok = false; if (bad++ == 0) badPath = idx("chords", k); continue; }
+            const Tick end = ch.start + ch.duration;
+            const int b0 = tm.tickToBar(ch.start).bar;
+            int pieces = 0;
+            for (int b = b0; b < totalBars && tm.barToTick(b) < end; ++b) {
+                const Tick s = std::max(ch.start, tm.barToTick(b)), e = std::min(end, tm.barToTick(b + 1));
+                if (e > s) { bars[static_cast<std::size_t>(b)].push_back({s, e, k}); ++pieces; }
+            }
+            if (pieces > 1) count("mgl.decompile.chord_split", idx("chords", k));
+        }
+        std::vector<HarmonyStmt> harmonies;
+        std::vector<std::optional<std::string>> sectionHarmony(plan.size());
+        Names harmonyNames;
+        for (std::size_t si = 0; si < plan.size() && ok; ++si) {
+            const auto& p = plan[si];
+            int with = 0;
+            for (int b = p.start; b < p.start + p.bars; ++b) with += bars[static_cast<std::size_t>(b)].empty() ? 0 : 1;
+            if (with == 0) continue;
+            if (with != p.bars) { ok = false; break; }
+            HarmonyStmt h;
+            bool renamed = false;
+            h.name = harmonyNames.make(p.name + "_H", "H_", si, renamed);
+            for (int b = p.start; b < p.start + p.bars && ok; ++b) {
+                auto ps = bars[static_cast<std::size_t>(b)];
+                std::sort(ps.begin(), ps.end(), [](const Piece& x, const Piece& y) { return x.start < y.start; });
+                const Tick bs = tm.barToTick(b), be = tm.barToTick(b + 1);
+                const Tick len = (be - bs) / static_cast<Tick>(ps.size());
+                HarmonyBar hb;
+                for (std::size_t q = 0; q < ps.size(); ++q) {
+                    if (ps[q].start != bs + static_cast<Tick>(q) * len || ps[q].end - ps[q].start != len) { ok = false; break; }
+                    hb.chords.push_back(c.chords[ps[q].chord].symbol);
+                }
+                if (!ok || len * static_cast<Tick>(ps.size()) != be - bs) { ok = false; break; }
+                h.bars.push_back(std::move(hb));
+            }
+            if (!ok) break;
+            sectionHarmony[si] = h.name;
+            harmonies.push_back(std::move(h));
+        }
+        if (!ok) {
+            Counter& cc = counters["mgl.decompile.chord"];
+            cc.count = c.chords.size();
+            cc.firstPath = badPath.empty() ? std::string("/chords") : badPath;
+            counters.erase("mgl.decompile.chord_split");
+        } else {
+            d.harmonies = std::move(harmonies);
+            for (std::size_t si = 0; si < plan.size(); ++si) d.sections[si].harmony = sectionHarmony[si];
+        }
+    }
+
+    // tracks and exact-note patches
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        const Track& t = c.tracks[ti];
+        const std::string tp = idx("tracks", ti);
+        TrackStmt ts;
+        ts.name = out.trackNames[ti];
+        ts.role = roleName(t.role);
+        if (t.channel >= 0 && t.channel <= 15) ts.channel = t.channel + 1;
+        else count("mgl.decompile.unrepresentable", tp + "/channel");
+        if (t.program >= 0 && t.program <= 127) ts.program = t.program;
+        else count("mgl.decompile.unrepresentable", tp + "/program");
+        if (!t.engine.empty()) count("mgl.decompile.engine", tp + "/engine");
+        if (t.locked) count("mgl.decompile.lock", tp);
+        if (t.muted || t.solo) count("mgl.decompile.mute_solo", tp);
+        d.tracks.push_back(ts);
+
+        struct Op { Tick tick; int order; std::size_t seq; PatchOp op; };
+        std::vector<Op> ops;
+        // notes: sorted, same-pitch overlaps dropped (the earlier note wins)
+        std::vector<std::size_t> order(t.notes.size());
+        std::iota(order.begin(), order.end(), 0);
+        std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
+            const Note& x = t.notes[a];
+            const Note& y = t.notes[b];
+            if (x.start != y.start) return x.start < y.start;
+            if (x.pitch != y.pitch) return x.pitch < y.pitch;
+            return x.id < y.id;
+        });
+        std::map<int, Tick> busyUntil;
+        for (std::size_t k : order) {
+            const Note& n = t.notes[k];
+            const std::string np = tp + "/notes/" + std::to_string(k);
+            if (n.locked) count("mgl.decompile.lock", np);
+            if (!n.motifId.empty()) count("mgl.decompile.motif", np);
+            auto busy = busyUntil.find(n.pitch);
+            if (busy != busyUntil.end() && n.start < busy->second) { count("mgl.decompile.overlap", np); continue; }
+            auto dur = encodeDuration(n.duration, ppq);
+            auto pos = tl.tickToPosition(n.start);
+            if (!dur || !pos.ok() || n.pitch < 0 || n.pitch > 127 || n.velocity < 1 || n.velocity > 127 || n.start < 0) {
+                count("mgl.decompile.unrepresentable", np);
+                continue;
+            }
+            busyUntil[n.pitch] = n.end();
+            PatchOp op;
+            op.op = "note";
+            op.pitch = pitchName(n.pitch);
+            op.at = pos.value();
+            op.length = *dur;
+            op.velocity = n.velocity;
+            if (n.articulation != Articulation::Normal) op.articulation = articulationName(n.articulation);
+            ops.push_back({n.start, 0, ops.size(), std::move(op)});
+        }
+        // controls: CC and pitch bend; the last event per (tick, kind, controller) wins
+        bool programAbsorbed = false;
+        std::map<std::tuple<Tick, int, int>, std::size_t> lastOf;
+        for (std::size_t k = 0; k < t.controls.size(); ++k) {
+            const auto& e = t.controls[k];
+            if (e.type == ControlType::ControlChange || e.type == ControlType::PitchBend)
+                lastOf[{e.tick, static_cast<int>(e.type), e.type == ControlType::ControlChange ? e.a : 0}] = k;
+        }
+        for (std::size_t k = 0; k < t.controls.size(); ++k) {
+            const auto& e = t.controls[k];
+            const std::string cp = tp + "/controls/" + std::to_string(k);
+            switch (e.type) {
+            case ControlType::ProgramChange:
+                if (!programAbsorbed && e.tick == 0 && e.a == t.program) { programAbsorbed = true; continue; }
+                count("mgl.decompile.program_change", cp);
+                continue;
+            case ControlType::ChannelPressure:
+            case ControlType::PolyPressure:
+                count("mgl.decompile.pressure", cp);
+                continue;
+            case ControlType::ControlChange:
+            case ControlType::PitchBend: break;
+            }
+            const bool cc = e.type == ControlType::ControlChange;
+            if (lastOf[{e.tick, static_cast<int>(e.type), cc ? e.a : 0}] != k) { count("mgl.decompile.duplicate_control", cp); continue; }
+            auto pos = tl.tickToPosition(e.tick);
+            const bool inRange = cc ? (e.a >= 0 && e.a <= 127 && e.b >= 0 && e.b <= 127) : (e.b >= -8192 && e.b <= 8191);
+            if (!pos.ok() || !inRange || e.tick < 0) { count("mgl.decompile.unrepresentable", cp); continue; }
+            PatchOp op;
+            op.op = cc ? "cc" : "bend";
+            if (cc) op.controller = e.a;
+            op.value = e.b;
+            op.at = pos.value();
+            ops.push_back({e.tick, 1, ops.size(), std::move(op)});
+        }
+        if (ops.empty()) continue;
+        std::stable_sort(ops.begin(), ops.end(), [](const Op& a, const Op& b) {
+            if (a.tick != b.tick) return a.tick < b.tick;
+            if (a.order != b.order) return a.order < b.order;
+            return a.seq < b.seq;
+        });
+        PatchStmt ps;
+        ps.track = ts.name;
+        ps.from = 1;
+        ps.to = totalBars;
+        for (auto& o : ops) ps.ops.push_back(std::move(o.op));
+        d.patches.push_back(std::move(ps));
+    }
+
+    // report: one diagnostic per kind, in a fixed order
+    for (const auto& k : kKinds) {
+        auto it = counters.find(k.code);
+        if (it == counters.end() || it->second.count == 0) continue;
+        Diagnostic diag;
+        diag.severity = k.severity;
+        diag.code = k.code;
+        diag.message = std::to_string(it->second.count) + " " + k.what;
+        diag.path = it->second.firstPath;
+        diag.hint = k.hint;
+        out.diagnostics.push_back(std::move(diag));
+    }
+    const auto sem = validateSemantics(d);
+    if (!sem.ok()) {
+        for (const auto& x : sem.diagnostics)
+            if (x.severity == Severity::Error) out.diagnostics.push_back(x);
+        return out;
+    }
+    out.document = std::move(d);
+    return out;
+}
+
+static DecompileResult decompileMidiImpl(const std::vector<std::uint8_t>& smfBytes) {
+    DecompileResult out;
+    auto fail = [&](const Error& e) {
+        Diagnostic d;
+        d.code = "mgl.decompile.midi";
+        d.message = "the MIDI data cannot be imported: [" + e.code + "] " + e.message;
+        d.hint = "check that the file is a valid Standard MIDI File";
+        out.diagnostics.push_back(std::move(d));
+        return out;
+    };
+    auto smf = midi::readSmf(smfBytes);
+    if (!smf.ok()) return fail(smf.error());
+    midi::ImportReport rep;
+    auto comp = midi::smfToComposition(smf.value(), rep);
+    if (!comp.ok()) return fail(comp.error());
+    out = decompile(comp.value());
+    for (const auto& w : rep.warnings) {
+        Diagnostic d;
+        d.severity = Severity::Note;
+        d.code = "mgl.decompile.import";
+        d.message = "MIDI import: [" + w.code + "] " + w.message;
+        out.diagnostics.push_back(std::move(d));
+    }
+    return out;
+}
+
+RoundtripProjection roundtripProjection(const Composition& c) {
+    RoundtripProjection p;
+    const TimeMap& tm = c.timeMap;
+    p.ppq = tm.ppq();
+    for (const auto& t : tm.tempos()) p.tempos.emplace_back(t.tick, t.microsPerQuarter);
+    for (const auto& m : tm.meters()) p.meters.emplace_back(m.bar, m.numerator, m.denominator);
+    p.keyTonic = c.key.tonic;
+    p.keyScale = c.key.scale;
+    for (const auto& s : c.sections) p.sections.push_back({s.startBar, s.bars, s.type.empty() ? std::string("custom") : s.type, s.energy, s.tension});
+    std::sort(p.sections.begin(), p.sections.end(), [](const auto& a, const auto& b) { return a.startBar < b.startBar; });
+    for (const auto& ch : c.chords) {
+        const Tick end = ch.start + ch.duration;
+        std::vector<int> pcs = ch.pitchClasses;
+        std::sort(pcs.begin(), pcs.end());
+        for (int b = tm.tickToBar(ch.start).bar; tm.barToTick(b) < end; ++b) {
+            const Tick s = std::max(ch.start, tm.barToTick(b)), e = std::min(end, tm.barToTick(b + 1));
+            if (e > s) p.chords.push_back({s, e - s, ch.symbol, ch.root, pcs, ch.bass});
+        }
+    }
+    std::sort(p.chords.begin(), p.chords.end(), [](const auto& a, const auto& b) { return a.start < b.start; });
+    for (const auto& t : c.tracks) {
+        RoundtripProjection::TrackRow row{static_cast<int>(t.role), t.channel, t.program, {}, {}};
+        std::vector<const Note*> notes;
+        for (const auto& n : t.notes) notes.push_back(&n);
+        std::stable_sort(notes.begin(), notes.end(), [](const Note* a, const Note* b) {
+            if (a->start != b->start) return a->start < b->start;
+            if (a->pitch != b->pitch) return a->pitch < b->pitch;
+            return a->id < b->id;
+        });
+        std::map<int, Tick> busy;
+        for (const Note* n : notes) {
+            auto it = busy.find(n->pitch);
+            if (it != busy.end() && n->start < it->second) continue;
+            busy[n->pitch] = n->end();
+            row.notes.push_back({n->start, n->duration, n->pitch, n->velocity, static_cast<int>(n->articulation)});
+        }
+        std::map<std::tuple<Tick, int, int>, RoundtripProjection::ControlRow> last;
+        for (const auto& e : t.controls) {
+            if (e.type != ControlType::ControlChange && e.type != ControlType::PitchBend) continue;
+            const bool cc = e.type == ControlType::ControlChange;
+            last[{e.tick, static_cast<int>(e.type), cc ? e.a : 0}] = {e.tick, static_cast<int>(e.type), cc ? e.a : 0, e.b};
+        }
+        for (const auto& [k, v] : last) row.controls.push_back(v);
+        p.tracks.push_back(std::move(row));
+    }
+    return p;
+}
+
+std::string RoundtripProjection::describe() const {
+    std::ostringstream o;
+    o << "ppq " << ppq << " key " << keyTonic << " " << keyScale << "\ntempos";
+    for (const auto& [t, m] : tempos) o << " " << t << ":" << m;
+    o << "\nmeters";
+    for (const auto& [b, n, d] : meters) o << " " << b << ":" << n << "/" << d;
+    o << "\nsections";
+    for (const auto& s : sections) o << " [" << s.startBar << "+" << s.bars << " " << s.type << " " << s.energy << " " << s.tension << "]";
+    o << "\nchords";
+    for (const auto& ch : chords) o << " [" << ch.start << "+" << ch.duration << " " << ch.symbol << " r" << ch.root << " b" << ch.bass << "]";
+    for (std::size_t i = 0; i < tracks.size(); ++i) {
+        const auto& t = tracks[i];
+        o << "\ntrack " << i << " role " << t.role << " ch " << t.channel << " prog " << t.program << " notes " << t.notes.size() << " controls " << t.controls.size();
+        std::size_t shown = 0;
+        for (const auto& n : t.notes) {
+            if (shown++ == 12) { o << " ..."; break; }
+            o << " (" << n.start << "," << n.duration << "," << n.pitch << "," << n.velocity << "," << n.articulation << ")";
+        }
+    }
+    return o.str();
+}
+
+// MG-166: results of the public entry points carry bounded, sanitized diagnostics.
+DecompileResult decompile(const Composition& c) {
+    DecompileResult r = decompileImpl(c);
+    boundDiagnostics(r.diagnostics);
+    return r;
+}
+
+DecompileResult decompileMidi(const std::vector<std::uint8_t>& smfBytes) {
+    DecompileResult r = decompileMidiImpl(smfBytes);
+    boundDiagnostics(r.diagnostics);
+    return r;
+}
+
+}  // namespace mg::mgl

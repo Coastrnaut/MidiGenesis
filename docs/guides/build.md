@@ -1,0 +1,121 @@
+# Build, test, install and package (Windows 11 x64)
+
+This walkthrough starts from a clean Windows 11 x64 machine. Every command below was run on the reference
+host, and its exit code is noted where it matters. The only supported target is native Windows x64 with
+MSVC. WSL, MinGW and 32-bit Qt kits are not supported, and configure refuses them (ABI check, MG-003).
+
+## 1. Prerequisites
+
+| Tool | Version | Notes |
+|---|---|---|
+| Visual Studio | 2026 (generator `Visual Studio 18 2026`) or 2022 (`Visual Studio 17 2022`) | Workload *Desktop development with C++* (MSVC x64, Windows SDK) |
+| CMake | 3.25 or newer | The copy bundled with Visual Studio works |
+| Qt | 6.5 or newer, kit `msvc2022_64` (or newer `msvc20xx_64`) | Modules: Core, Gui, Widgets, Network, Multimedia, Sql, Test, Concurrent (Qt Multimedia is an add-on in the Qt installer) |
+| Python | 3.10 or newer, **optional** | Development tests only (ledger validator, independent oracles, package check). The product never needs Python |
+| Git | any | |
+
+The reference host used Qt 6.11.1 `msvc2022_64` and Python 3.12.
+
+Configure finds Qt in this order ([cmake/MidiGenesisQt.cmake](../../cmake/MidiGenesisQt.cmake)):
+
+1. `CMAKE_PREFIX_PATH` or `Qt6_DIR` (set it in your own `CMakeUserPresets.json` or on the command line).
+2. The `QTDIR` or `MIDIGENESIS_QT_DIR` environment variable.
+3. The Qt installer's default root `C:\Qt\6.*\msvc20*_64`. The highest version wins.
+
+## 2. Get the source and configure
+
+```powershell
+git clone <repository-url> MidiGenesis
+cd MidiGenesis
+cmake --preset windows-msvc            # Visual Studio 2026
+# or: cmake --preset windows-msvc-vs2022
+```
+
+Configure should print `MidiGenesis: using Qt <version> at <path>`. If it does not, see
+[troubleshooting](troubleshooting.md#qt-not-found-at-configure).
+
+## 3. Build and test
+
+```powershell
+cmake --build --preset windows-msvc-debug
+ctest --preset windows-msvc-debug
+cmake --build --preset windows-msvc-release -j 24
+ctest --preset windows-msvc-release
+```
+
+For Visual Studio 2022, use `windows-msvc-vs2022-debug` and `windows-msvc-vs2022-release` for both build
+and test. That preset has not been run in CI yet (MG-008 is blocked).
+
+On the reference host, `ctest --preset windows-msvc-release` reported `100% tests passed out of 43`
+(exit 0). Qt tests run with `QT_QPA_PLATFORM=offscreen`, so no window opens. Python-based tests are skipped
+when Python is not installed.
+
+Build outputs (multi-config, `build/windows-msvc/<Config>/`):
+
+| File | Purpose |
+|---|---|
+| `build\windows-msvc\Release\midigenesis.exe` | Command-line tool |
+| `build\windows-msvc\Release\midigenesis_studio.exe` | Qt studio |
+| `build\windows-msvc\Release\sample_extension.exe` | Sample out-of-process extension |
+
+The build tree does not contain Qt DLLs. CTest adds Qt to `PATH` only for the tests. Before you run the
+studio from the build tree, put Qt on `PATH` for the session, or use the installed package (section 5),
+which ships Qt:
+
+```powershell
+$env:PATH = "C:\Qt\6.11.1\msvc2022_64\bin;$env:PATH"   # adjust to your Qt kit
+.\build\windows-msvc\Release\midigenesis_studio.exe
+```
+
+The CLI does not use Qt and runs from the build tree as is.
+
+## 4. Qt-free core proof (optional)
+
+```powershell
+cmake --preset windows-msvc-core
+cmake --build --preset windows-msvc-core-debug
+ctest --preset windows-msvc-core-debug
+```
+
+This builds `mg_core`, the CLI and the core tests with `MIDIGENESIS_BUILD_QT=OFF`. It proves that the
+composition core never links Qt (MG-009).
+
+## 5. Install and package
+
+Install puts the CLI, the studio, the Qt runtime (via windeployqt), the VC++ runtime, the model and SoundFont
+manifests (JSON only, no weights or SoundFonts), the sample extension and the notices under one prefix:
+
+```powershell
+cmake --build --preset windows-msvc-release
+cmake --install build/windows-msvc --config Release --prefix C:\MidiGenesis   # use an absolute path
+C:\MidiGenesis\bin\midigenesis.exe --version                                  # midigenesis 0.1.0
+```
+
+Layout: `bin\` (executables, DLLs, `qt.conf`, `models\`, `extensions\sample_extension\`), `plugins\` (Qt
+plugins), `share\midigenesis\` (LICENSE, README, THIRD_PARTY_NOTICES).
+
+ZIP package (no installer and no code signing):
+
+```powershell
+cpack --config build/windows-msvc/CPackConfig.cmake -C Release
+# -> build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
+```
+
+To check an install tree or a ZIP (requires Python):
+
+```powershell
+python -I scripts/check_package.py C:\MidiGenesis
+python -I scripts/check_package.py --zip build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
+# add --launch to smoke-start the CLI and studio with a PATH holding only bin\ and System32
+```
+
+On the reference host, install, cpack and `check_package.py <prefix>` all exited 0 (`problems: 0`). A
+launch on a clean Windows VM without Qt or Visual Studio has not been done yet (MG-123 real-validation
+pending).
+
+## 6. Repository checks (contributors)
+
+```powershell
+python scripts/ledger.py validate          # ledger invariants
+python scripts/feature_evidence.py --check # docs/guides/feature-evidence.md is up to date
+```

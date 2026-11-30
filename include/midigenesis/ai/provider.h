@@ -1,0 +1,179 @@
+#pragma once
+// Provider contract (MG-167). Pure C++20, no network, no Qt: capabilities, structured request/response, tool
+// calls, token usage, normalised stop reasons and typed failures shared by every model provider. Transports
+// (local OpenAI-compatible, Claude Messages API) live in the optional Qt service layer and implement
+// ModelProvider. Mock providers test protocols only and are never reported as real model results.
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/ai.h"
+#include "midigenesis/core/json.h"
+
+namespace mg::ai {
+
+enum class ProviderKind { Offline, LocalCompatible, Claude, Mock };
+std::string providerKindName(ProviderKind k);  // offline | local-compatible | claude | mock
+
+struct ProviderCapabilities {
+    ProviderKind kind = ProviderKind::Offline;
+    bool remote = false;             // contacts a host other than this machine
+    bool toolUse = false;
+    bool structuredOutput = false;
+    bool streaming = false;
+    bool systemPrompt = false;
+    bool requiresCredential = false;
+    bool requiresConsent = false;
+    int maxOutputTokens = 0;         // 0 = unknown / not applicable
+};
+ProviderCapabilities offlineCapabilities();
+ProviderCapabilities localCompatibleCapabilities(bool remote);
+ProviderCapabilities claudeCapabilities();
+
+struct ToolDefinition {
+    std::string name;         // [A-Za-z0-9_-]{1,64}
+    std::string description;
+    Json inputSchema;         // JSON-Schema object
+    bool strict = true;
+};
+struct ChatTurn {
+    std::string role;  // "user" | "assistant"; the first turn is "user"
+    std::string text;
+};
+struct StructuredRequest {
+    std::string model;
+    std::string system;
+    std::vector<ChatTurn> turns;
+    std::vector<ToolDefinition> tools;
+    std::optional<Json> outputSchema;  // JSON-Schema object for structured output
+    int maxTokens = 1024;
+};
+
+struct ToolCall {
+    std::string id;
+    std::string name;
+    Json input;  // JSON object
+};
+
+enum class StopReason { None, EndTurn, MaxTokens, StopSequence, ToolUse, PauseTurn, Refusal, ContextWindowExceeded, Unknown };
+StopReason parseStopReason(std::string_view value);              // Anthropic stop_reason values; "" -> None
+StopReason stopReasonFromFinishReason(std::string_view value);   // OpenAI-compatible finish_reason; "" -> None
+std::string stopReasonName(StopReason r);
+
+struct TokenUsage {
+    std::int64_t inputTokens = 0;
+    std::int64_t outputTokens = 0;
+    std::int64_t cacheCreationInputTokens = 0;
+    std::int64_t cacheReadInputTokens = 0;
+    bool reported = false;  // false: the provider did not report usage (never read as "zero tokens")
+};
+
+enum class FailureKind {
+    None, Offline, PolicyRefused, ConsentRequired, CredentialMissing, InvalidRequest, Authentication, Permission,
+    NotFound, RateLimited, SpendLimit, Overloaded, ServerError, Timeout, Cancelled, Network, MalformedResponse,
+    Refusal, Unsupported, RemoteFallbackRefused, LimitExceeded
+};
+std::string failureKindName(FailureKind k);  // snake_case, e.g. rate_limited
+bool isRetryable(FailureKind k);              // rate_limited, overloaded, server_error, timeout, network
+FailureKind failureKindForHttpStatus(int status);
+
+struct ProviderFailure {
+    FailureKind kind = FailureKind::None;
+    std::string code;      // stable machine code, e.g. net.offline, http.429, provider.malformed
+    std::string message;   // human readable; never prompts, bodies or credentials
+    int httpStatus = 0;
+    bool retryable = false;
+    int retryAfterMs = -1;  // -1: none given
+};
+ProviderFailure makeFailure(FailureKind kind, std::string code, std::string message, int httpStatus = 0, int retryAfterMs = -1);
+std::string describeFailure(const ProviderFailure& f);  // "[kind] code: message"
+
+struct StructuredResponse {
+    bool ok = false;
+    std::string text;
+    std::vector<ToolCall> toolCalls;
+    StopReason stopReason = StopReason::None;
+    std::string stopReasonRaw;
+    TokenUsage usage;
+    std::string model;
+    std::string providerName;
+    ProviderKind providerKind = ProviderKind::Offline;
+    bool isMock = false;
+    std::string requestId;
+    ProviderFailure failure;
+};
+
+std::optional<ProviderFailure> validateRequest(const StructuredRequest& req, const ProviderCapabilities& caps);
+std::optional<ProviderFailure> validateToolCalls(const std::vector<ToolCall>& calls);
+
+class ModelProvider {
+public:
+    virtual ~ModelProvider() = default;
+    virtual std::string name() const = 0;
+    virtual bool isMock() const = 0;
+    virtual ProviderCapabilities capabilities() const = 0;
+    virtual StructuredResponse send(const StructuredRequest& req) = 0;  // never throws
+    virtual void cancel() {}
+};
+
+// Response skeleton carrying the provider identity and a failure.
+StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f);
+
+// Always fails with kind Offline; never touches the network (FR-006).
+class OfflineProvider : public ModelProvider {
+public:
+    std::string name() const override { return "offline"; }
+    bool isMock() const override { return false; }
+    ProviderCapabilities capabilities() const override { return offlineCapabilities(); }
+    StructuredResponse send(const StructuredRequest& req) override;
+};
+
+// Scripted mock for protocol tests (FR-007): validates the request first, then returns scripted responses in
+// order (repeating the last). isMock() is always true; identity fields are stamped on every response.
+class ScriptedModelProvider : public ModelProvider {
+public:
+    ScriptedModelProvider(std::string name, ProviderCapabilities caps, std::vector<StructuredResponse> script);
+    std::string name() const override { return name_; }
+    bool isMock() const override { return true; }
+    ProviderCapabilities capabilities() const override { return caps_; }
+    StructuredResponse send(const StructuredRequest& req) override;
+    void cancel() override { cancelled_ = true; }
+    int calls() const { return calls_; }
+    const StructuredRequest& lastRequest() const { return last_; }
+
+private:
+    std::string name_;
+    ProviderCapabilities caps_;
+    std::vector<StructuredResponse> script_;
+    int calls_ = 0;
+    bool cancelled_ = false;
+    StructuredRequest last_;
+};
+
+// Adapts a ModelProvider to the MG-061 PlanProvider interface so requestPlan/planWithFallback keep working.
+class ModelPlanProvider : public PlanProvider {
+public:
+    ModelPlanProvider(ModelProvider& p, std::string model, int maxTokens);
+    std::string name() const override { return p_.name(); }
+    bool isMock() const override { return p_.isMock(); }
+    ProviderResponse complete(const std::string& system, const std::string& user) override;
+    const ProviderFailure& lastFailure() const { return lastFailure_; }
+
+private:
+    ModelProvider& p_;
+    std::string model_;
+    int maxTokens_;
+    ProviderFailure lastFailure_;
+};
+
+// Sends to `primary`; on failure tries `fallback` (if any). A fallback that declares remote access is refused
+// before anything is sent (FR-010: no silent remote fallback).
+StructuredResponse sendWithLocalFallback(ModelProvider& primary, ModelProvider* fallback, const StructuredRequest& req);
+
+// planWithFallback over a contract provider; the report note names the failure kind on fallback (FR-009).
+Result<SongPlan> planWithModelFallback(ModelProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed,
+                                       FallbackReport* report = nullptr);
+
+}  // namespace mg::ai

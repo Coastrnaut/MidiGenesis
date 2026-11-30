@@ -1,0 +1,405 @@
+#include "mgl_editor.h"
+
+#include <QAbstractItemView>
+#include <QCompleter>
+#include <QHBoxLayout>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QListWidget>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QSplitter>
+#include <QStringListModel>
+#include <QTextBlock>
+#include <QTimer>
+#include <QVBoxLayout>
+#include <algorithm>
+#include <climits>
+#include <sstream>
+
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/transaction.h"
+
+namespace mg::gui {
+
+namespace {
+
+// UTF-8 bytes of `s` and, for every byte offset 0..size, the UTF-16 index of the code point containing it.
+std::vector<int> utf16Index(const QString& s, std::string& utf8) {
+    utf8 = s.toUtf8().toStdString();
+    std::vector<int> map(utf8.size() + 1, static_cast<int>(s.size()));
+    std::size_t b = 0;
+    for (int i = 0; i < s.size() && b < utf8.size();) {
+        const bool pair = s[i].isHighSurrogate() && i + 1 < s.size() && s[i + 1].isLowSurrogate();
+        const char32_t cp = pair ? QChar::surrogateToUcs4(s[i], s[i + 1]) : s[i].unicode();
+        const std::size_t nb = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+        for (std::size_t k = 0; k < nb && b + k < utf8.size(); ++k) map[b + k] = i;
+        b += nb;
+        i += pair ? 2 : 1;
+    }
+    map[utf8.size()] = static_cast<int>(s.size());
+    return map;
+}
+
+std::size_t byteOffsetOf(const std::vector<int>& map, int u16) {
+    for (std::size_t b = 0; b < map.size(); ++b)
+        if (map[b] >= u16) return b;
+    return map.empty() ? 0 : map.size() - 1;
+}
+
+QString describe(const mgl::PreviewReport& p) {
+    const auto& e = p.estimate;
+    std::ostringstream o;
+    o << "bars: " << e.bars << "\n"
+      << "seconds: " << e.seconds << "\n"
+      << "tracks: " << e.tracks << ", sections: " << e.sections << "\n"
+      << "cells: " << e.activeCells << " active (" << e.engineCells << " engine, " << e.themeCells << " theme, " << e.mutedCells << " muted)\n"
+      << "chords: " << e.chords << ", patch operations: " << e.patchOps << "\n"
+      << "note upper bound: " << e.noteUpperBound << (e.withinLimits ? " (within limits)" : " (exceeds the note limit)") << "\n";
+    o << "planned changes: " << p.changes.size() << "\n";
+    for (const auto& c : p.changes) {
+        o << "  " << c.kind;
+        if (!c.detail.empty()) o << " " << c.detail;
+        if (!c.track.empty()) o << " track=" << c.track;
+        if (!c.section.empty()) o << " section=" << c.section;
+        if (!c.engine.empty()) o << " engine=" << c.engine;
+        if (c.count) o << " count=" << c.count;
+        o << "\n";
+    }
+    if (!p.ok) o << "refused: the compile would fail (see diagnostics)\n";
+    return QString::fromStdString(o.str());
+}
+
+}  // namespace
+
+// ---------------- highlighter ----------------
+
+MglHighlighter::MglHighlighter(QTextDocument* doc) : QSyntaxHighlighter(doc) {}
+
+QTextCharFormat MglHighlighter::formatFor(mgl::HighlightKind k) {
+    QTextCharFormat f;
+    switch (k) {
+        case mgl::HighlightKind::Keyword: f.setForeground(QColor("#1f4e9e")); f.setFontWeight(QFont::Bold); break;
+        case mgl::HighlightKind::Identifier: f.setForeground(QColor("#202020")); break;
+        case mgl::HighlightKind::Number: f.setForeground(QColor("#a0522d")); break;
+        case mgl::HighlightKind::String: f.setForeground(QColor("#2e7d32")); break;
+        case mgl::HighlightKind::Symbol: f.setForeground(QColor("#8e24aa")); break;
+        case mgl::HighlightKind::Punctuation: f.setForeground(QColor("#606060")); break;
+        case mgl::HighlightKind::Comment: f.setForeground(QColor("#808080")); f.setFontItalic(true); break;
+    }
+    return f;
+}
+
+void MglHighlighter::highlightBlock(const QString& text) {
+    std::string utf8;
+    const auto map = utf16Index(text, utf8);
+    const auto h = mgl::highlightLine(utf8, previousBlockState() == 1);
+    for (const auto& s : h.spans) {
+        const int a = map[s.start];
+        const int b = map[std::min(s.start + s.length, utf8.size())];
+        if (b > a) setFormat(a, b - a, formatFor(s.kind));
+    }
+    setCurrentBlockState(h.endsInBlockComment ? 1 : 0);
+}
+
+// ---------------- panel ----------------
+
+MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), doc_(doc) {
+    setObjectName("mglEditor");
+    setAccessibleName(tr("MGL plan editor"));
+    auto* lay = new QVBoxLayout(this);
+    auto* bar = new QHBoxLayout;
+    auto button = [this, bar](const QString& text, const QString& name, const QString& acc) {
+        auto* b = new QPushButton(text, this);
+        b->setObjectName(name);
+        b->setAccessibleName(acc);
+        bar->addWidget(b);
+        return b;
+    };
+    checkBtn_ = button(tr("Check"), "mglCheck", tr("Check plan"));
+    formatBtn_ = button(tr("Format"), "mglFormat", tr("Format plan"));
+    previewBtn_ = button(tr("Preview"), "mglPreviewButton", tr("Preview plan"));
+    applyBtn_ = button(tr("Apply"), "mglApply", tr("Apply plan"));
+    completeBtn_ = button(tr("Complete"), "mglComplete", tr("Complete word"));
+    auto* seedLabel = new QLabel(tr("Seed"), this);
+    bar->addWidget(seedLabel);
+    seed_ = new QSpinBox(this);
+    seed_->setObjectName("mglSeed");
+    seed_->setAccessibleName(tr("Compile seed"));
+    seed_->setRange(0, INT_MAX);
+    seed_->setValue(1);
+    seedLabel->setBuddy(seed_);
+    bar->addWidget(seed_);
+    bar->addStretch();
+    lay->addLayout(bar);
+
+    auto* split = new QSplitter(Qt::Vertical, this);
+    text_ = new QPlainTextEdit(split);
+    text_->setObjectName("mglText");
+    text_->setAccessibleName(tr("MGL plan text"));
+    text_->setAccessibleDescription(tr("Plan in Music Genesis Language. Ctrl+Space completes the word at the caret."));
+    text_->setLineWrapMode(QPlainTextEdit::NoWrap);
+    QFont mono("Consolas");
+    mono.setStyleHint(QFont::Monospace);
+    text_->setFont(mono);
+    list_ = new QListWidget(split);
+    list_->setObjectName("mglDiagnostics");
+    list_->setAccessibleName(tr("MGL diagnostics"));
+    preview_ = new QPlainTextEdit(split);
+    preview_->setObjectName("mglPreview");
+    preview_->setAccessibleName(tr("MGL plan preview"));
+    preview_->setReadOnly(true);
+    split->addWidget(text_);
+    split->addWidget(list_);
+    split->addWidget(preview_);
+    split->setStretchFactor(0, 4);
+    lay->addWidget(split, 1);
+    status_ = new QLabel(tr("No plan checked yet."), this);
+    status_->setObjectName("mglStatus");
+    status_->setAccessibleName(tr("MGL status"));
+    lay->addWidget(status_);
+
+    highlighter_ = new MglHighlighter(text_->document());
+    completionModel_ = new QStringListModel(this);
+    completer_ = new QCompleter(completionModel_, this);
+    completer_->setWidget(text_);
+    completer_->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
+    completer_->setCaseSensitivity(Qt::CaseInsensitive);
+    completer_->popup()->setAccessibleName(tr("Completion candidates"));
+    connect(completer_, qOverload<const QString&>(&QCompleter::activated), this, &MglEditorPanel::insertCompletion);
+    text_->installEventFilter(this);
+
+    debounce_ = new QTimer(this);
+    debounce_->setSingleShot(true);
+    debounce_->setInterval(debounceMs());
+    connect(debounce_, &QTimer::timeout, this, [this] { check(); });
+    connect(text_, &QPlainTextEdit::textChanged, debounce_, qOverload<>(&QTimer::start));
+    connect(checkBtn_, &QPushButton::clicked, this, [this] { check(); });
+    connect(formatBtn_, &QPushButton::clicked, this, [this] { formatPlan(); });
+    connect(previewBtn_, &QPushButton::clicked, this, [this] { previewPlan(); });
+    connect(applyBtn_, &QPushButton::clicked, this, [this] { applyPlan(); });
+    connect(completeBtn_, &QPushButton::clicked, this, [this] { completeAtCursor(); });
+    connect(list_, &QListWidget::itemActivated, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
+    connect(list_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
+    applyBtn_->setEnabled(false);
+}
+
+void MglEditorPanel::setPlanText(const QString& text) { text_->setPlainText(text); }
+QString MglEditorPanel::planText() const { return text_->toPlainText(); }
+void MglEditorPanel::setSeed(int seed) { seed_->setValue(seed); }
+std::uint64_t MglEditorPanel::seed() const { return static_cast<std::uint64_t>(seed_->value()); }
+QString MglEditorPanel::statusText() const { return status_->text(); }
+void MglEditorPanel::setStatus(const QString& s) { status_->setText(s); }
+
+const Composition* MglEditorPanel::lockBase() const { return mgl::compositionHasLocks(doc_->comp()) ? &doc_->comp() : nullptr; }
+
+std::optional<std::string> MglEditorPanel::currentRevision() const {
+    auto l = mgl::loadPlanSource(planText().toStdString());
+    if (!l.document) return std::nullopt;
+    return mgl::revisionOf(mgl::Project{*l.document, doc_->comp()});
+}
+
+bool MglEditorPanel::hasCurrentPreview() const {
+    if (previewRevision_.empty()) return false;
+    auto r = currentRevision();
+    return r && *r == previewRevision_;
+}
+
+void MglEditorPanel::showDiagnostics(const std::vector<mgl::Diagnostic>& ds) {
+    diags_ = ds;
+    list_->clear();
+    QList<QTextEdit::ExtraSelection> marks;
+    for (const auto& d : diags_) {
+        auto* item = new QListWidgetItem(QString::fromStdString(mgl::formatDiagnostic(d)), list_);
+        item->setToolTip(QString::fromStdString(d.hint));
+        if (d.severity == mgl::Severity::Note || !d.location.known()) continue;
+        QTextBlock block = text_->document()->findBlockByNumber(d.location.line - 1);
+        if (!block.isValid()) continue;
+        QTextCursor c(block);
+        const QString t = block.text();
+        int idx = 0;
+        for (int col = 1; col < d.location.column && idx < t.size(); ++col) idx += t[idx].isHighSurrogate() ? 2 : 1;
+        c.setPosition(block.position() + std::min(idx, static_cast<int>(t.size())));
+        c.movePosition(QTextCursor::EndOfWord, QTextCursor::KeepAnchor);
+        if (!c.hasSelection()) c.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
+        QTextEdit::ExtraSelection sel;
+        sel.cursor = c;
+        sel.format.setUnderlineStyle(QTextCharFormat::SpellCheckUnderline);
+        sel.format.setUnderlineColor(d.severity == mgl::Severity::Error ? QColor(Qt::red) : QColor("#c07000"));
+        marks.push_back(sel);
+    }
+    text_->setExtraSelections(marks);
+}
+
+void MglEditorPanel::refuse(const std::string& code, const std::string& message, const std::string& hint) {
+    mgl::Diagnostic d;
+    d.code = code;
+    d.message = message;
+    d.hint = hint;
+    auto ds = diags_;
+    ds.push_back(d);
+    showDiagnostics(ds);
+    setStatus(tr("Refused: %1").arg(QString::fromStdString(message)));
+}
+
+bool MglEditorPanel::check() {
+    debounce_->stop();
+    const auto c = mgl::checkPlan(planText().toStdString(), lockBase());
+    showDiagnostics(c.diagnostics);
+    lastOk_ = c.ok();
+    std::size_t errors = 0, warnings = 0, notes = 0;
+    for (const auto& d : c.diagnostics) {
+        errors += d.severity == mgl::Severity::Error;
+        warnings += d.severity == mgl::Severity::Warning;
+        notes += d.severity == mgl::Severity::Note;
+    }
+    applyBtn_->setEnabled(lastOk_);
+    if (lastOk_) setStatus(tr("Plan is valid (%1 warning(s), %2 note(s)).").arg(warnings).arg(notes));
+    else setStatus(tr("%1 error(s), %2 warning(s).").arg(errors).arg(warnings));
+    emit checked(lastOk_);
+    return lastOk_;
+}
+
+bool MglEditorPanel::formatPlan() {
+    const std::string src = planText().toStdString();
+    if (!check()) {
+        refuse("mgl.editor.invalid_plan", "format refused: the plan has errors", "fix the listed errors first");
+        return false;
+    }
+    auto f = mgl::formatSource(src, mgl::OutputForm::Text);
+    if (!f.ok()) {
+        showDiagnostics(f.diagnostics);
+        refuse("mgl.editor.invalid_plan", "format refused: the plan cannot be printed canonically");
+        return false;
+    }
+    QTextCursor c(text_->document());
+    c.select(QTextCursor::Document);
+    c.insertText(QString::fromStdString(*f.text));  // one step in the editor's own undo stack
+    check();
+    auto ds = diags_;
+    ds.insert(ds.end(), f.diagnostics.begin(), f.diagnostics.end());  // e.g. mgl.fmt.comments_dropped
+    showDiagnostics(ds);
+    setStatus(tr("Formatted to the canonical layout."));
+    return true;
+}
+
+bool MglEditorPanel::previewPlan() {
+    debounce_->stop();
+    const auto c = mgl::checkPlan(planText().toStdString(), lockBase());
+    showDiagnostics(c.diagnostics);
+    lastOk_ = c.ok();
+    applyBtn_->setEnabled(lastOk_);
+    if (!c.document) {
+        previewRevision_.clear();
+        preview_->setPlainText(tr("No preview: the plan does not load (see diagnostics)."));
+        setStatus(tr("Preview unavailable."));
+        return false;
+    }
+    preview_->setPlainText(describe(*c.preview));
+    previewRevision_ = mgl::revisionOf(mgl::Project{*c.document, doc_->comp()});
+    setStatus(c.ok() ? tr("Preview ready; Apply replaces the composition (undoable).") : tr("Preview shows refusals; Apply is not possible."));
+    return c.ok();
+}
+
+bool MglEditorPanel::applyPlan() {
+    debounce_->stop();
+    const Composition* base = lockBase();
+    const auto c = mgl::checkPlan(planText().toStdString(), base);
+    showDiagnostics(c.diagnostics);
+    lastOk_ = c.ok();
+    applyBtn_->setEnabled(lastOk_);
+    if (!c.ok()) {
+        refuse("mgl.editor.invalid_plan", "apply refused: the plan has errors or the compile would be refused", "fix the listed errors first");
+        return false;
+    }
+    const std::string rev = mgl::revisionOf(mgl::Project{*c.document, doc_->comp()});
+    if (rev != previewRevision_) {
+        previewRevision_ = rev;
+        preview_->setPlainText(describe(*c.preview));
+        refuse("mgl.editor.stale_preview", "apply refused: no current preview for this plan and composition; a fresh preview is shown",
+               "review the preview, then apply again");
+        return false;
+    }
+    mgl::CompileOptions o;
+    o.seed = seed();
+    o.base = base;  // locks present: the compiler keeps them exactly or refuses
+    auto res = mgl::compile(*c.document, o);
+    if (!res.ok()) {
+        showDiagnostics(res.diagnostics);
+        refuse("mgl.editor.compile_refused", "apply refused by the compiler; the composition is unchanged");
+        return false;
+    }
+    QString err;
+    const Composition next = *res.composition;
+    if (!doc_->apply(tr("Apply MGL plan"), [&next](Composition& x) { x = next; return okStatus(); }, &err)) {
+        refuse("mgl.editor.compile_refused", err.toStdString());
+        return false;
+    }
+    std::size_t notes = 0;
+    for (const auto& t : next.tracks) notes += t.notes.size();
+    setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes));
+    emit applied();
+    return true;
+}
+
+QStringList MglEditorPanel::completeAtCursor() {
+    std::string utf8;
+    const QString all = planText();
+    const auto map = utf16Index(all, utf8);
+    const std::size_t off = byteOffsetOf(map, text_->textCursor().position());
+    const auto r = mgl::completeAt(utf8, off);
+    completionFrom_ = static_cast<std::size_t>(map[r.replaceFrom]);
+    completionTo_ = static_cast<std::size_t>(map[r.replaceTo]);
+    QStringList items;
+    for (const auto& i : r.items) items << QString::fromStdString(i.text);
+    completionModel_->setStringList(items);
+    if (items.isEmpty()) {
+        completer_->popup()->hide();
+        setStatus(tr("No completion here."));
+        return items;
+    }
+    completer_->setCompletionPrefix(QString());
+    QRect rect = text_->cursorRect();
+    rect.setWidth(240);
+    completer_->complete(rect);
+    return items;
+}
+
+void MglEditorPanel::insertCompletion(const QString& text) {
+    QTextCursor c = text_->textCursor();
+    const int size = static_cast<int>(planText().size());
+    c.setPosition(std::min(static_cast<int>(completionFrom_), size));
+    c.setPosition(std::min(static_cast<int>(completionTo_), size), QTextCursor::KeepAnchor);
+    c.insertText(text);
+    text_->setTextCursor(c);
+}
+
+void MglEditorPanel::activateDiagnostic(int row) {
+    if (row < 0 || row >= static_cast<int>(diags_.size())) return;
+    const auto& d = diags_[static_cast<std::size_t>(row)];
+    if (!d.location.known()) return;
+    QTextBlock block = text_->document()->findBlockByNumber(d.location.line - 1);
+    if (!block.isValid()) return;
+    const QString t = block.text();
+    int idx = 0;
+    for (int col = 1; col < d.location.column && idx < t.size(); ++col) idx += t[idx].isHighSurrogate() ? 2 : 1;
+    QTextCursor c(block);
+    c.setPosition(block.position() + std::min(idx, static_cast<int>(t.size())));
+    text_->setTextCursor(c);
+    text_->setFocus();
+}
+
+bool MglEditorPanel::eventFilter(QObject* obj, QEvent* ev) {
+    if (obj == text_ && ev->type() == QEvent::KeyPress) {
+        auto* k = static_cast<QKeyEvent*>(ev);
+        if (k->key() == Qt::Key_Space && (k->modifiers() & Qt::ControlModifier)) {
+            completeAtCursor();
+            return true;
+        }
+    }
+    return QWidget::eventFilter(obj, ev);
+}
+
+}  // namespace mg::gui

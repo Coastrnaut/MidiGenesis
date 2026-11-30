@@ -1,0 +1,16 @@
+MGL 1
+// MG-155 fixture: bounded exact-note and expression patches against tests/fixtures/mgl/patch/base_composition.json
+// (4/4, PPQ 480; bar n starts at tick (n-1)*1920).
+PPQ 480
+TEMPO 120
+METER 4/4
+SECTION S 8 BARS
+PATCH TRACK LEAD BARS 5..6 {
+  CLEAR NOTES;
+  NOTE D5 AT BAR 5 BEAT 1 LENGTH 1/4 VELOCITY 96 ARTICULATION staccato;
+  NOTE F5 AT BAR 5 BEAT 2 LENGTH 1/8;
+  NOTE A5 AT BAR 6 BEAT 1 LENGTH 1/2 VELOCITY 70;
+  CC 64 = 127 AT BAR 5;
+  BEND 4096 AT BAR 6 BEAT 3
+}
+PATCH TRACK BASS BAR 2 { VELOCITY 50; ARTICULATION LEGATO }

@@ -1,0 +1,105 @@
+#pragma once
+// Long unattended composition campaigns (MG-129): a list of compose+evolve jobs run one after another with an
+// atomic checkpoint after every job, resumable after interruption, with measured wall and process CPU time.
+// Pure C++20 (no Qt). Jobs are deterministic (no per-job time budget), so an interrupted-then-resumed campaign
+// produces the same best candidates as an uninterrupted one.
+#include <atomic>
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/evolution/evolution.h"
+
+namespace mg::evo {
+
+inline constexpr const char* kCampaignSchema = "midigenesis.campaign";
+inline constexpr const char* kCheckpointSchema = "midigenesis.campaign-checkpoint";
+inline constexpr const char* kCampaignReportSchema = "midigenesis.campaign-report";
+inline constexpr int kCampaignVersion = 1;
+
+struct CampaignJob {
+    std::string id;                 // directory-safe, unique within the campaign
+    gen::ComposeRequest request;
+    std::uint64_t evolutionSeed = 1;
+    std::string weightProfile;      // analysis weight profile; empty = request.preset
+};
+
+struct CampaignConfig {
+    std::string name = "campaign";
+    std::vector<CampaignJob> jobs;
+    EvolutionConfig evolution;      // shared by all jobs; seed is replaced by each job's evolutionSeed
+    double timeBudgetSeconds = 0;   // 0 = unlimited; checked before each job (the first job of a session always runs)
+};
+
+Json campaignToJson(const CampaignConfig& cfg);
+Result<CampaignConfig> campaignFromJson(const Json& j);
+Status validateCampaign(const CampaignConfig& cfg);
+std::string campaignConfigSha256(const CampaignConfig& cfg);  // sha256 of the canonical JSON
+
+struct JobResult {
+    std::string id;
+    std::string bestMidiSha256;     // sha256 of the exported best.mid bytes
+    double bestScore = 0.0;         // composite score under the job's weight profile
+    int generationsRun = 0;
+    std::string stopReason;
+    double wallSeconds = 0.0;
+};
+
+// Measured process times (GetProcessTimes on Windows; std::clock fallback elsewhere, kernel time unknown there).
+struct ProcessTimes { double userSeconds = 0.0; double kernelSeconds = 0.0; std::string source; };
+ProcessTimes sampleProcessTimes();
+
+struct SessionUsage {
+    std::string startedUtc;
+    double wallSeconds = 0.0;
+    double cpuUserSeconds = 0.0;
+    double cpuKernelSeconds = 0.0;
+    std::string cpuTimeSource;
+    int jobsRun = 0;
+    std::string stopReason;         // "complete", "max_jobs", "cancelled", "budget", "running"
+};
+
+struct CampaignCheckpoint {
+    int version = kCampaignVersion;
+    std::string configSha256;
+    std::vector<JobResult> completed;   // in completion order
+    std::vector<SessionUsage> sessions;
+};
+// Reads and verifies dir/checkpoint.json (schema, version, integrity hash). Errors: campaign.no_checkpoint,
+// campaign.checkpoint_corrupt.
+Result<CampaignCheckpoint> loadCheckpoint(const std::string& dir);
+
+struct CampaignOptions {
+    const std::atomic<bool>* cancel = nullptr;  // checked before each job and inside evolution
+    int maxJobs = -1;                           // jobs to run in this session (-1 = all remaining)
+    // Called after each completed job (after its checkpoint was written).
+    std::function<void(const JobResult&, int completed, int total)> onJobDone;
+};
+
+struct CampaignReport {
+    std::string name;
+    std::string status;             // "complete" or "interrupted"
+    std::string stopReason;         // "complete", "max_jobs", "cancelled", "budget"
+    int jobsTotal = 0, jobsCompleted = 0, jobsRunThisSession = 0;
+    bool resumed = false;
+    SessionUsage session;           // this invocation
+    std::vector<SessionUsage> sessions;  // all sessions including this one
+    double totalWallSeconds = 0.0, totalCpuUserSeconds = 0.0, totalCpuKernelSeconds = 0.0;
+    std::vector<JobResult> jobs;    // all completed jobs
+    std::string configSha256;
+};
+Json reportToJson(const CampaignReport& r);
+
+// Starts (or continues, when dir holds a checkpoint for the same config) a campaign in dir. Writes
+// dir/campaign.json, dir/jobs/<id>/{best.mid,result.json}, dir/checkpoint.json after every job and
+// dir/campaign_report.json at the end of the session. A checkpoint for a different config is refused
+// (campaign.config_mismatch).
+Result<CampaignReport> runCampaign(const CampaignConfig& cfg, const std::string& dir, const CampaignOptions& opt = {});
+// Resumes from dir/campaign.json + dir/checkpoint.json. Errors: campaign.no_campaign, campaign.config_invalid,
+// campaign.config_mismatch, campaign.checkpoint_corrupt.
+Result<CampaignReport> resumeCampaign(const std::string& dir, const CampaignOptions& opt = {});
+
+}  // namespace mg::evo

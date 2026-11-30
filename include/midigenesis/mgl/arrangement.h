@@ -1,0 +1,91 @@
+#pragma once
+// MGL arrangement language (MG-154). Contract: specs/154-mg-154-arrangement-language/contracts/arrangement-language.md
+// and mgl-ast-v1.md §9.3. Compiles track roles, instrumentation, density, section-specific strategies and energy ramps
+// into an arrangement with exact section boundaries (ticks from the MG-151 timeline, seconds from the canonical score
+// time map) and builds a note-free composition skeleton. Reads the strategy registry; never runs a generator.
+// Part of mg_core: no Qt, no I/O.
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/core/time.h"
+#include "midigenesis/mgl/ast.h"
+#include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/timeline.h"
+
+namespace mg::gen { class GeneratorRegistry; }
+
+namespace mg::mgl {
+
+struct ArrangementSection {
+    std::string name;
+    std::string type;  // empty when not given
+    int startBar = 1;  // MGL bar
+    int bars = 0;
+    Tick startTick = 0;
+    Tick endTick = 0;
+    double startSeconds = 0.0;
+    double endSeconds = 0.0;
+    std::optional<double> energyStart, energyEnd, tension;
+    std::optional<std::string> harmony;
+};
+
+struct ArrangementTrack {
+    std::string name;
+    TrackRole role = TrackRole::Other;
+    std::string instrument;
+    int channel = 1;  // MIDI channel 1..16 (human numbering)
+    int program = 0;  // GM program 0..127
+    std::string engine;  // default strategy (may be empty)
+    std::optional<double> density;
+};
+
+struct ArrangementCell {
+    std::size_t track = 0;
+    std::size_t section = 0;
+    std::string engine;
+    std::optional<double> density;
+    std::map<std::string, double> params;
+    std::optional<double> variation;
+    bool muted = false;
+    std::optional<double> energyStart, energyEnd;
+};
+
+struct Arrangement {
+    std::vector<ArrangementSection> sections;
+    std::vector<ArrangementTrack> tracks;
+    std::vector<ArrangementCell> cells;  // track-major, sections in order, active sections only
+    Tick endTick = 0;
+    double endSeconds = 0.0;
+    std::vector<std::optional<double>> barEnergy;  // index 0 = MGL bar 1
+    std::optional<double> energyAtBar(int bar) const;
+    const ArrangementCell* cell(const std::string& track, const std::string& section) const;
+};
+
+struct ArrangementResult {
+    std::optional<Arrangement> arrangement;
+    std::vector<Diagnostic> diagnostics;
+    bool ok() const { return arrangement.has_value(); }
+};
+
+struct ChannelAssignment {
+    std::vector<int> channels;  // per track, 1..16 (0 when none could be assigned)
+    std::vector<Diagnostic> diagnostics;  // mgl.arr.too_many_tracks (error), mgl.arr.channel_conflict (warning)
+};
+
+// Channels: explicit CHANNEL wins; drum/percussion roles get 10; others the lowest free 1..16 except 10.
+ChannelAssignment assignChannels(const Document& doc);
+
+// Arrangement rules (mgl.arr.* plus engine/parameter rules for overrides); called by validateSemantics.
+std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::GeneratorRegistry& registry);
+
+// Compiles a semantically valid document; diagnostics are returned (and no arrangement) when it cannot.
+ArrangementResult compileArrangement(const Document& doc, const MusicalTimeline& timeline);
+
+// Note-free composition: title, time map, key, sections, tracks (ids allocated in declaration order).
+Composition arrangementSkeleton(const Arrangement& a, const Document& doc, const MusicalTimeline& timeline);
+
+}  // namespace mg::mgl

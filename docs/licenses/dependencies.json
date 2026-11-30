@@ -1,0 +1,27 @@
+{
+  "schema": "midigenesis.dependencies",
+  "version": 1,
+  "policy": "No build-time downloads. Dependencies are acquired explicitly by the developer through official installers; versions below are the verified host pins, minimums are enforced by CMake. Optional components are disabled unless separately approved.",
+  "build_tools": [
+    {"name": "Visual Studio 2026 Community (MSVC v14.51, cl 19.51)", "minimum": "MSVC 19.30 (VS 2022) via user preset; default preset requires VS 2026", "verified": "18.11.3", "license": "Microsoft Visual Studio license (build tool, not redistributed except VC++ runtime per Microsoft redistribution terms)", "scope": "build"},
+    {"name": "Windows SDK", "minimum": "10.0.22621", "verified": "10.0.26100.0", "license": "Microsoft SDK license", "scope": "build"},
+    {"name": "CMake", "minimum": "3.25", "verified": "4.4.0", "license": "BSD-3-Clause", "scope": "build"},
+    {"name": "Git", "minimum": "2.40", "verified": "2.55.0.windows.3", "license": "GPL-2.0-only (tool only)", "scope": "development"},
+    {"name": "GitHub Spec Kit (specify-cli)", "minimum": "1.2.4", "verified": "1.2.4", "license": "MIT", "scope": "development process only, not shipped"},
+    {"name": "Python", "minimum": "3.10", "verified": "3.12", "license": "PSF-2.0", "scope": "development scripts and independent test oracles only; never required by the product"}
+  ],
+  "runtime": [
+    {"name": "Qt", "modules": ["Core", "Gui", "Widgets", "Network", "Multimedia", "Sql", "Test", "Concurrent"], "minimum": "6.5", "verified": "6.11.1 msvc2022_64", "license": "LGPL-3.0-only (dynamic linking; relinking permitted by shipping Qt as separate DLLs) — or commercial Qt", "abi": "MSVC x64 only; MinGW and 32-bit kits refused at configure (cmake/MidiGenesisAbiCheck.cmake)", "scope": "studio, Qt services and QtTest; NOT linked by mg_core or the CLI", "release_hold": "Qt notices and source-offer review pending MG-133"},
+    {"name": "Microsoft Visual C++ Redistributable", "verified": "14.51", "license": "Microsoft redistribution terms", "scope": "runtime for all executables"}
+  ],
+  "vendored_code": [
+    {"name": "SHA-256 (src/core/project.cpp)", "origin": "original implementation of FIPS 180-4", "license": "MIT (project)"},
+    {"name": "xoshiro256** / SplitMix64 (src/core/random.cpp)", "origin": "original implementation of public-domain algorithms by Blackman & Vigna", "license": "MIT (project); algorithm public domain"}
+  ],
+  "optional_not_bundled": [
+    {"name": "FluidSynth", "license": "LGPL-2.1-or-later", "status": "not integrated; evaluation in MG-098"},
+    {"name": "SoundFonts", "status": "none bundled; each requires an approved manifest entry (MG-098)"},
+    {"name": "Model weights", "status": "none downloaded or bundled. Specialized neural music models were removed from scope in round 2 (MG-138; historical list in docs/archive/round1-neural-candidates.json). An optional local general-purpose LLM (Qwen via LM Studio) is user-supplied and requires owner approval"},
+    {"name": "vcpkg", "status": "not used: the only third-party runtime dependency is Qt, installed via the official Qt installer (a vcpkg Qt build is a multi-hour source build with no added assurance)"}
+  ]
+}

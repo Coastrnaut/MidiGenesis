@@ -1,0 +1,69 @@
+# Install/package rules (MG-004, MG-123).
+# Layout (relative to the install prefix):
+#   bin/                       midigenesis.exe, midigenesis_studio.exe, Qt + VC++ runtime DLLs, qt.conf
+#   bin/models/                approved-model and SoundFont manifests (no weights, no SoundFonts)
+#   bin/extensions/<id>/       out-of-process extensions (sample extension only)
+#   plugins/                   Qt plugins deployed by qt_generate_deploy_app_script (windeployqt)
+#   share/midigenesis/         LICENSE, README, THIRD_PARTY_NOTICES
+include(GNUInstallDirs)
+install(TARGETS midigenesis RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" "${PROJECT_SOURCE_DIR}/README.md" DESTINATION ${CMAKE_INSTALL_DATADIR}/midigenesis)
+if(EXISTS "${PROJECT_SOURCE_DIR}/docs/licenses/THIRD_PARTY_NOTICES.md")
+    install(FILES "${PROJECT_SOURCE_DIR}/docs/licenses/THIRD_PARTY_NOTICES.md" DESTINATION ${CMAKE_INSTALL_DATADIR}/midigenesis)
+endif()
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/models/" DESTINATION ${CMAKE_INSTALL_BINDIR}/models
+        FILES_MATCHING PATTERN "*.json")
+if(TARGET sample_extension)
+    install(TARGETS sample_extension RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/extensions/sample_extension)
+    install(FILES "${PROJECT_SOURCE_DIR}/plugins/sample_extension/extension.json"
+            DESTINATION ${CMAKE_INSTALL_BINDIR}/extensions/sample_extension)
+endif()
+
+# License texts required by the LGPL components (MG-133), copied from the developer's own Qt
+# installation (no download). Missing files fail the package check.
+if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
+    get_filename_component(_mg_qt_root "${QT6_INSTALL_PREFIX}/../.." ABSOLUTE)
+    set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
+    foreach(_pair "Licenses/LICENSE|Qt-LICENSE-LGPL3-GPL3.txt" "Licenses/LICENSE.FDL|GNU-FDL-1.3.txt"
+                  "Docs/Qt-${Qt6_VERSION}/qtdoc/licenses-used-in-qt.html|Qt-third-party-attributions.html")
+        string(REPLACE "|" ";" _p "${_pair}")
+        list(GET _p 0 _src)
+        list(GET _p 1 _dst)
+        if(EXISTS "${_mg_qt_root}/${_src}")
+            install(FILES "${_mg_qt_root}/${_src}" DESTINATION ${_mg_lic_dest} RENAME ${_dst})
+        else()
+            message(WARNING "License file not found in the Qt installation: ${_mg_qt_root}/${_src}")
+        endif()
+    endforeach()
+    set(_mg_lgpl21 "${QT6_INSTALL_PREFIX}/share/qt6/wayland/protocols/appmenu/LGPL-2.1-or-later.txt")
+    if(EXISTS "${_mg_lgpl21}")
+        install(FILES "${_mg_lgpl21}" DESTINATION ${_mg_lic_dest} RENAME FFmpeg-LGPL-2.1-or-later.txt)
+    else()
+        message(WARNING "LGPL-2.1 text not found at ${_mg_lgpl21}")
+    endif()
+endif()
+
+# Microsoft VC++ runtime (redistributable under Microsoft's terms) so a clean Windows machine can run it.
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
+set(CMAKE_INSTALL_UCRT_LIBRARIES OFF)  # UCRT is part of Windows 10/11
+include(InstallRequiredSystemLibraries)
+
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio)
+    install(TARGETS midigenesis_studio RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    # Ship only what the studio uses (MG-133 review): no software OpenGL (Mesa), no system D3D compiler,
+    # and only the SQLite SQL driver.
+    qt_generate_deploy_app_script(TARGET midigenesis_studio OUTPUT_SCRIPT _mg_deploy_script NO_UNSUPPORTED_PLATFORM_ERROR
+        DEPLOY_TOOL_OPTIONS --no-opengl-sw --no-system-d3d-compiler --exclude-plugins qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql)
+    install(SCRIPT ${_mg_deploy_script})
+endif()
+
+# ZIP package (no installer framework, no signing; publication is an owner action).
+set(CPACK_GENERATOR "ZIP")
+set(CPACK_PACKAGE_NAME "MidiGenesis")
+set(CPACK_PACKAGE_VENDOR "MidiGenesis contributors")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_PACKAGE_FILE_NAME "MidiGenesis-${PROJECT_VERSION}-win64")
+set(CPACK_RESOURCE_FILE_LICENSE "${PROJECT_SOURCE_DIR}/LICENSE")
+set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
+set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}/package")
+include(CPack)

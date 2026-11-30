@@ -1,0 +1,16 @@
+[
+  {"name": "newer_version", "input": {"mgl_version": 2, "title": "x"}, "expect": "mgl.migrate.newer_version"},
+  {"name": "much_newer_version", "input": {"mgl_version": 99}, "expect": "mgl.migrate.newer_version"},
+  {"name": "explicit_zero", "input": {"mgl_version": 0}, "expect": "mgl.migrate.unsupported_version"},
+  {"name": "negative_version", "input": {"mgl_version": -1}, "expect": "mgl.migrate.unsupported_version"},
+  {"name": "string_version", "input": {"mgl_version": "1"}, "expect": "mgl.migrate.bad_version"},
+  {"name": "float_version", "input": {"mgl_version": 1.5}, "expect": "mgl.migrate.bad_version"},
+  {"name": "null_version", "input": {"mgl_version": null}, "expect": "mgl.migrate.bad_version"},
+  {"name": "unknown_document", "input": {"title": "x"}, "expect": "mgl.migrate.unknown_format"},
+  {"name": "not_an_object", "input": [1, 2], "expect": "mgl.migrate.unknown_format"},
+  {"name": "legacy_label_not_identifier", "input": {"title": "t", "genre": "pop", "tempo": 120, "key": {"tonic": 0, "scale": "major"}, "meter": [4, 4], "sections": [{"label": "Verse 1", "type": "verse", "bars": 8, "energy": 0.5}], "tracks": []}, "expect": "mgl.migrate.invalid_legacy"},
+  {"name": "legacy_unknown_role", "input": {"title": "t", "genre": "pop", "tempo": 120, "key": {"tonic": 0, "scale": "major"}, "meter": [4, 4], "sections": [], "tracks": [{"role": "kazoo", "engine": "x"}]}, "expect": "mgl.migrate.invalid_legacy"},
+  {"name": "legacy_bad_tonic", "input": {"title": "t", "genre": "pop", "tempo": 120, "key": {"tonic": 12, "scale": "major"}, "meter": [4, 4], "sections": [], "tracks": []}, "expect": "mgl.migrate.invalid_legacy"},
+  {"name": "legacy_bad_meter", "input": {"title": "t", "genre": "pop", "tempo": 120, "key": {"tonic": 0, "scale": "major"}, "meter": [4], "sections": [], "tracks": []}, "expect": "mgl.migrate.invalid_legacy"},
+  {"name": "legacy_bad_harmony", "input": {"title": "t", "genre": "pop", "tempo": 120, "key": {"tonic": 0, "scale": "major"}, "meter": [4, 4], "sections": [{"label": "a", "type": "verse", "bars": 4, "energy": 0.5, "harmony": "I $(rm) V"}], "tracks": []}, "expect": "mgl.migrate.invalid_legacy"}
+]

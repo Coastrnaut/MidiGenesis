@@ -1,0 +1,193 @@
+# MidiGenesis threat model
+
+Generated from `docs/security/threat-register.json` by `python -I scripts/threat_check.py --write`.
+Do not edit by hand; CTest `governance.threat_model` fails when this file is stale.
+
+Likelihood and impact use a three-level scale (low, medium, high) for prioritising only; they are
+not a quantitative risk score. An entry's status is its weakest mitigation: it is `implemented` only
+when every mitigation is implemented and cites a registered automated test.
+
+## Trust boundaries
+
+| Boundary | Trusted side | Untrusted input |
+|---|---|---|
+| User and project files | application | project JSON, MIDI, MusicXML/import files, prompts |
+| Local model (LM Studio/Qwen) | application | model output over loopback HTTP |
+| Remote provider (Claude API) | application | responses, redirects, endpoint configuration |
+| Tool clients (MCP stdio) | tool server | tool requests and arguments |
+| Extensions and workers | host | manifests, child-process output, crashes |
+| Supply chain | repository | dependencies, model files, downloads |
+
+## Summary
+
+- Threats: 24; fully mitigated with tests: 14; open (planned work remains): 10.
+
+- Spoofing (S): 2
+- Tampering (T): 7
+- Repudiation (R): 2
+- Information disclosure (I): 3
+- Denial of service (D): 5
+- Elevation of privilege (E): 5
+
+## Register
+
+| ID | STRIDE | Area | Asset | Entry point | Threat | L | I | Status |
+|---|---|---|---|---|---|---|---|---|
+| T01 | T | prompts | composition plan | prompt text box / CLI --prompt | Prompt text injects instructions or oversized input that changes the plan outside the requested scope | high | medium | planned |
+| T02 | T | model-output | song state | local or remote model response | Malformed or hostile model output corrupts the song or bypasses track/note locks | high | high | planned |
+| T03 | E | model-output | host machine | model output naming a program, path or URL | Prompt injection makes the model request command execution or arbitrary file/network access | medium | high | planned |
+| T04 | E | tool-calls | workspace and files | MCP tool request arguments | A tool client passes paths or arguments that escape the workspace or invoke unintended operations | medium | high | planned |
+| T05 | D | tool-calls | tool server availability | MCP stdio requests | Flooding or malformed tool requests exhaust CPU or memory | medium | medium | planned |
+| T06 | T | tool-calls | song state | tool responses fed back to a model | A tool response carries injected instructions that a model then follows | medium | medium | planned |
+| T07 | S | provider-endpoints | prompts and project data | provider URL configuration | A spoofed or attacker-chosen endpoint receives requests | medium | high | implemented |
+| T08 | I | provider-endpoints | prompts and project data | HTTP redirect from a provider | A redirect sends the request and credentials to another host | medium | high | implemented |
+| T09 | I | provider-endpoints | user privacy | any outbound connection | Silent network use or remote fallback leaks data without consent | low | high | implemented |
+| T10 | I | secrets-logs | API key | settings, project files, logs | The Claude API key is stored in plain text, written to a project or printed in logs | medium | high | planned |
+| T11 | R | secrets-logs | accountability for remote calls | provider session | Remote calls and their cost cannot be attributed or reviewed afterwards | medium | medium | planned |
+| T12 | D | provider-endpoints | user money and time | provider requests | Runaway requests spend money or hang the application | medium | high | planned |
+| T13 | T | filesystem | user projects | save/export while interrupted | A crash or interruption leaves a truncated project file | medium | medium | implemented |
+| T14 | E | filesystem | files outside the library | export and library file names | Path traversal in names writes outside the chosen folder | low | high | implemented |
+| T15 | E | extensions-workers | host machine | third-party extension executable | A hostile extension reads user files or uses the network | medium | high | implemented |
+| T16 | S | extensions-workers | extension trust | extension manifest | An unvalidated or impersonating extension is loaded automatically | medium | medium | implemented |
+| T17 | D | extensions-workers | studio responsiveness | worker process protocol | A crashing, hanging or garbage-emitting worker freezes or crashes the host | medium | medium | implemented |
+| T18 | D | malformed-input | application stability | project JSON and project files | Malformed or hostile project files crash the parser or exhaust memory | medium | medium | implemented |
+| T19 | D | malformed-input | application stability | imported Standard MIDI Files | Malformed MIDI crashes import or silently loses data | medium | medium | implemented |
+| T20 | T | malformed-input | MGL documents | MGL text and patches from users or models | Hostile MGL input crashes the compiler or applies a partial patch | medium | medium | planned |
+| T21 | T | supply-chain | shipped product | third-party components and model files | Unlisted or incompatibly licensed components, or removed neural runtimes, re-enter the build | low | medium | implemented |
+| T22 | E | supply-chain | core library boundary | build definitions | Network or Qt code leaks into the Qt-free core, widening the attack surface of every consumer | low | medium | implemented |
+| T23 | T | supply-chain | build reproducibility | build definitions | The build silently fetches code from the network at configure time, or tracked files leak personal paths | low | medium | implemented |
+| T24 | R | prompts | reproducibility of results | generation requests | A generated result cannot be traced to the request, seed and engine that produced it | low | low | implemented |
+
+## Mitigations
+
+### T01: Prompt text injects instructions or oversized input that changes the plan outside the requested scope
+
+- implemented: Prompt compiler maps text to a bounded typed request; unknown content cannot widen it (tests: `test_ai::promptCompiler`, `test_security::requestAndPlanFuzz`)
+- planned in MG-150: MGL semantic validation of every model-authored change before it reaches the score
+
+### T02: Malformed or hostile model output corrupts the song or bypasses track/note locks
+
+- implemented: Plan and phrase JSON is schema-validated with bounded retries and lock enforcement (tests: `test_ai::planSchemaAndRetries`, `test_ai::phraseJsonValidationAndLocks`, `test_ai::criticValidated`)
+- planned in MG-173: Strict structured outputs from the provider
+
+### T03: Prompt injection makes the model request command execution or arbitrary file/network access
+
+- implemented: Surface policy forbids shells and unallowlisted process launches or transports in tool, orchestration, MGL, provider and AI code (tests: `governance.threat_model`, `governance.threat_model_negative`)
+- planned in MG-183: Tool registry exposes only typed musical tools; no shell, file or network tool
+
+### T04: A tool client passes paths or arguments that escape the workspace or invoke unintended operations
+
+- planned in MG-196: Per-tool permissions, workspace path roots and user approval for writes
+- planned in MG-185: Workspace-scoped sessions
+
+### T05: Flooding or malformed tool requests exhaust CPU or memory
+
+- planned in MG-199: Tool fuzzing and per-session quotas
+
+### T06: A tool response carries injected instructions that a model then follows
+
+- planned in MG-174: Strict tool-use validation of every tool call against its schema
+- planned in MG-194: Transactional edits with user approval and rollback
+
+### T07: A spoofed or attacker-chosen endpoint receives requests
+
+- implemented: Offline by default; remote hosts only from an explicit allowlist with https on 443, no userinfo, no private addresses (tests: `test_netpolicy::defaultsAreOffline`, `test_netpolicy::endpointTable`, `test_netpolicy::knownAnthropicEntryIsInactiveUntilAdded`)
+- implemented: DNS resolution and SSRF checks on the resolved address before connecting; canonical IP literals only, no IPv4-mapped IPv6, IDN compared in punycode, private networks only through an exact approved local profile, TLS peer verification enforced (residual risk: the OS may resolve again at connect time; no IP pinning) (tests: `test_endpoint_policy::surprisesAreRefused`, `test_endpoint_policy::approvedLocalProfile`, `test_endpoint_policy::resolvedAddressesAreChecked`, `test_endpoint_policy::guardedTransportRefusesRebindingWithoutConnecting`, `test_endpoint_policy::tlsVerificationEnforced`, `test_endpoint_policy::noTlsBypassInSource`)
+
+### T08: A redirect sends the request and credentials to another host
+
+- implemented: Redirects are never followed by the LLM transport (tests: `test_llm_client::redirectsAreNotFollowed`)
+
+### T09: Silent network use or remote fallback leaks data without consent
+
+- implemented: Offline default makes zero connections; fallback is the offline engine, never a remote one (tests: `test_netpolicy::offlineDefaultMakesZeroConnections`, `test_llm_client::offlineDefaultNeverConnects`, `test_ai::hybridRouterFallsBackOffline`)
+- implemented: Explicit per-provider consent before the first remote call: service-layer gate per destination, provider and model (session or persistent), disclosure dialog defaulting to Do not allow, consented limits, revocation cancels in-flight and queued work (tests: `test_consent::noRequestBeforeOptIn`, `test_consent::directProviderRequiresConsent`, `test_consent::revokeCancelsInFlightAndQueuedWork`, `test_consent::limitsAreEnforced`, `test_consent::consentIsPerDestinationAndModel`, `test_consent_dialog::showsEverythingAndDefaultsToDeny`, `test_consent_dialog::requestConsentRecordsOnlyAffirmativeChoice`)
+
+### T10: The Claude API key is stored in plain text, written to a project or printed in logs
+
+- implemented: Windows Credential Manager storage for keys (validated, wiped buffers, deletion); keys never in projects or settings files; provider failure text redacted (tests: `test_credentials::roundTripAndDeleteInCredentialManager`, `test_credentials::invalidKeyIsNeverStored`, `test_credentials::secretNeverPersistedInPlaintext`, `test_credentials::claudeFailureTextIsRedacted`, `test_claude_messages::keyNeverInFailureText`)
+- planned in MG-179: Redacted logs and minimised retained payloads
+
+### T11: Remote calls and their cost cannot be attributed or reviewed afterwards
+
+- planned in MG-180: Session audit log with replay
+
+### T12: Runaway requests spend money or hang the application
+
+- implemented: Request timeouts and cancellation in the LLM client (tests: `test_llm_client::timeoutAndCancellation`)
+- planned in MG-176: Token, cost and rate budgets
+
+### T13: A crash or interruption leaves a truncated project file
+
+- implemented: Atomic saves keep the last valid file; journal recovery (tests: `test_project::interruptionPreservesLastValidFile`, `test_project::journalRecoversLastCompleteSnapshot`, `test_export::bundleAtomicWithManifestAndReferenceArtifacts`)
+
+### T14: Path traversal in names writes outside the chosen folder
+
+- implemented: Batch export and library reject traversal names (tests: `test_playback_library::batchExportCancelRecoverAndTraversal`)
+
+### T15: A hostile extension reads user files or uses the network
+
+- implemented: AppContainer + Job Object sandbox denies network, loopback and user files and enforces limits (tests: `test_sandbox::networkAndLoopbackDenied`, `test_sandbox::userFilesDenied`, `test_sandbox::resourceLimitsEnforced`)
+
+### T16: An unvalidated or impersonating extension is loaded automatically
+
+- implemented: Manifest validation and explicit user enablement; missing executables refused (tests: `test_extensions::discoveryValidationAndExplicitEnable`, `test_sandbox::missingExecutableRefused`)
+
+### T17: A crashing, hanging or garbage-emitting worker freezes or crashes the host
+
+- implemented: Worker protocol handshake, version check, timeouts, crash and bad-JSON handling, cancellation (tests: `test_worker_host::protocolMismatchRefused`, `test_worker_host::crashTimeoutBadJson`, `test_worker_host::cancellation`)
+
+### T18: Malformed or hostile project files crash the parser or exhaust memory
+
+- implemented: Seeded parser fuzzing and resource limits; corrupted files refused (tests: `test_security::projectJsonFuzz`, `test_security::projectFileFuzz`, `test_security::resourceLimits`, `test_project::corruptedOrTruncatedRefused`)
+
+### T19: Malformed MIDI crashes import or silently loses data
+
+- implemented: Malformed-fixture and seeded fuzz tests; import warnings instead of silent loss (tests: `test_midi::malformedFixtures`, `test_midi::seededFuzzNeverCrashes`, `test_midi::importWarningsNoSilentLoss`)
+
+### T20: Hostile MGL input crashes the compiler or applies a partial patch
+
+- planned in MG-159: Transactional MGL patches
+- planned in MG-166: MGL robustness fuzzing
+
+### T21: Unlisted or incompatibly licensed components, or removed neural runtimes, re-enter the build
+
+- implemented: SBOM and active-scope checks (tests: `governance.sbom`, `governance.active_scope`, `test_worker_host::removedModelKindsAreNeverSupported`)
+
+### T22: Network or Qt code leaks into the Qt-free core, widening the attack surface of every consumer
+
+- implemented: Architecture include/link rules and the Qt-free core build (tests: `governance.architecture`, `governance.architecture_negative`, `core.standalone`)
+
+### T23: The build silently fetches code from the network at configure time, or tracked files leak personal paths
+
+- implemented: Repository hygiene test forbids FetchContent/ExternalProject/file(DOWNLOAD) and personal absolute paths (tests: `policy.repo_hygiene`)
+
+### T24: A generated result cannot be traced to the request, seed and engine that produced it
+
+- implemented: Reproducibility manifest re-generates identical output (tests: `test_export::reproducibilityManifestReproduces`, `cli.reproduce`)
+
+## Open risks
+
+- T01 (prompts): Prompt text injects instructions or oversized input that changes the plan outside the requested scope — closes with MG-150
+- T02 (model-output): Malformed or hostile model output corrupts the song or bypasses track/note locks — closes with MG-173
+- T03 (model-output): Prompt injection makes the model request command execution or arbitrary file/network access — closes with MG-183
+- T04 (tool-calls): A tool client passes paths or arguments that escape the workspace or invoke unintended operations — closes with MG-185, MG-196
+- T05 (tool-calls): Flooding or malformed tool requests exhaust CPU or memory — closes with MG-199
+- T06 (tool-calls): A tool response carries injected instructions that a model then follows — closes with MG-174, MG-194
+- T10 (secrets-logs): The Claude API key is stored in plain text, written to a project or printed in logs — closes with MG-179
+- T11 (secrets-logs): Remote calls and their cost cannot be attributed or reviewed afterwards — closes with MG-180
+- T12 (provider-endpoints): Runaway requests spend money or hang the application — closes with MG-176
+- T20 (malformed-input): Hostile MGL input crashes the compiler or applies a partial patch — closes with MG-159, MG-166
+
+## Tool-surface allowlist
+
+Command shells are never allowed. These process launches and transports are the only ones permitted
+in scanned code (`src/mgl`, `src/orchestration`, `src/mcp`, `src/qt`, `src/ai`, `include/midigenesis/mgl`, `include/midigenesis/orchestration`, `include/midigenesis/mcp`, `include/midigenesis/qt`, `include/midigenesis/ai`):
+
+| File | Call | Justification |
+|---|---|---|
+| `src/qt/sandbox.cpp` | `CreateProcess` | launches a manifest-approved local extension executable suspended inside an AppContainer and Job Object with no network capability (test_sandbox) |
+| `src/qt/worker.cpp` | `QProcess` | starts the sandboxed local worker host from a validated manifest path; program is never taken from prompts, model output or tool arguments (test_worker_host) |
+| `include/midigenesis/qt/worker.h` | `QProcess` | declaration of the worker host process member used by src/qt/worker.cpp |
+| `src/qt/llm.cpp` | `QNetworkAccessManager` | the single guarded LLM transport; every request is evaluated by the MG-139 network policy first and redirects are refused (test_netpolicy, test_llm_client) |
+| `src/qt/llm.cpp` | `QSocket` | MG-170: QSslSocket is referenced only for its peer-verification enum in providerTlsConfiguration() of the same guarded transport (verify peer, TLS 1.2+); no socket is opened directly (test_endpoint_policy::tlsVerificationEnforced, test_endpoint_policy::noTlsBypassInSource) |

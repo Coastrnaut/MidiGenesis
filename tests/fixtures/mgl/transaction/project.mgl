@@ -1,0 +1,14 @@
+MGL 1
+// MG-159 transaction fixture (original material): a theme track, two engine tracks, a harmony with a repeat group and a lock.
+COMPOSITION "Transaction fixture"
+PPQ 96
+TEMPO 100
+KEY C_MAJOR
+METER 4/4
+SECTION A 2 BARS { ENERGY 0.4 }
+SECTION B 2 BARS { ENERGY 0.8 }
+HARMONY { C | Am | [ F | G ] x2; LOCK BAR 2 }
+THEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }
+TRACK MEL { ROLE lead; THEME T; CHANNEL 1; PROGRAM 0 }
+TRACK BASS { ENGINE bass_octave; ROLE bass; REGISTER C2..C3 }
+TRACK LEAD { ENGINE contour_arch; ROLE lead; SECTIONS B }

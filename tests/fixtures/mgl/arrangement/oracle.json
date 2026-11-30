@@ -1,0 +1,40 @@
+{
+  "_comment": "Hand-computed MG-154 oracle for five_minute.mgl. PPQ 480, 4/4 bar = 1920 ticks, 120 BPM: 960 ticks per second. Section = [name, type, startBar, bars, startTick, endTick, startSeconds, endSeconds]. Track = [name, role, instrument, channel (1..16), program, engine]. Cell = [track, section, engine, density or null, muted, params].",
+  "endTick": 288000,
+  "endSeconds": 300.0,
+  "sections": [
+    ["INTRO", "intro", 1, 8, 0, 15360, 0.0, 16.0],
+    ["VERSE_A", "verse", 9, 32, 15360, 76800, 16.0, 80.0],
+    ["CHORUS_A", "chorus", 41, 24, 76800, 122880, 80.0, 128.0],
+    ["BRIDGE", "bridge", 65, 16, 122880, 153600, 128.0, 160.0],
+    ["VERSE_B", "verse", 81, 32, 153600, 215040, 160.0, 224.0],
+    ["CHORUS_B", "chorus", 113, 24, 215040, 261120, 224.0, 272.0],
+    ["OUTRO", "outro", 137, 14, 261120, 288000, 272.0, 300.0]
+  ],
+  "tracks": [
+    ["DRUMS", "drums", "drum_kit", 10, 0, "drums_rock"],
+    ["BASS", "bass", "electric_bass", 1, 33, "bass_octave"],
+    ["PIANO", "piano", "acoustic_piano", 2, 0, "comp_block"],
+    ["LEAD", "lead", "synth_lead", 3, 81, "contour_arch"],
+    ["PAD", "pad", "synth_pad", 4, 89, "pad_voice_led"],
+    ["STRINGS", "strings", "cello", 12, 48, ""],
+    ["ARP", "arpeggio", "arp_synth", 5, 81, "arp_up"]
+  ],
+  "cellCount": 39,
+  "cellsPerTrack": {"DRUMS": 7, "BASS": 7, "PIANO": 4, "LEAD": 4, "PAD": 7, "STRINGS": 7, "ARP": 3},
+  "cells": [
+    ["DRUMS", "INTRO", "drums_rock", 0.6, true, {}],
+    ["DRUMS", "VERSE_A", "drums_rock", 0.6, false, {}],
+    ["DRUMS", "CHORUS_A", "drums_rock", 0.9, false, {}],
+    ["DRUMS", "CHORUS_B", "drums_rock", 0.95, false, {}],
+    ["BASS", "OUTRO", "bass_octave", null, false, {}],
+    ["LEAD", "VERSE_A", "contour_arch", 0.5, false, {"rest": 0.2}],
+    ["LEAD", "CHORUS_A", "contour_arch", 0.9, false, {"density": 3, "rest": 0.2}],
+    ["LEAD", "CHORUS_B", "contour_wave", 0.9, false, {"rest": 0.2}],
+    ["STRINGS", "BRIDGE", "", null, false, {}],
+    ["ARP", "BRIDGE", "arp_up", null, false, {}]
+  ],
+  "leadChorusBVariation": 0.4,
+  "energy": [[1, 0.2], [8, 0.4], [9, 0.5], [40, 0.5], [41, 0.8], [65, 0.4], [72, 0.6333333333333333], [80, 0.9], [113, 0.9], [137, 0.5], [150, 0.1]],
+  "distinctRoles": 7
+}

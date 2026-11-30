@@ -1,0 +1,31 @@
+#pragma once
+// MGL JSON Schema (MG-163). Contract: specs/163-mg-163-mgl-schema-tooling/contracts/schema-tooling.md and mgl-ast-v1.md §9.12.
+// mglJsonSchema() describes MGL version 1 JSON plans (contract §3 and the §9 additions) as a JSON Schema draft 2020-12
+// document built from one field table that mirrors the closed loader. The canonical text is pinned by revision and SHA-256:
+// any change to the schema must bump kMglSchemaRevision and kMglSchemaSha256 together (a unit test recomputes the hash).
+// The schema is necessary, not sufficient: ranges, power-of-two denominators, cross references, the title byte limit and theory
+// checks remain loader/semantic rules. validateJsonSchema implements the keyword subset the schema uses; it never fetches
+// anything ($schema/$id are identifiers only). Part of mg_core: no Qt, no I/O.
+#include <cstddef>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/mgl/diagnostic.h"
+
+namespace mg::mgl {
+
+inline constexpr const char* kMglSchemaId = "urn:midigenesis:mgl:1";
+inline constexpr int kMglSchemaRevision = 1;
+inline constexpr const char* kMglSchemaSha256 = "12ffb69a60918241c6e0531ffafd2a52209a25aa73989d67c3a80b1f88eed826";
+
+Json mglJsonSchema();
+std::string mglSchemaText();  // mglJsonSchema().dump(2) + "\n" (sorted keys, LF)
+
+// Subset validator: type, properties, required, additionalProperties, propertyNames, items, minItems, enum, const, pattern
+// (ECMAScript), minLength/maxLength (code points), minimum/maximum, oneOf, $ref ("#/$defs/<name>" of the root schema);
+// annotations $schema, $id, $defs, title, description, $comment are ignored. Other keywords: mgl.jsonschema.unsupported.
+// Codes: mgl.jsonschema.type|required|additional|enum|const|pattern|min_items|length|range|one_of|ref|unsupported|too_deep.
+std::vector<Diagnostic> validateJsonSchema(const Json& schema, const Json& value, std::size_t maxDiagnostics = 100);
+
+}  // namespace mg::mgl

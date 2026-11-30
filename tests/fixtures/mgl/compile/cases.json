@@ -1,0 +1,21 @@
+{
+  "_comment": "MG-157 negative manifest: every plan must be refused by compile() with the listed error code and no composition.",
+  "cases": [
+    {"name": "unknown_engine", "code": "mgl.sem.unknown_engine",
+     "mgl": "MGL 1\nSECTION S 2 BARS\nTRACK A { ENGINE no_such_engine }\n"},
+    {"name": "unknown_theme", "code": "mgl.sem.unknown_reference",
+     "mgl": "MGL 1\nSECTION S 2 BARS\nTRACK A { THEME NOPE }\n"},
+    {"name": "inexact_chord_split", "code": "mgl.harm.inexact_split",
+     "mgl": "MGL 1\nPPQ 24\nMETER 3/4\nSECTION S 1 BARS\nHARMONY { C G Am Dm F }\n"},
+    {"name": "patch_unknown_track", "code": "mgl.patch.unknown_track",
+     "mgl": "MGL 1\nSECTION S 2 BARS\nTRACK A { ROLE lead }\nPATCH TRACK B BARS 1..1 { CLEAR ALL }\n"},
+    {"name": "patch_overlap", "code": "mgl.patch.overlap",
+     "mgl": "MGL 1\nSECTION S 2 BARS\nTRACK A { ROLE lead }\nPATCH TRACK A BARS 1..1 { NOTE C4 AT BAR 1 LENGTH 1/2; NOTE C4 AT BAR 1 BEAT 2 LENGTH 1/4 }\n"},
+    {"name": "patch_locked_chord", "code": "mgl.patch.locked_chord",
+     "mgl": "MGL 1\nSECTION S 2 BARS\nHARMONY { C | G; LOCK BAR 1 }\nTRACK A { ROLE lead }\nPATCH TRACK A BARS 1..1 { NOTE C4 AT BAR 1 LENGTH 1/4 }\n"},
+    {"name": "patch_outside_region", "code": "mgl.patch.outside_region",
+     "mgl": "MGL 1\nSECTION S 2 BARS\nTRACK A { ROLE lead }\nPATCH TRACK A BARS 1..1 { NOTE C4 AT BAR 1 BEAT 4 LENGTH 1/2 }\n"},
+    {"name": "duplicate_track", "code": "mgl.sem.duplicate_name",
+     "mgl": "MGL 1\nSECTION S 2 BARS\nTRACK A { ROLE lead }\nTRACK A { ROLE bass }\n"}
+  ]
+}

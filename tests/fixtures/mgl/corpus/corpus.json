@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "provenance": "All plans are original material written for MidiGenesis (MG-165): no copied songs, melodies, chord charts of specific works, lyrics or artist imitation; generic genre conventions and common-practice progressions only. MIT licensed with the repository.",
+  "entries": [
+    {
+      "file": "songs/pop_bright_window.mgl",
+      "kind": "song",
+      "family": "pop",
+      "purpose": "Verse, pre-chorus and chorus form with a written hook over roman-numeral harmony.",
+      "seed": 1,
+      "midi_sha256": "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e"
+    },
+    {
+      "file": "songs/rock_iron_road.mgl",
+      "kind": "song",
+      "family": "rock",
+      "purpose": "Riff-driven verses, a long solo section and a half-time breakdown.",
+      "seed": 1,
+      "midi_sha256": "d26a6c52034a9dc3334a3bdbe9181fc2e4a9b882ae60a61d7900105d8446b7ac"
+    },
+    {
+      "file": "songs/house_night_signal.mgl",
+      "kind": "song",
+      "family": "electronic dance (house)",
+      "purpose": "Four-on-the-floor grooves, breakdown and drops with arpeggio density changes.",
+      "seed": 1,
+      "midi_sha256": "87cc6ea38914ceee5fb58ceb6896b66ad27104f1cdf22c0203559984b233c9f6"
+    },
+    {
+      "file": "songs/lofi_rain_study.mgl",
+      "kind": "song",
+      "family": "lo-fi hip-hop",
+      "purpose": "Broken-beat groove with walking bass, comping keys and a phrase-based melody.",
+      "seed": 1,
+      "midi_sha256": "f71dde64b6d5ea442fb0f2c6d8d88643579c0e1da1a801c1bd129f16f0d0d207"
+    },
+    {
+      "file": "songs/jazz_late_set.mgl",
+      "kind": "song",
+      "family": "jazz",
+      "purpose": "Sixteen-bar changes with head, solos and trades over walking bass.",
+      "seed": 1,
+      "midi_sha256": "a238a6492e5d6ff2571787a7b58593f90eead2e1a790328f7b1fe742e51a72fa"
+    },
+    {
+      "file": "songs/ambient_tidal_glass.mgl",
+      "kind": "song",
+      "family": "ambient",
+      "purpose": "Slow Lydian pads with sparse pulse, thinned bells and a chaotic-attractor line.",
+      "seed": 1,
+      "midi_sha256": "5d015ee18f1375a5d60bfed6fcb47aed247f44067a4246a92cdfd9d43fba43bb"
+    },
+    {
+      "file": "songs/folk_hill_country.mgl",
+      "kind": "song",
+      "family": "folk",
+      "purpose": "6/8 verse-chorus form with a written fiddle tune and a broken-chord guitar.",
+      "seed": 1,
+      "midi_sha256": "7c76b119016d963278857e8e44d2a9589d38185e85ec2792da0090b60643eb9d"
+    },
+    {
+      "file": "songs/cinematic_northern_gate.mgl",
+      "kind": "song",
+      "family": "cinematic",
+      "purpose": "Prologue, march, storm and epilogue with a horn call, ostinato and counterpoint.",
+      "seed": 1,
+      "midi_sha256": "7f0968813ac03d271470cbfe589dcab5e79ada236f612bd74d1ea30197022c47"
+    },
+    {
+      "file": "songs/latin_salt_harbor.mgl",
+      "kind": "song",
+      "family": "latin",
+      "purpose": "Son clave and tresillo bass under piano ostinato with montuno sections.",
+      "seed": 1,
+      "midi_sha256": "12fe390a7a3e51edf98bed8f08adaac3fc0d0e3afe4203eaaa21d6a28d5d929f"
+    },
+    {
+      "file": "exercises/ex01_scale_steps.mgl",
+      "kind": "exercise",
+      "family": "technique: scale theme",
+      "purpose": "A written stepwise theme tiled over two bars.",
+      "seed": 1,
+      "midi_sha256": "298f54f5a08050c1af6fbdd2ab3ae94c8ff7cb9f321845c85649d37f445fdc9a"
+    },
+    {
+      "file": "exercises/ex02_chord_loop.mgl",
+      "kind": "exercise",
+      "family": "technique: chord loop",
+      "purpose": "A four-chord loop with bass and block chords.",
+      "seed": 1,
+      "midi_sha256": "81285ddc02732a7bdcfadacb75781cf7a24098211c65ccdfb199c8575f49ab8c"
+    },
+    {
+      "file": "exercises/ex03_cadences.mgl",
+      "kind": "exercise",
+      "family": "technique: cadences",
+      "purpose": "Roman numerals ending in a validated authentic cadence.",
+      "seed": 1,
+      "midi_sha256": "0e5788e628b1385b4bab9e13bc07f1ec206e90e7f60e53e6a431b90b5a69dd26"
+    },
+    {
+      "file": "exercises/ex04_modulation.mgl",
+      "kind": "exercise",
+      "family": "technique: modulation",
+      "purpose": "The same progression restated a fifth higher via MODULATE.",
+      "seed": 1,
+      "midi_sha256": "e8213c0892a45cbc3c6d35af580596643ebfe401e064df1493817e075bebc976"
+    },
+    {
+      "file": "exercises/ex05_triplets.mgl",
+      "kind": "exercise",
+      "family": "technique: tuplets",
+      "purpose": "Exact triplet quarter notes written as a patch.",
+      "seed": 1,
+      "midi_sha256": "3d4b659900d5da4694f4b7692a26e011b649aa27b4d7f911d301a2073f0c58ad"
+    },
+    {
+      "file": "exercises/ex06_meter_change.mgl",
+      "kind": "exercise",
+      "family": "technique: meter change",
+      "purpose": "3/4 then 7/8 with drums and an additive-meter riff.",
+      "seed": 1,
+      "midi_sha256": "58ab8773f5db042a8969fb24bacdd1d4a445f1d3e3f2fddbeadb364afd3c72d1"
+    },
+    {
+      "file": "exercises/ex07_pickup.mgl",
+      "kind": "exercise",
+      "family": "technique: pickup",
+      "purpose": "An eighth-note anacrusis into a written tune.",
+      "seed": 1,
+      "midi_sha256": "7d2b64ea795fb87cc578030ca65411a77a01deb4e4c462a735e308eb362d0759"
+    },
+    {
+      "file": "exercises/ex08_phrase_track.mgl",
+      "kind": "exercise",
+      "family": "technique: phrase on a track",
+      "purpose": "A phrase built from an interval cell, played by a track.",
+      "seed": 1,
+      "midi_sha256": "c9a0ec05c2780470fe9b943c50e396e026adadfde1039f497ad010c890649d87"
+    },
+    {
+      "file": "exercises/ex09_density.mgl",
+      "kind": "exercise",
+      "family": "technique: density",
+      "purpose": "The same arpeggio sparse in one section and full in the next.",
+      "seed": 1,
+      "midi_sha256": "e82d911c345c923b9f23711563f28a887c24287f5180c52129ae233c134f35e5"
+    },
+    {
+      "file": "exercises/ex10_euclid_drums.mgl",
+      "kind": "exercise",
+      "family": "technique: euclidean rhythm",
+      "purpose": "Euclidean drum layers with a tresillo bass.",
+      "seed": 1,
+      "midi_sha256": "9e3294781c8aa57b8206de49cd443cf6bbf1cdcf535538fe28796d478616213d"
+    },
+    {
+      "file": "exercises/ex11_walking_bass.mgl",
+      "kind": "exercise",
+      "family": "technique: walking bass",
+      "purpose": "A walking line through ii-V changes with comping.",
+      "seed": 1,
+      "midi_sha256": "5d4e3b70f4d8461ee433d7757d93b19f4ff78c808be511622c22474315fa95a0"
+    },
+    {
+      "file": "exercises/ex12_counterpoint.mgl",
+      "kind": "exercise",
+      "family": "technique: counterpoint",
+      "purpose": "First-species counterpoint above a voice-led pad.",
+      "seed": 1,
+      "midi_sha256": "f711d751b42a2589c38b9c8dea6f0624cc903250f2197c96b30b8fcbf03686f6"
+    }
+  ]
+}

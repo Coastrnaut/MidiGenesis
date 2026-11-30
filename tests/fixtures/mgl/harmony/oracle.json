@@ -1,0 +1,37 @@
+{
+  "_comment": "Hand-computed MG-152 oracle at PPQ 480. Span = [start, end, symbol, text, harmonyBar, locked, key]. 4/4 bar = 1920, 7/8 bar = 1680, 3/4 bar = 1440, 6/8 bar = 1440, pickup 1/8 = 240. lockedRegions = merged locked tick ranges.",
+  "common_time": {
+    "spans": [
+      [0, 1920, "Dm", "i", 1, true, "D minor"],
+      [1920, 3840, "Bb", "VI", 2, true, "D minor"],
+      [3840, 4800, "Gm", "iv", 3, false, "D minor"],
+      [4800, 5760, "A7", "V7", 3, false, "D minor"],
+      [5760, 7680, "Dm", "i", 4, false, "D minor"]
+    ],
+    "lockedRegions": [[0, 3840]]
+  },
+  "mixed_meter": {
+    "spans": [
+      [0, 1920, "C", "I", 1, false, "C major"],
+      [1920, 2880, "F", "F", 2, true, "C major"],
+      [2880, 3840, "G", "G", 2, true, "C major"],
+      [3840, 5520, "Am", "vi", 3, true, "C major"],
+      [5520, 6360, "Dm", "Dm", 4, false, "C major"],
+      [6360, 7200, "G7", "G7", 4, false, "C major"],
+      [7200, 8640, "E7", "V7", 5, false, "A minor"],
+      [8640, 10080, "Am", "i", 6, false, "A minor"]
+    ],
+    "lockedRegions": [[1920, 5520]]
+  },
+  "pickup_compound": {
+    "spans": [
+      [240, 1680, "G", "I", 1, true, "G major"],
+      [1680, 3120, "A7", "V7/V", 2, false, "G major"],
+      [3120, 4560, "D", "V", 3, false, "G major"],
+      [4560, 6000, "G", "I", 1, true, "G major"],
+      [6000, 7440, "C", "IV", 1, false, "G major"],
+      [7440, 8880, "G", "I", 2, false, "G major"]
+    ],
+    "lockedRegions": [[240, 1680], [4560, 6000]]
+  }
+}

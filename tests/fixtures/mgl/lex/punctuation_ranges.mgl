@@ -1,0 +1,4 @@
+TRACK BASS { ENGINE bass_octave; FOLLOW HARMONY; REGISTER D2..D3 }
+TRACK LEAD { ENGINE contour_arch; THEME MAIN; VARIATION 0.35; PARAM density = 0.5; SECTIONS INTRO, BUILD }
+HARMONY { [ Dm | Bb ] x2 | F | C }
+track Track TRACK _private snake_case Mixed123

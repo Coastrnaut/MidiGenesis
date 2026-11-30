@@ -1,0 +1,303 @@
+// MG-224 phrase architecture (see phrase_architecture.h). Original implementation.
+#include "midigenesis/generators/phrase_architecture.h"
+
+#include <algorithm>
+#include <cstdlib>
+
+#include "midigenesis/generators/motif_transforms.h"
+#include "strategy_support.h"
+
+namespace mg::gen::phrase {
+
+const std::vector<Structure>& allStructures() {
+    static const std::vector<Structure> v = {Structure::Sentence, Structure::ContrastingPeriod, Structure::CompoundPeriod, Structure::RoundedPhrase,
+                                             Structure::SequenceToCadence, Structure::AntecedentExpansion, Structure::Elision, Structure::Truncation};
+    return v;
+}
+
+std::string structureId(Structure s) {
+    switch (s) {
+        case Structure::Sentence: return "sentence";
+        case Structure::ContrastingPeriod: return "contrasting_period";
+        case Structure::CompoundPeriod: return "compound_period";
+        case Structure::RoundedPhrase: return "rounded";
+        case Structure::SequenceToCadence: return "sequence_to_cadence";
+        case Structure::AntecedentExpansion: return "antecedent_expansion";
+        case Structure::Elision: return "elision";
+        case Structure::Truncation: return "truncation";
+    }
+    return "unknown";
+}
+
+Result<PhrasePlan> makePlan(Structure s, int u) {
+    if (u < 1 || u > 4) return Result<PhrasePlan>::fail("phrase.bad_param", "unit size must be 1..4 bars");
+    PhrasePlan p;
+    p.structure = s;
+    p.name = structureId(s);
+    p.unitBars = u;
+    p.cadenceHarmony = "half cadence: V; authentic cadence: V-I";
+    auto add = [&](Function f, int bars, int material, int transpose = 0, Cadence c = Cadence::None, bool elided = false) {
+        if (bars < 1) return;
+        p.units.push_back({f, p.totalBars, bars, material, transpose, c, elided});
+        p.totalBars += bars;
+    };
+    using F = Function;
+    using C = Cadence;
+    auto sentence = [&](C end) { add(F::BasicIdea, u, 0); add(F::Repetition, u, 0); add(F::Continuation, u, 0); add(F::Cadential, u, -1, 0, end); };
+    switch (s) {
+        case Structure::Sentence:
+            sentence(C::Authentic);
+            p.phrases = {{0, 4 * u, C::Authentic}};
+            break;
+        case Structure::ContrastingPeriod:
+            add(F::BasicIdea, u, 0); add(F::ContrastingIdea, u, 1, 0, C::Half);
+            add(F::NewIdea, u, 2); add(F::Cadential, u, -1, 0, C::Authentic);
+            p.phrases = {{0, 2 * u, C::Half}, {2 * u, 2 * u, C::Authentic}};
+            break;
+        case Structure::CompoundPeriod:
+            sentence(C::Half); sentence(C::Authentic);
+            p.phrases = {{0, 4 * u, C::Half}, {4 * u, 4 * u, C::Authentic}};
+            break;
+        case Structure::RoundedPhrase:
+            add(F::BasicIdea, u, 0); add(F::ContrastingIdea, u, 1, 0, C::Half); add(F::Return, u, 0, 0, C::Authentic);
+            p.phrases = {{0, 3 * u, C::Authentic}};
+            break;
+        case Structure::SequenceToCadence:
+            add(F::BasicIdea, u, 0); add(F::Sequence, u, 0, -1); add(F::Sequence, u, 0, -2); add(F::Cadential, u, -1, 0, C::Authentic);
+            p.phrases = {{0, 4 * u, C::Authentic}};
+            break;
+        case Structure::AntecedentExpansion:
+            add(F::BasicIdea, u, 0); add(F::ContrastingIdea, u, 1); add(F::Extension, u, 1, -1, C::Half);
+            add(F::BasicIdea, u, 0); add(F::Cadential, u, -1, 0, C::Authentic);
+            p.phrases = {{0, 3 * u, C::Half}, {3 * u, 2 * u, C::Authentic}};
+            break;
+        case Structure::Elision:
+            if (u >= 2) { add(F::BasicIdea, u, 0); add(F::Cadential, u - 1, -1, 0, C::Authentic, true); }
+            else add(F::BasicIdea, u, 0, 0, C::Authentic, true);
+            add(F::BasicIdea, u, 0); add(F::Cadential, u, -1, 0, C::Authentic);
+            p.phrases = {{0, 2 * u, C::Authentic}, {2 * u - 1, 2 * u, C::Authentic}};
+            break;
+        case Structure::Truncation:
+            add(F::BasicIdea, u, 0); add(F::ContrastingIdea, u, 1, 0, C::Half);
+            if (u >= 2) { add(F::BasicIdea, u, 0); add(F::Cadential, u - 1, -1, 0, C::Authentic); }
+            else add(F::Cadential, 1, -1, 0, C::Authentic);
+            p.phrases = {{0, 2 * u, C::Half}, {2 * u, 2 * u - 1, C::Authentic}};
+            break;
+    }
+    for (const auto& un : p.units)
+        if (un.cadence != C::None) p.cadences.push_back({un.elided ? un.startBar + un.bars : un.startBar + un.bars - 1, un.cadence, un.elided});
+    return p;
+}
+
+// ======================= realisation =======================
+namespace {
+using namespace mg::gen::detail;
+using V = std::vector<Note>;
+using R = Result<V>;
+
+struct MatNote { int degree; Tick onset; Tick duration; };
+using Material = std::vector<MatNote>;
+
+// Rhythm cells per beat; kind 0 basic idea, 1 contrasting idea (longer values), 2 new idea (busier).
+Material makeMaterial(RandomStream& rng, int kind, int bars, int beatsPerBar, Tick beat, int direction) {
+    Material m;
+    int deg = kind == 1 ? (rng.chance(0.5) ? 4 : 2) : kind == 2 ? std::vector<int>{0, 2, 4}[rng.below(3)] : std::vector<int>{0, 2, 4}[rng.below(3)];
+    Tick t = 0;
+    int total = bars * beatsPerBar;
+    for (int b = 0; b < total;) {
+        std::vector<Tick> cell;
+        int used = 1;
+        bool canLong = b + 1 < total && (b % beatsPerBar) + 1 < beatsPerBar;
+        double w[3];
+        if (kind == 0) { w[0] = 0.45; w[1] = 0.35; w[2] = canLong ? 0.2 : 0.0; }
+        else if (kind == 1) { w[0] = 0.4; w[1] = 0.15; w[2] = canLong ? 0.45 : 0.0; }
+        else { w[0] = 0.4; w[1] = 0.6; w[2] = 0.0; }
+        int c = rng.weighted({w[0], w[1], w[2]});
+        if (c == 2) { cell = {2 * beat}; used = 2; }
+        else if (c == 1) cell = {beat / 2, beat - beat / 2};
+        else cell = {beat};
+        for (Tick d : cell) {
+            if (!m.empty()) {
+                int step = std::vector<int>{-2, -1, -1, 1, 1, 2}[rng.below(6)];
+                if (kind == 1 && rng.chance(0.6)) step = direction * std::abs(step);
+                deg += step;
+                deg = std::clamp(deg, -5, 9);
+            }
+            m.push_back({deg, t, d});
+            t += d;
+        }
+        b += used;
+    }
+    return m;
+}
+
+struct Realiser {
+    const PhrasePlan& plan;
+    const StrategyInput& in;
+    int startBar;
+    int tonicPitch = 0;
+    std::vector<int> cands;
+    V out;
+    std::vector<Tick> cadenceStarts;  // cadence notes are never altered by a later approach fix-up
+
+    int fold(int p) const {
+        if (in.high - in.low >= 12) { while (p > in.high) p -= 12; while (p < in.low) p += 12; return p; }
+        int best = cands.front();
+        for (int c : cands) if (std::abs(c - p) < std::abs(best - p)) best = c;
+        return best;
+    }
+    int pitchOf(int degree) const { return fold(theory::degreeToPitch(degree, tonicPitch, in.ctx.scale())); }
+    Tick barTick(int relBar) const { return in.ctx.barTick(startBar + relBar); }
+    Tick beatAt(int relBar) const { return in.ctx.beatTicks(startBar + relBar); }
+
+    void placeMaterial(const Material& m, int transpose, Tick start, Tick end, int velocity, bool accentFirst) {
+        bool first = true;
+        for (const auto& x : m) {
+            Tick s = start + x.onset;
+            if (s >= end) break;
+            out.push_back({0, s, std::min(x.duration, end - s), pitchOf(x.degree + transpose), first && accentFirst ? 96 : velocity});
+            first = false;
+        }
+    }
+    int lastPitchBefore(Tick t) const {
+        const Note* best = nullptr;
+        for (const auto& n : out) if (n.start < t && (!best || n.start > best->start)) best = &n;
+        return best ? best->pitch : (in.low + in.high) / 2;
+    }
+    int nearestWithPc(int pitchClass, int around) const {
+        int best = -1;
+        for (int c : cands) if (theory::pc(c) == pitchClass && (best < 0 || std::abs(c - around) < std::abs(best - around))) best = c;
+        return best;
+    }
+    // Stepwise approach line (one note per beat) toward a target pitch class.
+    void approach(Tick start, Tick end, int targetPc, int relBar) {
+        Tick beat = beatAt(relBar);
+        int cur = lastPitchBefore(start);
+        int target = nearestWithPc(targetPc, cur);
+        for (Tick t = start; t < end; t += beat) {
+            auto it = std::find(cands.begin(), cands.end(), cur);
+            std::ptrdiff_t idx = it == cands.end() ? 0 : it - cands.begin();
+            if (cur < target && idx + 1 < static_cast<std::ptrdiff_t>(cands.size())) ++idx;
+            else if (cur > target && idx > 0) --idx;
+            cur = cands[static_cast<std::size_t>(idx)];
+            out.push_back({0, t, std::min(beat, end - t), cur, 84});
+        }
+    }
+    void cadenceNote(Tick t, Tick dur, Cadence type) {
+        int prev = lastPitchBefore(t);
+        int pcGoal = type == Cadence::Authentic ? in.ctx.key.tonic : dominantPc(in);
+        int goal = nearestWithPc(pcGoal, prev);
+        out.push_back({0, t, dur, goal, 100});
+        cadenceStarts.push_back(t);
+        if (type != Cadence::Authentic) return;
+        // authentic cadence: the preceding note becomes the scale step above or below the goal
+        Note* pn = nullptr;
+        for (auto& n : out) if (n.start < t && (!pn || n.start > pn->start)) pn = &n;
+        // a directly preceding cadence note (half cadence then authentic cadence at unit size 1) is kept: V-I arrival
+        if (!pn || std::find(cadenceStarts.begin(), cadenceStarts.end(), pn->start) != cadenceStarts.end()) return;
+        auto it = std::find(cands.begin(), cands.end(), goal);
+        std::ptrdiff_t gi = it - cands.begin();
+        int above = gi + 1 < static_cast<std::ptrdiff_t>(cands.size()) ? cands[static_cast<std::size_t>(gi + 1)] : -1000;
+        int below = gi > 0 ? cands[static_cast<std::size_t>(gi - 1)] : -1000;
+        int pick = above < 0 ? below : below < 0 ? above : (std::abs(above - pn->pitch) <= std::abs(below - pn->pitch) ? above : below);
+        if (pick > 0) pn->pitch = pick;
+    }
+};
+}  // namespace
+
+Result<std::vector<Note>> realize(const PhrasePlan& plan, const StrategyInput& in, int startBar, RandomStream& rng) {
+    Realiser r{plan, in, startBar};
+    r.cands = scalePitches(in);
+    if (withPc(r.cands, in.ctx.key.tonic).empty() || withPc(r.cands, dominantPc(in)).empty())
+        return R::fail("phrase.infeasible", "the register holds no tonic or no dominant pitch for the cadences");
+    int mid = (in.low + in.high) / 2;
+    r.tonicPitch = mid - theory::pc(mid - in.ctx.key.tonic);
+    int beats = in.ctx.timeMap.meterAtBar(startBar).numerator;
+    Tick beat = in.ctx.beatTicks(startBar);
+    Material m0 = makeMaterial(rng, 0, plan.unitBars, beats, beat, 0);
+    int dir = m0.back().degree >= m0.front().degree ? -1 : 1;  // contrasting idea moves the other way
+    Material m1 = makeMaterial(rng, 1, plan.unitBars, beats, beat, dir);
+    Material m2 = makeMaterial(rng, 2, plan.unitBars, beats, beat, -dir);
+    const Material* mats[] = {&m0, &m1, &m2};
+
+    std::vector<int> phraseStarts;
+    for (const auto& ps : plan.phrases) phraseStarts.push_back(ps.startBar);
+    bool pendingElision = false;
+    Cadence pendingType = Cadence::None;
+    for (const auto& un : plan.units) {
+        Tick s = r.barTick(un.startBar), e = r.barTick(un.startBar + un.bars);
+        bool cadenceHere = un.cadence != Cadence::None && !un.elided;
+        Tick bodyEnd = cadenceHere ? r.barTick(un.startBar + un.bars - 1) : e;
+        bool accent = std::find(phraseStarts.begin(), phraseStarts.end(), un.startBar) != phraseStarts.end();
+        if (un.function == Function::Continuation) {
+            // continuation: the first half of the basic idea (MG-223 fragmentation), stated twice, the second a step lower
+            motif::Figure fig;
+            Tick half = (e - s) / 2;
+            fig.span = e - s;
+            std::size_t count = 0;
+            for (const auto& x : m0) {
+                fig.notes.push_back({x.degree, x.onset, x.duration, 84, false});
+                if (x.onset < half) ++count;
+            }
+            auto fr = motif::fragment(fig, 0, std::max<std::size_t>(1, count));
+            if (!fr) return fr.error();
+            Material frag;
+            for (const auto& x : fr.value().notes) frag.push_back({x.degree, x.onset, std::min(x.duration, half - x.onset)});
+            r.placeMaterial(frag, 0, s, s + half, 84, false);
+            r.placeMaterial(frag, -1, s + half, bodyEnd, 84, false);
+        } else if (un.function == Function::Cadential) {
+            int targetPc = un.cadence == Cadence::Authentic ? in.ctx.key.tonic : dominantPc(in);
+            if (bodyEnd > s) r.approach(s, bodyEnd, targetPc, un.startBar);
+        } else if (un.material >= 0) {
+            r.placeMaterial(*mats[un.material], un.transpose, s, bodyEnd, 84, accent);
+        }
+        if (pendingElision) {
+            // the previous phrase's cadence lands on this unit's first beat; the new phrase continues after it
+            Tick b = r.beatAt(un.startBar);
+            std::erase_if(r.out, [&](const Note& n) { return n.start >= s && n.start < s + b; });
+            r.cadenceNote(s, b, pendingType);
+            pendingElision = false;
+        }
+        if (cadenceHere) r.cadenceNote(bodyEnd, e - bodyEnd, un.cadence);
+        if (un.cadence != Cadence::None && un.elided) { pendingElision = true; pendingType = un.cadence; }
+        std::stable_sort(r.out.begin(), r.out.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    }
+    return r.out;
+}
+
+// ======================= catalog strategies =======================
+void registerPhraseArchitectureStrategies(GeneratorRegistry& r) {
+    struct Def { Structure s; const char* name; const char* desc; const char* prov; };
+    const char* caplin = "Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation";
+    const char* rothstein = "Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation";
+    const Def defs[] = {
+        {Structure::Sentence, "Phrase: sentence", "Sentence: basic idea, exact repetition, fragmenting continuation and an authentic cadence held on the tonic.", caplin},
+        {Structure::ContrastingPeriod, "Phrase: period with contrasting consequent",
+         "Antecedent (basic + contrasting idea, half cadence) answered by a consequent that starts with new material and closes on an authentic cadence.", caplin},
+        {Structure::CompoundPeriod, "Phrase: compound period",
+         "Sixteen-bar compound period: a sentence ending on a half cadence, then the same basic idea restarting a sentence that ends on an authentic cadence.", caplin},
+        {Structure::RoundedPhrase, "Phrase: rounded phrase", "Rounded a-b-a' phrase: opening idea, contrasting idea on a half cadence, return of the opening closing on the tonic.", caplin},
+        {Structure::SequenceToCadence, "Phrase: sequence to cadence", "A model stated and sequenced down by one and two scale steps, then a cadential approach to an authentic cadence.", caplin},
+        {Structure::AntecedentExpansion, "Phrase: expanded antecedent",
+         "Antecedent expanded by an extension (the contrasting idea one step lower) before its half cadence, then a regular consequent.", rothstein},
+        {Structure::Elision, "Phrase: elision", "Two phrases where the authentic cadence of the first is the first beat of the second (phrase overlap).", rothstein},
+        {Structure::Truncation, "Phrase: truncation", "A four-bar antecedent answered by a consequent one bar short, its authentic cadence arriving early.", rothstein},
+    };
+    for (const auto& d : defs) {
+        Structure s = d.s;
+        addStrategy(r, makeInfo("phrase_" + structureId(s), d.name, "phrase", {TrackRole::Lead}, d.desc, d.prov, {{"unit_bars", 1, 4, 2, "bars per basic idea (plan unit)"}}),
+                    [s](const StrategyInput& in, RandomStream& rng) -> R {
+                        auto plan = makePlan(s, static_cast<int>(in.param("unit_bars")));
+                        if (!plan) return plan.error();
+                        V out;
+                        for (int b = in.startBar; b < in.startBar + in.bars; b += plan.value().totalBars) {
+                            auto part = realize(plan.value(), in, b, rng);
+                            if (!part) return part.error();
+                            out.insert(out.end(), part.value().begin(), part.value().end());
+                        }
+                        return out;
+                    });
+    }
+}
+
+}  // namespace mg::gen::phrase

@@ -1,0 +1,8 @@
+{
+  "schema": "midigenesis.batch",
+  "items": [
+    {"name": "Jazz AABA", "preset": "jazz", "seed": 11, "form": "a1:8,a2:8,b:8,a3:8"},
+    {"name": "Classical ABA", "preset": "classical", "seed": 12},
+    {"name": "Piano solo", "preset": "piano_solo", "seed": 13, "form": "a:8,b:8,a2:8"}
+  ]
+}

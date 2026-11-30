@@ -1,0 +1,408 @@
+// MGL semantic validation (MG-150). Rules: specs/150-mg-150-semantic-validation/contracts/semantic-rules.md.
+// All passes are iterative (explicit stacks / functional-graph walks); the registry is only read.
+#include "midigenesis/mgl/semantic.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <functional>
+#include <queue>
+#include <sstream>
+#include <tuple>
+
+#include "midigenesis/core/score.h"
+#include "midigenesis/mgl/arrangement.h"
+#include "midigenesis/mgl/harmony.h"
+#include "midigenesis/mgl/motif.h"
+#include "midigenesis/mgl/patch.h"
+#include "midigenesis/generators/math.h"
+#include "midigenesis/theory/theory.h"
+
+namespace mg::mgl {
+namespace {
+
+std::string lowerCopy(std::string_view s) {
+    std::string out(s);
+    for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return out;
+}
+
+std::size_t editDistance(const std::string& a, const std::string& b) {
+    std::vector<std::size_t> prev(b.size() + 1), cur(b.size() + 1);
+    for (std::size_t j = 0; j <= b.size(); ++j) prev[j] = j;
+    for (std::size_t i = 1; i <= a.size(); ++i) {
+        cur[0] = i;
+        for (std::size_t j = 1; j <= b.size(); ++j) {
+            const std::size_t sub = prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1);
+            cur[j] = std::min({prev[j] + 1, cur[j - 1] + 1, sub});
+        }
+        std::swap(prev, cur);
+    }
+    return prev[b.size()];
+}
+
+std::string fmt(double v) {
+    std::ostringstream os;
+    os << v;
+    return os.str();
+}
+
+class Validator {
+public:
+    Validator(const Document& d, const gen::GeneratorRegistry& reg) : d_(d), reg_(reg) {}
+
+    SemanticResult run() {
+        hasPickup_ = d_.pickup.has_value();
+        timing();
+        key();
+        symbols();
+        sections();
+        harmonies();
+        for (auto& d : checkHarmony(d_)) sink_.report(std::move(d));  // MG-152 harmony intent rules
+        themes();
+        tracks();
+        graphs();
+        // MG-153 motif/phrase rules; theme FROM cycles and unknown FROM targets are reported by graphs()/themes().
+        MotifOptions mo;
+        mo.reportThemeGraph = false;
+        for (auto& d : resolveMotifs(d_, mo).diagnostics) sink_.report(std::move(d));
+        for (auto& d : checkArrangement(d_, reg_)) sink_.report(std::move(d));  // MG-154
+        for (auto& d : checkPatches(d_)) sink_.report(std::move(d));            // MG-155
+        SemanticResult r;
+        r.diagnostics = sink_.take();
+        r.symbols = std::move(sym_);
+        return r;
+    }
+
+private:
+    const Document& d_;
+    const gen::GeneratorRegistry& reg_;
+    DiagnosticSink sink_{500};
+    SymbolTable sym_;
+    bool hasPickup_ = false;
+
+    void err(const char* code, std::string msg, std::string path, SourceLocation loc, std::string hint = {}) {
+        sink_.error(code, std::move(msg), std::move(path), loc, std::move(hint));
+    }
+    void range(const std::string& path, SourceLocation loc, const std::string& what, const std::string& value, const std::string& allowed) {
+        err("mgl.sem.range", what + " " + value + " is out of range", path, loc, "allowed: " + allowed);
+    }
+
+    static std::string idx(const char* kind, std::size_t i) { return std::string("/") + kind + "/" + std::to_string(i); }
+
+    std::string suggestion(const std::string& word, const std::map<std::string, std::size_t>& names, const std::string& fallback) const {
+        std::vector<std::string> c;
+        for (const auto& [n, i] : names) c.push_back(n);
+        if (auto s = nearestName(word, c)) return "did you mean " + *s + "?";
+        return fallback;
+    }
+
+    // ---------------- timing values (positions and exactness are MG-151) ----------------
+    void timing() {
+        if (d_.ppq && (*d_.ppq < 24 || *d_.ppq > 9600)) range("/ppq", d_.loc, "PPQ", std::to_string(*d_.ppq), "24..9600");
+        std::map<std::tuple<int, std::int64_t, std::int64_t>, std::size_t> tempoAt;
+        for (std::size_t i = 0; i < d_.tempos.size(); ++i) {
+            const TempoStmt& t = d_.tempos[i];
+            const std::string p = idx("tempos", i);
+            if (!std::isfinite(t.bpm) || t.bpm < 20.0 || t.bpm > 400.0) range(p + "/bpm", t.loc, "tempo", fmt(t.bpm) + " BPM", "20..400 BPM");
+            std::tuple<int, std::int64_t, std::int64_t> key{-1, 1, 1};  // unpositioned = document start
+            if (t.at) {
+                const int minBar = hasPickup_ ? 0 : 1;
+                if (t.at->bar < minBar) range(p + "/at/bar", t.loc, "tempo bar", std::to_string(t.at->bar), hasPickup_ ? ">= 0 (0 is the pickup bar)" : ">= 1 (bar 0 exists only with PICKUP)");
+                key = {t.at->bar, t.at->beat.num, t.at->beat.den};
+                if (!hasPickup_ && t.at->bar == 1 && t.at->beat == Rational(1)) key = {-1, 1, 1};
+            }
+            auto [it, inserted] = tempoAt.emplace(key, i);
+            if (!inserted)
+                err("mgl.sem.contradiction", "two tempos at the same position (also " + idx("tempos", it->second) + ")", p, t.loc,
+                    "keep one TEMPO per position");
+        }
+        std::map<int, std::size_t> meterAt;
+        for (std::size_t i = 0; i < d_.meters.size(); ++i) {
+            const MeterStmt& m = d_.meters[i];
+            const std::string p = idx("meters", i);
+            if (m.numerator < 1 || m.numerator > 64) range(p + "/numerator", m.loc, "meter numerator", std::to_string(m.numerator), "1..64");
+            const bool pow2 = m.denominator >= 1 && m.denominator <= 64 && (m.denominator & (m.denominator - 1)) == 0;
+            if (!pow2) range(p + "/denominator", m.loc, "meter denominator", std::to_string(m.denominator), "a power of two 1..64");
+            if (m.bar && *m.bar < 1) range(p + "/bar", m.loc, "meter bar", std::to_string(*m.bar), ">= 1");
+            auto [it, inserted] = meterAt.emplace(m.bar.value_or(1), i);
+            if (!inserted)
+                err("mgl.sem.contradiction", "two meters start at bar " + std::to_string(m.bar.value_or(1)) + " (also " + idx("meters", it->second) + ")",
+                    p, m.loc, "keep one METER per bar");
+        }
+    }
+
+    void key() {
+        if (!d_.key) return;
+        if (!theory::pitchClassFromName(d_.key->tonic).ok())
+            err("mgl.sem.unknown_pitch_class", "unknown key tonic '" + d_.key->tonic + "'", "/key/tonic", d_.key->loc, "use A-G with optional # or b");
+        if (!theory::findScale(d_.key->mode).ok()) {
+            std::vector<std::string> names;
+            for (const auto& s : theory::builtinScales()) names.push_back(s.name);
+            auto s = nearestName(d_.key->mode, names);
+            err("mgl.sem.unknown_scale", "unknown scale '" + d_.key->mode + "'", "/key/mode", d_.key->loc,
+                s ? "did you mean " + *s + "?" : "use a scale from the theory library, e.g. major, minor, dorian, harmonic_minor");
+        }
+    }
+
+    // ---------------- symbol tables ----------------
+    template <class Vec>
+    void table(const Vec& items, const char* kind, std::map<std::string, std::size_t>& out) {
+        for (std::size_t i = 0; i < items.size(); ++i) {
+            auto [it, inserted] = out.emplace(items[i].name, i);
+            if (!inserted) {
+                const auto& first = items[it->second];
+                std::string where = first.loc.known() ? "line " + std::to_string(first.loc.line) : idx(kind, it->second);
+                err("mgl.sem.duplicate_name", "duplicate " + std::string(kind).substr(0, std::string(kind).size() - 1) + " name '" + items[i].name + "'",
+                    idx(kind, i) + "/name", items[i].loc, "first declared at " + where + "; rename one of them");
+            }
+        }
+    }
+    void symbols() {
+        table(d_.sections, "sections", sym_.sections);
+        table(d_.harmonies, "harmonies", sym_.harmonies);
+        table(d_.themes, "themes", sym_.themes);
+        table(d_.tracks, "tracks", sym_.tracks);
+        table(d_.phrases, "phrases", sym_.phrases);  // MG-153
+    }
+
+    void unknownRef(const std::string& what, const std::string& name, const std::map<std::string, std::size_t>& names, const std::string& path,
+                    SourceLocation loc, const std::string& fallback) {
+        err("mgl.sem.unknown_reference", "unknown " + what + " '" + name + "'", path, loc, suggestion(name, names, fallback));
+    }
+
+    void sections() {
+        for (std::size_t i = 0; i < d_.sections.size(); ++i) {
+            const SectionStmt& s = d_.sections[i];
+            const std::string p = idx("sections", i);
+            if (s.bars < 1 || s.bars > 1024) range(p + "/bars", s.loc, "section length", std::to_string(s.bars) + " bars", "1..1024 bars");
+            if (s.energy && !(*s.energy >= 0.0 && *s.energy <= 1.0)) range(p + "/energy", s.loc, "energy", fmt(*s.energy), "0..1");
+            if (s.tension && !(*s.tension >= 0.0 && *s.tension <= 1.0)) range(p + "/tension", s.loc, "tension", fmt(*s.tension), "0..1");
+            if (s.harmony && !sym_.harmonies.count(*s.harmony))
+                unknownRef("harmony", *s.harmony, sym_.harmonies, p + "/harmony", s.loc, "declare it with HARMONY " + *s.harmony + " { ... }");
+        }
+    }
+
+    void harmonies() {
+        for (std::size_t i = 0; i < d_.harmonies.size(); ++i) {
+            const HarmonyStmt& h = d_.harmonies[i];
+            std::vector<std::pair<const std::vector<HarmonyBar>*, std::string>> stack{{&h.bars, idx("harmonies", i) + "/bars"}};
+            while (!stack.empty()) {
+                auto [bars, path] = stack.back();
+                stack.pop_back();
+                for (std::size_t b = 0; b < bars->size(); ++b) {
+                    const HarmonyBar& bar = (*bars)[b];
+                    const std::string bp = path + "/" + std::to_string(b);
+                    if (bar.isGroup()) {
+                        if (bar.repeat < 1 || bar.repeat > 64) range(bp + "/repeat", h.loc, "repeat count", std::to_string(bar.repeat), "1..64");
+                        stack.push_back({&bar.group, bp + "/bars"});
+                        continue;
+                    }
+                    for (std::size_t c = 0; c < bar.chords.size(); ++c) {
+                        if (isRomanNumeral(bar.chords[c])) continue;  // MG-152: checked by checkHarmony
+                        if (!theory::parseChordSymbol(bar.chords[c]).ok())
+                            err("mgl.sem.unknown_chord", "chord '" + bar.chords[c] + "' is not a known chord quality", bp + "/" + std::to_string(c), h.loc,
+                                "use a quality from the theory library, e.g. m, 7, maj7, m7b5, sus4, dim");
+                    }
+                }
+            }
+        }
+    }
+
+    void themes() {
+        for (std::size_t i = 0; i < d_.themes.size(); ++i) {
+            const ThemeStmt& t = d_.themes[i];
+            const std::string p = idx("themes", i);
+            if (t.from && !sym_.themes.count(*t.from))
+                unknownRef("theme", *t.from, sym_.themes, p + "/from", t.loc, "declare THEME " + *t.from + " { ... }");
+            for (std::size_t k = 0; k < t.motif.size(); ++k) {
+                if (t.motif[k] == kRest) continue;
+                if (!pitchToMidi(t.motif[k]).ok()) range(p + "/motif/" + std::to_string(k), t.loc, "pitch", t.motif[k], "MIDI 0..127 (C-1..G9)");
+            }
+            if (!t.motif.empty() && !t.rhythm.empty() && t.motif.size() != t.rhythm.size())
+                err("mgl.sem.contradiction",
+                    "motif has " + std::to_string(t.motif.size()) + " items but rhythm has " + std::to_string(t.rhythm.size()), p + "/rhythm", t.loc,
+                    "give one duration per motif item (rests included)");
+        }
+    }
+
+    void tracks() {
+        for (std::size_t i = 0; i < d_.tracks.size(); ++i) {
+            const TrackStmt& t = d_.tracks[i];
+            const std::string p = idx("tracks", i);
+            std::optional<gen::StrategyInfo> info;
+            if (t.engine) {
+                if (!reg_.contains(*t.engine)) {
+                    std::vector<std::string> ids;
+                    for (const auto& s : reg_.list(true)) ids.push_back(s.id);
+                    auto s = nearestName(*t.engine, ids);
+                    err("mgl.sem.unknown_engine", "engine '" + *t.engine + "' is not a registered strategy", p + "/engine", t.loc,
+                        s ? "did you mean " + *s + "?" : "list registered strategies with `midigenesis catalog`");
+                } else {
+                    if (!reg_.enabled(*t.engine))
+                        err("mgl.sem.engine_disabled", "engine '" + *t.engine + "' is disabled in the registry", p + "/engine", t.loc, "enable it or choose another engine");
+                    auto r = reg_.info(*t.engine);
+                    if (r.ok()) info = r.value();
+                }
+            }
+            if (!t.params.empty() && !t.engine) {
+                err("mgl.sem.params_without_engine", "PARAM given without ENGINE", p + "/params", t.loc, "add ENGINE <id> or remove the parameters");
+            } else if (info) {
+                for (const auto& [name, value] : t.params) {
+                    auto spec = std::find_if(info->params.begin(), info->params.end(), [&](const gen::ParamSpec& s) { return s.name == name; });
+                    if (spec == info->params.end()) {
+                        std::string allowed;
+                        for (const auto& s : info->params) allowed += (allowed.empty() ? "" : ", ") + s.name;
+                        err("mgl.sem.unknown_param", "engine '" + *t.engine + "' has no parameter '" + name + "'", p + "/params/" + name, t.loc,
+                            allowed.empty() ? "this engine takes no parameters" : "allowed: " + allowed);
+                    } else if (!std::isfinite(value) || value < spec->min || value > spec->max) {
+                        err("mgl.sem.param_range", "parameter '" + name + "' = " + fmt(value) + " is outside " + fmt(spec->min) + ".." + fmt(spec->max),
+                            p + "/params/" + name, t.loc, "default is " + fmt(spec->def));
+                    }
+                }
+            }
+            if (t.role) {
+                auto role = roleFromName(*t.role);
+                if (!role.ok()) {
+                    err("mgl.sem.unknown_role", "unknown track role '" + *t.role + "'", p + "/role", t.loc,
+                        "roles: drums, bass, piano, lead, pad, strings, arpeggio, guitar, winds, brass, chords, percussion, other");
+                } else if (info && !info->roles.empty() && std::find(info->roles.begin(), info->roles.end(), role.value()) == info->roles.end()) {
+                    sink_.warning("mgl.sem.role_mismatch", "engine '" + *t.engine + "' is not designed for role '" + *t.role + "'", p + "/role", t.loc,
+                                  "the engine will still run; pick an engine listed for this role for idiomatic output");
+                }
+            }
+            if (t.follow) {
+                const bool harmony = t.follow->kind == FollowKind::Harmony;
+                const auto& names = harmony ? sym_.harmonies : sym_.tracks;
+                if (!names.count(t.follow->target))
+                    unknownRef(harmony ? "harmony" : "track", t.follow->target, names, p + "/follow/target", t.loc,
+                               harmony ? "declare HARMONY { ... } (unnamed harmonies are called main)" : "declare TRACK " + t.follow->target + " { ... }");
+            }
+            if (t.registerLow && t.registerHigh) {
+                auto lo = pitchToMidi(*t.registerLow);
+                auto hi = pitchToMidi(*t.registerHigh);
+                if (!lo.ok()) range(p + "/register/low", t.loc, "pitch", *t.registerLow, "MIDI 0..127 (C-1..G9)");
+                if (!hi.ok()) range(p + "/register/high", t.loc, "pitch", *t.registerHigh, "MIDI 0..127 (C-1..G9)");
+                if (lo.ok() && hi.ok() && lo.value() > hi.value())
+                    err("mgl.sem.contradiction", "register low " + *t.registerLow + " is above high " + *t.registerHigh, p + "/register", t.loc,
+                        "write REGISTER " + *t.registerHigh + ".." + *t.registerLow);
+            }
+            if (t.theme && !sym_.themes.count(*t.theme) && !sym_.phrases.count(*t.theme))  // MG-164: a track may play a phrase
+                unknownRef("theme", *t.theme, sym_.themes, p + "/theme", t.loc, "declare THEME " + *t.theme + " { ... }");
+            if (t.variation && !(*t.variation >= 0.0 && *t.variation <= 1.0)) range(p + "/variation", t.loc, "variation", fmt(*t.variation), "0..1");
+            for (std::size_t k = 0; k < t.sections.size(); ++k)
+                if (!sym_.sections.count(t.sections[k]))
+                    unknownRef("section", t.sections[k], sym_.sections, p + "/sections/" + std::to_string(k), t.loc, "declare SECTION " + t.sections[k] + " <bars> BARS");
+            if (t.channel && (*t.channel < 1 || *t.channel > 16)) range(p + "/channel", t.loc, "MIDI channel", std::to_string(*t.channel), "1..16");
+            if (t.program && (*t.program < 0 || *t.program > 127)) range(p + "/program", t.loc, "GM program", std::to_string(*t.program), "0..127");
+        }
+    }
+
+    // ---------------- dependency graphs (each node has at most one successor) ----------------
+    struct GraphResult { std::vector<std::size_t> order; };
+
+    std::vector<std::size_t> analyse(const std::vector<long long>& succ, const std::function<std::string(std::size_t)>& name,
+                                     const std::function<void(std::size_t, const std::string&)>& reportCycle) {
+        const std::size_t n = succ.size();
+        std::vector<int> state(n, 0);  // 0 unvisited, 1 on current walk, 2 done
+        std::vector<char> inCycle(n, 0);
+        for (std::size_t start = 0; start < n; ++start) {
+            if (state[start] != 0) continue;
+            std::vector<std::size_t> path;
+            long long j = static_cast<long long>(start);
+            while (j >= 0 && state[static_cast<std::size_t>(j)] == 0) {
+                state[static_cast<std::size_t>(j)] = 1;
+                path.push_back(static_cast<std::size_t>(j));
+                j = succ[static_cast<std::size_t>(j)];
+            }
+            if (j >= 0 && state[static_cast<std::size_t>(j)] == 1) {
+                auto at = std::find(path.begin(), path.end(), static_cast<std::size_t>(j));
+                std::vector<std::size_t> cyc(at, path.end());
+                auto minIt = std::min_element(cyc.begin(), cyc.end());
+                std::rotate(cyc.begin(), minIt, cyc.end());
+                std::string text;
+                for (std::size_t k : cyc) { text += name(k) + " -> "; inCycle[k] = 1; }
+                text += name(cyc.front());
+                reportCycle(cyc.front(), text);
+            }
+            for (std::size_t k : path) state[k] = 2;
+        }
+        // Kahn's algorithm, dependencies first, ties by declaration index.
+        std::vector<std::vector<std::size_t>> dependents(n);
+        std::vector<int> indegree(n, 0);
+        for (std::size_t i = 0; i < n; ++i)
+            if (succ[i] >= 0) { dependents[static_cast<std::size_t>(succ[i])].push_back(i); indegree[i] = 1; }
+        std::priority_queue<std::size_t, std::vector<std::size_t>, std::greater<>> ready;
+        for (std::size_t i = 0; i < n; ++i) if (indegree[i] == 0) ready.push(i);
+        std::vector<std::size_t> order;
+        while (!ready.empty()) {
+            const std::size_t v = ready.top();
+            ready.pop();
+            order.push_back(v);
+            for (std::size_t w : dependents[v]) if (--indegree[w] == 0) ready.push(w);
+        }
+        return order;
+    }
+
+    void graphs() {
+        std::vector<long long> trackSucc(d_.tracks.size(), -1);
+        for (std::size_t i = 0; i < d_.tracks.size(); ++i) {
+            const auto& f = d_.tracks[i].follow;
+            if (f && f->kind == FollowKind::Track) {
+                auto it = sym_.tracks.find(f->target);
+                if (it != sym_.tracks.end()) trackSucc[i] = static_cast<long long>(it->second);
+            }
+        }
+        sym_.trackOrder = analyse(trackSucc, [&](std::size_t k) { return d_.tracks[k].name; }, [&](std::size_t k, const std::string& path) {
+            err("mgl.sem.cycle", "tracks follow each other in a cycle: " + path, idx("tracks", k) + "/follow", d_.tracks[k].loc,
+                "break the cycle: let one track follow the harmony instead");
+        });
+        std::vector<long long> themeSucc(d_.themes.size(), -1);
+        for (std::size_t i = 0; i < d_.themes.size(); ++i) {
+            const auto& f = d_.themes[i].from;
+            if (f) {
+                auto it = sym_.themes.find(*f);
+                if (it != sym_.themes.end()) themeSucc[i] = static_cast<long long>(it->second);
+            }
+        }
+        sym_.themeOrder = analyse(themeSucc, [&](std::size_t k) { return d_.themes[k].name; }, [&](std::size_t k, const std::string& path) {
+            err("mgl.sem.cycle", "themes derive from each other in a cycle: " + path, idx("themes", k) + "/from", d_.themes[k].loc,
+                "break the cycle: give one theme its own MOTIF without FROM");
+        });
+    }
+};
+
+}  // namespace
+
+Result<int> pitchToMidi(std::string_view name) {
+    if (!isPitchName(name)) return Result<int>::fail("mgl.pitch", "invalid pitch name '" + std::string(name) + "'");
+    static const int base[7] = {9, 11, 0, 2, 4, 5, 7};  // A B C D E F G
+    int pc = base[name[0] - 'A'];
+    std::size_t i = 1;
+    while (i < name.size() && (name[i] == '#' || name[i] == 'b')) { pc += name[i] == '#' ? 1 : -1; ++i; }
+    const int octave = name.substr(i) == "-1" ? -1 : name[i] - '0';
+    const int midi = (octave + 1) * 12 + pc;
+    if (midi < 0 || midi > 127) return Result<int>::fail("mgl.pitch", "pitch '" + std::string(name) + "' is outside MIDI 0..127");
+    return midi;
+}
+
+std::optional<std::string> nearestName(std::string_view word, const std::vector<std::string>& candidates) {
+    const std::string w = lowerCopy(word);
+    std::optional<std::string> best;
+    std::size_t bestDist = 0;
+    for (const auto& c : candidates) {
+        const std::size_t dist = editDistance(w, lowerCopy(c));
+        if (!best || dist < bestDist || (dist == bestDist && c < *best)) { best = c; bestDist = dist; }
+    }
+    if (!best) return std::nullopt;
+    const std::size_t limit = std::max<std::size_t>(2, w.size() / 3);
+    if (bestDist > limit) return std::nullopt;
+    return best;
+}
+
+SemanticResult validateSemantics(const Document& doc, const SemanticOptions& options) {
+    const gen::GeneratorRegistry& reg = options.registry ? *options.registry : gen::GeneratorRegistry::builtin();
+    return Validator(doc, reg).run();
+}
+
+}  // namespace mg::mgl

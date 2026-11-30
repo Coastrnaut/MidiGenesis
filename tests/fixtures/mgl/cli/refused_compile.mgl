@@ -1,0 +1,4 @@
+MGL 1
+// drums on channel 1: the compiled score fails validation (GM percussion is channel 10)
+SECTION S 2 BARS
+TRACK D { ENGINE drums_rock; ROLE drums; CHANNEL 1 }

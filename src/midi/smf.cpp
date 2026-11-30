@@ -1,0 +1,480 @@
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/core/fs.h"
+
+#include <algorithm>
+#include <deque>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <set>
+
+namespace mg::midi {
+
+void writeVlq(std::vector<std::uint8_t>& out, std::uint32_t value) {
+    if (value > 0x0FFFFFFFu) value = 0x0FFFFFFFu;
+    std::uint8_t buf[4];
+    int n = 0;
+    buf[n++] = static_cast<std::uint8_t>(value & 0x7F);
+    while ((value >>= 7) != 0) buf[n++] = static_cast<std::uint8_t>((value & 0x7F) | 0x80);
+    while (n > 0) out.push_back(buf[--n]);
+}
+
+Result<std::uint32_t> readVlq(const std::vector<std::uint8_t>& b, std::size_t& pos, std::size_t end) {
+    std::uint32_t v = 0;
+    for (int i = 0; i < 4; ++i) {
+        if (pos >= end) return Result<std::uint32_t>::fail("midi.truncated", "truncated variable-length quantity");
+        std::uint8_t c = b[pos++];
+        v = (v << 7) | (c & 0x7Fu);
+        if (!(c & 0x80)) return v;
+    }
+    return Result<std::uint32_t>::fail("midi.bad_vlq", "variable-length quantity longer than 4 bytes");
+}
+
+bool ImportReport::hasWarning(const std::string& code) const {
+    return std::any_of(warnings.begin(), warnings.end(), [&](const ImportWarning& w) { return w.code == code; });
+}
+
+namespace {
+std::uint32_t be32(const std::vector<std::uint8_t>& b, std::size_t p) {
+    return (std::uint32_t(b[p]) << 24) | (std::uint32_t(b[p + 1]) << 16) | (std::uint32_t(b[p + 2]) << 8) | b[p + 3];
+}
+std::uint16_t be16(const std::vector<std::uint8_t>& b, std::size_t p) { return static_cast<std::uint16_t>((b[p] << 8) | b[p + 1]); }
+void put32(std::vector<std::uint8_t>& o, std::uint32_t v) {
+    o.push_back(static_cast<std::uint8_t>(v >> 24)); o.push_back(static_cast<std::uint8_t>(v >> 16));
+    o.push_back(static_cast<std::uint8_t>(v >> 8)); o.push_back(static_cast<std::uint8_t>(v));
+}
+void put16(std::vector<std::uint8_t>& o, std::uint16_t v) { o.push_back(static_cast<std::uint8_t>(v >> 8)); o.push_back(static_cast<std::uint8_t>(v)); }
+int dataBytesFor(std::uint8_t status) {
+    int k = status & 0xF0;
+    return (k == 0xC0 || k == 0xD0) ? 1 : 2;
+}
+}  // namespace
+
+Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& lim) {
+    using R = Result<SmfFile>;
+    if (b.size() > lim.maxFileBytes) return R::fail("midi.too_large", "file exceeds size limit");
+    if (b.size() < 14) return R::fail("midi.truncated", "file shorter than MThd header");
+    if (!(b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd')) return R::fail("midi.bad_header", "missing MThd chunk");
+    std::uint32_t hlen = be32(b, 4);
+    if (hlen < 6 || 8ull + hlen > b.size()) return R::fail("midi.bad_header", "invalid MThd length");
+    SmfFile f;
+    f.format = be16(b, 8);
+    std::uint16_t ntrks = be16(b, 10);
+    std::uint16_t div = be16(b, 12);
+    if (f.format > 2) return R::fail("midi.bad_format", "unsupported SMF format " + std::to_string(f.format));
+    if (f.format == 2) return R::fail("midi.unsupported_format", "SMF format 2 (sequential patterns) is not supported");
+    if (div & 0x8000) return R::fail("midi.smpte_division", "SMPTE time division is not supported");
+    if (div == 0) return R::fail("midi.bad_division", "zero ticks-per-quarter division");
+    if (ntrks > lim.maxTracks) return R::fail("midi.too_many_tracks", "track count exceeds limit");
+    if (f.format == 0 && ntrks != 1) return R::fail("midi.bad_format", "format 0 must contain exactly one track");
+    f.division = div;
+    std::size_t pos = 8 + hlen;
+    std::size_t totalEvents = 0;
+    while (f.tracks.size() < ntrks) {
+        if (pos + 8 > b.size()) return R::fail("midi.truncated", "missing track chunk " + std::to_string(f.tracks.size()));
+        std::uint32_t clen = be32(b, pos + 4);
+        bool isTrack = b[pos] == 'M' && b[pos + 1] == 'T' && b[pos + 2] == 'r' && b[pos + 3] == 'k';
+        pos += 8;
+        if (clen > b.size() - pos) return R::fail("midi.truncated", "chunk length exceeds file size");
+        std::size_t end = pos + clen;
+        if (!isTrack) { pos = end; continue; }  // unknown chunk: skip per SMF spec
+        RawTrack tr;
+        Tick tick = 0;
+        std::uint8_t running = 0;
+        bool sawEot = false;
+        while (pos < end) {
+            auto d = readVlq(b, pos, end);
+            if (!d) return d.error();
+            tick += d.value();
+            if (tick > lim.maxTick) return R::fail("midi.tick_overflow", "absolute tick exceeds limit");
+            if (pos >= end) return R::fail("midi.truncated", "event missing after delta time");
+            if (++totalEvents > lim.maxEventsTotal) return R::fail("midi.too_many_events", "event count exceeds limit");
+            RawEvent e;
+            e.tick = tick;
+            std::uint8_t s = b[pos];
+            if (s == 0xFF) {
+                ++pos;
+                if (pos >= end) return R::fail("midi.truncated", "truncated meta event");
+                e.status = 0xFF;
+                e.metaType = b[pos++];
+                auto len = readVlq(b, pos, end);
+                if (!len) return len.error();
+                if (len.value() > lim.maxMetaBytes) return R::fail("midi.meta_too_large", "meta event exceeds size limit");
+                if (len.value() > end - pos) return R::fail("midi.truncated", "meta length exceeds track");
+                e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
+                pos += len.value();
+                running = 0;  // meta/sysex cancel running status
+                tr.events.push_back(std::move(e));
+                if (tr.events.back().metaType == 0x2F) { sawEot = true; break; }
+                continue;
+            }
+            if (s == 0xF0 || s == 0xF7) {
+                ++pos;
+                e.status = s;
+                auto len = readVlq(b, pos, end);
+                if (!len) return len.error();
+                if (len.value() > lim.maxMetaBytes) return R::fail("midi.sysex_too_large", "SysEx exceeds size limit");
+                if (len.value() > end - pos) return R::fail("midi.truncated", "SysEx length exceeds track");
+                e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
+                pos += len.value();
+                running = 0;
+                tr.events.push_back(std::move(e));
+                continue;
+            }
+            if (s >= 0xF1) return R::fail("midi.bad_status", "system common/real-time byte not allowed in SMF track");
+            if (s & 0x80) { running = s; ++pos; }
+            else if (running == 0) return R::fail("midi.running_status", "data byte without running status");
+            e.status = running;
+            int n = dataBytesFor(running);
+            if (pos + static_cast<std::size_t>(n) > end) return R::fail("midi.truncated", "truncated channel event");
+            for (int i = 0; i < n; ++i) {
+                std::uint8_t db = b[pos++];
+                if (db & 0x80) return R::fail("midi.bad_data", "data byte has high bit set");
+                e.data.push_back(db);
+            }
+            tr.events.push_back(std::move(e));
+        }
+        if (!sawEot) return R::fail("midi.missing_eot", "track " + std::to_string(f.tracks.size()) + " lacks End Of Track");
+        pos = end;
+        f.tracks.push_back(std::move(tr));
+    }
+    return f;
+}
+
+int eventOrderRank(const RawEvent& e) {
+    if (e.isMeta()) {
+        if (e.metaType == 0x2F) return 9;  // end of track last
+        if (e.metaType == 0x03) return 0;  // track name first
+        return 1;
+    }
+    if (e.isSysEx()) return 2;
+    switch (e.kind()) {
+        case 0xC0: return 3;  // program
+        case 0xB0: return 4;  // CC
+        case 0xE0: return 5;  // pitch bend
+        case 0xD0: return 5;
+        case 0xA0: return 5;
+        case 0x80: return 6;  // note off before note on
+        case 0x90: return (e.data.size() > 1 && e.data[1] == 0) ? 6 : 7;
+        default: return 8;
+    }
+}
+
+std::vector<std::uint8_t> writeSmf(const SmfFile& f) {
+    std::vector<std::uint8_t> out;
+    out.insert(out.end(), {'M', 'T', 'h', 'd'});
+    put32(out, 6);
+    put16(out, static_cast<std::uint16_t>(f.format));
+    put16(out, static_cast<std::uint16_t>(f.tracks.size()));
+    put16(out, static_cast<std::uint16_t>(f.division));
+    for (const auto& tr : f.tracks) {
+        std::vector<std::size_t> idx(tr.events.size());
+        for (std::size_t i = 0; i < idx.size(); ++i) idx[i] = i;
+        std::stable_sort(idx.begin(), idx.end(), [&](std::size_t a, std::size_t c) {
+            const auto& x = tr.events[a];
+            const auto& y = tr.events[c];
+            if (x.tick != y.tick) return x.tick < y.tick;
+            return eventOrderRank(x) < eventOrderRank(y);
+        });
+        std::vector<std::uint8_t> body;
+        Tick last = 0;
+        bool wroteEot = false;
+        Tick maxTick = 0;
+        for (const auto& e : tr.events) maxTick = std::max(maxTick, e.tick);
+        for (std::size_t i : idx) {
+            const auto& e = tr.events[i];
+            if (e.isMeta() && e.metaType == 0x2F) continue;  // re-emitted at the end
+            writeVlq(body, static_cast<std::uint32_t>(e.tick - last));
+            last = e.tick;
+            body.push_back(e.status);
+            if (e.isMeta()) {
+                body.push_back(e.metaType);
+                writeVlq(body, static_cast<std::uint32_t>(e.data.size()));
+            } else if (e.isSysEx()) {
+                writeVlq(body, static_cast<std::uint32_t>(e.data.size()));
+            }
+            body.insert(body.end(), e.data.begin(), e.data.end());
+        }
+        if (!wroteEot) {
+            writeVlq(body, static_cast<std::uint32_t>(std::max<Tick>(0, maxTick - last)));
+            body.insert(body.end(), {0xFF, 0x2F, 0x00});
+        }
+        out.insert(out.end(), {'M', 'T', 'r', 'k'});
+        put32(out, static_cast<std::uint32_t>(body.size()));
+        out.insert(out.end(), body.begin(), body.end());
+    }
+    return out;
+}
+
+// ---------------- score conversion ----------------
+namespace {
+RawEvent meta(Tick t, std::uint8_t type, std::vector<std::uint8_t> data) {
+    RawEvent e;
+    e.tick = t; e.status = 0xFF; e.metaType = type; e.data = std::move(data);
+    return e;
+}
+RawEvent chan(Tick t, int kind, int ch, std::vector<std::uint8_t> data) {
+    RawEvent e;
+    e.tick = t; e.status = static_cast<std::uint8_t>(kind | (ch & 0x0F)); e.data = std::move(data);
+    return e;
+}
+std::vector<std::uint8_t> textBytes(const std::string& s) { return {s.begin(), s.end()}; }
+
+// Major-key sharps/flats per tonic pitch class (flats preferred for F, Bb, Eb, Ab, Db).
+int majorSf(int pc) {
+    static const int sf[12] = {0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5};
+    return sf[((pc % 12) + 12) % 12];
+}
+}  // namespace
+
+SmfFile compositionToSmf(const Composition& c) {
+    SmfFile f;
+    f.format = 1;
+    f.division = c.timeMap.ppq();
+    Tick end = c.endTick();
+    RawTrack conductor;
+    conductor.events.push_back(meta(0, 0x03, textBytes(c.title)));
+    for (const auto& m : c.timeMap.meters()) {
+        int dd = 0;
+        for (int d = m.denominator; d > 1; d >>= 1) ++dd;
+        conductor.events.push_back(meta(c.timeMap.barToTick(m.bar), 0x58,
+                                        {static_cast<std::uint8_t>(m.numerator), static_cast<std::uint8_t>(dd), 24, 8}));
+    }
+    for (const auto& t : c.timeMap.tempos()) {
+        std::uint32_t us = t.microsPerQuarter;
+        conductor.events.push_back(meta(t.tick, 0x51, {static_cast<std::uint8_t>(us >> 16), static_cast<std::uint8_t>(us >> 8), static_cast<std::uint8_t>(us)}));
+    }
+    auto addKey = [&](Tick t, const KeySignature& k) {
+        bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor";
+        int sf = minor ? majorSf(k.tonic + 3) : majorSf(k.tonic);
+        conductor.events.push_back(meta(t, 0x59, {static_cast<std::uint8_t>(static_cast<std::int8_t>(sf)), static_cast<std::uint8_t>(minor ? 1 : 0)}));
+    };
+    addKey(0, c.key);
+    for (const auto& kc : c.keyChanges) addKey(c.timeMap.barToTick(kc.bar), kc.key);
+    for (const auto& s : c.sections) conductor.events.push_back(meta(c.timeMap.barToTick(s.startBar), 0x06, textBytes(s.label)));
+    conductor.events.push_back(meta(end, 0x2F, {}));
+    f.tracks.push_back(std::move(conductor));
+
+    for (const auto& t : c.tracks) {
+        RawTrack tr;
+        int ch = t.channel & 0x0F;
+        tr.events.push_back(meta(0, 0x03, textBytes(t.name.empty() ? roleName(t.role) : t.name)));
+        if (ch != kPercussionChannel || t.program != 0) tr.events.push_back(chan(0, 0xC0, ch, {static_cast<std::uint8_t>(t.program & 0x7F)}));
+        for (const auto& ce : t.controls) {
+            switch (ce.type) {
+                case ControlType::ProgramChange: tr.events.push_back(chan(ce.tick, 0xC0, ch, {static_cast<std::uint8_t>(ce.a & 0x7F)})); break;
+                case ControlType::ControlChange: tr.events.push_back(chan(ce.tick, 0xB0, ch, {static_cast<std::uint8_t>(ce.a & 0x7F), static_cast<std::uint8_t>(ce.b & 0x7F)})); break;
+                case ControlType::PitchBend: {
+                    int v = std::clamp(ce.b, -8192, 8191) + 8192;
+                    tr.events.push_back(chan(ce.tick, 0xE0, ch, {static_cast<std::uint8_t>(v & 0x7F), static_cast<std::uint8_t>((v >> 7) & 0x7F)}));
+                    break;
+                }
+                case ControlType::ChannelPressure: tr.events.push_back(chan(ce.tick, 0xD0, ch, {static_cast<std::uint8_t>(ce.b & 0x7F)})); break;
+                case ControlType::PolyPressure: tr.events.push_back(chan(ce.tick, 0xA0, ch, {static_cast<std::uint8_t>(ce.a & 0x7F), static_cast<std::uint8_t>(ce.b & 0x7F)})); break;
+            }
+        }
+        std::vector<Note> notes = t.notes;
+        std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
+            return a.start != b.start ? a.start < b.start : (a.pitch != b.pitch ? a.pitch < b.pitch : a.id < b.id);
+        });
+        Tick trackEnd = 0;
+        for (const auto& n : notes) {
+            tr.events.push_back(chan(n.start, 0x90, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), static_cast<std::uint8_t>(std::clamp(n.velocity, 1, 127))}));
+            tr.events.push_back(chan(n.end(), 0x80, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), 64}));
+            trackEnd = std::max(trackEnd, n.end());
+        }
+        tr.events.push_back(meta(std::max(trackEnd, end), 0x2F, {}));
+        f.tracks.push_back(std::move(tr));
+    }
+    return f;
+}
+
+namespace {
+TrackRole inferRole(int channel, int program) {
+    if (channel == kPercussionChannel) return TrackRole::Drums;
+    if (program < 8) return TrackRole::Piano;
+    if (program < 24) return TrackRole::Chords;
+    if (program < 32) return TrackRole::Guitar;
+    if (program < 40) return TrackRole::Bass;
+    if (program < 52) return TrackRole::Strings;
+    if (program < 56) return TrackRole::Pad;
+    if (program < 64) return TrackRole::Brass;
+    if (program < 80) return TrackRole::Winds;
+    if (program < 88) return TrackRole::Lead;
+    if (program < 96) return TrackRole::Pad;
+    return TrackRole::Other;
+}
+}  // namespace
+
+Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
+    Composition c;
+    try {
+        c.timeMap = TimeMap(smf.division);
+    } catch (const std::exception& e) {
+        return Result<Composition>::fail("midi.bad_division", e.what());
+    }
+    // Pass 1: global meta from all tracks (format 0 puts everything in one track).
+    struct PendingMeter { Tick tick; int num; int den; };
+    std::vector<PendingMeter> meters;
+    for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
+        for (const auto& e : smf.tracks[ti].events) {
+            if (!e.isMeta()) continue;
+            if (e.metaType == 0x51 && e.data.size() == 3) {
+                std::uint32_t us = (std::uint32_t(e.data[0]) << 16) | (std::uint32_t(e.data[1]) << 8) | e.data[2];
+                if (us == 0) { rep.warnings.push_back({"import.bad_tempo", "zero tempo ignored", static_cast<int>(ti), e.tick}); continue; }
+                c.timeMap.setTempoMicros(e.tick, us);
+            } else if (e.metaType == 0x58 && e.data.size() >= 2) {
+                int den = 1 << std::min<int>(e.data[1], 6);
+                meters.push_back({e.tick, std::max<int>(1, e.data[0]), den});
+            } else if (e.metaType == 0x59 && e.data.size() == 2 && ti == 0) {
+                int sf = static_cast<std::int8_t>(e.data[0]);
+                bool minor = e.data[1] == 1;
+                int majorPc = ((sf * 7) % 12 + 12) % 12;
+                KeySignature k{minor ? (majorPc + 9) % 12 : majorPc, minor ? "minor" : "major"};
+                if (e.tick == 0) c.key = k;
+            } else if (e.metaType == 0x03 && ti == 0 && smf.format == 1) {
+                c.title = std::string(e.data.begin(), e.data.end());
+            }
+        }
+    }
+    std::stable_sort(meters.begin(), meters.end(), [](const PendingMeter& a, const PendingMeter& b) { return a.tick < b.tick; });
+    for (const auto& m : meters) {
+        auto pos = c.timeMap.tickToBar(m.tick);
+        if (pos.tickInBar != 0) {
+            rep.warnings.push_back({"import.meter_misaligned", "time signature not on bar boundary; moved to next bar", -1, m.tick});
+            pos.bar += 1;
+        }
+        try {
+            c.timeMap.setMeter(pos.bar, m.num, m.den);
+        } catch (const std::exception& ex) {
+            rep.warnings.push_back({"import.bad_meter", ex.what(), -1, m.tick});
+        }
+    }
+    // Pass 2: channel events per (source track, channel) -> canonical tracks.
+    for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
+        std::string name;
+        std::map<int, Track> byChannel;
+        std::map<std::pair<int, int>, std::deque<std::pair<Tick, int>>> open;  // (ch,pitch) -> (start,vel)
+        Tick lastTick = 0;
+        for (const auto& e : smf.tracks[ti].events) {
+            lastTick = std::max(lastTick, e.tick);
+            if (e.isMeta()) {
+                if (e.metaType == 0x03) name = std::string(e.data.begin(), e.data.end());
+                else if (e.metaType != 0x51 && e.metaType != 0x58 && e.metaType != 0x59 && e.metaType != 0x2F && e.metaType != 0x06) {
+                    ++rep.droppedMeta;
+                    rep.warnings.push_back({"import.meta_unsupported", "unsupported meta type " + std::to_string(e.metaType) + " not preserved", static_cast<int>(ti), e.tick});
+                }
+                continue;
+            }
+            if (e.isSysEx()) {
+                ++rep.droppedSysEx;
+                rep.warnings.push_back({"import.sysex_dropped", "SysEx message not preserved", static_cast<int>(ti), e.tick});
+                continue;
+            }
+            int ch = e.channel();
+            Track& tr = byChannel[ch];
+            tr.channel = ch;
+            int kind = e.kind();
+            if (kind == 0x90 && e.data[1] > 0) {
+                open[{ch, e.data[0]}].push_back({e.tick, e.data[1]});
+            } else if (kind == 0x80 || (kind == 0x90 && e.data[1] == 0)) {
+                auto& q = open[{ch, e.data[0]}];
+                if (q.empty()) {
+                    ++rep.unmatchedNoteOffs;
+                    rep.warnings.push_back({"import.unmatched_note_off", "note-off without matching note-on", static_cast<int>(ti), e.tick});
+                    continue;
+                }
+                auto [st, vel] = q.front();  // FIFO pairing
+                q.pop_front();
+                if (e.tick <= st) {
+                    rep.warnings.push_back({"import.zero_length", "zero-length note given minimum duration of 1 tick", static_cast<int>(ti), e.tick});
+                }
+                Note n;
+                n.start = st;
+                n.duration = std::max<Tick>(1, e.tick - st);
+                n.pitch = e.data[0];
+                n.velocity = vel;
+                tr.notes.push_back(n);
+            } else if (kind == 0xC0) {
+                if (e.tick == 0 && tr.controls.empty()) tr.program = e.data[0];
+                else tr.controls.push_back({e.tick, ControlType::ProgramChange, e.data[0], 0});
+            } else if (kind == 0xB0) {
+                tr.controls.push_back({e.tick, ControlType::ControlChange, e.data[0], e.data[1]});
+            } else if (kind == 0xE0) {
+                tr.controls.push_back({e.tick, ControlType::PitchBend, 0, ((e.data[1] << 7) | e.data[0]) - 8192});
+            } else if (kind == 0xD0) {
+                tr.controls.push_back({e.tick, ControlType::ChannelPressure, 0, e.data[0]});
+            } else if (kind == 0xA0) {
+                tr.controls.push_back({e.tick, ControlType::PolyPressure, e.data[0], e.data[1]});
+            }
+        }
+        for (auto& [key, q] : open) {
+            while (!q.empty()) {
+                auto [st, vel] = q.front();
+                q.pop_front();
+                ++rep.danglingNoteOns;
+                rep.warnings.push_back({"import.dangling_note_on", "note-on without note-off closed at end of track", static_cast<int>(ti), st});
+                Note n;
+                n.start = st;
+                n.duration = std::max<Tick>(1, lastTick - st);
+                n.pitch = key.second;
+                n.velocity = vel;
+                byChannel[key.first].notes.push_back(n);
+            }
+        }
+        for (auto& [ch, tr] : byChannel) {
+            if (tr.notes.empty() && tr.controls.empty()) continue;
+            tr.id = c.allocateId();
+            for (auto& n : tr.notes) n.id = c.allocateId();
+            tr.role = inferRole(ch, tr.program);
+            tr.name = name.empty() ? roleName(tr.role) : (byChannel.size() > 1 ? name + " ch" + std::to_string(ch + 1) : name);
+            tr.engine = "import";
+            tr.sortEvents();
+            c.tracks.push_back(std::move(tr));
+        }
+    }
+    c.metadata["source"] = "smf-import";
+    return c;
+}
+
+Result<std::vector<std::uint8_t>> readFileBytes(const std::string& path, std::size_t maxBytes) {
+    using R = Result<std::vector<std::uint8_t>>;
+    std::error_code ec;
+    auto size = std::filesystem::file_size(mg::pathFromUtf8(path), ec);
+    if (ec) return R::fail("io.not_found", "cannot stat '" + path + "': " + ec.message());
+    if (size > maxBytes) return R::fail("io.too_large", "file exceeds size limit");
+    std::ifstream in(mg::pathFromUtf8(path), std::ios::binary);
+    if (!in) return R::fail("io.open", "cannot open '" + path + "'");
+    std::vector<std::uint8_t> data(static_cast<std::size_t>(size));
+    if (size) in.read(reinterpret_cast<char*>(data.data()), static_cast<std::streamsize>(size));
+    if (!in && size) return R::fail("io.read", "short read on '" + path + "'");
+    return data;
+}
+
+Status writeFileAtomic(const std::string& path, const std::vector<std::uint8_t>& bytes) {
+    namespace fs = std::filesystem;
+    fs::path target = mg::pathFromUtf8(path);
+    fs::path tmp = target;
+    tmp += ".tmp";
+    {
+        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+        if (!out) return Status::fail("io.open", "cannot write temporary file for '" + path + "'");
+        out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+        out.flush();
+        if (!out) {
+            out.close();
+            std::error_code ec;
+            fs::remove(tmp, ec);
+            return Status::fail("io.write", "write failed for '" + path + "'");
+        }
+    }
+    std::error_code ec;
+    fs::rename(tmp, target, ec);  // MSVC: MoveFileExW(MOVEFILE_REPLACE_EXISTING)
+    if (ec) {
+        fs::remove(tmp, ec);
+        return Status::fail("io.rename", "atomic rename failed for '" + path + "'");
+    }
+    return okStatus();
+}
+
+}  // namespace mg::midi

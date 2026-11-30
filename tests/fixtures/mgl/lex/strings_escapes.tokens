@@ -1,0 +1,9 @@
+1:1 Keyword COMPOSITION
+1:13 String "Original Study"
+2:1 Keyword COMPOSITION
+2:13 String "quote \" backslash \\ tab \t newline \n cr \r"
+3:1 Keyword COMPOSITION
+3:13 String "unicode été 🎵 raw été ♪"
+4:1 Keyword COMPOSITION
+4:13 String ""
+5:1 EndOfInput

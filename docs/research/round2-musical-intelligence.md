@@ -1,0 +1,151 @@
+# Round 2 research and implementation evidence plan
+
+Snapshot: 6de8bf2f4e02b6348db4dfc4ac038e554c20a8cb; initial research 2026-11-30. Sources R01–R15 and R18–R20 were surfaced through web research; R16–R17 are official documentation starting points to verify at implementation. This is a literature triage, not a completed full-text systematic review. No code or data copied. Claude must retrieve original full texts where available, identify exact sections, distinguish hypotheses from evidence, and expand the register to 40+ reviewed sources. Store PDFs only in a local ignored cache where permitted, record URL/hash/date and never commit restricted copies. No external music models or copyrighted corpus needed.
+
+**MG-140 status (2026-11-30):** the verified register now lives in [source-register.md](source-register.md)
+(human-readable) and [sources.json](sources.json) (machine-readable, checked by `python -I scripts/research_check.py`
+and CTest `governance.research_register`). It holds 86 sources verified by live retrieval, maps all 165 active
+features MG-137..MG-301 to sources or explicit rationales, and records
+excluded candidates. `sources.json` supersedes the `round2-sources.json` name proposed in the method section
+below. Survey rows R01-R09, R13-R18 were re-verified there (R01=S044, R02=S032, R03=S033, R04=S030, R05/R06=S031,
+R07=S007, R08=S011, R09=S028, R13=S062, R14=S068, R15=S072, R16=S075, R17=S065/S066, R18=S029); R10-R12, R19 and R20 were not re-verified and are listed as excluded.
+The table below is preserved unchanged as the initial triage.
+
+| ID | Source | URL | Engineering implication |
+|---|---|---|---|
+| R01 | Herremans, Chuan & Chew, A Functional Taxonomy of Music Generation Systems (2017) | https://arxiv.org/abs/1812.04186 | Taxonomy by musical function; motivates separate melody/harmony/arrangement engines. |
+| R02 | Yang & Lerch, On the evaluation of generative models in music (2020) | https://doi.org/10.1007/s00521-018-3849-7 | Compare descriptor distributions, not a universal quality score. |
+| R03 | Lerch et al., Survey on the Evaluation of Generative Models in Music (2025) | https://doi.org/10.1145/3769106 | Human listening, usability and multiple evaluation dimensions. |
+| R04 | MusPy metrics documentation | https://muspy.readthedocs.io/en/latest/metrics.html | Pitch/rhythm/polyphony/empty-beat descriptors and independent reference checks. |
+| R05 | McKay & Cumming, jSymbolic 2.2 (2018) | https://zenodo.org/records/1492421 | Broad symbolic descriptor taxonomy; independently implement selected metrics. |
+| R06 | jSymbolic feature explanations | https://jmir.sourceforge.net/manuals/jSymbolic_manual/featureexplanations_files/featureexplanations.html | Candidate definitions and edge cases; no code copying. |
+| R07 | Lerdahl & Krumhansl, Modeling Tonal Tension (2007) | https://doi.org/10.1525/mp.2007.24.4.329 | Tension and resolution as contextual targets, not guarantees of emotion. |
+| R08 | Herremans & Chew, MorpheuS research | https://www.dorienherremans.com/morpheus/ | Recurrence and tension profiles as research inspiration; independently implement and review claims/licensing before adopting specific techniques. |
+| R09 | Foote, Automatic audio segmentation using a measure of audio novelty (2000) | https://doi.org/10.1109/ICME.2000.869637 | Self-similarity and novelty; adapt symbolic bar descriptors with bounds. |
+| R10 | Recent advances in music generation: methods, evaluation, and challenges (2026) | https://doi.org/10.1007/s10462-026-11582-x | Controllability and evaluation limitations; no training plan. |
+| R11 | Constraining Generative Models: A Survey from the Constraint Programming Perspective (2026) | https://ijcai.org/proceedings/2026/864 | Constrained sampling and search; screen specific methods before use. |
+| R12 | Pachet research notes | https://www.francoispachet.fr/fr/notes/ | Variable-order Markov generation with global constraints; use original fixtures and bounded independent algorithms. |
+| R13 | Algorithmic Composition Using Narrative Structure and Tension (2025) | https://doi.org/10.24963/ijcai.2025/1116 | Research lead for narrative/energy trajectories and leitmotifs. |
+| R14 | Anthropic structured outputs | https://platform.claude.com/docs/en/build-with-claude/structured-outputs | JSON schema output and strict tool use; validate actual model/API support. |
+| R15 | Anthropic data retention | https://platform.claude.com/docs/en/manage-claude/api-and-data-retention | Disclose provider data flow and verify current terms; no blanket privacy guarantee. |
+| R16 | MCP protocol documentation | https://modelcontextprotocol.io/specification/ | Pin compatible protocol version and stdio transport; verify client support. |
+| R17 | Anthropic Messages API reference | https://platform.claude.com/docs/en/api/messages | Verify request, response, tool blocks, streaming, usage, version headers. |
+| R18 | FMP novelty segmentation tutorial | https://www.audiolabs-erlangen.de/resources/MIR/FMP/C4/C4S4_NoveltySegmentation.html | Understand self-similarity matrices and boundary detection, adapt to original symbolic descriptors. |
+| R19 | Briot, Hadjeres & Pachet, Deep Learning Techniques for Music Generation | https://doi.org/10.1007/978-3-319-70163-9 | Taxonomy and representation background only; specialized model training excluded. |
+| R20 | Empirical Study on How People Perceive AI-generated Music | https://doi.org/10.1145/3511808.3557235 | Subjective evaluation design lead; do not equate numerical metrics with listener satisfaction. |
+
+## Research method
+
+For each strategy and metric: search primary literature (Google Scholar, Crossref, publisher/author sites), summarize in own words, check license and use original code, record contrary findings and alternatives, propose algorithm with mathematical formula/pseudocode, complexity, bounded inputs, target role, failure cases, independent oracle, fixtures and ablation. Distinguish direct implementation of a documented classic from a new independently designed variant. Do not use a copyrighted corpus or download models. For recent literature, verify claims and whether a license applies before implementation; if uncertain use simpler classical alternatives or block the feature. Claude web research may run in development only, not silently from the app. Use a research matrix in docs/research/round2-sources.json with source_id, title, author, year, url, retrieved date, evidence excerpt or paraphrase, page/section, methodology, limitation, claims addressed, strategy/metric IDs, license and reviewer. Require independent critic and verification before promotion.
+
+## Research hypotheses and tests
+- Constraint-aware phrase generation can improve coherent cadences and preserve user locks compared with unconstrained note sampling (R01,R11,R12). Test same motif/seed/length; compare validity, cost, preference.
+- A recurring theme and section-level targets can improve perceived long-form coherence (R07,R08,R13). Compare fixed eight-bar repetitions, varied motifs, shuffled sections and tension-guided arrangements; no claim of superiority without listening.
+- Self-similarity matrices and localized novelty can diagnose form and transitions (R09,R18); compare AABA, shuffled, repetitive and deliberate ambient fixtures, cap O(B²) work.
+- Descriptor distributions and multiobjective ranking are diagnostic, not universal beauty measures (R02–R06,R10). Use target ranges, uncertainty, avoid rewarding redundant metrics or pathological extremes.
+- Human preference, usability and cost are separate from validity (R03,R20); randomized blinded same-instrument audio, consent, paired comparison, inter-rater reliability and confidence intervals. No fabricated human feedback.
+- Claude can use schema-constrained planning and strict tools (R14), but syntactically valid outputs still require semantic checks. Compare direct MGL vs tool-guided vs critique vs offline baseline, matched budget and prompts; local Qwen optionally.
+- No specialized neural music model, weight training, tokenizer expansion, distillation, or copied outputs in this design.
+
+## Metric implementation contract
+Existing 39 metrics are baseline; inventory IDs in src/analysis/analysis.cpp. Each new metric must carry version, mathematical definition, raw units, normalized mapping (if appropriate), target range not universally maximize, scope (note/phrase/section/track/song/batch), missing-data rule, confidence, source, analytic fixtures, property tests and complexity. For histogram comparisons use normalized distributions with Jensen-Shannon divergence, state binning/smoothing; for entropy H=-sum p log2 p (unknown on no events); for self-similarity cosine or bounded distance on standardized bar features (zero vector treated explicitly), diagonal excluded in recurrence; use transposition-invariant interval sequence for motifs; tension curves report proxy, not emotion. Hard validation and lock invariance never traded for score. Calibrate on original/approved fixtures; preserve raw vector and report coverage. At least 100 unique metric IDs total, do not count aliases. See expanded ledger for specific families and acceptance tests.
+
+## Strategy implementation contract
+Start with existing 118 strategy registry entries and exact fixture hashes. New entries have stable ID, version, input role, timing/range/seed/parameter schema, explanation, source, independent implementation, min/max parameter tests, multi-seed/meter/key/range invariants and output fingerprint. Distinct hashes alone do not establish semantic novelty. A strategy family can share primitives, not simply rename or re-seed a generator. At least 250 total distinct strategies, 50 genre profiles, 100 arrangement templates, 50 transformations and 50 mutation operators, with quality review. Maintain legacy deterministic fixtures and introduce changed behavior via explicit versioned presets or migration. Research and test before counting.
+
+## Initial strategy and metric feature map
+- **MG-222 Constrained melody search:** Implement bounded dynamic programming, forward-checking, bidirectional phrase completion, cadence-targeted search, exact-endpoint search, interval-budget search and rhythm-conditioned search. Gate: Seven distinct strategies with feasibility oracle, impossible constraints and seed tests.
+- **MG-223 Motivic transformation library:** Implement interval expansion/contraction, pitch rotation, rhythmic rotation, fragmentation, recombination, interpolation, displacement, augmentation/diminution variants and metric reinterpretation. Gate: Ten useful transforms with semantic identities and lock-aware fixtures.
+- **MG-224 Phrase architecture:** Implement sentence form, period with contrasting consequent, compound period, rounded phrase, sequence-to-cadence, antecedent expansion, elision and phrase truncation. Gate: Eight distinguishable phrase structures with phrase-length and cadence tests.
+- **MG-225 Melodic expectation:** Implement bounded implication-realization-inspired candidates, leap compensation, phrase arch with focal note, controlled surprise and repetition avoidance using original rules. Gate: Five independently reviewed variants, not replication of proprietary engines.
+- **MG-226 Voice-leading optimization:** Implement shortest-path chord voicing, assignment-based voice motion, common-tone retention, contrary outer voices, register-aware voicing and spacing targets. Gate: Six strategies with brute-force small oracle and explicit infeasibility.
+- **MG-227 Harmonic progressions:** Implement circle-of-fifths, descending thirds, ascending fifths, pedal-point reharmonization, modal interchange, secondary-dominant chain, deceptive cadence and chromatic approach. Gate: Eight distinct harmonization strategies with harmonic map tests.
+- **MG-228 Tonal motion:** Implement pivot modulation, common-tone modulation, direct modulation, sequential modulation, tonicization and return-to-tonic plan. Gate: Six strategies, explicit key segments and cadence boundaries.
+- **MG-229 Counterpoint expansion:** Implement second-species, third-species, fourth-species suspension, florid, invertible two-part, contrary-motion and rhythmic imitation. Gate: Seven strategies with style-dependent rules, playable range and independence.
+- **MG-230 Canonic and fugal forms:** Implement delayed canon, interval canon, diminution canon, augmentation canon, stretto and subject/countersubject exposition. Gate: Six distinct forms with interval/time relationship oracles.
+- **MG-231 Rhythm grammar:** Implement additive groupings, metric displacement, complementary rhythms, hocket, hemiola, cross-rhythm and alternating density. Gate: Seven strategies with exact rational pulse and accent fixtures.
+- **MG-232 Groove algorithms:** Implement accent redistribution, correlated timing deviations, laid-back bass, push-pull ensemble, swing ratio curve and ghost-note variation. Gate: Six distinct approaches; zero amount identity and bounded timing.
+- **MG-233 Percussion composition:** Implement call-response drum phrases, orchestrated tom fills, brush-inspired accents, breakbeat variation, ostinato development and phrase-boundary fills. Gate: Six distinct strategies and correct GM note mapping.
+- **MG-234 Bass interaction:** Implement contrary-to-lead bass, syncopated anticipations, chromatic approach walking, delayed-root bass, pedal-to-walking transition and call-response bass. Gate: Six strategies with chord/pulse constraints.
+- **MG-235 Accompaniment textures:** Implement stride, ragtime-style alternating accompaniment, waltz, ostinato development, broken chord contrary motion and sparse comping response. Gate: Six genre-neutral or idiomatic strategies, no copied repertoire.
+- **MG-236 Arpeggio extensions:** Implement pendulum with skipped endpoints, alternating inversion, rhythmic masking, register exchange, interleaved chord sets and phase-shifted arpeggiation. Gate: Six distinct strategies with order/duration tests.
+- **MG-237 Integer sequence research:** Implement prime-gap, Golomb, van der Corput, Beatty, Stern-Brocot and Rudin-Shapiro mappings within musical constraints. Gate: Six bounded strategies with known reference sequences.
+- **MG-238 Dynamical systems research:** Implement Rössler, Thomas, Ikeda, tent, circle and standard-map musical mappings. Gate: Six finite bounded deterministic strategies, independent numeric references.
+- **MG-239 Reaction-diffusion and automata:** Implement Gray-Scott-inspired rhythm mapping, excitable media, reversible elementary automata, cyclic automata and coupled cell rhythms. Gate: Five strategies with bounded grids and reference steps.
+- **MG-240 Graph-based composition:** Implement scale-degree graph walk, chord-transition graph, shortest-path motif connection, Eulerian phrase traversal and spanning-tree thematic form. Gate: Five strategies with graph oracle and disconnected failure.
+- **MG-241 Stochastic phrase design:** Implement constrained first-order sampling with backward feasibility, renewal processes, correlated random walk, weighted grammar and duration-conditioned sampling. Gate: Five strategies using original fixtures, no learned commercial corpus.
+- **MG-242 Spectral and acoustic mappings:** Implement harmonic partial ranking, inharmonic partial mapping, modal vibration contours, interference rhythms and beat-frequency accents. Gate: Five strategies with controlled pitch quantization.
+- **MG-243 Minimalism and phase:** Implement additive process, subtractive process, gradual phase shift, rhythmic permutation and register accumulation. Gate: Five distinctive transformations with bounded phase cycles.
+- **MG-244 Algorithmic form:** Implement rondo, variation set, arch form, sonata-inspired exposition/development/recapitulation, passacaglia and ground bass development. Gate: Six form strategies, theme return and exact duration.
+- **MG-245 Narrative energy planning:** Implement piecewise tension/energy targets, density staging, delayed climax, multiple climaxes and controlled release. Gate: Five arrangement strategies with target curve comparisons.
+- **MG-246 Orchestration textures:** Implement register partition, timbral handoff, octave doubling, antiphonal sections, sparse-to-dense layering and melody foregrounding. Gate: Six strategies with range, density and role tests.
+- **MG-247 Instrument idioms:** Implement piano hand allocation, string section divisi, guitar-friendly voicing, wind breath rests and brass call-response. Gate: Five strategies with practical constraints and exceptions.
+- **MG-248 Expression generation:** Implement phrase crescendo, cadence ritardando, articulation contrast, accent shaping, rubato compensation and coordinated ensemble timing. Gate: Six strategies preserving note lifecycle and global duration.
+- **MG-249 Transition generation:** Implement harmonic pivot bridge, rhythmic thinning, motif pickup, drum fill, dropout, register sweep and energy ramp. Gate: Seven strategies respecting exact transition window.
+- **MG-250 Genre profiles:** Add at least 40 meaningful additional profiles including electronic, acoustic, jazz, classical, ambient and experimental styles. Gate: 50 total profiles with distinct documented form, groove, harmony, roles and tests; no artist cloning.
+- **MG-251 Arrangement template catalog:** Add at least 100 meaningful form templates covering 1–20 minute songs and multiple meters. Gate: All compile, duration validated, no duplicate aliases.
+- **MG-252 Catalog integration:** Register and document all new strategies with stable IDs, parameter schemas, provenance, fixtures and opt-in defaults. Gate: At least 250 total valid distinct strategies, old fixture hashes preserved unless explicit version bump.
+- **MG-253 Multi-seed semantic diversity:** Evaluate each new strategy across multiple keys/meters/ranges/seeds and compare semantics, not merely different hashes. Gate: Coverage matrix and alias audit; unstable strategies disabled with reason.
+- **MG-254 Advanced generator composition:** Allow pipelines of motif, harmony, rhythm, arrangement and expression transformations with typed compatibility. Gate: Pipeline order, provenance and bounded failure tests.
+- **MG-255 Generator discovery lab:** Claude-assisted research -> independent implementation -> tests -> candidate batch -> review -> promotion with explicit isolation. Gate: At least five documented successful research cycles; no unchecked executable code.
+- **MG-256 Generator UX:** Expose new strategies, parameter controls, search, preview, role filtering and pinned seeds in GUI and CLI. Gate: Native Qt interaction and headless tests for selection and export.
+- **MG-257 Metric baseline audit:** Inventory 39 existing metrics with formulas, polarity, units, confidence and overlap; distinguish raw descriptors from preference scores. Gate: No silent metric renaming; baseline report and versioned schema.
+- **MG-258 Pitch statistics:** Add pitch range, pitch-class entropy, pitch-class transition entropy, unique pitch count, repeated-pitch ratio and register histogram distance if absent. Gate: Analytic fixtures, transposition tests and unknown handling.
+- **MG-259 Interval descriptors:** Add interval entropy, mean absolute interval, leap ratio, direction reversals, repeated interval n-gram and leap recovery. Gate: Exact toy melody oracles; monophonic policy documented.
+- **MG-260 Harmonic descriptors:** Add chord-tone weighted duration, accented nonchord resolution, harmonic rhythm variance, common-tone retention, chord progression entropy and cadence coverage where novel. Gate: Synthetic harmony comparisons and intentional dissonance settings.
+- **MG-261 Voice-leading descriptors:** Add assignment cost, outer-voice contrary motion, voice crossing, spacing, unresolved tendency tones and parallel interval rate. Gate: Brute-force voicing oracle and style-aware interpretation.
+- **MG-262 Tonal tension descriptors:** Research independently implement pitch-class dispersion, tonal centroid motion, distance to key, tension curve correlation and resolution lag; evaluate legal status before reproducing specific algorithms. Gate: Known examples, no perception guarantee, source attribution.
+- **MG-263 Rhythmic descriptors:** Add onset entropy, inter-onset histogram, duration entropy, syncopation estimate, onset-pattern similarity and metric accent alignment. Gate: Known rhythm fixtures across meters and swing.
+- **MG-264 Cross-track groove descriptors:** Add kick-bass alignment, complementary onset coverage, accent agreement, onset collision density and intertrack timing deviation. Gate: Synthetic multitrack tests; genre-conditioned targets.
+- **MG-265 Texture descriptors:** Add polyphony mean/variance, empty beat rate, sustained overlap, register occupancy, active track count variance and density arc. Gate: Empty/monophonic/polyphonic fixtures; no assumption higher better.
+- **MG-266 Form and recurrence metrics:** Add transposition-normalized self-similarity matrix, repeated block coverage, section contrast, motif recurrence, boundary novelty and phrase-length distribution. Gate: Known AABA vs shuffled examples; quadratic work capped.
+- **MG-267 Development metrics:** Add motif edit distance, transformation diversity, thematic return timing, melodic novelty ratio and repetition balance. Gate: Known transforms and original/shuffled controls.
+- **MG-268 Expressive descriptors:** Add velocity contour correlation, dynamic range, articulation ratio, tempo deviation, phrase-end timing and accent consistency. Gate: Known dynamics fixtures and meaningful missing-data handling.
+- **MG-269 Audio preview descriptors:** Add RMS, crest factor, silence fraction, transient density, peak/clipping and spectral centroid using same instrument renders. Gate: Analytic PCM fixtures; distinguish timbre from composition.
+- **MG-270 Originality and diversity:** Add transposition/tempo-invariant fingerprint matching, within-batch duplicate rates, nearest-neighbor distances and coverage. Gate: Original synthetic overlap fixtures, no legal conclusion.
+- **MG-271 Prompt and structure adherence:** Extend typed constraint evaluation to section energy, duration, role, motif return, key shifts and explicit exclusions. Gate: Mismatch report identifies exact region and hard/soft category.
+- **MG-272 Metric localization:** Return bar/track/phrase slices, supporting note IDs, confidence and diagnostic suggestions. Gate: Localized fixture identifies planted defect without global mutation.
+- **MG-273 Metric calibration:** Use original/admissible reference music, genre-specific target distributions and sensitivity sweeps. Gate: Held-out calibration, no maximize-everything objective; confidence reported. **Implemented (MG-273):** original synthetic reference pieces (3 styles x 12, labelled; no corpus, no human ratings), split before fitting (variant % 4 == 3 held-out), Hyndman-Fan definition-7 quantile bands (S110, bibliographic record), confidence <= 0.3 at 9 pieces, held-out coverage reported, two-sided fit; claims, limitations and provenance in [source-register.md](source-register.md) and [../metrics/calibration.md](../metrics/calibration.md).
+- **MG-274 Multiobjective ranking:** Implement Pareto front, diversity archive, normalized metrics and preference-aware scoring. Gate: Synthetic dominance oracle and unknown metric handling. **Implemented (MG-274):** Pareto fronts by repeated non-dominated sorting with crowding distance (Deb et al. 2002, S111, bibliographic record), unknown objectives incomparable by default (pessimistic policy explicit), preference score only inside a front, RMS-distance diversity archive; brute-force oracle 240 synthetic candidates x 2 policies, 0 mismatches. Bradley-Terry (S039) not used: no human paired comparisons exist. See [../metrics/ranking.md](../metrics/ranking.md).
+- **MG-275 Metric catalog target:** Register at least 100 distinct meaningful metrics total after dedup, with formula, bounds, direction, confidence, source and tests. Gate: Count unique IDs and coverage; metric estimates not claims of quality.
+- **MG-276 Evaluation visualization:** Add self-similarity heatmap, tension/energy curves, per-track metric breakdown and candidate differences. Gate: Qt model and rendered plot tests; export JSON/CSV.
+
+## Benchmark experiment
+Freeze 10 genre prompts from round 1 and add stratified new prompts (short motifs, 32-bar forms, five-minute songs, odd meter, harmonic constraints, sparse ambience, dense groove, locked revision), split development/holdout by seed and prompt. A offline baseline, B expanded algorithmic, C local Qwen MGL, D Claude MGL direct, E Claude tool orchestration, F E + critic/evolution. Use fixed candidate budgets and matched playback, report prompt adherence, hard validity, metric distributions, novelty, listening preference, token/cost/latency and errors. Keep original source and separate real-model runs from mocks. No superiority claim until observed.
+
+## Implementation-time source additions
+
+Sources added to the verified register while implementing strategy features (register entries carry the full
+claim, locator, limitation, provenance and decision; summary here). Verification on 2026-11-30 by Crossref API
+bibliographic record only: claims are limited to title, venue and the standard attribution of the equations; no
+article text was read; equations are mathematics and were implemented independently; nothing was copied.
+
+- **MG-238 Dynamical systems research** (spec `specs/238-mg-238-dynamical-systems-research/research.md`):
+  - S088 Rössler (1976), Phys. Lett. A 57(5):397-398 - the Rössler flow; parameters a = b = 0.2, c = 5.7 follow later common usage (not confirmed from the text).
+  - S089 Thomas (1999), Int. J. Bifurcation and Chaos 9(10):1889-1905 - cyclically symmetric flow; b = 0.208186 is a commonly used chaotic value (not confirmed from the text).
+  - S090 Ikeda (1979), Opt. Commun. 30(2):257-261 - origin of the ring-cavity map; S091 Hammel, Jones, Moloney (1985), JOSA B 2(4):552 - the planar map with parameter u (constants follow common secondary usage).
+  - S092 May (1976), Nature 261:459-467 - background on one-dimensional maps only; the exact rational tent-map property is elementary and proved in the feature research notes.
+  - S093 Jensen, Bak, Bohr (1983), PRL 50(21):1637-1639 - circle-map mode locking; MG-238 stays below critical coupling (K = 0.95).
+  - S094 Chirikov (1979), Phys. Rep. 52(5):263-379 - the standard map.
+  - Limitations: bibliographic verification only; chaotic orbits are deterministic per platform but not claimed bit-reproducible across compilers; no listening or perceptual claim.
+- **MG-239 Reaction-diffusion and automata** (spec `specs/239-mg-239-reaction-diffusion-and-automata/research.md`):
+  - S095 Gray and Scott (1984), Chem. Eng. Sci. 39(6):1087-1097 - the cubic autocatalysis kinetics behind the Gray-Scott reaction terms; MG-239 uses an integer fixed-point ring "inspired" by them (with reseeding), not a reproduction of published patterns (S057).
+  - S096 Greenberg and Hastings (1978), SIAM J. Appl. Math. 34(3):515-523 - discrete excitable medium (resting, excited, refractory).
+  - S097 Toffoli and Margolus (1990), Physica D 45:229-253 - invertible cellular automata; the second-order XOR construction is stated from standard usage.
+  - S098 Bramson and Griffeath (1989), Ann. Probab. 17(1):26-45 and S099 Fisch, Gravner and Griffeath (1991), Stat. Comput. 1:23-39 - cyclic and excitable automata; MG-239 uses the deterministic threshold-1, range-1 ring variant and makes no flux/fixation claim.
+  - S100 Mirollo and Strogatz (1990), SIAM J. Appl. Math. 50(6):1645-1662 - pulse-coupled oscillators; the synchronisation theorem (concave state function) is not claimed for MG-239's linear integer phases.
+  - Limitations: bibliographic verification only; no listening or perceptual claim.
+- **MG-240 Graph-based composition** (spec `specs/240-mg-240-graph-based-composition/research.md`):
+  - S101 Euler (1741, presented 1736), Commentarii academiae scientiarum Petropolitanae 8:128-140 (Euler Archive E53, record-level verification) - Königsberg bridges; used as the not-Eulerian test fixture.
+  - S102 Hierholzer and Wiener (1873), Math. Ann. 6:30-32 - constructive Eulerian circuits.
+  - S103 Dijkstra (1959), Numer. Math. 1:269-271 - shortest paths; S104 Prim (1957), Bell Syst. Tech. J. 36(6):1389-1401 - spanning-tree growth; S105 Kruskal (1956), Proc. AMS 7(1):48-50 - independent MST oracle in tests.
+  - The functional chord-transition table is an original summary written for MG-240; no source is claimed for it.
+  - Limitations: bibliographic verification only; no listening or perceptual claim.
+- **MG-241 Stochastic phrase design** (spec `specs/241-mg-241-stochastic-phrase-design/research.md`):
+  - S106 Goldstein (1951), Q. J. Mech. Appl. Math. 4(2):129-156 - correlated (persistent) random walk.
+  - S107 Smith (1958), J. R. Stat. Soc. B 20(2):243-284 - renewal theory (i.i.d. intervals).
+  - S108 Booth and Thompson (1973), IEEE Trans. Computers C-22(5):442-450 - probabilistic grammars.
+  - S109 Yu (2010), Artificial Intelligence 174(2):215-243 - explicit state durations (semi-Markov idea only; no hidden states, inference or learning).
+  - Existing S045/S046 (Pachet, Roy et al.) are context only. All MG-241 weights and rules are original fixtures written for the feature; no corpus is used.
+  - The constrained first-order strategy was withdrawn by owner decision; MG-241 ships four strategies.
+  - Limitations: bibliographic verification only; statistical checks use fixed seeds and 0.02 tolerances; no listening or perceptual claim.

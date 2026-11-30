@@ -1,0 +1,463 @@
+{
+  "_comment": "MG-153 oracle, hand-written contents; identities computed by an independent Python FNV-1a-64 (scratch oracle.py), not by the C++ implementation.",
+  "motifs": {
+    "MAIN": {
+      "notes": [
+        [
+          74,
+          "1/4"
+        ],
+        [
+          77,
+          "1/8"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          81,
+          "1/2"
+        ]
+      ],
+      "content": "mot1|74:1/4;77:1/8;r:1/8;81:1/2",
+      "identity": "mot1-58dbf5b11b642303"
+    },
+    "MAIN_IV": {
+      "notes": [
+        [
+          74,
+          "1/4"
+        ],
+        [
+          77,
+          "1/8"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          81,
+          "1/2"
+        ]
+      ],
+      "content": "mot1|74:1/4;77:1/8;r:1/8;81:1/2",
+      "identity": "mot1-58dbf5b11b642303"
+    },
+    "SHARP": {
+      "notes": [
+        [
+          75,
+          "1/4"
+        ]
+      ],
+      "content": "mot1|75:1/4",
+      "identity": "mot1-f5d72bb97a3158c0"
+    },
+    "FLAT": {
+      "notes": [
+        [
+          75,
+          "1/4"
+        ]
+      ],
+      "content": "mot1|75:1/4",
+      "identity": "mot1-f5d72bb97a3158c0"
+    },
+    "ANSWER": {
+      "notes": [
+        [
+          67,
+          "1/2"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          71,
+          "1/8"
+        ],
+        [
+          74,
+          "1/4"
+        ]
+      ],
+      "content": "mot1|67:1/2;r:1/8;71:1/8;74:1/4",
+      "identity": "mot1-a538155f3933a817"
+    },
+    "WIDE": {
+      "notes": [
+        [
+          72,
+          "3/8"
+        ],
+        [
+          75,
+          "3/16"
+        ],
+        [
+          null,
+          "3/16"
+        ],
+        [
+          79,
+          "3/4"
+        ]
+      ],
+      "content": "mot1|72:3/8;75:3/16;r:3/16;79:3/4",
+      "identity": "mot1-5fad0f2e32a7e93e"
+    },
+    "HEAD": {
+      "notes": [
+        [
+          74,
+          "1/4"
+        ],
+        [
+          77,
+          "1/8"
+        ]
+      ],
+      "content": "mot1|74:1/4;77:1/8",
+      "identity": "mot1-7aa5b2fd40635a64"
+    },
+    "QUICK": {
+      "notes": [
+        [
+          72,
+          "1/8"
+        ],
+        [
+          75,
+          "1/16"
+        ],
+        [
+          null,
+          "1/16"
+        ],
+        [
+          79,
+          "1/4"
+        ]
+      ],
+      "content": "mot1|72:1/8;75:1/16;r:1/16;79:1/4",
+      "identity": "mot1-0731f81b9aabfc96"
+    },
+    "PLAIN": {
+      "notes": [
+        [
+          60,
+          "1/4"
+        ],
+        [
+          64,
+          "1/4"
+        ],
+        [
+          67,
+          "1/4"
+        ]
+      ],
+      "content": "mot1|60:1/4;64:1/4;67:1/4",
+      "identity": "mot1-6ced4e73d1685a25"
+    },
+    "SILENT": {
+      "notes": [
+        [
+          null,
+          "1/2"
+        ],
+        [
+          null,
+          "1/4"
+        ]
+      ],
+      "content": "mot1|r:1/2;r:1/4",
+      "identity": "mot1-1cc79e5644b6379b"
+    }
+  },
+  "phrases": {
+    "A": {
+      "notes": [
+        [
+          74,
+          "1/4"
+        ],
+        [
+          77,
+          "1/8"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          81,
+          "1/2"
+        ],
+        [
+          null,
+          "1/4"
+        ],
+        [
+          79,
+          "1/4"
+        ],
+        [
+          82,
+          "1/8"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          86,
+          "1/2"
+        ],
+        [
+          74,
+          "1/4"
+        ],
+        [
+          77,
+          "1/8"
+        ]
+      ],
+      "content": "mot1|74:1/4;77:1/8;r:1/8;81:1/2;r:1/4;79:1/4;82:1/8;r:1/8;86:1/2;74:1/4;77:1/8",
+      "identity": "mot1-a65c619875321383",
+      "recurrences": [
+        {
+          "ref": "MAIN",
+          "source": "mot1-58dbf5b11b642303",
+          "identity": "mot1-58dbf5b11b642303",
+          "offset": "0",
+          "depth": 0
+        },
+        {
+          "ref": "MAIN",
+          "source": "mot1-58dbf5b11b642303",
+          "identity": "mot1-29ee0c37531504c1",
+          "offset": "5/4",
+          "depth": 0
+        },
+        {
+          "ref": "HEAD",
+          "source": "mot1-7aa5b2fd40635a64",
+          "identity": "mot1-7aa5b2fd40635a64",
+          "offset": "9/4",
+          "depth": 0
+        }
+      ]
+    },
+    "B": {
+      "notes": [
+        [
+          74,
+          "1/4"
+        ],
+        [
+          77,
+          "1/8"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          81,
+          "1/2"
+        ],
+        [
+          null,
+          "1/4"
+        ],
+        [
+          79,
+          "1/4"
+        ],
+        [
+          82,
+          "1/8"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          86,
+          "1/2"
+        ],
+        [
+          74,
+          "1/4"
+        ],
+        [
+          77,
+          "1/8"
+        ],
+        [
+          67,
+          "1/2"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          71,
+          "1/8"
+        ],
+        [
+          74,
+          "1/4"
+        ],
+        [
+          74,
+          "1/4"
+        ],
+        [
+          77,
+          "1/8"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          81,
+          "1/2"
+        ]
+      ],
+      "content": "mot1|74:1/4;77:1/8;r:1/8;81:1/2;r:1/4;79:1/4;82:1/8;r:1/8;86:1/2;74:1/4;77:1/8;67:1/2;r:1/8;71:1/8;74:1/4;74:1/4;77:1/8;r:1/8;81:1/2",
+      "identity": "mot1-de2f45b85cf40b1f",
+      "recurrences": [
+        {
+          "ref": "A",
+          "source": "mot1-a65c619875321383",
+          "identity": "mot1-a65c619875321383",
+          "offset": "0",
+          "depth": 0
+        },
+        {
+          "ref": "MAIN",
+          "source": "mot1-58dbf5b11b642303",
+          "identity": "mot1-58dbf5b11b642303",
+          "offset": "0",
+          "depth": 1
+        },
+        {
+          "ref": "MAIN",
+          "source": "mot1-58dbf5b11b642303",
+          "identity": "mot1-29ee0c37531504c1",
+          "offset": "5/4",
+          "depth": 1
+        },
+        {
+          "ref": "HEAD",
+          "source": "mot1-7aa5b2fd40635a64",
+          "identity": "mot1-7aa5b2fd40635a64",
+          "offset": "9/4",
+          "depth": 1
+        },
+        {
+          "ref": "ANSWER",
+          "source": "mot1-a538155f3933a817",
+          "identity": "mot1-a538155f3933a817",
+          "offset": "21/8",
+          "depth": 0
+        },
+        {
+          "ref": "MAIN",
+          "source": "mot1-58dbf5b11b642303",
+          "identity": "mot1-58dbf5b11b642303",
+          "offset": "29/8",
+          "depth": 0
+        }
+      ]
+    },
+    "R": {
+      "notes": [
+        [
+          74,
+          "1/4"
+        ],
+        [
+          77,
+          "1/8"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          81,
+          "1/2"
+        ],
+        [
+          74,
+          "1/4"
+        ],
+        [
+          77,
+          "1/8"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          81,
+          "1/2"
+        ],
+        [
+          83,
+          "1/2"
+        ],
+        [
+          null,
+          "1/8"
+        ],
+        [
+          79,
+          "1/8"
+        ],
+        [
+          76,
+          "1/4"
+        ]
+      ],
+      "content": "mot1|74:1/4;77:1/8;r:1/8;81:1/2;74:1/4;77:1/8;r:1/8;81:1/2;83:1/2;r:1/8;79:1/8;76:1/4",
+      "identity": "mot1-37f2395d69d844d3",
+      "recurrences": [
+        {
+          "ref": "MAIN",
+          "source": "mot1-58dbf5b11b642303",
+          "identity": "mot1-58dbf5b11b642303",
+          "offset": "0",
+          "depth": 0
+        },
+        {
+          "ref": "MAIN",
+          "source": "mot1-58dbf5b11b642303",
+          "identity": "mot1-58dbf5b11b642303",
+          "offset": "1",
+          "depth": 0
+        },
+        {
+          "ref": "MAIN",
+          "source": "mot1-58dbf5b11b642303",
+          "identity": "mot1-17aab51215c51f3f",
+          "offset": "2",
+          "depth": 0
+        }
+      ]
+    }
+  },
+  "empty": {
+    "content": "mot1|",
+    "identity": "mot1-13e2a392f06cc4ae"
+  }
+}

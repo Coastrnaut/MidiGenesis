@@ -1,0 +1,6 @@
+MGL 1
+COMPOSITION "Euclidean layers"
+TEMPO 126
+SECTION A 4 BARS
+TRACK KIT { ENGINE euclid_drum_layers; ROLE DRUMS }
+TRACK BASS { ENGINE tresillo_bass; ROLE BASS }

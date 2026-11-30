@@ -1,0 +1,2 @@
+# Evidence must stay byte-exact so recorded SHA-256 hashes verify after checkout
+.autonomy/** -text

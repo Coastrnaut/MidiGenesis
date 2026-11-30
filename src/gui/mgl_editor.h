@@ -1,0 +1,108 @@
+#pragma once
+// MGL studio editor (MG-162): plain-text plan editor with lexer-based highlighting, context completion, live diagnostics,
+// a generator-free preview and reversible apply. All language logic is in the Qt-free core (midigenesis/mgl/editor.h);
+// apply goes through StudioDocument::apply (one undo step) and compiles over the open composition whenever it holds a lock,
+// so the compiler keeps locks exactly or refuses. Contract: specs/162-mg-162-mgl-studio-editor/contracts/editor.md.
+#include <QSyntaxHighlighter>
+#include <QTextCharFormat>
+#include <QWidget>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "document.h"
+#include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/editor.h"
+
+class QCompleter;
+class QLabel;
+class QListWidget;
+class QPlainTextEdit;
+class QPushButton;
+class QSpinBox;
+class QStringListModel;
+class QTimer;
+
+namespace mg::gui {
+
+class MglHighlighter : public QSyntaxHighlighter {
+    Q_OBJECT
+public:
+    explicit MglHighlighter(QTextDocument* doc);
+    static QTextCharFormat formatFor(mgl::HighlightKind k);
+
+protected:
+    void highlightBlock(const QString& text) override;
+};
+
+class MglEditorPanel : public QWidget {
+    Q_OBJECT
+public:
+    explicit MglEditorPanel(StudioDocument* doc, QWidget* parent = nullptr);
+
+    QPlainTextEdit* textEdit() const { return text_; }
+    QListWidget* diagnosticsList() const { return list_; }
+    QPlainTextEdit* previewView() const { return preview_; }
+    QPushButton* applyButton() const { return applyBtn_; }
+    QSpinBox* seedBox() const { return seed_; }
+    QCompleter* completer() const { return completer_; }
+    MglHighlighter* highlighter() const { return highlighter_; }
+
+    void setPlanText(const QString& text);
+    QString planText() const;
+    void setSeed(int seed);
+    std::uint64_t seed() const;
+
+    // Synchronous check (also run 400 ms after the last edit). Returns true when the plan has no errors.
+    bool check();
+    // Replaces the text by its canonical form when the plan is valid; otherwise mgl.editor.invalid_plan, text unchanged.
+    bool formatPlan();
+    // Generator-free preview; records the (plan, composition) revision that Apply requires.
+    bool previewPlan();
+    // Compiles with the seed and replaces the composition as one undo step. Refused (nothing changes) when the plan is
+    // invalid, when there is no current preview (mgl.editor.stale_preview, a fresh preview is shown) or by the compiler.
+    bool applyPlan();
+    // Computes completion for the word at the caret and shows the popup; returns the candidate texts.
+    QStringList completeAtCursor();
+    // Moves the caret to the location of a diagnostics row.
+    void activateDiagnostic(int row);
+
+    const std::vector<mgl::Diagnostic>& diagnostics() const { return diags_; }
+    bool hasCurrentPreview() const;
+    QString statusText() const;
+    int debounceMs() const { return 400; }
+
+signals:
+    void checked(bool ok);
+    void applied();
+
+protected:
+    bool eventFilter(QObject* obj, QEvent* ev) override;
+
+private:
+    StudioDocument* doc_;
+    QPlainTextEdit* text_;
+    QListWidget* list_;
+    QPlainTextEdit* preview_;
+    QPushButton *checkBtn_, *formatBtn_, *previewBtn_, *applyBtn_, *completeBtn_;
+    QSpinBox* seed_;
+    QLabel* status_;
+    QTimer* debounce_;
+    MglHighlighter* highlighter_;
+    QCompleter* completer_;
+    QStringListModel* completionModel_;
+    std::vector<mgl::Diagnostic> diags_;
+    std::string previewRevision_;  // empty = no preview
+    bool lastOk_ = false;
+    std::size_t completionFrom_ = 0, completionTo_ = 0;  // UTF-16 positions of the word being completed
+
+    std::optional<std::string> currentRevision() const;  // revision of (parsed plan, composition); none if invalid
+    const Composition* lockBase() const;                  // the composition when it holds locks, else null
+    void showDiagnostics(const std::vector<mgl::Diagnostic>& ds);
+    void refuse(const std::string& code, const std::string& message, const std::string& hint = {});
+    void setStatus(const QString& s);
+    void insertCompletion(const QString& text);
+};
+
+}  // namespace mg::gui

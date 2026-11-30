@@ -1,0 +1,128 @@
+#pragma once
+// Editing widgets (MG-109 timeline, MG-110 piano roll, MG-111 chord editor, MG-112 track controls).
+#include <QAbstractButton>
+#include <QTableWidget>
+#include <QWidget>
+
+#include "document.h"
+#include "midigenesis/generators/edit.h"
+
+class QLabel;
+
+namespace mg::gui {
+
+// MG-142: Qt 6.8 exposes a table's "select all" corner button to accessibility with no name; give it one.
+inline void nameTableCornerButton(QTableView* table) {
+    for (QAbstractButton* b : table->findChildren<QAbstractButton*>(QString(), Qt::FindDirectChildrenOnly))
+        if (b->inherits("QTableCornerButton") && b->accessibleName().isEmpty()) b->setAccessibleName(QObject::tr("Select all cells"));
+}
+
+class TimelineWidget : public QWidget {
+    Q_OBJECT
+public:
+    explicit TimelineWidget(StudioDocument* doc, QWidget* parent = nullptr);
+    double pixelsPerBar() const { return pxPerBar_; }
+    void setPixelsPerBar(double px);          // zoom
+    int scrollX() const { return scroll_; }
+    void setScrollX(int x);
+    double tickToX(Tick t) const;
+    Tick xToTick(double x) const;
+    Tick selectionStart() const { return selA_; }
+    Tick selectionEnd() const { return selB_; }
+    void setSelection(Tick a, Tick b);
+    std::vector<Tick> markers() const { return markers_; }
+    void addMarker(Tick t) { markers_.push_back(t); update(); }
+    QSize sizeHint() const override { return {900, 160}; }
+
+signals:
+    void selectionChanged(Tick a, Tick b);
+
+protected:
+    void paintEvent(QPaintEvent*) override;
+    void mousePressEvent(QMouseEvent*) override;
+    void mouseMoveEvent(QMouseEvent*) override;
+    void wheelEvent(QWheelEvent*) override;
+    void keyPressEvent(QKeyEvent*) override;
+
+private:
+    StudioDocument* doc_;
+    double pxPerBar_ = 24.0;
+    int scroll_ = 0;
+    Tick selA_ = 0, selB_ = 0, anchor_ = 0;
+    std::vector<Tick> markers_;
+    Tick beatSnap(Tick t) const;
+};
+
+class PianoRollWidget : public QWidget {
+    Q_OBJECT
+public:
+    explicit PianoRollWidget(StudioDocument* doc, QWidget* parent = nullptr);
+    void setTrack(StableId id);
+    StableId track() const { return track_; }
+    void setSnap(Tick s) { snap_ = s; }
+    Tick snap() const { return snap_; }
+    double pxPerTick() const { return pxPerTick_; }
+    int noteHeight() const { return noteH_; }
+    QPointF notePos(Tick t, int pitch) const;   // top-left of a note cell
+    StableId selected() const { return selected_; }
+    void select(StableId id) { selected_ = id; update(); }
+    QString lastError() const { return lastError_; }
+    QSize sizeHint() const override { return {900, 400}; }
+
+protected:
+    void paintEvent(QPaintEvent*) override;
+    void mousePressEvent(QMouseEvent*) override;
+    void mouseMoveEvent(QMouseEvent*) override;
+    void mouseReleaseEvent(QMouseEvent*) override;
+    void mouseDoubleClickEvent(QMouseEvent*) override;
+    void keyPressEvent(QKeyEvent*) override;
+
+private:
+    StudioDocument* doc_;
+    StableId track_ = 0, selected_ = 0;
+    Tick snap_ = 120;
+    double pxPerTick_ = 0.1;
+    int noteH_ = 8, topPitch_ = 108;
+    enum class Drag { None, Move, Resize } drag_ = Drag::None;
+    QPointF pressPos_;
+    QString lastError_;
+    const Note* hit(QPointF p, bool* nearEdge) const;
+    Tick xToTick(double x) const { return static_cast<Tick>(x / pxPerTick_); }
+    int yToPitch(double y) const { return topPitch_ - static_cast<int>(y / noteH_); }
+    void applyEdit(const QString& label, const std::function<Status(Composition&)>& op);
+};
+
+class ChordEditor : public QTableWidget {
+    Q_OBJECT
+public:
+    explicit ChordEditor(StudioDocument* doc, QWidget* parent = nullptr);
+    void refresh();
+    edit::Region lastAuthorizedRegion() const { return region_; }
+    QString lastError() const { return error_; }
+
+signals:
+    void regenerationAuthorized(int startBar, int endBar);
+
+private:
+    StudioDocument* doc_;
+    edit::Region region_;
+    QString error_;
+    bool updating_ = false;
+};
+
+class TrackPanel : public QTableWidget {
+    Q_OBJECT
+public:
+    explicit TrackPanel(StudioDocument* doc, QWidget* parent = nullptr);
+    void refresh();
+    enum Column { Name, Role, Mute, Solo, Lock, Program, Channel, ColumnCount };
+
+signals:
+    void trackActivated(StableId id);
+
+private:
+    StudioDocument* doc_;
+    bool updating_ = false;
+};
+
+}  // namespace mg::gui

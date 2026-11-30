@@ -1,0 +1,72 @@
+#pragma once
+// Provider networking policy (MG-139, hardened by MG-170). Lives in the optional Qt service layer; the
+// composition core has no networking. Offline is the default and refuses every request before any connection
+// is attempted. evaluateEndpoint() is pure: no DNS lookups and no I/O. Host-name resolution checks
+// (checkResolvedAddresses) run only in the guarded transport, after the policy already admitted the endpoint.
+#include <QHostAddress>
+#include <QList>
+#include <QString>
+#include <QUrl>
+#include <functional>
+#include <vector>
+
+class QSettings;
+
+namespace mg::qt {
+
+enum class NetworkMode { Offline, LocalOnly, ApprovedRemote };
+
+struct AllowlistEntry {
+    QString host;     // lower-case, no trailing dot
+    int port = 443;   // effective HTTPS port
+    QString label;
+    bool known = false;  // offered by MidiGenesis (e.g. the official Anthropic API); inactive until added
+};
+
+// MG-170: an explicitly approved private-network endpoint (e.g. LM Studio on another computer in the studio).
+// Applies only to canonical IP literals in 10/8, 172.16/12, 192.168/16 or fc00::/7, exact host and port.
+struct LocalProfile {
+    QString host;
+    int port = 0;
+    QString label;
+};
+
+struct NetworkSettings {
+    NetworkMode mode = NetworkMode::Offline;
+    std::vector<AllowlistEntry> allowlist;    // explicit user allowlist (approved-remote mode only)
+    std::vector<LocalProfile> localProfiles;  // MG-170: explicit private-network approvals (local and remote modes)
+};
+
+struct PolicyDecision {
+    bool allowed = false;
+    QString code;    // net.offline, net.local_only, net.bad_url, net.too_long, net.scheme, net.userinfo,
+                     // net.not_allowlisted, net.port, net.private_address, net.ok_loopback, net.ok_allowlisted,
+                     // MG-170: net.noncanonical_address, net.mapped_address, net.ok_local_profile,
+                     //         net.resolved_private, net.dns_failed
+    QString reason;  // human-readable
+    QUrl url;        // normalised URL when allowed
+};
+
+inline constexpr int kMaxEndpointUrlLength = 2048;
+
+PolicyDecision evaluateEndpoint(const QString& url, const NetworkSettings& settings);
+const std::vector<AllowlistEntry>& knownProviderEntries();
+QString networkModeName(NetworkMode m);  // "offline" | "local" | "remote"
+
+// MG-170: resolution checks against DNS rebinding / SSRF.
+using HostResolver = std::function<QList<QHostAddress>(const QString& host)>;
+// MG-171: answers "has the user affirmatively allowed this destination, provider and model?" (see consent.h).
+// An empty check means no consent: remote providers refuse with consent_required and send nothing.
+using ConsentCheck = std::function<bool()>;
+HostResolver systemHostResolver();               // blocking OS lookup
+bool isNonPublicAddress(const QHostAddress& a);  // loopback, private, CGNAT, link-local, ULA, multicast, unspecified, mapped
+// For an allowed decision whose host is a name: every resolved address must be loopback (loopback names) or
+// public (allowlisted names); an empty list fails. Literal hosts and refused decisions are returned unchanged.
+PolicyDecision checkResolvedAddresses(const PolicyDecision& allowed, const QList<QHostAddress>& addresses);
+
+// Per-user persistence under network/mode, network/allowlist and network/localProfiles. Invalid or missing
+// values -> Offline, empty.
+NetworkSettings loadNetworkSettings(QSettings& s);
+void saveNetworkSettings(QSettings& s, const NetworkSettings& n);
+
+}  // namespace mg::qt

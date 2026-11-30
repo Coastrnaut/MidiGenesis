@@ -1,0 +1,17 @@
+{
+  "_comment": "MG-153 golden motif identities (mot1, FNV-1a-64), recorded once from the independent oracle; must never change for the same content.",
+  "MAIN": "mot1-58dbf5b11b642303",
+  "MAIN_IV": "mot1-58dbf5b11b642303",
+  "SHARP": "mot1-f5d72bb97a3158c0",
+  "FLAT": "mot1-f5d72bb97a3158c0",
+  "ANSWER": "mot1-a538155f3933a817",
+  "WIDE": "mot1-5fad0f2e32a7e93e",
+  "HEAD": "mot1-7aa5b2fd40635a64",
+  "QUICK": "mot1-0731f81b9aabfc96",
+  "PLAIN": "mot1-6ced4e73d1685a25",
+  "SILENT": "mot1-1cc79e5644b6379b",
+  "PHRASE A": "mot1-a65c619875321383",
+  "PHRASE B": "mot1-de2f45b85cf40b1f",
+  "PHRASE R": "mot1-37f2395d69d844d3",
+  "EMPTY": "mot1-13e2a392f06cc4ae"
+}

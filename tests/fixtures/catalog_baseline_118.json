@@ -1,0 +1,715 @@
+{
+ "count": 118,
+ "fixtures": {
+  "additive_meter_riff": {
+   "notes": 64,
+   "provenance": "Additive rhythm (aksak, Balkan and Messiaen practice); original implementation",
+   "sha256": "f0d6fa8abcf9250225836ece3ae3e423c8a6691431d7acb0b6747018acb04676",
+   "version": 1
+  },
+  "additive_process": {
+   "notes": 64,
+   "provenance": "Additive process (minimalist technique); original implementation",
+   "sha256": "cf63a306270154e2253b09ca6d6320965fa934ab421c9de32ddc77749749fd7d",
+   "version": 1
+  },
+  "ambient_texture": {
+   "notes": 11,
+   "provenance": "Generative ambient practice; original implementation",
+   "sha256": "ff424f03fe8955609836d9f2b65d81e9d29fe8cba178546645e5c08b8da4a1e0",
+   "version": 1
+  },
+  "antecedent_consequent": {
+   "notes": 36,
+   "provenance": "Classical phrase structure (period forms); original implementation",
+   "sha256": "2e09cf46cde05b1ec107fbc4a6f2450455c1fa5fb16ecee954c53f99463e8ac8",
+   "version": 1
+  },
+  "arp_converge": {
+   "notes": 128,
+   "provenance": "Arpeggiator conventions; original implementation",
+   "sha256": "fd853d11f16c33d6f5e1eb493f7a21bf195a16244524956d848ea2f3287d384e",
+   "version": 1
+  },
+  "arp_diverge": {
+   "notes": 128,
+   "provenance": "Arpeggiator conventions; original implementation",
+   "sha256": "6c48e0d973c11f199331db09863b07dd86b1a57d33d181f473e321f558f8829e",
+   "version": 1
+  },
+  "arp_down": {
+   "notes": 128,
+   "provenance": "Arpeggiator conventions; original implementation",
+   "sha256": "43c032d50b96b45d710a72963dd0749c661a057606f1cb5038e3e62bf4d0019c",
+   "version": 1
+  },
+  "arp_downup": {
+   "notes": 128,
+   "provenance": "Arpeggiator conventions; original implementation",
+   "sha256": "279bcf6a4f17bfd74e1f968e03b1971d5a1fbc7cf7d6e6b4ec25ef103670b17f",
+   "version": 1
+  },
+  "arp_evolving": {
+   "notes": 128,
+   "provenance": "Arpeggiator conventions; original implementation",
+   "sha256": "4fcaeab6d3a8fa72bd18c8e86cf187bb02d3c21b2515450f18affb4ae491c476",
+   "version": 1
+  },
+  "arp_random": {
+   "notes": 128,
+   "provenance": "Arpeggiator conventions; original implementation",
+   "sha256": "b12bda9116eb9553773dfdf7c23571c13da8a402c85f681bd033956b37ca5dd1",
+   "version": 1
+  },
+  "arp_up": {
+   "notes": 128,
+   "provenance": "Arpeggiator conventions; original implementation",
+   "sha256": "ff48477712bc1208e3292543e0cab060e884b6ce21dce4d50f37c4d374368903",
+   "version": 1
+  },
+  "arp_updown": {
+   "notes": 128,
+   "provenance": "Arpeggiator conventions; original implementation",
+   "sha256": "02ff394b058f5d7f92baf1a601b1ac0b7c857858c73863620d907af56a0c5ef8",
+   "version": 1
+  },
+  "bass_arpeggiated": {
+   "notes": 64,
+   "provenance": "Common bass idioms (walking, pedal, root-fifth); original implementation",
+   "sha256": "5e4f06396bec35a96861251f238c603c2e5696654ddc9c67a845abcf2cfcb368",
+   "version": 1
+  },
+  "bass_octave": {
+   "notes": 64,
+   "provenance": "Common bass idioms (walking, pedal, root-fifth); original implementation",
+   "sha256": "ad5f0d72b232f50d282bd6e70481d3714b7ac53a032e6ee3e64c047215a436be",
+   "version": 1
+  },
+  "bass_pedal": {
+   "notes": 64,
+   "provenance": "Common bass idioms (walking, pedal, root-fifth); original implementation",
+   "sha256": "9f5071c207b381b203c8e522d8d3bbfeadd3e2e9e232301fe38fdf2a883d807b",
+   "version": 1
+  },
+  "bass_root_fifth": {
+   "notes": 16,
+   "provenance": "Common bass idioms (walking, pedal, root-fifth); original implementation",
+   "sha256": "07954042aef308a5fbf078218c5c8dbdeabe83599c69c18975a42b2c80f98963",
+   "version": 1
+  },
+  "bass_syncopated": {
+   "notes": 48,
+   "provenance": "Common bass idioms (walking, pedal, root-fifth); original implementation",
+   "sha256": "c36521cb5d71158ca14760a619912e97342a2899392c14d08e0624d5e1d2b22f",
+   "version": 1
+  },
+  "bass_walking": {
+   "notes": 32,
+   "provenance": "Common bass idioms (walking, pedal, root-fifth); original implementation",
+   "sha256": "75fd552235933095a11853c8317ea167ad79c49b5b5dcc02e086cab83ffb9536",
+   "version": 1
+  },
+  "beam_search_melody": {
+   "notes": 32,
+   "provenance": "Constraint-based composition (beam search); original implementation",
+   "sha256": "3663b58ff490d274c59ffafe32c508031f09cf635210a7c92d3eeec4bb3de0aa",
+   "version": 1
+  },
+  "brownian_bridge_melody": {
+   "notes": 64,
+   "provenance": "Brownian bridge process; original implementation",
+   "sha256": "0bd9297e316e273653fddaf8e557e9d07d1317867c455581f71a8b1e8660895d",
+   "version": 1
+  },
+  "ca_rule110_melody": {
+   "notes": 64,
+   "provenance": "Wolfram rule 110 (Cook's universality proof)",
+   "sha256": "45ee713fadbf860439d6789eb54a26e9ce31645f1e12a34056fb30c9fb13f8b2",
+   "version": 1
+  },
+  "ca_rule184_pulse": {
+   "notes": 51,
+   "provenance": "Wolfram rule 184 (traffic flow model)",
+   "sha256": "c437deedbe630b8cc9e85f6b34536a72b3e489e20dc158907d059aa5beb319ae",
+   "version": 1
+  },
+  "ca_rule30_rhythm": {
+   "notes": 68,
+   "provenance": "Wolfram, elementary cellular automata (rule 30)",
+   "sha256": "260e9268a64c25dec716af623628a6e57b4c14ea4135534ff309419a2b370b99",
+   "version": 1
+  },
+  "ca_rule90_texture": {
+   "notes": 316,
+   "provenance": "Wolfram rule 90 / Sierpinski triangle",
+   "sha256": "aed8744d32c608b69dce181a675838a960fe5e49502d6a825fb76098386269f1",
+   "version": 1
+  },
+  "call_response": {
+   "notes": 20,
+   "provenance": "Classical phrase structure (period forms); original implementation",
+   "sha256": "e30251655753cbd605091430899e21b40e05c6d0ae421e7650ae9786d41905b2",
+   "version": 1
+  },
+  "canon_at_octave": {
+   "notes": 93,
+   "provenance": "Canon (strict imitation); original implementation",
+   "sha256": "f8a4aec238673ce30fb9765c369a7c4badd471dd14a1d294dd8e5f833699da6a",
+   "version": 1
+  },
+  "cantor_rhythm": {
+   "notes": 42,
+   "provenance": "Cantor ternary set (1883) mapped to rhythm; original implementation",
+   "sha256": "17a86c5608e9a0f680125af1d6f344d52ddc7b03e893e6764fbd99e4f616659b",
+   "version": 1
+  },
+  "catalan_contour": {
+   "notes": 64,
+   "provenance": "Catalan numbers (OEIS A000108)",
+   "sha256": "edaf90cca634a7dd74b093ec35b8168691b77b7ef739d527b39430ca40724d54",
+   "version": 1
+  },
+  "chord_tone_weighted": {
+   "notes": 64,
+   "provenance": "Weighted probability composition; original implementation",
+   "sha256": "20e29f21dcd15ac8363648a795d9b53baf46cae690acab5e7163906b7c6cf8fd",
+   "version": 1
+  },
+  "clave_son": {
+   "notes": 20,
+   "provenance": "Traditional Afro-Cuban timeline (public domain pattern); original implementation",
+   "sha256": "f1e108525aae7fe47aeb609401fd44e057cb6fce5977322bfd4b285ea17948a0",
+   "version": 1
+  },
+  "collatz_melody": {
+   "notes": 64,
+   "provenance": "Collatz 3x+1 problem (1937)",
+   "sha256": "38e8b3d312248ffa6d08e98b921abca102c743db5b265c5d33630c11048fbad1",
+   "version": 1
+  },
+  "comp_alberti": {
+   "notes": 64,
+   "provenance": "Common keyboard accompaniment idioms; original implementation",
+   "sha256": "cd9163204a8602c134be125a2907e7b29ef1dd2ceec8a279b89bb07bd4ee4b3b",
+   "version": 1
+  },
+  "comp_block": {
+   "notes": 48,
+   "provenance": "Common keyboard accompaniment idioms; original implementation",
+   "sha256": "9e0f52575a0fa108925d78af9c2ae652825ffc52d2957765ea83dcc091b95219",
+   "version": 1
+  },
+  "comp_broken": {
+   "notes": 64,
+   "provenance": "Common keyboard accompaniment idioms; original implementation",
+   "sha256": "464dcb33de307a4c21e5345556ce21782f2a8ec4e10f32f1d76fe40f5723882f",
+   "version": 1
+  },
+  "comp_comping": {
+   "notes": 120,
+   "provenance": "Common keyboard accompaniment idioms; original implementation",
+   "sha256": "7dbde5515661528dd0913be98fc316fa09ad1111f951b36fb8d207bb6803af50",
+   "version": 1
+  },
+  "comp_ostinato": {
+   "notes": 40,
+   "provenance": "Common keyboard accompaniment idioms; original implementation",
+   "sha256": "7b11d52c65e9b2f9eb979bdff02b3d21047bef4c4bf1f1e9f03499fe6d4af3ba",
+   "version": 1
+  },
+  "contour_arch": {
+   "notes": 55,
+   "provenance": "Melodic contour theory (e.g. Huron's contour typology); original implementation",
+   "sha256": "de5259a525e34c4b24d9c5c5b56bd955fa97c788b61ab21bff640bcd84a7f61d",
+   "version": 1
+  },
+  "contour_ascending": {
+   "notes": 52,
+   "provenance": "Melodic contour theory (e.g. Huron's contour typology); original implementation",
+   "sha256": "42b563f742f0f8d54b408a381047d6fb9584e8647c0b1431eddd82ec22f9eb87",
+   "version": 1
+  },
+  "contour_descending": {
+   "notes": 47,
+   "provenance": "Melodic contour theory (e.g. Huron's contour typology); original implementation",
+   "sha256": "2b96a521c899167085fdaf78f8e4bcb3fbbcc73866182dca8f549caff3ff3c2d",
+   "version": 1
+  },
+  "contour_flat": {
+   "notes": 49,
+   "provenance": "Melodic contour theory (e.g. Huron's contour typology); original implementation",
+   "sha256": "c79a98971472341a58ad6984fafc5d2938c6d1d18b21833a9a1079be90bf1429",
+   "version": 1
+  },
+  "contour_inverted_arch": {
+   "notes": 51,
+   "provenance": "Melodic contour theory (e.g. Huron's contour typology); original implementation",
+   "sha256": "abbd7d618cb5a52b453eda556ff214945dff20ff2536d762e588c78dbbed75ba",
+   "version": 1
+  },
+  "contour_wave": {
+   "notes": 48,
+   "provenance": "Melodic contour theory (e.g. Huron's contour typology); original implementation",
+   "sha256": "175cb51dc44da9eb62f3c1619ba1961daa102ca9f9cd24ff6995778f1c17ce6b",
+   "version": 1
+  },
+  "crab_canon": {
+   "notes": 106,
+   "provenance": "Crab canon (Bach, Musical Offering); original implementation",
+   "sha256": "42ff0766330803607bdb5d8e2f33fcc75cca847c5e6e4f11e3b2fe1fa86c8330",
+   "version": 1
+  },
+  "drone_fifths": {
+   "notes": 5,
+   "provenance": "Drone practice; original implementation",
+   "sha256": "c16131e1deb20b83cb99127eb9bba407819566db60ad414b4c2c68c9ef51c700",
+   "version": 1
+  },
+  "drums_ambient_pulse": {
+   "notes": 47,
+   "provenance": "Genre drum conventions; original patterns",
+   "sha256": "5b6f861b9cdb3b0577a3af0ff9672a43a21d61039ecb7c362357e5b75347b79e",
+   "version": 1
+  },
+  "drums_breakbeat": {
+   "notes": 116,
+   "provenance": "Genre drum conventions; original patterns",
+   "sha256": "3192ff64b4270a2c707b563311d967d39546feefa5e763e113b1f2c387e981d4",
+   "version": 1
+  },
+  "drums_broken_beat": {
+   "notes": 131,
+   "provenance": "Genre drum conventions; original patterns",
+   "sha256": "aef716b53845b12fce17d7c123da3a188e483010ada3635a9c740c9415393047",
+   "version": 1
+  },
+  "drums_four_on_floor": {
+   "notes": 110,
+   "provenance": "Genre drum conventions; original patterns",
+   "sha256": "2e79c0ec33b201a0f988c3269a2f41bbe5411b5133005d2b9b3e55b8743e25e7",
+   "version": 1
+  },
+  "drums_half_time": {
+   "notes": 105,
+   "provenance": "Genre drum conventions; original patterns",
+   "sha256": "78aa33a8a103a18ab3df20d39bca0319c1d9647dffec93fd8b9a139a62732d6a",
+   "version": 1
+  },
+  "drums_rock": {
+   "notes": 122,
+   "provenance": "Genre drum conventions; original patterns",
+   "sha256": "eb24748b85c9ee1fad119d71a20db712e554a600492725f1e4d13629ec439b6e",
+   "version": 1
+  },
+  "euclid_drum_layers": {
+   "notes": 120,
+   "provenance": "Toussaint (2005); original implementation",
+   "sha256": "26c63c05806d937cbf44f4417650d84366bea4f2c6dc238caeb6c79dfa9f618b",
+   "version": 1
+  },
+  "euclidean_melody": {
+   "notes": 56,
+   "provenance": "Toussaint (2005), Euclidean rhythms; original implementation",
+   "sha256": "7d78d80c7198c9d777346304f43d5a6b36e2e00267d8a3dba0d0cf0605f6b892",
+   "version": 1
+  },
+  "fibonacci_degrees": {
+   "notes": 64,
+   "provenance": "Fibonacci sequence (OEIS A000045)",
+   "sha256": "d9d4ff1e7ce97589ac028062245aec7617e5113b03353663bc5f1659c9e545f6",
+   "version": 1
+  },
+  "fibonacci_word_rhythm": {
+   "notes": 79,
+   "provenance": "Fibonacci word (Sturmian sequence, OEIS A003849)",
+   "sha256": "764423f48426d88768d500f00975568fa38dd505cf1eea6ffc4b4ca3a7b0e8c0",
+   "version": 1
+  },
+  "first_species_counterpoint": {
+   "notes": 8,
+   "provenance": "Species counterpoint (Fux, Gradus ad Parnassum, 1725); original implementation",
+   "sha256": "d2b7b15c38396b0234848143f305cb3d0bbee7a643e2f45eeeef99a2ecd4efb9",
+   "version": 1
+  },
+  "fourier_contour": {
+   "notes": 64,
+   "provenance": "Fourier synthesis applied to contour; original implementation",
+   "sha256": "502b41baf649da057f393c80112a955a906f7236e28bd3653548e0d0b39572bb",
+   "version": 1
+  },
+  "fractal_self_similar_melody": {
+   "notes": 64,
+   "provenance": "Self-similar melodies (Dodge & Jerse); original implementation",
+   "sha256": "fd2d9f206608501f148bc69e9c03c54bd485fc0b176ac64390ecd2275541f887",
+   "version": 1
+  },
+  "fractal_subdivision_rhythm": {
+   "notes": 36,
+   "provenance": "Self-similar rhythmic subdivision; original implementation",
+   "sha256": "4a6c6cf3a9774e1161bc4de37d5ee85c8df80e7777942ae940fe488c204784bd",
+   "version": 1
+  },
+  "gaussian_brownian_melody": {
+   "notes": 48,
+   "provenance": "Brownian motion (Voss & Clarke 1978); original implementation",
+   "sha256": "a13f48a388ac7f26024d3622c51c4026521b27bf1cfaf079b0fd385551397801",
+   "version": 1
+  },
+  "golomb_durations": {
+   "notes": 53,
+   "provenance": "Golomb sequence (OEIS A001462)",
+   "sha256": "1ac1ce5ffb67e99ac5968f5b8afb48281ceb0328306a9824d53aab457e8b56df",
+   "version": 1
+  },
+  "groove_swing_riff": {
+   "notes": 40,
+   "provenance": "Swing feel (jazz practice); original implementation",
+   "sha256": "5aabe5eb7b24ed3b3b79bc823dc2cd1295bae6cd0b9f2c662f41f71482439caf",
+   "version": 1
+  },
+  "harmonic_series_melody": {
+   "notes": 64,
+   "provenance": "Harmonic series / spectral technique; original implementation",
+   "sha256": "b6aa49cf8c399111a89fba7df86a5d825410484c1949024732ed9a22db1094eb",
+   "version": 1
+  },
+  "henon_melody": {
+   "notes": 64,
+   "provenance": "Henon (1976) map",
+   "sha256": "b4df98c4ef6192cbe8979c2dad101039af72ba4bc75a5546f0b665de7489c420",
+   "version": 1
+  },
+  "hocket": {
+   "notes": 64,
+   "provenance": "Medieval hocket technique; original implementation",
+   "sha256": "7b45a556295d69a82d5e41d1d8d8d3d95d190c4138b3bd8d4f08f59a03b887b8",
+   "version": 1
+  },
+  "isorhythm": {
+   "notes": 40,
+   "provenance": "Isorhythm (Philippe de Vitry, Machaut); original implementation",
+   "sha256": "688d6d125903bdefb62a9d6af2f787a9133f29c8d02984bc91c001e57a370b3c",
+   "version": 1
+  },
+  "kolakoski_rhythm": {
+   "notes": 43,
+   "provenance": "Kolakoski sequence (OEIS A000002)",
+   "sha256": "36eecf7b8b072667f6803e1803869aa3d0f71658f36630f9aed739c349b32aab",
+   "version": 1
+  },
+  "levy_flight_melody": {
+   "notes": 64,
+   "provenance": "Levy flight (Mandelbrot); original implementation",
+   "sha256": "7ae541210b9d077f2f4a3b47dd676b204901ad9d7e4844ad777d7f0cced75f8d",
+   "version": 1
+  },
+  "life_texture": {
+   "notes": 52,
+   "provenance": "Conway's Game of Life (1970)",
+   "sha256": "bfdeeacb00660923b3bfbb5e63c06922936762d3b7fe5d492f242b5917281e65",
+   "version": 1
+  },
+  "lissajous_two_voice": {
+   "notes": 64,
+   "provenance": "Lissajous curves applied to counterpoint; original implementation",
+   "sha256": "3fb6693aefc821d4e7244d7a51af170481e44d9ef5b9d4cca3f96981c9ae8cd7",
+   "version": 1
+  },
+  "logistic_melody": {
+   "notes": 64,
+   "provenance": "May (1976), logistic map",
+   "sha256": "7595d2076ba0f04ccd8af6a8a88077bf73fbd181c731ca350c180232b83c94d9",
+   "version": 1
+  },
+  "look_and_say_density": {
+   "notes": 37,
+   "provenance": "Conway's look-and-say sequence (OEIS A005341)",
+   "sha256": "4bb68b13a224ab17a232997ba69308fca755d3b4d95e8f49325bdccaff14208c",
+   "version": 1
+  },
+  "lorenz_melody": {
+   "notes": 64,
+   "provenance": "Lorenz (1963) attractor",
+   "sha256": "fa32ec42c22ee3ace0d9dd8abc4a08e44f995ba7f43f2887f73963af40f0d953",
+   "version": 1
+  },
+  "lorenz_two_voice": {
+   "notes": 64,
+   "provenance": "Lorenz (1963) attractor",
+   "sha256": "45de4a9c4e7ac9bc2eb2270443d7d70f33a8afff1538400020d8a0ce2f7fcf88",
+   "version": 1
+  },
+  "lsys_algae_rhythm": {
+   "notes": 64,
+   "provenance": "Lindenmayer (1968) algae L-system",
+   "sha256": "4dcb4f874e85ef65edbd093d867416de48456b402aacaef02b0a2745526c3ba0",
+   "version": 1
+  },
+  "lsys_dragon_turns": {
+   "notes": 64,
+   "provenance": "Heighway dragon curve (1966)",
+   "sha256": "5cb8ea218af4758ab99cf877ee48ee1c200331121fda85f5f2eb2f98fc643796",
+   "version": 1
+  },
+  "lsys_koch_melody": {
+   "notes": 64,
+   "provenance": "Koch snowflake (1904) as L-system (Prusinkiewicz & Lindenmayer)",
+   "sha256": "c34be0811bfc6202d3d9a0b80c9028f22ca8920ff3cf7ffd747693d4fef88aff",
+   "version": 1
+  },
+  "lsys_plant_branching": {
+   "notes": 128,
+   "provenance": "Prusinkiewicz & Lindenmayer, The Algorithmic Beauty of Plants (1990)",
+   "sha256": "9b744c7a2fba7aff97793449d5dcf59ecbaa73f9b785a94a9cebde01537d2de0",
+   "version": 1
+  },
+  "lsys_sierpinski_arrowhead": {
+   "notes": 64,
+   "provenance": "Sierpinski arrowhead curve L-system",
+   "sha256": "ae08a879942f029ac73e7d0e66c98857eaced2eb3641afcd3cb6ba56824a36c1",
+   "version": 1
+  },
+  "lucas_degrees": {
+   "notes": 43,
+   "provenance": "Lucas numbers (OEIS A000032)",
+   "sha256": "5291b7c246e0ac4aff9e2b7a2338aa268f62dd106b451d7064815f656e13feae",
+   "version": 1
+  },
+  "mandelbrot_escape_melody": {
+   "notes": 64,
+   "provenance": "Mandelbrot set escape-time algorithm; original implementation",
+   "sha256": "b24f60cca29d42cce850e3efaa09d6184342216ced5ac34228ecfe9fe7c8a2f7",
+   "version": 1
+  },
+  "markov_order1": {
+   "notes": 64,
+   "provenance": "Markov chain composition (Hiller & Isaacson tradition); trained only on original project fixtures",
+   "sha256": "94f48f88f725a1d083bf7bfa28f04070f969146a65507ed9ec3d408580064476",
+   "version": 1
+  },
+  "markov_order2": {
+   "notes": 64,
+   "provenance": "Markov chain composition (Hiller & Isaacson tradition); trained only on original project fixtures",
+   "sha256": "48cd737d16731c2eeac11f3850af4913db8a90a6bceebb016da8ff625ccfe54e",
+   "version": 1
+  },
+  "mirror_canon": {
+   "notes": 96,
+   "provenance": "Canon by inversion (Bach, The Art of Fugue); original implementation",
+   "sha256": "b5472e9303ab6865fad706958819be7f404afec6125b8cb80670837ee6843112",
+   "version": 1
+  },
+  "motif_augmentation_cycle": {
+   "notes": 24,
+   "provenance": "Classical motivic development technique; original implementation",
+   "sha256": "09790f9b4d6fb6dc24635707414d362f1509efb1c90b871a1ad86a3a8992be7b",
+   "version": 1
+  },
+  "motif_inversion_answer": {
+   "notes": 36,
+   "provenance": "Classical motivic development technique; original implementation",
+   "sha256": "9f4b6d151576ae5601f8e05a409dab24225a3bf08e4e6c2120c8b94ddb5672fe",
+   "version": 1
+  },
+  "motif_repetition": {
+   "notes": 32,
+   "provenance": "Classical motivic development technique; original implementation",
+   "sha256": "34b1a822b2416d4e244598bd3b7af1eaf1e1f8bc43fcea758121ec3dcea85c51",
+   "version": 1
+  },
+  "motif_retrograde_answer": {
+   "notes": 27,
+   "provenance": "Classical motivic development technique; original implementation",
+   "sha256": "c32660da571be0800b3bd876ed19e7f771eee831a86175bcafbe9ca1aa9effbc",
+   "version": 1
+  },
+  "motif_sequence_down": {
+   "notes": 29,
+   "provenance": "Classical motivic development technique; original implementation",
+   "sha256": "c0604a0dd25a4020ddae639ef15702cedac0388e43b48d7045bc75cb2bc4d399",
+   "version": 1
+  },
+  "motif_sequence_up": {
+   "notes": 33,
+   "provenance": "Classical motivic development technique; original implementation",
+   "sha256": "a60f28a62e91950bc5a34e1b868cf32a82ea900a34351978d31c0b135e394c19",
+   "version": 1
+  },
+  "norgard_infinity_series": {
+   "notes": 64,
+   "provenance": "Nørgård infinity series (1959, OEIS A004718)",
+   "sha256": "89b3c931263722592113d2151946a84a74db61677fc22a8d9a4fec46edfc5e01",
+   "version": 1
+  },
+  "ornamented_phrase": {
+   "notes": 64,
+   "provenance": "Ornamentation practice; original implementation",
+   "sha256": "d9da02b144b3611308785ee727cf676a90d73922f3d4eb7319d2536050c23f6e",
+   "version": 1
+  },
+  "pad_evolving_sparse": {
+   "notes": 36,
+   "provenance": "Ambient texture practice; original implementation",
+   "sha256": "d72d2bb6af6311ffe4c4710fcbd092ac1387fc6417006bdac236a5bff153aa8f",
+   "version": 1
+  },
+  "pad_voice_led": {
+   "notes": 32,
+   "provenance": "Voice-leading parsimony (neo-Riemannian practice); original implementation",
+   "sha256": "6e7ad945cacad8c87224da051f0db04ce4b5532c5246f63c36937d358d71dbb3",
+   "version": 1
+  },
+  "padovan_rhythm": {
+   "notes": 33,
+   "provenance": "Padovan sequence (OEIS A000931)",
+   "sha256": "eca5e2230a887ccb8416736899223e4502392376b35d1c4ada0bad8d04ad6d8c",
+   "version": 1
+  },
+  "pell_rhythm": {
+   "notes": 64,
+   "provenance": "Pell numbers (OEIS A000129)",
+   "sha256": "166e075ed57af28be72fa15f32507c61bc124fecf23a119c41bf975051bfc351",
+   "version": 1
+  },
+  "phasing_process": {
+   "notes": 256,
+   "provenance": "Phase music (process technique); original implementation",
+   "sha256": "745eaf13023d9ee8e329beda63af8e7ea0e1274b34137bcc4eac806f8b90dfa2",
+   "version": 1
+  },
+  "pink_noise_melody": {
+   "notes": 64,
+   "provenance": "Voss & Clarke (1978), 1/f music",
+   "sha256": "534f678025fe4640a4153676467027b94197d0337f917440c35ab407f9aad7fd",
+   "version": 1
+  },
+  "poisson_onsets": {
+   "notes": 71,
+   "provenance": "Poisson process (stochastic music, Xenakis); original implementation",
+   "sha256": "6c89fc8dcd5bddcf135708a018488fe876874d1866315911a9339bb77bb7e70e",
+   "version": 1
+  },
+  "polyrhythm_layers": {
+   "notes": 40,
+   "provenance": "Polyrhythm practice (West African and minimalist traditions); original implementation",
+   "sha256": "97a99cc651ea13191fefde659de88263ada1dd58cf5749244edfff22812efecb",
+   "version": 1
+  },
+  "prime_degrees": {
+   "notes": 42,
+   "provenance": "Prime numbers (OEIS A000040) and prime gaps",
+   "sha256": "3c4c45b99adb3fdaa12515d3ce32f40beb968a9aa002974802bd96bad25d18d4",
+   "version": 1
+  },
+  "question_answer": {
+   "notes": 42,
+   "provenance": "Classical phrase structure (period forms); original implementation",
+   "sha256": "35f04ad3077fe04f84aca2e688d6992d8a70f9f20329b012c834ec96caea0208",
+   "version": 1
+  },
+  "random_walk_melody": {
+   "notes": 64,
+   "provenance": "Random walk composition (Xenakis, Hiller); original implementation",
+   "sha256": "6ced25a4a5410d9d3014e6030e756d8fe5e87c798f72fa02be9b8fa63db941aa",
+   "version": 1
+  },
+  "recaman_melody": {
+   "notes": 64,
+   "provenance": "Recaman sequence (OEIS A005132)",
+   "sha256": "277ade5e2e07438d34541435a558dbbf06a965ed76b130ccc39735eaea7580be",
+   "version": 1
+  },
+  "riser_build": {
+   "notes": 24,
+   "provenance": "Electronic production idiom (riser); original implementation",
+   "sha256": "0feec9d57360e0053a807bcd5445c750df76b77376bcf623deb21fb94253a15f",
+   "version": 1
+  },
+  "rossler_melody": {
+   "notes": 64,
+   "provenance": "Rossler (1976) attractor",
+   "sha256": "2a852bcffb7deb7afbcefd511c6fa2a5539f6d3351d2079e18f086df3a8dded5",
+   "version": 1
+  },
+  "rudin_shapiro_accents": {
+   "notes": 64,
+   "provenance": "Rudin-Shapiro sequence (OEIS A020985)",
+   "sha256": "eba3159b3870d713eb4fb31f0e26103d2cb6b41e8de84f84f4731fdb1fd05d5c",
+   "version": 1
+  },
+  "shepard_ascent": {
+   "notes": 174,
+   "provenance": "Shepard tones (1964) adapted to MIDI; original implementation",
+   "sha256": "e5db0d36545974dd680c68493479e548ff496e5de85f988ec37e9956361174da",
+   "version": 1
+  },
+  "stern_diatomic_melody": {
+   "notes": 64,
+   "provenance": "Stern's diatomic sequence (OEIS A002487)",
+   "sha256": "66e08cf24d636345b70ed11580eaaa432161e623cfeb95417c4d5e456437b005",
+   "version": 1
+  },
+  "tent_map_rhythm": {
+   "notes": 62,
+   "provenance": "Tent map (piecewise-linear chaotic map)",
+   "sha256": "4ba5f10ee6f8d082914cbd1302cabe98bc7c46e575d1dd4bb59c4765f94f7b24",
+   "version": 1
+  },
+  "thue_morse_rhythm": {
+   "notes": 64,
+   "provenance": "Thue-Morse sequence (OEIS A010060)",
+   "sha256": "34091e20044e1f4e7755d742ea25eb2c1e81a9ff579c0b5b2048c3af5966da25",
+   "version": 1
+  },
+  "tintinnabuli": {
+   "notes": 64,
+   "provenance": "Arvo Pärt's tintinnabuli technique (1976); original implementation, no imitation of specific works",
+   "sha256": "e09c21393ad9aac3e7503676650c8eb00e4a84576716b9610902fcc556963c4f",
+   "version": 1
+  },
+  "tresillo_bass": {
+   "notes": 24,
+   "provenance": "Traditional tresillo rhythm (public domain); original implementation",
+   "sha256": "a6941637c349c8c0e8a89c9acf50ebba5d8a86350c1b6dce960e8b4665992fa2",
+   "version": 1
+  },
+  "tribonacci_degrees": {
+   "notes": 61,
+   "provenance": "Tribonacci numbers (OEIS A000073)",
+   "sha256": "d622c4055d3f801f04d78eb15031474ee4ed7bcacd19b2dc7e3432cc2ec30cab",
+   "version": 1
+  },
+  "twelve_tone_retrograde_inversion": {
+   "notes": 64,
+   "provenance": "Twelve-tone row operations (P, RI)",
+   "sha256": "afbd2665d96510e4df4f05fdbc1792d98e56509cbe2784278329299d1bfb96f3",
+   "version": 1
+  },
+  "twelve_tone_row": {
+   "notes": 53,
+   "provenance": "Schoenberg's twelve-tone method (1923); original implementation",
+   "sha256": "cf7a8907992012e1bd8862867f0404edfb627d78af87fc0320077dc6b74b32d6",
+   "version": 1
+  },
+  "van_der_corput_melody": {
+   "notes": 64,
+   "provenance": "Van der Corput sequence (1935)",
+   "sha256": "aa805089de18db53d9bd0188098b0a05eeaba5dc1c04e8ac4b0e484f97760ce0",
+   "version": 1
+  },
+  "xenakis_sieve": {
+   "notes": 64,
+   "provenance": "Xenakis sieve theory (1965); original implementation",
+   "sha256": "f6446aa5cecf345412f6e1f552fc20feea42a8dfb47e4134e54700646d105658",
+   "version": 1
+  },
+  "zipf_melody": {
+   "notes": 64,
+   "provenance": "Zipf's law in music (Manaris et al.); original implementation",
+   "sha256": "9d1ad381e5241798d8f7dadcb0a19db6a75f2c0cc3072bd651e0fe537e4b6c59",
+   "version": 1
+  }
+ },
+ "schema": "midigenesis.catalog-fixtures",
+ "seed": 2026
+}

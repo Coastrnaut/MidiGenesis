@@ -1,0 +1,20 @@
+{
+  "_comment": "Hand-written MGL 1 oracle for legacy_flat.json: B-flat major is spelled with flats; empty mood/themes are still reported as dropped fields.",
+  "dropped": ["/genre", "/mood", "/provenance", "/themes"],
+  "document": {
+    "mgl_version": 1,
+    "title": "Waltz in B flat",
+    "key": {"tonic": "Bb", "mode": "major"},
+    "tempos": [{"bpm": 96.5}],
+    "meters": [{"numerator": 3, "denominator": 4}],
+    "sections": [
+      {"name": "A", "bars": 16, "type": "verse", "energy": 0.5},
+      {"name": "B_part", "bars": 8, "type": "bridge", "energy": 0.6, "harmony": "B_part_harmony"}
+    ],
+    "harmonies": [{"name": "B_part_harmony", "bars": [["IV"], ["V7/V"], ["V"]]}],
+    "tracks": [
+      {"name": "DRUMS", "role": "drums", "engine": "drums_rock"},
+      {"name": "PIANO", "role": "piano", "engine": "comp_block", "instrument": "acoustic_piano"}
+    ]
+  }
+}

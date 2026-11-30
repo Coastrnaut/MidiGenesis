@@ -1,0 +1,19 @@
+{
+  "_comment": "MG-159 negative manifest for loadTransactionJson: each document must be refused with the listed code.",
+  "cases": [
+    {"name": "not_json", "code": "mgl.tx.schema.json_parse", "json": "{"},
+    {"name": "not_object", "code": "mgl.tx.schema.not_object", "json": "[]"},
+    {"name": "missing_version", "code": "mgl.tx.schema.version", "json": "{\"base_revision\":\"r1-x\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"A\",\"mute\":true}]}"},
+    {"name": "wrong_version", "code": "mgl.tx.schema.version", "json": "{\"mgl_patch\":2,\"base_revision\":\"r1-x\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"A\",\"mute\":true}]}"},
+    {"name": "missing_revision", "code": "mgl.tx.schema.missing_field", "json": "{\"mgl_patch\":1,\"ops\":[{\"op\":\"adjust_track\",\"track\":\"A\",\"mute\":true}]}"},
+    {"name": "empty_ops", "code": "mgl.tx.schema.empty", "json": "{\"mgl_patch\":1,\"base_revision\":\"r1-x\",\"ops\":[]}"},
+    {"name": "unknown_root_field", "code": "mgl.tx.schema.unknown_field", "json": "{\"mgl_patch\":1,\"base_revision\":\"r1-x\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"A\",\"mute\":true}],\"x\":1}"},
+    {"name": "unknown_op", "code": "mgl.tx.schema.unknown_field", "json": "{\"mgl_patch\":1,\"base_revision\":\"r1-x\",\"ops\":[{\"op\":\"delete_all\"}]}"},
+    {"name": "unknown_op_field", "code": "mgl.tx.schema.unknown_field", "json": "{\"mgl_patch\":1,\"base_revision\":\"r1-x\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"A\",\"volume\":3}]}"},
+    {"name": "wrong_type", "code": "mgl.tx.schema.type", "json": "{\"mgl_patch\":1,\"base_revision\":\"r1-x\",\"ops\":[{\"op\":\"revise_chord\",\"harmony\":\"main\",\"bar\":\"1\",\"chords\":[\"C\"]}]}"},
+    {"name": "missing_seed", "code": "mgl.tx.schema.missing_field", "json": "{\"mgl_patch\":1,\"base_revision\":\"r1-x\",\"ops\":[{\"op\":\"regenerate_phrase\",\"track\":\"A\",\"section\":\"S\"}]}"},
+    {"name": "bad_duration", "code": "mgl.tx.schema.type", "json": "{\"mgl_patch\":1,\"base_revision\":\"r1-x\",\"ops\":[{\"op\":\"replace_motif\",\"theme\":\"T\",\"motif\":[\"C5\"],\"rhythm\":[\"1/3\"]}]}"},
+    {"name": "adjust_nothing", "code": "mgl.tx.schema.missing_field", "json": "{\"mgl_patch\":1,\"base_revision\":\"r1-x\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"A\"}]}"},
+    {"name": "section_and_bars", "code": "mgl.tx.schema.type", "json": "{\"mgl_patch\":1,\"base_revision\":\"r1-x\",\"ops\":[{\"op\":\"regenerate_phrase\",\"track\":\"A\",\"section\":\"S\",\"from\":1,\"to\":2,\"seed\":1}]}"}
+  ]
+}

@@ -1,0 +1,11 @@
+# Qt service layer: optional local LLM client, SQLite library, audio playback. Never linked by mg_core.
+file(GLOB MG_QT_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+file(GLOB MG_QT_HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/include/midigenesis/qt/*.h")
+add_library(mg_qtsupport STATIC ${MG_QT_SOURCES} ${MG_QT_HEADERS})
+target_link_libraries(mg_qtsupport PUBLIC mg_core Qt6::Core Qt6::Network Qt6::Sql Qt6::Multimedia Qt6::Concurrent)
+set_target_properties(mg_qtsupport PROPERTIES AUTOMOC ON)
+mg_apply_flags(mg_qtsupport)
+# MG-169: Windows Credential Manager (CredReadW/CredWriteW/CredDeleteW) lives in Advapi32.
+if(WIN32)
+    target_link_libraries(mg_qtsupport PRIVATE Advapi32)
+endif()

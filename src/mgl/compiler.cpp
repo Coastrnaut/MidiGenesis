@@ -1,0 +1,596 @@
+// MGL compiler (MG-157). Contract: specs/157-mg-157-mgl-compiler/contracts/compiler.md and mgl-ast-v1.md §9.6.
+// Pipeline: semantic -> timeline -> arrangement skeleton -> harmony -> motifs -> per-cell generation (registered engines)
+// and theme tiling -> locked base merge -> id allocation -> patches -> score validation -> metadata. The only score is
+// the returned mg::Composition; the source map stores ids and plan paths.
+#include "midigenesis/mgl/compiler.h"
+
+#include <algorithm>
+#include <cmath>
+#include <tuple>
+#include <map>
+#include <set>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/core/random.h"
+#include "midigenesis/core/validate.h"
+#include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/arrangement.h"
+#include "midigenesis/mgl/harmony.h"
+#include "midigenesis/mgl/motif.h"
+#include "midigenesis/mgl/semantic.h"
+#include "midigenesis/mgl/timeline.h"
+#include "midigenesis/theory/theory.h"
+
+namespace mg::mgl {
+namespace {
+
+std::string idx(const char* kind, std::size_t i) { return std::string("/") + kind + "/" + std::to_string(i); }
+
+void note(std::vector<Diagnostic>& ds, const std::string& code, const std::string& message, const std::string& path, SourceLocation loc,
+          const std::string& hint = {}) {
+    Diagnostic d;
+    d.severity = Severity::Note;
+    d.code = code;
+    d.message = message;
+    d.path = path;
+    d.location = loc;
+    d.hint = hint;
+    ds.push_back(std::move(d));
+}
+
+void error(std::vector<Diagnostic>& ds, const std::string& code, const std::string& message, const std::string& path, SourceLocation loc,
+           const std::string& hint = {}) {
+    Diagnostic d;
+    d.code = code;
+    d.message = message;
+    d.path = path;
+    d.location = loc;
+    d.hint = hint;
+    ds.push_back(std::move(d));
+}
+
+void append(std::vector<Diagnostic>& to, const std::vector<Diagnostic>& from) { to.insert(to.end(), from.begin(), from.end()); }
+
+bool sameTimeMap(const TimeMap& a, const TimeMap& b) {
+    if (a.ppq() != b.ppq() || a.tempos().size() != b.tempos().size() || a.meters().size() != b.meters().size()) return false;
+    for (std::size_t i = 0; i < a.tempos().size(); ++i)
+        if (a.tempos()[i].tick != b.tempos()[i].tick || a.tempos()[i].microsPerQuarter != b.tempos()[i].microsPerQuarter) return false;
+    for (std::size_t i = 0; i < a.meters().size(); ++i)
+        if (a.meters()[i].bar != b.meters()[i].bar || a.meters()[i].numerator != b.meters()[i].numerator ||
+            a.meters()[i].denominator != b.meters()[i].denominator)
+            return false;
+    return true;
+}
+
+TrackRole planRole(const TrackStmt& t) {
+    if (t.role)
+        if (auto r = roleFromName(*t.role); r.ok()) return r.value();
+    if (t.instrument)
+        if (auto i = theory::findInstrument(*t.instrument); i.ok()) return i.value().role;
+    return TrackRole::Other;
+}
+
+// MG-164 arrangement density: keeps the notes whose index i (in start, pitch, duration, velocity order) satisfies
+// floor((i + 1) * d) > floor(i * d), an evenly spread, seed-independent selection; d >= 1 keeps all, d <= 0 none.
+void thinByDensity(std::vector<Note>& notes, double d) {
+    if (!(d < 1.0)) return;
+    std::stable_sort(notes.begin(), notes.end(), [](const Note& x, const Note& y) {
+        return std::tie(x.start, x.pitch, x.duration, x.velocity) < std::tie(y.start, y.pitch, y.duration, y.velocity);
+    });
+    std::vector<Note> kept;
+    for (std::size_t i = 0; i < notes.size(); ++i)
+        if (d > 0.0 && std::floor(static_cast<double>(i + 1) * d) > std::floor(static_cast<double>(i) * d)) kept.push_back(notes[i]);
+    notes = std::move(kept);
+}
+
+// Plan intents the compiler does not realize (reported, never silently dropped).
+void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
+    const char* code = "mgl.compile.unrealized";
+    for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
+        const TrackStmt& t = doc.tracks[i];
+        const std::string p = idx("tracks", i);
+        if (t.variation) note(ds, code, "track " + t.name + ": VARIATION is not realized by the compiler", p + "/variation", t.loc);
+        if (t.follow) note(ds, code, "track " + t.name + ": FOLLOW is not realized (engines follow the plan harmony)", p + "/follow", t.loc);
+        if (t.theme && t.engine) note(ds, code, "track " + t.name + ": THEME is ignored because the track has an ENGINE", p + "/theme", t.loc);
+        for (std::size_t k = 0; k < t.overrides.size(); ++k) {
+            const auto& o = t.overrides[k];
+            const std::string op = p + "/overrides/" + std::to_string(k);
+            if (o.variation) note(ds, code, "track " + t.name + " in " + o.section + ": VARIATION is not realized", op + "/variation", t.loc);
+        }
+    }
+    for (std::size_t i = 0; i < doc.themes.size(); ++i)
+        if (doc.themes[i].development)
+            note(ds, code, "theme " + doc.themes[i].name + ": DEVELOPMENT is not realized", idx("themes", i) + "/development", doc.themes[i].loc);
+    for (std::size_t i = 0; i < doc.sections.size(); ++i)
+        if (doc.sections[i].energyTo)
+            note(ds, code, "section " + doc.sections[i].name + ": the energy ramp end is not realized (engines get the start energy)",
+                 idx("sections", i) + "/energy_to", doc.sections[i].loc);
+    for (std::size_t i = 0; i < doc.harmonies.size(); ++i) {
+        const HarmonyStmt& h = doc.harmonies[i];
+        if (!h.cadences.empty())
+            note(ds, code, "harmony " + h.name + ": cadence goals are validated, not generated", idx("harmonies", i) + "/cadences", h.loc);
+        if (h.voicing)
+            note(ds, code, "harmony " + h.name + ": VOICING is not stored in the score (chord events keep pitch classes only)", idx("harmonies", i) + "/voicing", h.loc);
+        if (!h.modulations.empty())
+            note(ds, code, "harmony " + h.name + ": modulations resolve the chords but write no score key changes", idx("harmonies", i) + "/modulations", h.loc);
+    }
+    for (std::size_t i = 0; i < doc.phrases.size(); ++i)
+        if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) { return !t.engine && t.theme && *t.theme == doc.phrases[i].name; }))  // MG-164
+        note(ds, code, "phrase " + doc.phrases[i].name + " is not placed on any track", idx("phrases", i), doc.phrases[i].loc);
+}
+
+struct Cell {
+    std::size_t track = 0;
+    std::string section;  // empty for retained base notes
+    std::string origin;
+    std::string astPath;
+    SourceLocation loc;
+    std::vector<Note> notes;
+};
+
+}  // namespace
+
+std::string sourceKindName(SourceKind k) {
+    switch (k) {
+    case SourceKind::Track: return "track";
+    case SourceKind::Section: return "section";
+    case SourceKind::Chord: return "chord";
+    case SourceKind::Notes: return "notes";
+    }
+    return "notes";
+}
+
+const SourceMapEntry* SourceMap::forNote(StableId id) const {
+    for (const auto& e : entries)
+        if (e.kind == SourceKind::Notes && std::binary_search(e.noteIds.begin(), e.noteIds.end(), id)) return &e;
+    return nullptr;
+}
+
+namespace {
+CompileResult compileImpl(const Document& doc, const CompileOptions& options);
+}  // namespace
+
+// MG-166: every compile result carries bounded, sanitized diagnostics.
+CompileResult compile(const Document& doc, const CompileOptions& options) {
+    CompileResult r = compileImpl(doc, options);
+    boundDiagnostics(r.diagnostics);
+    return r;
+}
+
+namespace {
+CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
+    CompileResult out;
+    auto& ds = out.diagnostics;
+    const gen::GeneratorRegistry& reg = options.registry ? *options.registry : gen::GeneratorRegistry::builtin();
+    auto fail = [&]() {
+        out.composition.reset();
+        out.sourceMap.entries.clear();
+        return out;
+    };
+
+    // 1. validation stages
+    SemanticOptions so;
+    so.registry = &reg;
+    auto sem = validateSemantics(doc, so);
+    append(ds, sem.diagnostics);
+    if (!sem.ok()) return fail();
+    auto tlr = buildTimeline(doc);
+    append(ds, tlr.diagnostics);
+    if (!tlr.ok()) return fail();
+    const MusicalTimeline& tl = *tlr.timeline;
+    auto arr = compileArrangement(doc, tl);
+    append(ds, arr.diagnostics);
+    if (!arr.ok()) return fail();
+    const Arrangement& a = *arr.arrangement;
+    Composition c = arrangementSkeleton(a, doc, tl);
+    for (auto& t : c.tracks) t.id = 0;  // ids are allocated after generation (and after the base merge)
+    c.nextId = 1;
+    auto harm = realizeHarmony(doc, tl);
+    append(ds, harm.diagnostics);
+    if (!harm.ok()) return fail();
+    auto motifs = resolveMotifs(doc);
+    append(ds, motifs.diagnostics);
+    if (!motifs.ok()) return fail();
+    if (doc.sections.empty()) note(ds, "mgl.compile.no_sections", "the plan has no sections, so no notes are generated", "/sections", doc.loc,
+                                   "add SECTION statements to give tracks bars to play in");
+
+    // 2. chords (a locked base chord must be reproduced exactly)
+    const Composition* base = options.base;
+    if (base) {
+        if (!sameTimeMap(base->timeMap, c.timeMap)) {
+            error(ds, "mgl.compile.timeline_mismatch", "the plan's PPQ, tempo or meter map differs from the base composition's time map", "", doc.loc,
+                  "recompile with the composition's PPQ, tempos and meters, or compile without a base");
+            return fail();
+        }
+        c.chords = base->chords;
+    }
+    if (auto st = applyHarmony(c, toChordEvents(harm)); !st.ok()) {
+        error(ds, "mgl.compile.locked_chord", st.error().message, "/harmonies", doc.loc, "keep the locked chord in the plan or unlock it");
+        return fail();
+    }
+
+    // 3. sections: locked base sections must be reproduced and are kept exactly
+    if (base) {
+        for (const auto& bs : base->sections) {
+            if (!bs.locked) continue;
+            auto it = std::find_if(c.sections.begin(), c.sections.end(), [&](const Section& s) { return s.label == bs.label && s.startBar == bs.startBar && s.bars == bs.bars; });
+            if (it == c.sections.end()) {
+                error(ds, "mgl.compile.locked_section", "locked section '" + bs.label + "' (score bar " + std::to_string(bs.startBar) + ", " + std::to_string(bs.bars) +
+                                                            " bars) is not reproduced by the plan", "/sections", doc.loc, "keep the section's name, position and length or unlock it");
+                return fail();
+            }
+            *it = bs;
+        }
+    }
+
+    // 4. generation per active cell
+    RandomStream root(options.seed);
+    gen::Context ctx;
+    ctx.timeMap = c.timeMap;
+    ctx.key = c.key;
+    ctx.chords = c.chords;
+    std::vector<Cell> cells;
+    std::vector<bool> hasMaterial(doc.tracks.size(), false);
+    std::size_t total = 0, clipped = 0;
+    for (const auto& cell : a.cells) {
+        const ArrangementTrack& at = a.tracks[cell.track];
+        const ArrangementSection& sec = a.sections[cell.section];
+        const TrackStmt& ts = doc.tracks[cell.track];
+        const std::string tpath = idx("tracks", cell.track);
+        if (!cell.engine.empty()) hasMaterial[cell.track] = true;
+        else if (ts.theme) hasMaterial[cell.track] = true;
+        if (cell.muted) continue;
+        Cell out1;
+        out1.track = cell.track;
+        out1.section = sec.name;
+        out1.astPath = tpath;
+        out1.loc = ts.loc;
+        const Tick s0 = sec.startTick, s1 = sec.endTick;
+        if (!cell.engine.empty()) {
+            gen::StrategyInput in;
+            in.ctx = ctx;
+            in.role = at.role;
+            in.startBar = tl.scoreBar(sec.startBar);
+            in.bars = sec.bars;
+            auto inst = theory::findInstrument(at.instrument);
+            const theory::InstrumentProfile prof = inst.ok() ? inst.value() : theory::defaultInstrumentFor(at.role);
+            in.low = prof.low;
+            in.high = prof.high;
+            if (ts.registerLow && ts.registerHigh) {
+                auto lo = pitchToMidi(*ts.registerLow), hi = pitchToMidi(*ts.registerHigh);
+                if (lo.ok() && hi.ok()) { in.low = lo.value(); in.high = hi.value(); }
+            }
+            in.params = cell.params;
+            if (auto info = reg.info(cell.engine); info.ok() && cell.energyStart)
+                for (const auto& p : info.value().params)
+                    if (p.name == "energy" && !in.params.count("energy")) in.params["energy"] = std::clamp(*cell.energyStart, p.min, p.max);
+            auto notes = reg.run(cell.engine, in, root.substream("mgl/" + at.name + "/" + sec.name));
+            if (!notes.ok()) {
+                error(ds, "mgl.compile.engine_failed", "engine " + cell.engine + " failed for track " + at.name + " in section " + sec.name + ": [" +
+                                                           notes.error().code + "] " + notes.error().message,
+                      tpath, ts.loc, "check the engine parameters and register");
+                return fail();
+            }
+            out1.origin = cell.engine;
+            for (Note n : notes.value()) {
+                if (n.start < s0 || n.start >= s1) { ++clipped; continue; }
+                if (n.end() > s1) { n.duration = s1 - n.start; ++clipped; }
+                n.id = 0;
+                n.locked = false;
+                out1.notes.push_back(n);
+            }
+            if (cell.density) thinByDensity(out1.notes, *cell.density);  // MG-164: arrangement density of this cell
+        } else if (ts.theme) {
+            // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way.
+            const std::vector<MotifNote>* material = nullptr;
+            if (auto m = motifs.motifs.find(*ts.theme); m != motifs.motifs.end()) {
+                material = &m->second.notes;
+                out1.origin = "theme:" + *ts.theme;
+            } else if (auto ph = motifs.phrases.find(*ts.theme); ph != motifs.phrases.end()) {
+                material = &ph->second.notes;
+                out1.origin = "phrase:" + *ts.theme;
+            }
+            if (!material) continue;  // unresolvable themes and phrases are reported by resolveMotifs
+            std::vector<std::pair<std::optional<int>, Tick>> items;
+            Tick cycle = 0;
+            for (const auto& mn : *material) {
+                const Rational ticks = mn.length * Rational(4LL * tl.ppq(), 1);
+                if (ticks.den != 1 || ticks.num <= 0) {
+                    error(ds, "mgl.time.inexact", "theme " + *ts.theme + " has a note value that is not a whole number of ticks at PPQ " + std::to_string(tl.ppq()),
+                          tpath + "/theme", ts.loc, "raise PPQ (e.g. PPQ 960) or change the theme rhythm");
+                    return fail();
+                }
+                items.emplace_back(mn.pitch, ticks.num);
+                cycle += ticks.num;
+            }
+            if (cycle <= 0) continue;
+            for (Tick pos = s0; pos < s1;) {
+                for (const auto& [pitch, len] : items) {
+                    if (pos >= s1) break;
+                    if (pitch) {
+                        Note n;
+                        n.start = pos;
+                        n.duration = std::min(len, s1 - pos);
+                        n.pitch = *pitch;
+                        n.velocity = 90;
+                        out1.notes.push_back(n);
+                        if (total + out1.notes.size() > options.limits.maxNotes) break;
+                    }
+                    pos += len;
+                }
+                if (total + out1.notes.size() > options.limits.maxNotes) break;
+            }
+        } else {
+            continue;
+        }
+        total += out1.notes.size();
+        if (total > options.limits.maxNotes) {
+            error(ds, "mgl.compile.too_large", "the plan would produce more than " + std::to_string(options.limits.maxNotes) + " notes", tpath, ts.loc,
+                  "shorten the plan or use fewer or sparser tracks");
+            return fail();
+        }
+        cells.push_back(std::move(out1));
+    }
+    if (clipped > 0)
+        note(ds, "mgl.compile.clipped", std::to_string(clipped) + " engine notes outside their section were dropped or shortened to the section end", "", doc.loc);
+    for (std::size_t i = 0; i < doc.tracks.size(); ++i)
+        if (!hasMaterial[i] && !doc.sections.empty() &&
+            std::none_of(doc.patches.begin(), doc.patches.end(), [&](const PatchStmt& p) { return p.track == doc.tracks[i].name; }))
+            note(ds, "mgl.compile.empty_track", "track " + doc.tracks[i].name + " has no ENGINE or THEME, so it stays empty", idx("tracks", i), doc.tracks[i].loc,
+                 "give the track an ENGINE or a THEME, or fill it with PATCH directives");
+    reportUnrealized(doc, ds);
+
+    // 5. base merge: locked tracks copied; locked notes of unlocked tracks retained (overlapping same-pitch notes dropped)
+    std::vector<bool> lockedTrack(c.tracks.size(), false);
+    std::vector<StableId> baseTrackId(c.tracks.size(), 0);
+    StableId next = 1;
+    if (base) {
+        next = std::max<StableId>(base->nextId, 1);
+        for (const auto& bt : base->tracks) {
+            StableId maxId = bt.id;
+            for (const auto& n : bt.notes) maxId = std::max(maxId, n.id);
+            next = std::max(next, maxId + 1);
+            auto it = std::find_if(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.name == bt.name; });
+            const bool hasLockedNotes = std::any_of(bt.notes.begin(), bt.notes.end(), [](const Note& n) { return n.locked; });
+            if (it == c.tracks.end()) {
+                if (bt.locked || hasLockedNotes) {
+                    error(ds, "mgl.compile.locked_track", "track '" + bt.name + "' of the base composition is locked or holds locked notes but the plan has no such track",
+                          "/tracks", doc.loc, "keep TRACK " + bt.name + " in the plan or unlock it");
+                    return fail();
+                }
+                continue;
+            }
+            const std::size_t ti = static_cast<std::size_t>(it - c.tracks.begin());
+            baseTrackId[ti] = bt.id;
+            if (bt.locked) {
+                lockedTrack[ti] = true;
+                *it = bt;
+                std::erase_if(cells, [&](const Cell& x) { return x.track == ti; });
+                Cell keep;
+                keep.track = ti;
+                keep.origin = "base_lock";
+                keep.notes = bt.notes;
+                cells.push_back(std::move(keep));
+                continue;
+            }
+            std::vector<Note> keptLocked;
+            for (const auto& n : bt.notes)
+                if (n.locked) keptLocked.push_back(n);
+            if (keptLocked.empty()) continue;
+            for (auto& x : cells) {
+                if (x.track != ti) continue;
+                std::erase_if(x.notes, [&](const Note& n) {
+                    return std::any_of(keptLocked.begin(), keptLocked.end(), [&](const Note& l) { return l.pitch == n.pitch && n.start < l.end() && l.start < n.end(); });
+                });
+            }
+            Cell keep;
+            keep.track = ti;
+            keep.origin = "base_lock";
+            keep.notes = std::move(keptLocked);
+            cells.push_back(std::move(keep));
+        }
+    }
+
+    // 6. ids: tracks (base ids kept), then generated notes per track in (start, pitch, duration, velocity) order
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti)
+        if (baseTrackId[ti] == 0) c.tracks[ti].id = next++;
+        else c.tracks[ti].id = baseTrackId[ti];
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        std::vector<std::pair<std::size_t, std::size_t>> refs;  // (cell, note)
+        for (std::size_t ci = 0; ci < cells.size(); ++ci)
+            if (cells[ci].track == ti && cells[ci].origin != "base_lock")
+                for (std::size_t k = 0; k < cells[ci].notes.size(); ++k) refs.emplace_back(ci, k);
+        std::stable_sort(refs.begin(), refs.end(), [&](const auto& x, const auto& y) {
+            const Note& p = cells[x.first].notes[x.second];
+            const Note& q = cells[y.first].notes[y.second];
+            if (p.start != q.start) return p.start < q.start;
+            if (p.pitch != q.pitch) return p.pitch < q.pitch;
+            if (p.duration != q.duration) return p.duration < q.duration;
+            return p.velocity < q.velocity;
+        });
+        for (const auto& [ci, k] : refs) cells[ci].notes[k].id = next++;
+    }
+    c.nextId = next;
+    for (const auto& x : cells) {
+        if (lockedTrack[x.track]) continue;  // copied wholesale above
+        auto& notes = c.tracks[x.track].notes;
+        notes.insert(notes.end(), x.notes.begin(), x.notes.end());
+    }
+    for (auto& t : c.tracks) t.sortEvents();
+
+    // 7. patches (MG-155 rules, including their own lock checks)
+    std::set<StableId> before;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes) before.insert(n.id);
+    auto pr = applyPatches(c, doc, tl);
+    append(ds, pr.diagnostics);
+    if (!pr.ok) return fail();
+    out.patchReport = pr.report;
+    std::size_t finalNotes = 0;
+    for (const auto& t : c.tracks) finalNotes += t.notes.size();
+    if (finalNotes > options.limits.maxNotes) {
+        error(ds, "mgl.compile.too_large", "the plan would produce more than " + std::to_string(options.limits.maxNotes) + " notes", "/patches", doc.loc,
+              "shorten the plan or use fewer patches");
+        return fail();
+    }
+
+    // 8. score validation and provenance
+    const auto vd = validateComposition(c);
+    if (mg::hasErrors(vd)) {
+        std::string report = formatDiagnostics(vd);  // MG-166: one line (diagnostics are single-line, terminal-safe text)
+        while (!report.empty() && (report.back() == '\n' || report.back() == '\r')) report.pop_back();
+        for (std::size_t k = report.find('\n'); k != std::string::npos; k = report.find('\n', k)) report.replace(k, 1, "; ");
+        std::erase(report, '\r');
+        error(ds, "mgl.compile.invalid_score", "the compiled composition is not valid: " + report, "", doc.loc,
+              "check explicit channels, programs and patches");
+        return fail();
+    }
+    c.seed = options.seed;
+    c.metadata["mgl.compiler"] = kCompilerId;
+    c.metadata["mgl.seed"] = std::to_string(options.seed);
+    c.metadata["mgl.source_sha256"] = sha256Hex(dumpCanonical(doc));
+
+    // 9. source map
+    auto& sm = out.sourceMap.entries;
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+        SourceMapEntry e;
+        e.kind = SourceKind::Track;
+        e.scorePath = idx("tracks", ti);
+        e.astPath = idx("tracks", ti);
+        e.location = doc.tracks[ti].loc;
+        e.origin = lockedTrack[ti] ? "base_lock" : "plan";
+        sm.push_back(std::move(e));
+    }
+    for (std::size_t si = 0; si < c.sections.size(); ++si) {
+        SourceMapEntry e;
+        e.kind = SourceKind::Section;
+        e.scorePath = idx("sections", si);
+        e.astPath = idx("sections", si);
+        e.location = doc.sections[si].loc;
+        e.origin = c.sections[si].locked && base ? "base_lock" : "plan";
+        sm.push_back(std::move(e));
+    }
+    std::map<std::string, std::size_t> harmonyIndex;
+    for (std::size_t h = 0; h < doc.harmonies.size(); ++h) harmonyIndex.emplace(doc.harmonies[h].name, h);
+    for (std::size_t k = 0; k < c.chords.size(); ++k) {
+        SourceMapEntry e;
+        e.kind = SourceKind::Chord;
+        e.scorePath = idx("chords", k);
+        const std::string hname = k < harm.spans.size() ? harm.spans[k].harmony : std::string();
+        auto it = harmonyIndex.find(hname);
+        const std::size_t h = it == harmonyIndex.end() ? 0 : it->second;
+        e.astPath = idx("harmonies", h);
+        if (h < doc.harmonies.size()) e.location = doc.harmonies[h].loc;
+        e.origin = "harmony:" + hname;
+        sm.push_back(std::move(e));
+    }
+    std::set<StableId> present;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes) present.insert(n.id);
+    for (const auto& x : cells) {
+        SourceMapEntry e;
+        e.kind = SourceKind::Notes;
+        e.scorePath = idx("tracks", x.track);
+        e.astPath = x.origin == "base_lock" ? std::string() : x.astPath;
+        e.location = x.origin == "base_lock" ? SourceLocation{} : x.loc;
+        e.origin = x.origin;
+        e.section = x.section;
+        const auto& src = lockedTrack[x.track] ? c.tracks[x.track].notes : x.notes;
+        for (const auto& n : src)
+            if (present.count(n.id) && (x.origin == "base_lock" || before.count(n.id))) e.noteIds.push_back(n.id);
+        std::sort(e.noteIds.begin(), e.noteIds.end());
+        e.noteIds.erase(std::unique(e.noteIds.begin(), e.noteIds.end()), e.noteIds.end());
+        if (!e.noteIds.empty()) sm.push_back(std::move(e));
+    }
+    // notes added by patches: attributed to the first patch of that track whose region contains them
+    std::map<std::size_t, std::vector<StableId>> byPatch;
+    for (std::size_t ti = 0; ti < c.tracks.size(); ++ti)
+        for (const auto& n : c.tracks[ti].notes) {
+            if (before.count(n.id)) continue;
+            std::size_t owner = doc.patches.size();
+            for (std::size_t p = 0; p < doc.patches.size() && owner == doc.patches.size(); ++p) {
+                const auto& ps = doc.patches[p];
+                if (ps.track != c.tracks[ti].name) continue;
+                auto rs = tl.barStart(ps.from), re = tl.barStart(ps.to + 1);
+                if (rs.ok() && re.ok() && n.start >= rs.value() && n.end() <= re.value()) owner = p;
+            }
+            if (owner < doc.patches.size()) byPatch[owner].push_back(n.id);
+        }
+    for (auto& [p, ids] : byPatch) {
+        SourceMapEntry e;
+        e.kind = SourceKind::Notes;
+        std::size_t ti = 0;
+        for (; ti < c.tracks.size(); ++ti)
+            if (c.tracks[ti].name == doc.patches[p].track) break;
+        e.scorePath = idx("tracks", ti);
+        e.astPath = idx("patches", p);
+        e.location = doc.patches[p].loc;
+        e.origin = "patch";
+        std::sort(ids.begin(), ids.end());
+        e.noteIds = std::move(ids);
+        sm.push_back(std::move(e));
+    }
+    out.composition = std::move(c);
+    return out;
+}
+}  // namespace
+
+RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
+    RequestProjection out;
+    auto& ds = out.diagnostics;
+    const char* code = "mgl.compile.request_lossy";
+    auto lossy = [&](const std::string& path, const std::string& what) { note(ds, code, what + " cannot be expressed by the compose request", path, doc.loc); };
+    for (const auto& d : validateSemantics(doc).diagnostics)
+        if (d.severity == Severity::Error) ds.push_back(d);
+    gen::ComposeRequest& r = out.request;
+    r.seed = seed;
+    if (doc.title) r.title = *doc.title;
+    if (!doc.tempos.empty()) r.tempo = doc.tempos[0].bpm;
+    for (std::size_t i = 1; i < doc.tempos.size(); ++i) lossy(idx("tempos", i), "tempo change");
+    if (doc.key)
+        if (auto pc = theory::pitchClassFromName(doc.key->tonic); pc.ok()) r.key = KeySignature{pc.value(), doc.key->mode};
+    if (!doc.meters.empty()) { r.meterNumerator = doc.meters[0].numerator; r.meterDenominator = doc.meters[0].denominator; }
+    for (std::size_t i = 1; i < doc.meters.size(); ++i) lossy(idx("meters", i), "meter change");
+    if (doc.ppq && *doc.ppq != 480) lossy("/ppq", "PPQ other than 480");
+    if (doc.pickup) lossy("/pickup", "pickup");
+    for (std::size_t i = 0; i < doc.sections.size(); ++i) {
+        const auto& s = doc.sections[i];
+        r.sections.push_back(gen::FormSection{s.name, s.type.value_or("custom"), s.bars, s.energy.value_or(0.5)});
+        if (s.tension) lossy(idx("sections", i) + "/tension", "section tension");
+        if (s.energyTo) lossy(idx("sections", i) + "/energy_to", "energy ramp");
+        if (s.harmony) lossy(idx("sections", i) + "/harmony", "section harmony");
+    }
+    if (doc.sections.empty()) lossy("/sections", "a plan without sections (the preset form is used)");
+    if (!doc.harmonies.empty()) lossy("/harmonies", "plan harmony (the song engine generates its own)");
+    if (!doc.themes.empty()) lossy("/themes", "themes");
+    if (!doc.phrases.empty()) lossy("/phrases", "phrases");
+    if (!doc.patches.empty()) lossy("/patches", "exact-note patches");
+    std::set<TrackRole> roles;
+    for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
+        const TrackStmt& t = doc.tracks[i];
+        const std::string p = idx("tracks", i);
+        const TrackRole role = planRole(t);
+        if (roles.count(role)) {
+            lossy(p, "a second " + roleName(role) + " track (" + t.name + ")");
+            continue;
+        }
+        roles.insert(role);
+        r.roles.push_back(role);
+        if (t.engine) r.strategyOverride[role] = *t.engine;
+        else lossy(p, "track " + t.name + " without ENGINE (the preset strategy for its role is used)");
+        if (t.registerLow || t.registerHigh) lossy(p + "/register", "register");
+        if (!t.params.empty()) lossy(p + "/params", "engine parameters");
+        if (!t.overrides.empty()) lossy(p + "/overrides", "section overrides");
+        if (t.instrument) lossy(p + "/instrument", "instrument");
+        if (t.channel) lossy(p + "/channel", "channel");
+        if (t.program) lossy(p + "/program", "program");
+        if (!t.sections.empty()) lossy(p + "/sections", "section membership");
+        if (t.theme) lossy(p + "/theme", "track theme");
+        if (t.follow) lossy(p + "/follow", "follow");
+        if (t.variation) lossy(p + "/variation", "variation");
+        if (t.density) lossy(p + "/density", "density");
+    }
+    return out;
+}
+
+}  // namespace mg::mgl

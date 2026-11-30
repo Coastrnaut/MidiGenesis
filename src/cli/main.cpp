@@ -1,0 +1,293 @@
+// midigenesis command line (MG-121). Uses the same mg_core as the studio; never links Qt or opens the network.
+// Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 generation/export failure.
+#include <cstdio>
+#include <filesystem>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/ai.h"
+#include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/core/validate.h"
+#include "midigenesis/evolution/campaign.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/midi/smf.h"
+
+using namespace mg;
+
+int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
+
+namespace {
+struct Args {
+    std::vector<std::string> positional;
+    std::map<std::string, std::string> opts;
+    bool has(const std::string& k) const { return opts.count(k) > 0; }
+    std::string get(const std::string& k, const std::string& d = {}) const { auto it = opts.find(k); return it == opts.end() ? d : it->second; }
+};
+Args parse(int argc, char** argv, int from) {
+    Args a;
+    for (int i = from; i < argc; ++i) {
+        std::string s = argv[i];
+        if (s.rfind("--", 0) == 0) {
+            std::string k = s.substr(2);
+            if (i + 1 < argc && std::string(argv[i + 1]).rfind("--", 0) != 0) a.opts[k] = argv[++i];
+            else a.opts[k] = "true";
+        } else a.positional.push_back(s);
+    }
+    return a;
+}
+int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\n"; return code; }
+
+int usage() {
+    std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
+                 "usage:\n"
+                 "  midigenesis --version\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis validate FILE.mid\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]\n"
+                 "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
+                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]\n"
+                 "  midigenesis batch CONFIG.json --dir DIR\n"
+                 "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]\n"
+                 "  midigenesis campaign --resume DIR [--max-jobs N]\n"
+                 "  midigenesis reproduce generation_settings.json\n"
+                 "  midigenesis catalog\n"
+                 "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)\n";
+    return 2;
+}
+
+Result<Composition> loadAny(const std::string& path) {
+    if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    auto smf = midi::readSmf(bytes.value());
+    if (!smf) return smf.error();
+    midi::ImportReport rep;
+    return midi::smfToComposition(smf.value(), rep);
+}
+
+Result<gen::ComposeRequest> requestFrom(const Args& a) {
+    using R = Result<gen::ComposeRequest>;
+    gen::ComposeRequest r;
+    std::uint64_t seed = a.has("seed") ? std::stoull(a.get("seed")) : 1;
+    if (a.has("prompt")) {
+        auto plan = ai::planWithFallback(nullptr, a.get("prompt"), 1, seed);  // CLI never contacts a model
+        if (!plan) return plan.error();
+        r = ai::requestFromPlan(plan.value(), seed);
+    }
+    if (a.has("preset")) { if (!gen::findPreset(a.get("preset"))) return R::fail("cli.preset", "unknown preset '" + a.get("preset") + "'"); r.preset = a.get("preset"); r.sections.clear(); r.roles.clear(); r.strategyOverride.clear(); }
+    if (a.has("tempo")) r.tempo = std::stod(a.get("tempo"));
+    if (a.has("key")) {
+        std::string k = a.get("key");
+        auto colon = k.find(':');
+        auto tonic = theory::pitchClassFromName(k.substr(0, colon));
+        if (!tonic) return tonic.error();
+        r.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
+    }
+    if (a.has("form")) { r.form = a.get("form"); r.sections.clear(); }
+    if (a.has("title")) r.title = a.get("title");
+    r.seed = seed;
+    return r;
+}
+
+int cmdGenerate(const Args& a) {
+    if (!a.has("out")) return fail(2, "--out is required");
+    auto req = requestFrom(a);
+    if (!req) return fail(5, req.error().message);
+    auto c = gen::composeSong(req.value());
+    if (!c) return fail(6, c.error().message);
+    auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value())));
+    if (!st) return fail(3, st.error().message);
+    if (a.has("project")) {
+        Composition withReq = c.value();
+        withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
+        auto ps = saveProject(a.get("project"), withReq);
+        if (!ps) return fail(3, ps.error().message);
+    }
+    std::size_t notes = 0;
+    for (auto& t : c.value().tracks) notes += t.notes.size();
+    std::cout << "wrote " << a.get("out") << " bars=" << c.value().totalBars() << " tracks=" << c.value().tracks.size() << " notes=" << notes
+              << " seconds=" << c.value().timeMap.tickToSeconds(c.value().endTick()) << " engine=algorithmic\n";
+    return 0;
+}
+
+int cmdValidate(const Args& a) {
+    if (a.positional.size() != 1) return usage();
+    auto bytes = midi::readFileBytes(a.positional[0]);
+    if (!bytes) return fail(3, bytes.error().message);
+    auto smf = midi::readSmf(bytes.value());
+    if (!smf) return fail(4, "[" + smf.error().code + "] " + smf.error().message);
+    midi::ImportReport rep;
+    auto comp = midi::smfToComposition(smf.value(), rep);
+    if (!comp) return fail(4, comp.error().message);
+    for (const auto& w : rep.warnings) std::cout << "warning [" << w.code << "] " << w.message << "\n";
+    auto diags = validateComposition(comp.value());
+    std::cout << formatDiagnostics(diags) << "tracks=" << comp.value().tracks.size() << " ppq=" << comp.value().timeMap.ppq() << "\n";
+    return hasErrors(diags) ? 5 : 0;
+}
+
+int cmdAnalyze(const Args& a) {
+    if (a.positional.size() != 1) return usage();
+    auto c = loadAny(a.positional[0]);
+    if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
+    auto metrics = analysis::computeMetrics(c.value());
+    Json out = Json::object();
+    Json m = Json::object();
+    for (auto& r : metrics) { Json e = Json::object(); e["value"] = r.value; e["unknown"] = r.unknown; e["confidence"] = r.confidence; e["explanation"] = r.explanation; m[r.id] = e; }
+    out["metrics"] = m;
+    std::string genre = a.get("weights");
+    if (genre.empty()) { auto p = c.value().metadata.find("preset"); genre = p == c.value().metadata.end() ? "progressive_trance" : p->second; }
+    auto w = analysis::weightProfileFor(genre);
+    if (w) { auto s = analysis::compositeScore(metrics, w.value()); out["composite"] = Json(JsonObject{{"profile", Json(genre)}, {"score", Json(s.score)}, {"coverage", Json(s.coverage)}}); }
+    out["hardGatePassed"] = analysis::hardGate(c.value(), {}).passed;
+    out["note"] = "Metrics are explained estimates, not aesthetic judgements.";
+    std::cout << out.dump(1) << "\n";
+    return 0;
+}
+
+int cmdRender(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("out")) return usage();
+    auto c = loadAny(a.positional[0]);
+    if (!c) return fail(4, c.error().message);
+    auto r = exporter::renderWav(c.value(), a.get("out"));
+    if (!r) return fail(6, r.error().message);
+    std::cout << "wrote " << r.value().path << " seconds=" << r.value().seconds << " peak_dbfs=" << r.value().peakDbfs << " clipped=" << r.value().clippedSamples
+              << " instruments=" << r.value().instrumentSet << "\n";
+    return 0;
+}
+
+int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::string& dir, const std::string& name, bool audio) {
+    std::error_code ec;
+    std::filesystem::create_directories(pathFromUtf8(dir), ec);
+    exporter::BundleOptions bo;
+    bo.renderAudio = audio;
+    auto b = exporter::exportBundle(c, req, dir, name, bo);
+    if (!b) return fail(6, b.error().message);
+    std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
+    return 0;
+}
+
+int cmdExport(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("dir")) return usage();
+    auto c = loadAny(a.positional[0]);
+    if (!c) return fail(4, c.error().message);
+    // Projects written by `generate` carry their compose request so the bundle is reproducible.
+    auto it = c.value().metadata.find("request");
+    if (it != c.value().metadata.end()) {
+        auto j = Json::parse(it->second);
+        if (j) {
+            auto req = exporter::requestFromJson(j.value());
+            return exportOne(c.value(), &req, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"));
+        }
+    }
+    return exportOne(c.value(), nullptr, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"));
+}
+
+int cmdBatch(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("dir")) return usage();
+    auto text = readText(a.positional[0], 4 * 1024 * 1024);
+    if (!text) return fail(3, text.error().message);
+    auto j = Json::parse(text.value());
+    if (!j || j.value()["schema"].asString() != "midigenesis.batch") return fail(4, "not a midigenesis.batch config");
+    int failures = 0, done = 0;
+    for (const auto& it : j.value()["items"].asArray()) {
+        gen::ComposeRequest r;
+        r.preset = it["preset"].asString("progressive_trance");
+        r.seed = static_cast<std::uint64_t>(it["seed"].asInt(1));
+        r.form = it["form"].asString();
+        r.title = it["name"].asString("untitled");
+        auto c = gen::composeSong(r);
+        if (!c) { ++failures; std::cerr << "item '" << r.title << "' failed: " << c.error().message << "\n"; continue; }
+        if (exportOne(c.value(), &r, a.get("dir"), exporter::safeFileName(r.title), false) != 0) ++failures; else ++done;
+    }
+    std::cout << "batch done=" << done << " failed=" << failures << "\n";
+    return failures ? 6 : 0;
+}
+
+int campaignExit(const Error& e) {
+    const std::string& c = e.code;
+    if (c.rfind("io.", 0) == 0 || c == "campaign.no_campaign") return 3;
+    if (c == "campaign.checkpoint_corrupt" || c == "campaign.config_invalid" || c == "campaign.bad_schema" || c == "campaign.bad_version" || c.rfind("json.", 0) == 0) return 4;
+    if (c == "campaign.job_failed") return 6;
+    return 5;  // validation: config mismatch, bad job ids/presets/weights/evolution settings
+}
+
+int cmdCampaign(const Args& a) {
+    evo::CampaignOptions opt;
+    if (a.has("max-jobs")) opt.maxJobs = std::stoi(a.get("max-jobs"));
+    opt.onJobDone = [](const evo::JobResult& r, int done, int total) {
+        std::cout << "job " << r.id << " done " << done << "/" << total << " score=" << r.bestScore << " generations=" << r.generationsRun
+                  << " wall_s=" << r.wallSeconds << " best_sha256=" << r.bestMidiSha256 << "\n" << std::flush;
+    };
+    Result<evo::CampaignReport> rep = Error{};
+    if (a.has("resume")) {
+        if (!a.positional.empty() || a.get("resume") == "true") return usage();
+        rep = evo::resumeCampaign(a.get("resume"), opt);
+    } else {
+        if (a.positional.size() != 1 || !a.has("dir")) return usage();
+        auto text = readText(a.positional[0], 16 * 1024 * 1024);
+        if (!text) return fail(3, text.error().message);
+        auto j = Json::parse(text.value());
+        if (!j) return fail(4, j.error().message);
+        auto cfg = evo::campaignFromJson(j.value());
+        if (!cfg) return fail(campaignExit(cfg.error()), "[" + cfg.error().code + "] " + cfg.error().message);
+        rep = evo::runCampaign(cfg.value(), a.get("dir"), opt);
+    }
+    if (!rep) return fail(campaignExit(rep.error()), "[" + rep.error().code + "] " + rep.error().message);
+    const auto& r = rep.value();
+    std::cout << "campaign status=" << r.status << " stop=" << r.stopReason << " completed=" << r.jobsCompleted << "/" << r.jobsTotal
+              << " ran=" << r.jobsRunThisSession << (r.resumed ? " resumed" : "") << " wall_s=" << r.session.wallSeconds
+              << " cpu_user_s=" << r.session.cpuUserSeconds << " cpu_kernel_s=" << r.session.cpuKernelSeconds << " cpu_source=" << r.session.cpuTimeSource
+              << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size() << "\n";
+    return 0;
+}
+
+int cmdReproduce(const Args& a) {
+    if (a.positional.size() != 1) return usage();
+    auto text = readText(a.positional[0]);
+    if (!text) return fail(3, text.error().message);
+    auto m = Json::parse(text.value());
+    if (!m) return fail(4, m.error().message);
+    auto r = exporter::reproduce(m.value(), m.value()["midiSha256"].asString());
+    std::cout << (r.identical ? "identical" : "not reproduced") << ": " << r.reason << "\n";
+    return r.identical ? 0 : 5;
+}
+
+int cmdCatalog() {
+    const auto& reg = gen::GeneratorRegistry::builtin();
+    for (const auto& s : reg.list(true)) std::cout << s.id << "\t" << s.category << "\tv" << s.version << "\t" << s.name << "\n";
+    std::cout << reg.size() << " strategies\n";
+    return 0;
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc < 2) return usage();
+    std::string cmd = argv[1];
+    if (cmd == "--version") { std::cout << "midigenesis " MIDIGENESIS_VERSION "\n"; return 0; }
+    if (cmd == "mgl") {
+        try {
+            return runMglCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    Args a = parse(argc, argv, 2);
+    try {
+        if (cmd == "generate") return cmdGenerate(a);
+        if (cmd == "validate") return cmdValidate(a);
+        if (cmd == "analyze") return cmdAnalyze(a);
+        if (cmd == "render") return cmdRender(a);
+        if (cmd == "export") return cmdExport(a);
+        if (cmd == "batch") return cmdBatch(a);
+        if (cmd == "campaign") return cmdCampaign(a);
+        if (cmd == "reproduce") return cmdReproduce(a);
+        if (cmd == "catalog") return cmdCatalog();
+    } catch (const std::exception& e) {
+        return fail(2, std::string("invalid argument: ") + e.what());
+    }
+    return usage();
+}

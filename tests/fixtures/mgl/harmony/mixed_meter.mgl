@@ -1,0 +1,14 @@
+MGL 1
+// MG-152 fixture: mixed absolute/roman chords over 4/4, 7/8 and 3/4, a modulation, overlapping locks and a group.
+KEY C_MAJOR
+METER 4/4
+METER 7/8 AT BAR 3
+METER 3/4 AT BAR 5
+SECTION A 6 BARS
+HARMONY main {
+  I | F G | vi | Dm G7 | [ V7 | i ] ;
+  MODULATE A_MINOR AT BAR 5;
+  LOCK BARS 2..3; LOCK BAR 3;
+  CADENCE AUTHENTIC AT BAR 6;
+  VOICING DROP2
+}

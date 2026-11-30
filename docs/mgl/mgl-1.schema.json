@@ -1,0 +1,746 @@
+{
+  "$defs": {
+    "beat": {
+      "description": "positive N or N/D",
+      "pattern": "^(?=[0-9]{1,7}(?:/|$))0*[1-9][0-9]*(?:/(?=[0-9]{1,7}$)0*[1-9][0-9]*)?$",
+      "type": "string"
+    },
+    "cadence": {
+      "additionalProperties": false,
+      "properties": {
+        "bar": {
+          "$ref": "#/$defs/int32"
+        },
+        "type": {
+          "enum": [
+            "authentic",
+            "half",
+            "plagal",
+            "deceptive"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "chord": {
+      "description": "chord symbol (root, suffix, optional /bass) or roman numeral (MG-152)",
+      "maxLength": 32,
+      "pattern": "^(?:[A-G][#b]?[A-Za-z0-9#+()]*(?:/[A-G][#b]?)?|[b#]?(?:VII|vii|III|iii|VI|vi|IV|iv|II|ii|V|v|I|i)[A-Za-z0-9+]*(?:/(?:VII|vii|III|iii|VI|vi|IV|iv|II|ii|V|v|I|i))?)$",
+      "type": "string"
+    },
+    "duration": {
+      "description": "N/D with up to two dots and an optional tuplet t[A[:N]]; terms 1..65536, reduced D a power of two (loader rule)",
+      "pattern": "^(?=[0-9]{1,7}/)0*[1-9][0-9]*/(?=[0-9]{1,7}(?:[.t]|$))0*[1-9][0-9]*\\.{0,2}(?:t(?:[0-9]{1,7}(?::[0-9]{1,7})?)?)?$",
+      "type": "string"
+    },
+    "enumWord": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z_][a-z0-9_]*$",
+      "type": "string"
+    },
+    "follow": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "harmony",
+            "track"
+          ],
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "kind",
+        "target"
+      ],
+      "type": "object"
+    },
+    "harmony": {
+      "additionalProperties": false,
+      "properties": {
+        "bars": {
+          "items": {
+            "$ref": "#/$defs/harmonyBar"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "cadences": {
+          "items": {
+            "$ref": "#/$defs/cadence"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "locks": {
+          "items": {
+            "$ref": "#/$defs/lock"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "modulations": {
+          "items": {
+            "$ref": "#/$defs/modulation"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "voicing": {
+          "enum": [
+            "close",
+            "open",
+            "drop2",
+            "drop3",
+            "spread"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "bars",
+        "name"
+      ],
+      "type": "object"
+    },
+    "harmonyBar": {
+      "description": "one bar of chords, or a repeat group {repeat, bars}",
+      "oneOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/chord"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bars": {
+              "items": {
+                "$ref": "#/$defs/harmonyBar"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "repeat": {
+              "$ref": "#/$defs/int32"
+            }
+          },
+          "required": [
+            "bars",
+            "repeat"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "identifier": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "type": "string"
+    },
+    "int32": {
+      "maximum": 2147483647,
+      "minimum": -2147483648,
+      "type": "integer"
+    },
+    "intervals": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/pitch"
+        },
+        "steps": {
+          "items": {
+            "oneOf": [
+              {
+                "maximum": 127,
+                "minimum": -127,
+                "type": "integer"
+              },
+              {
+                "const": "r"
+              }
+            ]
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "start",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "key": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/enumWord"
+        },
+        "tonic": {
+          "$ref": "#/$defs/pitchClass"
+        }
+      },
+      "required": [
+        "mode",
+        "tonic"
+      ],
+      "type": "object"
+    },
+    "lock": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/int32"
+        },
+        "to": {
+          "$ref": "#/$defs/int32"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "meter": {
+      "additionalProperties": false,
+      "properties": {
+        "bar": {
+          "$ref": "#/$defs/int32"
+        },
+        "denominator": {
+          "$ref": "#/$defs/int32"
+        },
+        "numerator": {
+          "$ref": "#/$defs/int32"
+        }
+      },
+      "required": [
+        "denominator",
+        "numerator"
+      ],
+      "type": "object"
+    },
+    "modulation": {
+      "additionalProperties": false,
+      "properties": {
+        "bar": {
+          "$ref": "#/$defs/int32"
+        },
+        "key": {
+          "$ref": "#/$defs/key"
+        }
+      },
+      "required": [
+        "bar",
+        "key"
+      ],
+      "type": "object"
+    },
+    "motifItem": {
+      "pattern": "^(?:r|[A-G](?:#{1,2}|b{1,2})?(?:-1|[0-9]))$",
+      "type": "string"
+    },
+    "override": {
+      "additionalProperties": false,
+      "properties": {
+        "density": {
+          "type": "number"
+        },
+        "engine": {
+          "$ref": "#/$defs/identifier"
+        },
+        "mute": {
+          "const": true
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "section": {
+          "$ref": "#/$defs/identifier"
+        },
+        "variation": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "section"
+      ],
+      "type": "object"
+    },
+    "params": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      },
+      "type": "object"
+    },
+    "patch": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/int32"
+        },
+        "ops": {
+          "items": {
+            "$ref": "#/$defs/patchOp"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "to": {
+          "$ref": "#/$defs/int32"
+        },
+        "track": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "from",
+        "ops",
+        "to",
+        "track"
+      ],
+      "type": "object"
+    },
+    "patchOp": {
+      "additionalProperties": false,
+      "properties": {
+        "articulation": {
+          "enum": [
+            "normal",
+            "staccato",
+            "legato",
+            "accent",
+            "tenuto",
+            "marcato"
+          ],
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        },
+        "controller": {
+          "$ref": "#/$defs/int32"
+        },
+        "length": {
+          "$ref": "#/$defs/duration"
+        },
+        "op": {
+          "enum": [
+            "clear",
+            "note",
+            "velocity",
+            "articulation",
+            "cc",
+            "bend"
+          ],
+          "type": "string"
+        },
+        "pitch": {
+          "$ref": "#/$defs/pitch"
+        },
+        "target": {
+          "enum": [
+            "notes",
+            "controls",
+            "all"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/int32"
+        },
+        "velocity": {
+          "$ref": "#/$defs/int32"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    },
+    "phrase": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/phraseItem"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "name": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "items",
+        "name"
+      ],
+      "type": "object"
+    },
+    "phraseItem": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/identifier"
+            },
+            "transforms": {
+              "items": {
+                "$ref": "#/$defs/transform"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "ref"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rest": {
+              "$ref": "#/$defs/duration"
+            }
+          },
+          "required": [
+            "rest"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "pitch": {
+      "pattern": "^[A-G](?:#{1,2}|b{1,2})?(?:-1|[0-9])$",
+      "type": "string"
+    },
+    "pitchClass": {
+      "pattern": "^[A-G][#b]?$",
+      "type": "string"
+    },
+    "position": {
+      "additionalProperties": false,
+      "properties": {
+        "bar": {
+          "$ref": "#/$defs/int32"
+        },
+        "beat": {
+          "$ref": "#/$defs/beat"
+        }
+      },
+      "required": [
+        "bar"
+      ],
+      "type": "object"
+    },
+    "register": {
+      "additionalProperties": false,
+      "properties": {
+        "high": {
+          "$ref": "#/$defs/pitch"
+        },
+        "low": {
+          "$ref": "#/$defs/pitch"
+        }
+      },
+      "required": [
+        "high",
+        "low"
+      ],
+      "type": "object"
+    },
+    "section": {
+      "additionalProperties": false,
+      "properties": {
+        "bars": {
+          "$ref": "#/$defs/int32"
+        },
+        "energy": {
+          "type": "number"
+        },
+        "energy_to": {
+          "type": "number"
+        },
+        "harmony": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "tension": {
+          "type": "number"
+        },
+        "type": {
+          "$ref": "#/$defs/enumWord"
+        }
+      },
+      "required": [
+        "bars",
+        "name"
+      ],
+      "type": "object"
+    },
+    "tempo": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/position"
+        },
+        "bpm": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "bpm"
+      ],
+      "type": "object"
+    },
+    "theme": {
+      "additionalProperties": false,
+      "properties": {
+        "development": {
+          "enum": [
+            "none",
+            "sequential",
+            "inversion",
+            "retrograde",
+            "retrograde_inversion",
+            "augmentation",
+            "diminution",
+            "fragmentation"
+          ],
+          "type": "string"
+        },
+        "from": {
+          "$ref": "#/$defs/identifier"
+        },
+        "intervals": {
+          "$ref": "#/$defs/intervals"
+        },
+        "motif": {
+          "items": {
+            "$ref": "#/$defs/motifItem"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "rhythm": {
+          "items": {
+            "$ref": "#/$defs/duration"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "transforms": {
+          "items": {
+            "$ref": "#/$defs/transform"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "track": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/int32"
+        },
+        "density": {
+          "type": "number"
+        },
+        "engine": {
+          "$ref": "#/$defs/identifier"
+        },
+        "follow": {
+          "$ref": "#/$defs/follow"
+        },
+        "instrument": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "overrides": {
+          "items": {
+            "$ref": "#/$defs/override"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "program": {
+          "$ref": "#/$defs/int32"
+        },
+        "register": {
+          "$ref": "#/$defs/register"
+        },
+        "role": {
+          "$ref": "#/$defs/enumWord"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "theme": {
+          "$ref": "#/$defs/identifier"
+        },
+        "variation": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "transform": {
+      "additionalProperties": false,
+      "properties": {
+        "axis": {
+          "$ref": "#/$defs/pitch"
+        },
+        "factor": {
+          "$ref": "#/$defs/beat"
+        },
+        "from": {
+          "$ref": "#/$defs/int32"
+        },
+        "op": {
+          "enum": [
+            "transpose",
+            "invert",
+            "retrograde",
+            "augment",
+            "diminish",
+            "fragment"
+          ],
+          "type": "string"
+        },
+        "semitones": {
+          "$ref": "#/$defs/int32"
+        },
+        "to": {
+          "$ref": "#/$defs/int32"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:midigenesis:mgl:1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "MidiGenesis Music Genesis Language (MGL) version 1 JSON plan. Structural schema generated from the closed loader (contract mgl-ast-v1.md sections 3 and 9); necessary, not sufficient. Not expressed here and checked by the loader or semantic validation: numeric ranges (tempo, PPQ, bars, channel 1..16, program 0..127, velocity, energy), duration terms 1..65536 with a reduced denominator that is a power of two, the title limit of 256 UTF-8 bytes (the schema counts code points), references between names, theme and phrase cycles, engine parameter contracts, and keys, scales, chords, roles and instruments known to the theory library. Optional fields are omitted, never null.",
+  "properties": {
+    "harmonies": {
+      "items": {
+        "$ref": "#/$defs/harmony"
+      },
+      "type": "array"
+    },
+    "key": {
+      "$ref": "#/$defs/key"
+    },
+    "meters": {
+      "items": {
+        "$ref": "#/$defs/meter"
+      },
+      "type": "array"
+    },
+    "mgl_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "patches": {
+      "items": {
+        "$ref": "#/$defs/patch"
+      },
+      "type": "array"
+    },
+    "phrases": {
+      "items": {
+        "$ref": "#/$defs/phrase"
+      },
+      "type": "array"
+    },
+    "pickup": {
+      "$ref": "#/$defs/duration"
+    },
+    "ppq": {
+      "$ref": "#/$defs/int32"
+    },
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/section"
+      },
+      "type": "array"
+    },
+    "tempos": {
+      "items": {
+        "$ref": "#/$defs/tempo"
+      },
+      "type": "array"
+    },
+    "themes": {
+      "items": {
+        "$ref": "#/$defs/theme"
+      },
+      "type": "array"
+    },
+    "title": {
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tracks": {
+      "items": {
+        "$ref": "#/$defs/track"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "mgl_version"
+  ],
+  "title": "MGL plan, version 1",
+  "type": "object",
+  "x-mgl-schema-revision": 1
+}

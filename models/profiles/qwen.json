@@ -1,0 +1,11 @@
+{
+  "schema": "midigenesis.model-profiles",
+  "profiles": [
+    {"id": "qwen-local-default", "family": "Qwen", "displayName": "Qwen-family model served locally (user-supplied)",
+     "contextTokens": 32768, "temperature": 0.6, "topP": 0.9, "maxTokens": 4096,
+     "notes": "Generic planning profile; no version or capability claims. Set the model id reported by your local server. No weights are bundled or downloaded."},
+    {"id": "qwen-local-critic", "family": "Qwen", "displayName": "Qwen-family critic profile (user-supplied)",
+     "contextTokens": 32768, "temperature": 0.3, "topP": 0.8, "maxTokens": 2048,
+     "notes": "Lower temperature for structured critique; no version or capability claims."}
+  ]
+}

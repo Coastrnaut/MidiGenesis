@@ -1,0 +1,14 @@
+MGL 1
+// MG-157 reference compile plan (original material): two engine tracks, one theme track, an override and a patch.
+COMPOSITION "Original Study"
+TEMPO 128
+KEY D_MINOR
+METER 4/4
+SECTION INTRO 8 BARS { TYPE intro; ENERGY 0.3; TENSION 0.2 }
+SECTION THEME 16 BARS { TYPE chorus; ENERGY 0.8 }
+HARMONY { Dm | Bb | F | C }
+THEME MAIN { MOTIF D5 F5 A5 G5; RHYTHM 1/4 1/8 1/8 1/2; DEVELOPMENT SEQUENTIAL }
+TRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY; REGISTER D2..D3 }
+TRACK LEAD { ENGINE contour_arch; ROLE lead; VARIATION 0.35; SECTIONS THEME; IN THEME { ENGINE contour_wave } }
+TRACK HOOK { ROLE lead; THEME MAIN; SECTIONS INTRO }
+PATCH TRACK BASS BARS 8..8 { VELOCITY 70; CC 64 = 127 AT BAR 8 }

@@ -1,0 +1,71 @@
+#pragma once
+// Preview playback transport (MG-099): renders with the offline synth and streams PCM through Qt Multimedia.
+// Transport logic is testable without a device; a separate smoke test touches the real default output.
+#include <QAudioFormat>
+#include <QIODevice>
+#include <QObject>
+#include <memory>
+
+#include "midigenesis/export/audio.h"
+
+class QAudioSink;
+
+namespace mg::qt {
+
+class PcmSource : public QIODevice {
+    Q_OBJECT
+public:
+    explicit PcmSource(QObject* parent = nullptr);
+    void setPcm(QByteArray pcm, int sampleRate, int channels);
+    void setPlaying(bool p);
+    bool playing() const { return playing_; }
+    void seekFrame(qint64 frame);
+    qint64 frame() const { return frame_; }
+    void setLoop(qint64 startFrame, qint64 endFrame);  // end <= start disables looping
+    qint64 frames() const;
+    bool atEnd() const override;
+    qint64 bytesAvailable() const override;
+
+protected:
+    qint64 readData(char* data, qint64 maxlen) override;
+    qint64 writeData(const char*, qint64) override { return -1; }
+
+private:
+    QByteArray pcm_;
+    int channels_ = 2, sampleRate_ = 44100;
+    qint64 frame_ = 0, loopStart_ = 0, loopEnd_ = 0;
+    bool playing_ = false;
+};
+
+class PreviewPlayer : public QObject {
+    Q_OBJECT
+public:
+    explicit PreviewPlayer(QObject* parent = nullptr);
+    ~PreviewPlayer() override;
+    Status load(const Composition& c, const audio::RenderOptions& opt = {});
+    // useDevice=false keeps playback purely logical (tests, headless); true streams to the default output.
+    Status play(bool useDevice = false);
+    void pause();
+    void stop();                       // stops output and resets to the start; nothing keeps sounding
+    void seek(double seconds);
+    void setLoop(double startSeconds, double endSeconds);
+    double position() const;
+    double duration() const;
+    bool isPlaying() const;
+    PcmSource* source() { return source_; }
+    static QAudioFormat format(int sampleRate, int channels);
+
+signals:
+    void stateChanged(bool playing);
+
+private:
+    PcmSource* source_ = nullptr;
+    QAudioSink* sink_ = nullptr;
+    int sampleRate_ = 44100;
+};
+
+struct DeviceSmoke { bool deviceFound = false; bool started = false; QString deviceName; QString error; qint64 bytesConsumed = 0; };
+// Plays a short rendered phrase on the default output for `ms` milliseconds (no human audibility check).
+DeviceSmoke smokeTestDefaultOutput(int ms = 400);
+
+}  // namespace mg::qt

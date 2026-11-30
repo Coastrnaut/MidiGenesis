@@ -1,0 +1,32 @@
+{
+  "schema": "midigenesis.dependency-rules",
+  "version": 1,
+  "note": "Enforced by scripts/arch_check.py (CTest governance.architecture). Rules for layers or targets that do not exist yet are inert until they appear. Every rule cites an Accepted ADR in docs/architecture/adr/.",
+  "layers": {
+    "core": {
+      "paths": ["src/core", "src/midi", "src/theory", "src/generators", "src/ai", "src/analysis", "src/evolution", "src/export", "src/mgl", "src/orchestration",
+                "include/midigenesis/core", "include/midigenesis/midi", "include/midigenesis/theory", "include/midigenesis/generators", "include/midigenesis/ai",
+                "include/midigenesis/analysis", "include/midigenesis/evolution", "include/midigenesis/export", "include/midigenesis/mgl", "include/midigenesis/orchestration"],
+      "targets": ["mg_core"]
+    },
+    "service": {"paths": ["src/qt", "include/midigenesis/qt"], "targets": ["mg_qtsupport"]},
+    "toolservice": {"paths": ["src/mcp", "include/midigenesis/mcp"], "targets": ["midigenesis_mcp"]},
+    "studio": {"paths": ["src/gui"], "targets": ["mg_gui", "midigenesis_studio"]},
+    "cli": {"paths": ["src/cli"], "targets": ["midigenesis"]}
+  },
+  "include_rules": [
+    {"id": "core-no-qt", "layer": "core", "forbid": ["^Q[A-Za-z]", "^Qt[A-Z]", "^qt[a-z]*/"], "adr": "0001-qt-free-network-free-core"},
+    {"id": "core-no-network", "layer": "core", "forbid": ["^winsock2?\\.h$", "^ws2tcpip\\.h$", "^winhttp\\.h$", "^wininet\\.h$", "^sys/socket\\.h$", "^netinet/", "^arpa/inet\\.h$", "^netdb\\.h$", "^curl/"], "adr": "0001-qt-free-network-free-core"},
+    {"id": "core-no-outer-layers", "layer": "core", "forbid": ["midigenesis/(qt|gui|mcp)/"], "adr": "0002-mgl-in-core"},
+    {"id": "orchestration-no-transport", "layer": "core", "forbid": ["midigenesis/qt/(llm|netpolicy|provider)"], "adr": "0003-orchestration-state-in-core"},
+    {"id": "service-no-studio", "layer": "service", "forbid": ["midigenesis/(gui|mcp)/", "^QWidget", "^QMainWindow", "^QtWidgets", "^QDialog"], "adr": "0004-provider-transport-in-service-layer"},
+    {"id": "toolservice-no-studio", "layer": "toolservice", "forbid": ["midigenesis/gui/", "^QWidget", "^QtWidgets", "^QMainWindow"], "adr": "0005-mcp-tool-service-process"},
+    {"id": "cli-core-only", "layer": "cli", "forbid": ["^Q[A-Za-z]", "^Qt[A-Z]", "midigenesis/(qt|gui|mcp)/"], "adr": "0006-cli-and-studio-composition"}
+  ],
+  "link_rules": [
+    {"id": "core-links-no-qt", "targets": ["mg_core"], "forbid": ["^Qt6?::", "^mg_qtsupport$", "^mg_gui$"], "transitive": true, "adr": "0001-qt-free-network-free-core"},
+    {"id": "cli-links-core-only", "targets": ["midigenesis"], "forbid": ["^Qt6?::", "^mg_qtsupport$", "^mg_gui$"], "transitive": true, "adr": "0006-cli-and-studio-composition"},
+    {"id": "toolservice-links-no-studio", "targets": ["midigenesis_mcp"], "forbid": ["^mg_gui$", "^Qt6?::Widgets$", "^Qt6?::Gui$"], "transitive": true, "adr": "0005-mcp-tool-service-process"},
+    {"id": "service-links-no-studio", "targets": ["mg_qtsupport"], "forbid": ["^mg_gui$", "^Qt6?::Widgets$"], "transitive": true, "adr": "0004-provider-transport-in-service-layer"}
+  ]
+}
