@@ -1,11 +1,11 @@
 {
  "schema": "midigenesis.quality_gate",
  "version": 1,
- "base_revision": "269e79b",
+ "base_revision": "3a85abe",
  "test_run": {
   "config": "Release",
-  "total": 365,
-  "passed": 365,
+  "total": 390,
+  "passed": 390,
   "failed": [],
   "not_run": [],
   "tests": [
@@ -23,6 +23,7 @@
    "catalog.semantic_diversity",
    "catalog.semantic_diversity_negative",
    "cli.analyze",
+   "cli.av_package",
    "cli.bad_preset",
    "cli.batch",
    "cli.campaign_clean",
@@ -128,6 +129,7 @@
    "cli.validate_generated",
    "cli.version",
    "core.evaluation_standalone",
+   "core.fluidsynth_standalone",
    "core.generator_pipeline",
    "core.key_accounts",
    "core.mcp_standalone",
@@ -149,8 +151,10 @@
    "core.regression_selftest",
    "core.standalone",
    "core.strategy_browser",
+   "core.visual_feed",
    "e2e.reference_song",
    "export.musicxml_xsd",
+   "fluidsynth.tool_selftest",
    "governance.active_scope",
    "governance.active_scope_negative",
    "governance.architecture",
@@ -170,7 +174,11 @@
    "governance.sbom",
    "governance.threat_model",
    "governance.threat_model_negative",
+   "mcp.end_to_end",
    "mcp.export_musicxml_xsd",
+   "mcp.print_config",
+   "mcp.print_config_bad_host",
+   "mcp.print_config_refused",
    "mcp.stdio_bad_grant",
    "mcp.stdio_bad_root",
    "mcp.stdio_grant_project_mutate",
@@ -181,6 +189,7 @@
    "mcp.stdio_purity_negative",
    "mcp.stdio_resources",
    "mcp.stdio_usage",
+   "mcp.tool_catalog_current",
    "metrics.validity_report",
    "oracle.cli_bundle",
    "oracle.export_bundle",
@@ -192,6 +201,7 @@
    "oracle.validity_statistics",
    "oracle.visual_av",
    "oracle.visual_av_delayed",
+   "oracle.visual_feed_alignment",
    "oracle.visual_fixture",
    "perf.baseline_refuses_overwrite",
    "perf.baseline_requires_note",
@@ -223,6 +233,7 @@
    "test_catalog",
    "test_claude_messages",
    "test_comparative_benchmark",
+   "test_composer_session",
    "test_consent",
    "test_consent_dialog",
    "test_core_model",
@@ -240,6 +251,8 @@
    "test_export",
    "test_expression_generation",
    "test_extensions",
+   "test_fluidsynth_backend",
+   "test_fluidsynth_loader",
    "test_generator_browser",
    "test_generators",
    "test_genre_profiles",
@@ -249,6 +262,7 @@
    "test_human_study",
    "test_hybrid_run",
    "test_instrument_idioms",
+   "test_instrument_preview",
    "test_integer_sequences",
    "test_key_accounts",
    "test_key_file",
@@ -260,16 +274,20 @@
    "test_localization",
    "test_math",
    "test_mcp_arrangement",
+   "test_mcp_catalog",
    "test_mcp_edit",
    "test_mcp_evaluation",
    "test_mcp_evolution",
    "test_mcp_export",
+   "test_mcp_fuzz",
    "test_mcp_generators",
    "test_mcp_harmony",
+   "test_mcp_host_config",
    "test_mcp_inspection",
    "test_mcp_melody",
    "test_mcp_permissions",
    "test_mcp_protocol",
+   "test_mcp_quotas",
    "test_mcp_registry",
    "test_mcp_resources",
    "test_mcp_rhythm",
@@ -320,12 +338,15 @@
    "test_narrative_energy",
    "test_netpolicy",
    "test_orch_bass",
+   "test_orch_context",
+   "test_orch_coordination",
    "test_orch_counterpoint",
    "test_orch_critic",
    "test_orch_expression",
    "test_orch_form",
    "test_orch_genre",
    "test_orch_harmony",
+   "test_orch_iteration",
    "test_orch_lead_composer",
    "test_orch_melody",
    "test_orch_orchestrator",
@@ -344,10 +365,12 @@
    "test_privacy",
    "test_privacy_payload",
    "test_project",
+   "test_projectm_loader",
    "test_provider_contract",
    "test_provider_local",
    "test_provider_panel",
    "test_provider_settings",
+   "test_provider_smoke",
    "test_ranking",
    "test_reaction_automata",
    "test_resilience",
@@ -373,12 +396,14 @@
    "test_transition_generation",
    "test_visual",
    "test_voice_leading",
-   "test_worker_host"
+   "test_worker_host",
+   "visualhost.probe_refuses_relative",
+   "visualhost.render_missing_package"
   ]
  },
  "probe": {
   "metrics": 110,
-  "role_profiles": 15
+  "role_profiles": 20
  },
  "criteria": [
   {
@@ -387,7 +412,7 @@
    "kind": "automatic",
    "status": "pass",
    "evidence": [],
-   "detail": "365 of 365 recorded tests passed (Release)",
+   "detail": "390 of 390 recorded tests passed (Release)",
    "problems": [],
    "static": false
   },
@@ -395,16 +420,14 @@
    "id": "T02",
    "title": "Catalog targets: >= 250 strategies, >= 100 metrics, 20 role profiles",
    "kind": "automatic",
-   "status": "fail",
+   "status": "pass",
    "evidence": [
     "catalog.integration",
     "core.metric_catalog_target",
     "core.quality_probe"
    ],
-   "detail": "strategies: catalog.integration (target 250); metrics 110 (target 100); role profiles 15 (target 20)",
-   "problems": [
-    "role_profiles 15 < 20"
-   ],
+   "detail": "strategies: catalog.integration (target 250); metrics 110 (target 100); role profiles 20 (target 20)",
+   "problems": [],
    "static": false
   },
   {
@@ -534,8 +557,8 @@
   }
  ],
  "scan_scope": {
-  "T10": "3621 tracked files; 118 commit messages",
-  "T11": "3621 tracked files"
+  "T10": "3873 tracked files; 146 commit messages",
+  "T11": "3873 tracked files"
  },
  "owner_criteria": [
   {
@@ -599,7 +622,7 @@
    "unblock": "owner imports the reference exports and records what opened correctly"
   }
  ],
- "technical_gate": "fail",
+ "technical_gate": "pass",
  "release_status": "research preview",
  "good_music_claim": "not permitted",
  "minimum_human_evidence": {
