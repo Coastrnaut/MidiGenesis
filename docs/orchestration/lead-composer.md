@@ -22,8 +22,8 @@ never sent to a provider. Text that references an artist or a song ("in the styl
 - **Narrative roles**: establish, develop, statement, contrast, rise, climax, release and resolve. Each section has
   one narrative sentence.
 - **Energy**: piecewise curves for the shape. The climax is the last CLIMAX section, otherwise the last statement;
-  late climax puts it at 75% or later and wave puts it on the last high section. Mood does not change energy or
-  tension.
+  late climax puts it at 75% or later and wave puts it on the last high section. The mood mapping scales energy and
+  raises tension.
 - **Harmony**: original 4- or 8-bar roman-numeral templates per narrative role. Each ends with the cadence its role
   calls for (authentic, half or plagal) and is emitted with MG-152 cadence goals that the MGL validator confirms.
   Modal keys get absolute chord symbols and no goals.
@@ -41,9 +41,9 @@ The plan passes `mgl::validateSemantics` and compiles.
 - Decisions the lead composer makes become soft constraints owned by `lead_composer`, each with a rationale, plus a
   `narrative` constraint.
 - `checkIntent` measures tempo, key, meter, duration (within 5% or one 4-bar group), genre, form (requested types
-  in order), the energy-shape predicate and exclusions. It records mood, narrative and other
+  in order), the energy-shape predicate and exclusions. It records mood (with its mapping), narrative and other
   kinds without judging them.
-- Conflicts between explicit fields are listed in the plan notes.
+- Conflicts between explicit fields, such as a happy mood with an explicit minor key, are listed in the plan notes.
   The explicit value wins.
 
 ## Delivery

@@ -12,6 +12,7 @@ namespace mg::gen::sph {
 
 namespace {
 using Row = std::vector<int>;
+using Mask = std::vector<std::vector<bool>>;
 }  // namespace
 
 int sampleWeighted(const Row& w, RandomStream& rng) {
@@ -24,6 +25,40 @@ int sampleWeighted(const Row& w, RandomStream& rng) {
     return static_cast<int>(w.size()) - 1;
 }
 
+SuccessorModel stepModel(int states) {
+    SuccessorModel m{states, std::vector<Row>(static_cast<std::size_t>(states))};
+    for (int i = 0; i < states; ++i)
+        for (int d : {-2, -1, 1, 2})
+            if (i + d >= 0 && i + d < states) m.next[static_cast<std::size_t>(i)].push_back(i + d);
+    return m;
+}
+
+Mask backwardFeasible(const SuccessorModel& m, const Mask& allowed, const std::vector<bool>& target) {
+    std::size_t K = allowed.size(), S = static_cast<std::size_t>(m.states);
+    Mask f(K, std::vector<bool>(S, false));
+    if (K == 0) return f;
+    for (std::size_t s = 0; s < S; ++s) f[K - 1][s] = allowed[K - 1][s] && target[s];
+    for (std::size_t k = K - 1; k-- > 0;)
+        for (std::size_t s = 0; s < S; ++s) {
+            if (!allowed[k][s]) continue;
+            for (int n : m.next[s]) if (f[k + 1][static_cast<std::size_t>(n)]) { f[k][s] = true; break; }
+        }
+    return f;
+}
+
+Result<Row> sampleConstrained(const SuccessorModel& m, const Mask& allowed, const std::vector<bool>& target, int start, RandomStream& rng) {
+    using R = Result<Row>;
+    if (allowed.empty() || start < 0 || start >= m.states) return R::fail("stochastic.infeasible", "no steps or start outside the model");
+    auto f = backwardFeasible(m, allowed, target);
+    if (!f[0][static_cast<std::size_t>(start)]) return R::fail("stochastic.infeasible", "the constraints cannot be met from the start state");
+    Row path = {start};
+    for (std::size_t k = 1; k < allowed.size(); ++k) {
+        Row cands;
+        for (int n : m.next[static_cast<std::size_t>(path.back())]) if (f[k][static_cast<std::size_t>(n)]) cands.push_back(n);
+        path.push_back(cands[static_cast<std::size_t>(rng.below(static_cast<std::uint64_t>(cands.size())))]);  // non-empty by feasibility
+    }
+    return path;
+}
 
 const std::vector<Row>& renewalDistributions() {
     static const std::vector<Row> d = {{4, 3, 2, 1}, {1, 4, 1, 2}, {0, 3, 3, 2}};
@@ -78,6 +113,22 @@ int middleChordTone(const Grid& g, Tick t) {
     for (int i = 0; i < P(g); ++i)
         if (isChordTone(g, t, i) && (best < 0 || std::abs(i - P(g) / 2) < std::abs(best - P(g) / 2))) best = i;
     return best;
+}
+
+// Steps of 1 or 2 scale positions; chord tones on downbeats; the last note is a tonic.
+RV constrainedFirstOrder(const Grid& g, RandomStream& rng) {
+    Mask allowed(static_cast<std::size_t>(g.steps), std::vector<bool>(static_cast<std::size_t>(P(g)), true));
+    for (int k = 0; k < g.steps; k += g.N)
+        for (int i = 0; i < P(g); ++i) allowed[static_cast<std::size_t>(k)][static_cast<std::size_t>(i)] = isChordTone(g, g.at(k), i);
+    std::vector<bool> target(static_cast<std::size_t>(P(g)));
+    for (int i = 0; i < P(g); ++i) target[static_cast<std::size_t>(i)] = theory::pc(pitch(g, i)) == theory::pc(g.in.ctx.key.tonic);
+    int start = middleChordTone(g, g.t0);
+    if (start < 0) return RV::fail("stochastic.infeasible", "no chord tone in the register at the start");
+    auto path = sampleConstrained(stepModel(P(g)), allowed, target, start, rng);
+    if (!path) return path.error();
+    Notes out;
+    for (int k = 0; k < g.steps; ++k) out.push_back(mk(g.at(k), g.h, pitch(g, path.value()[static_cast<std::size_t>(k)]), k % g.N == 0 ? 92 : 78));
+    return out;
 }
 
 // Renewal rhythm: i.i.d. inter-onset intervals from one seeded fixture distribution; legato; chord-tone cycle.
@@ -164,7 +215,7 @@ RV durationConditioned(const Grid& g, RandomStream& rng) {
 using Fn = RV (*)(const Grid&, RandomStream&);
 const std::map<std::string, Fn>& builders() {
     static const std::map<std::string, Fn> m = {
-        {"sp_renewal_rhythm", renewalRhythm},
+        {"sp_constrained_first_order", constrainedFirstOrder}, {"sp_renewal_rhythm", renewalRhythm},
         {"sp_correlated_walk", correlatedWalkLine},            {"sp_weighted_grammar", weightedGrammar},
         {"sp_duration_conditioned", durationConditioned},
     };
@@ -195,6 +246,9 @@ RV stochasticPhraseStrategy(const std::string& id, const StrategyInput& in, Rand
 void registerStochasticPhraseStrategies(GeneratorRegistry& r) {
     struct Def { const char* id; const char* name; const char* desc; const char* src; };
     const Def defs[] = {
+        {"sp_constrained_first_order", "Constrained first-order line",
+         "Steps of one or two scale positions sampled forward among successors that can still meet the constraints (chord tones on downbeats, tonic at the end).",
+         "constrained sampling with backward reachability over an unweighted successor relation (no transition matrices)"},
         {"sp_renewal_rhythm", "Renewal rhythm",
          "Independent inter-onset intervals of one to four half beats from a fixed distribution, legato, cycling through chord tones.",
          "discrete renewal process (Smith 1958)"},

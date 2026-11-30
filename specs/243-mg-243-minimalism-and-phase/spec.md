@@ -50,7 +50,7 @@ process cycle is bounded and its length is stated.
 ### User Story 3 - Explicit failures, provenance, history (Priority: P1)
 
 1. **Given** fewer than two bars, a register narrower than 12 semitones, fewer than three half beats per bar, or more than 8192 half-beat steps, **When** a strategy runs, **Then** it fails with a typed error; an unknown id fails with a typed error.
-2. **Given** the catalog after the feature, **Then** the 118 baseline fingerprints and earlier fixtures are unchanged and the catalog grows from 244 to 249.
+2. **Given** the catalog after the feature, **Then** the 118 baseline fingerprints and earlier fixtures are unchanged and the catalog grows from 252 to 257.
 
 ### Edge Cases
 
@@ -68,7 +68,7 @@ process cycle is bounded and its length is stated.
 - **FR-007 (common)**: category `minimalism`, role Lead, version 1; diatonic, inside span and register, velocity 1-127, no duplicate note (same start and pitch); deterministic per seed; work bounded by the step count.
 - **FR-008**: Typed errors `minimalism.infeasible`, `minimalism.budget`, `minimalism.unknown_strategy`.
 - **FR-009**: Each strategy's property fails for the other four and for `additive_process`, `phasing_process`, `isorhythm`, `rg_additive_grouping`, `motif_rhythm_rotation` and `ax_phase_shift` on at least one seed and context.
-- **FR-010**: Generic techniques only: no named composer's work is imitated and no pattern is copied; 118 baseline fingerprints and earlier fixtures unchanged; catalog 244 -> 249; the core stays free of the UI toolkit; no network.
+- **FR-010**: Generic techniques only: no named composer's work is imitated and no pattern is copied; 118 baseline fingerprints and earlier fixtures unchanged; catalog 252 -> 257; the core stays free of the UI toolkit; no network.
 
 ### Key Entities
 
@@ -79,7 +79,7 @@ process cycle is bounded and its length is stated.
 
 - **SC-001**: Cycle computations agree with independent references (standard-library successor, offset enumeration) (100%).
 - **SC-002**: For 5 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, a 12-semitone register, 4/4 without harmony) the generic rules and each property hold (100%) with at least 2 distinct outputs per 5 seeds, and FR-009 holds.
-- **SC-003**: Typed failures (100%); catalog 244 -> 249 without aliases; 118/118 baseline fingerprints unchanged.
+- **SC-003**: Typed failures (100%); catalog 252 -> 257 without aliases; 118/118 baseline fingerprints unchanged.
 
 ## Assumptions
 

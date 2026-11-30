@@ -1,5 +1,5 @@
 {
- "count": 260,
+ "count": 268,
  "fixtures": {
   "additive_meter_riff": {
    "notes": 64,
@@ -1393,10 +1393,58 @@
    "sha256": "0226aae18d891530a84492a43b8b439f007f3c4a2c67216749466775fef4ff30",
    "version": 1
   },
+  "search_bidirectional_phrase": {
+   "notes": 32,
+   "provenance": "Bidirectional (meet-in-the-middle) search (Pohl 1971) for phrase completion; original implementation",
+   "sha256": "ba9fd0dd3303dc4ec15881c8ad606168b179615da29a8adcb82f6dadf2b8a6cc",
+   "version": 1
+  },
+  "search_cadence_target": {
+   "notes": 28,
+   "provenance": "Cadence typology (Caplin 1998, Classical Form) with beam search; original implementation",
+   "sha256": "3a81771b43f297244f2fed19c7ecf7c9e28d3691a335f912d739ba03f2301ca9",
+   "version": 1
+  },
+  "search_dp_smooth": {
+   "notes": 32,
+   "provenance": "Dynamic programming (Bellman 1957) over melodic constraint satisfaction; original implementation",
+   "sha256": "f4cca6c2214d549875e02511046ce88226b247deddf90983050a613f5edc49ef",
+   "version": 1
+  },
+  "search_exact_endpoint": {
+   "notes": 32,
+   "provenance": "Uniform sampling of constrained sequences by path counting; original implementation",
+   "sha256": "16a37d2fed22e69f3cbad6a8d321828f02714c191d193015f62cb36e7a305626",
+   "version": 1
+  },
+  "search_forward_check": {
+   "notes": 32,
+   "provenance": "Forward checking (Haralick & Elliott 1980) with gap-fill rules (Fux 1725; Meyer 1956); original implementation",
+   "sha256": "7a3fa35d4c709b167606301947ebecdfef4f276632073d237dd99891847b08c9",
+   "version": 1
+  },
+  "search_interval_budget": {
+   "notes": 32,
+   "provenance": "Resource-constrained path search (knapsack-style DP) over melodic rules; original implementation",
+   "sha256": "b8ca416dc5c22f67081762f72955554727b5a99b6c2703f0f75b105010b09903",
+   "version": 1
+  },
+  "search_rhythm_conditioned": {
+   "notes": 26,
+   "provenance": "Non-chord-tone practice (passing and neighbour tones; Aldwell & Schachter) as rhythm-dependent constraints; original implementation",
+   "sha256": "bd7f870a1d09352751f43500cb0602108f29536728b02cd83e2a5838ee9a4eab",
+   "version": 1
+  },
   "shepard_ascent": {
    "notes": 174,
    "provenance": "Shepard tones (1964) adapted to MIDI; original implementation",
    "sha256": "e5db0d36545974dd680c68493479e548ff496e5de85f988ec37e9956361174da",
+   "version": 1
+  },
+  "sp_constrained_first_order": {
+   "notes": 64,
+   "provenance": "constrained sampling with backward reachability over an unweighted successor relation (no transition matrices); original implementation",
+   "sha256": "6e165f0bde4457452dbc28e26c20493e020726800f1fe72a4e0477ee35cf0a56",
    "version": 1
   },
   "sp_correlated_walk": {

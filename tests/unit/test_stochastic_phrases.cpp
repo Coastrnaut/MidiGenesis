@@ -20,11 +20,12 @@ using namespace mg::gen;
 using namespace mgtest;
 namespace sph = mg::gen::sph;
 using Row = std::vector<int>;
+using Mask = std::vector<std::vector<bool>>;
 
 namespace {
 
-const std::vector<std::string> kIds = {"sp_renewal_rhythm", "sp_correlated_walk", "sp_weighted_grammar",
-                                       "sp_duration_conditioned"};
+const std::vector<std::string> kIds = {"sp_constrained_first_order", "sp_renewal_rhythm", "sp_correlated_walk",
+                                       "sp_weighted_grammar", "sp_duration_conditioned"};
 const std::vector<std::string> kExisting = {"random_walk_melody", "markov_order1", "poisson_onsets", "brownian_bridge_melody",
                                             "chord_tone_weighted", "is_prime_gap_rhythm"};
 // The finite languages of the grammar and the exact string probabilities (products of normalised rule weights).
@@ -92,6 +93,16 @@ std::string genericViolation(const StrategyInput& in, const std::vector<Note>& v
 using Prop = std::function<bool(const StrategyInput&, const std::vector<Note>&)>;
 std::map<std::string, Prop> properties() {
     std::map<std::string, Prop> m;
+    m["sp_constrained_first_order"] = [](const StrategyInput& in, const std::vector<Note>& v) {
+        auto r = monoRanks(in, v);
+        if (r.empty()) return false;
+        auto sp = scaleIn(in);
+        int N = perBar(in);
+        if (r[0] != middleChordTone(in, sp, barStart(in, 0))) return false;
+        for (std::size_t k = 1; k < r.size(); ++k) { int d = std::abs(r[k] - r[k - 1]); if (d < 1 || d > 2) return false; }
+        for (std::size_t k = 0; k < r.size(); k += static_cast<std::size_t>(N)) if (!chordTone(in, v[k].start, v[k].pitch)) return false;
+        return theory::pc(v.back().pitch) == theory::pc(in.ctx.key.tonic);
+    };
     m["sp_renewal_rhythm"] = [](const StrategyInput& in, const std::vector<Note>& v) {
         if (!legatoCover(in, v)) return false;
         Tick h = halfBeat(in);
@@ -182,6 +193,8 @@ std::string err(const std::string& id, const StrategyInput& in) {
 class TestStochasticPhrases : public QObject {
     Q_OBJECT
 private slots:
+    void backwardFeasibilityOracle();
+    void impossibleConstraintsFail();
     void grammarLanguageAndProbabilities();
     void declaredWeightsAndPersistence();
     void registryContracts();
@@ -192,6 +205,58 @@ private slots:
     void contextChordsAreOnlyRead();
     void baselineFingerprintsUnchanged();
 };
+
+// Hand-made instance: 5 states, steps of 1 or 2, 4 steps, state 0 allowed at step 2 only, target {4}.
+void TestStochasticPhrases::backwardFeasibilityOracle() {
+    auto m = sph::stepModel(5);
+    QCOMPARE(m.next[0], (Row{1, 2}));
+    QCOMPARE(m.next[2], (Row{0, 1, 3, 4}));
+    Mask allowed(4, std::vector<bool>(5, true));
+    allowed[2] = {true, false, false, false, false};  // must pass through state 0 at step 2
+    std::vector<bool> target = {false, false, false, false, true};
+    auto f = sph::backwardFeasible(m, allowed, target);
+    // by hand: step 3 {4}; step 2: 0 -> {1, 2}, no 4 -> nothing feasible; so nothing earlier either
+    for (int k = 0; k < 4; ++k) for (int s = 0; s < 5; ++s) QCOMPARE(bool(f[static_cast<std::size_t>(k)][static_cast<std::size_t>(s)]), k == 3 && s == 4);
+    allowed[2] = {false, false, true, false, false};  // pass through 2 instead: step 2 {2}, step 1 {0, 1, 3, 4}, step 0 all
+    f = sph::backwardFeasible(m, allowed, target);
+    QCOMPARE(f[1], (std::vector<bool>{true, true, false, true, true}));
+    QCOMPARE(f[0], (std::vector<bool>{true, true, true, true, true}));
+    // independent brute force: every sampled path satisfies the constraints, and the feasible set equals the set of
+    // starts from which some path exists (enumeration of all 4^3 successor sequences)
+    for (std::uint64_t seed = 1; seed <= 50; ++seed) {
+        RandomStream rng(seed);
+        auto p = sph::sampleConstrained(m, allowed, target, static_cast<int>(seed % 5), rng);
+        QVERIFY(p.ok());
+        QCOMPARE(p.value().size(), std::size_t(4));
+        QCOMPARE(p.value()[2], 2);
+        QCOMPARE(p.value()[3], 4);
+        for (std::size_t k = 1; k < 4; ++k) { int d = std::abs(p.value()[k] - p.value()[k - 1]); QVERIFY(d == 1 || d == 2); }
+    }
+    for (int s = 0; s < 5; ++s) {
+        bool any = false;
+        std::function<void(int, int)> dfs = [&](int k, int x) {
+            if (!allowed[static_cast<std::size_t>(k)][static_cast<std::size_t>(x)]) return;
+            if (k == 3) { any = any || target[static_cast<std::size_t>(x)]; return; }
+            for (int n : m.next[static_cast<std::size_t>(x)]) dfs(k + 1, n);
+        };
+        dfs(0, s);
+        QCOMPARE(bool(f[0][static_cast<std::size_t>(s)]), any);
+    }
+}
+
+void TestStochasticPhrases::impossibleConstraintsFail() {
+    auto m = sph::stepModel(5);
+    Mask allowed(3, std::vector<bool>(5, true));
+    std::vector<bool> target = {false, false, false, false, true};
+    RandomStream rng(1);
+    // from state 0, two steps of at most 2 reach at most 4: possible; from 0 in one step: impossible
+    QVERIFY(sph::sampleConstrained(m, allowed, target, 0, rng).ok());
+    Mask two(2, std::vector<bool>(5, true));
+    auto r = sph::sampleConstrained(m, two, target, 0, rng);
+    QVERIFY(!r.ok() && r.error().code == "stochastic.infeasible");
+    auto none = sph::sampleConstrained(m, allowed, std::vector<bool>(5, false), 2, rng);
+    QVERIFY(!none.ok() && none.error().code == "stochastic.infeasible");
+}
 
 void TestStochasticPhrases::grammarLanguageAndProbabilities() {
     RandomStream rng(42);

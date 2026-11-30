@@ -1,0 +1,69 @@
+#pragma once
+// MG-222 constrained melody search: a small melodic constraint-satisfaction model, a feasibility oracle and
+// bounded solvers (dynamic programming, forward checking, bidirectional completion, reachability-aware beam,
+// uniform path sampling, interval-budget DP). Pure C++20, deterministic given a RandomStream; no Qt.
+//
+// Provenance: textbook concepts only (CSP formulation and forward checking, Haralick & Elliott 1980; dynamic
+// programming, Bellman 1957; bidirectional search, Pohl 1971; Fux-style melodic rules). Original implementation.
+#include <cstddef>
+#include <vector>
+
+#include "midigenesis/generators/math.h"
+
+namespace mg::gen::search {
+
+inline constexpr int kStepLimit = 2;                  // semitones: a "step" for stepIn/stepOut and gap-fill
+inline constexpr int kMaxBeamWidth = 64;
+inline constexpr int kMaxBudget = 256;                // semitones of motion per phrase
+inline constexpr std::size_t kMaxNodes = 200000;      // forward-checking node budget ceiling
+
+struct SearchSlot {
+    Tick start = 0;
+    Tick duration = 0;            // > 0
+    std::vector<int> allowed;     // candidate MIDI pitches (unary constraints already applied)
+    bool stepIn = false;          // interval into this slot must be <= kStepLimit
+    bool stepOut = false;         // interval out of this slot must be <= kStepLimit
+    int velocity = 85;            // 1..127
+};
+
+struct MelodyProblem {
+    std::vector<SearchSlot> cells;  // ordered, non-overlapping
+    int maxLeap = 7;                // >= 0 semitones between neighbours
+    bool allowRepeats = true;       // false: neighbours must differ
+};
+
+// History-dependent rules enforced by forward checking (not expressible as neighbour constraints).
+struct ForwardCheckOptions {
+    int leapThreshold = 5;                    // |interval| >= threshold must be followed by a contrary step (gap fill)
+    int maxRepeats = 2;                       // at most this many consecutive equal intervals of 0 (i.e. maxRepeats+1 equal pitches forbidden)
+    std::vector<std::size_t> phraseStarts;    // slot indices starting phrases (used by requireLeapPerPhrase)
+    bool requireLeapPerPhrase = false;        // every phrase of >= 4 cells contains a leap >= leapThreshold
+    std::size_t nodeBudget = kMaxNodes;       // assignments tried before search.budget_exhausted (clamped to kMaxNodes)
+};
+
+struct PhraseBand { std::size_t start = 0; int lo = 0; int hi = 0; };  // total |motion| inside the phrase in [lo, hi]
+
+// search.invalid: no cells, a non-positive duration or a negative leap limit.
+Status validate(const MelodyProblem& p);
+// True if pitch a at slot i may be followed by pitch b at slot i + 1.
+bool transitionOk(const MelodyProblem& p, std::size_t i, int a, int b);
+bool satisfies(const MelodyProblem& p, const std::vector<int>& pitches);
+bool feasible(const MelodyProblem& p);
+long double countSolutions(const MelodyProblem& p);
+
+// Exact minimum of sum |interval| (+ seeded per-node noise in [0, noise)) over all satisfying lines.
+Result<std::vector<int>> solveMinCost(const MelodyProblem& p, RandomStream& rng, double noise = 0.0);
+Result<std::vector<int>> solveForwardChecking(const MelodyProblem& p, const ForwardCheckOptions& o, RandomStream& rng);
+bool satisfiesHistory(const MelodyProblem& p, const ForwardCheckOptions& o, const std::vector<int>& pitches);
+Result<std::vector<int>> solveBidirectional(const MelodyProblem& p, RandomStream& rng);
+Result<std::vector<int>> solveBeam(const MelodyProblem& p, int beamWidth, RandomStream& rng);
+Result<std::vector<int>> sampleUniform(const MelodyProblem& p, RandomStream& rng);
+Result<std::vector<int>> solveIntervalBudget(const MelodyProblem& p, const std::vector<PhraseBand>& bands, RandomStream& rng);
+Result<std::vector<int>> solveIntervalBudget(const MelodyProblem& p, const std::vector<std::size_t>& phraseStarts, int lo, int hi, RandomStream& rng);
+
+std::vector<Note> realize(const MelodyProblem& p, const std::vector<int>& pitches);
+
+// Appends the seven MG-222 catalog strategies (search_*). Called at the end of registerBuiltinStrategies.
+void registerConstrainedSearchStrategies(GeneratorRegistry& r);
+
+}  // namespace mg::gen::search

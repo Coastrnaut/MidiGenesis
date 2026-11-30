@@ -1,7 +1,5 @@
 # Feature Specification: MG-222 Constrained melody search
 
-**Withdrawn 2026-11-30 by owner decision: the strategies specified here were removed from the catalog; this specification is kept as a historical record.**
-
 **Feature Branch**: `worktree-agent-ab447a3fe205dd9b9` (spec directory `222-mg-222-constrained-melody-search`)
 
 **Created**: 2026-11-30

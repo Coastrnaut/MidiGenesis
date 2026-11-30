@@ -6,7 +6,7 @@
 |---|---|
 | text | optional free text, compiled locally (MG-064); never sent to a provider; artist/song markers refused |
 | genre | preset id or display name (case-insensitive) |
-| mood | free word; recorded only, sets no musical parameter |
+| mood | free word; mapped words listed in spec Clarifications |
 | tempo | 20..300 BPM |
 | key | tonic pitch class + scale name known to the theory library |
 | meter | numerator 1..32, denominator 1/2/4/8/16/32 |
@@ -18,7 +18,7 @@
 
 ## LeadPlan
 
-title, genre id, mood, mood note, tempo, key, meter, energy shape, target bars, total bars, target and
+title, genre id, mood, mood mapping text, tempo, key, meter, energy shape, target bars, total bars, target and
 planned seconds, climax section index, sections (`PlannedSection`: name, type, narrative role, start bar (0-based),
 bars, energy, energy_to, tension, harmony name, cadence, narrative sentence), ensemble track names, MGL plan, user
 constraints (hard, owner "user"), lead constraints (soft, owner "lead_composer"), notes (decisions, conflicts),
