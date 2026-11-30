@@ -201,6 +201,11 @@ reasoning token count is.
 
 The comparison is conformance only and says nothing about musical quality.
 
+The plan request lists the allowed engine ids per track role (at most 8 per role, all registry members,
+the requested genre's own strategy first) and constrains `tracks[].engine` to those ids in the output
+schema; if a reply still names an unknown id, the repair turn names it and lists the valid ids for that
+role (MG-173 amendment, engine catalogue).
+
 ## Privacy and retention (MG-179)
 
 **What leaves the machine.** Every provider request passes through a redaction wrapper

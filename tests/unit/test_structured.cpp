@@ -3,7 +3,10 @@
 // never model quality. Real-provider behaviour is MG-181.
 #include <QtTest>
 
+#include <algorithm>
+
 #include "midigenesis/ai/structured.h"
+#include "midigenesis/generators/math.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -71,6 +74,11 @@ private slots:
     void fallbackIsOfflineOnly();
     void attemptBoundIsClamped();
     void hostileRepliesAreRejected();
+    void engineCatalogIsValidBoundedAndDeterministic();
+    void planSchemaConstrainsEngineIds();
+    void inventedEngineIsRepairedWithRoleList();
+    void alwaysInventedEngineFallsBackOffline();
+    void engineRepairHintIsBounded();
 };
 
 void TestStructured::schemaValidatorTable() {
@@ -205,7 +213,6 @@ void TestStructured::schemaValidSemanticallyInvalidPlansFail() {
     struct Fault { std::string json; const char* code; };
     const std::vector<Fault> faults = {
         {withField(kGoodPlan, R"("tempo":100)", R"("tempo":999)"), "plan.tempo"},
-        {withField(kGoodPlan, R"("engine":"bass_octave")", R"("engine":"no_such_engine")"), "plan.engine"},
         {withField(kGoodPlan, R"("bars":8)", R"("bars":0)"), "plan.section"},
         {withField(kGoodPlan, R"({"role":"drums","engine":"drums_rock"})", R"({"role":"drums","engine":"drums_rock","instrument":"kazoo-9000"})"), "plan.instrument"},
         {seventeenTracks(), "plan.tracks"},
@@ -356,6 +363,140 @@ void TestStructured::hostileRepliesAreRejected() {
     QCOMPARE(code(parseStructuredReply("{\"a\":\"\xC3\xA9\xE2\x82\xAC\xF0\x9F\x8E\xB5\"}", true)), std::string("OK"));  // valid multi-byte
     QCOMPARE(code(parseStructuredReply(R"({"a":1e999999})", true)), std::string("structured.parse"));        // out of range
     QCOMPARE(code(parseStructuredReply("prose \xFF {\"a\":1}", false)), std::string("structured.no_json"));
+}
+
+// MG-173 amendment (engine catalogue): the model is told which engine ids exist; every listed id is valid.
+void TestStructured::engineCatalogIsValidBoundedAndDeterministic() {
+    const auto& reg = gen::GeneratorRegistry::builtin();
+    for (const char* prompt : {"", "plan", "energetic synthwave track, 128 bpm", "melancholic ambient piece in A minor", "calm piano piece in D major"}) {
+        const EngineCatalog cat = planEngineCatalog(prompt);
+        QCOMPARE(int(cat.roles.size()), int(TrackRole::Other) + 1);
+        for (const auto& [role, ids] : cat.roles) {
+            QVERIFY2(!ids.empty(), roleName(role).c_str());
+            QVERIFY(ids.size() <= kMaxEngineIdsPerRole);
+            for (const auto& id : ids) {
+                QVERIFY2(reg.contains(id) && reg.enabled(id), id.c_str());
+                QCOMPARE(std::count(ids.begin(), ids.end(), id), std::ptrdiff_t(1));
+            }
+        }
+        const std::string sys = planSystemPrompt(prompt);
+        QCOMPARE(sys, planSystemPrompt(prompt));  // deterministic
+        // Every id listed after the catalogue header is a registry member, one line per role.
+        const auto at = sys.find("Allowed engine ids by role:");
+        QVERIFY(at != std::string::npos);
+        const std::string list = sys.substr(at, sys.find("\nNever") - at);
+        int lines = 0;
+        std::size_t pos = list.find('\n');
+        while (pos != std::string::npos) {
+            const auto next = list.find('\n', pos + 1);
+            const std::string line = list.substr(pos + 1, next == std::string::npos ? std::string::npos : next - pos - 1);
+            const auto colon = line.find(": ");
+            QVERIFY2(colon != std::string::npos, line.c_str());
+            QVERIFY(roleFromName(line.substr(0, colon)).ok());
+            const std::string rest = line.substr(colon + 2) + ", ";
+            for (std::size_t b = 0, e = rest.find(", "); e != std::string::npos; b = e + 2, e = rest.find(", ", b))
+                QVERIFY2(reg.contains(rest.substr(b, e - b)), line.c_str());
+            ++lines;
+            pos = next;
+        }
+        QCOMPARE(lines, int(TrackRole::Other) + 1);
+    }
+    QCOMPARE(planSystemPrompt(), planSystemPrompt(""));
+    // The requested genre's own strategy comes first for its roles.
+    const EngineCatalog synth = planEngineCatalog("energetic synthwave track, 128 bpm");
+    QCOMPARE(synth.genre, std::string("synthwave"));
+    QCOMPARE(synth.forRole(TrackRole::Drums).front(), std::string("drums_rock"));
+    QCOMPARE(synth.forRole(TrackRole::Lead).front(), std::string("contour_wave"));
+    const EngineCatalog amb = planEngineCatalog("melancholic ambient piece in A minor");
+    QCOMPARE(amb.genre, std::string("ambient"));
+    QCOMPARE(amb.forRole(TrackRole::Pad).front(), std::string("ambient_texture"));
+    QVERIFY(planEngineCatalog("calm piano piece").genre.empty());
+}
+
+void TestStructured::planSchemaConstrainsEngineIds() {
+    for (const char* prompt : {"", "energetic synthwave track, 128 bpm"}) {
+        const Json schema = planOutputSchema(prompt);
+        const auto rep = checkProviderSchema(schema);
+        QVERIFY2(rep.ok, rep.problems.empty() ? "" : rep.problems.front().c_str());
+        QCOMPARE(rep.optionalParameters, 8);  // unchanged by the amendment
+        QCOMPARE(rep.unionParameters, 0);
+        const Json& engine = schema["properties"]["tracks"]["items"]["properties"]["engine"];
+        QCOMPARE(engine["type"].asString(), std::string("string"));
+        QVERIFY(engine["enum"].isArray());
+        std::vector<std::string> ids;
+        for (const auto& e : engine["enum"].asArray()) ids.push_back(e.asString());
+        QVERIFY(std::is_sorted(ids.begin(), ids.end()));
+        QVERIFY(ids == planEngineCatalog(prompt).allIds());
+        QVERIFY(ids.size() <= kMaxEngineIdsPerRole * (std::size_t(TrackRole::Other) + 1));
+        QVERIFY(schema.dump().size() < 8192);
+        QVERIFY(schema == planOutputSchema(prompt));  // deterministic
+    }
+    // Invented ids are now schema violations naming the field; the semantic check stays strict on its own.
+    const Json invented = parse(withField(kGoodPlan, R"("engine":"bass_octave")", R"("engine":"no_such_engine")"));
+    const auto viol = validateJsonSchema(invented, planOutputSchema());
+    QVERIFY(viol.has_value());
+    QCOMPARE(viol->path, std::string("/tracks/1/engine"));
+    auto semantic = planFromJson(invented);
+    QVERIFY(!semantic.ok());
+    QCOMPARE(semantic.error().code, std::string("plan.engine"));
+    QVERIFY(!validateJsonSchema(parse(kGoodPlan), planOutputSchema()).has_value());
+}
+
+void TestStructured::inventedEngineIsRepairedWithRoleList() {
+    const std::string invented = withField(kGoodPlan, R"({"role":"drums","engine":"drums_rock"})", R"({"role":"drums","engine":"synthwave_pulse_kick"})");
+    const std::string prompt = "energetic synthwave track, 128 bpm";
+    for (const auto& caps : {constrainedCaps(), unconstrainedCaps()}) {
+        ScriptedModelProvider p("mock", caps, {reply(invented), reply(kGoodPlan)});
+        StructuredResult rep;
+        auto plan = requestPlanStructured(p, prompt, {}, &rep);
+        QVERIFY2(plan.ok(), plan.ok() ? "" : plan.error().message.c_str());
+        QCOMPARE(rep.attempts, 2);
+        QCOMPARE(int(rep.failures.size()), 1);
+        QVERIFY2(rep.failures[0].find("/tracks/0/engine") != std::string::npos, rep.failures[0].c_str());
+        QVERIFY(p.lastRequest().system.find("Allowed engine ids by role:") != std::string::npos);
+        const std::string& repair = p.lastRequest().turns.back().text;
+        QVERIFY2(repair.find("Track 0 (drums): engine 'synthwave_pulse_kick' is not a valid engine id") != std::string::npos, repair.c_str());
+        std::string drums;
+        const EngineCatalog cat = planEngineCatalog(prompt);
+        for (const auto& id : cat.forRole(TrackRole::Drums)) drums += (drums.empty() ? "" : ", ") + id;
+        QVERIFY2(repair.find("use exactly one of: " + drums + ".") != std::string::npos, repair.c_str());
+        QVERIFY(repair.find("Track 1") == std::string::npos);  // valid tracks are not named
+        QVERIFY(repair.size() < 3000);
+    }
+}
+
+void TestStructured::alwaysInventedEngineFallsBackOffline() {
+    const std::string invented = withField(kGoodPlan, R"({"role":"lead","engine":"contour_wave"})", R"({"role":"lead","engine":"gentle_piano"})");
+    const std::string prompt = "calm piano piece in D major, 2 minutes";
+    ScriptedModelProvider p("local-mock", unconstrainedCaps(), {reply(invented)});
+    FallbackReport rep;
+    auto plan = planWithStructuredFallback(&p, prompt, 7, &rep);
+    QVERIFY(plan.ok());
+    QVERIFY(!rep.usedProvider);
+    QCOMPARE(p.calls(), 2);
+    QVERIFY(rep.note.find("algorithmic fallback") != std::string::npos);
+    QCOMPARE(plan.value().provenance, std::string("algorithmic"));
+    QVERIFY(p.lastRequest().turns.back().text.find("'gentle_piano' is not a valid engine id") != std::string::npos);
+    FallbackReport offline;  // the fallback is exactly the offline planner
+    QVERIFY(planToJson(plan.value()) == planToJson(planWithStructuredFallback(nullptr, prompt, 7, &offline).value()));
+}
+
+void TestStructured::engineRepairHintIsBounded() {
+    const EngineCatalog cat = planEngineCatalog("plan");
+    const std::string hint = engineRepairHint(parse(withField(kGoodPlan, R"("engine":"bass_octave")", R"("engine":"neural:old")")), cat);
+    QVERIFY2(hint.find("Track 1 (bass): engine 'neural:old' is not a valid engine id") != std::string::npos, hint.c_str());
+    QVERIFY(engineRepairHint(parse(kGoodPlan), cat).empty());
+    QVERIFY(engineRepairHint(parse("{}"), cat).empty());
+    // Hostile ids are clipped and sanitised; at most four tracks are named.
+    std::string tracks;
+    for (int i = 0; i < 6; ++i) tracks += std::string(i ? "," : "") + R"({"role":"lead","engine":"bad\" id )" + std::string(200, 'z') + R"("})";
+    const std::string many = withField(kGoodPlan, R"([{"role":"drums","engine":"drums_rock"},{"role":"bass","engine":"bass_octave"},{"role":"lead","engine":"contour_wave"}])",
+                                       "[" + tracks + "]");
+    const std::string h = engineRepairHint(parse(many), cat);
+    QVERIFY(h.find("Track 3") != std::string::npos);
+    QVERIFY(h.find("Track 4") == std::string::npos);
+    QVERIFY(h.find('"') == std::string::npos);
+    QVERIFY(h.find(std::string(65, 'z')) == std::string::npos);
 }
 
 QTEST_GUILESS_MAIN(TestStructured)

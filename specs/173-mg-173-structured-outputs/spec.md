@@ -21,6 +21,30 @@ provider, real keys, spending and the real call (MG-181).
 - Q: How is enum letter-case drift handled? → A: Before validation, a string whose value differs from exactly one allowed `enum`/`const` value only by letter case is replaced by the schema spelling; ambiguous or unmatched strings fail validation.
 - Q: How is the acceptance demonstrated without a real model? → A: Core tests use the scripted provider declaring structured-output support with five schema-valid but semantically invalid plans (tempo 999, unknown engine, 0 bars, unknown instrument, 17 tracks) and count provider calls; a Qt test checks the Claude request body carries `output_config.format` against a 127.0.0.1 mock.
 
+### Amendment 2026-11-30 (engine catalogue)
+
+Trigger: the MG-128 real local run (`.autonomy/evidence/MG-128/real-run/20261130T180734Z/`) returned schema-valid
+plans whose `tracks[].engine` ids were invented, because the plan prompt asked for a "catalog strategy id" without
+listing any and the schema left the field free text; every repair failed the same way. Defaults chosen:
+
+- Q: How does the model learn the valid engine ids? -> A: `planSystemPrompt(prompt)` lists, for every track role, at
+  most 8 (`kMaxEngineIdsPerRole`) ids from `planEngineCatalog(prompt)`: the strategy of the genre preset named in the
+  prompt, then the strategies all genre presets use for the role, then the planner default for the role, then
+  registry strategies that declare the role (registry order). Every id is an enabled `GeneratorRegistry::builtin()`
+  member; the list is deterministic for a prompt. `planSystemPrompt()` is the genre-neutral catalogue.
+- Q: Is the engine constrained in the schema? -> A: Yes, `planOutputSchema(prompt)` sets `tracks[].engine` to an
+  `enum` of the catalogue union (sorted). Per-role variants would need `anyOf` over track objects and would exceed
+  the documented 24 optional-parameter limit, so the enum is the union; the optional/union counts stay 8/0 and the
+  schema stays within the documented subset. The semantic validator is unchanged and still rejects any id outside
+  the registry; the offline fallback is unchanged.
+- Q: What does a repair say about a bad engine? -> A: `requestStructured` accepts an optional repair hint; for plans,
+  `engineRepairHint` names each rejected engine id (at most 4 tracks; id clipped to 64 characters and reduced to
+  id characters) with the allowed ids for that track's role, appended to the repair turn. The legacy `requestPlan`
+  path uses the same prompt and hint.
+- Note: an unknown engine id is now a schema violation (`/tracks/N/engine`), no longer a schema-valid semantic
+  fault; the semantic-failure fixture list keeps four plans (tempo, bars, instrument, 17 tracks) and the engine
+  rejection by `planFromJson` is tested directly.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A model plan is only used when it is truly valid (Priority: P1)
