@@ -560,6 +560,20 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Each bar stretches its first half and compresses its second by the same time, so bar lines never move. |  |  |  |  |  |  |
 | 277 | `ex_ensemble_timing` | Coordinated ensemble timing | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `c471c773c8f0` |
 |  |  | A line and an octave-lower beat voice share small seeded timing deviations off the bar lines, realigning at each bar. |  |  |  |  |  |  |
+| 278 | `tr_pivot_bridge` | Harmonic pivot bridge | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `8afad1eafdaf` |
+|  |  | The window outlines one diatonic triad shared with the chord before it and the arrival chord, ending on an arrival tone. |  |  |  |  |  |  |
+| 279 | `tr_rhythmic_thinning` | Rhythmic thinning | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `797055e964f8` |
+|  |  | Window inter-onset gaps double every two notes (1, 1, 2, 2, 4, 4 half beats) into the boundary. |  |  |  |  |  |  |
+| 280 | `tr_motif_pickup` | Motif pickup | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `fa7ad3f5cc6b` |
+|  |  | After a rest the opening motif's rhythm and steps return as a pickup ending a step from the arrival root. |  |  |  |  |  |  |
+| 281 | `tr_drum_fill` | Drum fill | 1 | transition | drums | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `768a7853f702` |
+|  |  | A hi-hat, bass drum and snare groove, then a quarter-beat tom fill descending high to low with rising velocity. |  |  |  |  |  |  |
+| 282 | `tr_dropout` | Dropout | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `c08653a32766` |
+|  |  | A beat foundation under a half-beat upper line; in the window the upper line drops out and the foundation continues. |  |  |  |  |  |  |
+| 283 | `tr_register_sweep` | Register sweep | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `cbb8a05f36e3` |
+|  |  | A stepwise scale run through the window ending on the top or bottom of the register at the boundary. |  |  |  |  |  |  |
+| 284 | `tr_energy_ramp` | Energy ramp | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `59c14b2e0204` |
+|  |  | Quarter-beat notes with velocities rising to 120 and a pitch line that never falls, building into the boundary. |  |  |  |  |  |  |
 
 ## Counts by category
 
@@ -597,7 +611,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - technique: 2
 - texture: 2
 - tonal: 6
-- transition: 1
+- transition: 8
 - voice_leading: 6
 
-Total: 277 strategies.
+Total: 284 strategies.

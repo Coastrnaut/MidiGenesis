@@ -34,6 +34,7 @@
 #include "midigenesis/generators/orchestration_textures.h"
 #include "midigenesis/generators/instrument_idioms.h"
 #include "midigenesis/generators/expression_generation.h"
+#include "midigenesis/generators/transition_generation.h"
 
 namespace mg::gen {
 
@@ -839,6 +840,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     ot::registerOrchestrationTextureStrategies(r);     // MG-246
     ii::registerInstrumentIdiomStrategies(r);          // MG-247
     ex::registerExpressionStrategies(r);               // MG-248
+    tr::registerTransitionStrategies(r);               // MG-249
 }
 
 }  // namespace mg::gen
