@@ -37,8 +37,7 @@ HTTPS providers such as the Claude API). See [security](docs/security.md).
 
 ## Status
 
-Version 0.1.0, native Windows x64. The [AutoCreator plan](autocreator.md) defines 301 cumulative features: 136
-historical round-1 features and 165 round-2 features. Gate states live in
+Version 0.1.0, native Windows x64. The [AutoCreator plan](autocreator.md) defines 581 cumulative features: 136 Round 1, 165 Round 2 and 280 new Round 3 features. Studio 2.0 is planned: durable song workspaces, recoverable AI tasks, branching history, a layered piano roll and switchable AI-first/pro workspaces. New features are pending, not implemented. Gate states live in
 [`.autonomy/ledger.json`](.autonomy/ledger.json); every feature with its tests and evidence is listed in
 [feature evidence](docs/guides/feature-evidence.md), and the owner's open decisions in the
 [owner review](docs/round2-owner-review.md). Hosted Windows CI (GitHub Actions) builds and tests every push to main.
@@ -47,8 +46,8 @@ historical round-1 features and 165 round-2 features. Gate states live in
 
 | Area | State |
 |---|---|
-| Still being implemented | MCP host configuration, tool fuzzing and quotas, tool-count target and end-to-end host run (MG-198..MG-201); agent coordination, critique iteration, context compression and the composer session UI (MG-218..MG-221); provider studio and composer workbench (MG-292, MG-293); MIDI production enhancements (MG-295); offline and cloud regression (MG-297, MG-298); packaging and licensing (MG-299) |
-| Real provider runs | A real local-model run is recorded (MG-128). A real Claude API smoke run is owner-run and pending (MG-181) |
+| Still being implemented | Round 3 Studio 2.0 (MG-302..MG-581); complete Round 2 reconciliation MG-301 if still pending. See the live feature evidence. |
+| Real provider runs | See MG-181 and MG-298 for recorded provider smoke evidence; full-song comparison and listening are separate checks |
 | Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
 | DAW import | Never observed: no DAW on the reference host. See [DAW compatibility](docs/guides/daw-compatibility.md) |
 | Packaging | The release candidate on a clean machine is blocked (MG-135); no release has been published |
