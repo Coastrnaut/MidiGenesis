@@ -1,0 +1,15 @@
+{
+  "schema": "midigenesis.lab.brief",
+  "version": 1,
+  "id": "c08_drums_syncopation_band",
+  "question": "Follow-up to c03: no drum pattern met both electronic bands; the onset-entropy band (0.976..1.0) was calibrated on whole arrangements. Does the electronic syncopation band alone hold for drum strategies?",
+  "hypothesis": "Grid-based drum patterns fall inside the electronic syncopation band on their own.",
+  "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+  "seed": 255,
+  "bars": 8,
+  "targets": [
+    {"calibratedStyle": "electronic", "metrics": ["rhythm.syncopation"]}
+  ],
+  "space": {"category": "drums", "role": "drums", "maxStrategies": 13, "samples": 2, "seeds": [1, 2]},
+  "budget": 52
+}

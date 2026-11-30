@@ -1,0 +1,16 @@
+{
+  "schema": "midigenesis.lab.brief",
+  "version": 1,
+  "id": "c04_sequence_stepwise",
+  "question": "Can integer-sequence strategies produce a mostly stepwise lead line with a moderate range (explicit bands)?",
+  "hypothesis": "Some sequence mappings (for example slowly varying sequences) give a stepwise ratio of at least 0.6 with a range of at most about an octave and a half.",
+  "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+  "seed": 255,
+  "bars": 8,
+  "targets": [
+    {"metric": "melody.stepwise_ratio", "low": 0.6, "high": 1.0},
+    {"metric": "pitch.range_semitones", "low": 0.2, "high": 0.6}
+  ],
+  "space": {"category": "sequence", "role": "lead", "maxStrategies": 24, "samples": 2, "seeds": [1, 2]},
+  "budget": 96
+}

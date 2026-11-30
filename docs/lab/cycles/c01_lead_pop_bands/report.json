@@ -1,0 +1,1615 @@
+{
+ "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+ "bars": 8,
+ "brief": "c01_lead_pop_bands",
+ "budget": 63,
+ "candidates": [
+  {
+   "fingerprint": "c3a078e29332b67e7a30c63ba9a0d89ae096903f86edf2c9d07a50e6f8047f73",
+   "front": 15,
+   "id": "c01_lead_pop_bands-000",
+   "insideAll": false,
+   "notes": 50,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 30,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5166666666666667,
+    0.5510204081632653
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e0d4b3daa8a6ce2a4f60e75044091caf724aa42cc998b695e40f6955818050c0",
+   "front": 15,
+   "id": "c01_lead_pop_bands-001",
+   "insideAll": false,
+   "notes": 52,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 32,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5166666666666667,
+    0.5098039215686274
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "084f4b2c62dbd423f783e04221f2b5c38eed9173b40656b0b311c0e9ac58900a",
+   "front": 15,
+   "id": "c01_lead_pop_bands-002",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 33,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5166666666666667,
+    0.46
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "5fc4288e62ccb782169abb3a9c189d1120e7f4084d0a65694f1e402ffa72c947",
+   "front": 12,
+   "id": "c01_lead_pop_bands-003",
+   "insideAll": false,
+   "notes": 76,
+   "objectives": [
+    0.0,
+    0.0923076923076922
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.0858262267050297
+   },
+   "rank": 27,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5166666666666667,
+    0.21333333333333335
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "898a4f5792d4f14aeb36ccc3380e0f819e8edf1a85630d2a62a9e7bbae8d1daf",
+   "front": 15,
+   "id": "c01_lead_pop_bands-004",
+   "insideAll": false,
+   "notes": 76,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.0858262267050297
+   },
+   "rank": 34,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5166666666666667,
+    0.28
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c9d1eabb13f42342539a3578278b98086417bde89ea12cca23be1e3748c0fb68",
+   "front": 14,
+   "id": "c01_lead_pop_bands-005",
+   "insideAll": false,
+   "notes": 83,
+   "objectives": [
+    0.0,
+    0.03051907442151347
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.0858262267050297
+   },
+   "rank": 29,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5166666666666667,
+    0.21951219512195122
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "ed5d474252386650933ccb1dad5fe0aa88bbee34a7bcd56a50b2ccb0bb490a5f",
+   "front": 15,
+   "id": "c01_lead_pop_bands-006",
+   "insideAll": false,
+   "notes": 50,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.17245428393858775
+   },
+   "rank": 35,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5166666666666667,
+    0.5306122448979592
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "cfe791833300cf94beab05505c3f2c0433e460fd3526d9e34fd084fae56d66b3",
+   "front": 15,
+   "id": "c01_lead_pop_bands-007",
+   "insideAll": false,
+   "notes": 47,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.17245428393858775
+   },
+   "rank": 36,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5166666666666667,
+    0.6086956521739131
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3bde7c5baa1bcda9d0c60921e17623ce409f93e96a71fa4a4c919404177c16b4",
+   "front": 15,
+   "id": "c01_lead_pop_bands-008",
+   "insideAll": false,
+   "notes": 45,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.17245428393858775
+   },
+   "rank": 37,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5166666666666667,
+    0.5909090909090909
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "726bdc3975c7bdf85b4bc6351baf556c52dcdbc2a2e26582911be971bec5efa3",
+   "front": 15,
+   "id": "c01_lead_pop_bands-009",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 38,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5166666666666667,
+    0.24
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "6319886600e9c2efe5d1ec595dabc10df59bc8cb77f13f688fb308e7081c0abf",
+   "front": 15,
+   "id": "c01_lead_pop_bands-010",
+   "insideAll": false,
+   "notes": 49,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 39,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5166666666666667,
+    0.25
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "dca79ce4de35e8c8e7a1345014f5f43be984b6c4e282191adc3ad08de598cdd6",
+   "front": 15,
+   "id": "c01_lead_pop_bands-011",
+   "insideAll": false,
+   "notes": 53,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 40,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5166666666666667,
+    0.23076923076923078
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "47bfd78df5259ce0a947c696c6ab756953810c969168d19b4370ce989fb4236d",
+   "front": 13,
+   "id": "c01_lead_pop_bands-012",
+   "insideAll": false,
+   "notes": 52,
+   "objectives": [
+    0.0,
+    0.0687782805429864
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.39580549993692593
+   },
+   "rank": 28,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5166666666666667,
+    0.21568627450980393
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c062fe29a32bd1a3e9b9369ff7c8dc99153d78297f27bc14ea028fe09ce5178a",
+   "front": 2,
+   "id": "c01_lead_pop_bands-013",
+   "insideAll": false,
+   "notes": 62,
+   "objectives": [
+    0.0,
+    0.91416561580496
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.39580549993692593
+   },
+   "rank": 9,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5166666666666667,
+    0.13114754098360656
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3acac8c59caaa761cd89871b87b7afa10fa1567335bb700f335979ede1a13374",
+   "front": 11,
+   "id": "c01_lead_pop_bands-014",
+   "insideAll": false,
+   "notes": 59,
+   "objectives": [
+    0.0,
+    0.3290893015030948
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.39580549993692593
+   },
+   "rank": 26,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5166666666666667,
+    0.1896551724137931
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3ddaeae21a016be373d7e15755f78dd2541c2aa07fb3c3dba14d42bd03d9e9f3",
+   "front": 15,
+   "id": "c01_lead_pop_bands-015",
+   "insideAll": false,
+   "notes": 43,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.250036137469804
+   },
+   "rank": 41,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5166666666666667,
+    0.2857142857142857
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c01e7d6329ba32799a638469fca764c69c9d9f1673a60725353f918b1fa5de1a",
+   "front": 15,
+   "id": "c01_lead_pop_bands-016",
+   "insideAll": false,
+   "notes": 44,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.250036137469804
+   },
+   "rank": 42,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5166666666666667,
+    0.3023255813953488
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "bca3ca7fc890173b2c5a728638880d22b68a976fa2721ba8ed0275e16dc2c66e",
+   "front": 9,
+   "id": "c01_lead_pop_bands-017",
+   "insideAll": false,
+   "notes": 49,
+   "objectives": [
+    0.0,
+    0.5589743589743591
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.250036137469804
+   },
+   "rank": 24,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5166666666666667,
+    0.16666666666666666
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "f9059fef3469e46fde73b9f5c8fa1a65a05c3b0ab61a4611598a8729849ce29d",
+   "front": 8,
+   "id": "c01_lead_pop_bands-018",
+   "insideAll": false,
+   "notes": 58,
+   "objectives": [
+    0.0,
+    0.6466936572199731
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 22,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.48333333333333334,
+    0.15789473684210525
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "87761cbcb2b3edc367498bf9c0788e17ae27c87002d5c07e4c43b9089992ef08",
+   "front": 15,
+   "id": "c01_lead_pop_bands-019",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 43,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.48333333333333334,
+    0.26
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "df28f372f884fa302d98894f41296b90cb31f4de629b28288af5dd701d0ad47e",
+   "front": 15,
+   "id": "c01_lead_pop_bands-020",
+   "insideAll": false,
+   "notes": 48,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 44,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.5166666666666667,
+    0.3191489361702128
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "6bf553362132d04d39e95db12dfbbce7e13aa73d3a225f6dd1161b8d13efab02",
+   "front": 15,
+   "id": "c01_lead_pop_bands-021",
+   "insideAll": false,
+   "notes": 56,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.35627622829329836
+   },
+   "rank": 45,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.48333333333333334,
+    0.23636363636363636
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "cf2a712b8b62f79e7e64b9363fe2f3c85c3cd007bae1a048b5a1412ec8a7cbc6",
+   "front": 8,
+   "id": "c01_lead_pop_bands-022",
+   "insideAll": false,
+   "notes": 58,
+   "objectives": [
+    0.0,
+    0.6466936572199731
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.35627622829329836
+   },
+   "rank": 23,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.48333333333333334,
+    0.15789473684210525
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "6b6ce7304867de7a8435ad643c56b7871471b00d788f1650842cb813e3053f42",
+   "front": 15,
+   "id": "c01_lead_pop_bands-023",
+   "insideAll": false,
+   "notes": 50,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.35627622829329836
+   },
+   "rank": 46,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.5166666666666667,
+    0.24489795918367346
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e6225a8668f8c47338bd5291cfb90301ad3a709b22f7a2381ea0250435694ff2",
+   "front": 0,
+   "id": "c01_lead_pop_bands-024",
+   "insideAll": false,
+   "notes": 98,
+   "objectives": [
+    0.0,
+    1.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.17817811079792972
+   },
+   "rank": 1,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.48333333333333334,
+    0.041237113402061855
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "bfbbd849652f1a8e52e14271c87e04ebd06aa83ad09eee44d14db067f4a52aa2",
+   "front": 0,
+   "id": "c01_lead_pop_bands-025",
+   "insideAll": false,
+   "notes": 97,
+   "objectives": [
+    0.0,
+    1.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.17817811079792972
+   },
+   "rank": 3,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.48333333333333334,
+    0.0625
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c96015bbd4d49d72a8e772088ad9144b6ca79dea87c1927b1631c4c9df86b88d",
+   "front": 0,
+   "id": "c01_lead_pop_bands-026",
+   "insideAll": false,
+   "notes": 88,
+   "objectives": [
+    0.0,
+    1.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.17817811079792972
+   },
+   "rank": 4,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.5166666666666667,
+    0.08045977011494253
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "1748b01ccaaf994c67964d8048ff95e910a2e654a46a05c4c3293a39e38b960d",
+   "front": 6,
+   "id": "c01_lead_pop_bands-027",
+   "insideAll": false,
+   "notes": 52,
+   "objectives": [
+    0.0,
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 13,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.11666666666666667,
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "d3f88580eca5be63401477586ba9029e37affaed65095c3dd27fa9e16f9e5938",
+   "front": 6,
+   "id": "c01_lead_pop_bands-028",
+   "insideAll": false,
+   "notes": 54,
+   "objectives": [
+    0.0,
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 15,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.08333333333333333,
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "bed86a90e50971457dbe62e8aefc643a7e57bf9ba44e187bbea93b2bc0c4bdbe",
+   "front": 3,
+   "id": "c01_lead_pop_bands-029",
+   "insideAll": false,
+   "notes": 52,
+   "objectives": [
+    0.0,
+    0.8832579185520363
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 10,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.11666666666666667,
+    0.0196078431372549
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "316c60fef1245ea3de7b2e235ffb88939d4fb5b462f6e418200e28ce4b8e8018",
+   "front": 4,
+   "id": "c01_lead_pop_bands-030",
+   "insideAll": false,
+   "notes": 75,
+   "objectives": [
+    0.0,
+    0.8223146223146224
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.07310437324024321
+   },
+   "rank": 11,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.11666666666666667,
+    0.013513513513513514
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "51d707c13941f3ebd6896174d954abe2cdd4055963d99640c2627b7e2eb71cb8",
+   "front": 1,
+   "id": "c01_lead_pop_bands-031",
+   "insideAll": false,
+   "notes": 76,
+   "objectives": [
+    0.0,
+    0.9538461538461539
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.07310437324024321
+   },
+   "rank": 8,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.08333333333333333,
+    0.02666666666666667
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "938134ab58af85d8d8d43b82d6d9023bd4166f402eb0b7f2c5f711ad1171d945",
+   "front": 6,
+   "id": "c01_lead_pop_bands-032",
+   "insideAll": false,
+   "notes": 77,
+   "objectives": [
+    0.0,
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.07310437324024321
+   },
+   "rank": 16,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.08333333333333333,
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "223796cdbcceebf474f151c91a0a253d1ae864d55d90d57b7b4c87582dcfdf69",
+   "front": 6,
+   "id": "c01_lead_pop_bands-033",
+   "insideAll": false,
+   "notes": 32,
+   "objectives": [
+    0.0,
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.48768811472952395
+   },
+   "rank": 17,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.11666666666666667,
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e45be8e7e7e2df839e26eae2103fe2f71b335f28e15665aa4f18c9732f83f5c8",
+   "front": 6,
+   "id": "c01_lead_pop_bands-034",
+   "insideAll": false,
+   "notes": 36,
+   "objectives": [
+    0.0,
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.48768811472952395
+   },
+   "rank": 18,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.08333333333333333,
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "de34a9d7a393318cb59635e1a203be754f2f17e65660806795fc98c3bb0013b8",
+   "front": 6,
+   "id": "c01_lead_pop_bands-035",
+   "insideAll": false,
+   "notes": 36,
+   "objectives": [
+    0.0,
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.48768811472952395
+   },
+   "rank": 19,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.05,
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "1a282f547bc12ba6915eeb706c0c64436ac6cc40e67fd5ab22afd182fe9b6ebf",
+   "front": 15,
+   "id": "c01_lead_pop_bands-036",
+   "insideAll": false,
+   "notes": 50,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 47,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.5166666666666667,
+    0.6122448979591837
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "69e9b401e8db7af7d11be706bc81f6147189dae1119d271a39371df47ff73af5",
+   "front": 15,
+   "id": "c01_lead_pop_bands-037",
+   "insideAll": false,
+   "notes": 53,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 48,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.5166666666666667,
+    0.5192307692307693
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "ba85999a23a9b8fe9565e236aea21032355c0da068d1bcd1ec8a2f399bfbb358",
+   "front": 15,
+   "id": "c01_lead_pop_bands-038",
+   "insideAll": false,
+   "notes": 49,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 49,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.5166666666666667,
+    0.4791666666666667
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "411a24663ad2994f30fc2a79c5a1e87bd3dcab35dd3496d222f02609832e9f0b",
+   "front": 15,
+   "id": "c01_lead_pop_bands-039",
+   "insideAll": false,
+   "notes": 25,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 1.0,
+    "rest": 0.25539621842508786
+   },
+   "rank": 50,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.45,
+    0.6666666666666666
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "d41b5f2b2c7eb3cef3a5cc7b6f10a64b13c1a543ccdebd0e28236e901d8d03d6",
+   "front": 15,
+   "id": "c01_lead_pop_bands-040",
+   "insideAll": false,
+   "notes": 19,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 1.0,
+    "rest": 0.25539621842508786
+   },
+   "rank": 51,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.45,
+    0.6111111111111112
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e29fe4368a2eae31e893e9071f072de16a67e12ba64923a2b4848c489bc447f4",
+   "front": 15,
+   "id": "c01_lead_pop_bands-041",
+   "insideAll": false,
+   "notes": 25,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 1.0,
+    "rest": 0.25539621842508786
+   },
+   "rank": 52,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.48333333333333334,
+    0.7916666666666666
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "a41c7662eda0587d1058e82ef672e143bac45403b156fc18ab3dd6b46f60c842",
+   "front": 15,
+   "id": "c01_lead_pop_bands-042",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.04478672521895105
+   },
+   "rank": 53,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.5166666666666667,
+    0.58
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "9df53ef31be64995f39349d426a733526506895d6064881341a9ad35b964f97b",
+   "front": 15,
+   "id": "c01_lead_pop_bands-043",
+   "insideAll": false,
+   "notes": 54,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.04478672521895105
+   },
+   "rank": 54,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.5166666666666667,
+    0.5660377358490566
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "699bd514dfce82104794240138a648d9840902cea167950ea5c959b8177b0f55",
+   "front": 15,
+   "id": "c01_lead_pop_bands-044",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.04478672521895105
+   },
+   "rank": 55,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.5166666666666667,
+    0.48
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "301b7c9ebe03c13cca467ba0faf7c7f5598b5c848c9de8ae451b3d594184f6e3",
+   "front": 15,
+   "id": "c01_lead_pop_bands-045",
+   "insideAll": false,
+   "notes": 48,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 56,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.5166666666666667,
+    0.7872340425531915
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "554eb485ff23a3195029f49e6132863d5bf376d5a85fdb7492562d589959c48f",
+   "front": 15,
+   "id": "c01_lead_pop_bands-046",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 57,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.5166666666666667,
+    0.7
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0550bf8978878043b338b33e7f449277c099c1c65fc2b34c898f091847e4f7a7",
+   "front": 15,
+   "id": "c01_lead_pop_bands-047",
+   "insideAll": false,
+   "notes": 49,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 58,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.5166666666666667,
+    0.7291666666666666
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "8205f0efa657184249967c053621fd6dea4b9fe866713df7ea0e02806ea44d08",
+   "front": 15,
+   "id": "c01_lead_pop_bands-048",
+   "insideAll": false,
+   "notes": 67,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.16785651642165267
+   },
+   "rank": 59,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.5166666666666667,
+    0.5909090909090909
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "7d121af5eef93de5906b7d49da3b756c25b8aea6aa95ddbe3045ff1d1ced93b6",
+   "front": 15,
+   "id": "c01_lead_pop_bands-049",
+   "insideAll": false,
+   "notes": 69,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.16785651642165267
+   },
+   "rank": 60,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.5166666666666667,
+    0.6911764705882353
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "d563dea2bfd623e908a953ded0b872e383de0ed461d56e5b90d8be20a5fbd8e6",
+   "front": 15,
+   "id": "c01_lead_pop_bands-050",
+   "insideAll": false,
+   "notes": 69,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.16785651642165267
+   },
+   "rank": 61,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.5166666666666667,
+    0.6323529411764706
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "458ee545507eaad5422a81fb9ca2c8adef2a2d8187024268fc2d30ecf0510d4b",
+   "front": 15,
+   "id": "c01_lead_pop_bands-051",
+   "insideAll": false,
+   "notes": 58,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.4787901963903615
+   },
+   "rank": 62,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.5166666666666667,
+    0.5964912280701754
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "613b0ad143e3d1102cd79125b7d4457e4965c030d9b893d3b4498643a7d38fb7",
+   "front": 15,
+   "id": "c01_lead_pop_bands-052",
+   "insideAll": false,
+   "notes": 58,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.4787901963903615
+   },
+   "rank": 63,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.5166666666666667,
+    0.6666666666666666
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "44c1a126fa758d3e56f5a55b934f73d9d29cf2e4a4cd6dde63e0d4ec21ab9665",
+   "front": 15,
+   "id": "c01_lead_pop_bands-053",
+   "insideAll": false,
+   "notes": 67,
+   "objectives": [
+    0.0,
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.4787901963903615
+   },
+   "rank": 31,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.5166666666666667,
+    0.5757575757575758
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3a8172b4cdf072bcaddb60c7e2cfb1661f48034dc4d8de3c09146b5dfe2a7d42",
+   "front": 5,
+   "id": "c01_lead_pop_bands-054",
+   "insideAll": false,
+   "notes": 62,
+   "objectives": [
+    0.0,
+    0.7502311895754519
+   ],
+   "params": {
+    "amount": 0.4
+   },
+   "rank": 12,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.5166666666666667,
+    0.14754098360655737
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e03ad4fefbea3854b04bee9d7693e700b6e371b8ae214ca2420dabc76b3b8a52",
+   "front": 0,
+   "id": "c01_lead_pop_bands-055",
+   "insideAll": false,
+   "notes": 63,
+   "objectives": [
+    0.0,
+    1.0
+   ],
+   "params": {
+    "amount": 0.4
+   },
+   "rank": 5,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.5166666666666667,
+    0.0967741935483871
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3f2f8386efdb5b2636b5d78bf59b953fadc78020d50698dc245be5a66d9a1431",
+   "front": 6,
+   "id": "c01_lead_pop_bands-056",
+   "insideAll": false,
+   "notes": 62,
+   "objectives": [
+    0.0,
+    0.6871794871794872
+   ],
+   "params": {
+    "amount": 0.4
+   },
+   "rank": 20,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.5166666666666667,
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "d6d354da58b451e546177a4cf512480b0147838ff94a68fea26de11d5b0ec460",
+   "front": 0,
+   "id": "c01_lead_pop_bands-057",
+   "insideAll": false,
+   "notes": 62,
+   "objectives": [
+    0.0,
+    1.0
+   ],
+   "params": {
+    "amount": 0.32907499282735797
+   },
+   "rank": 6,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.5166666666666667,
+    0.11475409836065574
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e03ad4fefbea3854b04bee9d7693e700b6e371b8ae214ca2420dabc76b3b8a52",
+   "front": 0,
+   "id": "c01_lead_pop_bands-058",
+   "insideAll": false,
+   "notes": 63,
+   "objectives": [
+    0.0,
+    1.0
+   ],
+   "params": {
+    "amount": 0.32907499282735797
+   },
+   "rank": 7,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.5166666666666667,
+    0.0967741935483871
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "f785e61a3f1cd3370a64ee2cedc6ae53adbb56ade436585d209d06d0714a83f6",
+   "front": 6,
+   "id": "c01_lead_pop_bands-059",
+   "insideAll": false,
+   "notes": 58,
+   "objectives": [
+    0.0,
+    0.6871794871794872
+   ],
+   "params": {
+    "amount": 0.32907499282735797
+   },
+   "rank": 14,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.5166666666666667,
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "40faf24b3167e535c2746c40080e7a0a1a816a371bafd44628e19455a3130a9b",
+   "front": 10,
+   "id": "c01_lead_pop_bands-060",
+   "insideAll": false,
+   "notes": 66,
+   "objectives": [
+    0.0,
+    0.37948717948717947
+   ],
+   "params": {
+    "amount": 0.7133971066229597
+   },
+   "rank": 25,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.5166666666666667,
+    0.18461538461538463
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "56420290144406454fa11ed72066fd30ee2d66ff10af7b9c3f35c9cf163e5443",
+   "front": 7,
+   "id": "c01_lead_pop_bands-061",
+   "insideAll": false,
+   "notes": 71,
+   "objectives": [
+    0.0,
+    0.6542124542124543
+   ],
+   "params": {
+    "amount": 0.7133971066229597
+   },
+   "rank": 21,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.5166666666666667,
+    0.15714285714285714
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0626427a74c769e23d006709126d2085aa6631c49183c2b318fb7f698609de41",
+   "front": 0,
+   "id": "c01_lead_pop_bands-062",
+   "insideAll": false,
+   "notes": 68,
+   "objectives": [
+    0.0,
+    1.0
+   ],
+   "params": {
+    "amount": 0.7133971066229597
+   },
+   "rank": 2,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.5166666666666667,
+    0.07462686567164178
+   ],
+   "version": 1
+  }
+ ],
+ "context": "catalog fixture context: D minor, 128 BPM, 4/4, i-VI-III-VII; one track of the candidate's role",
+ "counts": {
+  "combinations": 63,
+  "evaluated": 63,
+  "invalid": 0,
+  "notEvaluated": 0,
+  "refused": 0,
+  "strategies": 7,
+  "unstable": 0,
+  "valid": 63
+ },
+ "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
+ "hypothesis": "Contour strategies with default density produce lead lines whose range and leap ratio sit inside the pop_rock bands for at least one parameter sample and seed.",
+ "question": "Which melody-category strategies, alone on a lead line in the catalog context, fall inside the pop_rock calibrated bands for pitch range and leap ratio?",
+ "schema": "midigenesis.lab.report",
+ "seed": 255,
+ "shortlist": [
+  "c01_lead_pop_bands-024",
+  "c01_lead_pop_bands-062",
+  "c01_lead_pop_bands-025",
+  "c01_lead_pop_bands-026",
+  "c01_lead_pop_bands-055"
+ ],
+ "successful": false,
+ "targets": [
+  {
+   "high": 0.9433333333333334,
+   "low": 0.7633333333333333,
+   "metric": "pitch.range_semitones",
+   "origin": "calibrated:pop_rock",
+   "weight": 1.0
+  },
+  {
+   "high": 0.12256410256410256,
+   "low": 0.031282051282051276,
+   "metric": "interval.leap_ratio",
+   "origin": "calibrated:pop_rock",
+   "weight": 1.0
+  }
+ ],
+ "version": 1
+}

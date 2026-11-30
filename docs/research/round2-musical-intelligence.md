@@ -342,3 +342,18 @@ article text was read; equations are mathematics and were implemented independen
   the follow (chord-tone bass) and rhythm/pitch combination rules are original defaults documented in
   `docs/guides/generator-pipelines.md`.
 - **Limits:** fingerprints and tested identities describe note data only; no listening or quality claim is made.
+
+## Feature notes: MG-255 generator discovery lab
+
+- **Sources:** none new. `feature_map` records S043, S044, S051, S054 and S063 for MG-255. Used for method lineage
+  only: generate-and-test loops over generator parameters (S043, S051), generators as interchangeable functions
+  (S044), and reporting what a system does for creators rather than proxy quality claims (S063). S054 is not relied
+  on by the implementation. Ranking reuses MG-274 (S111); diversity reuses the MG-253 descriptor (S032).
+- **Method:** deterministic enumeration (strategy x parameter sample x seed, budgeted), automated checks (typed
+  refusal, note validity, identical re-run, provenance), symbolic metrics of a single-track composition in the
+  catalog fixture context, MG-273 calibrated or explicit bands as MG-274 target objectives, Pareto ranking with
+  unknowns incomparable, shortlist without MG-253 near-duplicates. Promotion is data in `docs/lab/promoted.json`,
+  never loaded implicitly.
+- **Limits:** calibrated bands describe the project's synthetic calibration pieces, not real-world styles; reviews
+  in committed cycles are the implementing agent's documented reviews, not owner approvals; no listening or
+  quality claim is made. "Claude-assisted" research is recorded as brief authorship only; the lab is offline.

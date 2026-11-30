@@ -1,0 +1,15 @@
+{
+  "schema": "midigenesis.lab.brief",
+  "version": 1,
+  "id": "c01_lead_pop_bands",
+  "question": "Which melody-category strategies, alone on a lead line in the catalog context, fall inside the pop_rock calibrated bands for pitch range and leap ratio?",
+  "hypothesis": "Contour strategies with default density produce lead lines whose range and leap ratio sit inside the pop_rock bands for at least one parameter sample and seed.",
+  "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+  "seed": 255,
+  "bars": 8,
+  "targets": [
+    {"calibratedStyle": "pop_rock", "metrics": ["pitch.range_semitones", "interval.leap_ratio"]}
+  ],
+  "space": {"category": "melody", "role": "lead", "maxStrategies": 7, "samples": 3, "seeds": [1, 2, 3]},
+  "budget": 63
+}

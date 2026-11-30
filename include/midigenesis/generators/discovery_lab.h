@@ -1,0 +1,141 @@
+#pragma once
+// MG-255 generator discovery lab (Qt-free, offline, deterministic, bounded). A research cycle starts from a declarative
+// brief (question, hypothesis, author, target bands on registered symbolic metrics, a search space over registered
+// strategies, a seed and a budget). The lab enumerates a candidate batch (strategy x parameter sample x seed; data
+// only), checks every candidate (typed refusal, valid notes, identical re-run, complete provenance), measures the
+// symbolic metrics of a single-track composition in the catalog fixture context, ranks valid candidates by Pareto
+// fronts against the bands (MG-274, unknowns incomparable), draws a shortlist that skips semantic near-duplicates
+// (MG-253 descriptor) and reports everything with provenance. A cycle is successful when at least one valid candidate
+// lies inside every band. Reviews (data) authorize promotion of shortlisted in-band candidates of successful cycles
+// into an isolated preset collection that nothing in the product reads implicitly.
+//
+// The lab never loads or runs code, launches processes, contacts a model or the network: briefs, reviews and
+// promoted collections are closed-schema JSON, and code-like keys are refused. "Claude-assisted" research is
+// recorded only as authorship provenance of a brief. Values are measurements against stated bands, never quality
+// judgements; no listening is performed or implied.
+//
+// Lineage (register): generate-and-test composition loops (S043, S051), functional taxonomy of generators (S044),
+// creator-relevant reporting without proxy quality claims (S063); ranking S111 via MG-274, diversity S032 via MG-253.
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/generators/math.h"
+
+namespace mg::gen {
+
+inline constexpr const char* kLabBriefSchema = "midigenesis.lab.brief";
+inline constexpr const char* kLabReportSchema = "midigenesis.lab.report";
+inline constexpr const char* kLabReviewSchema = "midigenesis.lab.review";
+inline constexpr const char* kLabPromotedSchema = "midigenesis.lab.promoted";
+inline constexpr int kLabVersion = 1;
+inline constexpr int kLabMaxBudget = 256;
+inline constexpr int kLabMaxStrategies = 32;
+inline constexpr std::size_t kLabMaxSeeds = 8;
+inline constexpr int kLabMaxSamples = 8;
+inline constexpr std::size_t kLabMaxTargets = 6;
+inline constexpr int kLabMaxBars = 16;
+inline constexpr std::size_t kLabShortlist = 5;
+inline constexpr const char* kLabDisclaimer =
+    "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.";
+
+struct LabTarget {
+    std::string metric;
+    double low = 0.0, high = 1.0;  // band on the normalized 0..1 scale
+    double weight = 1.0;
+    std::string origin;            // "explicit" or "calibrated:<style>"
+};
+
+struct LabSpace {
+    std::vector<std::string> strategies;  // explicit ids (optional)
+    std::string category;                 // filter (optional)
+    std::optional<TrackRole> role;        // filter and candidate role (optional; default: the strategy's first role)
+    int maxStrategies = kLabMaxStrategies;
+    int samples = 1;                      // parameter samples per strategy; sample 0 = declared defaults
+    std::vector<std::uint64_t> seeds;     // 1..8
+};
+
+struct LabBrief {
+    std::string id, question, hypothesis, author;
+    std::uint64_t seed = 1;  // parameter sampling
+    int bars = 8;
+    std::vector<LabTarget> targets;  // expanded (calibrated entries become one target per metric)
+    LabSpace space;
+    int budget = 64;
+};
+
+enum class CandidateStatus { Valid, Refused, Invalid, Unstable };
+std::string candidateStatusName(CandidateStatus s);  // valid | refused | invalid | unstable
+
+struct LabCandidate {
+    std::string id;  // <brief>-NNN (enumeration index)
+    std::string strategy;
+    int version = 0;
+    TrackRole role = TrackRole::Lead;
+    std::map<std::string, double> params;  // resolved (every declared parameter)
+    std::uint64_t seed = 0;
+    CandidateStatus status = CandidateStatus::Valid;
+    std::string reason;
+    std::string fingerprint;
+    std::size_t notes = 0;
+    std::vector<std::optional<double>> metricValues;     // per target, normalized; nullopt = unknown
+    std::vector<std::optional<double>> objectiveValues;  // per target (MG-274 Target value); nullopt = unknown
+    int front = -1;        // Pareto front (valid candidates), -1 otherwise
+    std::size_t rank = 0;  // 1-based rank among valid candidates, 0 otherwise
+    bool insideAll = false;
+};
+
+struct LabReport {
+    std::string brief, question, hypothesis, author;
+    std::uint64_t seed = 1;
+    int bars = 8, budget = 0;
+    std::vector<LabTarget> targets;
+    std::size_t strategies = 0, combinations = 0, evaluated = 0, notEvaluated = 0;
+    std::size_t valid = 0, refused = 0, invalid = 0, unstable = 0;
+    bool successful = false;
+    std::vector<LabCandidate> candidates;  // enumeration order
+    std::vector<std::string> shortlist;    // candidate ids, rank order
+    const LabCandidate* candidate(const std::string& id) const;
+};
+
+struct LabDecision { std::string candidate; bool promote = false; std::string note; };
+struct LabReview { std::string cycle, reviewer; std::vector<LabDecision> decisions; };
+
+struct PromotedPreset {
+    std::string cycle, candidate, strategy;
+    int version = 0;
+    TrackRole role = TrackRole::Lead;
+    std::map<std::string, double> params;
+    std::uint64_t seed = 0;
+    int bars = 8;
+    std::string fingerprint, reviewer, note;
+};
+
+// Errors (all "lab.*"): bad_json, bad_schema, bad_version, code_field, unknown_key, bad_id, bad_brief, bad_bars,
+// budget, bad_target, too_many_targets, unknown_metric, not_symbolic, insufficient_calibration, unknown_strategy,
+// disabled_strategy, role_mismatch, empty_space, too_many_strategies, too_many_seeds, too_many_samples, bad_review,
+// review_mismatch, cycle_unsuccessful, unknown_candidate, failed_checks, not_shortlisted, outside_targets,
+// bad_promoted, not_reproduced.
+Result<LabBrief> parseLabBrief(const Json& doc);
+Result<LabBrief> parseLabBriefText(std::string_view text);
+Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg = GeneratorRegistry::builtin());
+Json labReportJson(const LabReport& r);
+std::string labReportMarkdown(const LabReport& r);
+
+Result<LabReview> parseLabReview(const Json& doc);
+// Promote decisions only: the cycle must be successful and every promoted candidate valid, shortlisted and in band.
+Result<std::vector<PromotedPreset>> promoteCandidates(const LabReport& r, const LabReview& review);
+Json promotedJson(const std::vector<PromotedPreset>& presets);
+Result<std::vector<PromotedPreset>> parsePromoted(const Json& doc);
+// Re-runs the preset's strategy in the lab context and compares version and fingerprint.
+Status reproducePreset(const PromotedPreset& p, const GeneratorRegistry& reg = GeneratorRegistry::builtin());
+
+// The input a lab candidate runs with: catalog fixture context and register range of the role, `bars` bars.
+StrategyInput labCandidateInput(const StrategyInfo& info, TrackRole role, int bars, const std::map<std::string, double>& params);
+
+}  // namespace mg::gen

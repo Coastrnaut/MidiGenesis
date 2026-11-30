@@ -1,0 +1,13 @@
+{
+ "cycle": "c03_drums_electronic",
+ "decisions": [
+  {
+   "candidate": "c03_drums_electronic-030",
+   "decision": "reject",
+   "note": "Cycle not successful: syncopation just above the electronic band (0.4545); grid patterns inside the syncopation band have onset entropy below the whole-arrangement band. Follow-up c08 tests the syncopation band alone."
+  }
+ ],
+ "reviewer": "implementing agent (autonomous run, not owner approval)",
+ "schema": "midigenesis.lab.review",
+ "version": 1
+}

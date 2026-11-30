@@ -269,6 +269,17 @@ add_test(NAME catalog.semantic_diversity COMMAND catalog_tool diversity-check "$
 set_tests_properties(catalog.semantic_diversity PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "strategies, 0 violations, report fresh")
 add_test(NAME catalog.semantic_diversity_negative COMMAND catalog_tool diversity-selftest)
 set_tests_properties(catalog.semantic_diversity_negative PROPERTIES PASS_REGULAR_EXPRESSION "diversity selftest: all [0-9]+ defects detected")
+# MG-255: generator discovery lab. Every committed research cycle in docs/lab/cycles is rerun from its brief and must
+# reproduce report.json/report.md exactly, promotions must match docs/lab/promoted.json and reproduce, >= 5 cycles
+# successful; negative self-test with an independent objective/Pareto oracle. Qt-free, every preset.
+add_executable(lab_tool tools/lab_tool.cpp)
+target_link_libraries(lab_tool PRIVATE mg_core)
+mg_apply_flags(lab_tool)
+add_test(NAME catalog.discovery_lab COMMAND lab_tool check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.discovery_lab PROPERTIES TIMEOUT 1200
+    PASS_REGULAR_EXPRESSION "lab check: [0-9]+ cycles reproduced, ([5-9]|[1-9][0-9]+) successful, [0-9]+ promoted presets reproduced, 0 problems")
+add_test(NAME catalog.discovery_lab_negative COMMAND lab_tool selftest)
+set_tests_properties(catalog.discovery_lab_negative PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab selftest: all [0-9]+ defects detected")
 # Every id reachable from the CLI: `midigenesis catalog <id>` fingerprint equals the committed fixture.
 add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
     "-DFIXTURES=${PROJECT_SOURCE_DIR}/docs/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")
