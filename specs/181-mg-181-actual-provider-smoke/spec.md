@@ -163,6 +163,8 @@ single real run.
 
 ## Assumptions
 
+- The product's offline default is unchanged: the smoke is a separate test tool outside the default CTest suite and
+  the studio, and it changes no product setting (lead review amendment 2026-11-30).
 - The fixed brief is "uplifting orchestral cue in C major, 90 seconds" with a fixed seed.
 - The owner has not entered prices; the cost line will read "price not configured".
 - Reasoning effort for the Claude request is set low so internal reasoning does not consume the 2048-token cap
