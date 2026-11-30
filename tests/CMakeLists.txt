@@ -150,6 +150,16 @@ if(MIDIGENESIS_BUILD_QT)
         add_dependencies(${n} mock_worker adversarial_worker sample_extension)
     endforeach()
 
+    # MG-128: hybrid composition harness. hybrid_run needs a live local server and an owner-chosen model, so it is
+    # never run by CTest; its evidence writer/parser is covered by test_hybrid_run against the 127.0.0.1 mock.
+    add_library(mg_hybrid_run STATIC tools/hybrid_run_lib.cpp tools/hybrid_run_lib.h)
+    target_link_libraries(mg_hybrid_run PUBLIC mg_qtsupport mg_core Qt6::Core Qt6::Network)
+    mg_apply_flags(mg_hybrid_run)
+    add_executable(hybrid_run tools/hybrid_run.cpp)
+    target_link_libraries(hybrid_run PRIVATE mg_hybrid_run)
+    mg_apply_flags(hybrid_run)
+    target_link_libraries(test_hybrid_run PRIVATE mg_hybrid_run)
+
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
         get_filename_component(n ${src} NAME_WE)

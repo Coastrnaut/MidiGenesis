@@ -57,7 +57,24 @@ private:
 };
 struct RetryReport { int attempts = 0; std::vector<std::string> failures; };
 Result<SongPlan> requestPlan(PlanProvider& p, const std::string& prompt, int maxAttempts, RetryReport* report = nullptr);
-std::string planSystemPrompt();  // JSON schema instructions sent to models
+std::string planSystemPrompt();  // JSON schema instructions sent to models (genre-neutral engine catalogue)
+
+// MG-173 amendment (engine catalogue): the engine ids a model may name per track role. Every id is an enabled
+// member of gen::GeneratorRegistry::builtin(); the lists are deterministic and bounded. For each role the order is:
+// the strategy of the genre preset named in the prompt (if any), the strategies all genre presets use for that role
+// (preset order), the planner default for the role, then registry strategies declaring the role (registry order).
+inline constexpr std::size_t kMaxEngineIdsPerRole = 8;
+struct EngineCatalog {
+    std::string genre;  // preset id detected in the prompt ("" = none)
+    std::vector<std::pair<TrackRole, std::vector<std::string>>> roles;  // every TrackRole, in enum order
+    const std::vector<std::string>& forRole(TrackRole r) const;
+    std::vector<std::string> allIds() const;  // sorted, unique union of the role lists
+};
+EngineCatalog planEngineCatalog(const std::string& prompt = "");
+std::string planSystemPrompt(const std::string& prompt);  // as above, plus the engine catalogue for this prompt
+// Repair guidance for a rejected plan reply: for each track (bounded) whose engine is not an allowed catalogue id,
+// names the id and lists the allowed ids for that track's role. Empty when every engine is allowed.
+std::string engineRepairHint(const Json& plan, const EngineCatalog& catalog);
 // Offline-safe planning: try the provider (if any) and fall back to the deterministic algorithmic planner.
 struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; };
 struct ConstraintSet;
