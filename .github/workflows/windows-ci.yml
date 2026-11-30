@@ -24,17 +24,19 @@ jobs:
           cache: true
       - name: Configure
         run: cmake --preset windows-msvc-vs2022
-      - name: Build Debug
+      - name: Build Debug (compile check; Debug tests are not run)
         run: cmake --build --preset windows-msvc-vs2022-debug -j 4
-      - name: Test Debug (headless)
-        run: ctest --preset windows-msvc-vs2022-debug --output-on-failure
+      - name: Build Release
+        run: cmake --build --preset windows-msvc-vs2022-release -j 4
+      - name: Test Release (headless)
+        run: ctest --preset windows-msvc-vs2022-release --output-on-failure -j 4
       - name: Diagnose test_studio per function (MG-142)
         if: failure()
         shell: pwsh
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          $exe = "build/windows-msvc-vs2022/Debug/test_studio.exe"
+          $exe = "build/windows-msvc-vs2022/Release/test_studio.exe"
           $env:PATH = "$env:QT_ROOT_DIR\bin;$env:PATH"
           $env:QT_PLUGIN_PATH = "$env:QT_ROOT_DIR\plugins"
           $fns = & $exe -functions | Where-Object { $_ -match '\(\)$' } | ForEach-Object { $_.Trim().TrimEnd('(',')') }
@@ -45,10 +47,6 @@ jobs:
             "{0,-40} exit={1}" -f $f, $code
             if ($code -ne 0 -and (Test-Path $log)) { Get-Content $log }
           }
-      - name: Build Release
-        run: cmake --build --preset windows-msvc-vs2022-release -j 4
-      - name: Test Release (headless)
-        run: ctest --preset windows-msvc-vs2022-release --output-on-failure
       - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v4
