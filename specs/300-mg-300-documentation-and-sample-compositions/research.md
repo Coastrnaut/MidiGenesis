@@ -14,9 +14,9 @@ No external research claims are made; no source register entries are added (S180
 
 ## D3 Count sources (all real tools)
 - strategies: last line of `midigenesis catalog` (`N strategies`).
-- presets: `midigenesis strategies` does not list presets, so the checker counts genre profiles by asking the CLI to generate with an unknown preset? Rejected (relies on an error message). Decision: count unique preset ids accepted by `midigenesis generate` from the strategy browser's preset list if present, else from `catalog` output? Final decision after inspecting the build: see data-model.md "count sources" (resolved during implementation, recorded there).
+- presets: no existing command listed the genre profiles, so MG-300 adds `midigenesis presets` (one row per profile accepted by `generate --preset`, last line `N presets`; CTest `cli.presets`, `cli.presets_rejects_arguments`). Rejected: parsing an error message or the committed genre-profiles page (not the product).
 - metrics: `metric_tool write-docs <tmp>` then the `Registered metrics: **N**` line of the generated catalog (the tool, not the committed file).
-- mgl-constructs: rows of `midigenesis mgl coverage` table.
+- mgl-constructs: the `N constructs` total printed in the header of `midigenesis mgl coverage` (aliases not counted).
 - mcp-tools: `tools/list` over stdio from `midigenesis_mcp` (legacy `initialize` handshake, then `tools/list` with pagination).
 
 ## D4 Removed-model context words
