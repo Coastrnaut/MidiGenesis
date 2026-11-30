@@ -114,6 +114,7 @@ Start with existing 118 strategy registry entries and exact fixture hashes. New 
 - **MG-279 Diversity search:** novelty archive, quality-diversity grid and deterministic crowding as opt-in research candidates; exact toy oracle and diversity report.
 - **MG-280 Local refinement:** region-restricted hill climbing, bounded beam, simulated annealing and Pareto acceptance over the mutation catalog; known-objective tests and preservation audit.
 - **MG-281 Critic-guided evolution:** strict versioned critique schema (offline, mock or model source) converted to localized MG-277 operators with typed rejections; offline critic from MG-272 localization; guided vs uniform random mutation on equal proposal budgets with separate real-provider section (not run: no owner-enabled model critique). Informed by S049 and S050 (fitness design in evolutionary music) and S063 (metric gains are not musical value). Reference fixture: guided mean improvement above random but random wins 5 of 8 seeds; no quality claim.
+- **MG-282 Campaign improvements:** staged campaigns (evolve, offline critique, critic-guided refine, finalize) with per-job budgets, hash-chained checkpoint lineage, artifact verification on resume and finalist export; interrupted-and-resumed runs reproduce the uninterrupted baseline byte for byte. MG-129 campaigns unchanged. Register S049/S050 (long evolutionary sessions); checkpoint design is original engineering.
 
 ## Evolution search literature pending register verification (MG-279, MG-280)
 
