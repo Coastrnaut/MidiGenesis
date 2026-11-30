@@ -4,7 +4,7 @@ Prerequisites: the project toolchain (MSVC, CMake presets, Qt 6, Python 3) as fo
 
 1. Fast checks (default CTest after a Release build):
    `ctest --preset windows-msvc-release -R "offline_probe|evidence_map|offline_smoke"`
-   Expected: 4 tests pass; the self-test prints `offline_probe selftest: OK`.
+   Expected: 5 tests pass; the self-test prints `offline_probe selftest: OK`.
 2. Evidence map of the current tree: `python -I scripts/evidence_map.py check` — lists unmapped (pending) IDs,
    exits 0 unless a passed feature's evidence is broken.
 3. Full regression (opt-in, ~tens of minutes):

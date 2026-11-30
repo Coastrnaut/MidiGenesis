@@ -44,7 +44,7 @@ directory and the system directories, as in `check_package.py --launch`.
 
 Blocking: `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` (both cases) point at a loopback sink that counts and refuses
 every connection, `NO_PROXY` is empty, and inherited variables whose names contain `API_KEY`, `ANTHROPIC`,
-`OPENAI`, `LMSTUDIO`, `TOKEN`, `SECRET`, `PROXY` or `CLAUDE` are removed (names recorded, values never).
+`OPENAI`, `LMSTUDIO`, `TOKEN`, `SECRET`, `PROXY` or `CLAUDE` are removed (the report records only how many; values are never logged).
 The verdict `offline` needs every command to exit as expected with samples > 0, zero violations and zero proxy
 attempts.
 
