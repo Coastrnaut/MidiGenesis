@@ -268,12 +268,70 @@ def profile_mg305(ctx):
     return f"{len(findings)} findings, {len(seen)}/18 heuristics assessed"
 
 
+# ------------------------------------------------------------------------------------------- MG-306 profile
+DAWS = {"Ableton Live 12": ("S320",), "Cubase Pro 16": ("S321",), "Bitwig Studio": ("S323", "S324"),
+        "FL Studio": ("S325",), "Logic Pro": ("S322",)}
+MG306_COLS = ("Convention",) + tuple(DAWS) + ("MidiGenesis decision", "Sources", "Features")
+MG306_ALT = ("ID", "Option", "Description", "Benefits", "Costs", "Decision")
+ALT_DECISIONS = ("adopt", "adopt as option", "reject", "defer")
+NO_COPY = "No vendor screenshots, icons, artwork, manual text or code are reproduced in this note."
+
+
+def profile_mg306(ctx):
+    if NO_COPY not in (section(ctx.text, "## Assets and copying") or ""):
+        ctx.err("Assets and copying section lacks the no-copy statement")
+    by_id = {s.get("id"): s for s in ctx.register.get("sources", []) if isinstance(s, dict)}
+    biblio = {sid for sid, s in by_id.items() if s.get("verification_level") == "bibliographic record"}
+    for ln in ctx.text.splitlines():
+        for sid in sorted(set(f"S{n}" for n in SRC_RE.findall(ln)) & biblio):
+            if "unverified" not in ln.lower():
+                ctx.err(f"{sid} is a bibliographic-record source; mark the line 'unverified': '{ln.strip()[:60]}'")
+    h = "## Convention comparison"
+    header, rows = table(ctx.text, h)
+    n = 0
+    if expect_header(ctx, h, header, MG306_COLS):
+        for r in rows:
+            if "__malformed__" in r:
+                ctx.err(f"{h}: malformed row '{r['__malformed__'][:60]}'")
+                continue
+            n += 1
+            nonempty_cells(ctx, r["Convention"] or f"row {n}", r, MG306_COLS)
+            if not SRC_RE.search(r["Sources"]):
+                ctx.err(f"row {r['Convention']}: Sources must cite registered source ids")
+            check_feature_cell(ctx, f"row {r['Convention']} Features", r["Features"])
+        if n < 8:
+            ctx.err(f"{h}: {n} conventions; at least 8 conventions required")
+    cited = {f"S{x}" for x in SRC_RE.findall(ctx.text)}
+    verified = [d for d, sids in DAWS.items()
+                if any(s in cited and s in by_id and s not in biblio for s in sids)]
+    if len(verified) < 4:
+        ctx.err(f"only {len(verified)} DAWs backed by verified sources; at least 4 required")
+    h = "## Alternatives"
+    header, rows = table(ctx.text, h)
+    alts = 0
+    if expect_header(ctx, h, header, MG306_ALT):
+        for r in rows:
+            if "__malformed__" in r:
+                ctx.err(f"{h}: malformed row")
+                continue
+            alts += 1
+            nonempty_cells(ctx, r["ID"], r, MG306_ALT)
+            if r["Decision"] not in ALT_DECISIONS:
+                ctx.err(f"{r['ID']}: decision '{r['Decision']}' not in {ALT_DECISIONS}")
+        if alts < 4:
+            ctx.err(f"{h}: at least 4 alternatives required")
+    return f"{n} conventions, {len(verified)} verified DAWs, {alts} alternatives"
+
+
 FEATURES = {
     "MG-304": {"doc": "docs/round3/research/human-ai-guidelines.md", "sources": ("S310", "S311"),
                "sections": ("## Traceability matrix", "## Trade-offs"), "profile": profile_mg304},
     "MG-305": {"doc": "docs/round3/research/usability-heuristics.md", "sources": ("S313", "S315", "S316", "S317"),
                "sections": ("## Heuristic coverage", "## Findings", "## Positive observations"),
                "profile": profile_mg305},
+    "MG-306": {"doc": "docs/round3/research/daw-editing.md", "sources": ("S320", "S321", "S322", "S323", "S325"),
+               "sections": ("## Convention comparison", "## Alternatives", "## Assets and copying"),
+               "profile": profile_mg306},
 }
 
 

@@ -446,6 +446,8 @@ if(Python3_FOUND)
     set_tests_properties(research.round3_mg304 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-304: OK \\(18/18 guidelines traced")
     add_test(NAME research.round3_mg305 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-305)
     set_tests_properties(research.round3_mg305 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-305: OK \\([0-9]+ findings, 18/18 heuristics assessed")
+    add_test(NAME research.round3_mg306 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-306)
+    set_tests_properties(research.round3_mg306 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-306: OK \\([0-9]+ conventions, [4-5] verified DAWs")
     add_test(NAME research.round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_research_check.py")
     # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
     # removed-model rule, internal links, sample compositions) and its negative self-test.
