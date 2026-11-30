@@ -20,7 +20,7 @@
             "path": ".autonomy/evidence/MG-181/real-smoke/20261130T195150Z/evidence.json",
             "arms": "*",
             "declared": "real",
-            "required": false,
+            "required": true,
             "note": "MG-181 owner-authorized real smoke: Claude (remote) and local Qwen arms; merged to main separately"
         },
         {
