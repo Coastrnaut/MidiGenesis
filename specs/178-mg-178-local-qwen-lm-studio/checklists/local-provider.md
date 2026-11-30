@@ -8,45 +8,46 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion sat
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are model-discovery requirements (order, limit, no preselection, empty list) fully stated? [Completeness, Spec §FR-002, Edge Cases]
-- [ ] CHK002 Is the prohibition of built-in model ids stated for code, defaults and presets alike? [Completeness, Spec §FR-003, §SC-005]
-- [ ] CHK003 Are token storage, transmission and redaction requirements complete? [Completeness, Spec §FR-004, §FR-004a]
-- [ ] CHK004 Are the large-model settings (context length, output limit, timeout, tool and structured-output flags) all specified with ranges? [Completeness, Spec §FR-005]
+- [x] CHK001 Are model-discovery requirements (order, limit, no preselection, empty list) fully stated? [Completeness, Spec §FR-002, Edge Cases]
+- [x] CHK002 Is the prohibition of built-in model ids stated for code, defaults and presets alike? [Completeness, Spec §FR-003, §SC-005]
+- [x] CHK003 Are token storage, transmission and redaction requirements complete? [Completeness, Spec §FR-004, §FR-004a]
+- [x] CHK004 Are the large-model settings (context length, output limit, timeout, tool and structured-output flags) all specified with ranges? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the context-fit rule expressed with its estimate and refusal kind? [Clarity, Spec §FR-006, Clarifications]
-- [ ] CHK006 Are timeout bounds quantified (default, minimum, maximum, listing timeout)? [Clarity, Clarifications]
-- [ ] CHK007 Is the preset address justified by a cited documentation fact rather than an installation assumption? [Clarity, Assumptions]
+- [x] CHK005 Is the context-fit rule expressed with its estimate and refusal kind? [Clarity, Spec §FR-006, Clarifications]
+- [x] CHK006 Are timeout bounds quantified (default, minimum, maximum, listing timeout)? [Clarity, Clarifications]
+- [x] CHK007 Is the preset address justified by a cited documentation fact rather than an installation assumption? [Clarity, Assumptions]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Are remote compatible-backend rules consistent with MG-139/MG-170/MG-171 and the MG-177 fallback rule? [Consistency, Spec §FR-008, §US3]
-- [ ] CHK009 Is the new empty-model refusal consistent with historical tests and documented as a migration? [Consistency, Plan §Migration]
+- [x] CHK008 Are remote compatible-backend rules consistent with MG-139/MG-170/MG-171 and the MG-177 fallback rule? [Consistency, Spec §FR-008, §US3]
+- [x] CHK009 Is the new empty-model refusal consistent with historical tests and documented as a migration? [Consistency, Plan §Migration]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can "zero connections" be measured for every remote-policy refusal without a real remote host? [Measurability, Spec §SC-002]
-- [ ] CHK011 Is "real local model separate" stated as an owner-run MG-181 item with no mock counting as real? [Measurability, Spec §FR-009]
+- [x] CHK010 Can "zero connections" be measured for every remote-policy refusal without a real remote host? [Measurability, Spec §SC-002]
+- [x] CHK011 Is "real local model separate" stated as an owner-run MG-181 item with no mock counting as real? [Measurability, Spec §FR-009]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Are "server not running", "auth required" and "malformed list" scenarios specified? [Coverage, Spec §US1]
-- [ ] CHK013 Is behaviour defined when a model returns tool calls as plain text? [Edge Case]
-- [ ] CHK014 Is the behaviour defined when the configured model is not among the listed models? [Edge Case]
+- [x] CHK012 Are "server not running", "auth required" and "malformed list" scenarios specified? [Coverage, Spec §US1]
+- [x] CHK013 Is behaviour defined when a model returns tool calls as plain text? [Edge Case]
+- [x] CHK014 Is the behaviour defined when the configured model is not among the listed models? [Edge Case]
 
 ## Non-Functional, Offline and Networking
 
-- [ ] CHK015 Is offline-by-default with zero connections restated for listing as well as chat? [Non-Functional, Spec §US1/AC4]
-- [ ] CHK016 Is the single-transport rule (no second network path for listing) stated? [Constraint, Plan §Summary]
-- [ ] CHK017 Is it explicit that MidiGenesis downloads no model and needs no LM Studio for tests? [Constraint, Assumptions]
+- [x] CHK015 Is offline-by-default with zero connections restated for listing as well as chat? [Non-Functional, Spec §US1/AC4]
+- [x] CHK016 Is the single-transport rule (no second network path for listing) stated? [Constraint, Plan §Summary]
+- [x] CHK017 Is it explicit that MidiGenesis downloads no model and needs no LM Studio for tests? [Constraint, Assumptions]
 
 ## Dependencies, Evidence and Regression
 
-- [ ] CHK018 Are the LM Studio facts recorded with URLs, access date and the gaps the docs leave (port default, bind address, 401 status)? [Traceability, research.md]
-- [ ] CHK019 Are the historical local-provider suites named as regression gates? [Coverage, Spec §SC-006, Plan §Gate]
-- [ ] CHK020 Is the naming of the owner's planned model limited to user documentation as an example? [Constraint, Lead context]
+- [x] CHK018 Are the LM Studio facts recorded with URLs, access date and the gaps the docs leave (port default, bind address, 401 status)? [Traceability, research.md]
+- [x] CHK019 Are the historical local-provider suites named as regression gates? [Coverage, Spec §SC-006, Plan §Gate]
+- [x] CHK020 Is the naming of the owner's planned model limited to user documentation as an example? [Constraint, Lead context]
 
 ## Notes
 
 - Generated by `/speckit-checklist`; items are left unchecked for the reviewing lead.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; spot-checked worst-case preflight against every budget dimension with prices only from the user (unknown never shown as zero), bounded retries that never retry spend limits, a visible local-only fallback, no built-in model ids and reasoning text never parsed or stored, redaction with a byte-identical payload preview, and DPAPI-encrypted audits whose replay reproduces the score offline. At integration with MG-172..175: streamed requests are budgeted too (a stream that did not finish is charged its worst case, which never undercounts).

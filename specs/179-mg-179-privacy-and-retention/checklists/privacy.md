@@ -8,47 +8,48 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion sat
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the exact content of the minimal score context (included and excluded fields) specified? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are all redaction categories and their placeholders listed? [Completeness, Spec §FR-002, Edge Cases]
-- [ ] CHK003 Are all fields of the payload preview specified, including how credentials appear? [Completeness, Spec §FR-004]
-- [ ] CHK004 Are disclosures defined for every provider kind (Claude, local, remote compatible, offline)? [Completeness, Spec §FR-005]
-- [ ] CHK005 Are transcript retention, purge and deletion requirements complete, including the default? [Completeness, Spec §FR-006]
+- [x] CHK001 Is the exact content of the minimal score context (included and excluded fields) specified? [Completeness, Spec §FR-001]
+- [x] CHK002 Are all redaction categories and their placeholders listed? [Completeness, Spec §FR-002, Edge Cases]
+- [x] CHK003 Are all fields of the payload preview specified, including how credentials appear? [Completeness, Spec §FR-004]
+- [x] CHK004 Are disclosures defined for every provider kind (Claude, local, remote compatible, offline)? [Completeness, Spec §FR-005]
+- [x] CHK005 Are transcript retention, purge and deletion requirements complete, including the default? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "minimal" quantified (cap size, truncation marker)? [Clarity, Spec §FR-001]
-- [ ] CHK007 Are personal-term matching rules (case, whole word, minimum length) unambiguous? [Clarity, Edge Cases]
-- [ ] CHK008 Is it clear which provider facts are quoted and with which source/date? [Clarity, Assumptions]
+- [x] CHK006 Is "minimal" quantified (cap size, truncation marker)? [Clarity, Spec §FR-001]
+- [x] CHK007 Are personal-term matching rules (case, whole word, minimum length) unambiguous? [Clarity, Edge Cases]
+- [x] CHK008 Is it clear which provider facts are quoted and with which source/date? [Clarity, Assumptions]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the preview-equals-sent requirement consistent with the redaction wrapper (same sanitised request)? [Consistency, Spec §FR-003, §FR-004]
-- [ ] CHK010 Are local-only refusals consistent between preview and send? [Consistency, Spec §FR-007]
-- [ ] CHK011 Does the transcript design leave encryption to MG-180 without contradiction? [Consistency, Assumptions]
+- [x] CHK009 Is the preview-equals-sent requirement consistent with the redaction wrapper (same sanitised request)? [Consistency, Spec §FR-003, §FR-004]
+- [x] CHK010 Are local-only refusals consistent between preview and send? [Consistency, Spec §FR-007]
+- [x] CHK011 Does the transcript design leave encryption to MG-180 without contradiction? [Consistency, Assumptions]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can "no private string reaches the server" be measured with seeded strings? [Measurability, Spec §SC-001]
-- [ ] CHK013 Is "no telemetry" defined as an automatically checkable property? [Measurability, Spec §FR-008, §SC-005]
+- [x] CHK012 Can "no private string reaches the server" be measured with seeded strings? [Measurability, Spec §SC-001]
+- [x] CHK013 Is "no telemetry" defined as an automatically checkable property? [Measurability, Spec §FR-008, §SC-005]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Are false-positive risks for musical notation (slash chords, meters, roman numerals) addressed? [Edge Case]
-- [ ] CHK015 Is idempotence of redaction specified? [Edge Case]
-- [ ] CHK016 Are unwritable transcript locations and unsafe session ids covered? [Exception Flow]
+- [x] CHK014 Are false-positive risks for musical notation (slash chords, meters, roman numerals) addressed? [Edge Case]
+- [x] CHK015 Is idempotence of redaction specified? [Edge Case]
+- [x] CHK016 Are unwritable transcript locations and unsafe session ids covered? [Exception Flow]
 
 ## Non-Functional and Networking
 
-- [ ] CHK017 Is the core/Qt boundary for redaction stated? [Constraint, Plan §Summary]
-- [ ] CHK018 Is it explicit that previews never read credentials? [Security, Plan §Summary]
-- [ ] CHK019 Are legal-advice and provider-side deletion explicitly out of scope? [Scope, Assumptions]
+- [x] CHK017 Is the core/Qt boundary for redaction stated? [Constraint, Plan §Summary]
+- [x] CHK018 Is it explicit that previews never read credentials? [Security, Plan §Summary]
+- [x] CHK019 Are legal-advice and provider-side deletion explicitly out of scope? [Scope, Assumptions]
 
 ## Dependencies, Evidence and Regression
 
-- [ ] CHK020 Is the retention source recorded with URL and access date? [Traceability, research.md]
-- [ ] CHK021 Is the threat-register update (T10) tied to named tests? [Traceability, Spec §FR-009]
-- [ ] CHK022 Are historical provider suites named as regression gates given the body-builder refactor? [Coverage, Plan §Migration]
+- [x] CHK020 Is the retention source recorded with URL and access date? [Traceability, research.md]
+- [x] CHK021 Is the threat-register update (T10) tied to named tests? [Traceability, Spec §FR-009]
+- [x] CHK022 Are historical provider suites named as regression gates given the body-builder refactor? [Coverage, Plan §Migration]
 
 ## Notes
 
 - Generated by `/speckit-checklist`; items are left unchecked for the reviewing lead.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; spot-checked worst-case preflight against every budget dimension with prices only from the user (unknown never shown as zero), bounded retries that never retry spend limits, a visible local-only fallback, no built-in model ids and reasoning text never parsed or stored, redaction with a byte-identical payload preview, and DPAPI-encrypted audits whose replay reproduces the score offline. At integration with MG-172..175: streamed requests are budgeted too (a stream that did not finish is charged its worst case, which never undercounts).
