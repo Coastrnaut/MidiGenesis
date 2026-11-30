@@ -256,6 +256,7 @@ ToolRegistry builtinRegistry() {
     registerHarmonyTools(r);
     registerMelodyTools(r);
     registerRhythmTools(r);
+    registerArrangementTools(r);
     return r;
 }
 
