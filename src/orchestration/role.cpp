@@ -36,6 +36,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"plan progressions from catalog harmonic maps", "set harmonic rhythm (one or two chords per bar)",
           "check voicings of harmony tracks at every chord", "plan modulations and voicing styles", "keep every locked bar exactly"},
          {"bar- and track-linked harmony review", "progression candidates", "transaction proposal", "plan_revision proposal"}, true, true},
+        {"rhythm_specialist", "Rhythm specialist",
+         {"weigh every bar on its own meter's grid", "profile density, syncopation and accents per track and bar",
+          "relate tracks rhythmically (coincidence, unison, interlock)", "propose distinct candidate rhythms per section"},
+         {"bar- and track-linked rhythm review", "candidate rhythms", "transaction proposal"}, true, true},
     };
     return profiles;
 }

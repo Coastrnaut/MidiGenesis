@@ -264,3 +264,9 @@ article text was read; equations are mathematics and were implemented independen
   chord-tone completeness, root, upper spacing within an octave, register. Sources: S002 (perceptual derivation of
   voice-leading rules), S014 (voice-leading distance), S016 (key and harmony inference), S008 (pivot regions, as
   rationale only). Thresholds and ranking are original; no progression is copied.
+- **MG-207 Rhythm specialist**: meter-aware sixteenth grid with five weight levels per bar (compound and odd eighth
+  meters grouped in threes / twos plus three), per-track bar profiles (density, syncopation, accent alignment,
+  off-grid), track coincidence and unison, and distinct candidate rhythms (Jaccard distance >= 0.2) from catalog
+  rhythm/groove strategies, dry-run on private copies. Sources: S019 (metrical hierarchy), S022 (syncopation
+  measures), S021 (grid and onset sets), S020 (syncopation and groove, motivation only). Weights and thresholds are
+  original; no perceptual claim, no groove template or recording.
