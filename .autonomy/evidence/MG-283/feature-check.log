@@ -1,0 +1,143 @@
+﻿# MG-283 feature check (lead-instructed verification; scripts/run-gates.ps1 and Debug ctest not run)
+# base revision 19df72e787b348de856a4782e933075dd25f8a70 plus the uncommitted MG-283 changes; started 2026-11-30T11:57:13.4666787-05:00
+
+## step configure: cmake --preset windows-msvc
+-- Configuring done (0.4s)
+-- Generating done (7.7s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a1d3e992cc6fb61ad/build/windows-msvc
+
+exit code 0
+
+## step build-debug: cmake --build --preset windows-msvc-debug -j 16
+
+warnings/errors lines above (empty = none); last lines:
+  test_mgl_editor.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\Debug\test_mgl_editor.exe
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\Debug\test_studio.exe
+  test_provider_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\Debug\test_provider_panel.exe
+
+exit code 0
+
+## step build-release: cmake --build --preset windows-msvc-release -j 16
+
+warnings/errors lines above (empty = none); last lines:
+  test_integer_sequences.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\Release\test_integer_sequences.exe
+  1>
+  test_mgl_robustness.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\Release\test_mgl_robustness.exe
+
+exit code 0
+
+## step test-release: ctest --preset windows-msvc-release -R "preference_model|audio_listening|metric|protocol"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1d3e992cc6fb61ad/build/windows-msvc
+      Start 156: oracle.metric_families
+      Start 149: governance.protocol_negative
+      Start  51: test_metric_catalog
+      Start  58: test_metric_pitch
+      Start  45: test_mcp_protocol
+      Start  63: test_metric_voice
+      Start  56: test_metric_harmonic
+      Start  50: test_metric_audio
+      Start  54: test_metric_form
+      Start  52: test_metric_development
+      Start 150: governance.protocol
+      Start  53: test_metric_expressive
+      Start  61: test_metric_tension
+      Start  59: test_metric_registry
+      Start  60: test_metric_rhythm
+      Start  57: test_metric_interval
+ 1/24 Test  #45: test_mcp_protocol ................   Passed    0.66 sec
+ 2/24 Test  #50: test_metric_audio ................   Passed    0.48 sec
+ 3/24 Test  #52: test_metric_development ..........   Passed    0.40 sec
+ 4/24 Test  #58: test_metric_pitch ................   Passed    0.73 sec
+ 5/24 Test  #63: test_metric_voice ................   Passed    0.57 sec
+ 6/24 Test  #53: test_metric_expressive ...........   Passed    0.33 sec
+      Start  55: test_metric_groove
+      Start  62: test_metric_texture
+      Start 157: oracle.metric_calibration
+      Start 165: core.metric_catalog_target
+      Start 163: core.metric_baseline
+      Start 164: core.metric_freeze_refuses
+ 7/24 Test  #56: test_metric_harmonic .............   Passed    0.66 sec
+ 8/24 Test  #60: test_metric_rhythm ...............   Passed    0.32 sec
+ 9/24 Test  #54: test_metric_form .................   Passed    0.57 sec
+10/24 Test  #59: test_metric_registry .............   Passed    0.36 sec
+      Start  19: test_audio_listening
+      Start  95: test_preference_model
+11/24 Test #150: governance.protocol ..............   Passed    0.64 sec
+12/24 Test  #55: test_metric_groove ...............   Passed    0.25 sec
+13/24 Test  #61: test_metric_tension ..............   Passed    0.56 sec
+14/24 Test #164: core.metric_freeze_refuses .......   Passed    0.15 sec
+15/24 Test #163: core.metric_baseline .............   Passed    0.16 sec
+16/24 Test #165: core.metric_catalog_target .......   Passed    0.16 sec
+17/24 Test  #95: test_preference_model ............   Passed    0.06 sec
+18/24 Test #157: oracle.metric_calibration ........   Passed    0.20 sec
+19/24 Test  #19: test_audio_listening .............   Passed    0.18 sec
+20/24 Test  #62: test_metric_texture ..............   Passed    0.26 sec
+21/24 Test  #57: test_metric_interval .............   Passed    0.46 sec
+22/24 Test  #51: test_metric_catalog ..............   Passed    1.56 sec
+23/24 Test #149: governance.protocol_negative .....   Passed    4.29 sec
+24/24 Test #156: oracle.metric_families ...........   Passed   29.84 sec
+
+100% tests passed out of 24
+
+Total Test time (real) =  29.90 sec
+
+exit code 0
+
+## step core-configure: cmake --preset windows-msvc-core
+-- Configuring done (0.4s)
+-- Generating done (0.7s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a1d3e992cc6fb61ad/build/windows-msvc-core
+
+exit code 0
+
+## step core-build: cmake --build --preset windows-msvc-core-debug -j 16
+
+warnings/errors lines above (empty = none); last lines:
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc-core\src\Debug\midigenesis.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+
+exit code 0
+
+## step core-test: ctest --preset windows-msvc-core-debug -R "preference|core"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1d3e992cc6fb61ad/build/windows-msvc-core
+      Start 116: core.regression_repin_clean
+      Start 115: core.regression_selftest
+      Start   2: core.mgl_standalone
+      Start 114: core.regression_library
+      Start  10: core.orchestration_standalone
+      Start  40: core.metric_baseline
+      Start   1: core.standalone
+      Start   3: core.mcp_standalone
+      Start  84: cli.mgl_compile_refused_score
+      Start  42: core.metric_catalog_target
+      Start  41: core.metric_freeze_refuses
+      Start 121: core.regression_check_missing_pins
+ 1/16 Test #116: core.regression_repin_clean ..........   Passed    0.29 sec
+      Start 119: core.regression_repin_new
+      Start 117: core.regression_repin_no_reason
+      Start 118: core.regression_repin_empty_reason
+ 2/16 Test   #1: core.standalone ......................   Passed    0.11 sec
+ 3/16 Test  #41: core.metric_freeze_refuses ...........   Passed    0.02 sec
+ 4/16 Test #121: core.regression_check_missing_pins ...   Passed    0.04 sec
+ 5/16 Test #117: core.regression_repin_no_reason ......   Passed    0.04 sec
+ 6/16 Test #118: core.regression_repin_empty_reason ...   Passed    0.04 sec
+ 7/16 Test  #42: core.metric_catalog_target ...........   Passed    0.10 sec
+ 8/16 Test  #84: cli.mgl_compile_refused_score ........   Passed    0.11 sec
+ 9/16 Test   #3: core.mcp_standalone ..................   Passed    0.19 sec
+10/16 Test  #10: core.orchestration_standalone ........   Passed    0.45 sec
+11/16 Test  #40: core.metric_baseline .................   Passed    0.42 sec
+12/16 Test #114: core.regression_library ..............   Passed    6.62 sec
+13/16 Test #119: core.regression_repin_new ............   Passed    6.62 sec
+      Start 120: core.regression_repin_exists
+14/16 Test #120: core.regression_repin_exists .........   Passed    0.03 sec
+15/16 Test #115: core.regression_selftest .............   Passed   14.36 sec
+16/16 Test   #2: core.mgl_standalone ..................   Passed   14.68 sec
+
+100% tests passed out of 16
+
+Total Test time (real) =  14.78 sec
+
+exit code 0
+
+# finished 2026-11-30T11:58:29.0785423-05:00; overall PASS
