@@ -15,7 +15,7 @@
 Autonomous run: documented reversible defaults, not owner approvals. No genuine blocker (offline algorithmic path; provider optional and only exercised with the scripted mock in tests).
 
 - Q: How is the form built when the brief requests none? → A: Target bars T = duration x tempo / 60 / (quarters per bar), rounded to a multiple of 4 (minimum 4). Reduced forms for small T (1 group: THEME; 2: VERSE CHORUS; 3: INTRO VERSE CHORUS; 4-6: INTRO VERSE CHORUS OUTRO); otherwise INTRO, k x (VERSE, CHORUS), BRIDGE, BUILD, CLIMAX, OUTRO with the smallest k >= 1 such that no section exceeds 32 bars (k = 1 omits BRIDGE and BUILD when T < 48). Bars are allotted by type weights (intro 1, verse 2, chorus 2, bridge 1.5, build 1, breakdown 1, climax 2, outro 1, theme 2) in 4-bar groups, each section 4..32, rounding corrected deterministically so the total equals T.
-- Q: How does mood influence the plan, and how is it checked? → A: It does not set musical parameters. A mood word is kept as a hard, user-owned constraint and the checker marks it "recorded"; tempo, key, energy and tension come only from explicit brief fields and the genre profile (owner decision).
+- Q: How does mood influence the plan, and how is it checked? → A: A fixed mapping: calm/peaceful/dreamy/relaxed (energy x0.8, tempo in the lower third of the genre range, major default), dark/sad/melancholic/nostalgic (minor default, tension +0.1), happy/bright/uplifting/joyful (major default, tempo in the upper third), tense/aggressive/energetic/epic (energy x1.1 capped at 1, tension +0.15, upper third). Other moods are recorded without mapping. Mood is "recorded" by the checker with the mapping that was applied; explicit tempo/key override the mood defaults and the conflict is noted.
 - Q: When is a constraint "satisfied"? → A: tempo |plan - value| < 0.5 BPM; key: same tonic pitch class and mode; meter: exact; duration: planned seconds within max(5% of target, one 4-bar group); genre: same profile id; form: the requested section types appear in order (subsequence) in the plan; energy: the shape predicate of FR-003; exclude: no track with the excluded role.
 - Q: What may a provider contribute and in what format? → A: Only a form suggestion (ordered section types with weights 0.5..4, at most 64), an energy shape and one narrative sentence per section (printable text, at most 200 bytes each), as strict JSON. An explicit brief form or energy shape always wins over the suggestion. The request carries the symbolic brief as JSON (genre id, mood word, tempo, key, meter, target bars, requested form types, energy shape, excluded roles), one call, max output tokens min(budget, 1024), default time budget 60 s.
 - Q: Is free text accepted? → A: Yes, optionally; it is compiled locally with the existing MG-064 prompt compiler to fill unset fields (those count as explicit) and is never sent to a provider. Free text containing an artist or song reference marker ("in the style of", "sounds like", "sound like", "cover of", "like the song") is refused.
@@ -53,9 +53,9 @@ composition state changes nothing until it is approved.
 
 Every explicit choice in the brief becomes a hard, user-owned intent constraint (genre, mood, tempo, key, meter,
 duration, requested form, energy shape, exclusions). Every choice the lead composer makes on the user's behalf
-becomes a soft constraint owned by the lead composer, with a rationale ("default from genre profile", "tempo from the
-genre profile default"). A checker reports, for every constraint, whether the plan satisfies it,
-with an explanation; conflicts between explicit choices are
+becomes a soft constraint owned by the lead composer, with a rationale ("default from genre profile", "mood calm:
+lower tempo half of the genre range"). A checker reports, for every constraint, whether the plan satisfies it,
+with an explanation; conflicts between explicit choices (for example a cheerful mood in an explicit minor key) are
 reported transparently and the explicit hard value wins.
 
 **Why this priority**: This is the feature's acceptance; constraints are what later roles and the user check
@@ -107,7 +107,7 @@ offline algorithm produced the narrative.
 - **FR-003**: Energy shapes arch, build, wave, steady and late_climax MUST be supported; the default is arch, and the climax position MUST be recorded.
 - **FR-004**: The plan MUST be emitted as an MGL plan that passes semantic validation and compiles.
 - **FR-005**: Explicit brief fields MUST map to user-owned hard constraints; lead decisions MUST map to lead-owned soft constraints with rationale; constraint kinds are those of MG-202.
-- **FR-006**: A checker MUST evaluate a plan against constraints (tempo, key, meter, duration, genre, form, energy, exclude: measurable; mood, narrative: recorded).
+- **FR-006**: A checker MUST evaluate a plan against constraints (tempo, key, meter, duration, genre, form, energy, exclude: measurable; mood, narrative: recorded with the mapping used).
 - **FR-007**: The lead composer MUST deliver its plan as an MG-202 plan-revision request authored by `lead_composer` with its soft constraints, so the state's approval and lock rules apply.
 - **FR-008**: Provider use MUST be optional, minimized (symbolic brief only), bounded (one call, token cap, time cap) and validated, with fallback to the offline plan and provenance that labels mock providers as not real models.
 - **FR-009**: Briefs referencing artists or songs MUST be refused; genre profiles are described in genre terms only.

@@ -8,6 +8,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/melody_search.h"
 #include "midigenesis/generators/motif_transforms.h"
 #include "midigenesis/generators/phrase_architecture.h"
 #include "midigenesis/generators/melodic_expectation.h"
@@ -810,6 +811,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             return applyGroove(notes, findGroove("swing_8th").value(), in.param("swing"), in.ctx);
         });
     // ---------------- round 2 strategies (appended after the 118 baseline entries) ----------------
+    search::registerConstrainedSearchStrategies(r);  // MG-222
     motif::registerMotifTransformStrategies(r);      // MG-223
     phrase::registerPhraseArchitectureStrategies(r);  // MG-224
     expect::registerMelodicExpectationStrategies(r);  // MG-225
