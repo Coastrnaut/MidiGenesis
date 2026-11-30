@@ -55,7 +55,7 @@ Tests are required (constitution V, test-first). Evidence goes under `.autonomy/
 
 ## Dependencies
 
-T001 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ T002..T004 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ US1 (T005..T008) ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ US2 (T009, T010) and US3 (T011, T012) ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ US4 (T013) ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ T014..T019.
+T001 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ T002..T004 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ US1 (T005..T008) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ US2 (T009, T010) and US3 (T011, T012) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ US4 (T013) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ T014..T019.
 US2 and US3 touch the same checker file, so they run sequentially; T014 and T015 are parallel.
 
 ## Implementation strategy
@@ -76,4 +76,4 @@ record plus one rule. All work stays in scripts/, tests/scripts/, tests/CMakeLis
 - [X] T025 OD-3: compare the deployed Qt modules/plugins with the local Qt 6.11.1 attribution pages (od3-qt-attribution-coverage.log); record the gap and keep DC-15 open
 - [X] T026 OD-4: DC-18 on-hold with revisit condition; OD-5: read the official Qwen3.8-27B model card (S201), name the tested model with its stated license and link in docs/guides/provider-operations.md and docs/guides/api-mcp-setup.md; DC-19 verified
 - [X] T027 Add S200/S201 to docs/research/sources.json and source-register.md (totals), update packaging-review.md (open and decided lists), review-register.md, dependencies.json and round2-musical-intelligence.md
-- [ ] T028 Build Release; run `python -I scripts/research_check.py`, `ctest --preset windows-msvc-release -R "governance|^docs\."` and the staged-package check; save logs to .autonomy/evidence/MG-299/owner-decisions/
+- [X] T028 Build Release; run `python -I scripts/research_check.py`, `ctest --preset windows-msvc-release -R "governance|^docs\."` and the staged-package check; save logs to .autonomy/evidence/MG-299/owner-decisions/
