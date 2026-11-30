@@ -1,0 +1,7201 @@
+{
+ "arms": {
+  "A0": "round-1 path: prompt compiler -> algorithmic planner -> song request -> composeSong",
+  "A1": "A2 followed by offline critique-guided refinement (MG-281) with the shared proposal budget",
+  "A2": "same plan as round-1 plan JSON -> MGL migration 0 -> 1 -> MGL compiler (round-2 path), no critique",
+  "A3": "direct preset request (no plan sections) followed by the same refinement and budget"
+ },
+ "blocked_arms": [
+  {
+   "description": "Local Qwen model through an LM Studio endpoint planning MGL",
+   "id": "local-llm",
+   "reason": "no owner-enabled local endpoint or model in this run; no call was made",
+   "results": null,
+   "status": "blocked"
+  },
+  {
+   "description": "Claude writing MGL directly (official API)",
+   "id": "claude-direct-mgl",
+   "reason": "no owner consent, credentials or budget (MG-167..181); no call was made",
+   "results": null,
+   "status": "blocked"
+  },
+  {
+   "description": "Claude orchestrating the MCP musical tools",
+   "id": "claude-tools",
+   "reason": "no owner consent, credentials or budget (MG-167..181); no call was made",
+   "results": null,
+   "status": "blocked"
+  },
+  {
+   "description": "Preregistered arm A4: A1 with the optional Claude planner",
+   "id": "A4",
+   "reason": "no owner consent, credentials or budget; comparison A4 vs A1 not run and counted as p = 1 in the Holm family",
+   "results": null,
+   "status": "blocked"
+  }
+ ],
+ "cells": [
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "4381b20a0734b156d236a20ca98d141f071efd33df4b26e25005e37fdae4862f",
+   "outcomes": {
+    "O1": 0.571429,
+    "O2": 1.0,
+    "O3": 0.96226,
+    "O4": 0.357143,
+    "O5": 0.545455
+   },
+   "prompt": "P001",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.441496,
+   "fitness_start": 0.436633,
+   "midi_sha256": "9c057080e620b2f1a8771c8fa5ed0d0fb09350261bf842cd14b44d0deac562b0",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.020284,
+    "O4": 0.069767,
+    "O5": 0.547945
+   },
+   "prompt": "P001",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "6346285fddd1f41fe4fdb36460e52386925a2f7d9ccd9d418f48c0c9c2954278",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.028906,
+    "O4": 0.069767,
+    "O5": 0.534247
+   },
+   "prompt": "P001",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 9,
+   "fitness_end": 0.48942,
+   "fitness_start": 0.489287,
+   "midi_sha256": "8fab2374e73451041eabe0a5f3bd4e6d1928f2cd2b8d1d0870f2aa02808a5b2c",
+   "outcomes": {
+    "O1": 0.571429,
+    "O2": 1.0,
+    "O3": 0.970267,
+    "O4": 0.357143,
+    "O5": 0.545455
+   },
+   "prompt": "P001",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "269405c5fd2730f73d867538ed05811d03e66a4591693b0666533f9bbafc5898",
+   "outcomes": {
+    "O1": 0.52381,
+    "O2": 1.0,
+    "O3": 0.957245,
+    "O4": 0.076923,
+    "O5": 0.857143
+   },
+   "prompt": "P001",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 13,
+   "fitness_end": 0.429066,
+   "fitness_start": 0.428772,
+   "midi_sha256": "15a8e8914712d8dde951e85c99fd26d93c2dfefec4dcafb57a5ce906b71cc0b3",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.750659,
+    "O4": 0.093023,
+    "O5": 0.438596
+   },
+   "prompt": "P001",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "265cc523aec6e8e31401f5e00a6797c0a9c1b18fcd07a7a4125238714db16668",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.734575,
+    "O4": 0.093023,
+    "O5": 0.438596
+   },
+   "prompt": "P001",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 11,
+   "fitness_end": 0.700252,
+   "fitness_start": 0.687094,
+   "midi_sha256": "610e91a6fdfcde95ec67b7456e63d76a356e375319bf570bf46ebef5fc27d8b2",
+   "outcomes": {
+    "O1": 0.47619,
+    "O2": 1.0,
+    "O3": 0.968652,
+    "O4": 0.076923,
+    "O5": 0.857143
+   },
+   "prompt": "P001",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "fbc998294a3f9ebcf83b0d1b8de874fde2cf89325620cab33f48289ff944f532",
+   "outcomes": {
+    "O1": 0.619048,
+    "O2": 1.0,
+    "O3": 0.962433,
+    "O4": 0.428571,
+    "O5": 0.6
+   },
+   "prompt": "P001",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A1",
+   "evaluations": 17,
+   "fitness_end": 0.51644,
+   "fitness_start": 0.413352,
+   "midi_sha256": "141da7ab697fa21f5e74937f281a00c92b9823a3f8a19d0845102eb487c1198e",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.053012,
+    "O4": 0.023256,
+    "O5": 0.722772
+   },
+   "prompt": "P001",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "c0261e7d57a8c68c8344b61169e83d1f54eee33901cd726769814a40edc1d1b5",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.352726,
+    "O4": 0.116279,
+    "O5": 0.51
+   },
+   "prompt": "P001",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 11,
+   "fitness_end": 0.635125,
+   "fitness_start": 0.609421,
+   "midi_sha256": "ae129bdbcc07643e3fca618a80268b8ce5ccf0a40b2522bb54a902e35bd61ae0",
+   "outcomes": {
+    "O1": 0.619048,
+    "O2": 1.0,
+    "O3": 0.972903,
+    "O4": 0.428571,
+    "O5": 0.5
+   },
+   "prompt": "P001",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "c526f69c86fe9fac716c2891d90a80f3c952e972a7d6160080f9e29c9a017fbc",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.989439,
+    "O4": 0.157895,
+    "O5": 0.183673
+   },
+   "prompt": "P002",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 16,
+   "fitness_end": 0.328549,
+   "fitness_start": 0.32821,
+   "midi_sha256": "c673b4b9277e038aaa12e0837b2c1f103c3c763520bd59cfb2e32be5d7155842",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.902689,
+    "O4": 0.443038,
+    "O5": 0.258099
+   },
+   "prompt": "P002",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "52655d3eba79122dd528879a47e8a24659d7bce5ed105f603ec76e0994baef86",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.481013,
+    "O5": 0.258099
+   },
+   "prompt": "P002",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 19,
+   "fitness_end": 0.519394,
+   "fitness_start": 0.519363,
+   "midi_sha256": "de133e7fe1c099a113bff927426a1c5369aa77f9cf677092cccf0d72cd9debe3",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.97874,
+    "O4": 0.157895,
+    "O5": 0.183673
+   },
+   "prompt": "P002",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "723a5f596eb67e354d5eeab1fb38a0ae13c9422bfa09782ddd9ae0ecf245c0b6",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.988179,
+    "O4": 0.241379,
+    "O5": 0.238342
+   },
+   "prompt": "P002",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 11,
+   "fitness_end": 0.329263,
+   "fitness_start": 0.329177,
+   "midi_sha256": "c41bb3820dffdc0e2a464f3fb4a53d24fb155a4d1e686859d12d5b86c662c50d",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.922615,
+    "O4": 0.556962,
+    "O5": 0.249729
+   },
+   "prompt": "P002",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "e63ab7911edb5e4aa3b53543fd9729e072ea21d0391db4b4dc472f31b4072f97",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.556962,
+    "O5": 0.249729
+   },
+   "prompt": "P002",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.533235,
+   "fitness_start": 0.532751,
+   "midi_sha256": "f31ff804a4c8a262e0bfbb2b9a792714082dc4c7744a1395c5fd98cf3353dd7d",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.97795,
+    "O4": 0.224138,
+    "O5": 0.244792
+   },
+   "prompt": "P002",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "72e61e2eecf3565b53bc439869db4526c42dff218b1b25d488ce20da55c9ca8b",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.988757,
+    "O4": 0.140351,
+    "O5": 0.216931
+   },
+   "prompt": "P002",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "evaluations": 11,
+   "fitness_end": 0.327835,
+   "fitness_start": 0.327835,
+   "midi_sha256": "07a9b32e47c3a349869e5137f51885e6efa2e676ac66951205d736890e5b8f7f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.43038,
+    "O5": 0.258134
+   },
+   "prompt": "P002",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "07a9b32e47c3a349869e5137f51885e6efa2e676ac66951205d736890e5b8f7f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.43038,
+    "O5": 0.258134
+   },
+   "prompt": "P002",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.543682,
+   "fitness_start": 0.543064,
+   "midi_sha256": "7d4b15b99a4bc77f777a9ba3a3c78e540621f72e4cfc01619cbbdbd4ca05abbc",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.978522,
+    "O4": 0.140351,
+    "O5": 0.21466
+   },
+   "prompt": "P002",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "46355959430dbf6b44a1f8cbffdac90e7473d3971c01d7a479b3f21a649b563d",
+   "outcomes": {
+    "O1": 0.388889,
+    "O2": 1.0,
+    "O3": 0.914701,
+    "O4": 0.142857,
+    "O5": 0.740741
+   },
+   "prompt": "P003",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 5,
+   "arm": "A1",
+   "evaluations": 17,
+   "fitness_end": 0.581762,
+   "fitness_start": 0.413575,
+   "midi_sha256": "49400e78a1dec907704983bc6b033b3dfc0aff2dfeb69109a26c85b26c03fb12",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.547904,
+    "O4": 0.285714,
+    "O5": 1.0
+   },
+   "prompt": "P003",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "65dd53acddc4149a05ef1072e66e44f2bfd919e072efe23eb8c40f4ad6db138c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.553856,
+    "O4": 0.257143,
+    "O5": 0.583333
+   },
+   "prompt": "P003",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 13,
+   "fitness_end": 0.619786,
+   "fitness_start": 0.607694,
+   "midi_sha256": "2069e508fdf1bbab926d0651bc25b868dc6575270a52444d5593c136bdf98ce9",
+   "outcomes": {
+    "O1": 0.388889,
+    "O2": 1.0,
+    "O3": 0.633212,
+    "O4": 0.142857,
+    "O5": 0.740741
+   },
+   "prompt": "P003",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "1c515318f59d226175b5cc2bf18c5a55da2469c8f826b5b181fe3ea24ff30124",
+   "outcomes": {
+    "O1": 0.611111,
+    "O2": 1.0,
+    "O3": 0.951727,
+    "O4": 0.285714,
+    "O5": 0.653061
+   },
+   "prompt": "P003",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 15,
+   "fitness_end": 0.449055,
+   "fitness_start": 0.379195,
+   "midi_sha256": "f4ed14ea131c23b055bb5465f2029b1f69108fc61b6ea810e4d75ad509102603",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.918386,
+    "O4": 0.314286,
+    "O5": 0.647059
+   },
+   "prompt": "P003",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "cce82646322b610475f08a5ba4a750be3af813cd660c5ffd9e69175853ba7457",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.918386,
+    "O4": 0.371429,
+    "O5": 0.617647
+   },
+   "prompt": "P003",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 12,
+   "fitness_end": 0.568604,
+   "fitness_start": 0.568513,
+   "midi_sha256": "10f6999bc9c13cfbeb04fdfad04850cb81bfbe0145fcd7c4a6dad55cd02d6ea4",
+   "outcomes": {
+    "O1": 0.611111,
+    "O2": 1.0,
+    "O3": 0.944361,
+    "O4": 0.285714,
+    "O5": 0.653061
+   },
+   "prompt": "P003",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "13f3c883e83460338357a3ed07b0d943b401be48c07e5fa697f9637394ef50a0",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.926691,
+    "O4": 0.2,
+    "O5": 0.910448
+   },
+   "prompt": "P003",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 15,
+   "fitness_end": 0.541859,
+   "fitness_start": 0.541573,
+   "midi_sha256": "ea6b11dc1afc7da695ea236f5100bded7f8de52ad1e9009977ea7e7eee01110a",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.672337,
+    "O4": 0.314286,
+    "O5": 0.8
+   },
+   "prompt": "P003",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "127da2a84b452f286e8a0b70d9abdec3652597903b75ca3edcfced8c6806813c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.691111,
+    "O4": 0.314286,
+    "O5": 0.8
+   },
+   "prompt": "P003",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 7,
+   "fitness_end": 0.645808,
+   "fitness_start": 0.643176,
+   "midi_sha256": "7900534f3f9e2dd2e1497f578316177632becd52051a93966465da8ce8adf738",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.928337,
+    "O4": 0.2,
+    "O5": 0.910448
+   },
+   "prompt": "P003",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "9098f26f46f1ce492fd5c9545cef29aa22d391307abbd269947e41372438bead",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.998814,
+    "O4": 0.0,
+    "O5": 0.555556
+   },
+   "prompt": "P004",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 5,
+   "arm": "A1",
+   "evaluations": 11,
+   "fitness_end": 0.405277,
+   "fitness_start": 0.402557,
+   "midi_sha256": "5140443a891a1e9dff0138a456b4875f6f33f3610584cef92ed3e1ddb68cb419",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 1.0,
+    "O4": 0.0,
+    "O5": 0.66087
+   },
+   "prompt": "P004",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "6fd7da50198ef89356a5e93269c33af2addb49133f11bdc66434fa08ed063a4f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 1.0,
+    "O4": 0.0,
+    "O5": 0.666667
+   },
+   "prompt": "P004",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 21,
+   "fitness_end": 0.495999,
+   "fitness_start": 0.490931,
+   "midi_sha256": "bd728da58d1ed03ab9d09f3b080c7e497cc7ebd3b531c51d38c64f839eddf62b",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.908248,
+    "O4": 0.0,
+    "O5": 0.555556
+   },
+   "prompt": "P004",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d986d31eb5e7015e3b0b74f3670414b25a17fb354c1b1356471a56e93d7f9ef6",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.994257,
+    "O4": 0.066667,
+    "O5": 0.621212
+   },
+   "prompt": "P004",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 9,
+   "arm": "A1",
+   "evaluations": 16,
+   "fitness_end": 0.431703,
+   "fitness_start": 0.420591,
+   "midi_sha256": "ab0d23067d7d89183fa8548e112e4aaa0b63fb3a27f188e361293e6a9196a786",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.433773,
+    "O4": 0.0,
+    "O5": 0.715447
+   },
+   "prompt": "P004",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "a4e34d6c5060fd38efcbd584cc77b68d85c7e04175b067f58573793734157280",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 1.0,
+    "O4": 0.0,
+    "O5": 0.704918
+   },
+   "prompt": "P004",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.479257,
+   "fitness_start": 0.467017,
+   "midi_sha256": "ec2024feae303f35dfbc2a94910c11a4c53f2204a28a3ed7d15e96e214336047",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.945435,
+    "O4": 0.066667,
+    "O5": 0.621212
+   },
+   "prompt": "P004",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "1d548d0b5ba2109f2d04ab2c5b8fe4b2a7a0df2d5458020034a4a23e5dbb6660",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 1.0,
+    "O4": 0.133333,
+    "O5": 0.615385
+   },
+   "prompt": "P004",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A1",
+   "evaluations": 18,
+   "fitness_end": 0.396452,
+   "fitness_start": 0.389514,
+   "midi_sha256": "d76341c2b600e3f31954194ff4d1ffb005ed12430cd43387fb1880c95ed9a409",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.587039,
+    "O4": 0.066667,
+    "O5": 0.678261
+   },
+   "prompt": "P004",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "fcefb749afc00879e02a8a123cd8ed15af558c4e6750779de732bd4847eff3d9",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 1.0,
+    "O4": 0.066667,
+    "O5": 0.660714
+   },
+   "prompt": "P004",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.534448,
+   "fitness_start": 0.534355,
+   "midi_sha256": "4e772f8c195f14fe884a1ab12a6f399854ddd57646403011425c2a2c3af75a44",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.998545,
+    "O4": 0.133333,
+    "O5": 0.615385
+   },
+   "prompt": "P004",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P005",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P005",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P005",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 21,
+   "fitness_end": 0.690097,
+   "fitness_start": 0.689991,
+   "midi_sha256": "c5fbf1803147d02a37d2d90877d2614861b48ee8db0d82710fe11b23fdc29980",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.836715,
+    "O4": 0.12963,
+    "O5": 0.826087
+   },
+   "prompt": "P005",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P005",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P005",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P005",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 19,
+   "fitness_end": 0.713737,
+   "fitness_start": 0.710495,
+   "midi_sha256": "4d62ce20e6631b4be875ef6fff6384935fc2c2875dcd04d3417368edb22a9f70",
+   "outcomes": {
+    "O1": 0.321429,
+    "O2": 1.0,
+    "O3": 0.823176,
+    "O4": 0.142857,
+    "O5": 0.928571
+   },
+   "prompt": "P005",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P005",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P005",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P005",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.707749,
+   "fitness_start": 0.706327,
+   "midi_sha256": "59cef8235dd3d1551fc132e8ffca12f54e495b10311e3c6a15c56d3dbbdc776e",
+   "outcomes": {
+    "O1": 0.392857,
+    "O2": 1.0,
+    "O3": 0.830047,
+    "O4": 0.018519,
+    "O5": 0.854167
+   },
+   "prompt": "P005",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "cbdede7f35f620979e4866183733de10c112f6e4bb44739ce35ab66ef84e3039",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.989439,
+    "O4": 0.22807,
+    "O5": 0.209677
+   },
+   "prompt": "P006",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 5,
+   "arm": "A1",
+   "evaluations": 17,
+   "fitness_end": 0.347769,
+   "fitness_start": 0.32821,
+   "midi_sha256": "1868205a5ded1e7ded710971a7adcbed60f5df86d620561d9ff2ffe6c9372e87",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.911089,
+    "O4": 0.0,
+    "O5": 0.259179
+   },
+   "prompt": "P006",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "fe515c8ab0f2b43c91cb79245a55314c7900ee95352402d24d6110a6fb36ff9b",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.443038,
+    "O5": 0.258099
+   },
+   "prompt": "P006",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 15,
+   "fitness_end": 0.52936,
+   "fitness_start": 0.528442,
+   "midi_sha256": "0834ad19afcee31ec6117e4f7987099ae6324d34d01415478c76895621e88da1",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.978716,
+    "O4": 0.22807,
+    "O5": 0.213904
+   },
+   "prompt": "P006",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d3905c85b558830970f3288fa246e9f3ac0395269995679be022118a49d5d3c7",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.988179,
+    "O4": 0.155172,
+    "O5": 0.246154
+   },
+   "prompt": "P006",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 15,
+   "fitness_end": 0.330237,
+   "fitness_start": 0.329177,
+   "midi_sha256": "8738d1d98fa9c07652d810d3a8c24e72361f1ade36de5a672e87ccdba14cb29c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.923606,
+    "O4": 0.443038,
+    "O5": 0.252711
+   },
+   "prompt": "P006",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "6cc93c4e6c812ba6006ef125f9545900e51850a5c30f0b8c2e90dab1ad361819",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.468354,
+    "O5": 0.249729
+   },
+   "prompt": "P006",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.544236,
+   "fitness_start": 0.542143,
+   "midi_sha256": "450197170a38686fa8215341202e870b26c93c75a5f08453085e733fdf64bc10",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.977938,
+    "O4": 0.155172,
+    "O5": 0.260204
+   },
+   "prompt": "P006",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "18a7996dc4cc3174b74c387e16f75f7359ede93376357f20686e704ed77166d3",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.988757,
+    "O4": 0.105263,
+    "O5": 0.240838
+   },
+   "prompt": "P006",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "evaluations": 12,
+   "fitness_end": 0.328197,
+   "fitness_start": 0.328197,
+   "midi_sha256": "2eb5346dced9100fc275481b85d3d360d7dbd0bc10eb4e866214b16f87561b57",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.531646,
+    "O5": 0.259219
+   },
+   "prompt": "P006",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "2eb5346dced9100fc275481b85d3d360d7dbd0bc10eb4e866214b16f87561b57",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.531646,
+    "O5": 0.259219
+   },
+   "prompt": "P006",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.55035,
+   "fitness_start": 0.550018,
+   "midi_sha256": "77ee7cbd3ad2975108974340563ef93412ce4c2b4a30b0e09a80810a8f13a8c8",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.978538,
+    "O4": 0.105263,
+    "O5": 0.243523
+   },
+   "prompt": "P006",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "45dbab2dd46ace609fef26fc8f0b06807f2661978289cdb08a9c4cd1292240c3",
+   "outcomes": {
+    "O1": 0.321429,
+    "O2": 1.0,
+    "O3": 0.893068,
+    "O4": 0.212766,
+    "O5": 0.776699
+   },
+   "prompt": "P007",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 5,
+   "fitness_end": 0.583201,
+   "fitness_start": 0.583164,
+   "midi_sha256": "6e62906c14723372e01bf665a0b477d91d63b7b57eb5573663c6c5ff2d23b3c1",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.506515,
+    "O4": 0.327273,
+    "O5": 0.8
+   },
+   "prompt": "P007",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "f0d7ab476dd88a90a4e47810e7c33782ad7ba69a53d59858ae4b074f8b604a45",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.506515,
+    "O4": 0.290909,
+    "O5": 0.797872
+   },
+   "prompt": "P007",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 19,
+   "fitness_end": 0.667178,
+   "fitness_start": 0.6472,
+   "midi_sha256": "716a5e2bfe832cfc97b3a8d28b9acd122fc580bb1599ac3adeefd81f2443e835",
+   "outcomes": {
+    "O1": 0.321429,
+    "O2": 1.0,
+    "O3": 0.874211,
+    "O4": 0.340426,
+    "O5": 0.802817
+   },
+   "prompt": "P007",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "0b9735570e57867244118926ace0c29bda11993787822b16498869cede72719b",
+   "outcomes": {
+    "O1": 0.357143,
+    "O2": 1.0,
+    "O3": 0.901511,
+    "O4": 0.297872,
+    "O5": 0.472727
+   },
+   "prompt": "P007",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 8,
+   "fitness_end": 0.493066,
+   "fitness_start": 0.492946,
+   "midi_sha256": "a922217ee0660e3fbc65d0cbc0cd55ed410b9aceaced78a72aadda89165d0b00",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.520606,
+    "O4": 0.145455,
+    "O5": 0.594203
+   },
+   "prompt": "P007",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "605e9f20a9faf07f7f2f64e34dea8aa5e8f763ac760f87516107bdddac5255ef",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.520606,
+    "O4": 0.145455,
+    "O5": 0.594203
+   },
+   "prompt": "P007",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.627301,
+   "fitness_start": 0.621571,
+   "midi_sha256": "c7b2f64c66c4df55003c23702b57d4880585cbe7c1c659fde1e90d1ed0f060bc",
+   "outcomes": {
+    "O1": 0.357143,
+    "O2": 1.0,
+    "O3": 0.888684,
+    "O4": 0.276596,
+    "O5": 0.462963
+   },
+   "prompt": "P007",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "988d6b80dff161db4772fe6039dc273ce682424c15aeb9d6b24f6c81a0fba6ef",
+   "outcomes": {
+    "O1": 0.321429,
+    "O2": 1.0,
+    "O3": 0.895233,
+    "O4": 0.042553,
+    "O5": 0.690476
+   },
+   "prompt": "P007",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 8,
+   "fitness_end": 0.72705,
+   "fitness_start": 0.605021,
+   "midi_sha256": "a5b7125e29c589e5e8ad6677122a903516f2fbc0c397e541b08205a321579d0c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.85269,
+    "O4": 0.236364,
+    "O5": 0.930233
+   },
+   "prompt": "P007",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "93277721e4ccf2ecd1ad4cd52a287da4efe83aee83c99fa4c5649d8339898b75",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.712446,
+    "O4": 0.163636,
+    "O5": 0.764706
+   },
+   "prompt": "P007",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.646508,
+   "fitness_start": 0.613308,
+   "midi_sha256": "bee47f1954e233faf0b1f2ddf11f489acb4e4a726074cda27b30b0c711b56ab1",
+   "outcomes": {
+    "O1": 0.321429,
+    "O2": 1.0,
+    "O3": 0.879949,
+    "O4": 0.170213,
+    "O5": 0.692308
+   },
+   "prompt": "P007",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P008",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P008",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P008",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 19,
+   "fitness_end": 0.625602,
+   "fitness_start": 0.623578,
+   "midi_sha256": "143446a1be2146e70b5bcb4486a47be47eff260cb31004c24031e71e6e284b24",
+   "outcomes": {
+    "O1": 0.833333,
+    "O2": 1.0,
+    "O3": 0.875445,
+    "O4": 0.102564,
+    "O5": 0.802395
+   },
+   "prompt": "P008",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P008",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P008",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P008",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 15,
+   "fitness_end": 0.627293,
+   "fitness_start": 0.627002,
+   "midi_sha256": "656d27adeb15026e264df63cfd074050421e4727042d28febfdfa852d5e5699b",
+   "outcomes": {
+    "O1": 0.833333,
+    "O2": 1.0,
+    "O3": 0.870383,
+    "O4": 0.102564,
+    "O5": 0.799599
+   },
+   "prompt": "P008",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P008",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P008",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P008",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.639777,
+   "fitness_start": 0.63877,
+   "midi_sha256": "c25510774233e5d504d57a791b27822d82fabd7278dda8fe1deaa2f57a4a489f",
+   "outcomes": {
+    "O1": 0.833333,
+    "O2": 1.0,
+    "O3": 0.840499,
+    "O4": 0.102564,
+    "O5": 0.85575
+   },
+   "prompt": "P008",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "11b3174047b590c1f621a8c41d55524925dc381c39b1d193e6a00e126e2eb01b",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.977289,
+    "O4": 0.175439,
+    "O5": 0.312217
+   },
+   "prompt": "P009",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.319315,
+   "fitness_start": 0.314663,
+   "midi_sha256": "fbcb9b70255664b63763d09ebd910ca4e2883309fa75491c88168849d4ca64f0",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.891541,
+    "O4": 0.594937,
+    "O5": 0.331845
+   },
+   "prompt": "P009",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "23ce36b36d2c1053d5279872fd4de5425e165936983c1dacbd3bc03362f4f76c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.892707,
+    "O4": 0.594937,
+    "O5": 0.318452
+   },
+   "prompt": "P009",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.543093,
+   "fitness_start": 0.540795,
+   "midi_sha256": "9ad2c0cd6057da9b949917f55098e6bcb94631b91abf064f78168f75e48d0d6b",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.97725,
+    "O4": 0.175439,
+    "O5": 0.316742
+   },
+   "prompt": "P009",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "f3f6ee39729b6115ef29901f1f313f733422711ef53fe0235f1c4546ace1987d",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.977109,
+    "O4": 0.172414,
+    "O5": 0.251064
+   },
+   "prompt": "P009",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 18,
+   "fitness_end": 0.321444,
+   "fitness_start": 0.31729,
+   "midi_sha256": "33f75b2ea1c68d0916b6e8d8b6ddcc32719d99f123b78f0b2a619b3c3c3e1514",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90662,
+    "O4": 0.240506,
+    "O5": 0.34
+   },
+   "prompt": "P009",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "77e3ba68559ae05be77b73634e1fe97859ba94c4221f66ec114a5af3bdbfaf8f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.905519,
+    "O4": 0.518987,
+    "O5": 0.332308
+   },
+   "prompt": "P009",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 7,
+   "arm": "A3",
+   "evaluations": 19,
+   "fitness_end": 0.528591,
+   "fitness_start": 0.525889,
+   "midi_sha256": "5ee3190735f93931981bccb699047e1e3d4b27879bc68d5cf1d0d372355d9501",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.976879,
+    "O4": 0.12069,
+    "O5": 0.25641
+   },
+   "prompt": "P009",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "7b17f8d7a3d951702843ce1906ffbfa531c829f16e0121fd089417e6859a66d0",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.976453,
+    "O4": 0.175439,
+    "O5": 0.272321
+   },
+   "prompt": "P009",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 19,
+   "fitness_end": 0.340374,
+   "fitness_start": 0.319707,
+   "midi_sha256": "a6d4da301bd4e7696d2aee7844c170c1f033ddbfcc6b751b7d04c0a08fd0cb93",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.799198,
+    "O4": 0.556962,
+    "O5": 0.345566
+   },
+   "prompt": "P009",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "ddef339fcabd57e296dafdc9a1a7231f6dcb2227b9593e43f479b83fe28ae8fe",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.881693,
+    "O4": 0.405063,
+    "O5": 0.333333
+   },
+   "prompt": "P009",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.538872,
+   "fitness_start": 0.538697,
+   "midi_sha256": "9e9d58e38f1d4c7aa1f00232b3b630393082b1ac267b7d84735b32b2dd11271f",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.976399,
+    "O4": 0.175439,
+    "O5": 0.272321
+   },
+   "prompt": "P009",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P010",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P010",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P010",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.653956,
+   "fitness_start": 0.651264,
+   "midi_sha256": "db44005dff77a944313313bc69111cc040d52f0d70012f9e1d8f9a3b6cb689bc",
+   "outcomes": {
+    "O1": 0.625,
+    "O2": 1.0,
+    "O3": 0.5,
+    "O4": 0.266667,
+    "O5": 0.6
+   },
+   "prompt": "P010",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P010",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P010",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P010",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 19,
+   "fitness_end": 0.596072,
+   "fitness_start": 0.564798,
+   "midi_sha256": "049971913e23d3d702570a3c87a2b73ac029c6f224e9e97de54e2df697409c37",
+   "outcomes": {
+    "O1": 0.625,
+    "O2": 1.0,
+    "O3": 0.5,
+    "O4": 0.066667,
+    "O5": 0.625
+   },
+   "prompt": "P010",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P010",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P010",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P010",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.744962,
+   "fitness_start": 0.648405,
+   "midi_sha256": "25c03eb20f5b236209be97719c97f7eb84f12ceab7a14c0f821a1e808b471c76",
+   "outcomes": {
+    "O1": 0.875,
+    "O2": 1.0,
+    "O3": 0.5,
+    "O4": 0.4,
+    "O5": 0.8
+   },
+   "prompt": "P010",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "3aca14c5fed45edc709b40a55ad48efabed4fd88799d3a633e4ff011e233067d",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978687,
+    "O4": 0.087719,
+    "O5": 0.194595
+   },
+   "prompt": "P011",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 12,
+   "fitness_end": 0.295101,
+   "fitness_start": 0.295099,
+   "midi_sha256": "cd45f7cad8b9fe918ba061dbf5b68b1f88870091f638ddfd44a640a15888c9f9",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.902499,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P011",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "1ca26b8d613398ca297531e1e7ab70fc8293ddf5ce3d25e1dab2273ad3f28c70",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P011",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.524447,
+   "fitness_start": 0.523458,
+   "midi_sha256": "830427d7f98c4fbfeeb8eef18f2d49a6dfd8e73c543839a9e3be8c9ab088c0ec",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978512,
+    "O4": 0.087719,
+    "O5": 0.198925
+   },
+   "prompt": "P011",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "baf6b7eba75e71c4743b6d93f98bf4c5a2ff9e20d02e849a7db8272678697677",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977751,
+    "O4": 0.068966,
+    "O5": 0.245989
+   },
+   "prompt": "P011",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 13,
+   "fitness_end": 0.29571,
+   "fitness_start": 0.29519,
+   "midi_sha256": "c268c80c66164c5f0f9d7ec29906016d8aa6c83b644e317c604ab9f7ba67b4fc",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.923462,
+    "O4": 0.455696,
+    "O5": 0.244565
+   },
+   "prompt": "P011",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "e36c786b4cbff697e1cd60452c8338ca9ccb8872a5246828244b9f7e64280105",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P011",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 6,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.53978,
+   "fitness_start": 0.538126,
+   "midi_sha256": "004fe3e78dcfeab9a519c85ad69ca1f021c6d69eeae9b8aa85c1c594e10bec79",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977894,
+    "O4": 0.068966,
+    "O5": 0.25
+   },
+   "prompt": "P011",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "ad6347a6dd5f55fc421c2a3f5ac1662749174527c160d14f04ffd1cc754743f9",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978538,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P011",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.297371,
+   "fitness_start": 0.294935,
+   "midi_sha256": "b4c4fa13661cd52b56b36cc086b2c0e5e74abdd6dff2f164d9b976ddf41f6f82",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.468354,
+    "O5": 0.261105
+   },
+   "prompt": "P011",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "f576de3487288e4a20579fe2149bfac97f963c04a65625cfc735449cfdb33068",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P011",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.54381,
+   "fitness_start": 0.543791,
+   "midi_sha256": "99cc6eeb87eb0971a8f87f7a1359a49364da29b7d2b24340d74b62fb68b41497",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978522,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P011",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "17f7636e418d460c8bf62dc66e45815f21a9a3bc898702bd4240cef366b20a71",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.981901,
+    "O4": 0.087719,
+    "O5": 0.194595
+   },
+   "prompt": "P012",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 16,
+   "fitness_end": 0.325069,
+   "fitness_start": 0.324944,
+   "midi_sha256": "b9e34c9f9e76ca26bf97ee33b35c9f325722179053fe5f67d3cfe1c7ad97d26b",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.903819,
+    "O4": 0.417722,
+    "O5": 0.252973
+   },
+   "prompt": "P012",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "8203d4e65a73584a95ee060a3452944451fa540aa3cb2bbb3ca0b91697132720",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P012",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.524447,
+   "fitness_start": 0.523458,
+   "midi_sha256": "8c44bd482849c7f28e843ab61fd96e53f94663a4d87684a9f1f68f4010cd5212",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978512,
+    "O4": 0.087719,
+    "O5": 0.198925
+   },
+   "prompt": "P012",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "e0c76b53a3fba7b9e777888e39abf4a53bb90a8f2953e5bfc1a5457c8c7b3b12",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.981038,
+    "O4": 0.068966,
+    "O5": 0.245989
+   },
+   "prompt": "P012",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A1",
+   "evaluations": 13,
+   "fitness_end": 0.325338,
+   "fitness_start": 0.325179,
+   "midi_sha256": "b86e682ece2e8f15ff31d16ca1afef41c690c921fa1dc60ad146cb3a2701aabd",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.920598,
+    "O4": 0.443038,
+    "O5": 0.244854
+   },
+   "prompt": "P012",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "967777bc0109b5a1ab3e241349c573854d21553ac4687b57fc6d7a6702756d4b",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P012",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 6,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.53978,
+   "fitness_start": 0.538126,
+   "midi_sha256": "4187ebe51c22c42a3e744abd2fb3109fffb30ee9a97efb24123eeedd4d61a101",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977894,
+    "O4": 0.068966,
+    "O5": 0.25
+   },
+   "prompt": "P012",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "ff94444ad50df75c66e19e4995b7423d63791f0e3905d8d9007a1809e3fb129f",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.981625,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P012",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "evaluations": 16,
+   "fitness_end": 0.324705,
+   "fitness_start": 0.324705,
+   "midi_sha256": "1ffd2f47e6b9d162b28395fa0e234652ac3a7c2d203f3cdd9a1f84d3da74b03c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P012",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "1ffd2f47e6b9d162b28395fa0e234652ac3a7c2d203f3cdd9a1f84d3da74b03c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P012",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.54381,
+   "fitness_start": 0.543791,
+   "midi_sha256": "943029c1246e82841be7d7d923e7b0b4aacbc60e95af4e536391041347e569bd",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978522,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P012",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "e0261a776a5d904e88b1a94c5826c42210489484bb3349c85ec1ebdaf551b464",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.962132,
+    "O4": 0.087719,
+    "O5": 0.194595
+   },
+   "prompt": "P013",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 12,
+   "fitness_end": 0.305087,
+   "fitness_start": 0.304579,
+   "midi_sha256": "58113c50a2916a0d90cf257b62c90dab8a4b18fa1f0e681d4505a5181798802d",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.897701,
+    "O4": 0.392405,
+    "O5": 0.253506
+   },
+   "prompt": "P013",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "f74678dbd89cc83c9abb16203dc8cc6ffd718c6b77850364826ea8721778667f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.899211,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P013",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.524447,
+   "fitness_start": 0.523458,
+   "midi_sha256": "fd3c403497cb9c171c4cd337c4edf689a703880f8eaf2a4c1ae3031e49f8edb4",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978512,
+    "O4": 0.087719,
+    "O5": 0.198925
+   },
+   "prompt": "P013",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "514e9f5f902d21baa6c503e6ea8f26ab836864a67307c566baadf304d5c64263",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.961769,
+    "O4": 0.068966,
+    "O5": 0.245989
+   },
+   "prompt": "P013",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 15,
+   "fitness_end": 0.305872,
+   "fitness_start": 0.305498,
+   "midi_sha256": "f4ce02e66741448f7522104762c49dd49e23bc0ee4aa375b7e9b46ad769e8385",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.920987,
+    "O4": 0.43038,
+    "O5": 0.2443
+   },
+   "prompt": "P013",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "438098c882534edd58bacf7c894585d334a82681ae79d8504c9ec8588f1b2b84",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.920737,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P013",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 6,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.53978,
+   "fitness_start": 0.538126,
+   "midi_sha256": "e691a6d06af57e3fa804a78ed26f8c7892466a5366ec5da008be9840dde1d8f5",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977894,
+    "O4": 0.068966,
+    "O5": 0.25
+   },
+   "prompt": "P013",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "5d78acb5de68ca2d408bbdcd93cf3dcf6071b10b0f7d1270fcd1d119599ebc32",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.96135,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P013",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A1",
+   "evaluations": 16,
+   "fitness_end": 0.304544,
+   "fitness_start": 0.303817,
+   "midi_sha256": "4b357cb8f037ffbd010e8fb9d1f3589d97b0d020ce4bd2fce7155eaefe0460f5",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.893993,
+    "O4": 0.468354,
+    "O5": 0.255965
+   },
+   "prompt": "P013",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "0802424f7be031c6c94a06cdc64b000f1f16e2a694f53363343c6af6e4b8359b",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.894712,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P013",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.54381,
+   "fitness_start": 0.543791,
+   "midi_sha256": "73f34bb4650faccd8fc3f82be93dc61e166b578ef5940a3986bfc07f2a58459a",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978522,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P013",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "6d408b0e13d2895e943794165b8a909a5583fa13fae65b7d1a1da59d8990d180",
+   "outcomes": {
+    "O1": 0.388889,
+    "O2": 1.0,
+    "O3": 0.912542,
+    "O4": 0.142857,
+    "O5": 0.795455
+   },
+   "prompt": "P014",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 5,
+   "arm": "A1",
+   "evaluations": 18,
+   "fitness_end": 0.603613,
+   "fitness_start": 0.436263,
+   "midi_sha256": "65cec1deff52f0e00f4fb332b2d51a8fe86c99e669fb13e815a48f4574de6e96",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.547904,
+    "O4": 0.285714,
+    "O5": 1.0
+   },
+   "prompt": "P014",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "c03a8f8a417df681293408f4dca12a06421d6b6ba8403d66d4bc5e733474693d",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.553856,
+    "O4": 0.257143,
+    "O5": 0.583333
+   },
+   "prompt": "P014",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A3",
+   "evaluations": 8,
+   "fitness_end": 0.607611,
+   "fitness_start": 0.607611,
+   "midi_sha256": "6156a30bb055dd90efa2e62d0668625f10d5adb711aaf51d0fb470266d0d406a",
+   "outcomes": {
+    "O1": 0.388889,
+    "O2": 1.0,
+    "O3": 0.912542,
+    "O4": 0.142857,
+    "O5": 0.795455
+   },
+   "prompt": "P014",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "18a9461acdfc252cc5ee374f4a8d5d3906ca7c9ba4cb74c27682c8c6adc72229",
+   "outcomes": {
+    "O1": 0.611111,
+    "O2": 1.0,
+    "O3": 0.944691,
+    "O4": 0.228571,
+    "O5": 0.7
+   },
+   "prompt": "P014",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 11,
+   "fitness_end": 0.470746,
+   "fitness_start": 0.402119,
+   "midi_sha256": "1f424aa2a4cce53e5df92cda590b7f3927bd60ca8f58ae9b51487f7e72727262",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.918386,
+    "O4": 0.314286,
+    "O5": 0.647059
+   },
+   "prompt": "P014",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "c1148884a39a0ff9e9dca88dbd48387cb2a69b90ab62080eeb130998c7cf67ef",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.918386,
+    "O4": 0.371429,
+    "O5": 0.617647
+   },
+   "prompt": "P014",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 7,
+   "arm": "A3",
+   "evaluations": 15,
+   "fitness_end": 0.600234,
+   "fitness_start": 0.587667,
+   "midi_sha256": "7b8a76c3ae184f65f3293ba7863cc37b2b9fb4a0661d54bcaed22c1eb4834788",
+   "outcomes": {
+    "O1": 0.611111,
+    "O2": 1.0,
+    "O3": 0.942607,
+    "O4": 0.2,
+    "O5": 0.738095
+   },
+   "prompt": "P014",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "372a27ea5a86b730d6d16d906ebb9d79865c8b9708cdc23adae99ef65a7e9e5c",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.925783,
+    "O4": 0.228571,
+    "O5": 0.72093
+   },
+   "prompt": "P014",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "evaluations": 13,
+   "fitness_end": 0.565312,
+   "fitness_start": 0.565312,
+   "midi_sha256": "8dd72ec60c01b41c41cc7d89069dec0eb1878faceb07462cb472a4a0fa84f63f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.691111,
+    "O4": 0.314286,
+    "O5": 0.8
+   },
+   "prompt": "P014",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "8dd72ec60c01b41c41cc7d89069dec0eb1878faceb07462cb472a4a0fa84f63f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.691111,
+    "O4": 0.314286,
+    "O5": 0.8
+   },
+   "prompt": "P014",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.659731,
+   "fitness_start": 0.654432,
+   "midi_sha256": "fb96f4653c6e94759fabcd83b796cff25d08ef313efb22350908cd89741aa848",
+   "outcomes": {
+    "O1": 0.555556,
+    "O2": 1.0,
+    "O3": 0.926427,
+    "O4": 0.228571,
+    "O5": 0.72093
+   },
+   "prompt": "P014",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "6cbf7ded09edf595d778dedc46a14d4b6af7fc54f2c9f25cdf6723e3921cebdc",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.976025,
+    "O4": 0.087719,
+    "O5": 0.2
+   },
+   "prompt": "P015",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 17,
+   "fitness_end": 0.315582,
+   "fitness_start": 0.315149,
+   "midi_sha256": "a8fabe7692f1e19e6a472391254ef43979d5b3b718f6840176b66d22aa5663d6",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.903654,
+    "O4": 0.417722,
+    "O5": 0.258099
+   },
+   "prompt": "P015",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "674ec6107eff49db7c1fbf7b66a7da6dcf9750f8a9b0bf232cb44cdb817b353f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.443038,
+    "O5": 0.258099
+   },
+   "prompt": "P015",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A3",
+   "evaluations": 15,
+   "fitness_end": 0.526801,
+   "fitness_start": 0.526801,
+   "midi_sha256": "1e4e13b763a9b3574986919b5b142ecb1180e211cda692f331b086a866debfde",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978687,
+    "O4": 0.087719,
+    "O5": 0.2
+   },
+   "prompt": "P015",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "73899768be93224e74126942f39187d25ad7072f1b1516d1a5512b1f996d69db",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.975089,
+    "O4": 0.189655,
+    "O5": 0.218274
+   },
+   "prompt": "P015",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 5,
+   "arm": "A1",
+   "evaluations": 15,
+   "fitness_end": 0.316523,
+   "fitness_start": 0.315337,
+   "midi_sha256": "83f44984c82fe800c12beeeabf988f613626e002c60f667d0e0e642a07d9ca6c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92114,
+    "O4": 0.455696,
+    "O5": 0.253247
+   },
+   "prompt": "P015",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "23e647724536519b3c0a1d0c7c3de49f49c49c846c9a026d1b8976343fc2532f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.468354,
+    "O5": 0.249729
+   },
+   "prompt": "P015",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.538655,
+   "fitness_start": 0.536117,
+   "midi_sha256": "2bb596dc1d7f03f0cba66f2a5acc5b76ac9713377364a9f7551e8b838b294adb",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977922,
+    "O4": 0.155172,
+    "O5": 0.228426
+   },
+   "prompt": "P015",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "942606abdd2e599312fe06a5c854f04d5372c019a446ae696cb4f17247c5b560",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.975676,
+    "O4": 0.070175,
+    "O5": 0.226519
+   },
+   "prompt": "P015",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 16,
+   "fitness_end": 0.315884,
+   "fitness_start": 0.314895,
+   "midi_sha256": "5d6d90dff63e370bf4053b894a3928f1b4b8b67de3486028c7e71f4444e32cdd",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.518987,
+    "O5": 0.262189
+   },
+   "prompt": "P015",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "889e68c8a7b277a29b17f655c91ba0637e65b32eda09bb731dbdbd95a3fffd59",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.531646,
+    "O5": 0.259219
+   },
+   "prompt": "P015",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.546893,
+   "fitness_start": 0.546865,
+   "midi_sha256": "4da6a2dd312a2002d8d244ed976200c3fd95a98c4ef2b1fe75861541efdbb278",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978506,
+    "O4": 0.070175,
+    "O5": 0.226519
+   },
+   "prompt": "P015",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P016",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P016",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P016",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.600561,
+   "fitness_start": 0.600561,
+   "midi_sha256": "6d0796e550d52e543b208e7b0521069a143a488ccf74a1f765cda5e03adb8911",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.639918,
+    "O4": 0.074074,
+    "O5": 0.61435
+   },
+   "prompt": "P016",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P016",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P016",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P016",
+   "proposals": 0,
+   "seed": 7,
+   "status": "failed"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.614087,
+   "fitness_start": 0.612925,
+   "midi_sha256": "c05939a0ab03028ae736c515c12d001cb178bd685e7e589784844b4d5a3f3248",
+   "outcomes": {
+    "O1": 0.857143,
+    "O2": 1.0,
+    "O3": 0.862893,
+    "O4": 0.185185,
+    "O5": 0.633803
+   },
+   "prompt": "P016",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P016",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P016",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
+   "evaluations": 0,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "",
+   "outcomes": {},
+   "prompt": "P016",
+   "proposals": 0,
+   "seed": 99,
+   "status": "failed"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.604592,
+   "fitness_start": 0.604171,
+   "midi_sha256": "a504b99a3f79c38ddf0759da16da041ee886b42c85af82d6570c3174b473de33",
+   "outcomes": {
+    "O1": 0.714286,
+    "O2": 1.0,
+    "O3": 0.889585,
+    "O4": 0.111111,
+    "O5": 0.605505
+   },
+   "prompt": "P016",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "f9425c678e836983a5d74082e2a24b9a5ace177200cd9c2079238e5bcec07926",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978687,
+    "O4": 0.087719,
+    "O5": 0.194595
+   },
+   "prompt": "P017",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 12,
+   "fitness_end": 0.295101,
+   "fitness_start": 0.295099,
+   "midi_sha256": "a877beac407ee17aa24d6e9c3d499100c46b96496b4f0f9de52110aa4ebb5912",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.902499,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P017",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "1f784b3d8803dce98f6928edd5a8b7860ce701b45b72adbcc879fbe4d06949e6",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P017",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.524447,
+   "fitness_start": 0.523458,
+   "midi_sha256": "51944a276dd57d12bb14567d57457dd2bf0a4dfa014dc7b4c7e88f12b6a151d5",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978512,
+    "O4": 0.087719,
+    "O5": 0.198925
+   },
+   "prompt": "P017",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "b2a651fb86fb7da14d7b2636244d90fff254a59b836e4418bd27f680187038d8",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977751,
+    "O4": 0.068966,
+    "O5": 0.245989
+   },
+   "prompt": "P017",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 13,
+   "fitness_end": 0.29571,
+   "fitness_start": 0.29519,
+   "midi_sha256": "bee60c1ccfaa905d24b182a2b5d7d871fffb85e44b1cb1a9624f05afdad0aa24",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.923462,
+    "O4": 0.455696,
+    "O5": 0.244565
+   },
+   "prompt": "P017",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "1f8077307ab3bfd6aae43d2d29ae3bc45910840a50c7942abf5212efe1016905",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P017",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 6,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.53978,
+   "fitness_start": 0.538126,
+   "midi_sha256": "df03c1fe3ddfc1cf235f77b948c61a7f7b2e254e5d83b00f80aa3b406fef1d58",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977894,
+    "O4": 0.068966,
+    "O5": 0.25
+   },
+   "prompt": "P017",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "7cbea10db7fa14b420ea27b789fd3e4e94ab78111d558a712bd965853e07b432",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978538,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P017",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.297371,
+   "fitness_start": 0.294935,
+   "midi_sha256": "8f6aa066f260059f44869a9b2ef843fae9e95381c373e1af29f20d3dcda4b547",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.468354,
+    "O5": 0.261105
+   },
+   "prompt": "P017",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "7a53b6a1d540a2866d4984730003040876454f3ca0324f60f311922f64f8839d",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P017",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.54381,
+   "fitness_start": 0.543791,
+   "midi_sha256": "6c13c7313e3d632a9d7af8a4e4e2114ca15cea8886d9b4cf1f98e8577f1e1330",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978522,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P017",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "e1f89739fcb064c7e305ad83ec41317a3687164f30363ddcbc501d72849001ca",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978415,
+    "O4": 0.087719,
+    "O5": 0.194595
+   },
+   "prompt": "P018",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 18,
+   "fitness_end": 0.314531,
+   "fitness_start": 0.314426,
+   "midi_sha256": "8d57753b8e1c3368ce47012338e7cda7314d529efe3b996ef3d549f72c879048",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.903109,
+    "O4": 0.43038,
+    "O5": 0.252973
+   },
+   "prompt": "P018",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "f8290ed4fcabeccda4ed06b33d2385a8e22c0992175471d334d20c18d183dff8",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P018",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.524447,
+   "fitness_start": 0.523458,
+   "midi_sha256": "7cc16db653b891d695119b4128355760b2337c50261c95835c2875af0bd992fd",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978512,
+    "O4": 0.087719,
+    "O5": 0.198925
+   },
+   "prompt": "P018",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "bb5dd9602246affd19f7d2497aa8552e690f1beef51d5d97fc344db7079d8088",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977155,
+    "O4": 0.068966,
+    "O5": 0.245989
+   },
+   "prompt": "P018",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.315469,
+   "fitness_start": 0.315188,
+   "midi_sha256": "acbbaf35e435b23be14257f29a0f60ba27306a14c7bbe4a2b2942cb396c36ea7",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P018",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "a4b367dd87bd351b9a689bb17ce963048973bd9f71ead751469b1027c57b3ac6",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P018",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 6,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.53978,
+   "fitness_start": 0.538126,
+   "midi_sha256": "3364c173098fef84dbeb9cde83acfe0fbb68e14551a02404e3185a3320df8c19",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977894,
+    "O4": 0.068966,
+    "O5": 0.25
+   },
+   "prompt": "P018",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "544fc9bfa37e1e75456d80f93dae27396817ea024940954c2cec47c8cc9a4d19",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.977664,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P018",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 11,
+   "fitness_end": 0.315229,
+   "fitness_start": 0.314238,
+   "midi_sha256": "3b8c237d9f6b49e680e91ee6366083cdc092d34d95d368c68ccb576be51d50b4",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.455696,
+    "O5": 0.256771
+   },
+   "prompt": "P018",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "44e194ac7fbac6dd731d5a3ee0685447e17faf1e1908924bcc5f18d7434ee0d3",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P018",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.54381,
+   "fitness_start": 0.543791,
+   "midi_sha256": "09e95774a035d4b1f02429595375a44b5431af157615fa886c98d3bc4f25a2dc",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978522,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P018",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "95e01f4e82e686b4866934c204a1dbff04630cf19e9b0ed14a5e2d4d758555cc",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.981901,
+    "O4": 0.087719,
+    "O5": 0.2
+   },
+   "prompt": "P019",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 16,
+   "fitness_end": 0.32687,
+   "fitness_start": 0.326744,
+   "midi_sha256": "30dd756f4e7ac7fb1c4778792d96557873dee8417bd14013d21eaa5cf4f1e9de",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.903819,
+    "O4": 0.405063,
+    "O5": 0.258378
+   },
+   "prompt": "P019",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "bb7800ce8a243af796305a0630c6bbe14b368a49b05215b71a8b958e1499e7d5",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.443038,
+    "O5": 0.258099
+   },
+   "prompt": "P019",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A3",
+   "evaluations": 15,
+   "fitness_end": 0.526801,
+   "fitness_start": 0.526801,
+   "midi_sha256": "a225899684e3805bb870af9a235d716e268636271719682018299b9f9f4734b4",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978687,
+    "O4": 0.087719,
+    "O5": 0.2
+   },
+   "prompt": "P019",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "e780ef25a1e84635ceb012b366c5adf1dd71390707a26d08b59d688101a9a320",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.981038,
+    "O4": 0.189655,
+    "O5": 0.218274
+   },
+   "prompt": "P019",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A1",
+   "evaluations": 13,
+   "fitness_end": 0.327144,
+   "fitness_start": 0.326988,
+   "midi_sha256": "003e55cabaad5090779225a4d4e64ebe839dd716d30f4ba819e0015a12df6a97",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.920598,
+    "O4": 0.455696,
+    "O5": 0.250271
+   },
+   "prompt": "P019",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "f88cba4146292619c0166d61a8632fc0b805c9089561cd9119caaeebce5ce7ee",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.468354,
+    "O5": 0.249729
+   },
+   "prompt": "P019",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.538655,
+   "fitness_start": 0.536117,
+   "midi_sha256": "0bf00cf5d8801b0c821d418c3f53af5cd8665a8c028a6e3ea8e3d87336e6fc06",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977922,
+    "O4": 0.155172,
+    "O5": 0.228426
+   },
+   "prompt": "P019",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "7c698d5f69e6883d19e0f021c2feb9e814f7c3178fa467aedcef1b05e2be58ea",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.981625,
+    "O4": 0.070175,
+    "O5": 0.226519
+   },
+   "prompt": "P019",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.326513,
+   "fitness_start": 0.326513,
+   "midi_sha256": "b6d0655175210954f313154ff0c9b88158f23b0b0f995842c7f41dd1548a996c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.531646,
+    "O5": 0.259219
+   },
+   "prompt": "P019",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "b6d0655175210954f313154ff0c9b88158f23b0b0f995842c7f41dd1548a996c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.531646,
+    "O5": 0.259219
+   },
+   "prompt": "P019",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.546893,
+   "fitness_start": 0.546865,
+   "midi_sha256": "931abbbd542e30ff764430ef698c490d8b92c651a9c84dd01c514420f8d63b58",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978506,
+    "O4": 0.070175,
+    "O5": 0.226519
+   },
+   "prompt": "P019",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "447e0405be5ff822b8a33dc69d7a104159460b499d7662b9cfd0646e0a3c9077",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978839,
+    "O4": 0.157895,
+    "O5": 0.202073
+   },
+   "prompt": "P020",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 5,
+   "arm": "A1",
+   "evaluations": 18,
+   "fitness_end": 0.310908,
+   "fitness_start": 0.309,
+   "midi_sha256": "88a3c5bcd96c7f612ae298586fb54f055e5c6d7a42b0709bd0d44e59371d7ad4",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.904016,
+    "O4": 0.43038,
+    "O5": 0.258378
+   },
+   "prompt": "P020",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "2e5d0c96314d0f6f77d11d302c20d64efc808110f247ed7413591f8efff877fa",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.455696,
+    "O5": 0.258099
+   },
+   "prompt": "P020",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 19,
+   "fitness_end": 0.530506,
+   "fitness_start": 0.528205,
+   "midi_sha256": "5bc1ebfe5a536c66897afbd121fc23782bcea78ce60a235156a351a53f894585",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978512,
+    "O4": 0.157895,
+    "O5": 0.206186
+   },
+   "prompt": "P020",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "2ed76340cf49596d7c37c52d82d5e783c2793909e11e22fad8663f7aa8b7905c",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.978128,
+    "O4": 0.068966,
+    "O5": 0.221649
+   },
+   "prompt": "P020",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 17,
+   "fitness_end": 0.309386,
+   "fitness_start": 0.309375,
+   "midi_sha256": "04c9c4cf50f334ec38e23cc3d979f61814412b769d2ffef8ee9bca4698b3efe0",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.922615,
+    "O4": 0.493671,
+    "O5": 0.248643
+   },
+   "prompt": "P020",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "1b3894cedd65821eac25551447ae230434d2f8c672977bd8dce57742f5319041",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.493671,
+    "O5": 0.248643
+   },
+   "prompt": "P020",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 14,
+   "fitness_end": 0.538586,
+   "fitness_start": 0.536182,
+   "midi_sha256": "7d2aee9ee4bcd4753c0ee1772c1728e639bfbab9d11b18ef764c591c75a11696",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977893,
+    "O4": 0.034483,
+    "O5": 0.235897
+   },
+   "prompt": "P020",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d5a4262b545c2fa8d25e30464e8d576fc868d7cd7dfc74746e801289b7ec8e6b",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978656,
+    "O4": 0.105263,
+    "O5": 0.180328
+   },
+   "prompt": "P020",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "evaluations": 10,
+   "fitness_end": 0.308971,
+   "fitness_start": 0.308971,
+   "midi_sha256": "ec16190bd22ec0172617aca90a8ac8a97dd469cbec7546298dbaa96a0fd9ff96",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.455696,
+    "O5": 0.259219
+   },
+   "prompt": "P020",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "ec16190bd22ec0172617aca90a8ac8a97dd469cbec7546298dbaa96a0fd9ff96",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.455696,
+    "O5": 0.259219
+   },
+   "prompt": "P020",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.531436,
+   "fitness_start": 0.52949,
+   "midi_sha256": "188d38d4edb9939bcc5fbe04d0c142ed216add975f28ab4b9a6e2bd81ded1c72",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978522,
+    "O4": 0.105263,
+    "O5": 0.189189
+   },
+   "prompt": "P020",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "9fd4b13f56c91c8dce2315051887d3ca1d801d87cd4f3cc212978c8789aa33ff",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.989176,
+    "O4": 0.107143,
+    "O5": 0.092857
+   },
+   "prompt": "P021",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.30925,
+   "fitness_start": 0.308161,
+   "midi_sha256": "268fc5d000db688fe15835e8687a0d9b13d5efad43cbf0d594af89561d1b8e23",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90561,
+    "O4": 0.443038,
+    "O5": 0.155032
+   },
+   "prompt": "P021",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "fd838f91d50df6a8df036667b4bba6b2c36fae0295f8b000655b7fecefe859b2",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90517,
+    "O4": 0.443038,
+    "O5": 0.152589
+   },
+   "prompt": "P021",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.518955,
+   "fitness_start": 0.518914,
+   "midi_sha256": "2c83a13954c428e96094b23a949bbe21172d9df3b5218934d1d1c30e6bdb6e40",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.978707,
+    "O4": 0.107143,
+    "O5": 0.092857
+   },
+   "prompt": "P021",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "9164a46ca03ce2b32256fe5c8a4eacba890600ed98d64812865978c018249689",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.988593,
+    "O4": 0.157895,
+    "O5": 0.10687
+   },
+   "prompt": "P021",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 5,
+   "arm": "A1",
+   "evaluations": 15,
+   "fitness_end": 0.309729,
+   "fitness_start": 0.308563,
+   "midi_sha256": "6fff4eef9753a5d4ce5eb5185ad1078c52e241f18968d65f75830339035fc11c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.916503,
+    "O4": 0.329114,
+    "O5": 0.154851
+   },
+   "prompt": "P021",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "f930d2c998d6578fce4da2b09402f262c429ac5b8e7c7acd7856930420e69e70",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.916722,
+    "O4": 0.329114,
+    "O5": 0.151402
+   },
+   "prompt": "P021",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.536345,
+   "fitness_start": 0.534177,
+   "midi_sha256": "0aa93ca3ce929f111418bcb868362d3094439f4f0924dcc2ebd70bd0782073d2",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.978123,
+    "O4": 0.140351,
+    "O5": 0.133333
+   },
+   "prompt": "P021",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "5ef1804beba8aa698aaebb3d710541928ffb7533a9ca004c771013a2a0257e29",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.989369,
+    "O4": 0.196429,
+    "O5": 0.119718
+   },
+   "prompt": "P021",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 15,
+   "fitness_end": 0.310418,
+   "fitness_start": 0.30843,
+   "midi_sha256": "1b24e13d75c9496b3de157a3b60b61ce84c4b01d4d35119fb2e4de9b1b88e889",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.898917,
+    "O4": 0.240506,
+    "O5": 0.157696
+   },
+   "prompt": "P021",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d0cf30a513bba941d26c7636aee51fffe451c2c6136ee99a3fbebf8a32d46dcc",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.896314,
+    "O4": 0.329114,
+    "O5": 0.152194
+   },
+   "prompt": "P021",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 19,
+   "fitness_end": 0.5381,
+   "fitness_start": 0.538094,
+   "midi_sha256": "e31fda55cb4cf357d6663fe928d6fea730ed4b42b24e7637190d9e0bd5257db7",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.979022,
+    "O4": 0.196429,
+    "O5": 0.119718
+   },
+   "prompt": "P021",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "a8fcfbf62a70e9fece773ffdf83f3c0d347ec0ccc24ab4d76d2ae14b6a994e12",
+   "outcomes": {
+    "O1": 0.619048,
+    "O2": 1.0,
+    "O3": 0.99357,
+    "O4": 0.285714,
+    "O5": 0.444444
+   },
+   "prompt": "P022",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 9,
+   "fitness_end": 0.388006,
+   "fitness_start": 0.387057,
+   "midi_sha256": "96d662fb50c75953a3d3fba7b0377a782890a7d7e96aa135cf6761cdc73b2091",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.028026,
+    "O4": 0.302326,
+    "O5": 0.5
+   },
+   "prompt": "P022",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "e8bc043954c5ab6c9e8c2548bec97a4731bef399ff5cb1a17d4d73bbb0f492c0",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.028906,
+    "O4": 0.302326,
+    "O5": 0.5
+   },
+   "prompt": "P022",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A3",
+   "evaluations": 10,
+   "fitness_end": 0.552554,
+   "fitness_start": 0.552554,
+   "midi_sha256": "a422d984f852035a6c5655b8acf5e2fdd833d40860c02e4952e38809f0dc0bf2",
+   "outcomes": {
+    "O1": 0.619048,
+    "O2": 1.0,
+    "O3": 0.970189,
+    "O4": 0.285714,
+    "O5": 0.444444
+   },
+   "prompt": "P022",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "024d1d61250c84bef857152b37e3da57cf769d71d15b4a9b8a10d195ade2dc94",
+   "outcomes": {
+    "O1": 0.619048,
+    "O2": 1.0,
+    "O3": 0.995507,
+    "O4": 0.307692,
+    "O5": 0.714286
+   },
+   "prompt": "P022",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "evaluations": 8,
+   "fitness_end": 0.303243,
+   "fitness_start": 0.303243,
+   "midi_sha256": "d79ada3aff79c8893ea54d20dfe51f3e7f99dbb9e0d04c24957cf526fc3773d1",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.734575,
+    "O4": 0.348837,
+    "O5": 0.275862
+   },
+   "prompt": "P022",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d79ada3aff79c8893ea54d20dfe51f3e7f99dbb9e0d04c24957cf526fc3773d1",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.734575,
+    "O4": 0.348837,
+    "O5": 0.275862
+   },
+   "prompt": "P022",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A3",
+   "evaluations": 8,
+   "fitness_end": 0.622018,
+   "fitness_start": 0.622018,
+   "midi_sha256": "b9f4fd29ac0013d6d054920fbd5db498ec528ad73246f5ef2e08059866375bbe",
+   "outcomes": {
+    "O1": 0.619048,
+    "O2": 1.0,
+    "O3": 0.968409,
+    "O4": 0.307692,
+    "O5": 0.714286
+   },
+   "prompt": "P022",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "70678440e81efcb1969c555a2dc7dc25cc4d5c8d2a14087520040f646fd5935d",
+   "outcomes": {
+    "O1": 0.666667,
+    "O2": 1.0,
+    "O3": 0.993841,
+    "O4": 0.357143,
+    "O5": 0.6
+   },
+   "prompt": "P022",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 8,
+   "fitness_end": 0.384451,
+   "fitness_start": 0.318743,
+   "midi_sha256": "d534f7683ae57a22a85b023e937495a710f32b83bd6d094331320af19ddc750b",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.352726,
+    "O4": 0.372093,
+    "O5": 0.593407
+   },
+   "prompt": "P022",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "9f2dfca43241112e5ccbb22629059448902fad794a9a52974e8287fe3beab6b4",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.352726,
+    "O4": 0.325581,
+    "O5": 0.395062
+   },
+   "prompt": "P022",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 12,
+   "fitness_end": 0.606303,
+   "fitness_start": 0.575053,
+   "midi_sha256": "395208eccc52d9a52747cae34d9009924205afdabaf1508d58a1a099d37a2f2c",
+   "outcomes": {
+    "O1": 0.666667,
+    "O2": 1.0,
+    "O3": 0.973718,
+    "O4": 0.357143,
+    "O5": 0.6
+   },
+   "prompt": "P022",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "7d55c48b321bedbc067c0cc4090d179cbc785aa2a758a5355ca2f33f7b9e663b",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978415,
+    "O4": 0.087719,
+    "O5": 0.194595
+   },
+   "prompt": "P023",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 18,
+   "fitness_end": 0.314531,
+   "fitness_start": 0.314426,
+   "midi_sha256": "5153efef5d25f7c2b625733c90b3d29f10f4939a9088e8dd0ac779c0ca909941",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.903109,
+    "O4": 0.43038,
+    "O5": 0.252973
+   },
+   "prompt": "P023",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "f15ccac17ea074acc63702dbcf98ec30e627cd087b162e8114cdcbe8eac2d7df",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P023",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.524447,
+   "fitness_start": 0.523458,
+   "midi_sha256": "830427d7f98c4fbfeeb8eef18f2d49a6dfd8e73c543839a9e3be8c9ab088c0ec",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978512,
+    "O4": 0.087719,
+    "O5": 0.198925
+   },
+   "prompt": "P023",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d3c8f820bb914020da8ad80f14afe07eae64a08aaf143e460c8a30499bef8c88",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977155,
+    "O4": 0.068966,
+    "O5": 0.245989
+   },
+   "prompt": "P023",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.315469,
+   "fitness_start": 0.315188,
+   "midi_sha256": "7e3ae6d86182c97a14aeebba826441b33172e99a9ad5c8d5a8b7dab5fa101193",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P023",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "701af246c6059600f4125bc110f89a6275742544ca7c4df505896bb87fc33189",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P023",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 6,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.53978,
+   "fitness_start": 0.538126,
+   "midi_sha256": "004fe3e78dcfeab9a519c85ad69ca1f021c6d69eeae9b8aa85c1c594e10bec79",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977894,
+    "O4": 0.068966,
+    "O5": 0.25
+   },
+   "prompt": "P023",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "c10690e3046abc8aa7b8dd35d6798505a9eac68d948c3893f32578ef11dc443d",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.977664,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P023",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 11,
+   "fitness_end": 0.315229,
+   "fitness_start": 0.314238,
+   "midi_sha256": "170e96068a07a0b8a8969e8425a3b615de6ec467711b41fc679c7a42940e0f5c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.455696,
+    "O5": 0.256771
+   },
+   "prompt": "P023",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "87da25ea2511fcfb5967647028a4b78df798b3fc9122a251612db2ec17fb9147",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P023",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.54381,
+   "fitness_start": 0.543791,
+   "midi_sha256": "99cc6eeb87eb0971a8f87f7a1359a49364da29b7d2b24340d74b62fb68b41497",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978522,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P023",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "aae6faae9938c3487d5663d054f5275474d19581d68774743eca22f8a293d7a3",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978839,
+    "O4": 0.087719,
+    "O5": 0.194595
+   },
+   "prompt": "P024",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 5,
+   "arm": "A1",
+   "evaluations": 18,
+   "fitness_end": 0.309106,
+   "fitness_start": 0.3072,
+   "midi_sha256": "19f7b3a8d5eb45d2f481fcc8f64f231efc7b4306c31e6db74db3c593c54f5d07",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.904016,
+    "O4": 0.43038,
+    "O5": 0.252973
+   },
+   "prompt": "P024",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "23c7b091de6f4252b1b5fd98b9cd1d16bf545f8093bf7d77aaf902ea233d61a6",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P024",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.524447,
+   "fitness_start": 0.523458,
+   "midi_sha256": "6b242bce2a6c2f637732f9a6a5d396930338d2e10d18540fc326f62a9c1f6e5b",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978512,
+    "O4": 0.087719,
+    "O5": 0.198925
+   },
+   "prompt": "P024",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "3b2b5a3913395bca458661d662b646699133bf6a58e351e554156e2096e3e203",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.978128,
+    "O4": 0.068966,
+    "O5": 0.245989
+   },
+   "prompt": "P024",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.308931,
+   "fitness_start": 0.307927,
+   "midi_sha256": "8a2f7c4173e83166bf7dd8d52fb07da9bed96f73dd2458c223c3da0c26b9c0db",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.247289
+   },
+   "prompt": "P024",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "dabcd20c490a164d411c804773c1601a7782b9a3047c88c63b5969d1c20d35d1",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P024",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 6,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.53978,
+   "fitness_start": 0.538126,
+   "midi_sha256": "f337ccce96edd52d544410c82a14276941a81caed851d0428aa3a17036f5eec4",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977894,
+    "O4": 0.068966,
+    "O5": 0.25
+   },
+   "prompt": "P024",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "4a2c45a9b0c2c6c2a9bfcbf8d667977a1340e56f9b8ef4aaf199568f1c02d991",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978656,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P024",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "evaluations": 10,
+   "fitness_end": 0.307163,
+   "fitness_start": 0.307163,
+   "midi_sha256": "a574a0c75f87ff3ae7179d659ed7e159b0b3eb4ab66d5bf23836b33549912494",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P024",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "a574a0c75f87ff3ae7179d659ed7e159b0b3eb4ab66d5bf23836b33549912494",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P024",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.54381,
+   "fitness_start": 0.543791,
+   "midi_sha256": "b5cf05d99c990e11f2d21bf2cddbc2112c109a5285a0e607a6d9661350a93795",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978522,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P024",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "be185f903c235dac09e377c0e97956b820f8c64be88324cc9d68f7bcf9f82315",
+   "outcomes": {
+    "O1": 0.384615,
+    "O2": 1.0,
+    "O3": 0.919678,
+    "O4": 0.046512,
+    "O5": 0.451444
+   },
+   "prompt": "P025",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 6,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.431085,
+   "fitness_start": 0.425154,
+   "midi_sha256": "3bcab30b96e1675f1f32acadb0b79b6c7f84ac480df8cd089f7de247cff4168b",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.840559,
+    "O4": 0.0,
+    "O5": 0.577206
+   },
+   "prompt": "P025",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "84547bd8bf7d6a4f65aed78dde32b0b819a3f4d5f4f2a745d5f6e74444956172",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.847997,
+    "O4": 0.156863,
+    "O5": 0.57377
+   },
+   "prompt": "P025",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.556298,
+   "fitness_start": 0.556119,
+   "midi_sha256": "d0ca9403078ba3ba1b939b5738b5083d474b4bad8917964dbf8ad246532aa7f2",
+   "outcomes": {
+    "O1": 0.384615,
+    "O2": 1.0,
+    "O3": 0.915274,
+    "O4": 0.046512,
+    "O5": 0.455263
+   },
+   "prompt": "P025",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "a569d55410931b9deddbe5761311f8e493c124fe7ee0bf41ef3e7e05309a4af5",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.919494,
+    "O4": 0.093023,
+    "O5": 0.464088
+   },
+   "prompt": "P025",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "evaluations": 12,
+   "fitness_end": 0.425279,
+   "fitness_start": 0.425279,
+   "midi_sha256": "86b1b7f0fd62f617dc082898800faf63cb0329abea78a0c234579fb5b5035090",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.89316,
+    "O4": 0.254902,
+    "O5": 0.583636
+   },
+   "prompt": "P025",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "86b1b7f0fd62f617dc082898800faf63cb0329abea78a0c234579fb5b5035090",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.89316,
+    "O4": 0.254902,
+    "O5": 0.583636
+   },
+   "prompt": "P025",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 15,
+   "fitness_end": 0.558348,
+   "fitness_start": 0.55639,
+   "midi_sha256": "f406f268fd8c242b6da7eabfdf07583a839ae3871fa691d548bb02bae8e78c13",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.914385,
+    "O4": 0.093023,
+    "O5": 0.467787
+   },
+   "prompt": "P025",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "3078874450151101a1f4f0bd57950d0e9e4e87cb176cba7e79fc14f762a4f722",
+   "outcomes": {
+    "O1": 0.461538,
+    "O2": 1.0,
+    "O3": 0.919757,
+    "O4": 0.023256,
+    "O5": 0.448276
+   },
+   "prompt": "P025",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.423334,
+   "fitness_start": 0.423105,
+   "midi_sha256": "504fbfb68a1d619fdbc300cbcc8891f72289938239949933b41f94560a81066a",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.851035,
+    "O4": 0.254902,
+    "O5": 0.577265
+   },
+   "prompt": "P025",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "6180cefe690a4e358659a84bc9eb079b3e6f50575d26965d2fea0c8f0133ec8e",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.851035,
+    "O4": 0.254902,
+    "O5": 0.576512
+   },
+   "prompt": "P025",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 13,
+   "fitness_end": 0.554205,
+   "fitness_start": 0.553942,
+   "midi_sha256": "cca883a63bb4dbac1a8c42a453768b6012950ef81d3366a51c9022c6a0461763",
+   "outcomes": {
+    "O1": 0.461538,
+    "O2": 1.0,
+    "O3": 0.914802,
+    "O4": 0.023256,
+    "O5": 0.452632
+   },
+   "prompt": "P025",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "ff430ea21538c9f67c5a1932be8328aae74fa338d655b233b6d71cd4456eca74",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.978415,
+    "O4": 0.052632,
+    "O5": 0.197917
+   },
+   "prompt": "P026",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 18,
+   "fitness_end": 0.314553,
+   "fitness_start": 0.314426,
+   "midi_sha256": "c77c18647a7ce1ab9aa0517022e6791aabe2cd492ca3bc270b0e92131fdedaca",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.903109,
+    "O4": 0.43038,
+    "O5": 0.252973
+   },
+   "prompt": "P026",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d6cbccbeceb523613c43d5b2fc4deb6569f41d23e00f6d5cc6a84c4e6bbe3e57",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P026",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.523442,
+   "fitness_start": 0.523402,
+   "midi_sha256": "793832bbfd017a422da12d57b1c1cca0d0edbfbeb92804e306f632ce0f0991ee",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.978426,
+    "O4": 0.070175,
+    "O5": 0.197917
+   },
+   "prompt": "P026",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "a18fa10192fe19f0681e6c49e071dc86b8e759a174e818689f211fc60f33c62d",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.977155,
+    "O4": 0.103448,
+    "O5": 0.239362
+   },
+   "prompt": "P026",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.315469,
+   "fitness_start": 0.315188,
+   "midi_sha256": "4de06eb668891270da83dc90f792d1382aca2bdb944e73a00c583c48e57dec9a",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P026",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d80514bda111ce5000989cf1fa85d02871706c90daa975c7c98576a92bf23682",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P026",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 5,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.541014,
+   "fitness_start": 0.53632,
+   "midi_sha256": "aceeb78eb3544349bf8803d5539fca18d5e10a771c1b3bf07b75d6e749ec1359",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.977908,
+    "O4": 0.103448,
+    "O5": 0.251337
+   },
+   "prompt": "P026",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "0c84eeaa8c93e2f93878d9b314226929e4686d5eb2b00481d70f6c07b20cfe6b",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.977664,
+    "O4": 0.052632,
+    "O5": 0.228571
+   },
+   "prompt": "P026",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 13,
+   "fitness_end": 0.315245,
+   "fitness_start": 0.314238,
+   "midi_sha256": "4aeb9cc6ecb8dc621f5ca13fa0a21adc32be9ef1cf3cf65cbf8c01bb779ea5e1",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.455696,
+    "O5": 0.256771
+   },
+   "prompt": "P026",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "5eb6ab6a94ac23f11638ca848fe0b0d474d55a6c84b594d4a79e1e5f8bc6ac07",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P026",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.541411,
+   "fitness_start": 0.541371,
+   "midi_sha256": "83fa50a369cde369d5d634f1bbc9e44a0b679395e8f73b6b435b5ae592e71145",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.978454,
+    "O4": 0.052632,
+    "O5": 0.228571
+   },
+   "prompt": "P026",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "5aa90889da48651cf960b3e28d77a52cec6f50422c3b4b1b6fe46ff4c92636d2",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.986573,
+    "O4": 0.140351,
+    "O5": 0.17734
+   },
+   "prompt": "P027",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 19,
+   "fitness_end": 0.316464,
+   "fitness_start": 0.316125,
+   "midi_sha256": "9d94191241c1d372f835596e1913bc6636099dc9439d06baee6a757eb9630bc0",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.902689,
+    "O4": 0.417722,
+    "O5": 0.258099
+   },
+   "prompt": "P027",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "0caaf6cafb0df542697b6acc0858eb26d22816dc08d0f72f54453f107abb6d4b",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.455696,
+    "O5": 0.258099
+   },
+   "prompt": "P027",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.520342,
+   "fitness_start": 0.519451,
+   "midi_sha256": "c18aab258061a8c02dece72ba7e60cfe84ca165ffa7c0ad104d7179a2f94cf32",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978746,
+    "O4": 0.140351,
+    "O5": 0.181373
+   },
+   "prompt": "P027",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "fd9a0cd48abe7ebf60c4058b3fa5163cec323466ec88b5856072a13bbc45753b",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.985711,
+    "O4": 0.086207,
+    "O5": 0.252577
+   },
+   "prompt": "P027",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A1",
+   "evaluations": 15,
+   "fitness_end": 0.31702,
+   "fitness_start": 0.31702,
+   "midi_sha256": "50356289d20c4f6410297fd1e6be610cdcc05e7512e75c074301b21089213bc6",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.405063,
+    "O5": 0.249729
+   },
+   "prompt": "P027",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "50356289d20c4f6410297fd1e6be610cdcc05e7512e75c074301b21089213bc6",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.405063,
+    "O5": 0.249729
+   },
+   "prompt": "P027",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 7,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.538938,
+   "fitness_start": 0.536182,
+   "midi_sha256": "f424e89700dac6c93288eca43efc89f763ec91dc8b9ca31080139cc96ec50208",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977792,
+    "O4": 0.068966,
+    "O5": 0.268041
+   },
+   "prompt": "P027",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "b31aee7ec39d418981efb50b34a7208b2c9d1ee9a26abc627125dd1bde4fa5ed",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.986255,
+    "O4": 0.140351,
+    "O5": 0.2
+   },
+   "prompt": "P027",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.316349,
+   "fitness_start": 0.316251,
+   "midi_sha256": "21c8206276e391bd54115d8222ebbf382c6a40de27dca9370fc673f57c65f63f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.443038,
+    "O5": 0.259219
+   },
+   "prompt": "P027",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "9342544fe2bcf284b91787b85a712f3832fb7b8ee0755bbbe0a4a9159b3aef60",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.443038,
+    "O5": 0.259219
+   },
+   "prompt": "P027",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 21,
+   "fitness_end": 0.530096,
+   "fitness_start": 0.530059,
+   "midi_sha256": "df3441aecc5eef59bc967152fe1b1ca899f00ee58a3afada4f4ecd8f7fade59e",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978506,
+    "O4": 0.140351,
+    "O5": 0.2
+   },
+   "prompt": "P027",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "e2946b51141e95634b5dca5e635fb257b923719255c8e869112461789f50cc27",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.988496,
+    "O4": 0.178571,
+    "O5": 0.174312
+   },
+   "prompt": "P028",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 17,
+   "fitness_end": 0.335366,
+   "fitness_start": 0.321007,
+   "midi_sha256": "6114d63bf73c50ee20c887dbe2b6ac6b3d2080470fd82c805b07c0e0ff6f5222",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.907789,
+    "O4": 0.0,
+    "O5": 0.15
+   },
+   "prompt": "P028",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "a8525e15090182528561d0c65787f3cbd414b0f12e69cce28eeae540b0b71e8c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901958,
+    "O4": 0.265823,
+    "O5": 0.148534
+   },
+   "prompt": "P028",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 19,
+   "fitness_end": 0.539502,
+   "fitness_start": 0.539482,
+   "midi_sha256": "ee272ba282b0749070507cc53675e3522afb842c0c05bc74e8cabe6efddc26d6",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978009,
+    "O4": 0.178571,
+    "O5": 0.174312
+   },
+   "prompt": "P028",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "9ad35913e271476e6be68b17c0574bbdb58f8631f2ec8368be3ac79457f79e52",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.988628,
+    "O4": 0.157895,
+    "O5": 0.172414
+   },
+   "prompt": "P028",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 6,
+   "arm": "A1",
+   "evaluations": 16,
+   "fitness_end": 0.3251,
+   "fitness_start": 0.323765,
+   "midi_sha256": "2c1d112e91e40f53bd3e9765d02b1f908007876ab2e18871e32ca925021a4fdf",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901558,
+    "O4": 0.253165,
+    "O5": 0.154143
+   },
+   "prompt": "P028",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "e7ccdbdf7224c0f2ee5b57d15728b4211b301b6dce59f459ee765c88816b977f",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.902343,
+    "O4": 0.278481,
+    "O5": 0.152153
+   },
+   "prompt": "P028",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.555505,
+   "fitness_start": 0.55189,
+   "midi_sha256": "7b5cb083d5a6d8a031e058e94e49f5567232b2bb93c2a3c12a670f326c138411",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.978109,
+    "O4": 0.140351,
+    "O5": 0.179487
+   },
+   "prompt": "P028",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "f902b20d036122ba8687d54b560d14dddfca81a037ff03b811c2ee92d397c42d",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.988308,
+    "O4": 0.105263,
+    "O5": 0.167939
+   },
+   "prompt": "P028",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A1",
+   "evaluations": 17,
+   "fitness_end": 0.326268,
+   "fitness_start": 0.324592,
+   "midi_sha256": "497c1c08bc4cf82306023019c01fbeb9d06d86e533f055eddc81178efb5c19a5",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.891247,
+    "O4": 0.367089,
+    "O5": 0.164165
+   },
+   "prompt": "P028",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "29b77ed0cbc8536c62d02e89c1d4ad256ba3c726576cc5367516b09cea6030f7",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.891247,
+    "O4": 0.392405,
+    "O5": 0.159134
+   },
+   "prompt": "P028",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 2,
+   "arm": "A3",
+   "evaluations": 18,
+   "fitness_end": 0.541946,
+   "fitness_start": 0.541941,
+   "midi_sha256": "0ff3844d7cad46f5b3f0eaf4023a4772ab46f5decb802182cb13cc79a0c1fce8",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978014,
+    "O4": 0.105263,
+    "O5": 0.167939
+   },
+   "prompt": "P028",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "8d3adeea18a909aeb748a27836b58cfd5ea0dd3742e1c403c910801f8aa5e5c8",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.978687,
+    "O4": 0.052632,
+    "O5": 0.198953
+   },
+   "prompt": "P029",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 11,
+   "fitness_end": 0.2933,
+   "fitness_start": 0.293298,
+   "midi_sha256": "d66dfcf453382f30764569330b230c4e2e4b9556a78e0ac3da20b0b47780dafc",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.902499,
+    "O4": 0.481013,
+    "O5": 0.247277
+   },
+   "prompt": "P029",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d7a6b2eea4ed7b9442372aab69a044e6ff0e2c923b98311a65a73df20da23c8d",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.481013,
+    "O5": 0.247277
+   },
+   "prompt": "P029",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A3",
+   "evaluations": 15,
+   "fitness_end": 0.531637,
+   "fitness_start": 0.531637,
+   "midi_sha256": "8d3adeea18a909aeb748a27836b58cfd5ea0dd3742e1c403c910801f8aa5e5c8",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.978687,
+    "O4": 0.052632,
+    "O5": 0.198953
+   },
+   "prompt": "P029",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "81d51684005f2c43b62b433688b266a0b3d5584721c76d70ee2eb1416d5345c1",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.977751,
+    "O4": 0.086207,
+    "O5": 0.232323
+   },
+   "prompt": "P029",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 13,
+   "fitness_end": 0.295265,
+   "fitness_start": 0.294742,
+   "midi_sha256": "19dcc622f7d420c55e9008fd5a579749a58b5b82f46785d9a8b362c8bd527928",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.923462,
+    "O4": 0.443038,
+    "O5": 0.243154
+   },
+   "prompt": "P029",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "d7fe450bed8a9edef39e2a9eec093221485daee2afee09491b070284b62b08a2",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.443038,
+    "O5": 0.242888
+   },
+   "prompt": "P029",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 14,
+   "fitness_end": 0.535401,
+   "fitness_start": 0.531887,
+   "midi_sha256": "872a1468e6e8fe5bf07fde905630c0fa783e1265df3b56e4427f474b72afecdb",
+   "outcomes": {
+    "O1": 0.55,
+    "O2": 1.0,
+    "O3": 0.977922,
+    "O4": 0.086207,
+    "O5": 0.244898
+   },
+   "prompt": "P029",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "86d7e4fbc2b34bf9aa74bd9cab6ba960b921adec555b3ff7151f9ce9ed7b848e",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.978538,
+    "O4": 0.0,
+    "O5": 0.216667
+   },
+   "prompt": "P029",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A1",
+   "evaluations": 14,
+   "fitness_end": 0.295853,
+   "fitness_start": 0.293123,
+   "midi_sha256": "0c6e9f30f5d887c9efed0a3cc89a011a44fdfddbc9eaa4898dac8b075bb33d79",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.468354,
+    "O5": 0.25655
+   },
+   "prompt": "P029",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "9a9f636fe14564682d29d62bacad745dfc78ac913bee14235eb567f6f9e5cb27",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.493671,
+    "O5": 0.248359
+   },
+   "prompt": "P029",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.547745,
+   "fitness_start": 0.544586,
+   "midi_sha256": "b1c2e2efc25aa93e0f1261778705f5da39bc8475ba993ec9b7b7828d0bd29913",
+   "outcomes": {
+    "O1": 0.65,
+    "O2": 1.0,
+    "O3": 0.978538,
+    "O4": 0.0,
+    "O5": 0.225275
+   },
+   "prompt": "P029",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "9489bea8b6211fc00d4d92fa067288bcb1eb3742497b8edcfa7355888399b3e4",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.986573,
+    "O4": 0.087719,
+    "O5": 0.194595
+   },
+   "prompt": "P030",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 3,
+   "arm": "A1",
+   "evaluations": 19,
+   "fitness_end": 0.314652,
+   "fitness_start": 0.314325,
+   "midi_sha256": "b8dcf43a9f3c10e07411e32970e13c421551a8af75bdd1a1827f7998c058cc05",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.902689,
+    "O4": 0.405063,
+    "O5": 0.2527
+   },
+   "prompt": "P030",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "c29d093d4e7f37cb6c43d5e512b6a97845f7b162a05681c34758893ba650339a",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.90243,
+    "O4": 0.455696,
+    "O5": 0.2527
+   },
+   "prompt": "P030",
+   "proposals": 0,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 4,
+   "arm": "A3",
+   "evaluations": 20,
+   "fitness_end": 0.524447,
+   "fitness_start": 0.523458,
+   "midi_sha256": "c513ae14430f8bcee59df6cecb1deb110465e450f55aeb7a664cc38df18570e7",
+   "outcomes": {
+    "O1": 0.225,
+    "O2": 1.0,
+    "O3": 0.978512,
+    "O4": 0.087719,
+    "O5": 0.198925
+   },
+   "prompt": "P030",
+   "proposals": 24,
+   "seed": 2026,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "da82dc233e8c40379f54e139081ba2b956a26c249a5dd1be1979299f377dcf1c",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.985711,
+    "O4": 0.068966,
+    "O5": 0.245989
+   },
+   "prompt": "P030",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 17,
+   "fitness_end": 0.315222,
+   "fitness_start": 0.315211,
+   "midi_sha256": "ab2c370c6b9effffee611fe936391eda8c1f29c11152f1f9b4365752ce5fe563",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.922615,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P030",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "5bc6c54a2e9404e6ff9f68dca1e606dea2359b5775f47300cd4981df6c1156af",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.92252,
+    "O4": 0.455696,
+    "O5": 0.2443
+   },
+   "prompt": "P030",
+   "proposals": 0,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 6,
+   "arm": "A3",
+   "evaluations": 16,
+   "fitness_end": 0.53978,
+   "fitness_start": 0.538126,
+   "midi_sha256": "c0cbf5a7c534d277ac973dabf3c90e4fea226fba7b5d325526d5d80c743be517",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.977894,
+    "O4": 0.068966,
+    "O5": 0.25
+   },
+   "prompt": "P030",
+   "proposals": 24,
+   "seed": 7,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A0",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "c5df2fd3c08238e1d09ce92249e89d6513eef866972fd68d606d471064cd15b0",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.986255,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P030",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A1",
+   "evaluations": 11,
+   "fitness_end": 0.314446,
+   "fitness_start": 0.314444,
+   "midi_sha256": "b8a34236b3308eef2476260fc6077bb08cb50573df05628aa1599c4680cc1f08",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P030",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 0,
+   "arm": "A2",
+   "evaluations": 1,
+   "fitness_end": 0.0,
+   "fitness_start": 0.0,
+   "midi_sha256": "3620b99c2b849b56aef20215915a94288ec6645061f72233d02c5dca66b90c73",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.901025,
+    "O4": 0.481013,
+    "O5": 0.253796
+   },
+   "prompt": "P030",
+   "proposals": 0,
+   "seed": 99,
+   "status": "ok"
+  },
+  {
+   "accepted": 1,
+   "arm": "A3",
+   "evaluations": 17,
+   "fitness_end": 0.54381,
+   "fitness_start": 0.543791,
+   "midi_sha256": "5ebd3caef2d0004ce13a5e3744960c134a8ea7043d6782ca4145988411fd7141",
+   "outcomes": {
+    "O1": 0.275,
+    "O2": 1.0,
+    "O3": 0.978522,
+    "O4": 0.087719,
+    "O5": 0.225434
+   },
+   "prompt": "P030",
+   "proposals": 24,
+   "seed": 99,
+   "status": "ok"
+  }
+ ],
+ "comparisons": [
+  {
+   "comparison": "A1 vs A0",
+   "excluded_pairs": 90,
+   "holm_adjusted_p": 1.0,
+   "holm_rejected": false,
+   "metric": "harmony.cadence_coverage",
+   "note": "no complete pair: all 90 pairs excluded (unknown value or failed cell)",
+   "outcome": "O1",
+   "pairs": 0,
+   "primary": true,
+   "run": false
+  },
+  {
+   "comparison": "A1 vs A0",
+   "excluded_pairs": 90,
+   "metric": "longform.final_resolution",
+   "note": "no complete pair: all 90 pairs excluded (unknown value or failed cell)",
+   "outcome": "O2",
+   "pairs": 0,
+   "primary": false,
+   "run": false
+  },
+  {
+   "ci95": [
+    -1.0,
+    -0.996105
+   ],
+   "comparison": "A1 vs A0",
+   "exact": true,
+   "excluded_pairs": 12,
+   "holm_adjusted_p": 1.58819e-22,
+   "holm_rejected": true,
+   "mean_difference": -0.146324,
+   "metric": "longform.energy_arc_fit",
+   "n_nonzero": 78,
+   "note": "",
+   "outcome": "O3",
+   "p": 1.32349e-23,
+   "pairs": 78,
+   "primary": true,
+   "rank_biserial": -0.999351,
+   "run": true,
+   "w_minus": 3080.0,
+   "w_plus": 1.0,
+   "zeros": 0
+  },
+  {
+   "ci95": [
+    0.74553,
+    0.967543
+   ],
+   "comparison": "A1 vs A0",
+   "exact": true,
+   "excluded_pairs": 12,
+   "mean_difference": 0.238384,
+   "metric": "melody.phrase_development",
+   "n_nonzero": 77,
+   "note": "",
+   "outcome": "O4",
+   "p": 4.35916e-14,
+   "pairs": 78,
+   "primary": false,
+   "rank_biserial": 0.875458,
+   "run": true,
+   "w_minus": 187.0,
+   "w_plus": 2816.0,
+   "zeros": 1
+  },
+  {
+   "ci95": [
+    0.554041,
+    0.900698
+   ],
+   "comparison": "A1 vs A0",
+   "exact": true,
+   "excluded_pairs": 12,
+   "mean_difference": 0.033876,
+   "metric": "interval.gap_fill",
+   "n_nonzero": 78,
+   "note": "",
+   "outcome": "O5",
+   "p": 6.48993e-10,
+   "pairs": 78,
+   "primary": false,
+   "rank_biserial": 0.747485,
+   "run": true,
+   "w_minus": 389.0,
+   "w_plus": 2692.0,
+   "zeros": 0
+  },
+  {
+   "comparison": "A2 vs A1",
+   "excluded_pairs": 90,
+   "holm_adjusted_p": 1.0,
+   "holm_rejected": false,
+   "metric": "harmony.cadence_coverage",
+   "note": "no complete pair: all 90 pairs excluded (unknown value or failed cell)",
+   "outcome": "O1",
+   "pairs": 0,
+   "primary": true,
+   "run": false
+  },
+  {
+   "comparison": "A2 vs A1",
+   "excluded_pairs": 90,
+   "metric": "longform.final_resolution",
+   "note": "no complete pair: all 90 pairs excluded (unknown value or failed cell)",
+   "outcome": "O2",
+   "pairs": 0,
+   "primary": false,
+   "run": false
+  },
+  {
+   "ci95": [
+    -0.327333,
+    0.342206
+   ],
+   "comparison": "A2 vs A1",
+   "exact": true,
+   "excluded_pairs": 12,
+   "holm_adjusted_p": 1.0,
+   "holm_rejected": false,
+   "mean_difference": 0.015757,
+   "metric": "longform.energy_arc_fit",
+   "n_nonzero": 47,
+   "note": "",
+   "outcome": "O3",
+   "p": 0.91027,
+   "pairs": 78,
+   "primary": true,
+   "rank_biserial": 0.019504,
+   "run": true,
+   "w_minus": 553.0,
+   "w_plus": 575.0,
+   "zeros": 31
+  },
+  {
+   "ci95": [
+    0.300139,
+    0.868908
+   ],
+   "comparison": "A2 vs A1",
+   "exact": true,
+   "excluded_pairs": 12,
+   "mean_difference": 0.022876,
+   "metric": "melody.phrase_development",
+   "n_nonzero": 41,
+   "note": "",
+   "outcome": "O4",
+   "p": 0.00043558,
+   "pairs": 78,
+   "primary": false,
+   "rank_biserial": 0.607433,
+   "run": true,
+   "w_minus": 169.0,
+   "w_plus": 692.0,
+   "zeros": 37
+  },
+  {
+   "ci95": [
+    -1.0,
+    -0.82241
+   ],
+   "comparison": "A2 vs A1",
+   "exact": true,
+   "excluded_pairs": 12,
+   "mean_difference": -0.020723,
+   "metric": "interval.gap_fill",
+   "n_nonzero": 48,
+   "note": "",
+   "outcome": "O5",
+   "p": 1.85594e-11,
+   "pairs": 78,
+   "primary": false,
+   "rank_biserial": -0.945578,
+   "run": true,
+   "w_minus": 1144.0,
+   "w_plus": 32.0,
+   "zeros": 30
+  },
+  {
+   "comparison": "A3 vs A1",
+   "excluded_pairs": 90,
+   "holm_adjusted_p": 1.0,
+   "holm_rejected": false,
+   "metric": "harmony.cadence_coverage",
+   "note": "no complete pair: all 90 pairs excluded (unknown value or failed cell)",
+   "outcome": "O1",
+   "pairs": 0,
+   "primary": true,
+   "run": false
+  },
+  {
+   "comparison": "A3 vs A1",
+   "excluded_pairs": 90,
+   "metric": "longform.final_resolution",
+   "note": "no complete pair: all 90 pairs excluded (unknown value or failed cell)",
+   "outcome": "O2",
+   "pairs": 0,
+   "primary": false,
+   "run": false
+  },
+  {
+   "ci95": [
+    0.869523,
+    1.0
+   ],
+   "comparison": "A3 vs A1",
+   "exact": true,
+   "excluded_pairs": 12,
+   "holm_adjusted_p": 1.12246e-17,
+   "holm_rejected": true,
+   "mean_difference": 0.137844,
+   "metric": "longform.energy_arc_fit",
+   "n_nonzero": 78,
+   "note": "",
+   "outcome": "O3",
+   "p": 1.02042e-18,
+   "pairs": 78,
+   "primary": true,
+   "rank_biserial": 0.958455,
+   "run": true,
+   "w_minus": 64.0,
+   "w_plus": 3017.0,
+   "zeros": 0
+  },
+  {
+   "ci95": [
+    -0.964946,
+    -0.74231
+   ],
+   "comparison": "A3 vs A1",
+   "exact": true,
+   "excluded_pairs": 12,
+   "mean_difference": -0.238406,
+   "metric": "melody.phrase_development",
+   "n_nonzero": 77,
+   "note": "",
+   "outcome": "O4",
+   "p": 5.27725e-14,
+   "pairs": 78,
+   "primary": false,
+   "rank_biserial": -0.87346,
+   "run": true,
+   "w_minus": 2813.0,
+   "w_plus": 190.0,
+   "zeros": 1
+  },
+  {
+   "ci95": [
+    -0.846819,
+    -0.461863
+   ],
+   "comparison": "A3 vs A1",
+   "exact": true,
+   "excluded_pairs": 12,
+   "mean_difference": -0.031266,
+   "metric": "interval.gap_fill",
+   "n_nonzero": 78,
+   "note": "",
+   "outcome": "O5",
+   "p": 4.88627e-08,
+   "pairs": 78,
+   "primary": false,
+   "rank_biserial": -0.672833,
+   "run": true,
+   "w_minus": 2577.0,
+   "w_plus": 504.0,
+   "zeros": 0
+  },
+  {
+   "comparison": "A4 vs A1",
+   "excluded_pairs": 0,
+   "holm_adjusted_p": 1.0,
+   "holm_rejected": false,
+   "metric": "harmony.cadence_coverage",
+   "note": "arm A4 not run (blocked or absent)",
+   "outcome": "O1",
+   "pairs": 0,
+   "primary": true,
+   "run": false
+  },
+  {
+   "comparison": "A4 vs A1",
+   "excluded_pairs": 0,
+   "metric": "longform.final_resolution",
+   "note": "arm A4 not run (blocked or absent)",
+   "outcome": "O2",
+   "pairs": 0,
+   "primary": false,
+   "run": false
+  },
+  {
+   "comparison": "A4 vs A1",
+   "excluded_pairs": 0,
+   "holm_adjusted_p": 1.0,
+   "holm_rejected": false,
+   "metric": "longform.energy_arc_fit",
+   "note": "arm A4 not run (blocked or absent)",
+   "outcome": "O3",
+   "pairs": 0,
+   "primary": true,
+   "run": false
+  },
+  {
+   "comparison": "A4 vs A1",
+   "excluded_pairs": 0,
+   "metric": "melody.phrase_development",
+   "note": "arm A4 not run (blocked or absent)",
+   "outcome": "O4",
+   "pairs": 0,
+   "primary": false,
+   "run": false
+  },
+  {
+   "comparison": "A4 vs A1",
+   "excluded_pairs": 0,
+   "metric": "interval.gap_fill",
+   "note": "arm A4 not run (blocked or absent)",
+   "outcome": "O5",
+   "pairs": 0,
+   "primary": false,
+   "run": false
+  }
+ ],
+ "config": {
+  "alpha": 0.05,
+  "arms": [
+   "A0",
+   "A1",
+   "A2",
+   "A3"
+  ],
+  "bootstrap_seed": 20261130,
+  "critique_budget": 24,
+  "max_prompts": 0,
+  "resamples": 10000,
+  "seeds": [
+   2026,
+   7,
+   99
+  ]
+ },
+ "cost": {
+  "network_calls": 0,
+  "note": "offline arms only; no provider was called",
+  "tokens": 0,
+  "usd": 0.0
+ },
+ "disclaimer": "Differences in registered conformance metrics between offline arms on original tuning prompts. They are not measures of musical quality, not listener judgements, not the preregistered confirmatory holdout analysis, and not comparisons with any other product.",
+ "fitness": {
+  "budget_per_cell": 24,
+  "definition": "mean normalised value of the listed metrics, unknown values skipped",
+  "metrics": [
+   "melody.leap_recovery",
+   "interval.gap_fill",
+   "harmony.chord_tone_ratio",
+   "rhythm.accent_alignment"
+  ],
+  "overlap_with_outcomes": [
+   "O5"
+  ]
+ },
+ "holm_family": [
+  {
+   "adjusted_p": 1.0,
+   "cell": "O1:A1 vs A0",
+   "p": 1.0,
+   "rejected": false,
+   "run": false
+  },
+  {
+   "adjusted_p": 1.0,
+   "cell": "O1:A2 vs A1",
+   "p": 1.0,
+   "rejected": false,
+   "run": false
+  },
+  {
+   "adjusted_p": 1.0,
+   "cell": "O1:A3 vs A1",
+   "p": 1.0,
+   "rejected": false,
+   "run": false
+  },
+  {
+   "adjusted_p": 1.0,
+   "cell": "O1:A4 vs A1",
+   "p": 1.0,
+   "rejected": false,
+   "run": false
+  },
+  {
+   "adjusted_p": 1.58819e-22,
+   "cell": "O3:A1 vs A0",
+   "p": 1.32349e-23,
+   "rejected": true,
+   "run": true
+  },
+  {
+   "adjusted_p": 1.0,
+   "cell": "O3:A2 vs A1",
+   "p": 0.91027,
+   "rejected": false,
+   "run": true
+  },
+  {
+   "adjusted_p": 1.12246e-17,
+   "cell": "O3:A3 vs A1",
+   "p": 1.02042e-18,
+   "rejected": true,
+   "run": true
+  },
+  {
+   "adjusted_p": 1.0,
+   "cell": "O3:A4 vs A1",
+   "p": 1.0,
+   "rejected": false,
+   "run": false
+  },
+  {
+   "adjusted_p": 1.0,
+   "cell": "O6:A1 vs A0",
+   "p": 1.0,
+   "rejected": false,
+   "run": false
+  },
+  {
+   "adjusted_p": 1.0,
+   "cell": "O6:A2 vs A1",
+   "p": 1.0,
+   "rejected": false,
+   "run": false
+  },
+  {
+   "adjusted_p": 1.0,
+   "cell": "O6:A3 vs A1",
+   "p": 1.0,
+   "rejected": false,
+   "run": false
+  },
+  {
+   "adjusted_p": 1.0,
+   "cell": "O6:A4 vs A1",
+   "p": 1.0,
+   "rejected": false,
+   "run": false
+  }
+ ],
+ "limitations": [
+  "Tuning-set (development) results: exploratory. The preregistered confirmatory analysis runs on the sealed holdout in the owner-run final evaluation, which has not been run.",
+  "Outcomes are registered conformance metrics (estimates of conventional stylistic properties); a difference is not a difference in musical quality.",
+  "Critique refinement (A1, A3) maximises the mean of 4 conformance metrics that include interval.gap_fill (O5); A1/A3 gains on O5 are partly by construction. No primary outcome is in the fitness.",
+  "Arm mapping operationalises the preregistration v1 arm descriptions with the current code; A0 runs today's round-1 code path, not the frozen round-1 binary.",
+  "Human outcome O6 (owner-blocked study, MG-285) and arm A4 (no consent, credentials or budget) are not run and count as p = 1 in the Holm family.",
+  "Real-model arms (local LLM, Claude direct MGL, Claude tools) are blocked; no provider was called; mocks are not results.",
+  "Wall time is measured on one development machine and reported separately from the deterministic results.",
+  "12 cell(s) of arm A0 failed and are excluded from every pair (first error: bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'); the errors are recorded per cell.",
+  "12 cell(s) of arm A1 failed and are excluded from every pair (first error: bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'); the errors are recorded per cell.",
+  "12 cell(s) of arm A2 failed and are excluded from every pair (first error: bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'); the errors are recorded per cell.",
+  "Outcome O1 is unknown for arm A1 in 78 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
+  "Outcome O2 is unknown for arm A1 in 78 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
+  "Outcome O1 is unknown for arm A2 in 78 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
+  "Outcome O2 is unknown for arm A2 in 78 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted."
+ ],
+ "outcomes": [
+  {
+   "id": "O1",
+   "metric": "harmony.cadence_coverage",
+   "primary": true
+  },
+  {
+   "id": "O2",
+   "metric": "longform.final_resolution",
+   "primary": false
+  },
+  {
+   "id": "O3",
+   "metric": "longform.energy_arc_fit",
+   "primary": true
+  },
+  {
+   "id": "O4",
+   "metric": "melody.phrase_development",
+   "primary": false
+  },
+  {
+   "id": "O5",
+   "metric": "interval.gap_fill",
+   "primary": false
+  }
+ ],
+ "preregistration_version": 1,
+ "prompt_set": {
+  "prompts": 30,
+  "set": "tuning",
+  "sha256": "50bc39aa9519e70cd220ca4238ea4a88002f272e0547c09d00f1da26bd4d35f4"
+ },
+ "schema": "midigenesis.comparative-benchmark",
+ "version": 1
+}

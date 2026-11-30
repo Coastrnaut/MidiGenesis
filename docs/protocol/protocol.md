@@ -13,6 +13,8 @@ and `governance.protocol_negative`.
 | [human-evidence.json](human-evidence.json) | Listening-study record. Status **pending**: there are no results. |
 | [tuning/](tuning/) | Where tuning notes go. Scanned for holdout leaks. |
 | [blind-listening.md](blind-listening.md) | MG-284 blind listening procedure and tooling (stimulus preparation, blinding, order, forms, export). No study has been run. |
+| [preregistration-v2.json](preregistration-v2.json) | **Draft** version 2 (MG-285): v1 unchanged plus the rater-combination rule, test and bootstrap details, the fixed 12-cell Holm family, exploratory and usability scales and the human-study size. Must be frozen before any rating is collected. |
+| [human-study/](human-study/) | MG-285 study package (information sheet, consent, instructions, questionnaire, session plan, analysis, sample size) and status.json (**owner-blocked**: no participants, no ratings). |
 
 ## Design in brief
 
@@ -52,3 +54,5 @@ and `governance.protocol_negative`.
 - The lead session froze version 1 under the owner's standing autonomous instruction. That is not an owner approval, and the owner may supersede it with version 2.
 - **No listening results exist.** Blind listening (MG-284) and the human study (MG-285) are owner-run, and no project document reports human ratings.
 - The Holm (1979) citation is not in the research register; its primary page could not be verified here. The procedure is defined explicitly above. S087 (Nosek et al. 2018) supports preregistration in general.
+- MG-285 added Wilcoxon (1945, S114), Efron (1979, S115) and Kerby (2014, S116) to the register; Holm (1979) is still unregistered for the same reason.
+- The human study (MG-285) is owner-blocked: the package and the analysis exist and are verified on synthetic data only.
