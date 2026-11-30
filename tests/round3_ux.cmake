@@ -16,3 +16,8 @@ add_test(NAME ux.wireframes COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_D
 set_tests_properties(ux.wireframes PROPERTIES PASS_REGULAR_EXPRESSION "wireframes: 14 SVGs, [0-9]+ annotations, 0 defects")
 add_test(NAME ux.wireframes_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_wireframes.py")
 
+# MG-312: design tokens (WCAG contrast for every pair and theme, track palette CVD separation, icons, Qt mapping); negative self-test.
+add_test(NAME design.tokens COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/design_tokens.py" check)
+set_tests_properties(design.tokens PROPERTIES PASS_REGULAR_EXPRESSION "design tokens: 3 themes, [0-9]+ pairs checked, .*, 0 defects")
+add_test(NAME design.tokens_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_design_tokens.py")
+
