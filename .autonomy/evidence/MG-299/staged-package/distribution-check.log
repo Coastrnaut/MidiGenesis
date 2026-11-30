@@ -1,0 +1,10 @@
+﻿claims: 19 (verified 6, not-shipped 7, open-owner-decision 5, pending-human-validation 1); package files: 81; problems: 0
+OPEN OWNER DECISIONS (distribution stays on hold until decided):
+  OD-1 (DC-05): LGPL corresponding-source mechanism (Qt, FFmpeg)
+  OD-2 (DC-06): Microsoft Visual C++ runtime 14.51
+  OD-3 (DC-15): Qt third-party attributions
+  OD-4 (DC-18): Publication of a binary package
+  OD-5 (DC-19): Local model license wording
+PENDING HUMAN VALIDATION (never reported as passed without evidence):
+  DC-17: Clean Windows install
+exit 0

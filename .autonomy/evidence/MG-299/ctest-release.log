@@ -1,0 +1,12 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/windows-msvc
+    Start 224: governance.distribution
+    Start 223: governance.sbom
+    Start 239: governance.research_register
+1/3 Test #239: governance.research_register .....   Passed    2.39 sec
+2/3 Test #223: governance.sbom ..................   Passed    5.13 sec
+3/3 Test #224: governance.distribution ..........   Passed    5.90 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   5.94 sec
+exit 0

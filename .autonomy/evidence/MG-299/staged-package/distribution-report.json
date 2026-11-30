@@ -1,0 +1,45 @@
+{
+  "schema": "midigenesis.distribution-report",
+  "version": 1,
+  "status_counts": {
+    "verified": 6,
+    "not-shipped": 7,
+    "open-owner-decision": 5,
+    "pending-human-validation": 1
+  },
+  "open_owner_decisions": [
+    {
+      "id": "OD-1",
+      "claim": "DC-05",
+      "component": "LGPL corresponding-source mechanism (Qt, FFmpeg)"
+    },
+    {
+      "id": "OD-2",
+      "claim": "DC-06",
+      "component": "Microsoft Visual C++ runtime 14.51"
+    },
+    {
+      "id": "OD-3",
+      "claim": "DC-15",
+      "component": "Qt third-party attributions"
+    },
+    {
+      "id": "OD-4",
+      "claim": "DC-18",
+      "component": "Publication of a binary package"
+    },
+    {
+      "id": "OD-5",
+      "claim": "DC-19",
+      "component": "Local model license wording"
+    }
+  ],
+  "pending_human_validation": [
+    {
+      "claim": "DC-17",
+      "component": "Clean Windows install"
+    }
+  ],
+  "package_files": 81,
+  "problems": []
+}

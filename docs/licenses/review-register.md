@@ -80,3 +80,13 @@ entry; otherwise the original oscillator is used. Shipping either component woul
 6. ~~Drop the unused SQL driver plugins~~ — done.
 7. Re-run `python -I scripts/sbom.py --package <install-prefix> --out sbom.spdx.json` on the final release
    tree; it must exit 0, and this register must be updated, before publication.
+
+## MG-299 packaging and licensing review (2026-11-30)
+
+This register is preserved as the MG-133 history. The current distribution state is the claim register
+[distribution-claims.json](distribution-claims.json), checked by `python -I scripts/distribution_check.py`
+(CTest `governance.distribution`), with facts and the open owner decisions in
+[packaging-review.md](packaging-review.md): owner action 3 above is OD-1 (corresponding-source mechanism),
+action 5 is OD-2 (VC++ runtime terms), action 4 is OD-3 (attribution completeness); publication is OD-4 and the
+local-model license wording OD-5. The clean Windows install is pending human validation (procedure in the review).
+Distribution remains on hold until those decisions are taken.
