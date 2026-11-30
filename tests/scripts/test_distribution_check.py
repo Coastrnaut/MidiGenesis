@@ -344,7 +344,9 @@ class Package(unittest.TestCase):
     def test_shipped_family_absent_from_notices(self):
         fx = Fixture()
         pkg = fx.package()
-        fx.write("THIRD_PARTY_NOTICES.md", re.sub(r"SQLite", "SQL-engine", fx.text("THIRD_PARTY_NOTICES.md")))
+        # Every whole-word mention goes (row, license, sqlite.org); the 'qsqlite' driver name must not count.
+        fx.write("THIRD_PARTY_NOTICES.md", re.sub(r"(?i)(?<![a-z])sqlite", "SQL-engine", fx.text("THIRD_PARTY_NOTICES.md")))
+        self.assertIn("qsqlite", fx.text("THIRD_PARTY_NOTICES.md"))
         shutil.copy2(fx.path("THIRD_PARTY_NOTICES.md"), pkg / "share/midigenesis/THIRD_PARTY_NOTICES.md")
         self.assertRefused(fx.check("--package", pkg), "SQLite")
 
