@@ -113,6 +113,7 @@ Start with existing 118 strategy registry entries and exact fixture hashes. New 
 - **MG-278 Crossover catalog:** section, phrase, rhythm, harmonic and motif crossover with key/track/bar alignment, repair and note-level provenance; 500-child validity property test.
 - **MG-279 Diversity search:** novelty archive, quality-diversity grid and deterministic crowding as opt-in research candidates; exact toy oracle and diversity report.
 - **MG-280 Local refinement:** region-restricted hill climbing, bounded beam, simulated annealing and Pareto acceptance over the mutation catalog; known-objective tests and preservation audit.
+- **MG-281 Critic-guided evolution:** strict versioned critique schema (offline, mock or model source) converted to localized MG-277 operators with typed rejections; offline critic from MG-272 localization; guided vs uniform random mutation on equal proposal budgets with separate real-provider section (not run: no owner-enabled model critique). Informed by S049 and S050 (fitness design in evolutionary music) and S063 (metric gains are not musical value). Reference fixture: guided mean improvement above random but random wins 5 of 8 seeds; no quality claim.
 
 ## Evolution search literature pending register verification (MG-279, MG-280)
 
