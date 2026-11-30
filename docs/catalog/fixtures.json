@@ -1,5 +1,5 @@
 {
- "count": 277,
+ "count": 284,
  "fixtures": {
   "additive_meter_riff": {
    "notes": 64,
@@ -1583,6 +1583,48 @@
    "notes": 32,
    "provenance": "Tonicization by applied dominants (Aldwell & Schachter); original implementation",
    "sha256": "9dcf8a49e397802c580d4c84018ca51fd2a5338d9cb6ae4a0c6f0b2a8fe06a1f",
+   "version": 1
+  },
+  "tr_dropout": {
+   "notes": 88,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "c08653a3276686a4893a804cef38b57a1e3be058eecb7502fc3176ea7c855ea0",
+   "version": 1
+  },
+  "tr_drum_fill": {
+   "notes": 100,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "768a7853f70265e951424961bebca3e10fd7f173f1b67cb2036909b7d568a4ab",
+   "version": 1
+  },
+  "tr_energy_ramp": {
+   "notes": 54,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "59c14b2e02046154dc55c2da24bd9c6a5b207e38bf39fd174b486b39011c08b7",
+   "version": 1
+  },
+  "tr_motif_pickup": {
+   "notes": 44,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "fa7ad3f5cc6b152f17c3e8ffa67a05bcf4b734fbb375b77c596be44db93b7552",
+   "version": 1
+  },
+  "tr_pivot_bridge": {
+   "notes": 44,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "8afad1eafdaf2b916acc5b32f40d076cd93d5b6bb56f12c43d70d1301d16f1be",
+   "version": 1
+  },
+  "tr_register_sweep": {
+   "notes": 52,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "cbb8a05f36e33dfead5e626fe582591e4c404c2f249711c2627bdc944a4d5a7b",
+   "version": 1
+  },
+  "tr_rhythmic_thinning": {
+   "notes": 44,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "797055e964f836c09b48980000699e125f80d33a2b3c8dd6f1d5a97aacae695e",
    "version": 1
   },
   "tresillo_bass": {
