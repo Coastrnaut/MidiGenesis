@@ -3,11 +3,11 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: incomplete** at revision `6f2097fe66`.
+**Result: incomplete** at revision `babd7d4707`.
 
 ## Release hold
 
-Release hold: no tag, no release and no publication without the owner's separate authorization. MG-135 (release candidate) stays blocked until the owner authorizes a release; this tool never creates tags, releases or uploads.
+Release hold: no tag, no release and no publication without the owner's separate authorization. Owner decision OD-4 (2026-11-30): hold. MG-135 (release candidate) stays blocked until the owner authorizes a release; this tool never creates tags, releases or uploads.
 
 ## Quality statement
 
@@ -17,8 +17,9 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 
 - Plan feature definitions: 301 (MG-001..MG-301)
 - Ledger entries: 301
-- Spec directories: 136 round 1, 159 round 2
-- States: blocked 2, pass 291, pending 8
+- Spec directories: 136 round 1, 165 round 2
+- States: blocked 2, pass 298, pending 1
+- Later ledger records MG-302..MG-581 (280): out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation; states: pending 280
 
 ## Features not passed
 
@@ -26,18 +27,11 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 |---|---|---|
 | MG-010 | Withdrawn feature | blocked |
 | MG-135 | Release candidate | blocked |
-| MG-292 | Provider studio UX | pending |
-| MG-293 | Composer workbench | pending |
-| MG-295 | MIDI production enhancements | pending |
-| MG-297 | Offline release regression | pending |
-| MG-298 | Cloud integration regression | pending |
-| MG-299 | Packaging and licensing | pending |
-| MG-300 | Documentation and sample compositions | pending |
 | MG-301 | Final reconciliation | pending |
 
 ## Evidence
 
-Passed features verified: 291; checks verified: 2101; distinct logs hashed: 227; real-validation passes with real evidence: 7.
+Passed features verified: 298; checks verified: 2150; distinct logs hashed: 234; real-validation passes with real evidence: 8.
 
 Round-1 passes whose recorded source revision predates the current history root: 131 (15 distinct revisions). These frozen records are protected by the round-1 baseline digest (`python -I scripts/baseline_check.py check`); their logs and digests above were verified.
 
@@ -71,10 +65,10 @@ Round-1 passes whose recorded source revision predates the current history root:
 | MG-286 | real model and human comparison | pending | - | Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181. |
 | MG-287 | human metric validation | not_applicable | - | Owner decision 2026-11-30: no human ratings will be collected; human-metric correlation is not required. No-human validity evidence remains. |
 | MG-294 | real speaker and approved instrument validation | pending | - | Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session). |
-| MG-295 | actual DAW import | pending | - | - |
+| MG-295 | actual DAW import | pending | - | Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md). |
 | MG-296 | real VisualCore/projectM integration | pass | real-integration | Same observed projectM run as MG-130; VisualCore not performed; no visual-quality claim. |
-| MG-298 | real authorized Claude smoke | pending | - | - |
-| MG-299 | clean Windows VM | pending | - | - |
+| MG-298 | real authorized Claude smoke | pass | real-model | Actual authorized smoke = MG-181 owner-approved run (Claude Opus 5.5 remote, accepted after one repair; local Qwen accepted first); classified real by the MG-298 classifier; mocks classified separately. |
+| MG-299 | clean Windows VM | pending | - | Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step). |
 
 ## Blocked
 
@@ -87,7 +81,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `6f2097fe66`; commits: 155; attribution findings: 0; forbidden-wording findings: 0.
+Revision `babd7d4707`; commits: 191; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 
@@ -95,28 +89,20 @@ None.
 
 ## Next actions
 
-1. Lead: land, gate and record MG-292 (Provider studio UX); ledger state is pending.
-2. Lead: land, gate and record MG-293 (Composer workbench); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-3. Lead: land, gate and record MG-295 (MIDI production enhancements); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-4. Lead: land, gate and record MG-297 (Offline release regression); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-5. Lead: land, gate and record MG-298 (Cloud integration regression); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-6. Lead: land, gate and record MG-299 (Packaging and licensing); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-7. Lead: land, gate and record MG-300 (Documentation and sample compositions); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-8. Lead: land, gate and record MG-301 (Final reconciliation); ledger state is pending.
-9. Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.
-10. Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed
-11. Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending
-12. Owner: MG-104 real-validation sub-gate 'observed DAW imports' is blocked: No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending
-13. Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).
-14. Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.
-15. Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.
-16. Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason
-17. Owner: MG-142 real-validation sub-gate 'real CI and MusicXML validation' is blocked: Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made.
-18. Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.
-19. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
-20. Owner: MG-295 real-validation sub-gate 'actual DAW import' is pending: provide real evidence or record not_applicable with a reason
-21. Owner: MG-298 real-validation sub-gate 'real authorized Claude smoke' is pending: provide real evidence or record not_applicable with a reason
-22. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: provide real evidence or record not_applicable with a reason
-23. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
-24. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
-25. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.
+1. Lead: land, gate and record MG-301 (Final reconciliation); ledger state is pending.
+2. Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.
+3. Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed
+4. Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending
+5. Owner: MG-104 real-validation sub-gate 'observed DAW imports' is blocked: No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending
+6. Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).
+7. Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.
+8. Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.
+9. Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason
+10. Owner: MG-142 real-validation sub-gate 'real CI and MusicXML validation' is blocked: Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made.
+11. Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.
+12. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
+13. Owner: MG-295 real-validation sub-gate 'actual DAW import' is pending: Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md).
+14. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step).
+15. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
+16. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
+17. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.
