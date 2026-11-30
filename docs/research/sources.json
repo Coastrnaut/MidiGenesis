@@ -4475,6 +4475,389 @@
       "informs": [
         "MG-484"
       ]
+    },
+    {
+      "id": "S360",
+      "category": "api-spec",
+      "title": "Write-Ahead Logging",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/wal.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/wal.html",
+      "claim": "WAL lets readers and writers proceed concurrently, needs shared memory so all processes must be on the same host (no network filesystem), keeps -wal and -shm files beside the database, checkpoints copy WAL content back (default near 1000 pages) and long readers can stall them; synchronous FULL syncs the WAL on every commit while NORMAL may lose recent commits on power loss.",
+      "locator": "sections 1 Overview, 2.1 Checkpointing, 3 Activating and configuring WAL mode",
+      "limitations": "Living page; behaviour depends on version and VFS; no measurement made here.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Workspace database runs in WAL mode on a local disk only, one writer, readers on separate connections; checkpoints off the UI thread; -wal/-shm treated as part of the database.",
+      "informs": [
+        "MG-317",
+        "MG-319"
+      ]
+    },
+    {
+      "id": "S361",
+      "category": "api-spec",
+      "title": "Pragma statements supported by SQLite",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/pragma.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/pragma.html",
+      "claim": "synchronous=FULL is ACID-durable in WAL mode whereas NORMAL may roll back committed transactions after power loss or crash; foreign key enforcement defaults off and is a no-op inside a transaction; user_version and application_id are free application integers in the header; integrity_check finds structural damage but not foreign key errors (foreign_key_check does).",
+      "locator": "PRAGMA synchronous, foreign_keys, user_version, application_id, integrity_check, quick_check, busy_timeout",
+      "limitations": "Only the cited pragmas were read (first 100k characters of the page).",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Open sequence sets journal_mode=WAL, synchronous=FULL, foreign_keys=ON outside any transaction and reads them back; schema version kept in a schema_migrations table and mirrored in user_version; application_id identifies workspace files; restore/verify runs integrity_check plus foreign_key_check.",
+      "informs": [
+        "MG-317",
+        "MG-319"
+      ]
+    },
+    {
+      "id": "S362",
+      "category": "api-spec",
+      "title": "SQLite Foreign Key Support",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/foreignkeys.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/foreignkeys.html",
+      "claim": "Foreign keys are disabled by default and enabled per connection; parent keys must be PRIMARY KEY or UNIQUE; child-key indexes are almost always beneficial; constraints are immediate unless declared deferrable; actions include RESTRICT, CASCADE, SET NULL.",
+      "locator": "sections 2 Enabling foreign key support, 3 Required and suggested indexes, 4.2 Deferred constraints, 4.3 ON DELETE and ON UPDATE actions",
+      "limitations": "Living page; enforcement is per connection, so every connection must enable it.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Schema declares every reference with an explicit parent key, an index on each child key and RESTRICT (no cascading deletes of history); tests execute the DDL with enforcement on and expect violations to fail.",
+      "informs": [
+        "MG-317",
+        "MG-319"
+      ]
+    },
+    {
+      "id": "S363",
+      "category": "api-spec",
+      "title": "SQLite Online Backup API",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/backup.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/backup.html",
+      "claim": "The backup API copies a live database page by page into a destination that ends as a consistent snapshot, restarting when another connection writes; VACUUM INTO and sqlite3_rsync are listed alternatives.",
+      "locator": "sections 1 Using the online backup API, 1.1 Other backup techniques, 3 Online backup of a running database",
+      "limitations": "The API needs the C interface; it is not exposed by Qt Sql.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "With the Qt Sql adapter, backups use VACUUM INTO plus verification; the backup API becomes available if a pinned C build is adopted later.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S364",
+      "category": "legal-license",
+      "title": "SQLite Copyright",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/copyright.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/copyright.html",
+      "claim": "SQLite code and documentation are dedicated to the public domain; some build scripts carry other licences but do not end up in the library; a Warranty of Title can be purchased where a licence document is required.",
+      "locator": "page body: public domain dedication and Warranty of Title",
+      "limitations": "Not legal advice; jurisdictions that do not recognise the public domain are mentioned by the page itself.",
+      "provenance_license": "Official licence statement; nothing vendored.",
+      "decision": "Vendoring a pinned amalgamation is licence-compatible with MIT distribution but is held for owner approval of the download; the Qt-bundled copy is covered by the Qt third-party inventory.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S365",
+      "category": "api-spec",
+      "title": "SQL Database Drivers (QSQLITE)",
+      "authors": "The Qt Company",
+      "year": "living page (Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/sql-driver.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://doc.qt.io/qt-6/sql-driver.html",
+      "claim": "Qt ships SQLite 3 as a bundled third-party library for the QSQLITE driver (system SQLite optional at Qt build time); the driver retries locked writes up to QSQLITE_BUSY_TIMEOUT; reads and writes from different transactions can block until commit.",
+      "locator": "QSQLITE for SQLite (Version 3 and above); How to build the QSQLITE plugin; connection options",
+      "limitations": "Living page; the bundled SQLite version is not stated on the page (observed locally instead).",
+      "provenance_license": "Qt documentation; paraphrased.",
+      "decision": "Adapter uses QSQLITE with QSQLITE_BUSY_TIMEOUT and verifies sqlite_version() at open (minimum 3.37.0).",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S366",
+      "category": "api-spec",
+      "title": "Thread-Support in Qt Modules",
+      "authors": "The Qt Company",
+      "year": "living page (Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/threads-modules.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://doc.qt.io/qt-6/threads-modules.html",
+      "claim": "A database connection must only be used from the thread that created it (it can be moved with moveToThread).",
+      "locator": "Threads and the SQL Module",
+      "limitations": "Living page; says nothing about SQLite-level concurrency.",
+      "provenance_license": "Qt documentation; paraphrased.",
+      "decision": "One writer connection owned by the workspace service thread; each reader thread opens its own connection; no connection crosses threads.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S367",
+      "category": "format-spec",
+      "title": "RFC 9562: Universally Unique IDentifiers (UUIDs)",
+      "authors": "K. Davis; B. Peabody; P. Leach (IETF)",
+      "year": "2024",
+      "venue": "IETF RFC",
+      "doi": "none",
+      "url": "https://www.rfc-editor.org/rfc/rfc9562.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.rfc-editor.org/rfc/rfc9562.html",
+      "claim": "Text form is 8-4-4-4-12 hex groups, upper or lower case accepted on input; v4 is random apart from version/variant bits; v7 puts a 48-bit Unix millisecond timestamp in the most significant bits followed by random bits; UUIDs must not be used as security capabilities and should not be assumed hard to guess.",
+      "locator": "sections 4 (format), 5.4 (UUIDv4), 5.7 (UUIDv7), 8 (security considerations)",
+      "limitations": "Only the first 100k characters were read; no conformance test vectors were used.",
+      "provenance_license": "IETF RFC; paraphrased.",
+      "decision": "Workspace IDs are UUIDv7 printed in lowercase, parsed case-insensitively, version/variant validated; IDs never grant access.",
+      "informs": [
+        "MG-318"
+      ]
+    },
+    {
+      "id": "S368",
+      "category": "api-spec",
+      "title": "How To Corrupt An SQLite Database File",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/howtocorrupt.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/howtocorrupt.html",
+      "claim": "Copying a live database mid-transaction can produce a corrupt mix; safe copies use the backup API, VACUUM INTO or sqlite3_rsync; separating or deleting a hot journal or WAL breaks recovery; network filesystems may have broken locking; drives can acknowledge writes before they are durable, which SQLite cannot detect; synchronous OFF risks corruption.",
+      "locator": "sections 1.2-1.4 (backup or delete while in use, mispaired journals), 2.1 (broken locks on network filesystems), 3.1-3.2 (failure to sync, disk drives that do not honour sync)",
+      "limitations": "Living page; describes failure classes, not frequencies.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Never copy the live file; keep -wal/-shm with the database; warn on network/sync folders; claim no hardware-level zero loss; fault-injection results reported separately from power-cut.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S369",
+      "category": "api-spec",
+      "title": "Limits In SQLite",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/limits.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/limits.html",
+      "claim": "Default maximum string/BLOB length and SQL length are 1,000,000,000 bytes; limits can be lowered at run time and security-sensitive applications are advised to lower the string/BLOB maximum to a few million bytes; large values should be bound as parameters.",
+      "locator": "Maximum length of a string or BLOB; Maximum length of an SQL statement",
+      "limitations": "Run-time limit setting needs the C API.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Payload bounds are enforced in the application and by CHECK(length(...)) constraints in the schema (blob data <= 64 MiB, text fields bounded); all values are bound parameters.",
+      "informs": [
+        "MG-319",
+        "MG-321"
+      ]
+    },
+    {
+      "id": "S370",
+      "category": "format-spec",
+      "title": "RFC 8785: JSON Canonicalization Scheme (JCS)",
+      "authors": "A. Rundgren; B. Jordan; S. Erdtman (IETF)",
+      "year": "2020",
+      "venue": "IETF RFC (Informational)",
+      "doi": "none",
+      "url": "https://www.rfc-editor.org/rfc/rfc8785.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.rfc-editor.org/rfc/rfc8785.html",
+      "claim": "A canonical JSON form emits no whitespace, serialises numbers per ECMAScript, sorts object members by UTF-16 code units recursively, keeps array order and encodes UTF-8, producing deterministic bytes suitable for hashing or signing.",
+      "locator": "sections 3.2.1 (whitespace), 3.2.2 (primitives), 3.2.3 (sorting), 3.2.4 (UTF-8), Appendix F",
+      "limitations": "MidiGenesis does not implement JCS; its serializer sorts by byte order and uses its own number printing, which equals JCS only for ASCII keys.",
+      "provenance_license": "IETF RFC; paraphrased.",
+      "decision": "The revision envelope hashes the existing deterministic core JSON (sorted ASCII keys, no whitespace, integers for ticks and IDs) and pins golden hashes; JCS conformance is not claimed.",
+      "informs": [
+        "MG-320"
+      ]
+    },
+    {
+      "id": "S371",
+      "category": "security",
+      "title": "FIPS 180-4 Secure Hash Standard (SHS)",
+      "authors": "National Institute of Standards and Technology",
+      "year": "2015",
+      "venue": "FIPS PUB 180-4",
+      "doi": "none",
+      "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "claim": "The standard specifies hash algorithms producing message digests used to detect whether messages changed since the digest was generated.",
+      "locator": "publication landing page (abstract)",
+      "limitations": "Only the landing page was read; algorithm details and test vectors come from the existing MG-020 SHA-256 implementation and its tests.",
+      "provenance_license": "US government publication; paraphrased.",
+      "decision": "Component, envelope and blob hashes use SHA-256 for integrity detection; tests include the standard 'abc' digest as a sanity vector.",
+      "informs": [
+        "MG-320",
+        "MG-321"
+      ]
+    },
+    {
+      "id": "S372",
+      "category": "format-spec",
+      "title": "Pro Git, 10.2 Git Internals - Git Objects",
+      "authors": "S. Chacon; B. Straub",
+      "year": "2014 (living web edition)",
+      "venue": "git-scm.com",
+      "doi": "none",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+      "claim": "Git is a content-addressable store: the object name is the hash of a header (type, space, byte size, NUL) followed by the content, so equal content of the same type has one name and different types differ.",
+      "locator": "section 10.2 Git Objects (object storage)",
+      "limitations": "Describes Git's SHA-1 object format; MidiGenesis only borrows the header-plus-content idea.",
+      "provenance_license": "Book text CC BY-NC-SA; paraphrased, nothing copied.",
+      "decision": "Blob hash = SHA-256 of 'mgblob1 <kind> <size>' NUL content, so identical payloads of one kind deduplicate and kinds cannot alias.",
+      "informs": [
+        "MG-321"
+      ]
+    },
+    {
+      "id": "S373",
+      "category": "security",
+      "title": "Git hash function transition",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "git-scm.com",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/hash-function-transition",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://git-scm.com/docs/hash-function-transition",
+      "claim": "After a practical SHA-1 collision (SHAttered, 2017) Git moves to SHA-256; content hashes detect accidental corruption, and trusting a name for intended content depends on the hash's collision resistance, with signatures used where authenticity matters.",
+      "locator": "Background; Choice of hash; Caveats (meaning of signatures)",
+      "limitations": "Design document of another project; no statement about MidiGenesis threat model.",
+      "provenance_license": "Git documentation (GPL-2.0 project docs); paraphrased.",
+      "decision": "Hashes in the workspace are integrity names only: a stored blob is byte-compared on dedupe hits, never accepted because a caller presents a hash, and no permission is derived from knowing a hash.",
+      "informs": [
+        "MG-321"
+      ]
+    },
+    {
+      "id": "S374",
+      "category": "api-spec",
+      "title": "SQLite Over a Network, Caveats and Considerations",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/useovernet.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/useovernet.html",
+      "claim": "Network filesystems can lose or reorder writes and have unreliable locking, so a database on another machine risks corruption; recommended alternatives are a client/server database, a same-host WAL database behind a proxy, or rollback mode with exclusive access; SQLite is designed for data and application on one machine.",
+      "locator": "Issues arising with remote database files; Recommendations; Summary",
+      "limitations": "Living page; recommendations are general.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Workspace stays on a local filesystem; the app warns on network shares and cloud-sync folders and uses the portable archive for transfer.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S375",
+      "category": "api-spec",
+      "title": "SQLite As An Application File Format",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/appfileformat.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/appfileformat.html",
+      "claim": "An SQLite file gives a single-file document with atomic transactions, incremental updates, a self-describing schema, an application ID for file typing, concurrent readers and a stable, documented format.",
+      "locator": "list of advantages",
+      "limitations": "Advocacy page by the SQLite authors; disadvantages are not discussed there.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Supports one authoritative workspace database instead of a JSON file plus journal; the alternatives table records the counter-arguments (Qt dependency, network shares).",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S376",
+      "category": "api-spec",
+      "title": "BEGIN TRANSACTION",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_transaction.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/lang_transaction.html",
+      "claim": "Only one write transaction exists at a time; a deferred transaction that later writes can fail with SQLITE_BUSY mid-transaction, while BEGIN IMMEDIATE takes the write lock up front; in WAL mode EXCLUSIVE equals IMMEDIATE; a failed COMMIT leaves the transaction open.",
+      "locator": "Transactions; DEFERRED, IMMEDIATE and EXCLUSIVE transactions",
+      "limitations": "Living page.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Every workspace commit runs as BEGIN IMMEDIATE on the single writer connection; busy is surfaced as a typed retryable error, never a silent overwrite.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S377",
+      "category": "api-spec",
+      "title": "STRICT Tables",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/stricttables.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/stricttables.html",
+      "claim": "STRICT tables (SQLite 3.37.0, 2021-11-27) enforce declared column types INT, INTEGER, REAL, TEXT, BLOB or ANY and reject lossy values; older versions cannot read schemas containing STRICT tables without writable_schema.",
+      "locator": "sections 1 Introduction, 2 Datatypes, 3 Backwards compatibility",
+      "limitations": "Living page.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "All workspace tables are STRICT; the adapter refuses an effective SQLite older than 3.37.0.",
+      "informs": [
+        "MG-319"
+      ]
     }
   ],
   "feature_map": {
@@ -5728,6 +6111,49 @@
         "S342",
         "S343",
         "S344"
+      ]
+    },
+    "MG-317": {
+      "sources": [
+        "S360",
+        "S361",
+        "S362",
+        "S363",
+        "S364",
+        "S365",
+        "S366",
+        "S368",
+        "S374",
+        "S375",
+        "S376"
+      ]
+    },
+    "MG-318": {
+      "sources": [
+        "S367"
+      ]
+    },
+    "MG-319": {
+      "sources": [
+        "S360",
+        "S361",
+        "S362",
+        "S369",
+        "S377"
+      ]
+    },
+    "MG-320": {
+      "sources": [
+        "S370",
+        "S371"
+      ]
+    },
+    "MG-321": {
+      "sources": [
+        "S369",
+        "S371",
+        "S372",
+        "S373"
       ]
     }
   },

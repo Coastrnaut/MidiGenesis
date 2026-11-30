@@ -1,9 +1,9 @@
 # Module boundaries (MG-009):
-#   mg_core      : core, midi, theory, generators, analysis, evolution, export, mgl, orchestration (pure C++20, NO Qt)
+#   mg_core      : core, midi, theory, generators, analysis, evolution, export, mgl, orchestration, workspace (pure C++20, NO Qt)
 #   midigenesis  : CLI executable, links mg_core only
 #   mg_qtsupport : Qt Core/Network/Sql/Multimedia services (AI client, library DB, playback)
 #   midigenesis_studio : Qt Widgets GUI, links mg_qtsupport + mg_core
-set(MG_CORE_MODULES core midi theory generators ai analysis evolution export mgl orchestration)
+set(MG_CORE_MODULES core midi theory generators ai analysis evolution export mgl orchestration workspace)
 set(MG_CORE_SOURCES "")
 foreach(mod IN LISTS MG_CORE_MODULES)
     file(GLOB _src CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${mod}/*.cpp")
@@ -12,6 +12,10 @@ endforeach()
 file(GLOB_RECURSE MG_CORE_HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/include/midigenesis/*.h")
 list(FILTER MG_CORE_HEADERS EXCLUDE REGEX "/(qt|gui)/")
 
+# MG-319: workspace schema migrations embedded as byte arrays (no runtime schema file reads).
+include(MidiGenesisWorkspaceSchema)
+mg_embed_workspace_schema(MG_WORKSPACE_SCHEMA_SOURCE)
+list(APPEND MG_CORE_SOURCES "${MG_WORKSPACE_SCHEMA_SOURCE}")
 add_library(mg_core STATIC ${MG_CORE_SOURCES} ${MG_CORE_HEADERS})
 add_library(MidiGenesis::core ALIAS mg_core)
 target_include_directories(mg_core PUBLIC
