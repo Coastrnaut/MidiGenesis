@@ -12,13 +12,13 @@ support it, a falsifiable test hypothesis and the owning Round 3 features.
 
 Method: (1) inventory of the register after merging the MG-302..MG-313, MG-317..MG-321 and MG-482..MG-484 research;
 (2) URL-by-URL match of the section-3 table against the register; (3) read-only page fetches on 2026-11-30 for the
-missing plan sources and for decisions in sections 4-6 that had no source (S450-S465); (4) a critical re-read of the
+missing plan sources and for decisions in sections 4-6 that had no source (S450-S465; S455 and S462 were withdrawn after merging because MG-495 had registered the same pages as S414 and S419); (4) a critical re-read of the
 other agents' entries (claims, verification levels, samples, duplicates) recorded under "Independent review findings";
 (5) an offline checker that enforces the thresholds and the traceability rules.
 
 Thresholds: at least 40 verified Round 3 sources (verification level other than "bibliographic record"), counted also
 as distinct URLs so duplicate registrations do not inflate the count; at least five primary music co-creation
-studies; all 13 section-3 rows present. Result at the time of writing: 93 Round 3 sources, all verified, 90 distinct
+studies; all 13 section-3 rows present. Result at the time of writing: 101 Round 3 sources, 101 verified, 96 distinct
 URLs; 9 primary co-creation studies; 13/13 plan rows present.
 
 Non-goals: this is not a systematic full-text literature review; it contains no legal opinion and no statement that
@@ -110,19 +110,27 @@ them to be non-empty.
 | S404 | RFC 6454: The Web Origin Concept | full text | 2026-11-30 | MG-483 |
 | S405 | Secrets Management Cheat Sheet | official page | 2026-11-30 | MG-483 |
 | S406 | Choosing the right model | official page | 2026-11-30 | MG-484 |
+| S410 | Web Content Accessibility Guidelines (WCAG) 2.2 | official page | 2026-11-30 | MG-315 |
+| S411 | Complete guide to Narrator | official page | 2026-11-30 | MG-315 |
+| S412 | Accessibility Insights for Windows: overview (Live Inspect, FastPas... | official page | 2026-11-30 | MG-315 |
+| S413 | Thinking Aloud: The #1 Usability Tool | official page | 2026-11-30 | MG-315 |
+| S414 | API and data retention (Claude Platform documentation) | official page | 2026-11-30 | MG-495 |
+| S415 | How long do you store my organization's data? (commercial data rete... | official page | 2026-11-30 | MG-495 |
+| S416 | Commercial Terms of Service | official page | 2026-11-30 | MG-495 |
+| S417 | LM Studio: Offline Operation | official page | 2026-11-30 | MG-495 |
+| S418 | LM Studio: Serve on Local Network | official page | 2026-11-30 | MG-495 |
+| S419 | LM Studio: Server Settings | official page | 2026-11-30 | MG-495 |
 | S450 | QPainter Class (Qt 6 documentation): Performance and paint devices | official page | 2026-11-30 | MG-316 |
 | S451 | QOpenGLWidget Class (Qt 6 documentation) | official page | 2026-11-30 | MG-316 |
 | S452 | 2D Painting Example (Qt OpenGL, Qt 6 documentation) | official page | 2026-11-30 | MG-316 |
 | S453 | QRhiWidget Class (Qt 6.8 documentation) | official page | 2026-11-30 | MG-316 |
 | S454 | CryptProtectData function (dpapi.h) | official page | 2026-11-30 | MG-316 |
-| S455 | API and data retention (Claude Platform documentation) | official page | 2026-11-30 | MG-316 |
 | S456 | AI-Assisted Music Production: A User Study on Text-to-Music Models | full text | 2026-11-30 | MG-316 |
 | S457 | Supporting Creative Ownership through Deep Learning-Based Music Var... | full text | 2026-11-30 | MG-316 |
 | S458 | CredWriteW function (wincred.h) | official page | 2026-11-30 | MG-316 |
 | S459 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-316 |
 | S460 | Model Context Protocol specification 2025-06-18: Transports | official page | 2026-11-30 | MG-316 |
 | S461 | LM Studio: OpenAI Compatibility Endpoints | official page | 2026-11-30 | MG-316 |
-| S462 | LM Studio: Server Settings | official page | 2026-11-30 | MG-316 |
 | S463 | Response Times: The 3 Important Limits | official page | 2026-11-30 | MG-316 |
 | S464 | Handling stop reasons (Claude API documentation) | official page | 2026-11-30 | MG-316 |
 | S465 | Qt for Windows - Graphics Acceleration | official page | 2026-11-30 | MG-316 |
@@ -175,7 +183,7 @@ are vendor documentation rests on documented intent, not on usability evidence.
 | D-310 | QRhiWidget is research only: newer Qt and limited QRhi compatibility; not mandated | S453, S465 | The piano roll builds and runs on the Qt 6.5 baseline without QRhi headers; the render ADR lists the supported Qt matrix | MG-407 |
 | D-311 | Local transaction durability with WAL and synchronous FULL; consistent backups that include committed WAL data | S360, S361, S363 | Effective pragmas read back as wal/FULL/foreign_keys=1; a backup taken while WAL holds committed frames restores them; fault-injection crashes lose no acknowledged transaction | MG-337, MG-323, MG-347 |
 | D-312 | Encrypt optional redacted transcripts with user-scope DPAPI; not portable | S454 | Decryption fails for another Windows user or altered entropy; archives exclude transcripts by default; there is no plaintext fallback | MG-491, MG-355 |
-| D-313 | Distinguish local saving from remote retention; no blanket zero-retention promise | S455 | Consent and privacy text name the provider and applicable terms and contain no zero-retention promise; payload review shows exactly what leaves the machine | MG-495, MG-486, MG-487 |
+| D-313 | Distinguish local saving from remote retention; no blanket zero-retention promise | S414 | Consent and privacy text name the provider and applicable terms and contain no zero-retention promise; payload review shows exactly what leaves the machine | MG-495, MG-486, MG-487 |
 | D-314 | Research yields decisions: 40+ verified sources, at least five primary music co-creation studies, every entry with limits | S326, S327, S328, S329, S330, S331, S332, S456, S457 | The review gate check fails if verified sources, distinct URLs or co-creation studies drop below threshold or any entry lacks limits | MG-316, MG-307 |
 | D-315 | Original UI assets and independently implemented patterns; no copied commercial UI, artwork or music; licences reviewed without clearance claims | S364, S320, S325 | Research notes contain the no-copy statement and the register contains no clearance wording; design assets are original files in the repository | MG-306, MG-312 |
 | D-401 | One shared project, transport, selection, history and command dispatcher behind five workspaces and two presentation levels | S381, S314, S382, S383 | Switching workspace or presentation level never changes the score, selection or undo history; every command is reachable from the dispatcher | MG-392, MG-393, MG-394, MG-395 |
@@ -214,12 +222,12 @@ are vendor documentation rests on documented intent, not on usability evidence.
 | D-519 | Transcripts default off; opt-in, redacted, DPAPI-encrypted with TTL and deletion; restoration never needs a transcript | S454 | A workspace with transcripts disabled restores and resumes fully; enabling them writes only ciphertext | MG-491, MG-492 |
 | D-520 | Prefer Credential Manager; keep the legacy key file explicitly warned and excluded from workspace and export | S458, S405 | Exports never contain the key file; the legacy option shows a warning each time it is enabled | MG-576, MG-490 |
 | D-521 | Hashes cannot replay AI outputs and replay cannot guarantee an equivalent model answer | S403, S406 | Replay results are labelled as new attempts with their own model ID; no test asserts identical model output | MG-390, MG-362 |
-| D-522 | Provider retention is separate from local saving; local endpoints may forward data; no blanket privacy guarantee | S455, S461, S462 | Privacy text for each provider kind states where data goes and that provider or local-server settings govern it | MG-495, MG-576 |
+| D-522 | Provider retention is separate from local saving; local endpoints may forward data; no blanket privacy guarantee | S414, S461, S419 | Privacy text for each provider kind states where data goes and that provider or local-server settings govern it | MG-495, MG-576 |
 | D-523 | Named versions share content; automatic backups are bounded and listed newest first; restore asks for confirmation | S322, S363 | Backup rotation keeps the configured number per branch and never deletes a named version | MG-380, MG-348, MG-386 |
 | D-601 | A durable task DAG of roles (plan, foundation, track and section tasks, orchestration, critique, bounded revision, approval) with honest runnable status | S326, S310 | Each of the 20 role profiles is reported as runnable, assigned or skipped; dependencies block dispatch until met | MG-357, MG-358, MG-467 |
 | D-602 | Native, Claude or local Qwen selectable per role and per task | S406, S330 | Role and task overrides are persisted and the dispatch records the exact profile and model | MG-484, MG-479 |
-| D-603 | Provider handoff reads durable structured musical state, not prior raw conversation | S455, S403 | A task dispatched after restart sends a payload built from the database state; no transcript is required | MG-361, MG-461 |
-| D-604 | Context minimization by scope, payload preview, consent, endpoint allowlist, credential redaction and persisted rate, cost and token budgets | S401, S404, S405, S455 | Payload preview equals the bytes sent; requests to non-allowlisted hosts and over-budget requests are refused, also after restart | MG-485, MG-486, MG-487, MG-488 |
+| D-603 | Provider handoff reads durable structured musical state, not prior raw conversation | S414, S403 | A task dispatched after restart sends a payload built from the database state; no transcript is required | MG-361, MG-461 |
+| D-604 | Context minimization by scope, payload preview, consent, endpoint allowlist, credential redaction and persisted rate, cost and token budgets | S401, S404, S405, S414 | Payload preview equals the bytes sent; requests to non-allowlisted hosts and over-budget requests are refused, also after restart | MG-485, MG-486, MG-487, MG-488 |
 | D-605 | All outbound paths use the same factory wrapping transport, consent, privacy, budget, audit and validation | S401, S402 | Every network entry point is constructed by the factory; a static check finds no other network client | MG-482, MG-496 |
 | D-606 | No silent remote fallback, background network or account switching; a declined request never picks another remote provider | S310, S400 | Declining consent or a provider error leaves the task paused with explicit choices; no other remote host is contacted | MG-493, MG-462, MG-566 |
 | D-607 | Unknown costs are labelled unknown; uncertain outcomes keep a conservative reservation; retries need explicit authorization | S400, S464 | After an uncertain attempt the budget keeps the reservation and the retry button is the only path to a new request | MG-372, MG-485 |
@@ -242,7 +250,7 @@ are vendor documentation rests on documented intent, not on usability evidence.
 - Most HCI sources are heuristics or vendor guidance (S310-S317, S380-S398, S396, S397, S463); they support review
   criteria, not measured usability of MidiGenesis.
 - Vendor documentation (Qt, Microsoft, SQLite, Anthropic, LM Studio, DAW manuals) documents intended behaviour of one
-  version on one date; living pages (S403, S406, S455, S461, S462, S464) can change without notice.
+  version on one date; living pages (S403, S406, S414, S461, S419, S464) can change without notice.
 - S322 (Logic Pro) rests on one browser reading by the lead because automated fetches returned navigation only; it
   covers project alternatives and backups, not note editing.
 - The co-creation literature is small-sample, mostly lab or short-session, with many non-expert or novice participants
@@ -266,9 +274,9 @@ are vendor documentation rests on documented intent, not on usability evidence.
 - Durability: S360 and S361 state that WAL with synchronous FULL is durable, while S459 shows durability depends on
   the storage stack honouring flushes (FlushFileBuffers can be disabled on Windows). Resolution in D-513: claim only
   what process-kill and fault-injection tests show; report power-cut separately.
-- Privacy of local models: "local" suggests data stays on the machine, but S462 documents serving on the local network
+- Privacy of local models: "local" suggests data stays on the machine, but S419 documents serving on the local network
   and S461 says nothing about model-side network access. Resolution in D-522: no blanket privacy guarantee.
-- Zero retention: a zero-retention arrangement exists (S455), yet some models require 30-day retention, many features
+- Zero retention: a zero-retention arrangement exists (S414), yet some models require 30-day retention, many features
   are excluded and flagged content may be kept for up to 2 years. Resolution in D-313: no zero-retention promise.
 - Control vs simplicity: NN/g progressive disclosure (S381) favours hiding advanced controls, while S331 and S456 show
   musicians wanting many more controls. Resolution in D-401/D-405: two presentation levels with nothing removed.
@@ -276,12 +284,12 @@ are vendor documentation rests on documented intent, not on usability evidence.
 ## Independent review findings
 
 Critical review of the Round 3 entries added by the other research agents (S300-S303, S310-S344, S360-S377,
-S380-S398, S400-S406). Severity: high = could support a wrong decision; medium = inflates or misstates evidence;
+S380-S398, S400-S406, S410-S419). Severity: high = could support a wrong decision; medium = inflates or misstates evidence;
 low = presentation or traceability.
 
 | ID | Sources | Issue | Severity | Resolution |
 |---|---|---|---|---|
-| R-01 | S313, S380 | Same NN/g article registered twice under two IDs (MG-305 and MG-309), so a raw count overstates distinct evidence | medium | Checker now also counts distinct URLs (90 of 93); both IDs kept because notes cite them; future features should cite S313 |
+| R-01 | S313, S380 | Same NN/g article registered twice under two IDs (MG-305 and MG-309), so a raw count overstates distinct evidence | medium | Checker now also counts distinct URLs (96 of 101); both IDs kept because notes cite them; future features should cite S313 |
 | R-02 | S335, S388 | WCAG 2.2 registered twice with different verification levels (full text vs official page) | medium | Counted once by URL; S335 is the more complete entry; no rewrite of either |
 | R-03 | S343, S395 | Windows contrast-themes page registered twice | low | Counted once by URL; recorded here |
 | R-04 | S322 | Was a bibliographic record and could not support any decision; the plan's section-3 row relied on it | high | Two further automated retries in MG-316 failed; the lead read the page in a browser and S322 was upgraded to official page with that provenance stated; D-306 and D-523 now cite it, with D-517 also resting on S372 |
@@ -294,6 +302,9 @@ low = presentation or traceability.
 | R-11 | S400, S403, S406 | Provider documentation is used for routing and retry decisions; it says nothing about musical quality and is a living page | low | Decisions using it are limited to protocol behaviour (D-509, D-521, D-602); no quality claim is derived |
 | R-12 | AutoCreator section 3, S453 | The plan cites QRhiWidget for Qt 6.8; the class exists since Qt 6.7 | low | The decision (research only under the 6.5 baseline) is unaffected; S453 records the 6.7 origin |
 | R-13 | Round 3 notes in docs/round3/research | A text search found no wording that presents design intent or automation as user evidence; the evidence-status marker sentence is enforced only for the MG-304..MG-308 notes, and eleven other notes (MG-302, MG-303, MG-309..MG-313, MG-317..MG-321 storage, MG-482..MG-484) do not carry it | low | Recorded for the lead; no other agent's note was rewritten here |
+| R-14 | S335, S388, S410 | WCAG 2.2 is now registered three times (MG-308, MG-312, MG-315) | medium | Counted once by URL; future features should cite S335 |
+| R-15 | S344, S412 | Accessibility Insights overview registered twice (MG-308, MG-315) | low | Counted once by URL |
+| R-16 | S414, S419 | MG-316 had registered the same Anthropic retention and LM Studio settings pages (as S455, S462) in parallel with MG-495 | low | MG-316 withdrew its duplicates before merging and cites S414 and S419; the shared register needs a URL-uniqueness check for new entries |
 
 ## Evidence status
 

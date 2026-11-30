@@ -1,0 +1,6 @@
+# MG-495 green: negative self-test
+# utc 2026-11-30T23:00:39Z
+$ python -I tests/scripts/test_provider_privacy_check.py
+provider privacy selftest: all 21 defects detected
+
+exit=0
