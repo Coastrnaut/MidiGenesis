@@ -206,6 +206,40 @@ the requested genre's own strategy first) and constrains `tracks[].engine` to th
 schema; if a reply still names an unknown id, the repair turn names it and lists the valid ids for that
 role (MG-173 amendment, engine catalogue).
 
+### Real provider smoke: one approved Claude request and the local model (MG-181)
+
+`provider_smoke` (built from `tests/tools/provider_smoke.cpp`, never run by CTest) sends one fixed original
+brief ("uplifting orchestral cue in C major, 90 seconds") to the real Claude API and to the local model,
+side by side. It spends the owner's tokens: run it once, only inside an approval the owner gave for that run.
+
+Hard limits, enforced in code and covered by `test_provider_smoke` on loopback mocks:
+
+- Claude endpoint: HTTPS, exactly `api.anthropic.com`, port 443, approved-remote network mode with only that
+  host allowlisted. Anything else is refused before any connection.
+- Key: the first account of the key file given with `--key-file`, loaded only through the app's key-file
+  loader. The Credential Manager is not consulted and no other account is tried. Keys and e-mail
+  addresses never reach the console, logs or evidence (the evidence says "account 1").
+- Requests: one model listing (`GET /v1/models?limit=100`), then at most two plan requests (the plan and
+  one repair turn), each capped at 2048 output tokens with reasoning effort `low`. Nothing is sent after
+  that. Only `claude-opus-5-5` (or a dated snapshot of it) is accepted; if it is not listed, the run stops
+  before any plan request.
+- Consent is granted for this session only, for exactly that host, provider and model. The budget has no
+  automatic retries. A failure (authentication, rate or spend limit, 4xx) is recorded as the typed failure and
+  the section stops.
+- Local model: loopback only, `qwen/qwen3.8-27b`, MG-128 settings (4096 output tokens, 900 s timeout).
+
+```powershell
+build\windows-msvc\Release\provider_smoke.exe --key-file C:\path\to\claude-api.txt `
+  --out-root .autonomy\evidence\MG-181\real-smoke --revision (git rev-parse HEAD)
+```
+
+Results go to `<out-root>/<UTC timestamp>/`. `evidence.json` and `summary.md` hold the listed model ids,
+the response model, request ids, usage (input, output, cache write and read, reasoning), stop reasons,
+timings, outcome (accepted, repaired or fallback), plan and MIDI SHA-256, and the cost. The cost reads
+"price not configured" unless prices were entered. The run directory also holds conformance next to the
+algorithmic baseline, the owner approvals, a plain audit per provider (no transcript) with an offline replay
+check, and the key-material scan result. Exit codes: 0 completed, 3 a section blocked, 4 tool error.
+
 ## Privacy and retention (MG-179)
 
 **What leaves the machine.** Every provider request passes through a redaction wrapper

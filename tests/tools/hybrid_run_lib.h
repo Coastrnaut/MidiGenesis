@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/core/result.h"
 
 namespace mghybrid {
@@ -140,5 +141,12 @@ struct RunOutput {
 mg::Result<RunOutput> runHybrid(const HybridConfig& cfg, const QString& outRoot);
 // Writes evidence.json and summary.md into dir.
 mg::Status writeEvidence(const Evidence& e, const QString& dir);
+
+// Shared with the MG-181 provider smoke: composes a plan with the offline engine and measures conformance (MIDI and
+// plan files go into runDir as <brief id>-<arm>.mid / -plan.json; an empty runDir writes nothing), the JSON form of
+// an arm, and the compiled-constraint summary of a brief.
+ArmResult composeArm(const QString& arm, const mg::ai::SongPlan& plan, const Brief& b, const QString& runDir);
+QJsonObject armToJson(const ArmResult& a);
+QString parsedConstraintsFor(const QString& brief);
 
 }  // namespace mghybrid

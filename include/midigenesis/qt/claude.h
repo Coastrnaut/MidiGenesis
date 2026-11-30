@@ -39,11 +39,16 @@ struct ClaudeConfig {
     int streamIdleTimeoutMs = 30000;
     std::function<void(const std::string& partialText)> onPartialText;  // preview only, never a result
     std::function<bool()> cancelRequested;                             // external cancellation (polled)
+    // MG-181: optional reasoning effort sent as output_config.effort (low|medium|high|xhigh|max). Empty = not sent, so
+    // every request body without it is byte-identical to before. Invalid values refuse before anything is sent.
+    QString effort;
 };
 
 // MG-172: `wrkspc_` followed by 1..64 ASCII letters or digits (official API overview, verified 2026-11-30). Returns the
 // trimmed id; code workspace.invalid otherwise. Not a secret, but validated so it can never inject header text.
 Result<QString> validateWorkspaceId(const QString& id);
+// MG-181: exactly one of low, medium, high, xhigh, max (no trimming, no case folding). Code claude.effort_invalid.
+Result<QString> validateEffort(const QString& effort);
 
 class ClaudeMessagesProvider : public mg::ai::ModelProvider {
 public:
@@ -61,7 +66,7 @@ private:
 };
 
 // Pure helpers (no I/O), exposed for contract tests.
-QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString& model, bool stream = false);
+QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString& model, bool stream = false, const QString& effort = {});
 mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& body);
 mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, const QByteArray& retryAfter, const QByteArray& shouldRetry,
                                            std::string* requestId = nullptr);

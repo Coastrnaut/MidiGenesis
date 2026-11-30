@@ -44,7 +44,7 @@ PayloadPreview previewClaudePayload(const ClaudeConfig& c, const mg::ai::Structu
     pv.model = c.model.trimmed();
     const auto sanitized = mg::ai::sanitizeRequest(req, p, &pv.report);
     pv.headers = {{"anthropic-version", c.apiVersion.toUtf8()}, {"authorization", "Bearer [REDACTED]"}, {"content-type", "application/json"}};
-    pv.body = buildMessagesBody(sanitized, pv.model);
+    pv.body = buildMessagesBody(sanitized, pv.model, false, c.effort);
     pv.retention = mg::ai::retentionDisclosure(mg::ai::ProviderKind::Claude, true);
     return pv;
 }
