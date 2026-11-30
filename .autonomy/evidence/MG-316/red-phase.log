@@ -1,0 +1,117 @@
+﻿# MG-316 red phase 2026-11-30T18:24:50.4237109-05:00: review document absent, then an empty review
+ERROR input: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a1cfecdf36c802395\\docs\\round3\\research\\research-review.md'
+exit=2
+ERROR sections: heading '## Scope and method' missing
+ERROR sections: heading '## Source inventory' missing
+ERROR sections: heading '## URL equivalences' missing
+ERROR sections: heading '## Primary music co-creation studies' missing
+ERROR sections: heading '## Decision map' missing
+ERROR sections: heading '## Limitations' missing
+ERROR sections: heading '## Contradicting evidence' missing
+ERROR sections: heading '## Independent review findings' missing
+ERROR inventory: S300 not listed in the review inventory
+ERROR inventory: S301 not listed in the review inventory
+ERROR inventory: S302 not listed in the review inventory
+ERROR inventory: S303 not listed in the review inventory
+ERROR inventory: S310 not listed in the review inventory
+ERROR inventory: S311 not listed in the review inventory
+ERROR inventory: S312 not listed in the review inventory
+ERROR inventory: S313 not listed in the review inventory
+ERROR inventory: S314 not listed in the review inventory
+ERROR inventory: S315 not listed in the review inventory
+ERROR inventory: S316 not listed in the review inventory
+ERROR inventory: S317 not listed in the review inventory
+ERROR inventory: S320 not listed in the review inventory
+ERROR inventory: S321 not listed in the review inventory
+ERROR inventory: S322 not listed in the review inventory
+ERROR inventory: S323 not listed in the review inventory
+ERROR inventory: S324 not listed in the review inventory
+ERROR inventory: S325 not listed in the review inventory
+ERROR inventory: S326 not listed in the review inventory
+ERROR inventory: S327 not listed in the review inventory
+ERROR inventory: S328 not listed in the review inventory
+ERROR inventory: S329 not listed in the review inventory
+ERROR inventory: S330 not listed in the review inventory
+ERROR inventory: S331 not listed in the review inventory
+ERROR inventory: S332 not listed in the review inventory
+ERROR inventory: S335 not listed in the review inventory
+ERROR inventory: S336 not listed in the review inventory
+ERROR inventory: S337 not listed in the review inventory
+ERROR inventory: S338 not listed in the review inventory
+ERROR inventory: S339 not listed in the review inventory
+ERROR inventory: S340 not listed in the review inventory
+ERROR inventory: S341 not listed in the review inventory
+ERROR inventory: S342 not listed in the review inventory
+ERROR inventory: S343 not listed in the review inventory
+ERROR inventory: S344 not listed in the review inventory
+ERROR inventory: S360 not listed in the review inventory
+ERROR inventory: S361 not listed in the review inventory
+ERROR inventory: S362 not listed in the review inventory
+ERROR inventory: S363 not listed in the review inventory
+ERROR inventory: S364 not listed in the review inventory
+ERROR inventory: S365 not listed in the review inventory
+ERROR inventory: S366 not listed in the review inventory
+ERROR inventory: S367 not listed in the review inventory
+ERROR inventory: S368 not listed in the review inventory
+ERROR inventory: S369 not listed in the review inventory
+ERROR inventory: S370 not listed in the review inventory
+ERROR inventory: S371 not listed in the review inventory
+ERROR inventory: S372 not listed in the review inventory
+ERROR inventory: S373 not listed in the review inventory
+ERROR inventory: S374 not listed in the review inventory
+ERROR inventory: S375 not listed in the review inventory
+ERROR inventory: S376 not listed in the review inventory
+ERROR inventory: S377 not listed in the review inventory
+ERROR inventory: S380 not listed in the review inventory
+ERROR inventory: S381 not listed in the review inventory
+ERROR inventory: S382 not listed in the review inventory
+ERROR inventory: S383 not listed in the review inventory
+ERROR inventory: S384 not listed in the review inventory
+ERROR inventory: S387 not listed in the review inventory
+ERROR inventory: S388 not listed in the review inventory
+ERROR inventory: S389 not listed in the review inventory
+ERROR inventory: S390 not listed in the review inventory
+ERROR inventory: S391 not listed in the review inventory
+ERROR inventory: S392 not listed in the review inventory
+ERROR inventory: S393 not listed in the review inventory
+ERROR inventory: S394 not listed in the review inventory
+ERROR inventory: S395 not listed in the review inventory
+ERROR inventory: S396 not listed in the review inventory
+ERROR inventory: S397 not listed in the review inventory
+ERROR inventory: S398 not listed in the review inventory
+ERROR inventory: S400 not listed in the review inventory
+ERROR inventory: S401 not listed in the review inventory
+ERROR inventory: S402 not listed in the review inventory
+ERROR inventory: S403 not listed in the review inventory
+ERROR inventory: S404 not listed in the review inventory
+ERROR inventory: S405 not listed in the review inventory
+ERROR inventory: S406 not listed in the review inventory
+ERROR cocreation: 0 primary co-creation studies, minimum 5
+ERROR plan-source: row 3 source https://research.google/pubs/ai-song-contest-human-ai-co-creation-in-songwriting/ not in the Round 3 register
+ERROR plan-source: row 6 source https://support.apple.com/en-lamr/guide/logicpro/lgcpa158ef77/10.7/mac/11.0 not in the Round 3 register
+ERROR plan-source: row 9 source https://doc.qt.io/qt-6/qpainter.html not in the Round 3 register
+ERROR plan-source: row 9 source https://doc.qt.io/qt-6/qopenglwidget.html not in the Round 3 register
+ERROR plan-source: row 9 source https://doc.qt.io/qt-6/qtopengl-2dpainting-example.html not in the Round 3 register
+ERROR plan-source: row 10 source https://doc.qt.io/qt-6.8/qrhiwidget.html not in the Round 3 register
+ERROR plan-source: row 12 source https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata not in the Round 3 register
+ERROR plan-source: row 13 source https://platform.claude.com/docs/en/manage-claude/api-and-data-retention not in the Round 3 register
+ERROR decision: no decision for plan section 3
+ERROR decision: no decision for plan section 4
+ERROR decision: no decision for plan section 5
+ERROR decision: no decision for plan section 6
+ERROR decision: D-301 (section-3 table row 1) missing
+ERROR decision: D-302 (section-3 table row 2) missing
+ERROR decision: D-303 (section-3 table row 3) missing
+ERROR decision: D-304 (section-3 table row 4) missing
+ERROR decision: D-305 (section-3 table row 5) missing
+ERROR decision: D-306 (section-3 table row 6) missing
+ERROR decision: D-307 (section-3 table row 7) missing
+ERROR decision: D-308 (section-3 table row 8) missing
+ERROR decision: D-309 (section-3 table row 9) missing
+ERROR decision: D-310 (section-3 table row 10) missing
+ERROR decision: D-311 (section-3 table row 11) missing
+ERROR decision: D-312 (section-3 table row 12) missing
+ERROR decision: D-313 (section-3 table row 13) missing
+ERROR sections: independent review has no R-nn finding rows
+research review: 76 verified Round 3 sources (>=40), 0 co-creation studies (>=5), 7/13 plan sources, 0 decisions mapped, 0 review findings, 112 defects
+exit=1
