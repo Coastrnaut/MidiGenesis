@@ -65,6 +65,9 @@ find_package(Python3 3.10 COMPONENTS Interpreter)
 if(Python3_EXECUTABLE)
   add_test(NAME mcp.stdio_interactive COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_interactive_check.py" $<TARGET_FILE:midigenesis_mcp>)
   set_tests_properties(mcp.stdio_interactive PROPERTIES PASS_REGULAR_EXPRESSION "mcp_interactive: OK")
+  # MG-201: a scripted MCP host drives a compose-analyze-revise-export session through the real executable in both eras, offline.
+  add_test(NAME mcp.end_to_end COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_end_to_end.py" $<TARGET_FILE:midigenesis_mcp>)
+  set_tests_properties(mcp.end_to_end PROPERTIES PASS_REGULAR_EXPRESSION "mcp_end_to_end: OK" TIMEOUT 300)
 endif()
 # Negative control: the purity check must reject a program that prints a banner on stdout (the CLI's version line).
 add_test(NAME mcp.stdio_purity_negative

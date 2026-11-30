@@ -2,7 +2,7 @@
 
 Feature MG-198. Generator: `midigenesis_mcp --print-config` (`include/midigenesis/mcp/host_config.h`). Tests:
 `test_mcp_host_config`, `mcp.print_config`, `mcp.print_config_refused`, `core.mcp_standalone` (MG-198 step). Protocol pin and
-compatibility matrix: [protocol.md](protocol.md).
+compatibility matrix: [protocol.md](protocol.md). End-to-end session and recipes: [end-to-end.md](end-to-end.md) (MG-201).
 
 The generator only **prints** configuration. It never edits a host configuration file; you paste or merge the output yourself.
 
