@@ -1,0 +1,151 @@
+﻿# MG-287 feature check; base revision bab21bc0c3f6d19bd3c0f150769759eff03bcaaf + uncommitted MG-287 changes; 2026-11-30T13:08:10.8102435-05:00
+## cmake --preset windows-msvc
+-- Generating done (12.3s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/build/windows-msvc
+## cmake --build --preset windows-msvc-debug -j 16 (/W4 /WX)
+debug build exit=0
+## cmake --build --preset windows-msvc-release -j 16 (/W4 /WX)
+release build exit=0
+## ctest --preset windows-msvc-release -R "validity|comparative|test_paired_stats|test_human_study|evaluation|study|blind|protocol|metric|research|round1|critic|calibration"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/build/windows-msvc
+      Start 170: oracle.metric_families
+      Start 163: governance.protocol_negative
+      Start 168: governance.research_register
+      Start  12: benchmark.comparative_report
+      Start  30: test_comparative_benchmark
+      Start  13: benchmark.comparative_reduced
+      Start  63: test_metric_catalog
+      Start  46: test_human_study
+      Start 173: oracle.study_statistics
+      Start 176: benchmark.round1_tool_mutation
+      Start 164: governance.protocol
+      Start 181: core.metric_catalog_target
+      Start  70: test_metric_pitch
+      Start  68: test_metric_harmonic
+      Start 177: benchmark.round1_audit_unit
+      Start  76: test_metric_voice
+ 1/41 Test #181: core.metric_catalog_target .......   Passed    0.15 sec
+      Start  66: test_metric_form
+ 2/41 Test #164: governance.protocol ..............   Passed    0.49 sec
+      Start  25: test_blind_listening
+ 3/41 Test  #76: test_metric_voice ................   Passed    0.53 sec
+      Start 175: benchmark.round1_baseline
+ 4/41 Test  #68: test_metric_harmonic .............   Passed    0.60 sec
+      Start  11: core.evaluation_standalone
+ 5/41 Test  #70: test_metric_pitch ................   Passed    0.71 sec
+ 6/41 Test  #66: test_metric_form .................   Passed    0.56 sec
+      Start  73: test_metric_tension
+      Start  65: test_metric_expressive
+ 7/41 Test #177: benchmark.round1_audit_unit ......   Passed    0.73 sec
+      Start  71: test_metric_registry
+ 8/41 Test  #11: core.evaluation_standalone .......   Passed    0.19 sec
+      Start  72: test_metric_rhythm
+ 9/41 Test  #25: test_blind_listening .............   Passed    0.50 sec
+      Start  62: test_metric_audio
+10/41 Test #175: benchmark.round1_baseline ........   Passed    0.44 sec
+      Start  69: test_metric_interval
+11/41 Test  #65: test_metric_expressive ...........   Passed    0.33 sec
+      Start  74: test_metric_texture
+12/41 Test  #71: test_metric_registry .............   Passed    0.33 sec
+13/41 Test  #73: test_metric_tension ..............   Passed    0.44 sec
+14/41 Test  #62: test_metric_audio ................   Passed    0.18 sec
+      Start  67: test_metric_groove
+      Start  56: test_mcp_protocol
+      Start  64: test_metric_development
+15/41 Test #176: benchmark.round1_tool_mutation ...   Passed    1.36 sec
+16/41 Test  #72: test_metric_rhythm ...............   Passed    0.43 sec
+17/41 Test  #56: test_mcp_protocol ................   Passed    0.08 sec
+18/41 Test  #67: test_metric_groove ...............   Passed    0.13 sec
+      Start 144: test_evaluation
+      Start 171: oracle.metric_calibration
+      Start 106: test_paired_stats
+      Start 178: benchmark.round1_audit
+19/41 Test #173: oracle.study_statistics ..........   Passed    1.50 sec
+20/41 Test  #69: test_metric_interval .............   Passed    0.36 sec
+21/41 Test  #74: test_metric_texture ..............   Passed    0.32 sec
+22/41 Test  #46: test_human_study .................   Passed    1.52 sec
+      Start  33: test_critic_guided
+      Start 179: core.metric_baseline
+      Start 180: core.metric_freeze_refuses
+      Start  14: metrics.validity_report
+23/41 Test  #63: test_metric_catalog ..............   Passed    1.64 sec
+24/41 Test #106: test_paired_stats ................   Passed    0.10 sec
+25/41 Test  #64: test_metric_development ..........   Passed    0.22 sec
+      Start  26: test_calibration
+      Start  75: test_metric_validity
+      Start 174: oracle.validity_statistics
+26/41 Test  #13: benchmark.comparative_reduced ....   Passed    1.73 sec
+27/41 Test #180: core.metric_freeze_refuses .......   Passed    0.08 sec
+28/41 Test #144: test_evaluation ..................   Passed    0.23 sec
+29/41 Test  #33: test_critic_guided ...............   Passed    0.11 sec
+30/41 Test #179: core.metric_baseline .............   Passed    0.08 sec
+31/41 Test #171: oracle.metric_calibration ........   Passed    0.20 sec
+32/41 Test #178: benchmark.round1_audit ...........   Passed    0.14 sec
+33/41 Test  #26: test_calibration .................   Passed    0.30 sec
+34/41 Test  #75: test_metric_validity .............   Passed    0.41 sec
+35/41 Test  #30: test_comparative_benchmark .......   Passed    2.71 sec
+36/41 Test #174: oracle.validity_statistics .......   Passed    1.04 sec
+37/41 Test #168: governance.research_register .....   Passed    3.21 sec
+38/41 Test  #14: metrics.validity_report ..........   Passed    1.90 sec
+39/41 Test  #12: benchmark.comparative_report .....   Passed    3.71 sec
+40/41 Test #163: governance.protocol_negative .....   Passed    5.15 sec
+41/41 Test #170: oracle.metric_families ...........   Passed   20.68 sec
+
+100% tests passed out of 41
+
+Total Test time (real) =  20.73 sec
+## core-only: cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-debug -j 16; ctest --preset windows-msvc-core-debug -R core
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/build/windows-msvc-core
+core build exit=0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/build/windows-msvc-core
+      Start 122: core.regression_repin_clean
+      Start 121: core.regression_selftest
+      Start   2: core.mgl_standalone
+      Start 120: core.regression_library
+      Start   3: core.mcp_standalone
+      Start  11: core.evaluation_standalone
+      Start  10: core.orchestration_standalone
+      Start  46: core.metric_baseline
+      Start   1: core.standalone
+      Start  48: core.metric_catalog_target
+      Start  90: cli.mgl_compile_refused_score
+      Start  47: core.metric_freeze_refuses
+      Start 127: core.regression_check_missing_pins
+ 1/17 Test #122: core.regression_repin_clean ..........   Passed    0.31 sec
+      Start 125: core.regression_repin_new
+      Start 123: core.regression_repin_no_reason
+      Start 124: core.regression_repin_empty_reason
+ 2/17 Test   #1: core.standalone ......................   Passed    0.06 sec
+ 3/17 Test  #47: core.metric_freeze_refuses ...........   Passed    0.02 sec
+ 4/17 Test #127: core.regression_check_missing_pins ...   Passed    0.03 sec
+ 5/17 Test #123: core.regression_repin_no_reason ......   Passed    0.03 sec
+ 6/17 Test #124: core.regression_repin_empty_reason ...   Passed    0.03 sec
+ 7/17 Test  #90: cli.mgl_compile_refused_score ........   Passed    0.07 sec
+ 8/17 Test  #48: core.metric_catalog_target ...........   Passed    0.08 sec
+ 9/17 Test  #46: core.metric_baseline .................   Passed    0.29 sec
+10/17 Test  #10: core.orchestration_standalone ........   Passed    0.33 sec
+11/17 Test  #11: core.evaluation_standalone ...........   Passed    0.81 sec
+12/17 Test   #3: core.mcp_standalone ..................   Passed    1.85 sec
+13/17 Test #120: core.regression_library ..............   Passed    4.99 sec
+14/17 Test #125: core.regression_repin_new ............   Passed    5.05 sec
+      Start 126: core.regression_repin_exists
+15/17 Test #126: core.regression_repin_exists .........   Passed    0.02 sec
+16/17 Test   #2: core.mgl_standalone ..................   Passed    9.23 sec
+17/17 Test #121: core.regression_selftest .............   Passed    9.86 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =   9.91 sec
+## python -I scripts/protocol_check.py check
+protocol clean (2 version(s), frozen [1], 30 tuning + 10 holdout prompts, human evidence pending)
+## python -I scripts/research_check.py
+categories: algorithmic=20, api-spec=10, cognition=9, evaluation=20, format-spec=3, legal-license=3, math-stochastic=24, mir-features=5, orchestration=2, protocol=2, rhythm=9, security=5, theory=7
+verification: abstract=30, bibliographic record=57, full text=4, official page=26, publisher page=2
+excluded candidates: 15
+OK: 119 sources, 165/165 features covered (139 by source, 26 by rationale)
+## done 2026-11-30T13:09:25.4916536-05:00
+## T015 Debug vs Release determinism: validity_tool run . (both builds) vs committed docs/metrics/validity-study.json
+debug EAEAC04B29DF4EED02C0D98FCBCF57F4478CC38372DFA3ED8169CA2B59CD00E0
+release EAEAC04B29DF4EED02C0D98FCBCF57F4478CC38372DFA3ED8169CA2B59CD00E0
+committed EAEAC04B29DF4EED02C0D98FCBCF57F4478CC38372DFA3ED8169CA2B59CD00E0
+debug==release: True

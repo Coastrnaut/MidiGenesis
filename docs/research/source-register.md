@@ -20,7 +20,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-116 verified sources; 139 features mapped to sources and
+119 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -297,7 +297,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-257, MG-258, MG-259, MG-263, MG-265, MG-275
 
 
-### Evaluation of generative music and human studies (17)
+### Evaluation of generative music and human studies (20)
 
 **S032** Li-Chia Yang; Alexander Lerch (2020). *On the evaluation of generative models in music*. Neural Computing and Applications 32:4773-4784. DOI 10.1007/s00521-018-3849-7; <https://doi.org/10.1007/s00521-018-3849-7>. Accessed 2026-11-30; verification: abstract (Semantic Scholar record; Georgia Tech lab summary).
 
@@ -428,6 +428,30 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Provenance / licence: SAGE / Comprehensive Psychology article; cited, not reproduced.
 - Decision: MG-285 reports the preregistered matched-pairs rank-biserial effect size with this formula (0 when there is no non-zero difference); MG-286 reuses it for metric differences.
 - Informs: MG-285, MG-286
+
+**S117** C. Spearman (1904). *The Proof and Measurement of Association between Two Things*. The American Journal of Psychology 15(1):72-101. DOI 10.2307/1412159; <https://doi.org/10.2307/1412159>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.2307/1412159).
+
+- Claim (Crossref record; article text not read): Introduces correlation of ranks as a measure of association; standard attribution of the rank correlation coefficient (rho).
+- Limitations / opposing findings: Bibliographic record only; rho is computed in its standard modern form (Pearson correlation of mid-ranks) and checked by an independent oracle; says nothing about music or listeners.
+- Provenance / licence: JSTOR / University of Illinois Press; cited, not reproduced; own implementation.
+- Decision: MG-287 reports Spearman rho between metric values and rater-combined ratings (blocked until owner-run ratings exist; synthetic verification only).
+- Informs: MG-287
+
+**S118** M. G. Kendall (1938). *A New Measure of Rank Correlation*. Biometrika 30(1-2):81-93. DOI 10.1093/biomet/30.1-2.81; <https://doi.org/10.1093/biomet/30.1-2.81>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1093/biomet/30.1-2.81).
+
+- Claim (Crossref record; article text not read): Introduces the tau rank correlation based on concordant and discordant pairs; standard attribution.
+- Limitations / opposing findings: Bibliographic record only; the tie-corrected tau-b form used here is a later standard extension stated from common usage and checked by an independent pair-counting oracle.
+- Provenance / licence: Biometrika / Oxford University Press; cited, not reproduced; own implementation.
+- Decision: MG-287 reports Kendall tau-b next to Spearman rho for metric-versus-human correlation and uses pairwise rank agreement for the rank-stability check.
+- Informs: MG-287
+
+**S119** Lee J. Cronbach; Paul E. Meehl (1955). *Construct validity in psychological tests*. Psychological Bulletin 52(4):281-302. DOI 10.1037/h0040957; <https://doi.org/10.1037/h0040957>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1037/h0040957).
+
+- Claim (Crossref record; article text not read): Develops construct validity: a measure is supported by the network of predicted relations it satisfies, including group differences predicted in advance; standard attribution.
+- Limitations / opposing findings: Bibliographic record only; used as general methodological framing for known-groups and invariance checks stated before the run; the checks here use constructed music fixtures and cannot establish validity with respect to listeners.
+- Provenance / licence: American Psychological Association copyright; cited, not reproduced.
+- Decision: MG-287 states expectations (invariance, direction under a seeded degradation) before running, reports failures, and keeps human-correlation validity blocked until owner-run ratings exist.
+- Informs: MG-287
 
 ### Algorithmic, constrained and evolutionary composition (20)
 
@@ -1168,7 +1192,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-284 | S024, S034, S037, S038, S040, S041 |
 | MG-285 | S024, S025, S034, S035, S039, S040, S041, S087, S114, S115, S116 |
 | MG-286 | S032, S039, S041, S114, S115, S116 |
-| MG-287 | S022, S033, S036, S040, S042, S087, S115 |
+| MG-287 | S022, S033, S036, S040, S042, S087, S115, S117, S118, S119 |
 | MG-288 | No external source needed: musical regression library is built from the project's own original fixtures. |
 | MG-289 | No external source needed: performance profiling measures the project's own binaries on the owner's host. |
 | MG-290 | S033, S063 |
