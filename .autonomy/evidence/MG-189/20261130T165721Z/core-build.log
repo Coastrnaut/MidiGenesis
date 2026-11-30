@@ -1,0 +1,25 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\Debug\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_core.lib
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\regression_tool.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\profile_tool.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\orchestration_core_check.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  generator_tools.cpp
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  harmony_tools.cpp
+  inspection_tools.cpp
+  melody_tools.cpp
+  music_context.cpp
+  tool_registry.cpp
+  Generating Code...
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  mcp_check.cpp
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mcp_core_check.exe

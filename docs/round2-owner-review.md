@@ -92,6 +92,10 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-183 (Tool registry): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-184 (MCP stdio transport): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-185 (Workspace sessions): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-186 (Read-only inspection tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-187 (Generator tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-188 (Harmony tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-189 (Melody tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-202 (Composition state): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-203 (Lead composer): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-204 (Music theorist role): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
@@ -147,4 +151,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-288 (Musical regression library): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-289 (Performance profiling): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 
-Totals: 5 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 94 recorded decision(s).
+Totals: 5 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 98 recorded decision(s).
