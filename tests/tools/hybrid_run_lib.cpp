@@ -120,7 +120,7 @@ Status writeBytes(const QString& path, const QByteArray& bytes) {
 }
 
 // Composes a plan with the offline engine and measures conformance.
-ArmResult composeArm(const QString& arm, const mg::ai::SongPlan& plan, const Brief& b, const QString& runDir) {
+ArmResult composeArmImpl(const QString& arm, const mg::ai::SongPlan& plan, const Brief& b, const QString& runDir) {
     ArmResult a;
     a.arm = arm;
     a.planSource = q(plan.provenance);
@@ -596,5 +596,9 @@ Result<RunOutput> runHybrid(const HybridConfig& cfg, const QString& outRoot) {
     }
     return out;
 }
+
+ArmResult composeArm(const QString& arm, const mg::ai::SongPlan& plan, const Brief& b, const QString& runDir) { return composeArmImpl(arm, plan, b, runDir); }
+QJsonObject armToJson(const ArmResult& a) { return armJson(a); }
+QString parsedConstraintsFor(const QString& brief) { return describeConstraints(mg::ai::compilePrompt(brief.toStdString())); }
 
 }  // namespace mghybrid

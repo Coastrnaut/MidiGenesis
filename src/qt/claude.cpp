@@ -34,6 +34,12 @@ Result<QString> validateWorkspaceId(const QString& id) {
     return t;
 }
 
+Result<QString> validateEffort(const QString& effort) {
+    for (const char* v : {"low", "medium", "high", "xhigh", "max"})
+        if (effort == QLatin1String(v)) return effort;
+    return Result<QString>::fail("claude.effort_invalid", "effort must be one of low, medium, high, xhigh, max");
+}
+
 ClaudeMessagesProvider::ClaudeMessagesProvider(ClaudeConfig cfg) : cfg_(std::move(cfg)) {}
 
 std::string ClaudeMessagesProvider::name() const { return "claude@" + QUrl(cfg_.baseUrl).authority().toStdString(); }
@@ -45,7 +51,7 @@ mg::ai::ProviderCapabilities ClaudeMessagesProvider::capabilities() const {
     return c;
 }
 
-QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString& model, bool stream) {
+QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString& model, bool stream, const QString& effort) {
     QJsonArray messages;
     for (const auto& t : req.turns) {
         QJsonArray content;
@@ -73,8 +79,10 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
                                      {"strict", t.strict}});
         body["tools"] = tools;
     }
-    if (req.outputSchema)
-        body["output_config"] = QJsonObject{{"format", QJsonObject{{"type", "json_schema"}, {"schema", toQJson(*req.outputSchema)}}}};
+    QJsonObject outputConfig;
+    if (req.outputSchema) outputConfig["format"] = QJsonObject{{"type", "json_schema"}, {"schema", toQJson(*req.outputSchema)}};
+    if (!effort.isEmpty()) outputConfig["effort"] = effort;  // MG-181: optional reasoning effort
+    if (!outputConfig.isEmpty()) body["output_config"] = outputConfig;
     // API version 2026-10-21 rejects temperature/top_p/top_k: they are never sent. MG-175: optional SSE streaming.
     if (stream) body["stream"] = true;
     return QJsonDocument(body).toJson(QJsonDocument::Compact);
@@ -196,6 +204,9 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         if (!w) return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "claude.workspace_invalid", w.error().message));
         workspace = w.value().toLatin1();
     }
+    if (!cfg_.effort.isEmpty())
+        if (auto e = validateEffort(cfg_.effort); !e)
+            return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "claude.effort_invalid", e.error().message));
     if (auto f = validateRequest(req, capabilities())) return failedResponse(*this, *f);
     // MG-171: no request (and no credential read) without the user's affirmative consent.
     if (!cfg_.consent || !cfg_.consent())
@@ -213,7 +224,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
                   {"authorization", "Bearer " + key->trimmed().toUtf8()},
                   {"content-type", "application/json"}};
     if (!workspace.isEmpty()) hr.headers.push_back({"anthropic-workspace-id", workspace});
-    hr.body = buildMessagesBody(req, model, cfg_.stream);
+    hr.body = buildMessagesBody(req, model, cfg_.stream, cfg_.effort);
     hr.shouldCancel = cfg_.cancelRequested;
     // MG-175: streamed responses are decoded incrementally; only a completed message becomes a result.
     SseDecoder decoder;
