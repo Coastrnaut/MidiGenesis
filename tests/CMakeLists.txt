@@ -404,7 +404,7 @@ if(MIDIGENESIS_BUILD_QT)
         add_test(NAME ux.inventory_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_inventory.py")
         add_test(NAME ux.inventory_drift COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_inventory.py" check
                  --tool $<TARGET_FILE:ux_inventory> --models-dir "${PROJECT_SOURCE_DIR}/models/manifests")
-        set_tests_properties(ux.inventory_drift PROPERTIES TIMEOUT 120 ENVIRONMENT
+        set_tests_properties(ux.inventory_drift PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 
