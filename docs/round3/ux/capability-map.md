@@ -148,6 +148,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `localProfileHost` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `localProfilePort` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `localProfiles` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `loopbackConsentRequired` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | MG-486: ask before contacting model servers on this computer (default off) |
 | `mglApply` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | Apply is one undo step and respects locks |
 | `mglCheck` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglComplete` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |

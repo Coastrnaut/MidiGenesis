@@ -498,6 +498,14 @@ ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFi
     streaming_->setObjectName("providerStreaming");
     streaming_->setAccessibleName(tr("Stream Claude answers"));
     connect(streaming_, &QCheckBox::toggled, this, [this](bool on) { setStreaming(on); });
+    // MG-486: by default servers on this computer need no consent (MG-171); a local server may forward requests
+    // elsewhere, so the musician can require consent for them too. Applies to composing, checks and model lists.
+    loopbackConsent_ = new QCheckBox(tr("Ask before contacting model servers on this computer"), this);
+    loopbackConsent_->setObjectName("loopbackConsentRequired");
+    loopbackConsent_->setAccessibleName(tr("Ask before contacting model servers on this computer"));
+    loopbackConsent_->setToolTip(tr("A local server may forward requests to other computers. When on, local servers are treated like remote "
+                                    "ones: nothing is sent until you allow it for that address and model."));
+    connect(loopbackConsent_, &QCheckBox::toggled, this, [this](bool on) { setLoopbackConsentRequired(on); });
     apiKey_ = new QLineEdit(this);
     apiKey_->setObjectName("apiKeyField");
     apiKey_->setAccessibleName(tr("Claude API key"));
@@ -631,6 +639,7 @@ ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFi
     lay->addWidget(capabilities_);
     lay->addWidget(workspace_);
     lay->addWidget(streaming_);
+    lay->addWidget(loopbackConsent_);
     lay->addLayout(keyRow);
     lay->addWidget(apiKeyStatus_);
     lay->addWidget(keyFileNote);
@@ -736,6 +745,7 @@ std::optional<qt::LlmEndpointConfig> ModelManager::approvedLlm() const {
     cfg.model = model_->text().trimmed();
     cfg.timeoutMs = 30000;  // documented worker limit
     cfg.network = net_;      // MG-139: the user's explicit network mode and allowlist
+    cfg.consentPolicy.loopback = prov_.loopbackConsent;  // MG-486: the explicit loopback consent policy
     return cfg;
 }
 void ModelManager::refreshLlmGate() {
@@ -749,7 +759,7 @@ QString ModelManager::testConnection() {
     if (!cfg) { testResult_->setText(tr("Not contacted: %1.").arg(llmGateReason())); return testResult_->text(); }
     cfg->timeoutMs = 10000;
     cfg->maxTokens = 8;
-    qt::ProviderChainOptions o;  // MG-482: shared pipeline (loopback endpoint: no consent needed, MG-171)
+    qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: a status check; refused without a consent source when required)
     o.entry = qt::ProviderEntryPoint::ModelsConnectionTest;
     o.local = *cfg;
     auto built = factory_->build(std::move(o));
@@ -803,6 +813,10 @@ void ModelManager::refreshProvider() {
         streaming_->setChecked(prov_.streaming);
     }
     streaming_->setEnabled(claude);
+    {
+        QSignalBlocker b(loopbackConsent_);
+        loopbackConsent_->setChecked(loopbackConsentRequired());
+    }
     capabilities_->setText(qt::describeCapabilities(qt::capabilitiesFor(prov_)));
     apiKeyStatus_->setText(hasApiKey() ? tr("API key stored in %1").arg(store_->backendName()) : tr("No API key stored"));
     refreshAccounts();
@@ -870,6 +884,12 @@ bool ModelManager::setWorkspaceId(const QString& id) {
     persistProvider();
     refreshProvider();
     return true;
+}
+void ModelManager::setLoopbackConsentRequired(bool on) {
+    prov_.loopbackConsent = on ? mg::ai::LoopbackConsent::Require : mg::ai::LoopbackConsent::Exempt;
+    persistProvider();
+    refreshProvider();
+    emit llmAvailabilityChanged();
 }
 void ModelManager::setStreaming(bool on) {
     prov_.streaming = on;

@@ -484,6 +484,7 @@
         "control:dockModels/providerMaxRequests",
         "control:dockModels/claudeWorkspaceId",
         "control:dockModels/providerStreaming",
+        "control:dockModels/loopbackConsentRequired",
         "control:dockModels/apiKeyField",
         "control:dockModels/saveApiKey",
         "control:dockModels/removeApiKey",
@@ -862,7 +863,7 @@
         "dock:dockComposerSession",
         "dock:dockProviderStudio",
         "function:MainWindow::build",
-        "function:MainWindow::composeWithProvider",
+        "function:MainWindow::ensureConsent",
         "function:requestConsent"
       ],
       "files": [
@@ -1451,6 +1452,20 @@
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockModels/loopbackConsentRequired",
+      "owner": "dock:dockModels",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Ask before contacting model servers on this computer",
+      "tool_tip": "A local server may forward requests to other computers. When on, local servers are treated like remote ones: nothing is sent until you allow it for that address and model.",
+      "accessible_name": "Ask before contacting model servers on this computer",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
       "hidden": false,
       "focusable": true
     },
@@ -3854,7 +3869,7 @@
     "menus": 7,
     "actions": 23,
     "docks": 14,
-    "controls": 179,
+    "controls": 180,
     "dialogs": 17
   }
 }

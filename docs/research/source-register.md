@@ -1924,6 +1924,22 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Informs: MG-308
 
 
+### Round 3 provider privacy and isolation sources (MG-486..MG-489)
+
+Added 2026-11-30 for the consent gate, payload inspector, context minimization and provider response isolation; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S435** Information Commissioner's Office (UK) (living document). *How should we obtain, record and manage consent?*. ico.org.uk UK GDPR guidance and resources. No DOI; <https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/consent/how-should-we-obtain-record-and-manage-consent/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-486 research)).
+
+- Claim (Sections on granular and specific consent, recording consent, withdrawing consent, and refreshing consent): Consent must be specific and granular (separate opt-ins per purpose), cannot be assumed from silence, inactivity, pre-ticked boxes or default settings, must be recorded (who, when, what they were told), must be as easy to withdraw as to give, and processing stops as soon as possible after withdrawal; refreshing consent means asking again.
+- Limitations / opposing findings: Regulator guidance on personal-data processing under UK GDPR, not a rule for software design; MidiGenesis uses it only as a design reference for affirmative, revocable, per-destination network consent. No compliance claim is made.
+- Provenance / licence: Official guidance paraphrased; one short quotation at most; nothing copied.
+- Design hypothesis: Musicians trust provider use more when consent is per destination and model, never implied by a status check or by reopening a project, and withdrawal takes effect immediately.
+- Alternatives: Exempt status checks (rejected: they still contact the destination); let a re-grant reopen running chains (rejected: autonomous work could resume after a revoke without notice).
+- Test: tests/qt/test_consent_gate.cpp everyEntryPointSendsNothingWithoutConsent, revocationIsFinalEvenAfterRegrant, resumeNeverReauthorizes, modelListingNeedsConsentUnderRequire.
+- Decision: MG-486: one consent rule for every provider path including status checks and model listing (no assumed consent for 'harmless' actions); revocation permanently closes the affected chain; resume never grants or restores consent; the loopback exemption is an explicit, persisted user setting.
+- Informs: MG-486
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2113,6 +2129,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
+| MG-486 | S435 |
 
 ## Excluded candidates (not counted)
 

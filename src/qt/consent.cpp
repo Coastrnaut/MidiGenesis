@@ -90,8 +90,8 @@ ConsentCheck consentCheckFor(ConsentStore& store, ConsentRequest request) {
     return [&store, request = std::move(request)] { return store.grantFor(request) != ConsentScope::None; };
 }
 
-ConsentGatedProvider::ConsentGatedProvider(mg::ai::ModelProvider& inner, ConsentStore& store, ConsentRequest request)
-    : inner_(inner), store_(store), request_(std::move(request)) {
+ConsentGatedProvider::ConsentGatedProvider(mg::ai::ModelProvider& inner, ConsentStore& store, ConsentRequest request, bool alwaysRequire)
+    : inner_(inner), store_(store), request_(std::move(request)), alwaysRequire_(alwaysRequire) {
     const QString mine = consentKey(request_);
     listener_ = store_.addRevocationListener([this, mine](const QString& key) {
         if (key != mine) return;
@@ -103,7 +103,7 @@ ConsentGatedProvider::~ConsentGatedProvider() { store_.removeRevocationListener(
 
 mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRequest& req) {
     using namespace mg::ai;
-    if (inner_.capabilities().requiresConsent) {
+    if (alwaysRequire_ || inner_.capabilities().requiresConsent) {
         if (revoked_) return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.revoked", "consent was revoked; nothing was sent"));
         if (store_.grantFor(request_) == ConsentScope::None)
             return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.required",

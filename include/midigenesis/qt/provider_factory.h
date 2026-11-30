@@ -8,8 +8,10 @@
 //
 // and the adapter's single guarded transport applies the MG-139/MG-170 endpoint policy. Building a chain performs no
 // I/O and opens no connection. An adapter that requires consent is refused (factory.consent_missing) unless a consent
-// gate (store + request) or an embedded consent check in its configuration is present; loopback local endpoints need
-// none (MG-171). Chains built on a worker thread use the embedded check because ConsentStore is GUI-thread only.
+// gate (store + request) or an embedded consent check in its configuration is present. Whether consent is required is
+// decided by the single MG-486 rule (mg::ai::consentRequired): loopback local endpoints need none under the default
+// "exempt" loopback policy (MG-171) and need it under "require"; status-check entry points get no exemption. Chains
+// built on a worker thread use the embedded check because ConsentStore is GUI-thread only.
 #include <QtGlobal>
 #include <functional>
 #include <memory>
@@ -82,6 +84,10 @@ struct ChainRecord {
     mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
     std::vector<std::string> layers;  // outermost first
     bool mockAdapter = false;
+    // MG-486: whether the consent rule (adapter capabilities or mg::ai::consentRequired under the configured policy)
+    // requires consent, and what enforces it: "gate" (consent store), "embedded" (configuration check) or "none".
+    bool consentRequired = false;
+    std::string consentSource = "none";
 };
 
 class ProviderChain : public mg::ai::ModelProvider, public mg::ai::PlanProvider {
