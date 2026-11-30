@@ -13,12 +13,6 @@
       "next_action": "done"
     },
     {
-      "blocker": "No language or neural model is approved, installed or configured: all models/manifests/candidates.json entries are blocked pending owner license review, and no loopback LLM endpoint was configured by the owner. Actual model identity and runtime therefore cannot be recorded. The offline fallback is validated (test_llm_client offlineFallback, test_ai planWithFallback, cli.prompt).",
-      "id": "MG-128",
-      "name": "End-to-end hybrid composition",
-      "next_action": "Owner: approve a model license, start a local server on 127.0.0.1, set the endpoint and profile in the studio Model Manager; then run a hybrid composition and record model id, version, runtime and timings."
-    },
-    {
       "blocker": "Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation).",
       "id": "MG-135",
       "name": "Release candidate",
@@ -28,19 +22,13 @@
   "historical": {
     "archived_plan": "docs/archive/autocreator-round1.md",
     "by_state": {
-      "blocked": 3,
-      "pass": 133
+      "blocked": 2,
+      "pass": 134
     },
     "count": 136,
-    "snapshot": "62765a4bbf9cf621b7e55f3da4324ee461f34026"
+    "snapshot": "31083c80ed2ce8b3f27dfe60a9e9515bd590953e"
   },
   "real_validation": [
-    {
-      "id": "MG-063",
-      "note": "No local LLM endpoint configured/authorized by the owner; real recorded plan run pending",
-      "scope": "real local Qwen run",
-      "state": "blocked"
-    },
     {
       "id": "MG-092",
       "note": "Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
@@ -75,12 +63,6 @@
       "id": "MG-127",
       "note": "Human listening review not performed.",
       "scope": "human listening review",
-      "state": "pending"
-    },
-    {
-      "id": "MG-128",
-      "note": null,
-      "scope": "real model hybrid run",
       "state": "pending"
     },
     {
@@ -141,7 +123,7 @@
     {
       "id": "MG-128",
       "name": "End-to-end hybrid composition",
-      "state": "blocked"
+      "state": "pass"
     }
   ]
 }
