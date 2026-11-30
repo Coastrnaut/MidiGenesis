@@ -19,12 +19,14 @@ DEFAULT_MD = ROOT / "docs" / "research" / "source-register.md"
 MIN_SOURCES = 40
 ACTIVE = [f"MG-{n:03d}" for n in range(137, 302)]
 ACTIVE_SET = set(ACTIVE)
+# MG-304: Round 3 features (MG-302..MG-581) may be informed by sources; feature_map coverage stays MG-137..MG-301.
+ROUND3_SET = {f"MG-{n:03d}" for n in range(302, 582)}
 REQUIRED = ("id", "category", "title", "authors", "year", "venue", "doi", "url", "access_date",
             "verification_level", "verified_via", "claim", "locator", "limitations",
             "provenance_license", "decision")
 CATEGORIES = {"theory", "cognition", "rhythm", "mir-features", "evaluation", "algorithmic",
               "math-stochastic", "orchestration", "api-spec", "protocol", "format-spec",
-              "legal-license", "security"}
+              "legal-license", "security", "hci", "accessibility", "daw-practice"}
 LEVELS = {"full text", "abstract", "official page", "publisher page", "bibliographic record"}
 FORBIDDEN = ("cleared for use", "does not infringe", "non-infringing")
 RATIONALE_PREFIX = "No external source needed:"
@@ -89,8 +91,8 @@ def check(data):
             errs.append(f"ERROR {sid}.informs: must be a non-empty list")
             inf = []
         for fid in inf:
-            if fid not in ACTIVE_SET:
-                errs.append(f"ERROR {sid}.informs: unknown feature id {fid} (allowed MG-137..MG-301)")
+            if fid not in ACTIVE_SET and fid not in ROUND3_SET:
+                errs.append(f"ERROR {sid}.informs: unknown feature id {fid} (allowed MG-137..MG-581)")
         informs_of[s.get("id")] = set(inf)
         for f, v in s.items():
             for p in _forbidden(v):

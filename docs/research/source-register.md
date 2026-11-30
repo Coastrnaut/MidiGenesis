@@ -1146,6 +1146,54 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-299
 
 
+### Round 3 evaluation protocol (MG-315) (4)
+
+Round 3 entries carry the extra fields method, alternatives and test and inform Round 3 features only.
+
+**S410** W3C Accessibility Guidelines Working Group (eds. Alastair Campbell, Chuck Adams, Rachael Bradley Montgomery, Michael Cooper, Andrew Kirkpatrick) (2024). *Web Content Accessibility Guidelines (WCAG) 2.2*. W3C Recommendation REC-WCAG22-20241212. No DOI; <https://www.w3.org/TR/WCAG22/>. Accessed 2026-11-30; verification: official page (One read-only fetch of the W3C Recommendation on 2026-11-30 (status and date block; success criteria 1.4.1, 1.4.3, 1.4.11, 2.1.1, 2.4.7, 2.4.11 read; the remainder of the long page was not read)).
+
+- Claim (Status of this document (12 December 2024); SC 1.4.1 Use of Color; SC 1.4.3 Contrast (Minimum); SC 1.4.11 Non-text Contrast; SC 2.1.1 Keyboard; SC 2.4.7 Focus Visible; SC 2.4.11 Focus Not Obscured (Minimum)): Text needs a contrast ratio of at least 4.5:1 (3:1 for large text); visual information identifying UI components, their states and needed graphics needs at least 3:1 against adjacent colours; colour must not be the only means of conveying information; all functionality must be operable by keyboard; keyboard focus must be visible and not entirely hidden by author content.
+- Method: Consensus W3C standard; normative success criteria with testable thresholds; not an empirical study.
+- Limitations / opposing findings: Written for web content; applied to a native Qt Widgets desktop application only as design targets, never as a conformance claim. Numeric thresholds do not establish that real users with disabilities can complete the tasks; only manual review with assistive technology approaches that.
+- Provenance / licence: W3C document cited and paraphrased; no normative text copied.
+- Decision (design hypothesis): MG-315 accessibility checks A1..A8 use these criteria as thresholds and name the evidence class for each (computed contrast is automation; Narrator and keyboard observation are owner walkthrough).
+- Alternatives: Windows high-contrast and Microsoft Learn accessibility guidance only (no single numeric contrast target); Section 508 (references WCAG 2.0 AA, older).
+- Test: python -I scripts/evaluation_protocol_check.py requires each accessibility check to cite S410 or S411/S412, carry an evidence class and a pending result (CTest governance.evaluation_protocol).
+- Informs: MG-315
+
+**S411** Microsoft Corporation (2026 (living page; no update date shown)). *Complete guide to Narrator*. Microsoft Support, Windows accessibility. No DOI; <https://support.microsoft.com/en-us/windows/complete-guide-to-narrator-e4397a0d-ef4f-b386-d8ae-c172f109bdb1>. Accessed 2026-11-30; verification: official page (One read-only fetch of the guide's landing page on 2026-11-30; chapter list and basic commands read; individual chapter pages were not opened).
+
+- Claim (Landing page summary; Chapter 1 Introducing Narrator; Chapter 2 Narrator basics; Chapter 3 Using scan mode; Chapter 5 Navigation): Narrator starts with Ctrl + Windows logo key + Enter; the Narrator key is Caps Lock or Insert by default (configurable); scan mode is toggled with Narrator + Spacebar and then navigated with the arrow keys; views are changed with Narrator + Page Up/Page Down.
+- Method: Vendor user documentation; no study.
+- Limitations / opposing findings: Living page; the excerpt read did not state the exit command explicitly, so the protocol only cites the start command and the toggle. Narrator behaviour differs between Windows builds; an owner check on one machine is one observation, not a compatibility claim.
+- Provenance / licence: Microsoft documentation cited and paraphrased.
+- Decision (design hypothesis): Owner Narrator walkthrough steps (W7, A5..A6) use only these documented commands and record the Windows build observed.
+- Alternatives: NVDA or JAWS screen readers (third-party installs; not required); UI Automation inspection only (no speech output).
+- Test: Checker requires the Narrator checks to cite S411 and keep evidence class owner-walkthrough with result pending until observed.
+- Informs: MG-315
+
+**S412** Microsoft Corporation (2026 (living page; no update date shown)). *Accessibility Insights for Windows: overview (Live Inspect, FastPass, Troubleshooting)*. accessibilityinsights.io documentation. No DOI; <https://accessibilityinsights.io/docs/windows/overview/>. Accessed 2026-11-30; verification: official page (One read-only fetch of the overview page on 2026-11-30; the tool was not downloaded or run).
+
+- Claim (Sections 'What's Accessibility Insights for Windows?' (Live Inspect, FastPass, Troubleshooting)): The tool offers Live Inspect of UI Automation properties, FastPass (automated checks covering more than 60 requirements plus a tab-stops test for missing tab stops, keyboard traps and wrong tab order) and troubleshooting tools including a contrast checker.
+- Method: Vendor tool documentation; no study.
+- Limitations / opposing findings: FastPass targets common high-impact issues and is not a complete audit; the tab-stops test is manual. Installing it is an owner choice (no automatic download by MidiGenesis or agents). Results of the tool are automation evidence, not human evaluation.
+- Provenance / licence: Documentation cited and paraphrased; tool not redistributed.
+- Decision (design hypothesis): Optional owner-run FastPass is listed as an automated evidence class item (A8), never as a walkthrough or participant result.
+- Alternatives: Qt QAccessible unit tests inside the project (preferred automation, owned by MG-308/MG-540); Windows Inspect.exe from the SDK.
+- Test: Checker requires A8 to carry evidence class automated and cite S412.
+- Informs: MG-315
+
+**S413** Jakob Nielsen (Nielsen Norman Group) (2012). *Thinking Aloud: The #1 Usability Tool*. nngroup.com articles (published 2012-01-15). No DOI; <https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/>. Accessed 2026-11-30; verification: official page (One read-only fetch of the article on 2026-11-30).
+
+- Claim (Article sections defining the method, its benefits and its downsides): Thinking aloud asks a representative user to perform representative tasks while verbalising their thoughts, with the facilitator mostly silent; a handful of users finds the most important problems; prompts can bias behaviour and the method does not support detailed statistics.
+- Method: Practitioner essay summarising long industry experience; not a controlled study.
+- Limitations / opposing findings: Practitioner guidance, not peer reviewed; small-sample qualitative findings cannot support statistical or generalised claims; participants may filter remarks; the setting is unnatural.
+- Provenance / licence: Article cited and paraphrased; one short phrase not quoted.
+- Decision (design hypothesis): The optional consenting human session uses thinking aloud, reports only qualitative observations with n stated, and is never required by any gate.
+- Alternatives: Formal controlled user study with statistics (rejected: owner decision, no participant study); questionnaires such as SUS (not meaningful at n=1).
+- Test: Checker rejects participant sessions without a consent record and any wording presenting owner walkthroughs or automation as participant research.
+- Informs: MG-315
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
