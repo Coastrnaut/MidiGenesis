@@ -142,6 +142,13 @@ mg_apply_flags(workspace_envelope_core_check)
 add_test(NAME core.workspace_envelope_standalone COMMAND workspace_envelope_core_check)
 set_tests_properties(core.workspace_envelope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_check: OK")
 
+# MG-321: Qt-free content-addressed blob layer check (dedupe, verified reads, corruption, no hash authorization), every preset.
+add_executable(workspace_blob_core_check core_standalone/workspace_blob_check.cpp)
+target_link_libraries(workspace_blob_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_blob_core_check)
+add_test(NAME core.workspace_blob_standalone COMMAND workspace_blob_core_check)
+set_tests_properties(core.workspace_blob_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_blob_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
