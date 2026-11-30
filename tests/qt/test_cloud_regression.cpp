@@ -184,6 +184,8 @@ private slots:
     void transportPolicyAndTls();
     void redirectsAreNeverFollowed();
     void toolInjectionIsRefused();
+    void invalidToolInputIsAnsweredAsErrorAndBounded();
+    void cancelBeforeSendingSendsNothing();
     void cancellationIsPromptAndUncharged();
     void rateLimitRetriesAreBoundedAndRecorded();
     void budgetAccountingMatchesReportedUsage();
@@ -354,6 +356,43 @@ void TestCloudRegression::toolInjectionIsRefused() {
     QCOMPARE(second["max_tokens"].toInt(), 256);
     QCOMPARE(second["tools"].toArray().size(), 1);
     QCOMPARE(second["tools"].toArray()[0].toObject()["name"].toString(), QString("score_summary"));
+}
+
+void TestCloudRegression::invalidToolInputIsAnsweredAsErrorAndBounded() {
+    Stack s;
+    const QJsonObject bad{{"bars", "many"}};
+    s.srv.bodies = {toolUseBody("toolu_fake_1", "set_length", bad), toolUseBody("toolu_fake_2", "set_length", bad),
+                    toolUseBody("toolu_fake_3", "set_length", bad)};
+    int runs = 0;
+    ClientTool setLength{{"set_length", "Set the length in bars",
+                          Json::parse(R"({"type":"object","properties":{"bars":{"type":"integer"}},"required":["bars"],"additionalProperties":false})").value(), true},
+                         [&runs](const Json&) {
+                             ++runs;
+                             return ToolOutcome{true, "done"};
+                         }};
+    ToolLoopOptions opts;
+    opts.maxInvalidInputs = 2;
+    const auto out = runToolLoop(*s.top, req("make it longer", 128), {setLength}, opts);
+    QVERIFY(!out.ok);
+    QCOMPARE(out.failure.code, std::string("tool.invalid_input"));
+    QCOMPARE(runs, 0);                   // the handler never sees invalid input
+    QCOMPARE(s.srv.requests.size(), 3);  // two error answers, then the loop gives up
+    const QByteArray second = bodyOf(s.srv.requests[1]);
+    QVERIFY(second.contains("\"is_error\":true"));
+    QVERIFY(second.contains("toolu_fake_1"));
+}
+
+void TestCloudRegression::cancelBeforeSendingSendsNothing() {
+    Stack s;
+    s.srv.body = okBody();
+    s.top->cancel();
+    const auto r = s.send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.kind, FailureKind::Cancelled);
+    QCOMPARE(s.srv.requests.size(), 0);
+    QCOMPARE(s.srv.connections, 0);
+    QCOMPARE(QString::fromStdString(s.pool->activeEmail()), acct("a"));
+    QVERIFY(s.failover->notices().empty());
 }
 
 void TestCloudRegression::cancellationIsPromptAndUncharged() {

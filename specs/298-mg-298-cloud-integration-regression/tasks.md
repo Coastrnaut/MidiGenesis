@@ -58,3 +58,8 @@ T002 with T003; T021 (core) with T011â€“T020 (Qt); T024 with any implementa
 
 MVP = US2 (the acceptance: classifier + manifest over the real evidence). Then the stack regression (US1), then the
 historical-gate run and docs.
+
+## Phase 7: Convergence
+
+- [X] T026 Add a stack case in tests/qt/test_cloud_regression.cpp where the model sends schema-invalid tool input: answered with is_error, handler not run, loop stops after maxInvalidInputs per FR-007 (partial)
+- [X] T027 Add a cancel-before-send case in tests/qt/test_cloud_regression.cpp: cancelled, zero requests reach the fake server, active account unchanged per Spec Edge Cases (partial)
