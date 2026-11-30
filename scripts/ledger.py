@@ -122,7 +122,7 @@ def _prefetch_git(d: dict, head: str) -> None:
         if sp and not Path(sp).is_absolute():
             keys.add(("log", "--format=%h", f"{rev}..HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
     keys = sorted(keys)
-    with ThreadPoolExecutor(max_workers=min(16, len(keys) or 1)) as ex:
+    with ThreadPoolExecutor(max_workers=min(4, len(keys) or 1)) as ex:
         _GIT_CACHE = dict(zip(keys, ex.map(_git_run, keys)))
 
 
