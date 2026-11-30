@@ -36,6 +36,12 @@ add_test(NAME mcp.stdio_noise
     COMMAND ${CMAKE_COMMAND} ${_mcp_stdio_common} -DINPUT=${_mcp_interop}/noise.in.jsonl -DMAKE_OVERSIZED=1
             -DEXPECTED=${_mcp_interop}/noise.expected.jsonl -DEXPECT_LINES=11 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+# The server must answer while stdin stays open (interactive MCP clients); piping a whole file would hide buffering bugs.
+find_package(Python3 3.10 COMPONENTS Interpreter)
+if(Python3_EXECUTABLE)
+  add_test(NAME mcp.stdio_interactive COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_interactive_check.py" $<TARGET_FILE:midigenesis_mcp>)
+  set_tests_properties(mcp.stdio_interactive PROPERTIES PASS_REGULAR_EXPRESSION "mcp_interactive: OK")
+endif()
 # Negative control: the purity check must reject a program that prints a banner on stdout (the CLI's version line).
 add_test(NAME mcp.stdio_purity_negative
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl

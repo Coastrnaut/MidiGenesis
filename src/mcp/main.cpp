@@ -13,6 +13,8 @@
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
+#else
+#include <unistd.h>
 #endif
 
 #include "midigenesis/mcp/protocol.h"
@@ -101,8 +103,15 @@ int main(int argc, char** argv) {
     bool overflow = false;
     char buf[65536];
     for (;;) {
-        const std::size_t n = std::fread(buf, 1, sizeof buf, stdin);
-        if (n == 0) break;
+        // Read whatever is available: fread() on a pipe would wait for a full buffer (or EOF), so an interactive
+        // client that keeps stdin open would never get a reply.
+#ifdef _WIN32
+        const int got = _read(_fileno(stdin), buf, static_cast<unsigned>(sizeof buf));
+#else
+        const auto got = ::read(0, buf, sizeof buf);
+#endif
+        if (got <= 0) break;
+        const std::size_t n = static_cast<std::size_t>(got);
         for (std::size_t i = 0; i < n; ++i) {
             const char c = buf[i];
             if (c != '\n') {
