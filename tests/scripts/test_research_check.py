@@ -124,8 +124,17 @@ class ResearchCheckTest(unittest.TestCase):
         self.assertFails("MG-200")
 
     def test_unknown_feature_key(self):
-        self.d["feature_map"]["MG-302"] = {"sources": [], "rationale": "No external source needed: x."}
-        self.assertFails("MG-302")
+        self.d["feature_map"]["MG-582"] = {"sources": [], "rationale": "No external source needed: beyond round 3."}
+        self.assertFails("MG-582")
+
+    def test_round3_feature_key_accepted_and_validated(self):
+        # MG-317: Round 3 IDs (MG-302..MG-581) may appear; a present entry is validated like an active one.
+        self.d["feature_map"]["MG-580"] = {"sources": [], "rationale": "No external source needed: internal check."}
+        self.save()
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.d["feature_map"]["MG-581"] = {"sources": [], "rationale": "seems fine"}
+        self.assertFails("MG-581")
 
     def test_unknown_feature_in_informs(self):
         sid = self.src(0)["id"]
