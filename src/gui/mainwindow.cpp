@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 
+#include "midigenesis/export/production_midi.h"
+
 #include <QAction>
 #include <algorithm>
 #include <QApplication>
@@ -169,6 +171,14 @@ void MainWindow::build() {
             playerStale_ = true;
         });
     }
+    {
+        // MG-293: composer workbench; only loadPlanText/approve change doc_ (one undo step each); audition uses player_.
+        workbench_ = new ComposerWorkbench(doc_, player_, this);
+        tabifyDockWidget(m, dock(workbench_, tr("Composer workbench"), "dockComposerWorkbench", Qt::RightDockWidgetArea));
+        if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the visible tab unchanged
+        else m->raise();
+        connect(workbench_, &ComposerWorkbench::auditionLoaded, this, [this] { playerStale_ = true; });
+    }
     connect(doc_, &StudioDocument::changed, this, [this] {
         if (player_->isPlaying()) player_->stop();  // never keep playing stale material
         playerStale_ = true;
@@ -210,6 +220,13 @@ void MainWindow::buildMenus() {
         if (dir.isEmpty()) return;
         exportBundleTo(dir, QString::fromStdString(doc_->comp().title));
     });
+    // MG-295: production MIDI (song + per-track stems + stems.json + DAW import checklist) with default options.
+    auto* prod = act(file, tr("Export production &MIDI..."), "actionExportProductionMidi", QKeySequence(), [this] {
+        QString dir = QFileDialog::getExistingDirectory(this, tr("Export production MIDI into"));
+        if (dir.isEmpty()) return;
+        exportProductionMidiTo(dir, QString::fromStdString(doc_->comp().title));
+    });
+    prod->setStatusTip(tr("Write the song, one MIDI file per track, stem metadata and a DAW import checklist"));
     file->addSeparator();
     act(file, tr("&Quit"), "actionQuit", QKeySequence::Quit, [this] { close(); });
     auto* edit = menuBar()->addMenu(tr("&Edit"));
@@ -269,6 +286,9 @@ void MainWindow::buildMenus() {
     rm->setCheckable(true);
     act(view, tr("Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
         if (auto* d = findChild<QDockWidget*>("instrumentPreviewDock")) { d->show(); d->raise(); }
+    });
+    act(view, tr("Composer workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
+        if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });
     act(view, tr("Save layout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
     auto* help = menuBar()->addMenu(tr("&Help"));
@@ -558,6 +578,15 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     QString dir = QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)));
     indexInLibrary(doc_->path().isEmpty() ? dir + "/composition.json" : QDir::cleanPath(doc_->path()), "exported");
     statusBar()->showMessage(tr("Exported to %1%2").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)")));
+    return okStatus();
+}
+
+Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QString& name) {
+    exporter::ProductionOptions opt;  // defaults: no articulation events, no lanes, every non-empty track
+    opt.name = name.toStdString();
+    auto r = exporter::exportProductionMidi(doc_->comp(), parentDir.toStdString(), opt);
+    if (!r) { statusBar()->showMessage(QString::fromStdString(r.error().message)); return r.error(); }
+    statusBar()->showMessage(tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems));
     return okStatus();
 }
 

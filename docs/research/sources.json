@@ -1702,7 +1702,8 @@
         "MG-174",
         "MG-183",
         "MG-199",
-        "MG-218"
+        "MG-218",
+        "MG-298"
       ]
     },
     {
@@ -1750,7 +1751,8 @@
         "MG-176",
         "MG-177",
         "MG-180",
-        "MG-220"
+        "MG-220",
+        "MG-298"
       ]
     },
     {
@@ -1882,7 +1884,8 @@
         "MG-184",
         "MG-185",
         "MG-196",
-        "MG-198"
+        "MG-198",
+        "MG-298"
       ]
     },
     {
@@ -1930,7 +1933,8 @@
         "MG-167",
         "MG-170",
         "MG-178",
-        "MG-181"
+        "MG-181",
+        "MG-298"
       ]
     },
     {
@@ -2049,7 +2053,8 @@
         "MG-139",
         "MG-144",
         "MG-170",
-        "MG-171"
+        "MG-171",
+        "MG-298"
       ]
     },
     {
@@ -2073,7 +2078,8 @@
         "MG-139",
         "MG-144",
         "MG-169",
-        "MG-170"
+        "MG-170",
+        "MG-298"
       ]
     },
     {
@@ -2930,6 +2936,132 @@
       "informs": [
         "MG-198",
         "MG-201"
+      ]
+    },
+    {
+      "id": "S150",
+      "category": "format-spec",
+      "title": "MIDI 1.0 Control Change Messages (Data Bytes)",
+      "authors": "MIDI Association",
+      "year": "living page",
+      "venue": "midi.org",
+      "doi": "none",
+      "url": "https://midi.org/midi-1-0-control-change-messages",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://midi.org/midi-1-0-control-change-messages",
+      "claim": "Controller table: 0 bank select MSB and 32 its LSB; 6/38 data entry MSB/LSB; 96/97 data increment/decrement; 98/99 NRPN LSB/MSB; 100/101 RPN LSB/MSB; 120-127 channel mode messages; 20-31 undefined; 11 expression.",
+      "locator": "controller number table",
+      "limitations": "Living page; only the controller assignments listed were read; no device behaviour is implied.",
+      "provenance_license": "MIDI Association page; facts paraphrased, nothing copied or committed.",
+      "decision": "MG-295 refuses lanes and articulation controllers on 0, 32, 6, 38, 96-101 and 120-127; the cc-basic profile uses undefined controller 20.",
+      "informs": [
+        "MG-295"
+      ]
+    },
+    {
+      "id": "S151",
+      "category": "format-spec",
+      "title": "Summary of MIDI 1.0 Messages",
+      "authors": "MIDI Association",
+      "year": "living page",
+      "venue": "midi.org",
+      "doi": "none",
+      "url": "https://midi.org/summary-of-midi-1-0-messages",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://midi.org/summary-of-midi-1-0-messages",
+      "claim": "Channel voice messages: note off/on (key, velocity), control change (controller 0-119, value 0-127), program change, channel pressure, pitch bend as two 7-bit bytes LSB first with centre 2000H; controllers 120-127 are reserved for channel mode messages.",
+      "locator": "Channel Voice Messages; Channel Mode Messages",
+      "limitations": "Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).",
+      "provenance_license": "MIDI Association page; paraphrased, not committed.",
+      "decision": "Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.",
+      "informs": [
+        "MG-295"
+      ]
+    },
+    {
+      "id": "S152",
+      "category": "api-spec",
+      "title": "Live 12 Reference Manual, section 5.2 MIDI Files",
+      "authors": "Ableton AG",
+      "year": "living document (Live 12)",
+      "venue": "ableton.com",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/live-manual/12/managing-files-and-sets/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.ableton.com/en/live-manual/12/managing-files-and-sets/ (first 100k characters read)",
+      "claim": "MIDI files are imported from the browser or with Create > Import MIDI File; in the Arrangement View they land at the insert marker, in the Session View in the selected clip slot; imported data becomes part of the Set without a reference to the file; clips export with File > Export MIDI Clip.",
+      "locator": "5.2 MIDI Files; 5.2.1 Exporting MIDI Files",
+      "limitations": "The page read does not state how multi-track files, file tempo or time signature are handled; no Live behaviour beyond the quoted procedure is claimed.",
+      "provenance_license": "Ableton documentation; paraphrased, not copied.",
+      "decision": "The MG-295 DAW import checklist uses this procedure and makes multi-track, tempo and meter handling explicit human observations; the real import stays pending human validation.",
+      "informs": [
+        "MG-295"
+      ]
+    },
+    {
+      "id": "S170",
+      "category": "legal-license",
+      "title": "Distributable Code for Microsoft Visual Studio (Redist.txt, Visual Studio 18 Community installation)",
+      "authors": "Microsoft Corporation",
+      "year": "2026 (Visual Studio 18.11.3 installation)",
+      "venue": "Visual Studio 18 Community, Licenses/1033/Redist.txt",
+      "doi": "none",
+      "url": "https://aka.ms/vs/18/redistribution",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Local file C:/Program Files/Microsoft Visual Studio/18/Community/Licenses/1033/Redist.txt (3 lines, SHA-256 2d69e3b0ac782d5513b503bafdf269a93c4fec0f1f8efac82bfbfa4b6296aef5) read offline; the deployed CRT files come from VC/Redist/MSVC/14.51.36231/x64/Microsoft.VC145.CRT",
+      "claim": "The installed Redist.txt names the Visual Studio distributable-code list but contains no file list; it refers to https://aka.ms/vs/18/redistribution for the current version.",
+      "locator": "Redist.txt lines 1-3",
+      "limitations": "The online distributable-code list was not read (offline pass), so whether it names vcruntime140*.dll, msvcp140*.dll and concrt140.dll for this edition is not verified here; license terms, not legal advice.",
+      "provenance_license": "Microsoft license document, proprietary; cited, not copied.",
+      "decision": "Keep the VC++ runtime claim (DC-06) as open owner decision OD-2: confirm against the current list, or stop deploying the CRT and require vc_redist.x64.exe.",
+      "informs": [
+        "MG-299"
+      ]
+    },
+    {
+      "id": "S171",
+      "category": "legal-license",
+      "title": "Qt 6.11.1 open-source installation license file (Licenses/LICENSE: GPLv3 and LGPLv3) and licenseInfo.txt",
+      "authors": "The Qt Company; Free Software Foundation (license texts)",
+      "year": "2026 (Qt 6.11.1 installation)",
+      "venue": "Qt online installer, open-source installation C:/Qt",
+      "doi": "none",
+      "url": "https://download.qt.io/official_releases/qt/",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Local files C:/Qt/Licenses/LICENSE (SHA-256 2004ee3ef8282a85f7dbd035dfacf63cf03d569537bc08655ffeb140ea3671c5) and C:/Qt/licenseInfo.txt ('License type [Opensource]', SHA-256 5400bda130de4fd84900a000b0659f3e71c8078cf37d9fce18f682da2c0e37e6) read offline",
+      "claim": "Most Qt functionality is available under LGPLv3 while some tools and add-ons are GPLv3 only; LGPL-3.0 section 4 permits conveying a Combined Work that uses the library through a suitable shared library mechanism (4(d)(1)), and section 4(e) asks for Installation Information only where GPL-3.0 section 6 would (object code conveyed in or with a User Product as part of its transfer).",
+      "locator": "LICENSE 'GENERAL' preamble; GPL-3.0 section 6 'User Product' and 'Installation Information'; LGPL-3.0 section 4 'Combined Works'",
+      "limitations": "License text read, not legal advice; the LGPL-only status of each deployed module relies on Qt's module licensing and was not re-verified per module.",
+      "provenance_license": "LGPL-3.0 and GPL-3.0 texts (verbatim copying permitted); shipped in the package as Qt-LICENSE-LGPL3-GPL3.txt.",
+      "decision": "Keep Qt and FFmpeg as separate unmodified DLLs, state relinking and source locations in the notices (checked by distribution_check.py), and leave the corresponding-source mechanism as open owner decision OD-1.",
+      "informs": [
+        "MG-299"
+      ]
+    },
+    {
+      "id": "S172",
+      "category": "legal-license",
+      "title": "Local Qwen3.8-27B GGUF file metadata (LM Studio model folder lmstudio-community/Qwen3.8-27B-GGUF)",
+      "authors": "Qwen team (model); lmstudio-community (quantization)",
+      "year": "2026",
+      "venue": "LM Studio local model store (user profile .lmstudio/models)",
+      "doi": "none",
+      "url": "https://huggingface.co/lmstudio-community/Qwen3.8-27B-GGUF",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "GGUF v3 header key-value metadata of Qwen3.8-27B-Q4_K_M.gguf read offline with a standard-library parser (weights not loaded)",
+      "claim": "The general.* metadata gives architecture qwen35, name Qwen_Qwen3.8 27B, size label 27B and quantization fields but no general.license key, so the model license cannot be read from the file itself.",
+      "locator": "GGUF header general.* keys",
+      "limitations": "The URL is derived from LM Studio's local folder naming and was not fetched; the model card and its Apache-2.0 statement (the owner's statement) were not read in this offline pass.",
+      "provenance_license": "Model weights user-installed outside the repository; not committed, shipped or downloaded by MidiGenesis; only metadata keys were read.",
+      "decision": "Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.",
+      "informs": [
+        "MG-299"
       ]
     }
   ],
@@ -4007,7 +4139,10 @@
       "sources": [
         "S079",
         "S085",
-        "S086"
+        "S086",
+        "S150",
+        "S151",
+        "S152"
       ]
     },
     "MG-296": {
@@ -4022,7 +4157,13 @@
     },
     "MG-298": {
       "sources": [
-        "S066"
+        "S066",
+        "S069",
+        "S071",
+        "S076",
+        "S078",
+        "S083",
+        "S084"
       ]
     },
     "MG-299": {
@@ -4032,7 +4173,10 @@
         "S073",
         "S075",
         "S079",
-        "S082"
+        "S082",
+        "S170",
+        "S171",
+        "S172"
       ]
     },
     "MG-300": {

@@ -2,7 +2,7 @@
 """MidiGenesis execution ledger tool (MG-006). Standard library only.
 
 Commands:
-  init                      build ledger from archived round 1 and active autocreator.md (all features pending; never overwrite)
+  init                      build ledger from archived rounds 1 and 2 and active autocreator.md (all features pending; never overwrite)
   validate                  enforce ledger invariants; exit 1 on any violation
   record ID MANIFEST [--tests REGEX]   attach a gate-run manifest as checks/evidence for a feature
   set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT]
@@ -43,9 +43,10 @@ import os
 LEDGER = Path(os.environ.get("MG_LEDGER_PATH", ROOT / ".autonomy" / "ledger.json"))
 SPEC = ROOT / "autocreator.md"
 LEGACY_SPEC = ROOT / "docs" / "archive" / "autocreator-round1.md"
+ROUND2_SPEC = ROOT / "docs" / "archive" / "autocreator-round2.md"
 STATES = {"pending", "in_progress", "pass", "blocked", "failed"}
 REAL_STATES = {"not_applicable", "pending", "blocked", "pass"}
-NON_MOCK_KINDS = {"native-windows", "real-model", "real-audio-device", "daw", "human-listening", "clean-vm", "real-integration"}
+NON_MOCK_KINDS = {"native-windows", "real-model", "real-audio-device", "daw", "human-listening", "clean-vm", "real-integration", "real-desktop", "real-performance", "real-recovery", "real-midi-device"}
 # Features whose scope includes optional external real validation tracked separately (AutoCreator §5).
 REAL_GATES = {
     "MG-063": "real local Qwen run", "MG-070": "real Text2midi inference", "MG-071": "real MIDI-LLM inference",
@@ -68,6 +69,22 @@ REAL_GATES = {
     "MG-296": "real VisualCore/projectM integration",
     "MG-298": "real authorized Claude smoke",
     "MG-299": "clean Windows VM",
+    "MG-302": "native actual GUI screenshot inventory",
+    "MG-314": "native measured task baseline",
+    "MG-351": "optional actual hardware power-cut validation; simulated tests separate",
+    "MG-375": "approved real Claude/Qwen full-song run",
+    "MG-429": "native GPU and remote desktop evidence",
+    "MG-431": "native visual/interaction smoke",
+    "MG-496": "approved real Claude/Qwen smoke if needed",
+    "MG-521": "actual MIDI input device",
+    "MG-523": "actual MIDI output device",
+    "MG-526": "actual speaker/DAW validation as available",
+    "MG-540": "owner Narrator walkthrough",
+    "MG-541": "owner accessibility walkthrough",
+    "MG-567": "clean machine transfer if available",
+    "MG-569": "owner feedback/listening, optional",
+    "MG-571": "owner release approvals and real validation",
+    "MG-579": "clean Windows VM and distribution rights",
 }
 
 
@@ -92,7 +109,7 @@ def save(d: dict) -> None:
 
 
 def parse_spec() -> list[dict]:
-    text = LEGACY_SPEC.read_text(encoding="utf-8") + "\n" + SPEC.read_text(encoding="utf-8")
+    text = "\n".join(p.read_text(encoding="utf-8") for p in (LEGACY_SPEC, ROUND2_SPEC, SPEC))
     phase = None
     feats = []
     for line in text.splitlines():
@@ -146,7 +163,7 @@ def validate(d: dict) -> list[str]:
     errs = []
     ids = [f["id"] for f in d["features"]]
     expected = [f["id"] for f in parse_spec()]
-    if expected != [f"MG-{i:03d}" for i in range(1, len(expected) + 1)] or len(expected) < 136:
+    if expected != [f"MG-{i:03d}" for i in range(1, len(expected) + 1)] or len(expected) < 581:
         errs.append("plan IDs must be unique and contiguous from MG-001")
     if ids != expected:
         errs.append(f"feature IDs must be exactly {expected[0]}..{expected[-1]} in order" if expected else "feature IDs missing from plan")
@@ -279,7 +296,7 @@ DECISION_RE = re.compile(r"not owner approval|lead session|autonomous|owner|bloc
 
 def render_owner_review(d: dict) -> str:
     feats = d["features"]
-    L = ["# Round-2 owner review", "",
+    L = ["# Cumulative owner review (Rounds 1–3)", "",
          "Generated from `.autonomy/ledger.json` by `python scripts/ledger.py owner-review --write` (MG-146).",
          "Do not edit by hand; CTest `governance.owner_review` fails when this file is stale.", "",
          "## Blocked features", "", "| Feature | Name | Blocker |", "|---|---|---|"]

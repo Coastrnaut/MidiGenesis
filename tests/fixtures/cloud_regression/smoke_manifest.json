@@ -1,0 +1,41 @@
+{
+    "format": "midigenesis.smoke-manifest",
+    "version": 1,
+    "entries": [
+        {
+            "path": ".autonomy/evidence/MG-128/real-run/20261130T180734Z/evidence.json",
+            "arms": "*",
+            "declared": "real",
+            "required": true,
+            "note": "MG-128 owner-authorized local Qwen run (LM Studio on loopback), first attempt; plan rejected, exchange real"
+        },
+        {
+            "path": ".autonomy/evidence/MG-128/real-run/20261130T190306Z/evidence.json",
+            "arms": "*",
+            "declared": "real",
+            "required": true,
+            "note": "MG-128 owner-authorized local Qwen run after the engine-id prompt fix"
+        },
+        {
+            "path": ".autonomy/evidence/MG-181/real-smoke/20261130T195150Z/evidence.json",
+            "arms": "*",
+            "declared": "real",
+            "required": true,
+            "note": "MG-181 owner-authorized real smoke: Claude (remote) and local Qwen arms; merged to main separately"
+        },
+        {
+            "path": "tests/fixtures/cloud_regression/mock_local.json",
+            "arms": "*",
+            "declared": "mock",
+            "required": true,
+            "note": "loopback fake server record (MG-298 suite shape)"
+        },
+        {
+            "path": "tests/fixtures/cloud_regression/real_remote_shape.json",
+            "arms": "*",
+            "declared": "mock",
+            "required": true,
+            "note": "synthetic record with a complete real remote shape, declared mock: an under-claim warning, never a refusal"
+        }
+    ]
+}

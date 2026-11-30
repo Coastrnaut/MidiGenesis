@@ -2,7 +2,7 @@ file(GLOB MG_GUI_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp" "
 list(FILTER MG_GUI_SOURCES EXCLUDE REGEX "/main\\.cpp$")
 add_library(mg_gui STATIC ${MG_GUI_SOURCES})
 target_include_directories(mg_gui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(mg_gui PUBLIC mg_qtsupport Qt6::Widgets Qt6::Gui Qt6::Concurrent)
+target_link_libraries(mg_gui PUBLIC mg_qtsupport mg_mcp Qt6::Widgets Qt6::Gui Qt6::Concurrent)
 set_target_properties(mg_gui PROPERTIES AUTOMOC ON)
 mg_apply_flags(mg_gui)
 

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """MG-301 final reconciliation. Standard library only, offline, read-only except for its own report.
 
-Reconciles every feature ID MG-001..MG-301 across the plans, the execution ledger and the Spec Kit directories;
+Reconciles every feature ID MG-001..MG-301 (rounds 1 and 2) across the archived plans, the execution ledger and the
+Spec Kit directories;
 verifies gate evidence, real-validation sub-gates and the commit history; states the release hold; and hands off an
-exact, ordered next-action list.
+exact, ordered next-action list. Scope is strictly MG-001..MG-301: the round-1 plan (docs/archive/autocreator-round1.md)
+and the archived round-2 plan (docs/archive/autocreator-round2.md). Later ledger records (Round 3, MG-302 onward, planned
+in the root autocreator.md) are reported as out of scope with their states, never as missing or failed.
 
 Commands (all accept --root DIR, default: this repository):
   verify [--require-complete]  print the reconciliation; exit 1 on any integrity error (or while incomplete with
@@ -45,13 +48,14 @@ EXPECTED = [f"MG-{i:03d}" for i in range(1, LAST_ID + 1)]
 REAL_KINDS = NON_MOCK_KINDS - {"native-windows"}
 OWNER_BLOCKED = ("MG-010", "MG-135")
 ARCHIVE = "docs/archive/autocreator-round1.md"
-ACTIVE = "autocreator.md"
+ACTIVE = "docs/archive/autocreator-round2.md"
 LEDGER = ".autonomy/ledger.json"
 OUT_JSON = "docs/release/final-reconciliation.json"
 OUT_MD = "docs/release/final-reconciliation.md"
 RELEASE_HOLD = ("Release hold: no tag, no release and no publication without the owner's separate authorization. "
-                "MG-135 (release candidate) stays blocked until the owner authorizes a release; this tool never "
-                "creates tags, releases or uploads.")
+                "Owner decision OD-4 (2026-11-30): hold. MG-135 (release candidate) stays blocked until the owner "
+                "authorizes a release; this tool never creates tags, releases or uploads.")
+OUT_OF_SCOPE = "out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation"
 QUALITY = ("This is a technical reconciliation of identifiers, evidence and history. It makes no claim about musical "
            "quality; a complete result is not a listening verdict.")
 
@@ -165,6 +169,9 @@ class Reconciler:
             raise
         except (ValueError, KeyError, AssertionError) as e:
             raise Fatal(f"unreadable ledger {LEDGER}: {e}")
+        later = [f for f in feats if re.fullmatch(r"MG-\d{3,}", str(f.get("id"))) and int(str(f["id"])[3:]) > LAST_ID]
+        self.later = later
+        feats = [f for f in feats if not any(f is x for x in later)]
         ids = [f.get("id") for f in feats]
         count = collections.Counter(ids)
         for fid in EXPECTED:
@@ -290,6 +297,7 @@ class Reconciler:
     # ----------------------------------------------------------------------------------------------------------------
     def run(self) -> dict:
         names = self.plan()
+        self.later: list[dict] = []
         feats = self.ledger(names)
         dirs = self.spec_dirs({str(f.get("id")): str(f.get("state")) for f in feats})
         totals = {"passed": 0, "checks_verified": 0, "logs_verified": 0, "real_passes": 0,
@@ -335,6 +343,9 @@ class Reconciler:
                           "round2": sum(dirs[i] for i in EXPECTED[ROUND2_FIRST - 1:])},
             "states": states, "not_passed": not_passed, "evidence": totals, "real_validation": real_rows,
             "blocked": blocked, "tags": tags_list, "release_hold": RELEASE_HOLD, "quality_claim": QUALITY,
+            "out_of_scope": {"ids": (f"{self.later[0]['id']}..{self.later[-1]['id']}" if self.later else "none"),
+                             "count": len(self.later), "note": OUT_OF_SCOPE,
+                             "states": dict(sorted(collections.Counter(str(f.get("state")) for f in self.later).items()))},
             "history": history, "errors": self.errors,
             "next_actions": next_actions(self.errors, open_feats, real_rows, blocked),
         }
@@ -388,7 +399,10 @@ def render_md(r: dict) -> str:
          f"- Plan feature definitions: {r['plan_count']} (MG-001..MG-{LAST_ID:03d})",
          f"- Ledger entries: {r['ledger_count']}",
          f"- Spec directories: {r['spec_dirs']['round1']} round 1, {r['spec_dirs']['round2']} round 2",
-         "- States: " + ", ".join(f"{k} {v}" for k, v in r["states"].items()), "",
+         "- States: " + ", ".join(f"{k} {v}" for k, v in r["states"].items()),
+         f"- Later ledger records {r['out_of_scope']['ids']} ({r['out_of_scope']['count']}): "
+         f"{r['out_of_scope']['note']}; states: "
+         + (", ".join(f"{k} {v}" for k, v in r["out_of_scope"]["states"].items()) or "none"), "",
          "## Features not passed", "", "| Feature | Name | State |", "|---|---|---|"]
     L += [f"| {x['id']} | {cell(x['name'])} | {x['state']} |" for x in r["not_passed"]] or ["| none | | |"]
     e = r["evidence"]
@@ -424,6 +438,9 @@ def print_report(r: dict) -> None:
     print(f"plan IDs: {r['plan_count']} (MG-001..MG-{LAST_ID:03d}); ledger entries: {r['ledger_count']}; "
           f"round-2 spec directories: {r['spec_dirs']['round2']}")
     print("states: " + ", ".join(f"{k}={v}" for k, v in r["states"].items()))
+    o = r["out_of_scope"]
+    print(f"later records {o['ids']} ({o['count']}): {o['note']}; states: "
+          + (", ".join(f"{k}={v}" for k, v in o["states"].items()) or "none"))
     print("not passed: " + (", ".join(f"{x['id']} ({x['state']})" for x in r["not_passed"]) or "none"))
     print(f"evidence: passed={e['passed']} checks verified={e['checks_verified']} logs hashed={e['logs_verified']} "
           f"real passes={e['real_passes']} round-1 revisions outside history={e['round1_revisions_outside_history']}")

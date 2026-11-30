@@ -1,0 +1,23 @@
+{
+    "feature": "MG-298",
+    "format_version": 1,
+    "revision": "1111111111111111111111111111111111111111",
+    "timestamp_utc": "2026-11-30T00:00:00Z",
+    "key_material_scan": "clean",
+    "status": "completed",
+    "endpoint": "https://api.anthropic.com",
+    "network_mode": "remote",
+    "provider": "claude",
+    "model": "claude-example-model",
+    "sends": [
+        {
+            "index": 1,
+            "ok": true,
+            "usage_reported": true,
+            "response_model": "claude-example-model",
+            "request_id": "req_0123456789abcdef",
+            "input_tokens": 100,
+            "output_tokens": 20
+        }
+    ]
+}

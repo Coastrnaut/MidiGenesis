@@ -34,7 +34,7 @@ All four commands exited 0 on the reference host (0.1.0 Release).
 |---|---|---|
 | `schema` | required | must be `midigenesis.batch`, otherwise the command exits 4 |
 | `name` | `untitled` | title, and the bundle folder name. Characters like `/ \ : * ?` become `_`, so a name cannot escape `--dir` |
-| `preset` | `progressive_trance` | one of the 10 presets in the [engines guide](../docs/guides/engines.md#genre-presets) |
+| `preset` | `progressive_trance` | a genre profile id (`midigenesis presets` lists them; see the [engines guide](../docs/guides/engines.md#genre-presets-and-profiles)) |
 | `seed` | `1` | deterministic seed |
 | `form` | preset form | `label:bars,...` |
 

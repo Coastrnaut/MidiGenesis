@@ -10,16 +10,35 @@ third-party runtime components. They are dynamically linked and can be replaced 
 | SQLite (inside the Qt `qsqlite` driver) | as shipped with Qt 6.11.1 | SQLite Blessing (public-domain dedication) | `plugins/sqldrivers/` | https://sqlite.org |
 | Microsoft Visual C++ runtime | 14.51 | Microsoft redistribution terms (VC++ redistributable) | `bin/vcruntime140*.dll`, `bin/msvcp140*.dll`, `bin/concrt140.dll` | Visual Studio |
 
-LGPL obligations: Qt and FFmpeg are used as shared libraries without modification; users may
-replace the DLLs with compatible builds. Full license texts ship in `share/midigenesis/licenses/`
-(`Qt-LICENSE-LGPL3-GPL3.txt`, `FFmpeg-LGPL-2.1-or-later.txt`); attributions for the third-party code
-bundled inside Qt (zlib, PCRE2, FreeType, HarfBuzz, libpng, libjpeg, md4c, FFmpeg parts and others) are
-in `Qt-third-party-attributions.html` (GNU FDL 1.3, text in `GNU-FDL-1.3.txt`). Upstream source is
-linked above; how corresponding source is offered for a public release is an open owner action
-(see `review-register.md`).
+## Qt and FFmpeg (LGPL): relinking and corresponding source
+
+- **Dynamic linking.** Qt 6.11.1 and the FFmpeg n7.1.3 libraries bundled by Qt Multimedia are dynamically linked:
+  they ship as separate DLLs in `bin/` and `plugins/`; nothing from them is statically linked into MidiGenesis.
+- **Unmodified.** The DLLs are the unmodified binaries of the official Qt 6.11.1 open-source installation
+  (Qt's LGPL FFmpeg build: no GPL or nonfree configure options).
+- **Replacing and relinking.** You may replace the Qt and FFmpeg DLLs with your own compatible builds (same major
+  version, MSVC x64 ABI) or relink MidiGenesis against them; MidiGenesis loads whatever compatible DLLs are next to
+  its executables. No key, signature or installer data is needed to run with replaced DLLs.
+- **License texts.** Full license texts ship in `share/midigenesis/licenses/`: `Qt-LICENSE-LGPL3-GPL3.txt`
+  (LGPL-3.0 and GPL-3.0), `FFmpeg-LGPL-2.1-or-later.txt`; attributions for the third-party code bundled inside Qt
+  (zlib, PCRE2, FreeType, HarfBuzz, libpng, libjpeg, md4c, FFmpeg parts and others) are in
+  `Qt-third-party-attributions.html` (GNU FDL 1.3, text in `GNU-FDL-1.3.txt`).
+- **Upstream source.** Qt 6.11.1 source: https://download.qt.io/official_releases/qt/ (and
+  https://code.qt.io for Qt's FFmpeg build scripts); FFmpeg n7.1.3 source: https://ffmpeg.org.
+- **Corresponding-source mechanism.** How corresponding source for these exact versions is provided with a public
+  release (a written offer, or a source archive published next to the binaries) is an open owner decision
+  (OD-1 in `packaging-review.md`); until it is decided no binary package is published.
 
 Not included: no SoundFonts, samples, model weights or datasets are shipped. Optional components
 need explicit owner approval.
+
+## External services (user-side terms, nothing shipped)
+
+- **Anthropic Claude API** (optional, opt-in with consent): you use your own API key under your own agreement
+  with Anthropic. MidiGenesis ships no key, key file or account data.
+- **LM Studio with a local model such as Qwen** (optional): LM Studio and any model are installed by you and used
+  under their own terms and licenses; MidiGenesis connects only to the localhost endpoint you configure and never
+  ships or downloads model weights.
 
 Optional, user-installed, not distributed (MG-296): the optional `midigenesis_visualhost` developer tool can
 load a libprojectM 4.x library (LGPL-2.1-only, https://github.com/projectM-visualizer/projectm) that the user

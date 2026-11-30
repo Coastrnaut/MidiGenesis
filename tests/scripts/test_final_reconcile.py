@@ -46,7 +46,9 @@ def plan_text(lo, hi):
 def build_template(dst: Path):
     (dst / "docs" / "archive").mkdir(parents=True)
     (dst / "docs" / "archive" / "autocreator-round1.md").write_text(plan_text(1, 136), encoding="utf-8", newline="\n")
-    (dst / "autocreator.md").write_text(plan_text(137, 301), encoding="utf-8", newline="\n")
+    (dst / "docs" / "archive" / "autocreator-round2.md").write_text(plan_text(137, 301), encoding="utf-8", newline="\n")
+    # Round 3 (out of scope): root plan and pending ledger records MG-302..MG-310
+    (dst / "autocreator.md").write_text(plan_text(302, 310), encoding="utf-8", newline="\n")
     feats = []
     for i in range(1, 302):
         fid = f"MG-{i:03d}"
@@ -59,6 +61,10 @@ def build_template(dst: Path):
         feats.append({"id": fid, "name": f"Feature {i}", "state": "pending", "source_revision": None, "checks": [],
                       "evidence": [], "blocker": None, "spec_path": spec, "real_validation": rv,
                       "predecessors": [] if i == 1 else [f"MG-{i - 1:03d}"]})
+    for i in range(302, 311):
+        feats.append({"id": f"MG-{i:03d}", "name": f"Feature {i}", "state": "pending", "source_revision": None,
+                      "checks": [], "evidence": [], "blocker": None, "spec_path": f"specs/{i:03d}-mg-{i:03d}-feature-{i}",
+                      "real_validation": {"state": "not_applicable"}, "predecessors": [f"MG-{i - 1:03d}"]})
     feats[9].update(state="blocked", blocker="Withdrawn by owner decision.")
     feats[134].update(state="blocked", blocker="Release hold: clean machine install and owner authorization.")
     ledger = {"schema": "midigenesis.ledger", "version": 1, "current": "MG-137", "features": feats}
@@ -151,12 +157,32 @@ class FinalReconcileTest(unittest.TestCase):
         self.assertIn("MG-301", r.stdout)  # pending listed honestly
 
     # US1 inventory ----------------------------------------------------------------------------------------------
+    def test_round3_records_are_out_of_scope(self):
+        r = self.verify()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("later records MG-302..MG-310 (9): out of scope: Round 3", r.stdout)
+        self.assertNotIn("MG-305 (pending)", r.stdout)  # not listed among the in-scope features
+        self.run_tool("write")
+        rep = json.loads((self.repo / "docs" / "release" / "final-reconciliation.json").read_text(encoding="utf-8"))
+        self.assertEqual(rep["out_of_scope"]["count"], 9)
+        self.assertEqual(rep["ledger_count"], 301)
+        self.assertNotIn("MG-305", "\n".join(rep["next_actions"]))
+
+    def test_round3_state_never_fails(self):
+        self.f("MG-303").update(state="pass")  # no evidence, but outside the reconciliation scope
+        r = self.verify()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_round3_plan_does_not_replace_round2(self):
+        self.edit("docs/archive/autocreator-round2.md", "#### MG-260 — Feature 260\n", "")
+        self.assertRejected("R1", "MG-260")
+
     def test_missing_plan_heading(self):
-        self.edit("autocreator.md", "#### MG-200 — Feature 200\n", "")
+        self.edit("docs/archive/autocreator-round2.md", "#### MG-200 — Feature 200\n", "")
         self.assertRejected("R1", "MG-200")
 
     def test_duplicated_table_row(self):
-        self.edit("autocreator.md", "| MG-150 | Phase | Feature 150 | pending |\n",
+        self.edit("docs/archive/autocreator-round2.md", "| MG-150 | Phase | Feature 150 | pending |\n",
                   "| MG-150 | Phase | Feature 150 | pending |\n| MG-150 | Phase | Feature 150 | pending |\n")
         self.assertRejected("R1", "MG-150")
 
@@ -309,6 +335,7 @@ class FinalReconcileTest(unittest.TestCase):
     def test_release_hold_and_blocked_listed(self):
         r = self.verify()
         self.assertIn("no tag, no release and no publication without the owner's separate authorization", r.stdout)
+        self.assertIn("OD-4", r.stdout)
         self.assertIn("MG-010", r.stdout)
         self.assertIn("Withdrawn by owner decision.", r.stdout)
         self.assertIn("MG-135", r.stdout)
@@ -348,7 +375,7 @@ class FinalReconcileTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         rep = json.loads((self.repo / "docs" / "release" / "final-reconciliation.json").read_text(encoding="utf-8"))
         text = "\n".join(rep["next_actions"])
-        pending = [x["id"] for x in self.d["features"] if x["state"] == "pending"]
+        pending = [x["id"] for x in self.d["features"] if x["state"] == "pending" and int(x["id"][3:]) <= 301]
         self.assertEqual(len(pending), 296)
         for fid in pending:
             self.assertIn(fid, text)
@@ -423,10 +450,10 @@ class FinalReconcileTest(unittest.TestCase):
         self.assertIn("ledger", (r.stdout + r.stderr).lower())
 
     def test_missing_plan(self):
-        (self.repo / "autocreator.md").unlink()
+        (self.repo / "docs" / "archive" / "autocreator-round2.md").unlink()
         r = self.run_tool("verify")
         self.assertEqual(r.returncode, 2)
-        self.assertIn("autocreator.md", r.stdout + r.stderr)
+        self.assertIn("autocreator-round2.md", r.stdout + r.stderr)
 
     # FR-009 static policy ----------------------------------------------------------------------------------------
     def test_tool_is_offline_and_never_publishes(self):
