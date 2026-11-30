@@ -11,6 +11,7 @@
 #include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/melody_specialist.h"
+#include "midigenesis/orchestration/orchestrator.h"
 #include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/rhythm_specialist.h"
 #include "midigenesis/orchestration/state.h"
@@ -222,6 +223,34 @@ int main() {
         CHECK(res.ok() && !res.candidates.empty());
         CHECK(res.candidates.front().measures.crossings == 0 && res.candidates.front().measures.violations == 0);
         auto staged = fresh.state->stage(orch::counterpointProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-211: orchestra layers; an arrangement is reviewed and an in-range string texture stages
+    {
+        mg::Track lead;
+        lead.role = mg::TrackRole::Lead;
+        CHECK(orch::orchestraLayer(lead) == orch::OrcLayer::Foreground);
+        auto orcPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                          "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+                                          "TRACK STRINGS { ENGINE ot_register_partition; ROLE strings; REGISTER G3..G5 }\n");
+        CHECK(orcPlan.ok());
+        mg::mgl::Project op;
+        op.plan = *orcPlan.document;
+        auto oc = mg::mgl::compile(op.plan);
+        CHECK(oc.ok());
+        op.score = *oc.composition;
+        auto fresh = orch::CompositionState::create(op);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        CHECK(orch::analyseOrchestration(*snap).error.empty());
+        orch::OrcRequest req;
+        req.track = "STRINGS";
+        req.section = "A";
+        req.candidates = 2;
+        auto res = orch::proposeOrchestration(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty());
+        auto staged = fresh.state->stage(orch::orchestrationProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
     }
 

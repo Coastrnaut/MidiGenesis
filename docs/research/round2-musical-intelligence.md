@@ -308,3 +308,10 @@ article text was read; equations are mathematics and were implemented independen
   Sources: S001 (species rules), S002 (perceptual basis for avoiding parallels and crossings), S061 (voice separation
   by proximity). Thresholds are original defaults; within one track, crossings are visible only where continuity
   requires them.
+- **MG-211 Orchestrator role**: instrument resolution from the MG-030 table (plan instrument, program, role default)
+  and constraints (range, polyphony, articulation) by bar and track; per-section role balance over foreground,
+  harmony, bass and rhythm layers with crowded or missing foreground, register masking of the foreground and doubling
+  (informational). Recoloured or re-textured parts come from the registered orchestration, idiom and voice-leading
+  strategies and are kept only within the target instrument's constraints and without masking, crowding or
+  unrequested foreground doubling. Sources: S060 (orchestral grouping), S002 (streaming). Thresholds are original
+  symbolic defaults; instrument values are playable estimates.
