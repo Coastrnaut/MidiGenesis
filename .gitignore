@@ -79,3 +79,8 @@ __pycache__/
 # agent worktrees
 .claude/worktrees/
 claude-api.txt
+
+# Local API key files (owner-managed; never commit)
+claude-api.txt
+*.keys.txt
+*-api-keys.txt

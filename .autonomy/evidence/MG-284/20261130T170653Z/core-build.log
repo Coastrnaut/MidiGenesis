@@ -1,0 +1,22 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\Debug\sample_extension.exe
+  blind_listening.cpp
+  preference.cpp
+  critic_guided.cpp
+  staged_campaign.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_core.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\regression_tool.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\profile_tool.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\orchestration_core_check.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\baseline_tool.exe

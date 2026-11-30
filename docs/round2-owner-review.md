@@ -148,7 +148,11 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-278 (Crossover catalog): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-279 (Diversity search): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-280 (Local refinement): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-281 (Critic-guided evolution): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-282 (Campaign improvements): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-283 (Preference modeling): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-284 (Blind listening protocol): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-288 (Musical regression library): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-289 (Performance profiling): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 
-Totals: 5 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 98 recorded decision(s).
+Totals: 5 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 102 recorded decision(s).
