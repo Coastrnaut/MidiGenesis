@@ -68,6 +68,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"classify sections as theme, return, development, contrast or empty by measured similarity", "check recurrence constraints and the climax",
           "plan theme returns, contrasting sections, developments and the climax", "change only the allowed region and keep every locked note"},
          {"section-linked form review", "form candidates", "transaction proposal", "plan_revision proposal"}, true, true},
+        {"genre_specialist", "Genre specialist",
+         {"select a catalog genre profile (no artist or work imitation)", "state explicit style targets and check each one",
+          "record transparent exceptions with target, reason, owner and origin", "adapt tempo and track strategies under locks"},
+         {"target-linked genre review", "profile ranking", "transaction proposal", "plan_revision proposal"}, true, true},
     };
     return profiles;
 }
