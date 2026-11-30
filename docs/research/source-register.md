@@ -1130,6 +1130,32 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-299
 
 
+### Round 3 sources S300-S309 (MG-302, MG-303)
+
+**S300** The Qt Company (2026). *QWidget Class (Qt 6 documentation): grab() and accessibleName*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qwidget.html>. Accessed 2026-11-30; verification: official page (live retrieval of the official reference page (member function and property documentation)).
+
+- Claim (Member Function Documentation: QPixmap QWidget::grab(const QRect &rectangle); Property Documentation: accessibleName): grab() renders the widget, optionally limited to a rectangle, into a pixmap and also paints its child widgets in place; accessibleName is the name assistive technologies announce, is empty by default and matters most for controls without their own text.
+- Limitations / opposing findings: The page does not state how grab() behaves for a never-shown top-level window or which platform plugins support it; fonts and DPI of captures depend on the host.
+- Provenance / licence: Read only; no Qt documentation text copied beyond short identifiers.
+- Decision: Hypothesis: grab() of the live, never-shown studio widgets gives honest 'actual' captures without touching the desktop. Alternative rejected: QScreen::grabWindow (needs a visible window, can capture other apps). Test: MG-302 screenshot manifest labels method and platform; inventory flags controls with neither text nor accessibleName.
+- Informs: MG-302
+
+**S301** The Qt Company (2026). *QGuiApplication Class (Qt 6 documentation): supported command line options and platformName*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qguiapplication.html>. Accessed 2026-11-30; verification: official page (live retrieval of the official reference page).
+
+- Claim (QGuiApplication constructor: Supported Command Line Options; Property Documentation: platformName): The -platform option selects the platform abstraction plugin and overrides QT_QPA_PLATFORM; platform names include windows and offscreen among others.
+- Limitations / opposing findings: The page lists the offscreen plugin without describing its rendering or font behaviour.
+- Provenance / licence: Read only.
+- Decision: Hypothesis: running the same inventory tool under offscreen (CI) and windows (native rendering, hidden window) gives a deterministic structure and native-looking captures. Alternative: a visible desktop session (not reproducible in CTest). Test: manifest records QGuiApplication::platformName() per image; drift test uses offscreen only.
+- Informs: MG-302
+
+**S302** The Qt Company (2026). *QKeySequence Class (Qt 6 documentation): SequenceFormat and standard shortcuts*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qkeysequence.html>. Accessed 2026-11-30; verification: official page (live retrieval of the official reference page).
+
+- Claim (Detailed Description: Standard Shortcuts; enum QKeySequence::SequenceFormat; enum QKeySequence::StandardKey): PortableText is meant for reading and writing files while NativeText is the platform string shown to users; standard key bindings are platform dependent and a Windows column is given in the standard shortcuts table.
+- Limitations / opposing findings: Bindings for standard keys vary by platform and Qt version, so an inventory is only valid for the host platform and Qt build it ran on.
+- Provenance / licence: Read only.
+- Decision: Hypothesis: storing PortableText keeps the committed inventory stable while NativeText documents what a Windows user sees. Alternative: hard-coding shortcut strings from source (misses StandardKey mapping). Test: drift test over the generated shortcut list and duplicate-shortcut gap detection.
+- Informs: MG-302
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -1299,6 +1325,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-299 | S045, S064, S073, S075, S079, S082, S170, S171, S172 |
 | MG-300 | No external source needed: documentation and samples are original project material (no copied songs). |
 | MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |
+| MG-302 | S300, S301, S302 |
 
 ## Excluded candidates (not counted)
 
