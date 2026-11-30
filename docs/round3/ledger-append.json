@@ -386,7 +386,7 @@
       "slug": "mg-316-research-review-gate",
       "spec_path": "specs/316-mg-316-research-review-gate",
       "scope": "Expand initial register to 40+ verified authoritative sources and map design decisions",
-      "acceptance": "Independent review, links, dates, source limitations and acceptance mapping; no speculative patent clearance",
+      "acceptance": "Independent review, links, dates, source limitations and acceptance mapping; no speculative legal-clearance claims",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
