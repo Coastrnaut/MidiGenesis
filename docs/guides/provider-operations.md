@@ -87,7 +87,8 @@ downloaded or selected by MidiGenesis, and no model id is built in.
    documentation; change it if you changed it in LM Studio), network mode **local only**, request
    timeout 5 minutes (allowed 1 s to 15 min) because a large model can take a while to start
    answering.
-3. Refresh the model list (`GET /v1/models` on your server) and select the loaded model.
+3. Refresh the model list (`GET /v1/models` on your server) and select the loaded model. Embedding
+   models the server also lists (for example `text-embedding-...`) are labeled and not offered for chat.
 4. Set **context length** to the value LM Studio shows for the loaded model and an **output limit**
    below it. A request whose estimated input plus output limit cannot fit is refused before sending
    (`context_exhausted`); the estimate is deliberately pessimistic (about one token per two
@@ -97,7 +98,13 @@ downloaded or selected by MidiGenesis, and no model id is built in.
    native tool support may return tool calls as plain text. If your model cannot use tools or
    schemas, switch those options off: such requests are then refused cleanly as `unsupported`
    instead of producing unusable answers.
-6. If you enabled **Require Authentication** in LM Studio, store the token in the provider settings.
+6. **Reasoning models** (many current instruct models, including Qwen reasoning builds) first produce hidden
+   reasoning and then the answer, both inside the output limit. MidiGenesis reads only the answer
+   (`message.content`); the hidden reasoning text is never shown, logged or stored, but its token count
+   (`reasoning_tokens`) is shown in the budget ledger because it is part of the output. Give such models a
+   generous output limit: if the limit is used up before any answer, the result is a typed
+   `response.truncated` failure telling you to raise it.
+7. If you enabled **Require Authentication** in LM Studio, store the token in the provider settings.
    It is kept in the Windows Credential Manager under `MidiGenesis/compatible-token/<host>:<port>`,
    sent as `Authorization: Bearer`, and removed from every error text. Without it the server's 401
    becomes an `authentication` failure telling you to add the token.

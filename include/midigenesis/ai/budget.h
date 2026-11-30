@@ -116,6 +116,7 @@ struct BudgetTotals {
     std::int64_t outputTokens = 0;
     std::int64_t cacheCreationTokens = 0;
     std::int64_t cacheReadTokens = 0;
+    std::int64_t reasoningTokens = 0;  // MG-178: reported hidden reasoning tokens (already part of outputTokens)
     double knownCost = 0;
     int unknownCostAttempts = 0;  // attempts whose cost could not be estimated (the total is then a lower bound)
     std::string currency;

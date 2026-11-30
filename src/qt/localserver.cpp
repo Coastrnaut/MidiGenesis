@@ -45,6 +45,8 @@ ModelListResult listCompatibleModels(const LlmEndpointConfig& c, const std::atom
     auto fail = [&](mg::ai::ProviderFailure f) {
         out.ok = false;
         out.models.clear();
+        out.chatModels.clear();
+        out.entries.clear();
         out.failure = std::move(f);
         return out;
     };
@@ -80,13 +82,23 @@ ModelListResult listCompatibleModels(const LlmEndpointConfig& c, const std::atom
     if (pe.error != QJsonParseError::NoError || !doc.isObject() || !doc.object()["data"].isArray())
         return fail(makeFailure(FailureKind::MalformedResponse, "models.malformed", "the model list is not in the expected shape", res.status));
     for (const auto& v : doc.object()["data"].toArray()) {
-        const QString id = v.toObject()["id"].toString().trimmed();
+        const auto o = v.toObject();
+        const QString id = o["id"].toString().trimmed().left(256);
         if (id.isEmpty()) continue;
         if (static_cast<int>(out.models.size()) >= kMaxListedModels) {
             out.truncated = true;
             break;
         }
-        out.models.push_back(id.left(256));
+        out.models.push_back(id);
+        // The OpenAI list shape has no model type; some servers add "type" (e.g. "embeddings"). Embedding models
+        // are labeled by type or by "embed" in the id and kept out of chat selection.
+        ListedModel m{id, true, {}};
+        if (o["type"].toString().contains("embed", Qt::CaseInsensitive) || id.contains("embed", Qt::CaseInsensitive)) {
+            m.chat = false;
+            m.note = "embedding model (not usable for chat)";
+        }
+        if (m.chat) out.chatModels.push_back(id);
+        out.entries.push_back(m);
     }
     out.ok = true;
     return out;

@@ -44,3 +44,10 @@ T009 (docs) can be written while T007/T008 are built.
 
 MVP = US1 (list + chat against a local server). US2 adds large-model settings; US3 proves the
 remote rules for this provider.
+
+## Phase 7: Convergence (lead observation of a real local reasoning model, 2026-11-30)
+
+- [X] T012 Label non-chat models in the model list (`ModelListResult::entries` with chat flag and note, `chatModels` filtered; embedding ids/types excluded from chat selection) per FR-002, US1/AC1 (partial)
+- [X] T013 Parse only `message.content` (never `reasoning_content`) and record `usage.completion_tokens_details.reasoning_tokens` in `TokenUsage::reasoningTokens`; the MG-176 ledger shows reasoning tokens (already inside output tokens) separately; reasoning text is never returned, logged or persisted per FR-002, FR-006 (missing)
+- [X] T014 Treat a `max_tokens`/`length` stop with no answer text and no tool call as a typed `limit_exceeded` `response.truncated` failure (not a parse error) with an output-limit hint, in `normalizeResponse` (both adapters) per FR-006 (missing)
+- [X] T015 Tests: `test_local_compatible::nonChatModelsAreLabeled`, `reasoningContentIsNeverParsed`, `truncatedBeforeAnswerIsTyped`, `test_resilience::truncatedBeforeAnyAnswerIsTyped`; docs note that reasoning models spend output tokens on hidden reasoning; rerun the MG-178 feature check per SC-006 (missing)

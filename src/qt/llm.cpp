@@ -252,6 +252,8 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     const auto choice = choices[0].toObject();
     const auto msg = choice["message"].toObject();
     StructuredResponse out;
+    // MG-178: only the answer content is read; a reasoning model's hidden "reasoning_content" is ignored on purpose
+    // (privacy and size) and never returned, logged or stored.
     out.text = msg["content"].toString().toStdString();
     for (const auto& v : msg["tool_calls"].toArray()) {
         const auto tc = v.toObject();
@@ -267,6 +269,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
         const auto u = root["usage"].toObject();
         out.usage.inputTokens = u["prompt_tokens"].toInteger();
         out.usage.outputTokens = u["completion_tokens"].toInteger();
+        out.usage.reasoningTokens = u["completion_tokens_details"].toObject()["reasoning_tokens"].toInteger();  // MG-178
         out.usage.reported = true;
     }
     out.model = root["model"].toString(model).toStdString();

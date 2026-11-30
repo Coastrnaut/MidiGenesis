@@ -1,27 +1,27 @@
 # MG-178 feature check (lead-instructed verification; scripts/run-gates.ps1 and Debug ctest not run)
-# date: 2026-11-30T11:40:45.4359754-05:00
+# date: 2026-11-30T11:48:00.3518805-05:00
 # worktree: C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433
-# source revision: e16f9bbeabdeeac056ff88657c41e1505c71e9c3 + working tree (feature changes uncommitted at check time)
+# source revision: e261570bd14f524ff9adf697e5ab69c8ca2cbfe9 + working tree (feature changes uncommitted at check time)
 # cmake: cmake version 4.4.0
 
 ## cmake --preset windows-msvc
--- Generating done (13.3s)
+-- Generating done (7.3s)
 -- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc
 exit code: 0
 
 ## cmake --build --preset windows-msvc-debug -j 16
-(build output filtered to errors/warnings; 247 lines total; matches: 0)
+(build output filtered to errors/warnings; 265 lines total; matches: 0)
   test_mgl_editor.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\test_mgl_editor.exe
   test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\test_studio.exe
 exit code: 0
 
 ## cmake --build --preset windows-msvc-release -j 16
 (build output filtered to errors/warnings; 228 lines total; matches: 0)
-  test_provider_contract.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Release\test_provider_contract.exe
-  test_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Release\test_midi.exe
+  test_mgl_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Release\test_mgl_harmony.exe
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Release\test_visual.exe
 exit code: 0
 
-## ctest --preset windows-msvc-release -R "test_local_compatible|test_provider_local|test_llm_client|test_consent|test_endpoint_policy|test_netpolicy|test_resilience|test_budget|test_claude_messages|test_credentials|core.provider_ops|governance.threat_model|governance.architecture|governance.active_scope" -j 8 --output-on-failure
+## ctest --preset windows-msvc-release -R "test_local_compatible|test_provider_local|test_llm_client|test_consent|test_endpoint_policy|test_netpolicy|test_resilience|test_budget|test_claude_messages|test_credentials|test_provider_contract|test_ai$|core.provider_ops|governance.threat_model|governance.architecture|governance.active_scope" -j 8 --output-on-failure
 Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc
       Start  92: test_local_compatible
       Start  89: test_endpoint_policy
@@ -30,64 +30,68 @@ Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/
       Start  91: test_llm_client
       Start 114: governance.architecture
       Start 113: governance.architecture_negative
-      Start 116: governance.threat_model
- 1/20 Test #116: governance.threat_model ............   Passed    0.85 sec
-      Start  87: test_consent
- 2/20 Test #113: governance.architecture_negative ...   Passed    1.28 sec
-      Start  86: test_claude_messages
- 3/20 Test #114: governance.architecture ............   Passed    1.48 sec
-      Start  93: test_netpolicy
- 4/20 Test  #87: test_consent .......................   Passed    0.74 sec
-      Start  85: test_budget_http
- 5/20 Test  #93: test_netpolicy .....................   Passed    0.46 sec
-      Start  96: test_resilience_http
- 6/20 Test  #85: test_budget_http ...................   Passed    0.37 sec
-      Start   3: core.provider_ops
- 7/20 Test   #3: core.provider_ops ..................   Passed    0.03 sec
-      Start  99: test_consent_dialog
- 8/20 Test  #99: test_consent_dialog ................   Passed    0.03 sec
-      Start  12: test_budget
- 9/20 Test  #12: test_budget ........................   Passed    0.07 sec
-      Start  75: test_resilience
-10/20 Test  #86: test_claude_messages ...............   Passed    0.85 sec
-      Start  88: test_credentials
-11/20 Test  #96: test_resilience_http ...............   Passed    0.27 sec
-      Start 110: governance.active_scope_negative
-12/20 Test  #75: test_resilience ....................   Passed    0.13 sec
       Start 111: governance.active_scope
-13/20 Test  #88: test_credentials ...................   Passed    0.24 sec
-14/20 Test #110: governance.active_scope_negative ...   Passed    0.65 sec
-15/20 Test #111: governance.active_scope ............   Passed    1.14 sec
-16/20 Test  #91: test_llm_client ....................   Passed    3.79 sec
-17/20 Test #115: governance.threat_model_negative ...   Passed    4.82 sec
-18/20 Test  #95: test_provider_local ................   Passed    5.13 sec
-19/20 Test  #89: test_endpoint_policy ...............   Passed    5.24 sec
-20/20 Test  #92: test_local_compatible ..............   Passed    8.65 sec
+ 1/22 Test #111: governance.active_scope ............   Passed    0.22 sec
+      Start 116: governance.threat_model
+ 2/22 Test #116: governance.threat_model ............   Passed    0.85 sec
+      Start  87: test_consent
+ 3/22 Test #114: governance.architecture ............   Passed    1.29 sec
+      Start  86: test_claude_messages
+ 4/22 Test #113: governance.architecture_negative ...   Passed    1.35 sec
+      Start 110: governance.active_scope_negative
+ 5/22 Test  #86: test_claude_messages ...............   Passed    0.78 sec
+      Start  93: test_netpolicy
+ 6/22 Test #110: governance.active_scope_negative ...   Passed    0.76 sec
+      Start  85: test_budget_http
+ 7/22 Test  #87: test_consent .......................   Passed    1.10 sec
+      Start  88: test_credentials
+ 8/22 Test  #85: test_budget_http ...................   Passed    0.36 sec
+      Start  96: test_resilience_http
+ 9/22 Test  #88: test_credentials ...................   Passed    0.25 sec
+      Start   3: core.provider_ops
+10/22 Test   #3: core.provider_ops ..................   Passed    0.01 sec
+      Start  99: test_consent_dialog
+11/22 Test  #96: test_resilience_http ...............   Passed    0.08 sec
+      Start  72: test_provider_contract
+12/22 Test  #93: test_netpolicy .....................   Passed    0.48 sec
+      Start   7: test_ai
+13/22 Test  #72: test_provider_contract .............   Passed    0.05 sec
+14/22 Test  #99: test_consent_dialog ................   Passed    0.09 sec
+      Start  12: test_budget
+      Start  75: test_resilience
+15/22 Test  #75: test_resilience ....................   Passed    0.01 sec
+16/22 Test   #7: test_ai ............................   Passed    0.05 sec
+17/22 Test  #12: test_budget ........................   Passed    0.05 sec
+18/22 Test  #91: test_llm_client ....................   Passed    3.74 sec
+19/22 Test #115: governance.threat_model_negative ...   Passed    4.43 sec
+20/22 Test  #95: test_provider_local ................   Passed    5.06 sec
+21/22 Test  #89: test_endpoint_policy ...............   Passed    5.24 sec
+22/22 Test  #92: test_local_compatible ..............   Passed    8.46 sec
 
-100% tests passed out of 20
+100% tests passed out of 22
 
-Total Test time (real) =   8.69 sec
+Total Test time (real) =   8.49 sec
 exit code: 0
 
 ## cmake --preset windows-msvc-core
--- Generating done (0.6s)
+-- Generating done (0.3s)
 -- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc-core
 exit code: 0
 
 ## cmake --build --preset windows-msvc-core-debug -j 16
-(build output filtered to errors/warnings; 13 lines total; matches: 0)
-  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
-  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc-core\src\Debug\midigenesis.exe
+(build output filtered to errors/warnings; 18 lines total; matches: 0)
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc-core\tests\Debug\provider_ops_check.exe
 exit code: 0
 
 ## ctest --preset windows-msvc-core-debug -R "core.provider_ops" --output-on-failure
 Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc-core
     Start 3: core.provider_ops
-1/1 Test #3: core.provider_ops ................   Passed    0.03 sec
+1/1 Test #3: core.provider_ops ................   Passed    0.02 sec
 
 100% tests passed out of 1
 
-Total Test time (real) =   0.07 sec
+Total Test time (real) =   0.05 sec
 exit code: 0
 
 overall: PASSED

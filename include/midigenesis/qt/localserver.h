@@ -35,9 +35,17 @@ LlmEndpointConfig configFromPreset(const LocalServerPreset& p);
 // endpoint.timeout (1 000..900 000 ms), endpoint.max_tokens (> 0), endpoint.context (>= 0; > maxTokens when set).
 Result<bool> validateEndpointConfig(const LlmEndpointConfig& c);
 
+// One listed model, labeled so a picker can keep non-chat models (e.g. embedding models) out of chat selection.
+struct ListedModel {
+    QString id;
+    bool chat = true;  // false: the id or the server's "type" says embedding model
+    QString note;      // why it is not offered for chat
+};
 struct ModelListResult {
     bool ok = false;
-    std::vector<QString> models;  // server order, at most kMaxListedModels
+    std::vector<QString> models;      // every id the server reported, server order, at most kMaxListedModels
+    std::vector<QString> chatModels;  // the subset usable for chat (offer these in the model picker)
+    std::vector<ListedModel> entries; // labeled list, same order as models
     bool truncated = false;
     mg::ai::ProviderFailure failure;
     qint64 elapsedMs = 0;

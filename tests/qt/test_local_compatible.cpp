@@ -13,6 +13,7 @@
 #include <QElapsedTimer>
 
 #include "../support/mock_http_server.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
@@ -86,7 +87,81 @@ private slots:
     void structuredOutputAndToolsAreSent();
     void timeoutAboveMaximumRefusedAtSend();
     void remotePolicyRefusalsMakeNoConnection();
+    void nonChatModelsAreLabeled();
+    void reasoningContentIsNeverParsed();
+    void truncatedBeforeAnswerIsTyped();
 };
+
+// Synthetic reasoning-model reply in the shape the lead observed from a local server (content + hidden
+// reasoning_content + completion_tokens_details.reasoning_tokens); the strings are test fixtures.
+namespace {
+const char* kHiddenReasoning = "HIDDEN-REASONING-TEXT-should-never-surface";
+QByteArray reasoningReply(const QString& content, const QString& finish, int completion, int reasoning) {
+    QJsonObject msg{{"role", "assistant"}, {"content", content}, {"reasoning_content", kHiddenReasoning}};
+    QJsonObject usage{{"prompt_tokens", 20}, {"completion_tokens", completion}, {"total_tokens", 20 + completion},
+                      {"completion_tokens_details", QJsonObject{{"reasoning_tokens", reasoning}}}};
+    return QJsonDocument(QJsonObject{{"id", "c2"}, {"model", "test-reasoning-model"},
+                                     {"choices", QJsonArray{QJsonObject{{"index", 0}, {"message", msg}, {"finish_reason", finish}}}},
+                                     {"usage", usage}})
+        .toJson(QJsonDocument::Compact);
+}
+}  // namespace
+
+void TestLocalCompatible::nonChatModelsAreLabeled() {
+    MockHttpServer srv;
+    srv.body = R"({"object":"list","data":[{"id":"test-chat-model","object":"model"},{"id":"text-embedding-test-v1","object":"model"},{"id":"test-other","object":"model","type":"embeddings"}]})";
+    std::atomic<bool> cancel{false};
+    const auto r = listCompatibleModels(localFor(srv, ""), cancel);
+    QVERIFY(r.ok);
+    QCOMPARE(r.models.size(), size_t(3));  // everything the server reported, in order
+    QCOMPARE(r.chatModels, std::vector<QString>{"test-chat-model"});
+    QCOMPARE(r.entries.size(), size_t(3));
+    QVERIFY(r.entries[0].chat);
+    QVERIFY(!r.entries[1].chat);
+    QVERIFY(r.entries[1].note.contains("embedding"));
+    QVERIFY(!r.entries[2].chat);
+}
+
+void TestLocalCompatible::reasoningContentIsNeverParsed() {
+    MockHttpServer srv;
+    srv.body = reasoningReply(R"({"title":"x"})", "stop", 245, 189);
+    auto r = OpenAiCompatibleProvider(localFor(srv)).send(req());
+    QVERIFY2(r.ok, r.failure.message.c_str());
+    QCOMPARE(r.text, std::string(R"({"title":"x"})"));  // content only
+    QCOMPARE(r.usage.outputTokens, std::int64_t(245));
+    QCOMPARE(r.usage.reasoningTokens, std::int64_t(189));
+    // the hidden reasoning appears nowhere in what the adapter returns
+    const std::string all = r.text + r.failure.message + r.model + r.requestId + r.stopReasonRaw;
+    QVERIFY(all.find(kHiddenReasoning) == std::string::npos);
+    // the budget ledger counts reasoning tokens (they are billed/used as output) and shows them separately
+    MockHttpServer srv2;
+    srv2.body = reasoningReply("ok", "stop", 245, 189);
+    OpenAiCompatibleProvider p2(localFor(srv2));
+    BudgetedProvider b(p2, {}, {});
+    QVERIFY(b.send(req()).ok);
+    QCOMPARE(b.ledger().totals().outputTokens, std::int64_t(245));
+    QCOMPARE(b.ledger().totals().reasoningTokens, std::int64_t(189));
+    QVERIFY(QString::fromStdString(b.ledger().summary()).contains("reasoning"));
+    QVERIFY(!QString::fromStdString(b.ledger().summary()).contains(kHiddenReasoning));
+}
+
+void TestLocalCompatible::truncatedBeforeAnswerIsTyped() {
+    MockHttpServer srv;
+    srv.body = reasoningReply("", "length", 64, 64);  // the cap was spent on hidden reasoning
+    const auto r = OpenAiCompatibleProvider(localFor(srv)).send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.kind, FailureKind::LimitExceeded);
+    QCOMPARE(r.failure.code, std::string("response.truncated"));
+    QVERIFY(!r.failure.retryable);
+    QVERIFY(QString::fromStdString(adviseFailure(r.failure).remediation).contains("output limit"));
+    QVERIFY(r.usage.reported);  // spent tokens stay visible to the budget
+    // a truncated but non-empty answer is still returned (the caller decides), with the stop reason
+    MockHttpServer partial;
+    partial.body = reasoningReply("partial answer", "length", 64, 10);
+    const auto p = OpenAiCompatibleProvider(localFor(partial)).send(req());
+    QVERIFY(p.ok);
+    QCOMPARE(p.stopReason, StopReason::MaxTokens);
+}
 
 void TestLocalCompatible::lmStudioPresetHasNoModel() {
     const auto p = lmStudioPreset();
