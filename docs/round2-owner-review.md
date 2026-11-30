@@ -7,9 +7,7 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 
 | Feature | Name | Blocker |
 |---|---|---|
-| MG-008 | Continuous integration | Real CI execution requires pushing to GitHub; push/publication not authorized by owner. Workflow .github/workflows/windows-ci.yml committed but never run; install-qt-action pinned by tag (SHA pin unverified offline). |
 | MG-010 | Withdrawn feature | Withdrawn by owner decision. |
-| MG-102 | MusicXML export | Formal MusicXML XSD validation not performed: the official MusicXML 4.0 XSD is not available offline. Implemented and passing: well-formedness, structural partwise checks, known fixtures, unsupported-feature report. |
 | MG-128 | End-to-end hybrid composition | No language or neural model is approved, installed or configured: all models/manifests/candidates.json entries are blocked pending owner license review, and no loopback LLM endpoint was configured by the owner. Actual model identity and runtime therefore cannot be recorded. The offline fallback is validated (test_llm_client offlineFallback, test_ai planWithFallback, cli.prompt). |
 | MG-135 | Release candidate | Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation). |
 
@@ -101,6 +99,10 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-187 (Generator tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-188 (Harmony tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-189 (Melody tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-190 (Rhythm tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-191 (Arrangement tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-192 (Evaluation tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-193 (Evolution tools): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-202 (Composition state): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-203 (Lead composer): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-204 (Music theorist role): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
@@ -168,4 +170,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-288 (Musical regression library): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-289 (Performance profiling): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 
-Totals: 5 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 115 recorded decision(s).
+Totals: 3 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 119 recorded decision(s).
