@@ -40,4 +40,10 @@ void registerRhythmTools(ToolRegistry& r);
 // Contract: specs/191-mg-191-arrangement-tools/contracts/arrangement-tools.md
 void registerArrangementTools(ToolRegistry& r);
 
+// evaluate.gate|metrics|diagnose|compare|uncertainty (read only over a project or candidate). Measuring tools refuse a score
+// with structural validation errors (mcp.evaluate.invalid_score) and every measuring result carries assessment
+// {aesthetic_judgement: false}: metric values are estimates of measurable properties, never quality judgements (MG-192).
+// Contract: specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md
+void registerEvaluationTools(ToolRegistry& r);
+
 }  // namespace mg::mcp

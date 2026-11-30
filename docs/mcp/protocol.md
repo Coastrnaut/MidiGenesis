@@ -261,6 +261,24 @@ Contract: `specs/191-mg-191-arrangement-tools/contracts/arrangement-tools.md`.
   (`mcp.arrangement.scope`); the result reports `scope` {`declared`, `changed`, `unchanged`}. Seven-role test:
   `test_mcp_arrangement`.
 
+## Evaluation tools (MG-192)
+
+Contract: `specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md`. All read-only (`score.read`) over an opened project
+or candidate; nothing in the session changes.
+
+- `evaluate.gate`: hard gate (structural validity, optional `required_roles`, `exact_bars`, `enforce_ranges`; a candidate is checked
+  against its project's locked material, `lock_reference: project`); `passed`, counts and at most 200 diagnostics. Never refuses.
+- Measuring tools — `evaluate.metrics` (symbolic registered metrics, paged, `family`/`ids` filters, optional `style` interpreted
+  against the MG-273 calibrated band when available, else the MG-261 advisory range: `fit`, `fit_source`), `evaluate.diagnose`
+  (MG-272 localization: flagged bar/part/phrase slices with note ids, confidence and advisory suggestions never applied),
+  `evaluate.compare` (project or `candidate_a` versus `candidate_b`: MG-276 differences; with `objectives` the MG-274 dominance
+  relation on those objectives only) and `evaluate.uncertainty` (MG-273 sensitivity sweep, `steps` 1..6, confidence summary).
+- Reject invalid score: measuring tools validate the score first and refuse a score with structural errors
+  (`mcp.evaluate.invalid_score`, e.g. `score.invalid_pitch`); invalid objectives are refused (`mcp.evaluate.bad_objective`,
+  `mcp.evaluate.unknown_metric`).
+- No aesthetic certainty claim: every measuring result carries `assessment` {`aesthetic_judgement`: false, `statement`}; unknown
+  metric values are omitted (never reported as 0); descriptions and results use no quality wording.
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its

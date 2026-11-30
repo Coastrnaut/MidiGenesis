@@ -1,0 +1,379 @@
+// MG-192 evaluation tools. Acceptance: no aesthetic certainty claim; reject invalid score. Every figure is compared with an
+// independent call of the analysis library on the stored compiled score; unknown metrics carry no value; every measuring result
+// carries assessment.aesthetic_judgement = false and no tool description or result uses quality wording; a structurally invalid
+// score (pitch outside MIDI range injected into the session) is refused by every measuring tool while the gate reports it.
+#include <QtTest>
+
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <map>
+#include <regex>
+#include <string>
+#include <vector>
+
+#include "../support/mcp_workspace_fixture.h"
+#include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/evaluation_view.h"
+#include "midigenesis/analysis/localization.h"
+#include "midigenesis/analysis/ranking.h"
+#include "midigenesis/mcp/music_tools.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/transaction.h"
+
+using namespace mg;
+namespace mcp = mg::mcp;
+using mgtest::args;
+
+namespace {
+
+const char* kTrio = R"(MGL 1
+COMPOSITION "Trio study"
+TEMPO 100
+KEY A_MINOR
+METER 4/4
+SECTION A 4 BARS
+SECTION B 4 BARS
+HARMONY main { i | iv | V | i }
+TRACK DRUMS { ROLE drums; ENGINE drums_rock }
+TRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER A1..A2 }
+TRACK LEAD { ROLE lead; ENGINE contour_arch }
+)";
+
+const char* kTools[] = {"evaluate.gate", "evaluate.metrics", "evaluate.diagnose", "evaluate.compare", "evaluate.uncertainty"};
+
+Json target(const mgtest::McpWorkspaceFixture::Opened& o) { return args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}}); }
+
+Json with(Json j, std::initializer_list<std::pair<const char*, Json>> kv) {
+    for (const auto& [k, v] : kv) j[k] = v;
+    return j;
+}
+
+// Whole-word, case-insensitive scan for quality wording.
+std::string qualityWord(const std::string& text) {
+    static const std::regex re(R"(\b(good|better|best|pleasing|beautiful|excellent|high quality)\b)", std::regex::icase);
+    std::smatch m;
+    return std::regex_search(text, m, re) ? m.str() : std::string();
+}
+
+const analysis::MetricValue* findValue(const std::vector<analysis::MetricValue>& v, const std::string& id) {
+    for (const auto& m : v)
+        if (m.id == id) return &m;
+    return nullptr;
+}
+
+void expectAssessment(const mgtest::ToolCall& r) {
+    QVERIFY2(!r.isError, r.text.c_str());
+    QVERIFY(r.structured["assessment"]["aesthetic_judgement"].isBool());
+    QVERIFY(!r.structured["assessment"]["aesthetic_judgement"].asBool(true));
+    QVERIFY(r.structured["assessment"]["statement"].asString().find("not judgements of musical quality") != std::string::npos);
+}
+
+}  // namespace
+
+class TestMcpEvaluation : public QObject {
+    Q_OBJECT
+private slots:
+    void toolsRegistered();
+    void gate();
+    void metricVectorMatchesLibrary();
+    void diagnoseMatchesLibrary();
+    void compareAndDominance();
+    void uncertaintyMatchesSweep();
+    void invalidScoreRejected();
+    void noAestheticClaim();
+};
+
+void TestMcpEvaluation::toolsRegistered() {
+    const auto reg = mcp::builtinRegistry();
+    for (const char* n : kTools) {
+        const auto* t = reg.find(n);
+        QVERIFY2(t, n);
+        QCOMPARE(t->sideEffect, mcp::SideEffect::ReadOnly);
+        QVERIFY(t->capabilities == std::vector<std::string>{"score.read"});
+        QVERIFY2(qualityWord(t->description).empty(), (std::string(n) + ": " + qualityWord(t->description)).c_str());
+        QVERIFY2(qualityWord(t->title).empty(), n);
+    }
+}
+
+void TestMcpEvaluation::gate() {
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    const auto o = f.open("trio.mgl");
+    auto ok = f.call("evaluate.gate", with(target(o), {{"enforce_ranges", Json(false)}}));
+    QVERIFY2(!ok.isError, ok.text.c_str());
+    QVERIFY2(ok.structured["passed"].asBool(), ok.text.c_str());
+    QCOMPARE(ok.structured["errors"].asInt(), std::int64_t{0});
+    auto fail = f.call("evaluate.gate", with(target(o), {{"required_roles", Json(JsonArray{Json("piano")})}, {"exact_bars", Json(3)}}));
+    QVERIFY2(!fail.isError, fail.text.c_str());
+    QVERIFY(!fail.structured["passed"].asBool());
+    std::vector<std::string> codes;
+    for (const auto& d : fail.structured["diagnostics"].asArray()) codes.push_back(d["code"].asString());
+    QVERIFY(std::find(codes.begin(), codes.end(), "gate.missing_role") != codes.end());
+    QVERIFY(std::find(codes.begin(), codes.end(), "gate.duration") != codes.end());
+    // independent: same as the library with the same configuration
+    const auto& score = f.ws()->session(o.session)->open.at(o.project).project.score;
+    analysis::GateConfig cfg;
+    cfg.requiredRoles = {TrackRole::Piano};
+    cfg.exactBars = 3;
+    const auto lib = analysis::hardGate(score, cfg);
+    QCOMPARE(fail.structured["diagnostics"].size(), lib.diagnostics.size());
+    QCOMPARE(fail.structured["lock_reference"].asString(), std::string("none"));
+}
+
+void TestMcpEvaluation::metricVectorMatchesLibrary() {
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    const auto o = f.open("trio.mgl");
+    const auto& score = f.ws()->session(o.session)->open.at(o.project).project.score;
+    const auto lib = analysis::computeSymbolicMetrics(score);
+    std::int64_t total = -1, seen = 0, unknown = 0;
+    for (std::int64_t off = 0; total < 0 || off < total; off += 200) {
+        auto r = f.call("evaluate.metrics", with(target(o), {{"offset", Json(off)}, {"limit", Json(200)}}));
+        expectAssessment(r);
+        total = r.structured["total"].asInt();
+        for (const auto& m : r.structured["items"].asArray()) {
+            const auto* v = findValue(lib, m["id"].asString());
+            QVERIFY2(v, m["id"].asString().c_str());
+            QCOMPARE(m["unknown"].asBool(), v->unknown);
+            QVERIFY(std::abs(m["confidence"].asDouble() - v->confidence) < 1e-12);
+            if (v->unknown) {
+                QVERIFY2(!m.contains("value"), m.dump().c_str());  // unknown is never a number
+                ++unknown;
+            } else {
+                QVERIFY(std::abs(m["value"].asDouble() - v->value) < 1e-12);
+                QVERIFY(std::abs(m["raw"].asDouble() - v->raw) < 1e-9 || std::isnan(v->raw));
+            }
+            ++seen;
+        }
+        if (r.structured["next_offset"].asInt() < 0) break;
+    }
+    QCOMPARE(seen, static_cast<std::int64_t>(lib.size()));
+    QVERIFY(seen >= 100);
+    // filters and style interpretation
+    const std::string id = lib.front().id;
+    auto one = f.call("evaluate.metrics", with(target(o), {{"ids", Json(JsonArray{Json(id)})}, {"style", Json(analysis::styleNames().front())}}));
+    expectAssessment(one);
+    QCOMPARE(one.structured["items"].size(), std::size_t{1});
+    const std::string fs = one.structured["items"].asArray()[0]["fit_source"].asString();
+    QVERIFY2(fs == "calibrated" || fs == "advisory", one.text.c_str());
+    // calibrated interpretation (MG-273 synthetic reference set)
+    auto prof = analysis::calibrateMetrics(analysis::syntheticCalibrationSet());
+    QVERIFY(prof.ok());
+    auto cal = f.call("evaluate.metrics", with(target(o), {{"style", Json("pop_rock")}, {"limit", Json(200)}}));
+    expectAssessment(cal);
+    int calibrated = 0;
+    for (const auto& m : cal.structured["items"].asArray()) {
+        if (m["fit_source"].asString() != "calibrated") continue;
+        ++calibrated;
+        const auto* td = analysis::findTarget(prof.value(), "pop_rock", m["id"].asString());
+        QVERIFY(td && td->sufficient);
+        QVERIFY(std::abs(m["band_low"].asDouble() - td->low) < 1e-12 && std::abs(m["band_high"].asDouble() - td->high) < 1e-12);
+        QCOMPARE(m["fit"].asString(), analysis::targetFitName(analysis::interpretCalibrated(*findValue(lib, m["id"].asString()), prof.value(), "pop_rock")));
+    }
+    QVERIFY2(calibrated > 0, cal.text.c_str());
+    auto badStyle = f.call("evaluate.metrics", with(target(o), {{"style", Json("no_such_style")}}));
+    QVERIFY(badStyle.isError && badStyle.text.find("mcp.evaluate.unknown_style") != std::string::npos);
+    auto fam = f.call("evaluate.metrics", with(target(o), {{"family", Json("pitch")}}));
+    expectAssessment(fam);
+    for (const auto& m : fam.structured["items"].asArray()) QCOMPARE(m["family"].asString(), std::string("pitch"));
+    auto unknownId = f.call("evaluate.metrics", with(target(o), {{"ids", Json(JsonArray{Json("no.such_metric")})}}));
+    QVERIFY(unknownId.isError && unknownId.text.find("mcp.evaluate.unknown_metric") != std::string::npos);
+    QVERIFY(f.call("evaluate.metrics", with(target(o), {{"limit", Json(201)}})).isError);
+}
+
+void TestMcpEvaluation::diagnoseMatchesLibrary() {
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    const auto o = f.open("trio.mgl");
+    const auto& score = f.ws()->session(o.session)->open.at(o.project).project.score;
+    for (const char* metric : {"texture.polyphony_mean", "rhythm.syncopation", "pitch.range_semitones"}) {
+        auto lib = analysis::localizeMetric(score, metric);
+        auto r = f.call("evaluate.diagnose", with(target(o), {{"metric", Json(metric)}, {"max_flagged", Json(50)}}));
+        if (!lib.ok()) {
+            QVERIFY(r.isError);
+            continue;
+        }
+        expectAssessment(r);
+        QCOMPARE(r.structured["slices"].asInt(), static_cast<std::int64_t>(lib.value().slices.size()));
+        const auto& fl = r.structured["flagged"].asArray();
+        QCOMPARE(fl.size(), std::min<std::size_t>(50, lib.value().flagged.size()));
+        for (std::size_t i = 0; i < fl.size(); ++i) {
+            const auto& s = lib.value().slices[lib.value().flagged[i].slice];
+            QCOMPARE(fl[i]["label"].asString(), s.label);
+            QVERIFY(std::abs(fl[i]["deviation"].asDouble() - s.deviation) < 1e-12);
+            QCOMPARE(fl[i]["note_count"].asInt(), static_cast<std::int64_t>(s.noteIds.size()));
+            QVERIFY(fl[i]["note_ids"].size() <= 64);
+        }
+    }
+    auto unknown = f.call("evaluate.diagnose", with(target(o), {{"metric", Json("no.such_metric")}}));
+    QVERIFY(unknown.isError && unknown.text.find("localization.unknown_metric") != std::string::npos);
+    std::string audioId;
+    for (const auto& m : analysis::metricRegistry())
+        if (m.family.rfind("audio", 0) == 0) audioId = m.id;
+    if (!audioId.empty()) {
+        auto audio = f.call("evaluate.diagnose", with(target(o), {{"metric", Json(audioId)}}));
+        QVERIFY2(audio.isError && audio.text.find("unsupported_family") != std::string::npos, audio.text.c_str());
+    }
+}
+
+void TestMcpEvaluation::compareAndDominance() {
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    const auto o = f.open("trio.mgl");
+    auto* s = f.ws()->session(o.session);
+    // a candidate with the lead regenerated
+    auto c = f.call("generator.apply", with(target(o), {{"base_revision", Json(o.revision)}, {"track", Json("LEAD")}, {"strategy", Json("contour_wave")},
+                                                        {"seed", Json(9)}, {"section", Json("B")}}));
+    QVERIFY2(!c.isError, c.text.c_str());
+    const std::string cid = c.structured["candidate_id"].asString();
+    const auto ma = analysis::computeSymbolicMetrics(s->open.at(o.project).project.score);
+    const auto mb = analysis::computeSymbolicMetrics(s->candidates.at(cid).project.score);
+    const auto diffs = analysis::candidateDifferences(ma, mb);
+    auto r = f.call("evaluate.compare", with(target(o), {{"candidate_b", Json(cid)}}));
+    expectAssessment(r);
+    const auto& rows = r.structured["rows"].asArray();
+    QCOMPARE(rows.size(), std::min<std::size_t>(200, diffs.size()));
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        QCOMPARE(rows[i]["metric"].asString(), diffs[i].metricId);
+        QCOMPARE(rows[i].contains("delta"), diffs[i].delta.has_value());
+        if (diffs[i].delta) QVERIFY(std::abs(rows[i]["delta"].asDouble() - *diffs[i].delta) < 1e-12);
+    }
+    QCOMPARE(r.structured["relation"].asString(), std::string("none"));
+    // objectives: relation equals the library's dominance rule
+    JsonArray objs{args({{"metric", Json("pitch.range_semitones")}, {"sense", Json("more")}}),
+                   args({{"metric", Json("texture.polyphony_mean")}, {"sense", Json("target")}, {"low", Json(0.2)}, {"high", Json(0.6)}})};
+    auto ro = f.call("evaluate.compare", with(target(o), {{"candidate_b", Json(cid)}, {"objectives", Json(objs)}}));
+    expectAssessment(ro);
+    std::vector<analysis::Objective> lo(2);
+    lo[0].metricId = "pitch.range_semitones";
+    lo[0].sense = analysis::ObjectiveSense::More;
+    lo[1].metricId = "texture.polyphony_mean";
+    lo[1].sense = analysis::ObjectiveSense::Target;
+    lo[1].low = 0.2;
+    lo[1].high = 0.6;
+    std::vector<std::optional<double>> va, vb;
+    for (const auto& ob : lo) {
+        va.push_back(analysis::objectiveValue(ob, findValue(ma, ob.metricId)));
+        vb.push_back(analysis::objectiveValue(ob, findValue(mb, ob.metricId)));
+    }
+    const auto pol = analysis::UnknownPolicy::Incomparable;
+    const std::string expected = analysis::objectiveDominates(va, vb, pol) ? "a_dominates"
+                                 : analysis::objectiveDominates(vb, va, pol) ? "b_dominates"
+                                 : (va == vb && std::all_of(va.begin(), va.end(), [](const auto& x) { return x.has_value(); })) ? "equal"
+                                                                                                                                 : "incomparable";
+    QCOMPARE(ro.structured["relation"].asString(), expected);
+    // invalid objectives are refused
+    JsonArray inverted{args({{"metric", Json("pitch.range_semitones")}, {"sense", Json("target")}, {"low", Json(0.8)}, {"high", Json(0.2)}})};
+    auto bad = f.call("evaluate.compare", with(target(o), {{"candidate_b", Json(cid)}, {"objectives", Json(inverted)}}));
+    QVERIFY(bad.isError && bad.text.find("mcp.evaluate.bad_objective") != std::string::npos);
+    JsonArray unknown{args({{"metric", Json("no.such_metric")}, {"sense", Json("more")}})};
+    auto bad2 = f.call("evaluate.compare", with(target(o), {{"candidate_b", Json(cid)}, {"objectives", Json(unknown)}}));
+    QVERIFY(bad2.isError && bad2.text.find("mcp.evaluate.unknown_metric") != std::string::npos);
+    JsonArray negative{args({{"metric", Json("pitch.range_semitones")}, {"sense", Json("more")}, {"weight", Json(-1)}})};
+    QVERIFY(f.call("evaluate.compare", with(target(o), {{"candidate_b", Json(cid)}, {"objectives", Json(negative)}})).isError);
+    // a candidate of another project in the same session is refused
+    mgtest::McpWorkspaceFixture g({{"trio.mgl", kTrio}, {"small.mgl", mgtest::kSmallPlan}});
+    const auto og = g.open("trio.mgl");
+    std::string other;
+    const auto listed = g.call("workspace.list_projects", args({{"session_id", Json(og.session)}}));
+    for (const auto& p : listed.structured["projects"].asArray())
+        if (p["name"].asString() == "small.mgl") other = p["project_id"].asString();
+    QVERIFY2(!other.empty(), listed.text.c_str());
+    auto op = g.call("workspace.open_project", args({{"session_id", Json(og.session)}, {"project_id", Json(other)}}));
+    QVERIFY2(!op.isError, op.text.c_str());
+    auto oc = g.call("arrangement.apply", args({{"session_id", Json(og.session)}, {"project_id", Json(other)}, {"base_revision", op.structured["revision"]},
+                                                {"changes", Json(JsonArray{args({{"track", Json("BASS")}, {"mute", Json(true)}})})}}));
+    QVERIFY2(!oc.isError, oc.text.c_str());
+    auto mismatch = g.call("evaluate.compare", with(target(og), {{"candidate_b", oc.structured["candidate_id"]}}));
+    QVERIFY(mismatch.isError && mismatch.text.find("mcp.inspect.candidate_mismatch") != std::string::npos);
+}
+
+void TestMcpEvaluation::uncertaintyMatchesSweep() {
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    const auto o = f.open("trio.mgl");
+    const auto& score = f.ws()->session(o.session)->open.at(o.project).project.score;
+    auto lib = analysis::sensitivitySweep(score, analysis::Perturbation::Transpose, 2);
+    QVERIFY(lib.ok());
+    auto r = f.call("evaluate.uncertainty", with(target(o), {{"perturbation", Json("transpose")}, {"steps", Json(2)}}));
+    expectAssessment(r);
+    const auto& rows = r.structured["rows"].asArray();
+    QCOMPARE(rows.size(), lib.value().rows.size());
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        QCOMPARE(rows[i]["metric"].asString(), lib.value().rows[i].metricId);
+        QCOMPARE(rows[i]["classification"].asString(), lib.value().rows[i].classification);
+        QVERIFY(std::abs(rows[i]["max_abs_change"].asDouble() - lib.value().rows[i].maxAbsChange) < 1e-12);
+        QCOMPARE(rows[i]["values"].size(), lib.value().rows[i].values.size());
+    }
+    QVERIFY(r.structured["confidence"]["known"].asInt() + r.structured["confidence"]["unknown"].asInt() == static_cast<std::int64_t>(rows.size()));
+    auto filtered = f.call("evaluate.uncertainty", with(target(o), {{"perturbation", Json("thin")}, {"ids", Json(JsonArray{Json("pitch.range_semitones")})}}));
+    expectAssessment(filtered);
+    QCOMPARE(filtered.structured["rows"].size(), std::size_t{1});
+    QVERIFY(f.call("evaluate.uncertainty", with(target(o), {{"perturbation", Json("tempo")}, {"steps", Json(7)}})).isError);
+}
+
+void TestMcpEvaluation::invalidScoreRejected() {
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    const auto o = f.open("trio.mgl");
+    auto* s = f.ws()->session(o.session);
+    // a candidate to compare against (made before the corruption)
+    auto c = f.call("arrangement.apply", with(target(o), {{"base_revision", Json(o.revision)},
+                                                          {"changes", Json(JsonArray{args({{"track", Json("LEAD")}, {"velocity_offset", Json(-5)}})})}}));
+    QVERIFY2(!c.isError, c.text.c_str());
+    const std::string cid = c.structured["candidate_id"].asString();
+    // corrupt the opened project's score: a pitch outside the MIDI range
+    auto& proj = s->open.at(o.project);
+    for (auto& t : proj.project.score.tracks)
+        if (t.name == "LEAD" && !t.notes.empty()) t.notes.front().pitch = 130;
+    proj.revision = mgl::revisionOf(proj.project);
+    QVERIFY(hasErrors(validateComposition(proj.project.score)));
+    const std::vector<std::pair<const char*, Json>> calls = {
+        {"evaluate.metrics", target(o)},
+        {"evaluate.diagnose", with(target(o), {{"metric", Json("pitch.range_semitones")}})},
+        {"evaluate.compare", with(target(o), {{"candidate_b", Json(cid)}})},
+        {"evaluate.uncertainty", with(target(o), {{"perturbation", Json("velocity")}})},
+    };
+    for (const auto& [tool, a] : calls) {
+        auto r = f.call(tool, a);
+        QVERIFY2(r.isError, tool);
+        QVERIFY2(r.text.find("mcp.evaluate.invalid_score") != std::string::npos, (std::string(tool) + " " + r.text).c_str());
+        QVERIFY2(r.text.find("score.invalid_pitch") != std::string::npos, r.text.c_str());
+    }
+    // the candidate (still valid) can be measured; comparing it as candidate_a against itself is fine
+    auto okCand = f.call("evaluate.metrics", with(target(o), {{"candidate_id", Json(cid)}, {"limit", Json(3)}}));
+    expectAssessment(okCand);
+    // the gate reports the error and does not refuse
+    auto g = f.call("evaluate.gate", target(o));
+    QVERIFY2(!g.isError, g.text.c_str());
+    QVERIFY(!g.structured["passed"].asBool());
+    bool found = false;
+    for (const auto& d : g.structured["diagnostics"].asArray()) found = found || d["code"].asString() == "score.invalid_pitch";
+    QVERIFY(found);
+}
+
+void TestMcpEvaluation::noAestheticClaim() {
+    mgtest::McpWorkspaceFixture f({{"trio.mgl", kTrio}});
+    const auto o = f.open("trio.mgl");
+    auto c = f.call("arrangement.apply", with(target(o), {{"base_revision", Json(o.revision)},
+                                                          {"changes", Json(JsonArray{args({{"track", Json("BASS")}, {"velocity_offset", Json(8)}})})}}));
+    QVERIFY2(!c.isError, c.text.c_str());
+    const std::string cid = c.structured["candidate_id"].asString();
+    const std::vector<std::pair<const char*, Json>> calls = {
+        {"evaluate.gate", target(o)},
+        {"evaluate.gate", with(target(o), {{"candidate_id", Json(cid)}})},
+        {"evaluate.metrics", with(target(o), {{"limit", Json(200)}})},
+        {"evaluate.metrics", with(target(o), {{"offset", Json(200)}, {"limit", Json(200)}})},
+        {"evaluate.diagnose", with(target(o), {{"metric", Json("texture.polyphony_mean")}})},
+        {"evaluate.compare", with(target(o), {{"candidate_b", Json(cid)}})},
+        {"evaluate.uncertainty", with(target(o), {{"perturbation", Json("tempo")}, {"steps", Json(1)}})},
+    };
+    for (const auto& [tool, a] : calls) {
+        auto r = f.call(tool, a);
+        QVERIFY2(!r.isError, (std::string(tool) + " " + r.text).c_str());
+        const std::string dump = r.structured.dump();
+        QVERIFY2(qualityWord(dump).empty(), (std::string(tool) + ": '" + qualityWord(dump) + "'").c_str());
+        if (std::string(tool) != "evaluate.gate") QVERIFY(!r.structured["assessment"]["aesthetic_judgement"].asBool(true));
+    }
+    // the gate on a candidate uses its project's locks as reference
+    auto gc = f.call("evaluate.gate", with(target(o), {{"candidate_id", Json(cid)}}));
+    QCOMPARE(gc.structured["lock_reference"].asString(), std::string("project"));
+}
+
+QTEST_MAIN(TestMcpEvaluation)
+#include "test_mcp_evaluation.moc"
