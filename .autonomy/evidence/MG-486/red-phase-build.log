@@ -1,0 +1,18 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_consent_policy
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/tests/CMakeLists.txt
+  test_consent_policy.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\unit\test_consent_policy.cpp(7,1): error C1083: Cannot open include file: 'midigenesis/ai/consent_policy.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_consent_policy.vcxproj]
+  mocs_compilation_Release.cpp
+  Generating Code...
+
+# Full Release build before implementation (same session): errors
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\core_standalone\provider_routing_check.cpp(6,1): error C1083: Cannot open include file: 'midigenesis/ai/consent_policy.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\provider_routing_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\tests\gui\test_provider_entrypoints.cpp(15,1): error C1083: Cannot open include file: 'midigenesis/ai/consent_policy.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\tests\test_provider_entrypoints.vcxproj]

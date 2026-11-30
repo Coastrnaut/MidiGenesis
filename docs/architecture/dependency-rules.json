@@ -48,6 +48,12 @@
        "make_(?:shared|unique)\\s*<\\s*(?:[A-Za-z_]\\w*::)*(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\b"
      ],
      "skip_preprocessor": true,
+     "adr": "0007-unified-provider-factory"},
+    {"id": "consent-grant-user-sites-only", "paths": ["src", "tests/tools"],
+     "allow": ["src/qt/consent.cpp", "src/gui/consentdialog.cpp", "src/gui/mainwindow.cpp", "src/gui/composer_session.cpp",
+               "src/gui/provider_studio.cpp", "tests/tools/provider_smoke_lib.cpp"],
+     "patterns": ["(?:\\.|->)\\s*grant\\s*\\("],
+     "skip_preprocessor": true,
      "adr": "0007-unified-provider-factory"}
   ]
 }

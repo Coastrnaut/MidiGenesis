@@ -49,6 +49,28 @@ to another provider by itself. Every dispatch records the profile, the requested
 reported. The routing table is stored in your user settings. Editing it in the studio comes with the provider
 routing workspace (MG-485+).
 
+### Consent on every path (MG-486)
+
+One rule decides whether MidiGenesis must ask before contacting a model server. It covers composing, composer
+sessions, the provider studio check, the Models panel connection test and model lists.
+
+- Claude always needs your consent for its destination and model.
+- A compatible server on another computer always needs it.
+- A server on this computer (loopback, for example LM Studio at `127.0.0.1`) needs no consent by default, because
+  the request does not leave the computer. A local server can still forward requests elsewhere. If you want to be
+  asked for local servers too, tick **Ask before contacting model servers on this computer** in the Models panel.
+  The setting is saved with your provider settings, and local servers are then treated exactly like remote ones.
+
+Status checks and model lists are not exempt, because they contact the server too. Without consent nothing is sent.
+Composing asks you with the consent dialog. A check or model list that has no consent is refused, and the reason is
+shown.
+
+When you revoke consent, the request in flight is cancelled and queued requests never start. Granting consent again
+does not reopen work that was already refused. That work starts again only when you start it. A "this session"
+answer is forgotten when MidiGenesis closes. Reopening a project or resuming a task never grants consent on your
+behalf. Only your answer in the consent dialog does, which the architecture check enforces (rule
+`consent-grant-user-sites-only`).
+
 ## Claude API keys from a key file (MG-169/MG-172 amendment)
 
 Besides Windows Credential Manager, the studio can read Claude API keys from a plain-text key file that

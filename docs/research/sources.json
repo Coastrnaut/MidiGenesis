@@ -4858,6 +4858,30 @@
       "informs": [
         "MG-319"
       ]
+    },
+    {
+      "id": "S435",
+      "category": "legal-license",
+      "title": "How should we obtain, record and manage consent?",
+      "authors": "Information Commissioner's Office (UK)",
+      "year": "living document",
+      "venue": "ico.org.uk UK GDPR guidance and resources",
+      "doi": "none",
+      "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/consent/how-should-we-obtain-record-and-manage-consent/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-486 research)",
+      "claim": "Consent must be specific and granular (separate opt-ins per purpose), cannot be assumed from silence, inactivity, pre-ticked boxes or default settings, must be recorded (who, when, what they were told), must be as easy to withdraw as to give, and processing stops as soon as possible after withdrawal; refreshing consent means asking again.",
+      "locator": "Sections on granular and specific consent, recording consent, withdrawing consent, and refreshing consent",
+      "limitations": "Regulator guidance on personal-data processing under UK GDPR, not a rule for software design; MidiGenesis uses it only as a design reference for affirmative, revocable, per-destination network consent. No compliance claim is made.",
+      "provenance_license": "Official guidance paraphrased; one short quotation at most; nothing copied.",
+      "decision": "MG-486: one consent rule for every provider path including status checks and model listing (no assumed consent for 'harmless' actions); revocation permanently closes the affected chain; resume never grants or restores consent; the loopback exemption is an explicit, persisted user setting.",
+      "design_hypothesis": "Musicians trust provider use more when consent is per destination and model, never implied by a status check or by reopening a project, and withdrawal takes effect immediately.",
+      "alternatives": "Exempt status checks (rejected: they still contact the destination); let a re-grant reopen running chains (rejected: autonomous work could resume after a revoke without notice).",
+      "test": "tests/qt/test_consent_gate.cpp everyEntryPointSendsNothingWithoutConsent, revocationIsFinalEvenAfterRegrant, resumeNeverReauthorizes, modelListingNeedsConsentUnderRequire.",
+      "informs": [
+        "MG-486"
+      ]
     }
   ],
   "feature_map": {
@@ -6154,6 +6178,11 @@
         "S371",
         "S372",
         "S373"
+      ]
+    },
+    "MG-486": {
+      "sources": [
+        "S435"
       ]
     }
   },

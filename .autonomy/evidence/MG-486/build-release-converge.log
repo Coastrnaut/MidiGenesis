@@ -1,0 +1,48 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  -- GLOB mismatch!
+  The following files were added:
+    +C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/tests/gui/test_payload_inspector_dialog.cpp
+  -- GLOB mismatch!
+  The following files were added:
+    +C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/tests/qt/test_payload_inspector.cpp
+  1>Checking Build System
+  CMake is re-running because C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/build/windows-msvc/CMakeFiles/generate.stamp is out-of-date.
+    the file 'C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/build/windows-msvc/CMakeFiles/cmake.verify_globs'
+    is newer than 'C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/build/windows-msvc/CMakeFiles/generate.stamp.depend'
+    result='-1'
+  -- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+  -- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+  -- Configuring done (5.1s)
+  -- Generating done (33.1s)
+  -- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/build/windows-msvc
+  1>
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\Release\mg_core.lib
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\sample_extension.exe
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>Automatic MOC and UIC for target test_provider_entrypoints
+  test_provider_entrypoints.cpp
+  test_provider_entrypoints.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\test_provider_entrypoints.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  1>
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\adversarial_worker.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\Release\mg_core.lib
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\sample_extension.exe
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>Automatic MOC and UIC for target test_consent_gate
+  test_consent_gate.cpp
+  test_consent_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-affc32dbd8c493710\build\windows-msvc\Release\test_consent_gate.exe

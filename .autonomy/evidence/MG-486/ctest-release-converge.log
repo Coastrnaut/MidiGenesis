@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/build/windows-msvc
+    Start 257: test_provider_entrypoints
+    Start 222: test_consent_gate
+1/2 Test #222: test_consent_gate ................   Passed    0.10 sec
+2/2 Test #257: test_provider_entrypoints ........   Passed    1.02 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.09 sec

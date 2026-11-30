@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/netpolicy.h"
 
@@ -33,13 +34,16 @@ struct LlmEndpointConfig {
     double temperature = 0.7;
     double topP = 0.9;
     NetworkSettings network;    // MG-139: defaults to Offline; callers opt in explicitly
-    ConsentCheck consent;       // MG-171: required for non-loopback (remote) endpoints; loopback needs none
+    ConsentCheck consent;       // MG-171/MG-486: required when consentRequired(...) says so (see consentPolicy)
     // MG-178 (trailing so existing aggregate initialisers keep working):
     int contextTokens = 0;               // the model's context length as configured by the user; 0 = unknown (no check)
     bool supportsTools = true;           // false: requests with tools are refused as unsupported before sending
     bool supportsStructuredOutput = true;// false: requests with an output schema are refused as unsupported
     SecretSource apiToken;               // optional bearer token (LM Studio "Require Authentication")
     HostResolver resolver;               // empty -> system resolver; used only for names the policy admitted
+    // MG-486: the explicit consent policy. Loopback endpoints need consent only under LoopbackConsent::Require; the
+    // adapter's capabilities, its send check and model listing all apply mg::ai::consentRequired.
+    mg::ai::ConsentPolicy consentPolicy;
 };
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter. The MG-139 policy is evaluated

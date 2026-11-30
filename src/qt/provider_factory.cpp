@@ -47,6 +47,15 @@ std::unique_ptr<ModelProvider> realAdapter(const AdapterSpec& s) {
 
 Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
 
+// MG-486: what an entry point does, for the consent rule (which never exempts any action) and diagnostics.
+ProviderAction actionFor(ProviderEntryPoint e) {
+    switch (e) {
+        case ProviderEntryPoint::ProviderStudioCheck:
+        case ProviderEntryPoint::ModelsConnectionTest: return ProviderAction::StatusCheck;
+        default: return ProviderAction::Generate;
+    }
+}
+
 }  // namespace
 
 std::string entryPointName(ProviderEntryPoint e) {
@@ -142,9 +151,15 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     std::unique_ptr<ModelProvider> adapter = builder ? builder(spec) : realAdapter(spec);
     if (!adapter) return fail("factory.adapter_null", "the adapter builder returned no adapter");
 
-    // MG-171: a provider that requires consent needs a gate or an embedded consent check; loopback local needs none.
+    // MG-171/MG-486: one rule decides whether consent is required: the adapter's capabilities or, independently of the
+    // adapter (a substituted adapter cannot weaken it), mg::ai::consentRequired under the configured consent policy.
+    // Status checks get no exemption. A required consent needs a gate or an embedded consent check.
     const bool embedded = o.claude ? static_cast<bool>(o.claude->consent) : static_cast<bool>(o.local->consent);
-    if (adapter->capabilities().requiresConsent && !o.consentStore && !embedded)
+    const bool remote = o.claude ? true : !endpointIsLoopback(o.local->baseUrl);
+    const mg::ai::ConsentPolicy consentPolicy = o.local ? o.local->consentPolicy : mg::ai::ConsentPolicy{};
+    const bool consentRequired =
+        adapter->capabilities().requiresConsent || mg::ai::consentRequired(spec.kind, remote, consentPolicy, actionFor(o.entry));
+    if (consentRequired && !o.consentStore && !embedded)
         return fail("factory.consent_missing",
                     "this provider needs network consent for its destination and model, and no consent source was supplied; nothing was sent");
 
@@ -173,7 +188,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         push(std::move(g), "inner_guard");
     }
     if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
-    if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest), "consent_gate");
+    if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest, consentRequired), "consent_gate");
     {
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
@@ -201,6 +216,8 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     rec.kind = spec.kind;
     rec.layers = chain->layers_;
     rec.mockAdapter = mockAdapter;
+    rec.consentRequired = consentRequired;
+    rec.consentSource = !consentRequired ? "none" : o.consentStore ? "gate" : "embedded";
     {
         std::lock_guard lock(m_);
         if (observer_) observer_(rec);

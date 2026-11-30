@@ -1,8 +1,9 @@
-// MG-483/MG-484 Qt-free check: provider profiles and role routing link and run against mg_core alone (built and run
+// MG-483/MG-484/MG-486 Qt-free check: provider profiles and role routing link and run against mg_core alone (built and run
 // in every preset, including the core-only one). Mock providers only; never a real model.
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/orchestration/routing.h"
@@ -56,6 +57,13 @@ int main() {
     check(r.record.requestedModel == "qwen/qwen3.8-27b" && r.record.responseModel == "reported", "dispatch record models");
     auto off = d.dispatch("melody_specialist", "verse.melody", req);
     check(!off.response.ok && off.record.offline && mock.calls() == 1, "offline sends nothing");
+
+    // MG-486: the consent rule is Qt-free; loopback is exempt by default and gated under "require"; no action exempts.
+    const ConsentPolicy require{LoopbackConsent::Require};
+    check(!consentRequired(ProviderKind::LocalCompatible, false, ConsentPolicy{}), "loopback exempt by default");
+    check(consentRequired(ProviderKind::LocalCompatible, false, require, ProviderAction::ModelList), "loopback require gates model list");
+    check(consentRequired(ProviderKind::Claude, true, ConsentPolicy{}, ProviderAction::StatusCheck), "status check needs consent");
+    check(parseLoopbackConsent("garbage") == LoopbackConsent::Require, "fail-closed parse");
 
     if (failures) return 1;
     std::printf("provider_routing_check: OK\n");
