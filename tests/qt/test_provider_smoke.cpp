@@ -321,6 +321,9 @@ void TestProviderSmoke::acceptedRunIsWithinScopeAndKeyFree() {
     QCOMPARE(e.local.outcome, QString("accepted"));
     QCOMPARE(e.local.model, QString(mgsmoke::kApprovedLocalModel));
     QCOMPARE(e.local.sends.at(0).reasoningTokens, 500);
+    QVERIFY(e.local.sends.at(0).reasoningReported);
+    QVERIFY(!e.claude.sends.at(0).reasoningReported);  // the Messages API reports no separate reasoning count
+    QCOMPARE(e.local.listingsSent, 1);
     QCOMPARE(local.requests.size(), 2);
     QVERIFY(e.baseline.notes > 0);
     QCOMPARE(e.keyMaterialScan, QString("clean"));

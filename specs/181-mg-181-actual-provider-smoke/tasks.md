@@ -37,8 +37,8 @@ Tests are requested (test-first; spec User Story 3, FR-011). Red-phase log befor
 ## Phase 6: Polish and evidence
 
 - [X] T013 Document "Real provider smoke (MG-181)" in docs/guides/provider-operations.md
-- [ ] T014 Build Debug and Release (/W4 /WX), run full `ctest --preset windows-msvc-release` and `ctest --preset windows-msvc-core-debug`; logs to .autonomy/evidence/MG-181/
-- [ ] T015 Run provider_smoke once for real; evidence under .autonomy/evidence/MG-181/real-smoke/<UTC>/; verify scan clean, `cmdkey /list` has no test targets, no leftover processes (SC-001..SC-003)
+- [X] T014 Build Debug and Release (/W4 /WX), run full `ctest --preset windows-msvc-release` and `ctest --preset windows-msvc-core-debug`; logs to .autonomy/evidence/MG-181/
+- [X] T015 Run provider_smoke once for real; evidence under .autonomy/evidence/MG-181/real-smoke/<UTC>/; verify scan clean, `cmdkey /list` has no test targets, no leftover processes (SC-001..SC-003)
 
 ## Dependencies
 
@@ -52,3 +52,8 @@ T002 with T003; T004 with T005 (different files).
 ## Implementation strategy
 
 MVP = US3 + US1 (guarded Claude smoke); US2 adds the local column; the real run happens once, last.
+
+## Phase 7: Convergence
+
+- [X] T016 Count the local model listing in the local section's requests-sent figure in tests/tools/provider_smoke_lib.cpp, with a test assertion in tests/qt/test_provider_smoke.cpp, per FR-009 (partial)
+- [X] T017 Record whether reasoning tokens were reported (Claude reports none separately) and show "not reported" instead of 0 in tests/tools/provider_smoke_lib.cpp, per FR-009 (partial)
