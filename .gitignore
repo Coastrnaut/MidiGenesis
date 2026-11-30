@@ -72,6 +72,10 @@ out/
 CMakeUserPresets.json
 *.mgproj.tmp
 __pycache__/
+# MG-294: SoundFonts and rendered audio are never committed (user-installed / regenerable)
+*.sf2
+*.sf3
+*.wav
 
 # Gate evidence logs are tracked
 !.autonomy/**/*.log

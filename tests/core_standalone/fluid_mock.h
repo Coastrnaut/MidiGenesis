@@ -1,0 +1,111 @@
+#pragma once
+// MG-294 in-process mock of the FluidSynth entry-point table (original test code, no FluidSynth needed).
+// Records calls and produces a deterministic signal: every sounding (channel, key) adds a square wave whose
+// period depends on the key, so active notes are audible as non-silent output and silence means no voices.
+#include <cstring>
+#include <map>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "midigenesis/export/fluidsynth.h"
+
+namespace mgtest {
+
+struct FluidMockState {
+    std::map<std::string, double> num;
+    std::map<std::string, int> ints;
+    std::vector<std::pair<int, int>> programs;  // (channel, program)
+    std::vector<std::pair<int, int>> banks;     // (channel, bank)
+    std::vector<std::string> sfloaded;
+    int noteOns = 0, noteOffs = 0, ccs = 0, bends = 0;
+    std::set<std::pair<int, int>> sounding;
+    std::set<int> channelsWithNotes;
+    long long frame = 0;
+    int liveSynths = 0, liveSettings = 0;
+    bool failSfload = false, failSynth = false;
+    std::string version = "2.6.3-mock";
+};
+inline FluidMockState& mockState() { static FluidMockState s; return s; }
+inline void resetMock() { mockState() = FluidMockState{}; }
+
+namespace detail {
+inline int g_settingsToken = 0, g_synthToken = 0;
+inline void* newSettings() { ++mockState().liveSettings; return &g_settingsToken; }
+inline void deleteSettings(void*) { --mockState().liveSettings; }
+inline int setnum(void*, const char* k, double v) { mockState().num[k] = v; return 0; }
+inline int setint(void*, const char* k, int v) { mockState().ints[k] = v; return 0; }
+inline void* newSynth(void*) {
+    if (mockState().failSynth) return nullptr;
+    ++mockState().liveSynths;
+    return &g_synthToken;
+}
+inline void deleteSynth(void*) { --mockState().liveSynths; }
+inline int sfload(void*, const char* path, int) {
+    if (mockState().failSfload) return -1;
+    mockState().sfloaded.push_back(path);
+    return 1;
+}
+inline int programChange(void*, int ch, int p) { mockState().programs.push_back({ch, p}); return 0; }
+inline int bankSelect(void*, int ch, int b) { mockState().banks.push_back({ch, b}); return 0; }
+inline int noteon(void*, int ch, int key, int vel) {
+    ++mockState().noteOns;
+    mockState().channelsWithNotes.insert(ch);
+    if (vel > 0) mockState().sounding.insert({ch, key}); else mockState().sounding.erase({ch, key});
+    return 0;
+}
+inline int noteoff(void*, int ch, int key) { ++mockState().noteOffs; mockState().sounding.erase({ch, key}); return 0; }
+inline int cc(void*, int, int, int) { ++mockState().ccs; return 0; }
+inline int pitchBend(void*, int, int) { ++mockState().bends; return 0; }
+inline int writeFloat(void*, int len, void* l, int loff, int lincr, void* r, int roff, int rincr) {
+    auto* lo = static_cast<float*>(l);
+    auto* ro = static_cast<float*>(r);
+    auto& s = mockState();
+    for (int i = 0; i < len; ++i) {
+        float v = 0.0f;
+        for (const auto& [ch, key] : s.sounding) {
+            long long period = 20 + key;
+            v += ((s.frame / (period / 2)) % 2 == 0) ? 0.05f : -0.05f;
+        }
+        lo[loff + i * lincr] = v;
+        ro[roff + i * rincr] = v;
+        ++s.frame;
+    }
+    return 0;
+}
+inline const char* versionStr() { return mockState().version.c_str(); }
+}  // namespace detail
+
+// Resolver used with exporter::bindFluidApi; `omit` drops one symbol to simulate an incomplete library.
+inline void* mockResolve(const char* name, const std::string& omit = {}) {
+    if (!omit.empty() && omit == name) return nullptr;
+    using namespace detail;
+    const std::map<std::string, void*> table = {
+        {"new_fluid_settings", reinterpret_cast<void*>(&newSettings)},
+        {"delete_fluid_settings", reinterpret_cast<void*>(&deleteSettings)},
+        {"fluid_settings_setnum", reinterpret_cast<void*>(&setnum)},
+        {"fluid_settings_setint", reinterpret_cast<void*>(&setint)},
+        {"new_fluid_synth", reinterpret_cast<void*>(&newSynth)},
+        {"delete_fluid_synth", reinterpret_cast<void*>(&deleteSynth)},
+        {"fluid_synth_sfload", reinterpret_cast<void*>(&sfload)},
+        {"fluid_synth_program_change", reinterpret_cast<void*>(&programChange)},
+        {"fluid_synth_bank_select", reinterpret_cast<void*>(&bankSelect)},
+        {"fluid_synth_noteon", reinterpret_cast<void*>(&noteon)},
+        {"fluid_synth_noteoff", reinterpret_cast<void*>(&noteoff)},
+        {"fluid_synth_cc", reinterpret_cast<void*>(&cc)},
+        {"fluid_synth_pitch_bend", reinterpret_cast<void*>(&pitchBend)},
+        {"fluid_synth_write_float", reinterpret_cast<void*>(&writeFloat)},
+        {"fluid_version_str", reinterpret_cast<void*>(&versionStr)},
+    };
+    auto it = table.find(name);
+    return it == table.end() ? nullptr : it->second;
+}
+
+inline std::shared_ptr<const mg::exporter::FluidApi> mockApi(const std::string& omit = {}) {
+    auto api = std::make_shared<mg::exporter::FluidApi>();
+    mg::exporter::bindFluidApi(*api, [&](const char* n) { return mockResolve(n, omit); });
+    return api;
+}
+
+}  // namespace mgtest

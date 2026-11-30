@@ -1,0 +1,246 @@
+// MG-294 run-time loader and backend resolution, using original substitute libraries (fake_fluidsynth*.dll) so no
+// FluidSynth is needed: every fallback cause (FR-004, SC-002) yields the oscillator with its own code, an approved
+// SoundFont selects the sampled backend, settings persist, the user-local approval manifest is written only by an
+// explicit call, the library is released when no longer referenced, and playback accepts the backend.
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+#include <cmath>
+#include <utility>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/qt/fluidsynth_loader.h"
+#include "midigenesis/qt/playback.h"
+
+using namespace mg;
+using namespace mg::qt;
+
+namespace {
+QString writeSf(const QTemporaryDir& d, const QString& name, const QByteArray& extra = "payload") {
+    QByteArray b("RIFF");
+    quint32 n = static_cast<quint32>(4 + extra.size());
+    b.append(reinterpret_cast<const char*>(&n), 4);
+    b.append("sfbk");
+    b.append(extra);
+    QFile f(d.filePath(name));
+    if (!f.open(QIODevice::WriteOnly)) return {};
+    f.write(b);
+    f.close();
+    return d.filePath(name);
+}
+QString sha(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return QString::fromStdString(sha256Hex(f.readAll().toStdString()));
+}
+Composition piece() {
+    gen::ComposeRequest r;
+    r.preset = "synthwave";
+    r.form = "intro:2";
+    r.seed = 9;
+    return gen::composeSong(r).value();
+}
+bool moduleLoaded(const QString& path) {
+    const QString native = QDir::toNativeSeparators(path);
+    return GetModuleHandleW(reinterpret_cast<LPCWSTR>(native.utf16())) != nullptr;
+}
+}  // namespace
+
+class TestFluidSynthLoader : public QObject {
+    Q_OBJECT
+private slots:
+    void loadsSubstituteLibrary() {
+        auto lib = FluidSynthLibrary::load(MG_FAKE_FLUIDSYNTH);
+        QVERIFY2(lib.ok(), lib.ok() ? "" : lib.error().message.c_str());
+        QCOMPARE(lib.value()->version(), QString("2.9.0-mgfake"));
+        QVERIFY(lib.value()->api()->missing().empty());
+        QVERIFY(moduleLoaded(MG_FAKE_FLUIDSYNTH));
+    }
+
+    void libraryReleasedWhenUnreferenced() {
+        std::shared_ptr<const exporter::FluidApi> api;
+        {
+            auto lib = FluidSynthLibrary::load(MG_FAKE_FLUIDSYNTH).value();
+            api = lib->api();
+        }
+        QVERIFY(moduleLoaded(MG_FAKE_FLUIDSYNTH));  // the table keeps the module alive
+        api.reset();
+        QVERIFY(!moduleLoaded(MG_FAKE_FLUIDSYNTH));
+    }
+
+    void loadRefusals() {
+        QTemporaryDir d;
+        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load("").error().code), QString("fluidsynth.not_configured"));
+        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load("libfluidsynth-3.dll").error().code), QString("fluidsynth.library_missing"));
+        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(d.filePath("none.dll")).error().code), QString("fluidsynth.library_missing"));
+        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(d.path()).error().code), QString("fluidsynth.library_missing"));
+        QFile txt(d.filePath("notalib.dll"));
+        QVERIFY(txt.open(QIODevice::WriteOnly));
+        txt.write("this is not a library");
+        txt.close();
+        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(d.filePath("notalib.dll")).error().code), QString("fluidsynth.load_failed"));
+        // Images that would make Windows show a "Bad Image" dialog are refused before LoadLibrary is called.
+        QByteArray mzOnly("MZ");
+        mzOnly.append(QByteArray(200, '\0'));
+        QByteArray x86 = mzOnly;
+        x86[60] = static_cast<char>(static_cast<unsigned char>(0x80));
+        x86.replace(0x80, 6, QByteArray("PE\0\0\x4c\x01", 6));  // IMAGE_FILE_MACHINE_I386
+        QByteArray truncated = x86;
+        truncated[0x84] = char(0x64);
+        truncated[0x85] = static_cast<char>(static_cast<unsigned char>(0x86));  // looks like x64 ...
+        truncated.truncate(0x86);      // ... but has no optional header or sections
+        for (const auto& [name, bytes] : {std::pair<const char*, QByteArray>{"mzonly.dll", mzOnly}, {"x86.dll", x86}, {"truncated.dll", truncated}}) {
+            QFile f(d.filePath(name));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(bytes);
+            f.close();
+            QElapsedTimer t;
+            t.start();
+            auto r = FluidSynthLibrary::load(d.filePath(name));
+            QCOMPARE(QString::fromStdString(r.error().code), QString("fluidsynth.load_failed"));
+            QVERIFY(t.elapsed() < 5000);  // typed error, never a blocking system dialog
+        }
+        auto inc = FluidSynthLibrary::load(MG_FAKE_FLUIDSYNTH_INCOMPLETE);
+        QCOMPARE(QString::fromStdString(inc.error().code), QString("fluidsynth.entry_points_missing"));
+        QVERIFY(QString::fromStdString(inc.error().message).contains("fluid_synth_write_float"));
+        QVERIFY(!moduleLoaded(MG_FAKE_FLUIDSYNTH_INCOMPLETE));  // released after the refusal
+        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(MG_FAKE_FLUIDSYNTH_OLD).error().code), QString("fluidsynth.version_unsupported"));
+    }
+
+    void settingsPersist() {
+        QTemporaryDir d;
+        QSettings s(d.filePath("s.ini"), QSettings::IniFormat);
+        AudioBackendSettings a = AudioBackendSettings::load(s);
+        QVERIFY(!a.configured());  // default: oscillator
+        a.library = "C:/fs/libfluidsynth-3.dll";
+        a.soundFont = "C:/sf/gm.sf2";
+        a.gain = 0.8;
+        a.save(s);
+        QSettings s2(d.filePath("s.ini"), QSettings::IniFormat);
+        auto b = AudioBackendSettings::load(s2);
+        QCOMPARE(b.library, a.library);
+        QCOMPARE(b.soundFont, a.soundFont);
+        QCOMPARE(b.gain, 0.8);
+        QVERIFY(b.configured());
+        b.gain = 50;
+        b.save(s2);
+        QCOMPARE(AudioBackendSettings::load(s2).gain, 2.0);  // clamped
+    }
+
+    void everyFallbackCauseHasItsOwnReason() {
+        QTemporaryDir d;
+        const QString manifest = d.filePath("soundfonts.json");
+        QString good = writeSf(d, "good.sf2");
+        QString failing = writeSf(d, "failing.sf2", "FAILLOAD");
+        QString unapproved = writeSf(d, "other.sf2", "different");
+        auto info = exporter::inspectSoundFont(good.toStdString()).value();
+        QVERIFY(recordSoundFontApproval(manifest, info, "MIT", "owner").ok());
+        auto finfo = exporter::inspectSoundFont(failing.toStdString()).value();
+        QVERIFY(recordSoundFontApproval(manifest, finfo, "MIT", "owner").ok());
+        QFile bad(d.filePath("bad.sf2"));
+        QVERIFY(bad.open(QIODevice::WriteOnly));
+        bad.write(QByteArray(64, 'z'));
+        bad.close();
+        QFile txt(d.filePath("notalib.dll"));
+        QVERIFY(txt.open(QIODevice::WriteOnly));
+        txt.write("x");
+        txt.close();
+
+        struct Case { QString lib, sf, code; };
+        const QList<Case> cases = {
+            {"", "", "fluidsynth.not_configured"},
+            {d.filePath("missing.dll"), good, "fluidsynth.library_missing"},
+            {d.filePath("notalib.dll"), good, "fluidsynth.load_failed"},
+            {MG_FAKE_FLUIDSYNTH_INCOMPLETE, good, "fluidsynth.entry_points_missing"},
+            {MG_FAKE_FLUIDSYNTH_OLD, good, "fluidsynth.version_unsupported"},
+            {MG_FAKE_FLUIDSYNTH, d.filePath("absent.sf2"), "soundfont.missing"},
+            {MG_FAKE_FLUIDSYNTH, d.filePath("bad.sf2"), "soundfont.invalid"},
+            {MG_FAKE_FLUIDSYNTH, unapproved, "soundfont.unapproved"},
+            {MG_FAKE_FLUIDSYNTH, failing, "soundfont.load_failed"},
+        };
+        QSet<QString> codes;
+        for (const auto& c : cases) {
+            AudioBackendSettings s;
+            s.library = c.lib;
+            s.soundFont = c.sf;
+            auto r = resolveBackend(s, {manifest});
+            QVERIFY2(!r.usingFluidSynth, qPrintable(c.code));
+            QCOMPARE(r.code, c.code);
+            QVERIFY(!r.reason.isEmpty());
+            QCOMPARE(QString::fromStdString(r.backend->name()), QString(audio::kInstrumentSetId));
+            codes.insert(r.code);
+        }
+        QCOMPARE(codes.size(), 9);  // SC-002
+        // Unapproved reason names the fingerprint; the SoundFont is never loaded.
+        AudioBackendSettings u;
+        u.library = MG_FAKE_FLUIDSYNTH;
+        u.soundFont = unapproved;
+        QVERIFY(resolveBackend(u, {manifest}).reason.contains(sha(unapproved).left(12)));
+    }
+
+    void approvedSoundFontSelectsSampledBackend() {
+        QTemporaryDir d;
+        const QString manifest = d.filePath("soundfonts.json");
+        QString good = writeSf(d, "good.sf2");
+        AudioBackendSettings s;
+        s.library = MG_FAKE_FLUIDSYNTH;
+        s.soundFont = good;
+        QCOMPARE(resolveBackend(s, {manifest}).code, QString("soundfont.unapproved"));  // no approval yet
+        QVERIFY(!QFile::exists(manifest));                                                // nothing written implicitly
+        auto info = exporter::inspectSoundFont(good.toStdString()).value();
+        QCOMPARE(recordSoundFontApproval(manifest, info, "", "owner").error().code, std::string("soundfont.bad_entry"));
+        QCOMPARE(recordSoundFontApproval(manifest, info, "MIT", "").error().code, std::string("soundfont.bad_entry"));
+        QVERIFY(recordSoundFontApproval(manifest, info, "MIT", "owner").ok());
+        QVERIFY(recordSoundFontApproval(manifest, info, "MIT", "owner").ok());  // idempotent
+        QFile mf(manifest);
+        QVERIFY(mf.open(QIODevice::ReadOnly));
+        auto parsed = exporter::parseSoundFontManifest(mf.readAll().toStdString());
+        QVERIFY(parsed.ok());
+        QCOMPARE(parsed.value().size(), std::size_t(1));
+        auto r = resolveBackend(s, {QString(MG_FIXTURE_DIR) + "/../../models/manifests/soundfonts.json", manifest});
+        QVERIFY2(r.usingFluidSynth, qPrintable(r.reason));
+        QCOMPARE(r.code, QString("fluidsynth.ok"));
+        QCOMPARE(r.fluidVersion, QString("2.9.0-mgfake"));
+        QCOMPARE(r.soundFontSha256, sha(good));
+        QVERIFY(QString::fromStdString(r.backend->name()).startsWith("fluidsynth-2.9.0-mgfake/good.sf2#"));
+        auto c = piece();
+        auto buf = r.backend->render(c, {});
+        QVERIFY(buf.ok());
+        double peak = 0;
+        for (float v : buf.value().samples) peak = std::max(peak, std::abs(double(v)));
+        QVERIFY(peak > 0.001);
+        // A changed file is no longer approved.
+        writeSf(d, "good.sf2", "changed");
+        QCOMPARE(resolveBackend(s, {manifest}).code, QString("soundfont.unapproved"));
+    }
+
+    void playbackUsesTheBackend() {
+        QTemporaryDir d;
+        const QString manifest = d.filePath("soundfonts.json");
+        QString good = writeSf(d, "good.sf2");
+        QVERIFY(recordSoundFontApproval(manifest, exporter::inspectSoundFont(good.toStdString()).value(), "MIT", "owner").ok());
+        AudioBackendSettings s;
+        s.library = MG_FAKE_FLUIDSYNTH;
+        s.soundFont = good;
+        auto r = resolveBackend(s, {manifest});
+        QVERIFY(r.usingFluidSynth);
+        PreviewPlayer p;
+        QVERIFY(p.load(piece(), {}, r.backend.get()).ok());
+        QVERIFY(p.duration() > 1.0);
+        QVERIFY(p.load(piece(), {}, nullptr).ok());  // oscillator
+    }
+};
+
+QTEST_GUILESS_MAIN(TestFluidSynthLoader)
+#include "test_fluidsynth_loader.moc"

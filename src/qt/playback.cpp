@@ -63,9 +63,11 @@ QAudioFormat PreviewPlayer::format(int sampleRate, int channels) {
     return f;
 }
 
-Status PreviewPlayer::load(const Composition& c, const audio::RenderOptions& opt) {
+Status PreviewPlayer::load(const Composition& c, const audio::RenderOptions& opt) { return load(c, opt, nullptr); }
+
+Status PreviewPlayer::load(const Composition& c, const audio::RenderOptions& opt, const exporter::SynthBackend* backend) {
     stop();
-    auto buf = audio::render(c, opt);
+    auto buf = backend ? backend->render(c, opt) : audio::render(c, opt);
     if (!buf) return buf.error();
     QByteArray pcm(static_cast<qsizetype>(buf.value().samples.size() * 2), 0);
     auto* out = reinterpret_cast<qint16*>(pcm.data());
