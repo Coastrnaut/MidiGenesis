@@ -1924,6 +1924,109 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Informs: MG-308
 
 
+### Round 3 workspace service and concurrency sources (MG-322..MG-326) (9)
+
+Added 2026-11-30 for the workspace service API, SQLite adapter, single writer queue, per-project locking and read models; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S470** The Qt Company (living document (Qt 6)). *QSqlDatabase Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qsqldatabase.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)).
+
+- Claim (Detailed Description; addDatabase() and removeDatabase() warnings; setConnectOptions()): A QSqlDatabase instance may only be accessed by the thread that created it (Qt 6.8 adds moveToThread). A connection is identified by its connection name, adding a connection under an existing name replaces it, and removeDatabase() must not be called while queries on it are open. Connect options are driver-specific and only take effect when set before open().
+- Limitations / opposing findings: Living document; describes Qt's wrapper, not SQLite locking.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Thread-owned connections plus a single writer thread avoid undefined cross-thread use of Qt Sql objects.
+- Alternatives: One shared connection guarded by a mutex (rejected: Qt forbids cross-thread use); moveToThread (rejected: needs Qt 6.8 and still one user at a time).
+- Test: tests/qt/test_workspace_sqlite.cpp threadAffinity; tests/qt/test_workspace_writer.cpp
+- Decision: MG-323/MG-324: every SqliteWorkspaceStore connection gets a unique name, is created, used and removed on one thread (the writer thread or the reader's own thread); a use from another thread is refused with ws.store.thread.
+- Informs: MG-323, MG-324
+
+**S471** The Qt Company (living document (Qt 6)). *SQL Database Drivers (Qt 6), section QSQLITE for SQLite (Version 3 and above)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/sql-driver.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)).
+
+- Claim (QSQLITE for SQLite (Version 3 and above): connection options table): The QSQLITE driver accepts QSQLITE_BUSY_TIMEOUT (busy handler timeout in milliseconds), QSQLITE_OPEN_READONLY (open read-only; fails if the file does not exist), QSQLITE_OPEN_URI, QSQLITE_OPEN_NOFOLLOW (refuse a symbolic-link filename) and others; Qt bundles SQLite 3 unless built against the system library.
+- Limitations / opposing findings: Living document; no default busy timeout is stated, so the adapter sets one explicitly.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Explicit options make busy handling and read-only opening deterministic instead of relying on driver defaults.
+- Alternatives: PRAGMA busy_timeout only (kept as a verified read-back); no busy timeout (rejected: immediate SQLITE_BUSY under reader load).
+- Test: tests/qt/test_workspace_sqlite.cpp readOnlyStore, pragmasVerified
+- Decision: MG-323: connections open with an explicit QSQLITE_BUSY_TIMEOUT and QSQLITE_OPEN_NOFOLLOW; read-only stores (second instance, MG-325) add QSQLITE_OPEN_READONLY.
+- Informs: MG-323, MG-325
+
+**S472** The Qt Company (living document (Qt 6)). *QSqlQuery Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qsqlquery.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)).
+
+- Claim (Approaches to Binding Values; prepare(); exec(const QString &); setForwardOnly(); finish()): prepare() compiles a query with positional (?) or named (:name) placeholders whose values are bound with bindValue/addBindValue; for SQLite exec(QString) runs only one statement at a time; forward-only mode must be set before exec; finish() releases the active result.
+- Limitations / opposing findings: Living document; does not itself claim injection safety, so the project also forbids string-built SQL with values by a static check.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Bound values keep user text (titles, reasons, names) out of SQL text.
+- Alternatives: Building SQL strings with escaped values (rejected).
+- Test: tests/qt/test_workspace_sqlite.cpp hostileText; scripts/workspace_access_check.py
+- Decision: MG-323: every statement with values is prepared with positional placeholders; the embedded migration DDL is split into single statements and executed one at a time inside one transaction.
+- Informs: MG-323
+
+**S473** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *Isolation In SQLite*. sqlite.org. No DOI; <https://www.sqlite.org/isolation.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)).
+
+- Claim (Isolation Between Database Connections; Isolation And Concurrency; Summary): Only one writer at a time; in WAL mode readers and a writer run concurrently and a read transaction sees an unchanging snapshot from its start, so commits made meanwhile stay invisible to it; a reader with an outdated snapshot that tries to write fails with SQLITE_BUSY_SNAPSHOT, which BEGIN IMMEDIATE avoids by taking the write lock first; transactions are serializable.
+- Limitations / opposing findings: Living page; shared-cache read_uncommitted connections are an exception (not used).
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Design hypothesis: Snapshot reads plus one serialized writer give ordered revisions without blocking readers.
+- Alternatives: Reads outside a transaction (rejected: multi-statement reads could mix two commits); several writers retrying on busy (rejected: wasted work, starvation).
+- Test: tests/core_standalone/workspace_service_check.cpp; tests/qt/test_workspace_writer.cpp concurrentReadersWriters
+- Decision: MG-322/MG-324/MG-326: a StoreReader is one read transaction (consistent snapshot); all mutations go through one writer with BEGIN IMMEDIATE; published read models are tagged with the revision they were read at.
+- Informs: MG-322, MG-324, MG-326
+
+**S474** Microsoft (living document). *LockFileEx function (fileapi.h)*. learn.microsoft.com (Win32 API reference). No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)).
+
+- Claim (Parameters (dwFlags: LOCKFILE_EXCLUSIVE_LOCK, LOCKFILE_FAIL_IMMEDIATELY); Remarks): LockFileEx takes a shared or exclusive byte-range lock, optionally failing immediately; locking a range beyond end of file is allowed; when a process terminates or closes the handle the operating system releases its locks, but the release may take some time, so processes should unlock explicitly.
+- Limitations / opposing findings: Living document; byte-range locks on network shares depend on the redirector (local filesystem only is supported, ADR R3-0001).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: OS-held locks cannot go stale; the file content only describes the holder for diagnosis.
+- Alternatives: Presence of a lock file alone (rejected: crashes leave false locks); PID liveness checks (rejected: PID reuse).
+- Test: tests/qt/test_workspace_lock.cpp (two processes, killed holder)
+- Decision: MG-325: the project lock is an exclusive, fail-immediately byte-range lock beyond the end of workspace.lock; a crashed holder's lock is released by the OS, so a leftover lock file without a held lock is diagnosed as stale, never as a live writer.
+- Informs: MG-325
+
+**S475** Microsoft (living document). *CreateFileW function (fileapi.h)*. learn.microsoft.com (Win32 API reference). No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)).
+
+- Claim (Parameters: dwShareMode, dwCreationDisposition (OPEN_ALWAYS); Return value): The share mode decides which later opens of the same file are allowed (read, write, delete or none); an open whose requested access conflicts with an existing handle's share mode fails with a sharing violation; OPEN_ALWAYS opens an existing file or creates a new one.
+- Limitations / opposing findings: Living document.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Sharing the file but locking a byte range lets the second instance explain who holds the workspace.
+- Alternatives: Share mode 0 (rejected: the second instance could not read the diagnosis).
+- Test: tests/qt/test_workspace_lock.cpp
+- Decision: MG-325: workspace.lock is opened with OPEN_ALWAYS and read/write sharing so a second instance can read the holder description while the byte-range lock decides ownership.
+- Informs: MG-325
+
+**S476** The Qt Company (living document (Qt 6)). *QLockFile Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qlockfile.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)).
+
+- Claim (Detailed Description; Limitations; setStaleLockTime(); removeStaleLockFile(); getLockInfo()): QLockFile records PID, host name and application name; tryLock() treats a lock as stale (and deletes it) when no running process has that PID or the stale time has passed; setStaleLockTime(0) is advised for long-lived document locks; a lock from another host can only be judged by time.
+- Limitations / opposing findings: Living document. PID-based staleness can be fooled by PID reuse, and the file records the host name.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: The diagnosis should never silently delete another live instance's lock.
+- Alternatives: QLockFile with staleLockTime 0 (viable fallback; rejected for automatic stale deletion and host-name storage).
+- Test: tests/qt/test_workspace_lock.cpp staleDiagnosis
+- Decision: MG-325: rejected as the primary mechanism in favour of an OS byte-range lock (S474) that cannot outlive its process; its holder-description idea (PID, application, start time) is reused without the host name.
+- Informs: MG-325
+
+**S477** cppreference.com contributors (living document). *std::atomic<std::shared_ptr> (C++20)*. cppreference.com. No DOI; <https://en.cppreference.com/w/cpp/memory/shared_ptr/atomic2>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)).
+
+- Claim (Description; member functions load/store/exchange; Notes): std::atomic<std::shared_ptr<T>> lets several threads load and store one shared_ptr without a data race; the reference-count increment is part of the atomic load; concurrent non-const access to the same plain shared_ptr object is a data race.
+- Limitations / opposing findings: Community reference, not the ISO text; MSVC's implementation may use an internal lock (not lock-free).
+- Provenance / licence: Community reference (CC-BY-SA) paraphrased; nothing copied or committed.
+- Design hypothesis: Immutable values behind shared pointers make old snapshots safe to keep while new ones are published.
+- Alternatives: Copying the score for every reader (rejected: cost); mutable model with change notifications (rejected: torn reads).
+- Test: tests/core_standalone/workspace_read_model_check.cpp
+- Decision: MG-326: the published read model per branch is a shared_ptr to an immutable object, swapped under a mutex (portable equivalent); readers keep their own shared_ptr, so an older snapshot stays valid and unchanged after later commits.
+- Informs: MG-326
+
+**S478** Python Software Foundation (living document). *sqlite3 - DB-API 2.0 interface for SQLite databases (Python 3)*. docs.python.org. No DOI; <https://docs.python.org/3/library/sqlite3.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)).
+
+- Claim (Module functions (connect, uri parameter); Module constants (sqlite_version); How to work with SQLite URIs): sqlite3.connect(..., uri=True) with a file: URI and mode=ro opens a database read-only (writes fail); sqlite3.sqlite_version reports the runtime SQLite library version.
+- Limitations / opposing findings: Living document; the Python runtime's SQLite (3.49.1 observed in ADR R3-0001) differs from Qt's bundled 3.53.0.
+- Provenance / licence: Python documentation paraphrased; nothing copied or committed.
+- Design hypothesis: A second SQLite implementation reading the file proves the adapter wrote a standard, consistent database.
+- Alternatives: Checking only through the adapter itself (rejected: not independent).
+- Test: tests/scripts/test_workspace_sqlite_oracle.py
+- Decision: MG-323: an independent Python oracle opens the adapter-produced database read-only and checks pragmas, schema, integrity, foreign keys and the committed rows; it is a test-time tool only.
+- Informs: MG-323
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2113,6 +2216,11 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
+| MG-322 | S473 |
+| MG-323 | S470, S471, S472, S478 |
+| MG-324 | S470, S473 |
+| MG-325 | S471, S474, S475, S476 |
+| MG-326 | S473, S477 |
 
 ## Excluded candidates (not counted)
 

@@ -156,6 +156,14 @@ mg_apply_flags(workspace_blob_core_check)
 add_test(NAME core.workspace_blob_standalone COMMAND workspace_blob_core_check)
 set_tests_properties(core.workspace_blob_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_blob_check: OK")
 
+# MG-322: Qt-free workspace service check (compare-and-commit, locks, permissions, branches, history, checkpoints,
+# shared command contract through cli/gui/mcp bindings), every preset.
+add_executable(workspace_service_core_check core_standalone/workspace_service_check.cpp)
+target_link_libraries(workspace_service_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_service_core_check)
+add_test(NAME core.workspace_service_standalone COMMAND workspace_service_core_check)
+set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -512,6 +520,12 @@ if(Python3_FOUND)
     add_test(NAME governance.workspace_envelope_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.py"
              $<TARGET_FILE:workspace_envelope_core_check> "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
+    # MG-322: no direct database access outside the storage adapter; every contract command implemented.
+    add_test(NAME governance.workspace_access COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py")
+    set_tests_properties(governance.workspace_access PROPERTIES PASS_REGULAR_EXPRESSION "workspace_access_check: OK")
+    add_test(NAME governance.workspace_access_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py"
+             --root "${MG_FIXTURE_DIR}/workspace/access_negative")
+    set_tests_properties(governance.workspace_access_negative PROPERTIES WILL_FAIL TRUE)
     # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
     # pending features are listed as next actions and only integrity errors fail)
     add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")
