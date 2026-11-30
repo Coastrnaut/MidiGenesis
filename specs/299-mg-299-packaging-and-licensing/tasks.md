@@ -55,10 +55,14 @@ Tests are required (constitution V, test-first). Evidence goes under `.autonomy/
 
 ## Dependencies
 
-T001 Ã¢â€ â€™ T002..T004 Ã¢â€ â€™ US1 (T005..T008) Ã¢â€ â€™ US2 (T009, T010) and US3 (T011, T012) Ã¢â€ â€™ US4 (T013) Ã¢â€ â€™ T014..T019.
+T001 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ T002..T004 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ US1 (T005..T008) ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ US2 (T009, T010) and US3 (T011, T012) ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ US4 (T013) ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ T014..T019.
 US2 and US3 touch the same checker file, so they run sequentially; T014 and T015 are parallel.
 
 ## Implementation strategy
 
 MVP is US1 (claim register + checker on the repository). US2/US3 add the package and notices checks; US4 is a
 record plus one rule. All work stays in scripts/, tests/scripts/, tests/CMakeLists.txt and docs/.
+
+## Phase 8: Convergence
+
+- [X] T020 Require every runtime dependency in docs/licenses/dependencies.json to be covered by at least one claim with notice_terms in scripts/distribution_check.py, with a negative test in tests/scripts/test_distribution_check.py, per FR-009 (partial)

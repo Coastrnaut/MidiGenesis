@@ -159,6 +159,9 @@ def check_register(root, data, deps, notices, review_text, problems):
             known.add(d.get("name"))
             if d.get("name") not in covered:
                 problems.append(f"dependency '{d.get('name')}' ({sec}) has no distribution claim")
+            elif sec == "runtime" and not any(d.get("name") in c.get("dependencies", []) and c.get("notice_terms")
+                                              for c in claims):
+                problems.append(f"runtime dependency '{d.get('name')}' has no claim with notice_terms (FR-009)")
     for c in claims:
         for name in c.get("dependencies", []):
             if name not in known:
