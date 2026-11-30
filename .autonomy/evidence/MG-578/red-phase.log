@@ -1,0 +1,481 @@
+MG-578 red phase at e6372543a118af25b01db88145dc710e148ffac8 + uncommitted stub scripts/round3_migration_check.py; command: python -I tests/scripts/test_round3_migration.py
+test_activation_record_differs_from_manifest (__main__.AuditTest.test_activation_record_differs_from_manifest) ... ERROR
+test_activation_record_not_pending (__main__.AuditTest.test_activation_record_not_pending) ... ERROR
+test_duplicate_id (__main__.AuditTest.test_duplicate_id) ... ERROR
+test_live_repository_passes (__main__.AuditTest.test_live_repository_passes) ... ERROR
+test_manifest_header_tampered (__main__.AuditTest.test_manifest_header_tampered) ... ERROR
+test_mg301_identity_change_fails (__main__.AuditTest.test_mg301_identity_change_fails) ... ERROR
+test_mg301_progress_is_allowed_and_reported (__main__.AuditTest.test_mg301_progress_is_allowed_and_reported) ... ERROR
+test_missing_id (__main__.AuditTest.test_missing_id) ... ERROR
+test_out_of_order (__main__.AuditTest.test_out_of_order) ... ERROR
+test_plan_entry_in_wrong_document (__main__.AuditTest.test_plan_entry_in_wrong_document) ... ERROR
+test_plan_entry_without_dependency_line (__main__.AuditTest.test_plan_entry_without_dependency_line) ... ERROR
+test_plan_scope_drift (__main__.AuditTest.test_plan_scope_drift) ... ERROR
+test_reappended_manifest (__main__.AuditTest.test_reappended_manifest) ... ERROR
+test_round3_predecessor_drift (__main__.AuditTest.test_round3_predecessor_drift) ... ERROR
+test_round3_progress_passes (__main__.AuditTest.test_round3_progress_passes) ... ERROR
+test_round3_slug_drift (__main__.AuditTest.test_round3_slug_drift) ... ERROR
+test_state_change_dropping_baseline_evidence_fails (__main__.AuditTest.test_state_change_dropping_baseline_evidence_fails) ... ERROR
+test_state_change_with_extended_evidence_is_allowed (__main__.AuditTest.test_state_change_with_extended_evidence_is_allowed) ... ERROR
+test_state_change_without_new_evidence_fails (__main__.AuditTest.test_state_change_without_new_evidence_fails) ... ERROR
+test_status_reset_blocked_to_pending (__main__.AuditTest.test_status_reset_blocked_to_pending) ... ERROR
+test_status_reset_pass_to_pending (__main__.AuditTest.test_status_reset_pass_to_pending) ... ERROR
+test_tampered_historical_record (__main__.AuditTest.test_tampered_historical_record) ... ERROR
+test_tampered_progress_field_without_state_change (__main__.AuditTest.test_tampered_progress_field_without_state_change) ... ERROR
+test_cli_ok (__main__.CliTest.test_cli_ok) ... FAIL
+test_cli_tampered_exits_1 (__main__.CliTest.test_cli_tampered_exits_1) ... FAIL
+test_cli_unknown_revision_exits_2 (__main__.CliTest.test_cli_unknown_revision_exits_2) ... FAIL
+test_cli_unreadable_input_exits_2 (__main__.CliTest.test_cli_unreadable_input_exits_2) ... FAIL
+test_new_kinds_satisfy_real_validation_pass_and_mock_does_not (__main__.Round3LedgerChangesTest.test_new_kinds_satisfy_real_validation_pass_and_mock_does_not) ... FAIL
+test_new_non_mock_kinds_present (__main__.Round3LedgerChangesTest.test_new_non_mock_kinds_present) ... ok
+test_owner_review_title_is_cumulative (__main__.Round3LedgerChangesTest.test_owner_review_title_is_cumulative) ... ok
+test_round3_real_gates_match_ledger_records (__main__.Round3LedgerChangesTest.test_round3_real_gates_match_ledger_records) ... ok
+
+======================================================================
+ERROR: test_activation_record_differs_from_manifest (__main__.AuditTest.test_activation_record_differs_from_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 176, in test_activation_record_differs_from_manifest
+    self.assertFails("MG-350", "manifest")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_activation_record_not_pending (__main__.AuditTest.test_activation_record_not_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 182, in test_activation_record_not_pending
+    self.assertFails("MG-351", "pending")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_duplicate_id (__main__.AuditTest.test_duplicate_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 99, in test_duplicate_id
+    self.assertFails("MG-400", "duplicate")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_live_repository_passes (__main__.AuditTest.test_live_repository_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 85, in test_live_repository_passes
+    r = self.assertPasses()
+        ^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 73, in assertPasses
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_manifest_header_tampered (__main__.AuditTest.test_manifest_header_tampered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 186, in test_manifest_header_tampered
+    self.assertFails("new_count")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_mg301_identity_change_fails (__main__.AuditTest.test_mg301_identity_change_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 150, in test_mg301_identity_change_fails
+    self.assertFails("MG-301", "slug")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_mg301_progress_is_allowed_and_reported (__main__.AuditTest.test_mg301_progress_is_allowed_and_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 145, in test_mg301_progress_is_allowed_and_reported
+    r = self.assertPasses()
+        ^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 73, in assertPasses
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_missing_id (__main__.AuditTest.test_missing_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 93, in test_missing_id
+    self.assertFails("MG-400", "missing")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_out_of_order (__main__.AuditTest.test_out_of_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 105, in test_out_of_order
+    self.assertFails("MG-400", "order")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_plan_entry_in_wrong_document (__main__.AuditTest.test_plan_entry_in_wrong_document)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 112, in test_plan_entry_in_wrong_document
+    self.assertFails("MG-301", "round2")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_plan_entry_without_dependency_line (__main__.AuditTest.test_plan_entry_without_dependency_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 120, in test_plan_entry_without_dependency_line
+    self.assertFails("MG-450", "dependency")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_plan_scope_drift (__main__.AuditTest.test_plan_scope_drift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 201, in test_plan_scope_drift
+    self.assertFails("MG-460", "scope")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_reappended_manifest (__main__.AuditTest.test_reappended_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 172, in test_reappended_manifest
+    self.assertFails("MG-302", "duplicate")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_round3_predecessor_drift (__main__.AuditTest.test_round3_predecessor_drift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 194, in test_round3_predecessor_drift
+    self.assertFails("MG-451", "predecessors")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_round3_progress_passes (__main__.AuditTest.test_round3_progress_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 206, in test_round3_progress_passes
+    self.assertPasses()
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 73, in assertPasses
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_round3_slug_drift (__main__.AuditTest.test_round3_slug_drift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 190, in test_round3_slug_drift
+    self.assertFails("MG-450", "slug")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_state_change_dropping_baseline_evidence_fails (__main__.AuditTest.test_state_change_dropping_baseline_evidence_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 167, in test_state_change_dropping_baseline_evidence_fails
+    self.assertFails("MG-135", "evidence")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_state_change_with_extended_evidence_is_allowed (__main__.AuditTest.test_state_change_with_extended_evidence_is_allowed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 156, in test_state_change_with_extended_evidence_is_allowed
+    r = self.assertPasses()
+        ^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 73, in assertPasses
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_state_change_without_new_evidence_fails (__main__.AuditTest.test_state_change_without_new_evidence_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 161, in test_state_change_without_new_evidence_fails
+    self.assertFails("MG-010", "evidence")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_status_reset_blocked_to_pending (__main__.AuditTest.test_status_reset_blocked_to_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 141, in test_status_reset_blocked_to_pending
+    self.assertFails("MG-010", "reset")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_status_reset_pass_to_pending (__main__.AuditTest.test_status_reset_pass_to_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 135, in test_status_reset_pass_to_pending
+    self.assertFails("MG-100", "reset")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_tampered_historical_record (__main__.AuditTest.test_tampered_historical_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 125, in test_tampered_historical_record
+    self.assertFails("MG-020", "scope")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+ERROR: test_tampered_progress_field_without_state_change (__main__.AuditTest.test_tampered_progress_field_without_state_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 129, in test_tampered_progress_field_without_state_change
+    self.assertFails("MG-020")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 65, in assertFails
+    r = self.run_audit()
+        ^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 62, in run_audit
+    return rmc.audit(x["ledger"], x["manifest"], x["baseline"], x["activation"], x["plans"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 7, in audit
+    raise NotImplementedError
+NotImplementedError
+
+======================================================================
+FAIL: test_cli_ok (__main__.CliTest.test_cli_ok)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 277, in test_cli_ok
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 15, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 11, in main
+    raise NotImplementedError
+NotImplementedError
+
+
+======================================================================
+FAIL: test_cli_tampered_exits_1 (__main__.CliTest.test_cli_tampered_exits_1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 285, in test_cli_tampered_exits_1
+    self.assertIn("FAIL: MG-020", r.stdout)
+AssertionError: 'FAIL: MG-020' not found in ''
+
+======================================================================
+FAIL: test_cli_unknown_revision_exits_2 (__main__.CliTest.test_cli_unknown_revision_exits_2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 298, in test_cli_unknown_revision_exits_2
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 15, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 11, in main
+    raise NotImplementedError
+NotImplementedError
+
+
+======================================================================
+FAIL: test_cli_unreadable_input_exits_2 (__main__.CliTest.test_cli_unreadable_input_exits_2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 292, in test_cli_unreadable_input_exits_2
+    self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 15, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\scripts\round3_migration_check.py", line 11, in main
+    raise NotImplementedError
+NotImplementedError
+
+
+======================================================================
+FAIL: test_new_kinds_satisfy_real_validation_pass_and_mock_does_not (__main__.Round3LedgerChangesTest.test_new_kinds_satisfy_real_validation_pass_and_mock_does_not)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round3_migration.py", line 243, in test_new_kinds_satisfy_real_validation_pass_and_mock_does_not
+    self.assertEqual([e.split(":")[0].strip() for e in errs], ["MG-523"], r.stdout)
+AssertionError: Lists differ: ['ERROR MG-523'] != ['MG-523']
+
+First differing element 0:
+'ERROR MG-523'
+'MG-523'
+
+- ['ERROR MG-523']
+?   ------
+
++ ['MG-523'] : ERROR MG-523: real_validation pass requires real (non-mock, non-build) evidence
+1 violation(s)
+
+
+----------------------------------------------------------------------
+Ran 31 tests in 1.273s
+
+FAILED (failures=5, errors=23)
+exit=1

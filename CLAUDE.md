@@ -41,7 +41,8 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
   run only their Python checkers plus `ctest --preset windows-msvc-release -R "^(governance|docs)\."`. The core-only
   test presets exclude the build-independent `governance.*`/`docs.*` Python checks (they run in the Release suite).
-  Agent cap: 6 build-heavy agents plus up to 2 doc/research-only agents.
+  Agent cap: 6 build-heavy agents plus up to 2 doc/research-only agents. Agents build and test with at most 16 jobs
+  (`-j 16`); scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
