@@ -29,7 +29,7 @@
 ## Phase 6: Polish
 
 - [X] T009 Record in docs/round3/research/provider-privacy-review.md a follow-up to link the notice from docs/guides/provider-operations.md (shared guide left untouched because provider work is concurrent)
-- [ ] T010 Run checker, self-test, research_check, `ctest -R "^(governance|docs)\."`; save green logs in .autonomy/evidence/MG-495/
+- [X] T010 Run checker, self-test, research_check, `ctest -R "^(governance|docs)\."`; save green logs in .autonomy/evidence/MG-495/
 
 ## Dependencies
 
