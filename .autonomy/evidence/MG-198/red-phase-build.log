@@ -1,0 +1,62 @@
+# MG-198 red phase (test-first): test_mcp_host_config and the MG-198 mcp_check step written, generator stubbed (src/mcp/host_config.cpp returns empty output)
+# source revision: f53267ebae2810268ac7384c0a99a5e4bccd1f85 (+ uncommitted MG-198 test files)
+# commands: cmake --build --preset windows-msvc-release -j 16 --target test_mcp_host_config mcp_core_check; test_mcp_host_config.exe; mcp_core_check.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_core.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_mcp.lib
+  test_mcp_host_config.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\Release\test_mcp_host_config.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_core.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_mcp.lib
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\Release\mcp_core_check.exe
+# build exit code: 0
+********* Start testing of TestMcpHostConfig *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestMcpHostConfig::initTestCase()
+FAIL!  : TestMcpHostConfig::quoting() Compared values are not the same
+   Actual   (mcp::quoteWindowsArg("C:\\Program Files\\M\\x.exe")): "C:\\Program Files\\M\\x.exe"
+   Expected (std::string("\"C:\\Program Files\\M\\x.exe\""))     : "\"C:\\Program Files\\M\\x.exe\""
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(58) : failure location
+FAIL!  : TestMcpHostConfig::claudeCodeCommand() Compared values are not the same
+   Actual   (mcp::claudeCodeCommand(request()))                                                                                                                                                                                                               : ""
+   Expected (std::string("claude mcp add --transport stdio --scope local midigenesis -- " "C:\\Users\\you\\AppData\\Local\\MidiGenesis\\mcp\\midigenesis_mcp.exe " "--root \"C:\\Users\\you\\Music\\Midi Genesis\" --root D:\\Songs --grant candidate.write")): "claude mcp add --transport stdio --scope local midigenesis -- C:\\Users\\you\\AppData\\Local\\MidiGenesis\\mcp\\midigenesis_mcp.exe --root \"C:\\Users\\you\\Music\\Midi Genesis\" --root D:\\Songs --grant candidate.write"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(71) : failure location
+FAIL!  : TestMcpHostConfig::jsonDocumentsRoundTrip() Compared values are not the same
+   Actual   (code["mcpServers"]["midigenesis"]["type"].asString()): ""
+   Expected (std::string("stdio"))                                : "stdio"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(86) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.relative_path)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.relative_path)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.unc_path)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.bad_path)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.bad_path)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.bad_grant)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.bad_grant)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.bad_name)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.bad_name)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.bad_name)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() '!out.ok()' returned FALSE. (mcp.hostconfig.bad_name)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(126) : failure location
+FAIL!  : TestMcpHostConfig::refusals() 'mcp::parseHostKind("claude-desktop").ok() && mcp::parseHostKind("claude-desktop").value() == mcp::HostKind::ClaudeDesktop' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(155) : failure location
+FAIL!  : TestMcpHostConfig::hostToolNames() Compared values are not the same
+   Actual   (mcp::hostToolName("midigenesis", "workspace.open_session")): "workspace.open_session"
+   Expected (std::string("mcp__midigenesis__workspace_open_session"))   : "mcp__midigenesis__workspace_open_session"
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(167) : failure location
+FAIL!  : TestMcpHostConfig::buildTreeHeuristic() 'mcp::looksLikeBuildTree("C:\\GIT\\MidiGenesis\\build\\windows-msvc\\src\\Release\\midigenesis_mcp.exe")' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_host_config.cpp(192) : failure location
+PASS   : TestMcpHostConfig::cleanupTestCase()
+Totals: 2 passed, 6 failed, 0 skipped, 0 blacklisted, 9ms
+********* Finished testing of TestMcpHostConfig *********
+# test exit code: 6
+MG-196 permissions: default read-only policy denies candidate writes, audit 2 calls, forbidden words refused
+MG-197 resources/prompts: capabilities announced, 4 resources, guide equals the MGL reference, injected marker escaped
+# mcp_core_check exit code: 1

@@ -34,6 +34,7 @@ bool containsForbiddenToken(std::string_view text);
 class WorkspaceSessions;  // MG-185
 class PermissionPolicy;   // MG-196
 class AuditLog;           // MG-196
+class QuotaTracker;       // MG-199
 
 inline constexpr std::chrono::milliseconds kDefaultToolBudget{10000};
 
@@ -43,6 +44,8 @@ struct ToolContext {
     bool exportAllowed = false;  // MG-195: the user granted export.render when starting the server
     const PermissionPolicy* permissions = nullptr;  // MG-196: set by the server (permissions.status)
     const AuditLog* audit = nullptr;                // MG-196: set by the server (permissions.status)
+    const QuotaTracker* quotas = nullptr;           // MG-199: set by the server (workspace.quota)
+    std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();  // MG-199: server clock at admission
     bool expired() const { return std::chrono::steady_clock::now() > deadline; }
 };
 

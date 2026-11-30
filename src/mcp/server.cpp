@@ -73,7 +73,7 @@ std::string serverVersion() {
 }
 
 McpServer::McpServer(ToolRegistry registry, ServerOptions options)
-    : registry_(std::move(registry)), options_(std::move(options)), audit_(options_.auditCapacity) {}
+    : registry_(std::move(registry)), options_(std::move(options)), audit_(options_.auditCapacity), quotas_(options_.quotas) {}
 
 void McpServer::log(LogLevel level, const std::string& text) const {
     if (options_.log && static_cast<int>(level) <= static_cast<int>(options_.logLevel)) options_.log(level, text);
@@ -289,6 +289,30 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
         result["isError"] = Json(true);
         return result;
     }
+    // MG-199: quotas after the permission decision (denied calls consume nothing) and before argument validation. The session of
+    // a call is the open session its session_id names; other calls count against the server-wide bucket only.
+    const auto now = options_.clock ? options_.clock() : std::chrono::steady_clock::now();
+    std::string sessionId;
+    if (options_.workspace && cargs["session_id"].isString() && options_.workspace->session(cargs["session_id"].asString()))
+        sessionId = cargs["session_id"].asString();
+    WorkspaceSessions* ws = options_.workspace;
+    const QuotaDecision quota = quotas_.admit(args.dump().size(), sessionId.empty() ? nullptr : &sessionId, now,
+                                              [ws](const std::string& id) { return ws && ws->session(id) != nullptr; });
+    if (!quota.allowed) {
+        audit.decision = "throttled";
+        audit.outcome = "not_run";
+        audit_.record(std::move(audit));
+        log(LogLevel::Info, "throttled " + spec->name + " (" + quota.code + ")");
+        Json result = Json::object();
+        JsonArray content;
+        Json text = Json::object();
+        text["type"] = Json("text");
+        text["text"] = Json(quota.message);
+        content.push_back(std::move(text));
+        result["content"] = Json(std::move(content));
+        result["isError"] = Json(true);
+        return result;
+    }
     audit.decision = "allowed";
     ToolContext ctx;
     ctx.deadline = std::chrono::steady_clock::now() + options_.toolBudget;
@@ -296,6 +320,8 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     ctx.exportAllowed = options_.permissions.granted("export.render") && (!restriction || restriction->count("export.render"));
     ctx.permissions = &options_.permissions;
     ctx.audit = &audit_;
+    ctx.quotas = &quotas_;
+    ctx.now = now;
     const auto started = std::chrono::steady_clock::now();
     auto outcome = registry_.call(name, args, ctx);
     if (!outcome) {  // cannot happen (the tool was found above); kept for safety

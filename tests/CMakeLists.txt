@@ -65,6 +65,9 @@ find_package(Python3 3.10 COMPONENTS Interpreter)
 if(Python3_EXECUTABLE)
   add_test(NAME mcp.stdio_interactive COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_interactive_check.py" $<TARGET_FILE:midigenesis_mcp>)
   set_tests_properties(mcp.stdio_interactive PROPERTIES PASS_REGULAR_EXPRESSION "mcp_interactive: OK")
+  # MG-201: a scripted MCP host drives a compose-analyze-revise-export session through the real executable in both eras, offline.
+  add_test(NAME mcp.end_to_end COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_end_to_end.py" $<TARGET_FILE:midigenesis_mcp>)
+  set_tests_properties(mcp.end_to_end PROPERTIES PASS_REGULAR_EXPRESSION "mcp_end_to_end: OK" TIMEOUT 300)
 endif()
 # Negative control: the purity check must reject a program that prints a banner on stdout (the CLI's version line).
 add_test(NAME mcp.stdio_purity_negative
@@ -82,6 +85,27 @@ add_test(NAME mcp.stdio_usage
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl
             -DSERVER_ARGS=--no-such-flag -DEXPECT_EXIT=2 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+
+# MG-198: host configuration generator (prints only; never serves, never writes a file).
+add_test(NAME mcp.print_config
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp>
+            "-DARGS=--print-config|all|--exe|E:/Apps/MidiGenesis/mcp/midigenesis_mcp.exe|--root|D:/Music/Midi Genesis|--grant|candidate.write"
+            "-DEXPECT_EXE=E:/Apps/MidiGenesis/mcp/midigenesis_mcp.exe" -DEXPECT_ARGS=4
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_print_config_test.cmake")
+set_tests_properties(mcp.print_config PROPERTIES PASS_REGULAR_EXPRESSION "mcp_print_config: OK")
+add_test(NAME mcp.print_config_refused
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DARGS=--print-config|claude-desktop|--root|relative/music"
+            -DEXPECT_EXIT=2 -DEXPECT_CODE=mcp.hostconfig.relative_path -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_print_config_test.cmake")
+set_tests_properties(mcp.print_config_refused PROPERTIES PASS_REGULAR_EXPRESSION "mcp_print_config: OK")
+add_test(NAME mcp.print_config_bad_host
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DARGS=--print-config|vscode"
+            -DEXPECT_EXIT=2 -DEXPECT_CODE=mcp.hostconfig.bad_host -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_print_config_test.cmake")
+set_tests_properties(mcp.print_config_bad_host PROPERTIES PASS_REGULAR_EXPRESSION "mcp_print_config: OK")
+# MG-200: the committed tool catalog equals the generated one (counts, 0 aliases).
+add_test(NAME mcp.tool_catalog_current
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DDOC=${PROJECT_SOURCE_DIR}/docs/mcp/tool-catalog.md"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_catalog_test.cmake")
+set_tests_properties(mcp.tool_catalog_current PROPERTIES PASS_REGULAR_EXPRESSION "mcp_catalog: OK")
 
 # MG-202+: Qt-free orchestration check (composition state and roles), built and run in every preset.
 add_executable(orchestration_core_check core_standalone/orchestration_check.cpp)

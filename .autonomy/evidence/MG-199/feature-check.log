@@ -1,0 +1,106 @@
+# MG-199 feature check
+# date: 2026-11-30T14:52:44.4619109-05:00
+# base revision: b367193a19d5820a06498942e9155b30e9bd5b84 (working tree with the MG-199 changes, before the feature commit)
+
+## cmake --preset windows-msvc
+exit 0
+
+## cmake --build --preset windows-msvc-debug -j 16 (warnings/errors shown)
+exit 0
+
+## cmake --build --preset windows-msvc-release -j 16 (warnings/errors shown)
+exit 0
+
+## ctest --preset windows-msvc-release -R "mcp|policy.repo_hygiene|governance.threat|governance.research"
+ 1/38 Test   #8: mcp.stdio_legacy ...................   Passed    0.06 sec
+ 2/38 Test   #9: mcp.stdio_modern ...................   Passed    0.06 sec
+ 3/38 Test  #70: test_mcp_evolution .................   Passed    0.40 sec
+ 4/38 Test  #76: test_mcp_inspection ................   Passed    0.26 sec
+ 5/38 Test  #73: test_mcp_generators ................   Passed    0.28 sec
+ 6/38 Test  #11: mcp.stdio_interactive ..............   Passed    0.16 sec
+ 7/38 Test   #4: mcp.export_musicxml_xsd ............   Passed    1.14 sec
+ 8/38 Test  #80: test_mcp_quotas ....................   Passed    0.13 sec
+ 9/38 Test  #69: test_mcp_evaluation ................   Passed    0.20 sec
+10/38 Test   #3: core.mcp_standalone ................   Passed    1.33 sec
+11/38 Test  #10: mcp.stdio_noise ....................   Passed    0.09 sec
+12/38 Test  #78: test_mcp_permissions ...............   Passed    0.14 sec
+13/38 Test  #85: test_mcp_workspace .................   Passed    0.15 sec
+14/38 Test  #72: test_mcp_fuzz ......................   Passed    1.53 sec
+15/38 Test  #71: test_mcp_export ....................   Passed    0.18 sec
+16/38 Test  #77: test_mcp_melody ....................   Passed    0.12 sec
+17/38 Test  #67: test_mcp_arrangement ...............   Passed    0.10 sec
+18/38 Test #209: governance.threat_model ............   Passed    1.63 sec
+19/38 Test  #68: test_mcp_edit ......................   Passed    0.11 sec
+20/38 Test  #74: test_mcp_harmony ...................   Passed    0.12 sec
+21/38 Test  #81: test_mcp_registry ..................   Passed    0.05 sec
+22/38 Test  #82: test_mcp_resources .................   Passed    0.07 sec
+23/38 Test  #79: test_mcp_protocol ..................   Passed    0.02 sec
+24/38 Test  #75: test_mcp_host_config ...............   Passed    0.05 sec
+25/38 Test  #12: mcp.stdio_purity_negative ..........   Passed    0.05 sec
+26/38 Test  #83: test_mcp_rhythm ....................   Passed    0.13 sec
+27/38 Test  #84: test_mcp_server ....................   Passed    0.09 sec
+28/38 Test  #15: mcp.print_config ...................   Passed    0.06 sec
+29/38 Test  #16: mcp.print_config_refused ...........   Passed    0.04 sec
+30/38 Test   #7: mcp.stdio_grant_project_mutate .....   Passed    0.03 sec
+31/38 Test  #14: mcp.stdio_usage ....................   Passed    0.03 sec
+32/38 Test   #6: mcp.stdio_resources ................   Passed    0.04 sec
+33/38 Test  #17: mcp.print_config_bad_host ..........   Passed    0.03 sec
+34/38 Test  #13: mcp.stdio_bad_root .................   Passed    0.03 sec
+35/38 Test   #5: mcp.stdio_bad_grant ................   Passed    0.02 sec
+36/38 Test #215: governance.research_register .......   Passed    2.59 sec
+37/38 Test #208: governance.threat_model_negative ...   Passed    4.76 sec
+38/38 Test #197: policy.repo_hygiene ................   Passed   13.18 sec
+100% tests passed out of 38
+Total Test time (real) =  13.23 sec
+exit 0
+
+## cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-debug -j 16 (warnings/errors shown)
+exit 0
+
+## ctest --preset windows-msvc-core-debug -R "mcp|core"
+ 1/33 Test #161: core.regression_repin_clean ..........   Passed    0.61 sec
+ 2/33 Test  #64: core.metric_catalog_target ...........   Passed    0.19 sec
+ 3/33 Test  #20: core.evaluation_standalone ...........   Passed    1.38 sec
+ 4/33 Test   #4: mcp.export_musicxml_xsd ..............   Passed    1.94 sec
+ 5/33 Test  #11: mcp.stdio_interactive ................   Passed    0.38 sec
+ 6/33 Test  #10: mcp.stdio_noise ......................   Passed    0.26 sec
+ 7/33 Test  #62: core.metric_baseline .................   Passed    0.34 sec
+ 8/33 Test  #18: core.orchestration_standalone ........   Passed    2.44 sec
+ 9/33 Test   #8: mcp.stdio_legacy .....................   Passed    0.18 sec
+10/33 Test   #9: mcp.stdio_modern .....................   Passed    0.19 sec
+11/33 Test  #15: mcp.print_config .....................   Passed    0.15 sec
+12/33 Test   #6: mcp.stdio_resources ..................   Passed    0.25 sec
+13/33 Test  #16: mcp.print_config_refused .............   Passed    0.23 sec
+14/33 Test   #1: core.standalone ......................   Passed    0.07 sec
+15/33 Test  #19: core.provider_ops ....................   Passed    0.07 sec
+16/33 Test  #24: core.key_accounts ....................   Passed    0.03 sec
+17/33 Test  #12: mcp.stdio_purity_negative ............   Passed    0.05 sec
+18/33 Test   #5: mcp.stdio_bad_grant ..................   Passed    0.03 sec
+19/33 Test  #13: mcp.stdio_bad_root ...................   Passed    0.03 sec
+20/33 Test #129: cli.mgl_compile_refused_score ........   Passed    0.05 sec
+21/33 Test   #7: mcp.stdio_grant_project_mutate .......   Passed    0.03 sec
+22/33 Test #162: core.regression_repin_no_reason ......   Passed    0.03 sec
+23/33 Test  #17: mcp.print_config_bad_host ............   Passed    0.03 sec
+24/33 Test #163: core.regression_repin_empty_reason ...   Passed    0.03 sec
+25/33 Test  #14: mcp.stdio_usage ......................   Passed    0.03 sec
+26/33 Test #166: core.regression_check_missing_pins ...   Passed    0.03 sec
+27/33 Test  #63: core.metric_freeze_refuses ...........   Passed    0.01 sec
+28/33 Test #159: core.regression_library ..............   Passed    5.46 sec
+29/33 Test #164: core.regression_repin_new ............   Passed    5.30 sec
+30/33 Test #165: core.regression_repin_exists .........   Passed    0.02 sec
+31/33 Test #160: core.regression_selftest .............   Passed   12.03 sec
+32/33 Test   #2: core.mgl_standalone ..................   Passed   12.49 sec
+33/33 Test   #3: core.mcp_standalone ..................   Passed   21.32 sec
+100% tests passed out of 33
+Total Test time (real) =  21.83 sec
+exit 0
+
+## python -I scripts/threat_check.py
+threat model clean (25 threats, 160 scanned files, 5 allowlist entries)
+exit 0
+
+## python -I scripts/research_check.py
+OK: 121 sources, 165/165 features covered (139 by source, 26 by rationale)
+exit 0
+
+# overall: PASS

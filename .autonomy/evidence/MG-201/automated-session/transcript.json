@@ -1,0 +1,177 @@
+{
+ "kind": "automated scripted MCP client (not a model)",
+ "server_args": [
+  "--root",
+  "<temp>",
+  "--grant",
+  "candidate.write",
+  "--grant",
+  "export.render"
+ ],
+ "steps": [
+  {
+   "era": "2025-11-25",
+   "method": "initialize",
+   "tool": null,
+   "ms": 12,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/list",
+   "tool": null,
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "resources/read",
+   "tool": null,
+   "ms": 11,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "workspace.open_session",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "workspace.list_projects",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "workspace.open_project",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "score.summary",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "evaluate.metrics",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "harmony.progression",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "generator.apply",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "evaluate.compare",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "edit.apply",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "score.summary",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "export.midi",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "workspace.quota",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "permissions.status",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2025-11-25",
+   "method": "tools/call",
+   "tool": "workspace.close_session",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2026-07-28",
+   "method": "server/discover",
+   "tool": null,
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2026-07-28",
+   "method": "tools/call",
+   "tool": "workspace.open_session",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2026-07-28",
+   "method": "tools/call",
+   "tool": "workspace.list_projects",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2026-07-28",
+   "method": "tools/call",
+   "tool": "workspace.open_project",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2026-07-28",
+   "method": "tools/call",
+   "tool": "export.musicxml",
+   "ms": 10,
+   "ok": true
+  },
+  {
+   "era": "2026-07-28",
+   "method": "tools/call",
+   "tool": "workspace.close_session",
+   "ms": 10,
+   "ok": true
+  }
+ ],
+ "tool_calls": 19,
+ "server_exit_code": 0,
+ "workspace_unchanged": true
+}
