@@ -79,7 +79,7 @@ See [examples/](../../examples/README.md) for the config format. Batch bundles s
 ### 5. List the engines
 
 ```powershell
-& $mg catalog          # id, category, version, name for each strategy; last line "266 strategies"
+& $mg catalog          # id, category, version, name for each strategy; last line "271 strategies"
 ```
 
 ## Part 2: the studio
