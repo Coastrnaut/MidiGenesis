@@ -1,0 +1,80 @@
+{
+  "genre": "progressive_trance",
+  "key": {
+    "scale": "major",
+    "tonic": 2
+  },
+  "meter": [
+    4,
+    4
+  ],
+  "mood": "calm",
+  "provenance": "algorithmic",
+  "sections": [
+    {
+      "bars": 6,
+      "energy": 0.3,
+      "label": "intro",
+      "type": "intro"
+    },
+    {
+      "bars": 13,
+      "energy": 0.6,
+      "label": "build",
+      "type": "build"
+    },
+    {
+      "bars": 13,
+      "energy": 0.8,
+      "label": "theme",
+      "type": "theme"
+    },
+    {
+      "bars": 6,
+      "energy": 0.35,
+      "label": "breakdown",
+      "type": "breakdown"
+    },
+    {
+      "bars": 19,
+      "energy": 1.0,
+      "label": "climax",
+      "type": "climax"
+    },
+    {
+      "bars": 7,
+      "energy": 0.25,
+      "label": "outro",
+      "type": "outro"
+    }
+  ],
+  "tempo": 128.0,
+  "themes": [
+    "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 128001)"
+  ],
+  "title": "Untitled",
+  "tracks": [
+    {
+      "engine": "drums_four_on_floor",
+      "role": "drums"
+    },
+    {
+      "engine": "bass_octave",
+      "role": "bass"
+    },
+    {
+      "engine": "comp_block",
+      "instrument": "electric_piano",
+      "role": "piano"
+    },
+    {
+      "engine": "contour_arch",
+      "instrument": "synth_lead",
+      "role": "lead"
+    },
+    {
+      "engine": "pad_evolving_sparse",
+      "role": "pad"
+    }
+  ]
+}
