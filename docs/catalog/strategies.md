@@ -542,6 +542,54 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Two or three energy peaks separated by dips, each peak higher than the previous one. |  |  |  |  |  |  |
 | 268 | `ne_controlled_release` | Controlled release | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `c7cc788b9805` |
 |  |  | High energy held, then released linearly to a quiet, sparse, low ending. |  |  |  |  |  |  |
+| 269 | `ot_register_partition` | Register partition | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `d7591270a33a` |
+|  |  | Three register bands with separate rates: bar-long foundation, beat-level chord tones and a half-beat moving line on top. |  |  |  |  |  |  |
+| 270 | `ot_timbral_handoff` | Timbral handoff | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `d95953707cb2` |
+|  |  | A half-beat line alternates two declared colours bar by bar (full and detached), passing its last note to the next colour. |  |  |  |  |  |  |
+| 271 | `ot_octave_doubling` | Octave doubling | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `7d50b9a5a6ae` |
+|  |  | Every melody note is doubled exactly one octave below with the same rhythm, the doubling softer than the line. |  |  |  |  |  |  |
+| 272 | `ot_antiphonal` | Antiphonal choirs | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `56b06354a578` |
+|  |  | Upper and lower choirs alternate in blocks of one or two bars, each sounding two-note chords on every beat. |  |  |  |  |  |  |
+| 273 | `ot_sparse_to_dense` | Sparse-to-dense layering | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `24101c1eac8e` |
+|  |  | Four register layers enter one per section, from a bar-long foundation to two half-beat lines. |  |  |  |  |  |  |
+| 274 | `ot_melody_foreground` | Melody foregrounding | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `08fafdda87f1` |
+|  |  | A loud melody always on top, with a soft beat accompaniment kept at least a minor third below it. |  |  |  |  |  |  |
+| 275 | `ii_piano_hands` | Piano hand allocation | 1 | idiom | piano | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `636e2ea51b75` |
+|  |  | Beat blocks split into a left hand (bass plus optional chord tone) and a right hand of up to three chord tones, each within an octave, hands never crossing. |  |  |  |  |  |  |
+| 276 | `ii_string_divisi` | String section divisi | 1 | idiom | strings | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `92867df8b6b6` |
+|  |  | A violin section in unison or divided into two or three parts per bar, parts 3-12 semitones apart under a stepwise top line. |  |  |  |  |  |  |
+| 277 | `ii_guitar_voicing` | Guitar-friendly voicing | 1 | idiom | guitar | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `c6543a685ef2` |
+|  |  | Strummed chords of three to six notes, one per string in standard tuning, fretted notes inside a four-fret window, open strings allowed. |  |  |  |  |  |  |
+| 278 | `ii_wind_breath` | Wind breath rests | 1 | idiom | winds | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `0f3b4b3a47f1` |
+|  |  | A legato wind line in phrases of four to eight beats, each followed by a half-beat breath, leaps of at most a fifth. |  |  |  |  |  |  |
+| 279 | `ii_brass_call_response` | Brass call and response | 1 | idiom | brass | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `ce824e8ba7c5` |
+|  |  | Bar-long calls in the upper register answered by the same rhythm in the lower register, each bar ending with a breath. |  |  |  |  |  |  |
+| 280 | `ex_phrase_crescendo` | Phrase crescendo | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `6d8e98c83b12` |
+|  |  | A seeded legato line whose velocity rises linearly from 56 towards 104 through each two-bar phrase. |  |  |  |  |  |  |
+| 281 | `ex_cadence_ritardando` | Cadence ritardando | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `d8201db7b299` |
+|  |  | Onsets in every fourth and the last bar follow a slowing map so inter-onset gaps grow into the bar line. |  |  |  |  |  |  |
+| 282 | `ex_articulation_contrast` | Articulation contrast | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `08f419ec3d89` |
+|  |  | Bars alternate legato and staccato (half-length) notes, ending legato, with onsets unchanged. |  |  |  |  |  |  |
+| 283 | `ex_accent_shaping` | Accent shaping | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `a57cdac49ddd` |
+|  |  | Velocities follow metric weight (bar line, strong beat, beat, off-beat) plus an accent on melodic peaks. |  |  |  |  |  |  |
+| 284 | `ex_rubato_compensation` | Rubato compensation | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `900d63551de0` |
+|  |  | Each bar stretches its first half and compresses its second by the same time, so bar lines never move. |  |  |  |  |  |  |
+| 285 | `ex_ensemble_timing` | Coordinated ensemble timing | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `c471c773c8f0` |
+|  |  | A line and an octave-lower beat voice share small seeded timing deviations off the bar lines, realigning at each bar. |  |  |  |  |  |  |
+| 286 | `tr_pivot_bridge` | Harmonic pivot bridge | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `8afad1eafdaf` |
+|  |  | The window outlines one diatonic triad shared with the chord before it and the arrival chord, ending on an arrival tone. |  |  |  |  |  |  |
+| 287 | `tr_rhythmic_thinning` | Rhythmic thinning | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `797055e964f8` |
+|  |  | Window inter-onset gaps double every two notes (1, 1, 2, 2, 4, 4 half beats) into the boundary. |  |  |  |  |  |  |
+| 288 | `tr_motif_pickup` | Motif pickup | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `fa7ad3f5cc6b` |
+|  |  | After a rest the opening motif's rhythm and steps return as a pickup ending a step from the arrival root. |  |  |  |  |  |  |
+| 289 | `tr_drum_fill` | Drum fill | 1 | transition | drums | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `768a7853f702` |
+|  |  | A hi-hat, bass drum and snare groove, then a quarter-beat tom fill descending high to low with rising velocity. |  |  |  |  |  |  |
+| 290 | `tr_dropout` | Dropout | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `c08653a32766` |
+|  |  | A beat foundation under a half-beat upper line; in the window the upper line drops out and the foundation continues. |  |  |  |  |  |  |
+| 291 | `tr_register_sweep` | Register sweep | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `cbb8a05f36e3` |
+|  |  | A stepwise scale run through the window ending on the top or bottom of the register at the boundary. |  |  |  |  |  |  |
+| 292 | `tr_energy_ramp` | Energy ramp | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `59c14b2e0204` |
+|  |  | Quarter-beat notes with velocities rising to 120 and a pitch line that never falls, building into the boundary. |  |  |  |  |  |  |
 
 ## Counts by category
 
@@ -556,15 +604,18 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - drums: 13
 - energy: 5
 - expectation: 5
+- expression: 6
 - form: 6
 - fractal: 3
 - graph: 5
 - groove: 7
+- idiom: 5
 - lsystem: 5
 - math: 2
 - melody: 7
 - minimalism: 7
 - motif: 18
+- orchestration: 6
 - phrase: 11
 - progression: 8
 - rhythm: 12
@@ -576,7 +627,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - technique: 2
 - texture: 2
 - tonal: 6
-- transition: 1
+- transition: 8
 - voice_leading: 6
 
-Total: 268 strategies.
+Total: 292 strategies.

@@ -61,12 +61,14 @@ std::map<std::string, std::string> catalogDocPrefixes() {
         std::string cell;
         std::istringstream ls(line);
         while (std::getline(ls, cell, '|')) cells.push_back(cell);
-        if (cells.size() < 10) continue;
+        // Drop the empty/whitespace-only cell after the closing '|' (present only with CRLF line endings).
+        if (!cells.empty() && cells.back().find_first_not_of(" \r") == std::string::npos) cells.pop_back();
+        if (cells.size() < 9) continue;
         auto strip = [](std::string s) {
             s.erase(std::remove_if(s.begin(), s.end(), [](char c) { return c == '`' || c == ' ' || c == '\r'; }), s.end());
             return s;
         };
-        const std::string id = strip(cells[2]), fp = strip(cells[cells.size() - 2]);
+        const std::string id = strip(cells[2]), fp = strip(cells.back());
         if (!id.empty() && fp.size() == 12) out[id] = fp;
     }
     return out;
