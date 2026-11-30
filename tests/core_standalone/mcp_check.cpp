@@ -6,12 +6,17 @@
 #include <random>
 #include <string>
 
+#include "../support/mcp_fuzz.h"
 #include "../support/mcp_test_support.h"
 #include "../support/mcp_workspace_fixture.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/mcp/catalog.h"
+#include "midigenesis/mcp/host_config.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/protocol.h"
+#include "midigenesis/mcp/quotas.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -390,6 +395,85 @@ int stepMg192() {
     return 0;
 }
 
+int stepMg198() {
+    namespace mcp = mg::mcp;
+    mcp::HostConfigRequest r;
+    r.exe = R"(E:\Apps\MidiGenesis\mcp\midigenesis_mcp.exe)";
+    r.roots = {R"(D:\Music\Midi Genesis)"};
+    r.grants = {"candidate.write"};
+    const auto reg = mcp::builtinRegistry();
+    auto out = mcp::renderHostConfig(r, reg);
+    CHECK(out.ok());
+    CHECK(out.value().text.find(R"(--root "D:\Music\Midi Genesis")") != std::string::npos);
+    CHECK(mcp::claudeDesktopDocument(r)["mcpServers"]["midigenesis"]["args"].size() == 4);
+    CHECK(mcp::hostToolName("midigenesis", "workspace.open_session") == "mcp__midigenesis__workspace_open_session");
+    const auto allow = mcp::defaultGrantAllowList(reg, "midigenesis");
+    for (const auto& n : allow) CHECK(n.find('.') == std::string::npos && n.size() <= 128);
+    r.roots = {"music"};
+    auto bad = mcp::renderHostConfig(r, reg);
+    CHECK(!bad.ok() && bad.error().code == "mcp.hostconfig.relative_path");
+    std::printf("MG-198 host config: Claude Code/Desktop documents generated, %zu default-grant tools in host form, relative path refused\n",
+                allow.size());
+    return 0;
+}
+
+int stepMg199() {
+    namespace mcp = mg::mcp;
+    const auto st = mgtest::fuzzAllTools(199, 8, std::chrono::milliseconds(2000));
+    for (std::size_t i = 0; i < st.failures.size() && i < 10; ++i) std::fprintf(stderr, "MG-199 fuzz failure: %s\n", st.failures[i].c_str());
+    CHECK(st.failures.empty());
+    CHECK(st.tools == mcp::builtinRegistry().size() && st.calls == st.tools * 8);
+    mcp::QuotaPolicy q;
+    q.sessionPerMinute = 60;
+    q.sessionBurst = 2;
+    q.sessionTotal = 3;
+    mcp::QuotaTracker t(q);
+    const auto t0 = std::chrono::steady_clock::time_point{} + std::chrono::hours(1);
+    const std::string sid = "s_x";
+    CHECK(t.admit(10, &sid, t0).allowed && t.admit(10, &sid, t0).allowed);
+    const auto limited = t.admit(10, &sid, t0);
+    CHECK(!limited.allowed && limited.code == "mcp.quota.rate_limited" && limited.retryAfterMs == 1000);
+    CHECK(t.admit(10, &sid, t0 + std::chrono::seconds(1)).allowed);
+    CHECK(t.admit(10, &sid, t0 + std::chrono::seconds(9)).code == "mcp.quota.session_exhausted");
+    CHECK(t.admit(q.maxArgumentBytes + 1, nullptr, t0).code == "mcp.quota.arguments_too_large");
+    std::printf("MG-199 fuzz/quotas: %zu tools x 8 seeded argument sets, %zu ok, %zu typed errors, 0 failures; quota oracle ok\n",
+                st.tools, st.okResults, st.toolErrors);
+    return 0;
+}
+
+int stepMg200() {
+    namespace mcp = mg::mcp;
+    const auto reg = mcp::builtinRegistry();
+    const mg::Json c = mcp::toolCatalog(reg);
+    CHECK(c["tool_contracts"].asInt() == static_cast<std::int64_t>(reg.size()));
+    CHECK(c["aliases"].isArray() && c["aliases"].size() == 0);
+    CHECK(c["target"]["met"].asBool() && c["strategies"]["generator_strategies"].asInt() >= mcp::kToolTarget);
+    CHECK(mgtest::readText(std::string(MG_DOCS_DIR) + "/mcp/tool-catalog.md").find("Tool contracts") != std::string::npos);
+    std::printf("MG-200 catalog: %lld tool contracts (%lld distinct operations), 0 aliases, %lld generator strategies (target %d)\n",
+                static_cast<long long>(c["tool_contracts"].asInt()), static_cast<long long>(c["distinct_operations"].asInt()),
+                static_cast<long long>(c["strategies"]["generator_strategies"].asInt()), mcp::kToolTarget);
+    return 0;
+}
+
+// MG-201: the end-to-end document separates scripted-protocol evidence from real-client evidence, and the real-client file is
+// unchanged (CR-insensitive SHA-256 recorded in the document).
+int stepMg201() {
+    const std::string doc = mgtest::readText(std::string(MG_DOCS_DIR) + "/mcp/end-to-end.md");
+    CHECK(!doc.empty());
+    for (const char* needle : {"mcp.end_to_end", "automated-session/transcript.json", "real-client-session/claude-code-session.json",
+                               "Claude Code 2.1.312", "documented only"})
+        CHECK(doc.find(needle) != std::string::npos);
+    const std::string evidence = mgtest::readText(std::string(MG_DOCS_DIR) + "/../.autonomy/evidence/MG-201/real-client-session/claude-code-session.json");
+    CHECK(!evidence.empty());
+    std::string noCr;
+    for (char ch : evidence)
+        if (ch != '\r') noCr += ch;
+    const std::string hash = mg::sha256Hex(noCr);
+    CHECK(doc.find(hash) != std::string::npos);
+    std::printf("MG-201 end-to-end: evidence kinds separated, real-client session unchanged (sha256 %s)\n", hash.substr(0, 12).c_str());
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -410,6 +494,10 @@ int main() {
         if (int rc = stepMg195()) return rc;
         if (int rc = stepMg196()) return rc;
         if (int rc = stepMg197()) return rc;
+        if (int rc = stepMg198()) return rc;
+        if (int rc = stepMg199()) return rc;
+        if (int rc = stepMg200()) return rc;
+        if (int rc = stepMg201()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;

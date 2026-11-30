@@ -45,7 +45,7 @@ The register entry S075 in `docs/research/sources.json` records the same revisio
 The server emits only `-32700` (parse error), `-32600` (invalid request: non-object, batch, bad id, wrong `jsonrpc`, missing
 method, client responses), `-32601` (method not found), `-32602` (invalid params: missing modern metadata, bad `initialize`,
 unknown tool), `-32603` (internal error) and `-32022` (unsupported protocol version; `data.requested` clipped to 64 bytes).
-Tool input validation failures are tool results with `isError: true`, not protocol errors.
+Tool input validation failures are tool results with `isError: true`, not protocol errors. Since MG-199 every tool error text starts with a typed code (see Bounds, quotas and fuzzing).
 
 ## Version selection
 
@@ -58,7 +58,7 @@ Tool input validation failures are tool results with `isError: true`, not protoc
 ## Compatibility matrix
 
 "Tested" means an automated test in this repository exercises that exact client message shape and checks the outcome. Rows
-about the real Claude applications were **not** run here; they are expected from the official documentation only.
+about the real Claude applications are documented only, except row 11, which a real Claude Code session observed (MG-198/MG-201).
 
 | # | Client (era / revision) | Expected outcome | Evidence |
 |---|---|---|---|
@@ -71,9 +71,9 @@ about the real Claude applications were **not** run here; they are expected from
 | 7 | Legacy `initialize` with unknown string | server offers `2025-11-25` | tested: same |
 | 8 | Any client sending a JSON-RPC batch | `-32600` | tested: same |
 | 9 | Malformed envelopes (null/bool/fractional id, wrong `jsonrpc`, client response, non-object params, parse error) | `-32600` / `-32602` / `-32700`, invalid notifications silent | tested: same |
-| 10 | Claude Code, v2 runtime (2026-07-28) | expected modern path (row 1) | documented only (P9), not tested here |
-| 11 | Claude Code, v1 runtime (legacy revisions) | expected legacy path (rows 5-7) | documented only (P9), not tested here |
-| 12 | Claude Desktop (revision not documented) | expected legacy or modern path depending on its SDK | documented only (P10), not tested here |
+| 10 | Claude Code, v2 or v1 runtime | expected modern path (row 1) or legacy path (rows 5-7) | documented only (P9) for both client runtimes (v2: 2026-07-28; v1: legacy rows 5-7); the observed session (row 11) did not record the negotiated revision |
+| 11 | Claude Code 2.1.312 (headless, Windows, 2026-11-30) | handshake, tools/list and six read-only tool calls served | **observed** by the owner: `.autonomy/evidence/MG-201/real-client-session/claude-code-session.json`; tool names reach the model with dots replaced by underscores (MG-198, [host-configuration.md](host-configuration.md)) |
+| 12 | Claude Desktop (revision not documented) | expected legacy or modern path depending on its SDK | documented only (P10), no handshake observed |
 
 Process-level rows (MG-184): the built `midigenesis_mcp` executable is run with stdin from a recorded session and stdout/stderr
 captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixtures/mcp/interop/`):
@@ -86,6 +86,7 @@ captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixture
 | 16 | Legacy client then modern request on the same process | modern request served statelessly | tested: `test_mcp_server::modernVersionErrors` |
 | 17 | Modern 2026-07-28 client using resources and prompts: discover, `resources/list`, `resources/templates/list`, `resources/read` (workflow, `file:` URI, unknown summary), `prompts/list`, `prompts/get` (injection attempt, missing argument, unknown prompt), `resources/subscribe`, cursor | 12 responses golden-equal; capabilities announced; caching hints; `-32602`/`-32601` refusals; injected marker escaped | tested: `mcp.stdio_resources`, `test_mcp_resources` (MG-197) |
 | 18 | Legacy 2025-11-25 client using resources and prompts after `initialize` | same methods and shapes without `resultType` or caching hints; unknown resource `-32602` (deviation from the legacy SHOULD `-32002`, see Resources and prompts) | tested: `mcp.stdio_legacy` (`resources/list`), `test_mcp_resources::capabilitiesAnnouncedInBothEras` (MG-197) |
+| 19 | Scripted host, both eras on one process, stdin kept open: compose, analyze, revise, export (MG-201) | 19 tool calls answered in turn; exports as content; workspace unchanged; exit 0 at end of input | tested: `mcp.end_to_end` ([end-to-end.md](end-to-end.md)) |
 
 ## Running the server (MG-184)
 
@@ -401,33 +402,71 @@ Contract: `specs/197-mg-197-mcp-resources-and-prompts/contracts/resources-prompt
 - Open item: `server/discover` and `tools/list` do not yet carry the 2026-07-28 caching hints (P13); adding them changes
   existing golden lines and is left for a separate change.
 
-## Registering the server (Windows, documented recipe — not exercised against the real apps here)
+## Bounds, quotas and fuzzing (MG-199)
 
-The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its
-command line (MG-185) and exposes no shell, file-system or network tools.
+Every tool error result text starts with a stable dotted code and `: ` (server and registry: `mcp.<area>.<reason>`; core codes
+passed through by tools keep their module prefix, e.g. `gen.bad_template`). The registry's own errors are
+`mcp.tool.invalid_arguments`, `mcp.tool.internal_error`, `mcp.tool.timeout` and `mcp.tool.bad_output`. Order of checks in
+`tools/call`: unknown tool (`-32602`) -> permission (`mcp.permission.denied`) -> argument size and quotas (`mcp.quota.*`) ->
+argument validation -> handler -> time budget -> output contract. Refused calls run nothing; quota refusals are audited with
+decision `throttled` and consume no quota; permission denials consume no quota either.
 
-Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`, then fully restart Desktop; server stderr appears in
-`%APPDATA%\Claude\logs\mcp-server-midigenesis.log`):
+| Bound | Value | Enforced by | Test |
+|---|---|---|---|
+| stdio message | 1 MiB per line, JSON depth 64, 200000 elements | `McpServer::handleLine`, `main.cpp` | `mcp.stdio_noise`, `test_mcp_fuzz::adversarialFixture` |
+| tool arguments | 512 KiB (compact JSON), also when quotas are disabled | `QuotaTracker::admit` | `test_mcp_quotas::argumentsTooLarge`, `test_mcp_fuzz::adversarialFixture` |
+| strings, arrays | each input schema bounds every string (`maxLength`) and array (`maxItems` <= 10000); closed objects | registry schema rules, validator | `test_mcp_registry`, `test_mcp_fuzz::everyToolSurvivesFuzzing` |
+| server rate | 600 calls per minute, burst 120 (all tool calls; reopening sessions does not reset it) | `QuotaTracker` | `test_mcp_quotas::serverBucketAcrossSessions` |
+| session rate | 240 calls per minute, burst 60 | `QuotaTracker` | `test_mcp_quotas::burstAndRefill` |
+| session total | 5000 calls per session | `QuotaTracker` | `test_mcp_quotas::sessionTotal` |
+| sessions / open projects / candidates | 8 sessions; 16 open projects and 32 candidates per session | `WorkspaceLimits` (MG-185) | `test_mcp_workspace::limitsAndClose`, `test_mcp_edit`, `test_mcp_evolution` |
+| events | project file 1 MiB; 200000 compiled notes per project; 3000 generated notes per generator call | `WorkspaceLimits`, `kMaxGeneratedNotes` | `test_mcp_workspace::edgeCasesAndListingCap`, `test_mcp_generators::boundedResults` |
+| concurrency | 1: the stdio loop answers one line before reading the next; `McpServer` is single-threaded | `main.cpp` | `mcp.stdio_interactive` (answers in order while stdin stays open) |
+| time | 10 s per tool call (`ServerOptions::toolBudget`), then `mcp.tool.timeout` | `ToolRegistry::call`, long-running tools check the deadline | `test_mcp_fuzz::timeoutFixture` |
+| outputs | result 256 KiB (refused, not truncated), free text 512 bytes, exports 180000 bytes | `support::ok`, `clip`, export tools | `test_mcp_inspection::boundedContext`, `test_mcp_export`, `test_mcp_fuzz::everyToolSurvivesFuzzing` |
+| audit | 256 entries, no arguments or results | `AuditLog` (MG-196) | `test_mcp_permissions::auditHasNoArguments` |
 
-```json
-{
-  "mcpServers": {
-    "midigenesis": {
-      "command": "C:\\Program Files\\MidiGenesis\\bin\\midigenesis_mcp.exe",
-      "args": ["--root", "C:\\Users\\you\\Music\\MidiGenesis", "--grant", "candidate.write"]
-    }
-  }
-}
-```
+Quotas are configured by the embedding application (`ServerOptions::quotas`, `QuotaPolicy`; `enabled = false` keeps only the
+argument bound) and reported to clients by the read-only tool `workspace.quota` (policy, server tokens, and for a session the
+calls used, remaining and available now). Refusal texts: `mcp.quota.rate_limited: ... retry after N ms. Nothing was run.`,
+`mcp.quota.session_exhausted: ...`, `mcp.quota.arguments_too_large: ...`.
 
-Claude Code (local scope; `--scope project` writes the same entry to `.mcp.json`):
+Fuzzing: `tests/support/mcp_fuzz.h` derives argument sets from each tool's input schema in four modes (valid with real session,
+project, candidate ids and transactions of a fixture workspace; boundary values; invalid values, missing or extra properties;
+adversarial structures: 40-level nesting, 70000-character and control-character strings, extreme numbers, prototype-like keys,
+5000-element arrays, null) with a fixed seed. `test_mcp_fuzz::everyToolSurvivesFuzzing` runs 48 sets for every registered tool
+through `McpServer::handle` (candidate.write and export.render granted, quotas off, 2 s budget) and requires: no exception, a
+well-formed reply, a typed error text or a valid result (checked against the output schema by the registry), text and
+structured content within 256 KiB, each call within budget + 2 s. `core.mcp_standalone` runs 8 sets per tool in every preset.
+The adversarial line corpus `tests/fixtures/mcp/fuzz/adversarial.jsonl` (generator `tests/scripts/mcp_adversarial_fixture.py`)
+pins the outcome of 28 hostile requests (parser refusals of non-finite numbers, lone surrogates and duplicate keys, `-32602`
+for non-object arguments, typed tool errors otherwise) and checks the server answers a ping after each.
 
-```text
-claude mcp add --transport stdio midigenesis -- "C:\Program Files\MidiGenesis\bin\midigenesis_mcp.exe" --root "C:\Users\you\Music\MidiGenesis" --grant candidate.write
-```
+Goldens: `tests/scripts/mcp_refresh_goldens.py EXE VERSION` regenerates the stdio goldens; review the diff (MG-199 refresh: the
+typed invalid-arguments text, `workspace.quota` in `tools/list`, `throttled` in the audit decision enum).
 
-Claude Code shows a warning above 10,000 output tokens and saves text results over 50,000 characters to a file, so tools page
-their output (MG-186). The server starts in well under the 3 s that Claude Code's documentation names for slow stdio servers.
+## Tool catalog and count target (MG-200)
+
+[tool-catalog.md](tool-catalog.md) is generated by `midigenesis_mcp --print-catalog` (`include/midigenesis/mcp/catalog.h`) and
+kept current by CTest `mcp.tool_catalog_current`. Counts are reported per kind and never summed: tool contracts (70 at MG-200),
+distinct operations (tool contracts minus the 5 role-scoped generator variants of `generator.run`), generator strategies (292),
+mutation operators, crossover kinds, arrangement templates, and metrics (reported only). The round-2 target of 100 callable
+operations or independently parameterized registered strategies is met by the generator strategies: each has its own id, version
+and parameter ranges, is listed by `engines.search` and `generator.describe`, and runs through `generator.run`
+(`test_mcp_generators::everyStrategyReachable`). Aliases (equal input schema, output schema, capabilities and class) are gated at 0
+(`test_mcp_catalog::noAliases`, `test_mcp_catalog::syntheticAliasIsReported`). No tool was added to reach a number.
+
+## End-to-end session (MG-201)
+
+See [end-to-end.md](end-to-end.md): scripted-host CTest `mcp.end_to_end` (both eras, compose-analyze-revise-export, offline) kept apart from the real Claude Code evidence, plus manual recipes for Claude Code and Claude Desktop.
+
+## Registering the server (MG-198)
+
+See [host-configuration.md](host-configuration.md): install a copy outside the build tree, then
+`midigenesis_mcp --print-config claude-code|mcp-json|claude-desktop|all [--root DIR]... [--grant CAP]...` prints the
+`claude mcp add` command, the `.mcp.json` document and the Claude Desktop `claude_desktop_config.json` document (absolute paths,
+Windows quoting) and the host-side tool names (`mcp__midigenesis__<tool>` with dots replaced by underscores) for allow-lists.
+Claude Code registration was observed with a real client (row 11); Claude Desktop is documented only (row 12).
 
 ## Updating this pin
 

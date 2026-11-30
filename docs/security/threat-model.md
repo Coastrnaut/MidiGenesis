@@ -20,7 +20,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 25; fully mitigated with tests: 22; open (planned work remains): 3.
+- Threats: 25; fully mitigated with tests: 23; open (planned work remains): 2.
 
 - Spoofing (S): 2
 - Tampering (T): 7
@@ -37,7 +37,7 @@ when every mitigation is implemented and cites a registered automated test.
 | T02 | T | model-output | song state | local or remote model response | Malformed or hostile model output corrupts the song or bypasses track/note locks | high | high | implemented |
 | T03 | E | model-output | host machine | model output naming a program, path or URL | Prompt injection makes the model request command execution or arbitrary file/network access | medium | high | implemented |
 | T04 | E | tool-calls | workspace and files | MCP tool request arguments | A tool client passes paths or arguments that escape the workspace or invoke unintended operations | medium | high | implemented |
-| T05 | D | tool-calls | tool server availability | MCP stdio requests | Flooding or malformed tool requests exhaust CPU or memory | medium | medium | planned |
+| T05 | D | tool-calls | tool server availability | MCP stdio requests | Flooding or malformed tool requests exhaust CPU or memory | medium | medium | implemented |
 | T06 | T | tool-calls | song state | tool responses fed back to a model | A tool response carries injected instructions that a model then follows | medium | medium | implemented |
 | T07 | S | provider-endpoints | prompts and project data | provider URL configuration | A spoofed or attacker-chosen endpoint receives requests | medium | high | implemented |
 | T08 | I | provider-endpoints | prompts and project data | HTTP redirect from a provider | A redirect sends the request and credentials to another host | medium | high | implemented |
@@ -86,7 +86,7 @@ when every mitigation is implemented and cites a registered automated test.
 ### T05: Flooding or malformed tool requests exhaust CPU or memory
 
 - implemented: Stdio transport bounds each message to 1 MiB (oversized lines discarded without buffering), refuses batches and malformed JSON-RPC with typed errors and keeps serving (MG-184) (tests: `test_mcp_server::protocolErrors`, `mcp.stdio_noise`)
-- planned in MG-199: Tool fuzzing and per-session quotas
+- implemented: MG-199: every registered tool is fuzzed with seeded schema-derived valid, boundary, invalid and adversarial argument sets through the full server path (no crash, typed error texts, results within 256 KiB, calls within budget); an adversarial JSON corpus and a timeout fixture pin outcomes; per-call argument bound (512 KiB), server-wide and per-session token buckets and per-session call totals refuse excess calls before validation with mcp.quota.* errors, run nothing, consume nothing and are audited as throttled (tests: `test_mcp_fuzz::everyToolSurvivesFuzzing`, `test_mcp_fuzz::adversarialFixture`, `test_mcp_fuzz::timeoutFixture`, `test_mcp_quotas::burstAndRefill`, `test_mcp_quotas::sessionTotal`, `test_mcp_quotas::serverBucketAcrossSessions`, `test_mcp_quotas::argumentsTooLarge`, `test_mcp_quotas::refusalsRunNothingAndAreAudited`, `core.mcp_standalone`)
 
 ### T06: A tool response carries injected instructions that a model then follows
 
@@ -186,7 +186,6 @@ when every mitigation is implemented and cites a registered automated test.
 ## Open risks
 
 - T01 (prompts): Prompt text injects instructions or oversized input that changes the plan outside the requested scope — closes with MG-150
-- T05 (tool-calls): Flooding or malformed tool requests exhaust CPU or memory — closes with MG-199
 - T20 (malformed-input): Hostile MGL input crashes the compiler or applies a partial patch — closes with MG-159, MG-166
 
 ## Tool-surface allowlist

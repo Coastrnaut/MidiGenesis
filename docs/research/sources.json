@@ -2887,6 +2887,50 @@
       "informs": [
         "MG-296"
       ]
+    },
+    {
+      "id": "S124",
+      "category": "api-spec",
+      "title": "Connect Claude Code to tools via MCP",
+      "authors": "Anthropic",
+      "year": "living document",
+      "venue": "Claude Code Docs (code.claude.com)",
+      "doi": "none",
+      "url": "https://code.claude.com/docs/en/mcp",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://code.claude.com/docs/en/mcp (full page read in two parts)",
+      "claim": "claude mcp add [options] <name> -- <command> [args...] with --transport stdio and --scope local (default), project (.mcp.json, approval prompt) or user; .mcp.json mcpServers entries without type are stdio and expand ${VAR}; tool full names mcp__<server>__<tool> (over 128 characters left out; plugin names replace characters outside A-Z a-z 0-9 _ - with _); output warning above 10,000 tokens, MAX_MCP_OUTPUT_TOKENS, text results over 50,000 characters saved to a file; on Windows stdin is closed and the process tree ended 300 ms later.",
+      "locator": "'Installing MCP servers'; 'MCP installation scopes'; 'Environment variable expansion in .mcp.json'; 'MCP output limits and warnings'; troubleshooting table",
+      "limitations": "Living document; the dot-to-underscore replacement for directly registered servers is not stated on the page and was observed with Claude Code 2.1.312 (owner session 2026-11-30).",
+      "provenance_license": "Anthropic documentation, proprietary; reference only, not copied.",
+      "decision": "midigenesis_mcp --print-config prints the claude mcp add command and a .mcp.json document with absolute, quoted paths; allow-lists use underscored host names; tools page their output and refuse results over 256 KiB.",
+      "informs": [
+        "MG-198",
+        "MG-201"
+      ]
+    },
+    {
+      "id": "S125",
+      "category": "api-spec",
+      "title": "Connect to local MCP servers (Claude Desktop)",
+      "authors": "Model Context Protocol project",
+      "year": "living document",
+      "venue": "modelcontextprotocol.io",
+      "doi": "none",
+      "url": "https://modelcontextprotocol.io/docs/develop/connect-local-servers",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://modelcontextprotocol.io/docs/develop/connect-local-servers",
+      "claim": "Claude Desktop: Settings > Developer > Edit Config opens %APPDATA%\\Claude\\claude_desktop_config.json on Windows; mcpServers entries with command, args and optional env; absolute paths with doubled backslashes; fully restart Desktop after saving; logs mcp.log and mcp-server-SERVERNAME.log (server stderr) in %APPDATA%\\Claude\\logs.",
+      "locator": "'Installing the Filesystem Server' steps 1-4; Troubleshooting ('Getting logs from Claude Desktop', '${APPDATA} in paths on Windows')",
+      "limitations": "Tutorial page using another server as example; no Claude Desktop handshake with MidiGenesis was observed, so Desktop support stays documented only.",
+      "provenance_license": "MCP documentation (Apache-2.0 / CC-BY-4.0 per repository); reference only, not copied.",
+      "decision": "--print-config claude-desktop prints a complete claude_desktop_config.json document with absolute paths and the restart and log notes; Desktop rows of the compatibility matrix are labelled documented only.",
+      "informs": [
+        "MG-198",
+        "MG-201"
+      ]
     }
   ],
   "feature_map": {
@@ -3256,7 +3300,9 @@
     "MG-198": {
       "sources": [
         "S075",
-        "S076"
+        "S076",
+        "S124",
+        "S125"
       ]
     },
     "MG-199": {
@@ -3273,7 +3319,9 @@
     },
     "MG-201": {
       "sources": [
-        "S075"
+        "S075",
+        "S124",
+        "S125"
       ]
     },
     "MG-202": {

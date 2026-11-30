@@ -132,7 +132,7 @@ void registerPermissionTools(ToolRegistry& r) {
         "session_restriction":{"type":"array","items":{"type":"string"},"description":"capabilities the session is restricted to"},
         "audit":{"type":"array","maxItems":100,"items":{"type":"object","required":["seq","tool","side_effect","capabilities","decision","outcome","duration_ms"],
           "properties":{"seq":{"type":"integer","minimum":1},"tool":{"type":"string"},"side_effect":{"type":"string"},
-          "capabilities":{"type":"array","items":{"type":"string"}},"decision":{"type":"string","enum":["allowed","denied","unknown_tool"]},
+          "capabilities":{"type":"array","items":{"type":"string"}},"decision":{"type":"string","enum":["allowed","denied","unknown_tool","throttled"]},
           "outcome":{"type":"string","enum":["ok","error","not_run"]},"duration_ms":{"type":"integer","minimum":0}}}},
         "audit_total":{"type":"integer","minimum":0},"audit_capacity":{"type":"integer","minimum":1}}})J");
     Json sid = parse(kSessionIdSchema);
