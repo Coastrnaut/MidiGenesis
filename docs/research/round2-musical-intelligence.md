@@ -254,3 +254,13 @@ article text was read; equations are mathematics and were implemented independen
 - All four roles are Qt-free, deterministic and fully offline. A provider is optional, called once per budget with a
   symbolic payload; its answers are validated, and any problem falls back to the offline result. Mock providers are
   labelled as protocol tests, never as real models.
+
+## Specialist roles implementation notes (MG-206..MG-209)
+
+- **MG-206 Harmony specialist**: bar-, section- and track-linked harmony review (harmonic rhythm, key changes,
+  voicing checks of harmony-role tracks). Progression candidates come from the catalog MG-227 harmonic maps; locked
+  bars are kept; each candidate is dry-run on a private copy (chord revisions plus harmony-track regeneration) and
+  ranked by valid voicings. Modulations become plan revisions with pivot and V-I arrival. Voicing rule:
+  chord-tone completeness, root, upper spacing within an octave, register. Sources: S002 (perceptual derivation of
+  voice-leading rules), S014 (voice-leading distance), S016 (key and harmony inference), S008 (pivot regions, as
+  rationale only). Thresholds and ranking are original; no progression is copied.

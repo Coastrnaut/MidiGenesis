@@ -1,0 +1,14 @@
+MGL 1
+// MG-206 harmony specialist fixture (original material). G major, PPQ 96, 4/4: one bar = 384 ticks.
+// Two 4-bar sections over one 4-bar harmony; CHORDS is voiced by the voice-leading engine, PADS by the pad engine.
+COMPOSITION "Harmony fixture"
+PPQ 96
+TEMPO 92
+KEY G_MAJOR
+METER 4/4
+SECTION A 4 BARS
+SECTION B 4 BARS
+HARMONY main { G | Em | C | D }
+TRACK CHORDS { ENGINE vl_shortest_path; ROLE chords; CHANNEL 2; PROGRAM 0 }
+TRACK PADS { ENGINE pad_voice_led; ROLE pad; CHANNEL 3; PROGRAM 89 }
+TRACK BASS { ENGINE bass_root_fifth; ROLE bass; REGISTER E1..G2 }
