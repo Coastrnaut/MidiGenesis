@@ -1,0 +1,6 @@
+## git rev: ff03555395adab348e52ad551ff7bb33a31bdc4f (MG-305 red phase: self-test cases added, profile and note absent)
+----------------------------------------------------------------------
+Ran 25 tests in 1.893s
+System.Management.Automation.RemoteException
+FAILED (failures=1, errors=8)
+exit 1

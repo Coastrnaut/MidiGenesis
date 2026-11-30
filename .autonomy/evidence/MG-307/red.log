@@ -1,0 +1,5 @@
+## git rev: ad09eca14a36d3aa407a5c41ab0bd8155f941d0b (MG-307 red phase)
+Ran 34 tests in 5.989s
+System.Management.Automation.RemoteException
+FAILED (failures=1, errors=4)
+exit 1

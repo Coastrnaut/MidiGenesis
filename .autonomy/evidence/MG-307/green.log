@@ -1,0 +1,15 @@
+## source base: ad09eca14a36d3aa407a5c41ab0bd8155f941d0b + MG-307 working tree
+## research_check
+OK: 151 sources, 165/165 features covered (140 by source, 25 by rationale)
+exit 0
+## round3_research_check (all)
+round3 research MG-304: OK (18/18 guidelines traced, 3 sources cited)
+round3 research MG-305: OK (17 findings, 18/18 heuristics assessed, 5 sources cited)
+round3 research MG-306: OK (10 conventions, 4 verified DAWs, 6 alternatives, 6 sources cited)
+round3 research MG-307: OK (7 primary studies, 3 full text, 5 themes, 7 sources cited)
+exit 0
+## test_round3_research_check
+Ran 34 tests in 6.024s
+System.Management.Automation.RemoteException
+OK
+exit 0

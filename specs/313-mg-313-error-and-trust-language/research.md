@@ -9,7 +9,7 @@
 - Decision: background and task problems in header status and task list (banner), modal dialogs only when blocking (consent, unsaved close).
 - Rationale: status problems belong in status areas (S397); users need visible system status (S398).
 
-## R3 Truthful state (S386, S385, AutoCreator sections 5-6)
+## R3 Truthful state (S310, S327, AutoCreator sections 5-6)
 - Decision: every claim tied to declared state; uncertain dispatch has its own label; costs are estimates or unknown; the software never claims to have listened.
-- Rationale: make clear what the system did and how well (S386); generative output can overwhelm and be non-deterministic, so labels must not overstate (S385); commit protocol: do not claim saved before commit, uncertain dispatch is conservative, no hidden duplicate charges (AutoCreator 5).
+- Rationale: make clear what the system did and how well (S310); generative output can overwhelm and be non-deterministic, so labels must not overstate (S327); commit protocol: do not claim saved before commit, uncertain dispatch is conservative, no hidden duplicate charges (AutoCreator 5).
 - Alternatives: optimistic "Saved" on click (rejected: violates the commit protocol).

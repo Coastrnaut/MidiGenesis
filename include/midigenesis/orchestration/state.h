@@ -239,6 +239,15 @@ private:
     std::vector<RevisionRecord> history_;
 };
 
+// Lock summary of a composition (locked tracks by name, locked note ids ascending, locked chord indices, locked
+// section labels) and its canonical JSON {"chords","notes","sections","tracks"} (MG-320 reuses both for revisions).
+LockSummary lockSummaryOf(const Composition& c);
+Json lockSummaryToJson(const LockSummary& l);
+// Validates a constraint set (ids, kinds, value/rationale bounds, owners, no duplicates, count limit).
+StateError validateConstraints(const std::vector<IntentConstraint>& constraints, const StateLimits& limits = {});
+// Inverse of constraintToJson; nullopt when a field is missing or has the wrong type or kind.
+std::optional<IntentConstraint> constraintFromJson(const Json& j);
+
 // Builds a snapshot (motif library, timeline, lock summary, sorted constraints) for a project.
 Snapshot buildSnapshot(mgl::Project project, std::vector<IntentConstraint> constraints, std::uint64_t sequence, std::uint64_t parent);
 

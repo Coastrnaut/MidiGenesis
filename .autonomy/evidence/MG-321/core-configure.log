@@ -1,0 +1,7 @@
+﻿# core-configure
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Configuring done (0.5s)
+-- Generating done (0.9s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/build/windows-msvc-core
+
+exit=0

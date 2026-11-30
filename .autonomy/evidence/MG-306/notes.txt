@@ -1,0 +1,16 @@
+MG-306 DAW editing research - agent evidence (worktree agent, not a lead gate)
+source base: 6560c04 + MG-306 changes
+deliverable: docs/round3/research/daw-editing.md: 10 conventions x 5 DAWs (Ableton Live 12, Cubase Pro 16, Bitwig
+  Studio, FL Studio, Logic Pro) with MidiGenesis decisions and owning features, 6 alternatives with decisions,
+  explicit no-copy statement, limitations, evidence status.
+sources added: S320 Ableton Live 12 manual ch.10 (official page, ~100k of ~158k chars read), S321 Cubase Pro 16
+  Handling Several MIDI Parts (official page; one block not read; title not shown in read text), S322 Logic Pro
+  alternatives and backups (BIBLIOGRAPHIC RECORD ONLY: four fetches returned navigation without the article body;
+  every use marked unverified; no decision depends on it), S323 Bitwig user guide Layered Editing Mode, S324 Bitwig
+  6.0 release notes, S325 FL Studio piano roll manual. Fetched read-only 2026-11-30.
+checker: MG-306 profile (>=8 conventions, 5 DAW columns, >=4 DAWs backed by non-bibliographic sources, unverified
+  marking on every line citing a bibliographic source, alternatives with closed decision set, no-copy sentence).
+tests (green.log): round3 MG-304/305/306 OK; self-test 30 tests OK; research_check OK.
+red phase (red.log): 1 failure, 5 errors before the profile and note existed.
+open item for lead/owner: verify Logic Pro page content in a real browser if Logic specifics are needed.
+native builds and ctest for the batch: .autonomy/evidence/MG-304/native-checks.log (research.round3_* pass in Release and core-only presets).

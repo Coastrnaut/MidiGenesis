@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Confirm S380, S385, S386, S396, S397, S398 inform MG-313 in docs/research/sources.json; run `python -I scripts/research_check.py`
+- [X] T001 Confirm S380, S327, S310, S396, S397, S398 inform MG-313 in docs/research/sources.json; run `python -I scripts/research_check.py`
 
 ## Phase 2: Foundational
 

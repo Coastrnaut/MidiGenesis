@@ -3107,6 +3107,845 @@
       ]
     },
     {
+      "id": "S300",
+      "category": "api-spec",
+      "title": "QWidget Class (Qt 6 documentation): grab() and accessibleName",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 reference documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qwidget.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "live retrieval of the official reference page (member function and property documentation)",
+      "claim": "grab() renders the widget, optionally limited to a rectangle, into a pixmap and also paints its child widgets in place; accessibleName is the name assistive technologies announce, is empty by default and matters most for controls without their own text.",
+      "locator": "Member Function Documentation: QPixmap QWidget::grab(const QRect &rectangle); Property Documentation: accessibleName",
+      "limitations": "The page does not state how grab() behaves for a never-shown top-level window or which platform plugins support it; fonts and DPI of captures depend on the host.",
+      "provenance_license": "Read only; no Qt documentation text copied beyond short identifiers.",
+      "decision": "Hypothesis: grab() of the live, never-shown studio widgets gives honest 'actual' captures without touching the desktop. Alternative rejected: QScreen::grabWindow (needs a visible window, can capture other apps). Test: MG-302 screenshot manifest labels method and platform; inventory flags controls with neither text nor accessibleName.",
+      "informs": [
+        "MG-302"
+      ]
+    },
+    {
+      "id": "S301",
+      "category": "api-spec",
+      "title": "QGuiApplication Class (Qt 6 documentation): supported command line options and platformName",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 reference documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qguiapplication.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "live retrieval of the official reference page",
+      "claim": "The -platform option selects the platform abstraction plugin and overrides QT_QPA_PLATFORM; platform names include windows and offscreen among others.",
+      "locator": "QGuiApplication constructor: Supported Command Line Options; Property Documentation: platformName",
+      "limitations": "The page lists the offscreen plugin without describing its rendering or font behaviour.",
+      "provenance_license": "Read only.",
+      "decision": "Hypothesis: running the same inventory tool under offscreen (CI) and windows (native rendering, hidden window) gives a deterministic structure and native-looking captures. Alternative: a visible desktop session (not reproducible in CTest). Test: manifest records QGuiApplication::platformName() per image; drift test uses offscreen only.",
+      "informs": [
+        "MG-302"
+      ]
+    },
+    {
+      "id": "S302",
+      "category": "api-spec",
+      "title": "QKeySequence Class (Qt 6 documentation): SequenceFormat and standard shortcuts",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 reference documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qkeysequence.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "live retrieval of the official reference page",
+      "claim": "PortableText is meant for reading and writing files while NativeText is the platform string shown to users; standard key bindings are platform dependent and a Windows column is given in the standard shortcuts table.",
+      "locator": "Detailed Description: Standard Shortcuts; enum QKeySequence::SequenceFormat; enum QKeySequence::StandardKey",
+      "limitations": "Bindings for standard keys vary by platform and Qt version, so an inventory is only valid for the host platform and Qt build it ran on.",
+      "provenance_license": "Read only.",
+      "decision": "Hypothesis: storing PortableText keeps the committed inventory stable while NativeText documents what a Windows user sees. Alternative: hard-coding shortcut strings from source (misses StandardKey mapping). Test: drift test over the generated shortcut list and duplicate-shortcut gap detection.",
+      "informs": [
+        "MG-302"
+      ]
+    },
+    {
+      "id": "S303",
+      "category": "evaluation",
+      "title": "Task Analysis: Support Users in Achieving Their Goals",
+      "authors": "Maria Rosala (Nielsen Norman Group)",
+      "year": "2020",
+      "venue": "Nielsen Norman Group articles (published 2020-09-20)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/task-analysis/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "live retrieval of the published article",
+      "claim": "Task analysis studies how users carry out tasks toward a goal; information is gathered by observation, interviews, records, activity sampling or analyst simulation, and is usually documented as a hierarchical task analysis whose plans capture variation such as novices taking more steps than experts; the diagram is then evaluated for number of steps, frequency, cognitive and physical demand and time.",
+      "locator": "Sections 'Stage 1: Gather Information' and 'Stage 2: Analyze Tasks'",
+      "limitations": "Practitioner article, not a peer-reviewed study; it warns that analyst simulations and self-reports miss details that observing real users would reveal ('you are not the user'). MidiGenesis has no participant study, so its task analysis is an analyst simulation over the actual UI inventory only.",
+      "provenance_license": "Read only; paraphrased, no text copied.",
+      "decision": "Hypothesis: a hierarchical, step-counted flow per journey with separate novice and experienced plans, grounded in real inventory ids, exposes failure points before redesign. Alternative: GOMS/keystroke-level timing (rejected for now: needs measured operator times; step counts are recorded instead). Test: MG-303 checker resolves every step to an inventory id and recomputes step counts; MG-314/MG-552 later measure clicks and success.",
+      "informs": [
+        "MG-303"
+      ]
+    },
+    {
+      "id": "S310",
+      "category": "hci",
+      "title": "Guidelines for Human-AI Interaction",
+      "authors": "Saleema Amershi; Dan Weld; Mihaela Vorvoreanu; Adam Fourney; Besmira Nushi; Penny Collisson; Jina Suh; Shamsi Iqbal; Paul N. Bennett; Kori Inkpen; Jaime Teevan; Ruth Kikin-Gil; Eric Horvitz",
+      "year": "2019",
+      "venue": "Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (CHI 2019), ACM",
+      "doi": "10.1145/3290605.3300233",
+      "url": "https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Crossref record for the DOI; Microsoft Research publication page (abstract); author-hosted camera-ready full text on the Microsoft Research site (Sections 1-8, Tables 1-4). The ACM Digital Library page refused automated access (HTTP 403) and was not read.",
+      "locator": "Table 1 (18 guidelines by phase); Sections 3-6 (four-phase method); Section 7 (Discussion and future work)",
+      "claim": "The paper condenses two decades of scattered human-AI design advice into 18 short, action-oriented guidelines for AI-infused products, grouped by when they apply: initially (G1-G2), during interaction (G3-G6), when the system is wrong (G7-G11) and over time (G12-G18). Applications and violations of every guideline were found across many product categories.",
+      "method": "Four phases: affinity clustering of 168 candidate recommendations from industry, public articles and scholarship into 20 guidelines; an internal modified heuristic evaluation by 11 team members on 13 AI products reducing them to 18; a heuristic-evaluation style user study with 49 HCI practitioners on 20 products in 10 categories (785 examples, with clarity ratings); and an expert review of revised wordings by 11 UX/HCI experts.",
+      "limitations": "Authors note a generality/specialization trade-off (weaker fit for non-GUI products and high-risk domains), deliberate exclusion of model-level principles not visible in the interface, trade-offs between guidelines (e.g. G13 vs G16), only light treatment of fairness and ethics, participants largely from one company, and some guidelines (G10, G14) hard to observe in a single session. The guidelines are not specific to music or creative tools.",
+      "provenance_license": "Paper cited and paraphrased; no text, tables or figures copied; PDF not committed.",
+      "decision": "Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/round3/research/human-ai-guidelines.md).",
+      "alternatives": "Google People + AI Guidebook or Apple Human Interface Guidelines (Machine learning) as the organizing frame; rejected as primary because Amershi et al. is the peer-reviewed, empirically checked set named by the AutoCreator.",
+      "test": "python -I scripts/round3_research_check.py --feature MG-304 verifies 18/18 rows, phases and per-row test, failure case and owner features (CTest research.round3_mg304).",
+      "informs": [
+        "MG-304",
+        "MG-310",
+        "MG-313"
+      ]
+    },
+    {
+      "id": "S311",
+      "category": "hci",
+      "title": "HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1-G18 entries)",
+      "authors": "Microsoft (HAX Toolkit, Microsoft Research and Aether)",
+      "year": "2026 (living page; no update date shown)",
+      "venue": "Microsoft HAX Toolkit website",
+      "doi": "none",
+      "url": "https://www.microsoft.com/en-us/haxtoolkit/library/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the Design Library page (G1-G18 titles and one-sentence descriptions) and the Design Library overview page (filters by AI type, product category and guideline).",
+      "locator": "Design Library, guideline entries G1-G18; Design Library overview",
+      "claim": "The toolkit republishes the 18 CHI 2019 guidelines with current titles and short descriptions and pairs them with design patterns and real-product examples filterable by guideline, as practical guidance for building AI experiences people can understand and control.",
+      "method": "Practitioner resource curated by Microsoft; examples are collected product illustrations, not a new empirical study.",
+      "limitations": "Living page without a visible update date; the phase grouping is not shown on the fetched library page (taken from S310 Table 1); examples come from general AI products, none from music software.",
+      "provenance_license": "Microsoft web content cited and paraphrased; guideline titles only; no images or pattern text copied.",
+      "decision": "Use the toolkit's current guideline titles in the MG-304 matrix and its pattern catalogue as a lookup for UI options in downstream features.",
+      "alternatives": "Cite only the 2019 paper wording (risks drift from the maintained toolkit); cite the MSR blog summary (secondary).",
+      "test": "Every MG-304 matrix row cites S311 (checker rule); owners of downstream features re-check the living page when implementing.",
+      "informs": [
+        "MG-304"
+      ]
+    },
+    {
+      "id": "S312",
+      "category": "hci",
+      "title": "HAX Toolkit: Guidelines for Human-AI Interaction overview and toolkit components (Design Patterns, Workbook, Playbook)",
+      "authors": "Microsoft (HAX Toolkit)",
+      "year": "2026 (living page; no update date shown)",
+      "venue": "Microsoft HAX Toolkit website",
+      "doi": "none",
+      "url": "https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the guidelines overview page (four interaction phases and links to the toolkit components); component pages were identified from its links but their content was not read.",
+      "locator": "Guidelines overview page: phase headings and toolkit component links",
+      "claim": "The toolkit frames the guidelines by four interaction phases and offers companion tools: a design-pattern catalogue, a workbook for planning guideline implementation with a team, and a playbook for anticipating failures of AI features.",
+      "method": "Official product-guidance page; describes resources, reports no study.",
+      "limitations": "Workbook and Playbook content were not read in this pass; only their existence and purpose as stated on the overview page are recorded.",
+      "provenance_license": "Microsoft web content cited and paraphrased; nothing copied.",
+      "decision": "Adopt the playbook idea of enumerating failure scenarios up front: each MG-304 row carries a concrete failure case, and downstream failure-injection features (MG-552..MG-571) test them.",
+      "alternatives": "Ad hoc failure brainstorming per feature (less systematic); full HAX Workbook exercise with a team (no team or participants in scope).",
+      "test": "Checker requires a non-empty failure case and test in every MG-304 row; MG-552..MG-571 own executable fault-injection tests.",
+      "informs": [
+        "MG-304"
+      ]
+    },
+    {
+      "id": "S313",
+      "category": "hci",
+      "title": "10 Usability Heuristics for User Interface Design",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "1994 (page last reviewed 2024-01-30)",
+      "venue": "Nielsen Norman Group article",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the article page: title, author, original and last-reviewed dates, the ten headings and their summaries.",
+      "locator": "Headings #1-#10",
+      "claim": "Ten broad rules of thumb for interaction design (visibility of status, match with the real world, user control and freedom, consistency and standards, error prevention, recognition over recall, flexibility and efficiency, aesthetic and minimalist design, error recognition/diagnosis/recovery, help and documentation), used as the criteria of heuristic evaluation rather than as specific guidelines.",
+      "method": "Practitioner heuristics derived by the author from earlier factor analysis of usability problems; the page itself reports no new study.",
+      "limitations": "General principles, not domain-specific; a violation is a probable issue, not proven user difficulty; living page.",
+      "provenance_license": "NN/g article cited and paraphrased; heuristic names only; no text copied.",
+      "decision": "Review the existing Studio UI against all ten heuristics with findings tied to verified objectNames, actions and source lines (docs/round3/research/usability-heuristics.md).",
+      "alternatives": "Shneiderman's eight golden rules; ISO 9241-110 dialogue principles; cognitive walkthrough. Rejected as primary because the AutoCreator names Nielsen and NN/g.",
+      "test": "python -I scripts/round3_research_check.py --feature MG-305 requires coverage of H1-H10 and verifies every cited source line (CTest research.round3_mg305).",
+      "informs": [
+        "MG-305"
+      ]
+    },
+    {
+      "id": "S314",
+      "category": "hci",
+      "title": "10 Usability Heuristics Applied to Complex Applications",
+      "authors": "Kate Kaplan (Nielsen Norman Group)",
+      "year": "2021",
+      "venue": "Nielsen Norman Group article (2021-08-15)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/usability-heuristics-complex-applications/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the article page: author, date and the per-heuristic adaptations for complex, specialist software.",
+      "locator": "Headings #1-#10",
+      "claim": "Applies each of the ten heuristics to complex specialist applications: e.g. show completed and remaining steps for long operations, undo and cancel without losing work, live previews before committing, keyboard accelerators for experts while keeping standard paths, progressive disclosure of advanced options and specific actionable error messages.",
+      "method": "Practitioner article with product examples; no new study reported.",
+      "limitations": "Examples are enterprise/specialist tools, not music software; guidance, not evidence of effect sizes.",
+      "provenance_license": "NN/g article cited and paraphrased; no text or images copied.",
+      "decision": "Use the complex-application reading of each heuristic when judging the multi-dock studio (long AI jobs, previews, expert shortcuts).",
+      "alternatives": "Apply only the generic heuristics (misses the long-task and expert-path aspects of a composition workstation).",
+      "test": "MG-305 findings cite S314 where the complex-application reading drives the severity or recommendation (checker verifies citation).",
+      "informs": [
+        "MG-305"
+      ]
+    },
+    {
+      "id": "S315",
+      "category": "hci",
+      "title": "8 Design Guidelines for Complex Applications",
+      "authors": "Kate Kaplan (Nielsen Norman Group)",
+      "year": "2020",
+      "venue": "Nielsen Norman Group article (2020-11-08)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/complex-application-design/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the article page: author, date and the eight guideline headings with explanations.",
+      "locator": "Headings #1-#8",
+      "claim": "Eight guidelines for complex applications: support learning by doing with safe trial and error, help users discover more efficient methods, provide flexible non-linear pathways, help users track actions and thought processes across interruptions, coordinate transitions between tools and workspaces, reduce clutter without reducing capability, ease movement between primary and secondary information, and make important information salient.",
+      "method": "Practitioner synthesis from NN/g research on complex applications; no new study on this page.",
+      "limitations": "Not music-specific; the guidelines are qualitative and must be translated into testable requirements.",
+      "provenance_license": "NN/g article cited and paraphrased; no text copied.",
+      "decision": "Check the studio against C1-C8 in addition to H1-H10; findings on dock clutter, interruption recovery and preview-before-commit use these guidelines.",
+      "alternatives": "Treat complex-app guidance as out of scope (the studio creates 14 docks in src/gui/mainwindow.cpp; ignoring it would miss the main structural issue).",
+      "test": "Checker requires every C1-C8 guideline to be assessed in the MG-305 note.",
+      "informs": [
+        "MG-305"
+      ]
+    },
+    {
+      "id": "S316",
+      "category": "hci",
+      "title": "Severity Ratings for Usability Problems",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "1994",
+      "venue": "Nielsen Norman Group article (1994-11-01)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the article page: factor list, 0-4 scale and the paragraphs on rater reliability.",
+      "locator": "Severity factors; 0-4 rating scale; reliability of ratings",
+      "claim": "Severity combines frequency, impact and persistence (plus market impact) and is usually condensed into a 0-4 scale from not a problem through cosmetic, minor and major to catastrophe; ratings by a single evaluator are unreliable, so averaging several independent raters (about three) is advised.",
+      "method": "Practitioner method article; reliability statements summarize the author's earlier studies.",
+      "limitations": "A single-rater review (this feature) is explicitly less reliable than the recommended multi-rater average.",
+      "provenance_license": "NN/g article cited and paraphrased; no text copied.",
+      "decision": "Rate every MG-305 finding 1-4 with stated frequency, impact and persistence, record that one agent rated them, and leave re-rating by additional raters as an owner option.",
+      "alternatives": "Three-level high/medium/low scale (coarser, not comparable with NN/g practice).",
+      "test": "Checker requires severity 1-4, the three factors per finding and ordering by severity.",
+      "informs": [
+        "MG-305"
+      ]
+    },
+    {
+      "id": "S317",
+      "category": "hci",
+      "title": "How to Conduct a Heuristic Evaluation",
+      "authors": "Kate Moran; Kelley Gordon (Nielsen Norman Group)",
+      "year": "2023",
+      "venue": "Nielsen Norman Group article (2023-06-25)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the article page: preparation, independent evaluation, aggregation, discussion and limitations sections.",
+      "locator": "Sections on preparation, individual evaluation, aggregation and discussion, limitations",
+      "claim": "Heuristic evaluation is an inspection method in which 3-5 evaluators independently review a scoped interface against heuristics in a 1-2 hour timebox, log each issue, then aggregate and discuss; it finds probable issues cheaply but does not replace research with real users, and a heuristic violation is not automatically a problem.",
+      "method": "Practitioner method guide; no study reported.",
+      "limitations": "This feature uses one evaluator (an agent) and a source-code inspection plus offscreen behaviour rather than an interactive session, so coverage is lower than the recommended 3-5 evaluators.",
+      "provenance_license": "NN/g article cited and paraphrased; no text copied.",
+      "decision": "Document scope, evaluator count and inspection mode explicitly, and treat findings as probable issues to be confirmed by later automated task tests (MG-552..MG-557) and an optional owner walkthrough (MG-569).",
+      "alternatives": "Wait for a multi-evaluator review (no human evaluators in scope; owner decision excludes participant studies).",
+      "test": "Checker requires the evaluator-count and inspection-mode disclosure in the Method section and the evidence-status marker.",
+      "informs": [
+        "MG-305"
+      ]
+    },
+    {
+      "id": "S320",
+      "category": "daw-practice",
+      "title": "Live 12 Reference Manual, chapter 10 Editing MIDI (10.8 Multi-Clip Editing, 10.8.1 Focus Mode)",
+      "authors": "Ableton AG",
+      "year": "2026 (Live 12 manual; no page date shown)",
+      "venue": "Ableton Live 12 Reference Manual (online)",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/editing-midi/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the chapter page (first ~100k of ~158k characters, covering 10.1, 10.4.2, 10.5.5-10.5.9 and 10.8-10.8.3); the remainder (later sections) was not read.",
+      "locator": "10.8 Multi-Clip Editing; 10.8.1 Focus Mode; 10.8.2/10.8.3 Session and Arrangement View; 10.4.2 Previewing Notes",
+      "claim": "Selecting several MIDI clips shows their notes together in one note editor with one coloured loop bar per clip; clicking a clip's notes or loop bar makes it the clip being edited. With Focus Mode on (button or N key, hold N to toggle for one edit) only the active clip is editable and other clips' notes are drawn grey; with it off all shown clips are editable in their own colours. Up to eight clips can be shown. A Preview switch plays a note's pitch when it is clicked, added or moved.",
+      "method": "Vendor reference documentation of intended behaviour; no usability evidence.",
+      "limitations": "Describes one product's intent, not effectiveness; the eight-clip limit is a product choice; the last part of the page and undo behaviour were not read.",
+      "provenance_license": "Ableton manual cited and paraphrased; no screenshots, icons, text or code copied.",
+      "decision": "Adopt an explicit two-state edit scope (active track only by default; explicit multitrack edit) with a temporary hold-to-toggle modifier, coloured active layer and greyed context layers, for MG-412..MG-414.",
+      "alternatives": "Always-editable layered view without a focus concept (Bitwig layered editing with locks); per-layer lock toggles only.",
+      "test": "Active-track vs explicit multi-edit hit-testing tests in MG-413/MG-414; MG-306 checker verifies the convention table cites S320.",
+      "informs": [
+        "MG-306"
+      ]
+    },
+    {
+      "id": "S321",
+      "category": "daw-practice",
+      "title": "Cubase Pro 16 Operation Manual: Handling Several MIDI Parts (Multiple Part Controls)",
+      "authors": "Steinberg Media Technologies GmbH",
+      "year": "2026 (Cubase Pro 16.0 documentation; no page date shown)",
+      "venue": "steinberg.help Cubase Pro 16.0 documentation",
+      "doi": "none",
+      "url": "https://www.steinberg.help/r/cubase-pro/16.0/en/cubase_nuendo/topics/midi_editors/midi_editors_parts_handling_c.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the page at several offsets (navigation-heavy, ~448k characters); the Multiple Part Controls text (Show Part Borders, Part Editing Mode, Activate Part for Editing) was read; one block (200k-300k) was not read, and the read text did not itself show the article title.",
+      "locator": "Multiple Part Controls: Show Part Borders; Part Editing Mode; Activate Part for Editing",
+      "claim": "With several parts open in a MIDI editor one part is the active part. Showing part borders outlines the active part with its name and greys the others; the editing mode limits edits to the active part or to all parts on the active track; a pop-up lists the opened parts grouped by track in timeline order, with search, and choosing one makes it active. Edits to a shared copy change every copy.",
+      "method": "Vendor reference documentation of intended behaviour; no usability evidence.",
+      "limitations": "Menu names differ between Cubase versions; not every block of the page was read; a third-party forum report suggests clicking a note in another part can change the active part, which the manual does not settle.",
+      "provenance_license": "Steinberg manual cited and paraphrased; nothing copied.",
+      "decision": "Expose the active track explicitly (header, outline and a searchable track chooser) and make the edit scope a visible, named setting rather than an implicit side effect of clicking.",
+      "alternatives": "Click-to-activate only (risk of accidental scope changes); a track list without search.",
+      "test": "MG-413 test: clicking a ghost note does not change the active track unless the documented activation gesture is used; MG-306 checker verifies S321 in the convention table.",
+      "informs": [
+        "MG-306"
+      ]
+    },
+    {
+      "id": "S322",
+      "category": "daw-practice",
+      "title": "Logic Pro User Guide for Mac: Project alternatives and backups",
+      "authors": "Apple Inc.",
+      "year": "2026 (living guide)",
+      "venue": "Apple Support, Logic Pro User Guide",
+      "doi": "none",
+      "url": "https://support.apple.com/guide/logicpro/project-alternatives-and-backups-lgcpa158ef77/mac",
+      "access_date": "2026-11-30",
+      "verification_level": "bibliographic record",
+      "verified_via": "The page title and URL were confirmed, but four automated fetches (en, en-gb, en-lamr 10.7 URLs) returned only navigation without the article body; no instruction text was read.",
+      "locator": "Article lgcpa158ef77 (title only)",
+      "claim": "Bibliographic only: Apple documents a Logic Pro feature named project alternatives and backups; no content claim is made from this source because the body could not be read.",
+      "method": "Vendor documentation; body not retrieved.",
+      "limitations": "Body unread: details such as how alternatives are created, how many backups are kept or how revert works are NOT verified and are not used for design decisions.",
+      "provenance_license": "Cited by title and URL only.",
+      "decision": "Record named alternatives with restore as a design option to be justified by MidiGenesis's own revision model (MG-377..MG-391), not by unverified Logic behaviour; re-verify in a browser if the lead needs Logic specifics.",
+      "alternatives": "Use Bitwig's verified editor history (S324) and Ableton/Cubase documentation as the verified DAW reference for versions; leave Logic as an unverified lead.",
+      "test": "MG-306 checker requires that a bibliographic-record source is marked unverified wherever the note mentions it.",
+      "informs": [
+        "MG-306"
+      ]
+    },
+    {
+      "id": "S323",
+      "category": "daw-practice",
+      "title": "Bitwig Studio User Guide, chapter 11 Working with Note Events: Layered Editing Mode",
+      "authors": "Bitwig GmbH",
+      "year": "2026 (latest guide; images tagged v2.4)",
+      "venue": "Bitwig Studio User Guide (online, latest)",
+      "doi": "none",
+      "url": "https://www.bitwig.com/userguide/latest/working_with_note_events/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the chapter page and read the Layered Editing Mode subsection; also fetched the Edit View page, which mentions layered editing only in passing.",
+      "locator": "Chapter 11, Detail Editor Panel, Layered Editing Mode",
+      "claim": "After choosing clip or track mode, layered editing shows several clips or tracks together. Each layer has a header with colour stripe, a target button for where new or pasted notes go, a name, a visibility toggle and a lock. All unlocked visible layers are editable together and snapping works across layers; locked layers stay visible but heavily dimmed and cannot be selected or changed.",
+      "method": "Vendor reference documentation; no usability evidence.",
+      "limitations": "Guide predates Bitwig 6.0 (whose release notes describe a changed workflow, S324); behaviour is intent, not effectiveness.",
+      "provenance_license": "Bitwig documentation cited and paraphrased; no icons or text copied.",
+      "decision": "Separate four per-track states that DAWs combine differently: visible, target (receives new notes), editable and locked; locks use dimming plus a lock icon, not colour alone.",
+      "alternatives": "Single active-track concept without a separate insertion target (Ableton/Cubase).",
+      "test": "MG-409/MG-412 tests: a locked visible layer is drawn and hit-tests as non-editable; new notes go only to the target track.",
+      "informs": [
+        "MG-306"
+      ]
+    },
+    {
+      "id": "S324",
+      "category": "daw-practice",
+      "title": "Bitwig Studio 6.0 Release Notes (Detail Editor layered editing and editor history)",
+      "authors": "Bitwig GmbH",
+      "year": "2026 (released 2026-03-11)",
+      "venue": "Bitwig release notes (downloads.bitwig.com)",
+      "doi": "none",
+      "url": "https://downloads.bitwig.com/6.0/Release-Notes-6.0.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the 6.0 release-notes page and read the Detail Editor sections.",
+      "locator": "Release notes 6.0: Detail Editor, layer headers, Edit only selected layers, Layer List, editor history",
+      "claim": "Selecting several clips or tracks loads them all into the Detail Editor with headers across the top; one target layer receives new notes and is backed in its clip colour while other headers are dimmed; clicking a dimmed header or editing notes in another clip changes the target; a filter toggles editing of selected layers only and shows a layer list. The editor keeps its last ten states with back/forward navigation, each selection or context change being a step.",
+      "method": "Vendor release notes; brief feature descriptions, no usability evidence.",
+      "limitations": "Release notes are terse; keyboard navigation between layers was not described on the page.",
+      "provenance_license": "Bitwig release notes cited and paraphrased; nothing copied.",
+      "decision": "Keep view navigation history (which tracks/region were shown) separate from score undo history, and make the active layer visually backed plus labelled.",
+      "alternatives": "Merge view changes into the score undo stack (pollutes undo with non-edits).",
+      "test": "MG-404/MG-413 tests: switching the active track does not create a score revision; undo after a view change undoes the last edit only.",
+      "informs": [
+        "MG-306"
+      ]
+    },
+    {
+      "id": "S325",
+      "category": "daw-practice",
+      "title": "FL Studio Online Manual: Piano roll (ghost notes, ghost channels, editable ghosts)",
+      "authors": "Image-Line Software",
+      "year": "2026 (online manual; no version stated)",
+      "venue": "FL Studio Online Manual",
+      "doi": "none",
+      "url": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/pianoroll.htm",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the Piano roll manual page and read the ghost-note and ghost-channel passages and related menu options.",
+      "locator": "Piano roll: Ghost notes / Ghost channels; options menu (Editable ghosts, ghost selector)",
+      "claim": "Ghost notes show other channels' notes in the piano roll as an editing reference: notes from other channels in the same pattern are drawn solid, notes from overlapping patterns are drawn as outlines at the correct timing. Double-right-clicking a solid ghost note switches to its channel; an option makes ghost notes editable, and a selector chooses which channels are ghosted.",
+      "method": "Vendor reference documentation; no usability evidence.",
+      "limitations": "No version or date on the page; ghost distinction is by shape (solid vs outline), colour rules not stated.",
+      "provenance_license": "Image-Line manual cited and paraphrased; nothing copied.",
+      "decision": "Ghost layers are read-only by default with a per-track ghost selector; distinguish ghost categories by shape/outline as well as colour (noncolour cue).",
+      "alternatives": "Editable ghosts by default (higher risk of accidental edits to context tracks).",
+      "test": "MG-412 tests: ghost notes are not hit-testable unless explicit multitrack editing is on; ghost rendering includes a noncolour (outline) cue.",
+      "informs": [
+        "MG-306"
+      ]
+    },
+    {
+      "id": "S326",
+      "category": "hci",
+      "title": "AI Song Contest: Human-AI Co-Creation in Songwriting",
+      "authors": "Cheng-Zhi Anna Huang; Hendrik Vincent Koops; Ed Newton-Rex; Monica Dinculescu; Carrie J. Cai",
+      "year": "2020",
+      "venue": "Proceedings of the 21st International Society for Music Information Retrieval Conference (ISMIR 2020); arXiv 2010.05388",
+      "doi": "10.48550/arXiv.2010.05388",
+      "url": "https://arxiv.org/abs/2010.05388",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "arXiv abstract page and the ar5iv HTML full text (method and findings sections); the Google Research publication page was used as a pointer only.",
+      "locator": "Abstract; survey and thematic-analysis method; findings on modular approach, generate-and-curate and steering",
+      "claim": "Teams in the 2020 AI Song Contest split songwriting into parts handled by separate models and recombined the outputs, generated large numbers of samples and curated most of them away, and edited what they kept; because steering the models was hard they relied on workarounds such as fine-tuning, priming and interpolation. The authors call for more decomposable, steerable, interpretable and adaptive tools.",
+      "method": "Post-contest survey of participating teams with inductive thematic analysis of the responses.",
+      "limitations": "One contest with self-selected, mostly technically skilled teams; self-reported qualitative data; no measured outcomes; models of 2020.",
+      "provenance_license": "Paper cited and paraphrased; no text, figures or music copied.",
+      "decision": "Support per-track and per-section generation with recombination, bulk candidate generation with fast audition and ranking, and editing of candidates rather than accept/reject only.",
+      "alternatives": "Whole-song one-shot generation (contradicted by the reported loss of control).",
+      "test": "MG-457/MG-497/MG-500 tests: a candidate can be generated for one track and bar range, auditioned A/B and edited before acceptance.",
+      "informs": [
+        "MG-307"
+      ],
+      "sample": "13 teams, 61 participants (team size 2-15, median 4)"
+    },
+    {
+      "id": "S327",
+      "category": "hci",
+      "title": "Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models",
+      "authors": "Ryan Louie; Andy Coenen; Cheng Zhi Huang; Michael Terry; Carrie J. Cai",
+      "year": "2020",
+      "venue": "Proceedings of the 2020 CHI Conference on Human Factors in Computing Systems (CHI 2020), ACM",
+      "doi": "10.1145/3313831.3376739",
+      "url": "https://doi.org/10.1145/3313831.3376739",
+      "access_date": "2026-11-30",
+      "verification_level": "abstract",
+      "verified_via": "Crossref bibliographic record and the OpenAlex abstract for the DOI; the author-hosted PDF could not be read as text and the ACM page was not fetched.",
+      "locator": "Abstract",
+      "claim": "A needfinding study found novices overwhelmed by the amount of generated music and frustrated by its non-determinism; a summative study of an interface with steering tools (restricting generation to chosen voices, example-based and semantic sliders, and multiple alternatives) reported higher trust, control, comprehension, sense of collaboration, self-efficacy and ownership.",
+      "method": "Needfinding study followed by a summative user study comparing the steering interface with a baseline (details beyond the abstract unverified).",
+      "limitations": "Abstract-level verification only: study conditions, needfinding sample and stated limitations unverified; novices only; one chorale-style model.",
+      "provenance_license": "Paper cited and paraphrased from its abstract; nothing copied.",
+      "decision": "Offer scoped generation (lock or select tracks, voices and bars), a small bounded set of alternatives side by side, and semantic adjustment controls rather than a single regenerate button.",
+      "alternatives": "Unbounded regenerate loop without scoping (reported as overwhelming).",
+      "test": "MG-457 test: candidate generation respects a selected track/bar scope and returns a bounded, reproducible (seeded) set of alternatives.",
+      "informs": [
+        "MG-307",
+        "MG-310",
+        "MG-313"
+      ],
+      "sample": "Summative study N=21 (abstract); needfinding sample unverified"
+    },
+    {
+      "id": "S328",
+      "category": "hci",
+      "title": "AI as Social Glue: Uncovering the Roles of Deep Generative AI during Social Music Composition",
+      "authors": "Minhyang (Mia) Suh; Emily Youngblom; Michael Terry; Carrie J. Cai",
+      "year": "2021",
+      "venue": "Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems (CHI 2021), ACM",
+      "doi": "10.1145/3411764.3445219",
+      "url": "https://doi.org/10.1145/3411764.3445219",
+      "access_date": "2026-11-30",
+      "verification_level": "abstract",
+      "verified_via": "Crossref bibliographic record and the OpenAlex abstract for the DOI; the Google Research page returned 404.",
+      "locator": "Abstract",
+      "claim": "In pairs composing together, generative AI took on social roles: it helped establish common ground early, acted as a psychological safety net that encouraged creative risk-taking, helped groups progress past stalls and shifted collaborators' roles; the authors note AI could enrich, impede or alter social creativity.",
+      "method": "Qualitative lab study of pairs composing a short musical phrase with and without AI.",
+      "limitations": "Abstract-level verification; pairs only, short phrase task, lab setting; participant backgrounds and stated limitations unverified.",
+      "provenance_license": "Paper cited and paraphrased from its abstract; nothing copied.",
+      "decision": "Treat AI output as a cheap, discardable starting point: non-destructive draft branches, retained rejected candidates and approval before any change to accepted music.",
+      "alternatives": "Direct application of AI output to the score (removes the safety-net quality).",
+      "test": "MG-509/MG-369 tests: rejected candidates remain retrievable and autonomous output stays on a draft branch until promoted.",
+      "informs": [
+        "MG-307"
+      ],
+      "sample": "30 participants in 15 pairs (abstract)"
+    },
+    {
+      "id": "S329",
+      "category": "hci",
+      "title": "Music Creation by Example",
+      "authors": "Emma Frid; Celso Gomes; Zeyu Jin",
+      "year": "2020",
+      "venue": "Proceedings of the 2020 CHI Conference on Human Factors in Computing Systems (CHI 2020), ACM",
+      "doi": "10.1145/3313831.3376514",
+      "url": "https://doi.org/10.1145/3313831.3376514",
+      "access_date": "2026-11-30",
+      "verification_level": "abstract",
+      "verified_via": "Crossref bibliographic record and the OpenAlex abstract for the DOI.",
+      "locator": "Abstract",
+      "claim": "An interface lets video creators supply an example song and then interactively regenerate and mix AI-generated background music; studies across the iterative design process indicated the by-example approach suited creators lacking audio-editing skills and yielded insights on designing and evaluating mixed-initiative creative interfaces.",
+      "method": "Iterative design with user studies at several stages (study types per stage unverified).",
+      "limitations": "Abstract-level verification; target users are video creators needing background music, not composers; per-study breakdown unverified.",
+      "provenance_license": "Paper cited and paraphrased from its abstract; nothing copied.",
+      "decision": "Allow conditioning on the user's own reference material (their MIDI or a section of the current song) and partial, component-wise regeneration; never imitate named artists or copied songs.",
+      "alternatives": "Text-only prompting (harder to express musical intent precisely).",
+      "test": "MG-453 test: a region instruction can reference an existing section of the song as the example; MG-307 checker keeps the artist-imitation non-goal.",
+      "informs": [
+        "MG-307"
+      ],
+      "sample": "104 video creators across the studies (abstract)"
+    },
+    {
+      "id": "S330",
+      "category": "hci",
+      "title": "Human-AI Music Creation: Understanding the Perceptions and Experiences of Music Creators for Ethical and Productive Collaboration",
+      "authors": "Michele Newman; Lidia J. Morris; Jin Ha Lee",
+      "year": "2023",
+      "venue": "Proceedings of the 24th International Society for Music Information Retrieval Conference (ISMIR 2023), pp. 80-88",
+      "doi": "10.5281/zenodo.10265227",
+      "url": "https://zenodo.org/records/10265227",
+      "access_date": "2026-11-30",
+      "verification_level": "abstract",
+      "verified_via": "Zenodo record (abstract and metadata) and the ISMIR 2023 programme page; the PDF could not be read as text.",
+      "locator": "Abstract",
+      "claim": "Music creators' reactions to AI music tools are polarized; from case studies analysed thematically the authors identify opportunities and challenges from creators' perspective and argue for a middle path of productive and ethical human-AI collaboration, drawing design implications.",
+      "method": "Exploratory multiple case studies of music creators with thematic analysis (interview basis indicated by search snippets, unverified).",
+      "limitations": "Abstract-level verification; number of cases and roles seen only in search snippets (unverified); small qualitative sample; self-report.",
+      "provenance_license": "Paper cited and paraphrased from its abstract; nothing copied.",
+      "decision": "Let the musician choose which subtasks and roles to delegate (per role and per task), and make AI provenance visible on every contribution.",
+      "alternatives": "Fixed automation level for all users.",
+      "test": "MG-479/MG-471 tests: per-role delegation settings persist and every note change carries a provenance badge (role/provider or manual).",
+      "informs": [
+        "MG-307"
+      ],
+      "sample": "Not stated in the verified abstract (snippets suggest six case studies; unverified)"
+    },
+    {
+      "id": "S331",
+      "category": "hci",
+      "title": "Evaluating Human-AI Interaction via Usability, User Experience and Acceptance Measures for MMM-C: A Creative AI System for Music Composition",
+      "authors": "Renaud Bougueng Tchemeube; Jeffrey Ens; Cale Plut; Philippe Pasquier; Maryam Safi; Yvan Grabit; Jean-Baptiste Rolland",
+      "year": "2023",
+      "venue": "Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence (IJCAI-23), AI and Arts track, pp. 5769-5778",
+      "doi": "10.24963/ijcai.2023/640",
+      "url": "https://www.ijcai.org/proceedings/2023/640",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "IJCAI proceedings page (venue, DOI) and the arXiv HTML full text (arXiv 2504.14071, posted 2025).",
+      "locator": "Sec. 4 Methodology; Sec. 5 Study; Sec. 6 Results; Secs. 7-8 Discussion and Conclusion",
+      "claim": "Composers using a generative plugin with a single temperature-like control inside a DAW rated usability as acceptable but ease of control low while wanting much more control; enjoyment scored highest and expressiveness lowest on an adapted creativity-support measure; repeated regeneration, non-determinism and surprise were recurring themes, and participants felt they kept authorship.",
+      "method": "Mixed-methods field study over 4-5 weeks with standardized questionnaires (SUS, adapted CSI, TAM) plus controllability and open-ended experience questions.",
+      "limitations": "Deliberately minimal one-parameter interface; one recruitment pool (vendor beta testers); modified CSI with fewer respondents; acceptance results inconclusive; one DAW.",
+      "provenance_license": "Paper cited and paraphrased; no text, figures or data copied.",
+      "decision": "Expose musically meaningful constraints (range, density, rhythm, harmony, tracks, bars) instead of a single creativity knob; make regeneration cheap with a persistent candidate history.",
+      "alternatives": "Single temperature/creativity control (reported insufficient for expert control).",
+      "test": "MG-457/MG-363 tests: constraint fields are passed to the task and recorded with each candidate; candidate history survives restart.",
+      "informs": [
+        "MG-307"
+      ],
+      "sample": "18 composers who completed at least one task (8 hobbyist and 10 professional expert composers); CSI completed by 13"
+    },
+    {
+      "id": "S332",
+      "category": "hci",
+      "title": "Expressive Communication: Evaluating Developments in Generative Models and Steering Interfaces for Music Creation",
+      "authors": "Ryan Louie; Jesse Engel; Cheng-Zhi Anna Huang",
+      "year": "2022",
+      "venue": "Proceedings of the 27th International Conference on Intelligent User Interfaces (IUI 2022), ACM, pp. 405-417",
+      "doi": "10.1145/3490099.3511159",
+      "url": "https://arxiv.org/abs/2111.14951",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Crossref record for the IUI DOI; arXiv abstract and ar5iv HTML full text of the preprint (titled 'Expressive Communication: A Common Framework for Evaluating Developments in Generative Models and Steering Interfaces'); the published IUI text was not read and may differ slightly.",
+      "locator": "Abstract; Sec. 4 systems; Sec. 5 composer and listener studies; Secs. 6-7 results",
+      "claim": "Comparing a pick-from-random-samples baseline with a chunk-wise steering interface on the same model, composers reported significantly more ownership, control and efficacy with steering, and listeners judged steered pieces better at conveying the intended imagery; a stronger model was preferred by listeners independently, so model and interface improvements helped in complementary ways.",
+      "method": "Within-subjects counterbalanced composer study with think-aloud, questionnaires and interviews, plus a crowdsourced pairwise listener study.",
+      "limitations": "Composers were largely non-musicians; short solo piano pieces; picture-card goals; preprint numbers may differ from the published version.",
+      "provenance_license": "Paper cited and paraphrased; nothing copied.",
+      "decision": "Support incremental, section-by-section generation with choice and continuation, and evaluate candidates with blind A/B audition kept separate from symbolic metrics.",
+      "alternatives": "Only improving the generator or provider model (study shows interface steering adds independent value).",
+      "test": "MG-500 test: A/B audition can hide candidate identity until the choice is recorded; MG-375 section-wise workflow test.",
+      "informs": [
+        "MG-307"
+      ],
+      "sample": "26 composers (12 women, 14 men, ages 24-60); 20 crowd listeners rating 51 pairs"
+    },
+    {
+      "id": "S335",
+      "category": "accessibility",
+      "title": "Web Content Accessibility Guidelines (WCAG) 2.2, W3C Recommendation 12 December 2024",
+      "authors": "W3C Accessibility Guidelines Working Group",
+      "year": "2024",
+      "venue": "W3C Recommendation (https://www.w3.org/TR/2024/REC-WCAG22-20241212/)",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Fetched the Recommendation and read the success criteria listed in the locator and the glossary entries for relative luminance, contrast ratio, large-scale text and focus indicator.",
+      "locator": "SC 1.1.1, 1.3.1, 1.4.1, 1.4.3, 1.4.4, 1.4.6, 1.4.11, 2.1.1, 2.1.2, 2.1.4, 2.2.2, 2.3.3, 2.4.3, 2.4.7, 2.4.11, 2.4.13, 2.5.7, 2.5.8, 3.2.1, 3.3.1, 3.3.4, 4.1.2, 4.1.3; glossary: relative luminance, contrast ratio, large-scale text",
+      "claim": "WCAG 2.2 sets testable criteria including: colour not the only means of conveying information (1.4.1); text contrast at least 4.5:1, 3:1 for large text (1.4.3), 7:1 and 4.5:1 enhanced (1.4.6); 3:1 for UI component and graphic boundaries and states (1.4.11); all functionality operable by keyboard without traps (2.1.1, 2.1.2); visible, unobscured focus (2.4.7, 2.4.11); single-pointer alternatives to dragging (2.5.7); 24 by 24 px minimum targets with exceptions (2.5.8); programmatic name, role, value and status messages (4.1.2, 4.1.3). Contrast ratio is (L1+0.05)/(L2+0.05) with relative luminance from linearized sRGB using 0.2126, 0.7152, 0.0722 and a 0.04045 threshold.",
+      "method": "Normative W3C technical standard developed through the W3C process; not an empirical study.",
+      "limitations": "Normative for web content; desktop software applicability is via WCAG2ICT interpretation (S336); CSS pixels need a platform-unit mapping; passing criteria does not establish usability for any person.",
+      "provenance_license": "W3C document cited and paraphrased; criterion numbers and names only; W3C Document License not needed because nothing is copied.",
+      "decision": "Use WCAG 2.2 AA thresholds as MidiGenesis desktop design targets (not a conformance claim) with contrast computed by the documented formula on the actual theme palettes.",
+      "alternatives": "EN 301 549 software clauses (they reference WCAG via WCAG2ICT); platform-only guidance without numeric thresholds.",
+      "test": "MG-308 checker recomputes every contrast ratio in the note from hex colours with the WCAG formula; MG-533 owns runtime contrast validation of theme tokens.",
+      "informs": [
+        "MG-308"
+      ]
+    },
+    {
+      "id": "S336",
+      "category": "accessibility",
+      "title": "Guidance on Applying WCAG 2 to Non-Web Information and Communications Technologies (WCAG2ICT), W3C Group Note 11 December 2025",
+      "authors": "W3C Accessibility Guidelines Working Group (editors Mary Jo Mueller, Phil Day, Daniel Montalvo)",
+      "year": "2025",
+      "venue": "W3C Group Note (https://www.w3.org/TR/2025/NOTE-wcag2ict-22-20251211/)",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/wcag2ict-22/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the Group Note and read most of it (about 300k of 330k characters), including the interpretations of 1.3.1, 1.4.4, 1.4.11, 2.1.1, 2.4.7, 2.4.11, 2.5.8, 4.1.2, 4.1.3 and the definition mapping for CSS pixel; the text for 1.4.3 and 2.4.13 was not read.",
+      "locator": "Key terms (web page as software program; CSS pixel); SC interpretations 1.3.1, 1.4.4, 1.4.11, 2.1.1, 2.4.7, 2.4.11, 2.5.8, 4.1.2, 4.1.3; Appendix A closed functionality",
+      "claim": "For non-web software, WCAG's 'web page' is read as a software program; programmatic determination of structure, name, role and value is achieved through platform accessibility services, so custom components must expose name, role, settable states, values, change notifications and actions there; status messages must be exposed without moving focus; keyboard operability refers to the platform's keyboard interface; software may rely on platform text scaling; CSS pixel maps to the platform's density-independent unit.",
+      "method": "Informative W3C Group Note interpreting WCAG for non-web ICT; not normative.",
+      "limitations": "Informative only; wording for 1.4.3 and 2.4.13 not read in this pass (presumed direct application, unverified); regulatory exclusions differ by jurisdiction.",
+      "provenance_license": "W3C document cited and paraphrased; nothing copied.",
+      "decision": "Map each WCAG target to Qt Widgets via platform accessibility (UI Automation) and Windows density-independent pixels: 24 px targets at 100% scaling scale with DPI.",
+      "alternatives": "Apply WCAG literally to the desktop app (CSS and web page terms do not map).",
+      "test": "Checklist items for 4.1.2/4.1.3 require Accessibility Insights or UIA tree inspection (manual) and Qt accessibility unit tests (automated).",
+      "informs": [
+        "MG-308"
+      ]
+    },
+    {
+      "id": "S337",
+      "category": "accessibility",
+      "title": "Qt 6 documentation: Accessibility for QWidget Applications",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6.12 documentation)",
+      "venue": "doc.qt.io Qt 6",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/accessible-qwidget.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the page (Qt 6.12 documentation) and read the sections on QAccessibleInterface, convenience classes, roles/states/text, events, child elements, actions and plugins/factories.",
+      "locator": "Sections: Accessibility in Qt Widgets; QAccessibleInterface; Using QAccessibleWidget/QAccessibleObject; Updating accessibility; Implementing accessibility for custom widgets; QAccessibleActionInterface; installFactory",
+      "claim": "Qt describes UI elements to assistive technology through a tree of QAccessibleInterface objects with role, state, relations and text per kind (name, value, description). After a state or value change the widget must send an accessibility event (QAccessible::updateAccessibility) after the change. Parts of a widget without their own QObject must be exposed as child elements with rectangle, role, state and text; custom widgets need their own interface, provided by a plugin or an installed factory, and actions should use standard non-localized names.",
+      "method": "Vendor API documentation.",
+      "limitations": "Documentation of Qt 6.12 while MidiGenesis baselines Qt 6.5+ (API present since Qt 5; re-check per version); accessible name/description setters are documented on the QWidget class page, not here.",
+      "provenance_license": "Qt documentation cited and paraphrased (GFDL docs not copied).",
+      "decision": "Implement a QAccessibleInterface for the piano roll exposing notes and keys as child elements (role, name like 'C4, bar 3 beat 1, velocity 96, track Bass, locked'), plus an accessible equivalent note list; emit value/selection events after each committed edit.",
+      "alternatives": "Rely only on a separate list view of notes (equivalent but loses spatial context); per-note QWidget children (rejected by the AutoCreator for performance).",
+      "test": "MG-530 test: QAccessible::queryAccessibleInterface on the roll returns child count equal to visible notes and a name containing pitch, position, velocity and lock state; events fire after edits.",
+      "informs": [
+        "MG-308"
+      ]
+    },
+    {
+      "id": "S338",
+      "category": "accessibility",
+      "title": "Qt 6 documentation: Accessibility (overview)",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6.12 documentation)",
+      "venue": "doc.qt.io Qt 6",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/accessible.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the overview page and read its sections on system settings, keyboard navigation and assistive technology support.",
+      "locator": "Overview sections: system palette and fonts; keyboard focus, navigation and shortcuts; do not rely on colour or sound alone; platform accessibility APIs",
+      "claim": "Qt widgets follow the system palette and fonts by default, support keyboard focus, navigation and shortcuts, and expose semantic structure through each platform's accessibility API; applications should not rely on colour alone or sound alone, and custom controls can expose additional information.",
+      "method": "Vendor documentation.",
+      "limitations": "The page does not name the Windows backend; that Qt uses UI Automation on Windows is known from Qt source and change logs (secondary, unverified on doc.qt.io).",
+      "provenance_license": "Qt documentation cited and paraphrased.",
+      "decision": "Prefer standard Qt widgets for every control except the canvas widgets; do not override the system palette in high-contrast mode; pair every colour cue with a shape, text or pattern.",
+      "alternatives": "Custom-styled controls throughout (loses platform accessibility and system colours).",
+      "test": "MG-532 test enumerates colour-coded states and asserts each has a noncolour cue; MG-541 gate.",
+      "informs": [
+        "MG-308"
+      ]
+    },
+    {
+      "id": "S339",
+      "category": "accessibility",
+      "title": "Qt 6 documentation: QStyleHints (colorScheme, accessibility) and QAccessibilityHints (contrastPreference, motionPreference)",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6.12 documentation)",
+      "venue": "doc.qt.io Qt 6",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qaccessibilityhints.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the QStyleHints (https://doc.qt.io/qt-6/qstylehints.html) and QAccessibilityHints class pages and read the colorScheme, accessibility, contrastPreference and motionPreference entries with their 'since' versions.",
+      "locator": "QStyleHints::colorScheme (since 6.5), setColorScheme (6.8), accessibility() (6.10); QAccessibilityHints::contrastPreference (6.10), motionPreference (6.12)",
+      "claim": "Qt reports the system light/dark scheme from 6.5 and, from 6.10, an accessibility-hints object exposing the system contrast preference (with change signal) and, from 6.12, a motion preference; on scheme changes Qt re-reads the system palette and custom-painted widgets should react to palette change events.",
+      "method": "Vendor API documentation.",
+      "limitations": "contrastPreference and motionPreference need Qt 6.10/6.12, newer than the 6.5 baseline; enum values not verified; on older Qt the Win32 high-contrast flag (S342) is the fallback.",
+      "provenance_license": "Qt documentation cited and paraphrased.",
+      "decision": "Detect high contrast via QAccessibilityHints when built with Qt >= 6.10, else via SPI_GETHIGHCONTRAST; detect reduced motion via motionPreference on >= 6.12, else keep the existing user toggle (actionReducedMotion).",
+      "alternatives": "Only a manual theme switch (ignores the system setting).",
+      "test": "MG-536/MG-533 tests: simulated contrast/motion preference changes switch the palette and disable animations; version-gated compile test.",
+      "informs": [
+        "MG-308"
+      ]
+    },
+    {
+      "id": "S340",
+      "category": "accessibility",
+      "title": "UI Automation Overview (Win32)",
+      "authors": "Microsoft",
+      "year": "2025 (ms.date 2025-07-14)",
+      "venue": "Microsoft Learn, Windows Accessibility documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-uiautomationoverview",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the overview page and read the components, element tree, properties, control patterns and events sections.",
+      "locator": "UI Automation components; UI Automation tree (raw, control, content views); properties (Name, ControlType); control patterns; events",
+      "claim": "UI Automation gives assistive technology and test tools programmatic access to UI elements arranged in a tree rooted at the desktop; providers expose properties such as Name and ControlType and control patterns describing behaviour, and clients subscribe to events; the Inspect tool shows the tree views.",
+      "method": "Vendor platform documentation.",
+      "limitations": "Platform overview only; does not describe Qt's mapping; AutomationId wording not on this page.",
+      "provenance_license": "Microsoft documentation cited and paraphrased.",
+      "decision": "Verify MidiGenesis accessibility at the UIA level (Name and ControlType of every interactive element, piano roll children visible in the control view) rather than only at the Qt API level.",
+      "alternatives": "Rely on Qt-level unit tests only (cannot prove what Narrator receives).",
+      "test": "MG-540 manual review with Inspect or Accessibility Insights records UIA Name/ControlType for the checklist elements (owner/manual, labelled as such).",
+      "informs": [
+        "MG-308"
+      ]
+    },
+    {
+      "id": "S341",
+      "category": "accessibility",
+      "title": "Complete guide to Narrator: Appendix B Narrator keyboard commands and touch gestures; Chapter 3 Using scan mode",
+      "authors": "Microsoft",
+      "year": "2026 (living support pages; undated)",
+      "venue": "Microsoft Support",
+      "doi": "none",
+      "url": "https://support.microsoft.com/en-us/help/22806",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched Appendix B (help/22806), Chapter 2 Narrator basics (help/22808), Chapter 3 Using scan mode (help/22809) and the standard keyboard layout page.",
+      "locator": "Appendix B General commands; Chapter 3 scan mode; Standard keyboard layout",
+      "claim": "Narrator starts and stops with Windows logo key + Ctrl + Enter; the Narrator key is Caps Lock or Insert; scan mode toggles with Narrator + Space and moves with arrow keys; commands read the window title, the current item and repeat the last phrase; Ctrl stops reading.",
+      "method": "Vendor end-user documentation.",
+      "limitations": "Commands differ between standard and legacy layouts; pages undated; Narrator behaviour with a given Qt version is not documented here.",
+      "provenance_license": "Microsoft documentation cited and paraphrased.",
+      "decision": "Define a Narrator smoke script (start Narrator, Tab through the main window, read current item on the piano roll and note list, trigger a status message) as an optional owner/manual check.",
+      "alternatives": "NVDA or JAWS screen readers (third-party; not required by the AutoCreator).",
+      "test": "MG-540 manual Narrator review recorded as manual evidence only, never as automated pass.",
+      "informs": [
+        "MG-308"
+      ]
+    },
+    {
+      "id": "S342",
+      "category": "accessibility",
+      "title": "High contrast parameter (SPI_GETHIGHCONTRAST)",
+      "authors": "Microsoft",
+      "year": "2025 (ms.date 2025-07-14)",
+      "venue": "Microsoft Learn, Windows Accessibility documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winauto/high-contrast-parameter",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the page and read the guidance for applications.",
+      "locator": "High contrast parameter: detecting the mode and rendering guidance",
+      "claim": "Applications check SystemParametersInfo with SPI_GETHIGHCONTRAST at startup and on WM_SYSCOLORCHANGE; when the HCF_HIGHCONTRASTON flag is set they should map colours to system foreground/background pairs (window text on window, button text on button face), avoid images behind text and draw multicolour images in the text colours.",
+      "method": "Vendor platform documentation.",
+      "limitations": "Win32 guidance; Qt applications reach it through Qt's palette handling or a direct Win32 call (platform code outside mg_core).",
+      "provenance_license": "Microsoft documentation cited and paraphrased.",
+      "decision": "When Windows high contrast is on, use the system palette pairs instead of MidiGenesis theme colours and convey track identity by labels and patterns, since track colours collapse to system colours.",
+      "alternatives": "Keep the app's own high-contrast theme regardless of the system theme (conflicts with the user's chosen system colours).",
+      "test": "MG-533 test: with a simulated high-contrast flag the roll uses palette Window/WindowText/Highlight pairs; owner check in the four Windows contrast themes.",
+      "informs": [
+        "MG-308"
+      ]
+    },
+    {
+      "id": "S343",
+      "category": "accessibility",
+      "title": "Contrast themes (Windows apps design guidance)",
+      "authors": "Microsoft",
+      "year": "2026 (ms.date 2026-08-29)",
+      "venue": "Microsoft Learn, Windows apps design: accessibility",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the page and read the sections on built-in themes, system colour pairs and testing.",
+      "locator": "Contrast themes: built-in themes, system colour pairs, testing guidance",
+      "claim": "Windows contrast themes use a constrained palette with typically at least 7:1 contrast; there are four built-in themes (Aquatic, Desert, Dusk, Night sky), toggled with Left Alt + Left Shift + Print Screen; apps should use the system colour pairs (window/window text, highlight/highlight text, button face/button text, hotlight for links, gray text for disabled) and never mix incompatible pairs or hard-code colours, and should test in all four themes.",
+      "method": "Vendor design guidance.",
+      "limitations": "Written for WinUI/Windows App SDK; Qt Widgets must apply it through the palette; detection API on this page is WinUI-specific.",
+      "provenance_license": "Microsoft documentation cited and paraphrased.",
+      "decision": "Add the four contrast themes to the owner/manual test matrix and forbid hard-coded colours in custom painting outside theme tokens.",
+      "alternatives": "Test only the app's own dark/light/high-contrast themes (misses system themes).",
+      "test": "MG-533 automated lint: no literal QColor in custom paint code outside the theme token file; manual check in four contrast themes.",
+      "informs": [
+        "MG-308"
+      ]
+    },
+    {
+      "id": "S344",
+      "category": "accessibility",
+      "title": "Accessibility Insights for Windows: overview (Live Inspect, FastPass, Color Contrast Analyzer)",
+      "authors": "Microsoft",
+      "year": "2026 (undated page)",
+      "venue": "accessibilityinsights.io documentation",
+      "doi": "none",
+      "url": "https://accessibilityinsights.io/docs/windows/overview/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the overview page and read the feature descriptions.",
+      "locator": "Overview: Live Inspect, FastPass, Color contrast analyzer, Event monitor",
+      "claim": "Accessibility Insights for Windows is built on UI Automation; Live Inspect shows UIA properties, patterns and the element tree; FastPass runs automated checks against more than 60 requirements plus a tab-stop test in a few minutes; it includes a colour contrast analyzer and an event monitor.",
+      "method": "Vendor tool documentation.",
+      "limitations": "Passing automated checks does not establish conformance or usability; tool is optional and user-installed (no automatic download by MidiGenesis).",
+      "provenance_license": "Microsoft documentation cited and paraphrased; tool not bundled.",
+      "decision": "Recommend FastPass and Live Inspect as the manual review instruments for MG-540, results recorded as manual evidence with tool version.",
+      "alternatives": "Windows SDK Inspect only (no automated rule set).",
+      "test": "MG-540 records FastPass output (manual run) separately from CTest results.",
+      "informs": [
+        "MG-308"
+      ]
+    },
+    {
       "id": "S380",
       "category": "hci",
       "title": "10 Usability Heuristics for User Interface Design",
@@ -3212,50 +4051,6 @@
       "decision": "Ground the glossary in familiar DAW/document terms (song, version, draft), one label per concept, and explain new concepts (proposal, role) in one sentence.",
       "informs": [
         "MG-310"
-      ]
-    },
-    {
-      "id": "S385",
-      "category": "evaluation",
-      "title": "Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models",
-      "authors": "Ryan Louie, Andy Coenen, Cheng-Zhi Anna Huang, Michael Terry, Carrie J. Cai",
-      "year": "2020",
-      "venue": "Proceedings of CHI 2020 (ACM)",
-      "doi": "10.1145/3313831.3376739",
-      "url": "https://youralien.github.io/files/cococo_chi2020_copy.pdf",
-      "access_date": "2026-11-30",
-      "verification_level": "full text",
-      "verified_via": "Author-hosted PDF read (pages 1-2: abstract, introduction, contributions); not committed",
-      "claim": "A needfinding study found that a generative music AI could overwhelm novices with too much content and frustrate them with non-deterministic output; in a 21-participant summative study, steering tools (voice lanes, example and semantic sliders, multiple alternatives to audition) increased reported trust, control, comprehension and ownership.",
-      "locator": "Abstract; Introduction (contributions list)",
-      "limitations": "Novice users and a neural model in a web editor; results concern that system, not MidiGenesis; pages beyond the introduction were not reviewed in this pass.",
-      "provenance_license": "Cited and paraphrased only; PDF not stored in the repository.",
-      "decision": "Name 'alternative' and 'candidate' explicitly in the glossary, keep generated material scoped (role, track, bars) and labelled as not yet accepted; trust copy must not overstate what the system did.",
-      "informs": [
-        "MG-310",
-        "MG-313"
-      ]
-    },
-    {
-      "id": "S386",
-      "category": "hci",
-      "title": "Guidelines for Human-AI Interaction",
-      "authors": "Saleema Amershi, Dan Weld, Mihaela Vorvoreanu, Adam Fourney, Besmira Nushi, Penny Collisson, Jina Suh, Shamsi Iqbal, Paul N. Bennett, Kori Inkpen, Jaime Teevan, Ruth Kikin-Gil, Eric Horvitz",
-      "year": "2019",
-      "venue": "Proceedings of CHI 2019 (ACM)",
-      "doi": "10.1145/3290605.3300233",
-      "url": "https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/",
-      "access_date": "2026-11-30",
-      "verification_level": "abstract",
-      "verified_via": "Microsoft Research publication page (ACM DL returned HTTP 403 to automated fetch)",
-      "claim": "Proposes 18 design guidelines for human-AI interaction validated through several evaluation rounds, including a study where 49 design practitioners tested them against 20 AI-infused products.",
-      "locator": "Abstract",
-      "limitations": "Only the abstract was read in this pass; the individual guideline mapping is MG-304's responsibility; practitioner evaluation, not end-user outcomes.",
-      "provenance_license": "Cited and paraphrased only.",
-      "decision": "Set expectations about what the AI did and how well (no claims of listening or completion without state), support efficient correction and dismissal.",
-      "informs": [
-        "MG-310",
-        "MG-313"
       ]
     },
     {
@@ -3512,90 +4307,6 @@
       ]
     },
     {
-      "id": "S300",
-      "category": "api-spec",
-      "title": "QWidget Class (Qt 6 documentation): grab() and accessibleName",
-      "authors": "The Qt Company",
-      "year": "2026",
-      "venue": "Qt 6 reference documentation",
-      "doi": "none",
-      "url": "https://doc.qt.io/qt-6/qwidget.html",
-      "access_date": "2026-11-30",
-      "verification_level": "official page",
-      "verified_via": "live retrieval of the official reference page (member function and property documentation)",
-      "claim": "grab() renders the widget, optionally limited to a rectangle, into a pixmap and also paints its child widgets in place; accessibleName is the name assistive technologies announce, is empty by default and matters most for controls without their own text.",
-      "locator": "Member Function Documentation: QPixmap QWidget::grab(const QRect &rectangle); Property Documentation: accessibleName",
-      "limitations": "The page does not state how grab() behaves for a never-shown top-level window or which platform plugins support it; fonts and DPI of captures depend on the host.",
-      "provenance_license": "Read only; no Qt documentation text copied beyond short identifiers.",
-      "decision": "Hypothesis: grab() of the live, never-shown studio widgets gives honest 'actual' captures without touching the desktop. Alternative rejected: QScreen::grabWindow (needs a visible window, can capture other apps). Test: MG-302 screenshot manifest labels method and platform; inventory flags controls with neither text nor accessibleName.",
-      "informs": [
-        "MG-302"
-      ]
-    },
-    {
-      "id": "S301",
-      "category": "api-spec",
-      "title": "QGuiApplication Class (Qt 6 documentation): supported command line options and platformName",
-      "authors": "The Qt Company",
-      "year": "2026",
-      "venue": "Qt 6 reference documentation",
-      "doi": "none",
-      "url": "https://doc.qt.io/qt-6/qguiapplication.html",
-      "access_date": "2026-11-30",
-      "verification_level": "official page",
-      "verified_via": "live retrieval of the official reference page",
-      "claim": "The -platform option selects the platform abstraction plugin and overrides QT_QPA_PLATFORM; platform names include windows and offscreen among others.",
-      "locator": "QGuiApplication constructor: Supported Command Line Options; Property Documentation: platformName",
-      "limitations": "The page lists the offscreen plugin without describing its rendering or font behaviour.",
-      "provenance_license": "Read only.",
-      "decision": "Hypothesis: running the same inventory tool under offscreen (CI) and windows (native rendering, hidden window) gives a deterministic structure and native-looking captures. Alternative: a visible desktop session (not reproducible in CTest). Test: manifest records QGuiApplication::platformName() per image; drift test uses offscreen only.",
-      "informs": [
-        "MG-302"
-      ]
-    },
-    {
-      "id": "S302",
-      "category": "api-spec",
-      "title": "QKeySequence Class (Qt 6 documentation): SequenceFormat and standard shortcuts",
-      "authors": "The Qt Company",
-      "year": "2026",
-      "venue": "Qt 6 reference documentation",
-      "doi": "none",
-      "url": "https://doc.qt.io/qt-6/qkeysequence.html",
-      "access_date": "2026-11-30",
-      "verification_level": "official page",
-      "verified_via": "live retrieval of the official reference page",
-      "claim": "PortableText is meant for reading and writing files while NativeText is the platform string shown to users; standard key bindings are platform dependent and a Windows column is given in the standard shortcuts table.",
-      "locator": "Detailed Description: Standard Shortcuts; enum QKeySequence::SequenceFormat; enum QKeySequence::StandardKey",
-      "limitations": "Bindings for standard keys vary by platform and Qt version, so an inventory is only valid for the host platform and Qt build it ran on.",
-      "provenance_license": "Read only.",
-      "decision": "Hypothesis: storing PortableText keeps the committed inventory stable while NativeText documents what a Windows user sees. Alternative: hard-coding shortcut strings from source (misses StandardKey mapping). Test: drift test over the generated shortcut list and duplicate-shortcut gap detection.",
-      "informs": [
-        "MG-302"
-      ]
-    },
-    {
-      "id": "S303",
-      "category": "evaluation",
-      "title": "Task Analysis: Support Users in Achieving Their Goals",
-      "authors": "Maria Rosala (Nielsen Norman Group)",
-      "year": "2020",
-      "venue": "Nielsen Norman Group articles (published 2020-09-20)",
-      "doi": "none",
-      "url": "https://www.nngroup.com/articles/task-analysis/",
-      "access_date": "2026-11-30",
-      "verification_level": "official page",
-      "verified_via": "live retrieval of the published article",
-      "claim": "Task analysis studies how users carry out tasks toward a goal; information is gathered by observation, interviews, records, activity sampling or analyst simulation, and is usually documented as a hierarchical task analysis whose plans capture variation such as novices taking more steps than experts; the diagram is then evaluated for number of steps, frequency, cognitive and physical demand and time.",
-      "locator": "Sections 'Stage 1: Gather Information' and 'Stage 2: Analyze Tasks'",
-      "limitations": "Practitioner article, not a peer-reviewed study; it warns that analyst simulations and self-reports miss details that observing real users would reveal ('you are not the user'). MidiGenesis has no participant study, so its task analysis is an analyst simulation over the actual UI inventory only.",
-      "provenance_license": "Read only; paraphrased, no text copied.",
-      "decision": "Hypothesis: a hierarchical, step-counted flow per journey with separate novice and experienced plans, grounded in real inventory ids, exposes failure points before redesign. Alternative: GOMS/keystroke-level timing (rejected for now: needs measured operator times; step counts are recorded instead). Test: MG-303 checker resolves every step to an inventory id and recomputes step counts; MG-314/MG-552 later measure clicks and success.",
-      "informs": [
-        "MG-303"
-      ]
-    },
-    {
       "id": "S400",
       "category": "api-spec",
       "title": "Claude API errors (HTTP errors, Retries)",
@@ -3763,6 +4474,389 @@
       "test": "tests/unit/test_role_routing.cpp precedenceAndSources, dispatchUsesChosenProfileAndRecordsIt.",
       "informs": [
         "MG-484"
+      ]
+    },
+    {
+      "id": "S360",
+      "category": "api-spec",
+      "title": "Write-Ahead Logging",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/wal.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/wal.html",
+      "claim": "WAL lets readers and writers proceed concurrently, needs shared memory so all processes must be on the same host (no network filesystem), keeps -wal and -shm files beside the database, checkpoints copy WAL content back (default near 1000 pages) and long readers can stall them; synchronous FULL syncs the WAL on every commit while NORMAL may lose recent commits on power loss.",
+      "locator": "sections 1 Overview, 2.1 Checkpointing, 3 Activating and configuring WAL mode",
+      "limitations": "Living page; behaviour depends on version and VFS; no measurement made here.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Workspace database runs in WAL mode on a local disk only, one writer, readers on separate connections; checkpoints off the UI thread; -wal/-shm treated as part of the database.",
+      "informs": [
+        "MG-317",
+        "MG-319"
+      ]
+    },
+    {
+      "id": "S361",
+      "category": "api-spec",
+      "title": "Pragma statements supported by SQLite",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/pragma.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/pragma.html",
+      "claim": "synchronous=FULL is ACID-durable in WAL mode whereas NORMAL may roll back committed transactions after power loss or crash; foreign key enforcement defaults off and is a no-op inside a transaction; user_version and application_id are free application integers in the header; integrity_check finds structural damage but not foreign key errors (foreign_key_check does).",
+      "locator": "PRAGMA synchronous, foreign_keys, user_version, application_id, integrity_check, quick_check, busy_timeout",
+      "limitations": "Only the cited pragmas were read (first 100k characters of the page).",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Open sequence sets journal_mode=WAL, synchronous=FULL, foreign_keys=ON outside any transaction and reads them back; schema version kept in a schema_migrations table and mirrored in user_version; application_id identifies workspace files; restore/verify runs integrity_check plus foreign_key_check.",
+      "informs": [
+        "MG-317",
+        "MG-319"
+      ]
+    },
+    {
+      "id": "S362",
+      "category": "api-spec",
+      "title": "SQLite Foreign Key Support",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/foreignkeys.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/foreignkeys.html",
+      "claim": "Foreign keys are disabled by default and enabled per connection; parent keys must be PRIMARY KEY or UNIQUE; child-key indexes are almost always beneficial; constraints are immediate unless declared deferrable; actions include RESTRICT, CASCADE, SET NULL.",
+      "locator": "sections 2 Enabling foreign key support, 3 Required and suggested indexes, 4.2 Deferred constraints, 4.3 ON DELETE and ON UPDATE actions",
+      "limitations": "Living page; enforcement is per connection, so every connection must enable it.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Schema declares every reference with an explicit parent key, an index on each child key and RESTRICT (no cascading deletes of history); tests execute the DDL with enforcement on and expect violations to fail.",
+      "informs": [
+        "MG-317",
+        "MG-319"
+      ]
+    },
+    {
+      "id": "S363",
+      "category": "api-spec",
+      "title": "SQLite Online Backup API",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/backup.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/backup.html",
+      "claim": "The backup API copies a live database page by page into a destination that ends as a consistent snapshot, restarting when another connection writes; VACUUM INTO and sqlite3_rsync are listed alternatives.",
+      "locator": "sections 1 Using the online backup API, 1.1 Other backup techniques, 3 Online backup of a running database",
+      "limitations": "The API needs the C interface; it is not exposed by Qt Sql.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "With the Qt Sql adapter, backups use VACUUM INTO plus verification; the backup API becomes available if a pinned C build is adopted later.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S364",
+      "category": "legal-license",
+      "title": "SQLite Copyright",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/copyright.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/copyright.html",
+      "claim": "SQLite code and documentation are dedicated to the public domain; some build scripts carry other licences but do not end up in the library; a Warranty of Title can be purchased where a licence document is required.",
+      "locator": "page body: public domain dedication and Warranty of Title",
+      "limitations": "Not legal advice; jurisdictions that do not recognise the public domain are mentioned by the page itself.",
+      "provenance_license": "Official licence statement; nothing vendored.",
+      "decision": "Vendoring a pinned amalgamation is licence-compatible with MIT distribution but is held for owner approval of the download; the Qt-bundled copy is covered by the Qt third-party inventory.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S365",
+      "category": "api-spec",
+      "title": "SQL Database Drivers (QSQLITE)",
+      "authors": "The Qt Company",
+      "year": "living page (Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/sql-driver.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://doc.qt.io/qt-6/sql-driver.html",
+      "claim": "Qt ships SQLite 3 as a bundled third-party library for the QSQLITE driver (system SQLite optional at Qt build time); the driver retries locked writes up to QSQLITE_BUSY_TIMEOUT; reads and writes from different transactions can block until commit.",
+      "locator": "QSQLITE for SQLite (Version 3 and above); How to build the QSQLITE plugin; connection options",
+      "limitations": "Living page; the bundled SQLite version is not stated on the page (observed locally instead).",
+      "provenance_license": "Qt documentation; paraphrased.",
+      "decision": "Adapter uses QSQLITE with QSQLITE_BUSY_TIMEOUT and verifies sqlite_version() at open (minimum 3.37.0).",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S366",
+      "category": "api-spec",
+      "title": "Thread-Support in Qt Modules",
+      "authors": "The Qt Company",
+      "year": "living page (Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/threads-modules.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://doc.qt.io/qt-6/threads-modules.html",
+      "claim": "A database connection must only be used from the thread that created it (it can be moved with moveToThread).",
+      "locator": "Threads and the SQL Module",
+      "limitations": "Living page; says nothing about SQLite-level concurrency.",
+      "provenance_license": "Qt documentation; paraphrased.",
+      "decision": "One writer connection owned by the workspace service thread; each reader thread opens its own connection; no connection crosses threads.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S367",
+      "category": "format-spec",
+      "title": "RFC 9562: Universally Unique IDentifiers (UUIDs)",
+      "authors": "K. Davis; B. Peabody; P. Leach (IETF)",
+      "year": "2024",
+      "venue": "IETF RFC",
+      "doi": "none",
+      "url": "https://www.rfc-editor.org/rfc/rfc9562.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.rfc-editor.org/rfc/rfc9562.html",
+      "claim": "Text form is 8-4-4-4-12 hex groups, upper or lower case accepted on input; v4 is random apart from version/variant bits; v7 puts a 48-bit Unix millisecond timestamp in the most significant bits followed by random bits; UUIDs must not be used as security capabilities and should not be assumed hard to guess.",
+      "locator": "sections 4 (format), 5.4 (UUIDv4), 5.7 (UUIDv7), 8 (security considerations)",
+      "limitations": "Only the first 100k characters were read; no conformance test vectors were used.",
+      "provenance_license": "IETF RFC; paraphrased.",
+      "decision": "Workspace IDs are UUIDv7 printed in lowercase, parsed case-insensitively, version/variant validated; IDs never grant access.",
+      "informs": [
+        "MG-318"
+      ]
+    },
+    {
+      "id": "S368",
+      "category": "api-spec",
+      "title": "How To Corrupt An SQLite Database File",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/howtocorrupt.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/howtocorrupt.html",
+      "claim": "Copying a live database mid-transaction can produce a corrupt mix; safe copies use the backup API, VACUUM INTO or sqlite3_rsync; separating or deleting a hot journal or WAL breaks recovery; network filesystems may have broken locking; drives can acknowledge writes before they are durable, which SQLite cannot detect; synchronous OFF risks corruption.",
+      "locator": "sections 1.2-1.4 (backup or delete while in use, mispaired journals), 2.1 (broken locks on network filesystems), 3.1-3.2 (failure to sync, disk drives that do not honour sync)",
+      "limitations": "Living page; describes failure classes, not frequencies.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Never copy the live file; keep -wal/-shm with the database; warn on network/sync folders; claim no hardware-level zero loss; fault-injection results reported separately from power-cut.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S369",
+      "category": "api-spec",
+      "title": "Limits In SQLite",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/limits.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/limits.html",
+      "claim": "Default maximum string/BLOB length and SQL length are 1,000,000,000 bytes; limits can be lowered at run time and security-sensitive applications are advised to lower the string/BLOB maximum to a few million bytes; large values should be bound as parameters.",
+      "locator": "Maximum length of a string or BLOB; Maximum length of an SQL statement",
+      "limitations": "Run-time limit setting needs the C API.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Payload bounds are enforced in the application and by CHECK(length(...)) constraints in the schema (blob data <= 64 MiB, text fields bounded); all values are bound parameters.",
+      "informs": [
+        "MG-319",
+        "MG-321"
+      ]
+    },
+    {
+      "id": "S370",
+      "category": "format-spec",
+      "title": "RFC 8785: JSON Canonicalization Scheme (JCS)",
+      "authors": "A. Rundgren; B. Jordan; S. Erdtman (IETF)",
+      "year": "2020",
+      "venue": "IETF RFC (Informational)",
+      "doi": "none",
+      "url": "https://www.rfc-editor.org/rfc/rfc8785.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.rfc-editor.org/rfc/rfc8785.html",
+      "claim": "A canonical JSON form emits no whitespace, serialises numbers per ECMAScript, sorts object members by UTF-16 code units recursively, keeps array order and encodes UTF-8, producing deterministic bytes suitable for hashing or signing.",
+      "locator": "sections 3.2.1 (whitespace), 3.2.2 (primitives), 3.2.3 (sorting), 3.2.4 (UTF-8), Appendix F",
+      "limitations": "MidiGenesis does not implement JCS; its serializer sorts by byte order and uses its own number printing, which equals JCS only for ASCII keys.",
+      "provenance_license": "IETF RFC; paraphrased.",
+      "decision": "The revision envelope hashes the existing deterministic core JSON (sorted ASCII keys, no whitespace, integers for ticks and IDs) and pins golden hashes; JCS conformance is not claimed.",
+      "informs": [
+        "MG-320"
+      ]
+    },
+    {
+      "id": "S371",
+      "category": "security",
+      "title": "FIPS 180-4 Secure Hash Standard (SHS)",
+      "authors": "National Institute of Standards and Technology",
+      "year": "2015",
+      "venue": "FIPS PUB 180-4",
+      "doi": "none",
+      "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "claim": "The standard specifies hash algorithms producing message digests used to detect whether messages changed since the digest was generated.",
+      "locator": "publication landing page (abstract)",
+      "limitations": "Only the landing page was read; algorithm details and test vectors come from the existing MG-020 SHA-256 implementation and its tests.",
+      "provenance_license": "US government publication; paraphrased.",
+      "decision": "Component, envelope and blob hashes use SHA-256 for integrity detection; tests include the standard 'abc' digest as a sanity vector.",
+      "informs": [
+        "MG-320",
+        "MG-321"
+      ]
+    },
+    {
+      "id": "S372",
+      "category": "format-spec",
+      "title": "Pro Git, 10.2 Git Internals - Git Objects",
+      "authors": "S. Chacon; B. Straub",
+      "year": "2014 (living web edition)",
+      "venue": "git-scm.com",
+      "doi": "none",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+      "claim": "Git is a content-addressable store: the object name is the hash of a header (type, space, byte size, NUL) followed by the content, so equal content of the same type has one name and different types differ.",
+      "locator": "section 10.2 Git Objects (object storage)",
+      "limitations": "Describes Git's SHA-1 object format; MidiGenesis only borrows the header-plus-content idea.",
+      "provenance_license": "Book text CC BY-NC-SA; paraphrased, nothing copied.",
+      "decision": "Blob hash = SHA-256 of 'mgblob1 <kind> <size>' NUL content, so identical payloads of one kind deduplicate and kinds cannot alias.",
+      "informs": [
+        "MG-321"
+      ]
+    },
+    {
+      "id": "S373",
+      "category": "security",
+      "title": "Git hash function transition",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "git-scm.com",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/hash-function-transition",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://git-scm.com/docs/hash-function-transition",
+      "claim": "After a practical SHA-1 collision (SHAttered, 2017) Git moves to SHA-256; content hashes detect accidental corruption, and trusting a name for intended content depends on the hash's collision resistance, with signatures used where authenticity matters.",
+      "locator": "Background; Choice of hash; Caveats (meaning of signatures)",
+      "limitations": "Design document of another project; no statement about MidiGenesis threat model.",
+      "provenance_license": "Git documentation (GPL-2.0 project docs); paraphrased.",
+      "decision": "Hashes in the workspace are integrity names only: a stored blob is byte-compared on dedupe hits, never accepted because a caller presents a hash, and no permission is derived from knowing a hash.",
+      "informs": [
+        "MG-321"
+      ]
+    },
+    {
+      "id": "S374",
+      "category": "api-spec",
+      "title": "SQLite Over a Network, Caveats and Considerations",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/useovernet.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/useovernet.html",
+      "claim": "Network filesystems can lose or reorder writes and have unreliable locking, so a database on another machine risks corruption; recommended alternatives are a client/server database, a same-host WAL database behind a proxy, or rollback mode with exclusive access; SQLite is designed for data and application on one machine.",
+      "locator": "Issues arising with remote database files; Recommendations; Summary",
+      "limitations": "Living page; recommendations are general.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Workspace stays on a local filesystem; the app warns on network shares and cloud-sync folders and uses the portable archive for transfer.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S375",
+      "category": "api-spec",
+      "title": "SQLite As An Application File Format",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/appfileformat.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/appfileformat.html",
+      "claim": "An SQLite file gives a single-file document with atomic transactions, incremental updates, a self-describing schema, an application ID for file typing, concurrent readers and a stable, documented format.",
+      "locator": "list of advantages",
+      "limitations": "Advocacy page by the SQLite authors; disadvantages are not discussed there.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Supports one authoritative workspace database instead of a JSON file plus journal; the alternatives table records the counter-arguments (Qt dependency, network shares).",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S376",
+      "category": "api-spec",
+      "title": "BEGIN TRANSACTION",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_transaction.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/lang_transaction.html",
+      "claim": "Only one write transaction exists at a time; a deferred transaction that later writes can fail with SQLITE_BUSY mid-transaction, while BEGIN IMMEDIATE takes the write lock up front; in WAL mode EXCLUSIVE equals IMMEDIATE; a failed COMMIT leaves the transaction open.",
+      "locator": "Transactions; DEFERRED, IMMEDIATE and EXCLUSIVE transactions",
+      "limitations": "Living page.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "Every workspace commit runs as BEGIN IMMEDIATE on the single writer connection; busy is surfaced as a typed retryable error, never a silent overwrite.",
+      "informs": [
+        "MG-317"
+      ]
+    },
+    {
+      "id": "S377",
+      "category": "api-spec",
+      "title": "STRICT Tables",
+      "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+      "year": "living page",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/stricttables.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "https://www.sqlite.org/stricttables.html",
+      "claim": "STRICT tables (SQLite 3.37.0, 2021-11-27) enforce declared column types INT, INTEGER, REAL, TEXT, BLOB or ANY and reject lossy values; older versions cannot read schemas containing STRICT tables without writable_schema.",
+      "locator": "sections 1 Introduction, 2 Datatypes, 3 Backwards compatibility",
+      "limitations": "Living page.",
+      "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+      "decision": "All workspace tables are STRICT; the adapter refuses an effective SQLite older than 3.37.0.",
+      "informs": [
+        "MG-319"
       ]
     }
   ],
@@ -4900,17 +5994,17 @@
     },
     "MG-310": {
       "sources": [
+        "S310",
+        "S327",
         "S380",
-        "S384",
-        "S385",
-        "S386"
+        "S384"
       ]
     },
     "MG-311": {
       "sources": [
+        "S382",
         "S387",
-        "S388",
-        "S382"
+        "S388"
       ]
     },
     "MG-312": {
@@ -4927,9 +6021,9 @@
     },
     "MG-313": {
       "sources": [
+        "S310",
+        "S327",
         "S380",
-        "S385",
-        "S386",
         "S396",
         "S397",
         "S398"
@@ -4957,15 +6051,109 @@
     },
     "MG-483": {
       "sources": [
+        "S403",
         "S404",
-        "S405",
-        "S403"
+        "S405"
       ]
     },
     "MG-484": {
       "sources": [
-        "S406",
-        "S400"
+        "S400",
+        "S406"
+      ]
+    },
+    "MG-304": {
+      "sources": [
+        "S310",
+        "S311",
+        "S312"
+      ]
+    },
+    "MG-305": {
+      "sources": [
+        "S313",
+        "S314",
+        "S315",
+        "S316",
+        "S317"
+      ]
+    },
+    "MG-306": {
+      "sources": [
+        "S320",
+        "S321",
+        "S322",
+        "S323",
+        "S324",
+        "S325"
+      ]
+    },
+    "MG-307": {
+      "sources": [
+        "S326",
+        "S327",
+        "S328",
+        "S329",
+        "S330",
+        "S331",
+        "S332"
+      ]
+    },
+    "MG-308": {
+      "sources": [
+        "S335",
+        "S336",
+        "S337",
+        "S338",
+        "S339",
+        "S340",
+        "S341",
+        "S342",
+        "S343",
+        "S344"
+      ]
+    },
+    "MG-317": {
+      "sources": [
+        "S360",
+        "S361",
+        "S362",
+        "S363",
+        "S364",
+        "S365",
+        "S366",
+        "S368",
+        "S374",
+        "S375",
+        "S376"
+      ]
+    },
+    "MG-318": {
+      "sources": [
+        "S367"
+      ]
+    },
+    "MG-319": {
+      "sources": [
+        "S360",
+        "S361",
+        "S362",
+        "S369",
+        "S377"
+      ]
+    },
+    "MG-320": {
+      "sources": [
+        "S370",
+        "S371"
+      ]
+    },
+    "MG-321": {
+      "sources": [
+        "S369",
+        "S371",
+        "S372",
+        "S373"
       ]
     }
   },
