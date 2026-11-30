@@ -4,6 +4,8 @@
 #include <QRegularExpression>
 #include <QtGlobal>
 
+#include "midigenesis/ai/privacy.h"
+
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -73,12 +75,12 @@ CredentialSource makeCredentialSource(std::shared_ptr<CredentialStore> store, Cr
     auto fetch = [store, policy](CredentialOrigin* o) -> std::optional<QString> {
         if (policy.allowDevEnvironmentOverride && qEnvironmentVariableIsSet(kDevKeyEnvironmentVariable)) {
             auto v = validateApiKey(qEnvironmentVariable(kDevKeyEnvironmentVariable));
-            if (v) { if (o) *o = CredentialOrigin::DevEnvironment; return v.value(); }
+            if (v) { mg::ai::registerSessionSecret(v.value().toStdString()); if (o) *o = CredentialOrigin::DevEnvironment; return v.value(); }
         }
         if (store) {
             if (auto k = store->read(policy.target)) {
                 auto v = validateApiKey(*k);
-                if (v) { if (o) *o = CredentialOrigin::CredentialManager; return v.value(); }
+                if (v) { mg::ai::registerSessionSecret(v.value().toStdString()); if (o) *o = CredentialOrigin::CredentialManager; return v.value(); }
             }
         }
         if (o) *o = CredentialOrigin::None;
@@ -92,6 +94,8 @@ QString redactSecrets(const QString& text, const QStringList& secrets) {
     QString out = text;
     for (const auto& s : secrets)
         if (s.trimmed().size() >= 4) out.replace(s.trimmed(), kRedactionMarker);
+    // Key-file amendment: every key loaded in this process (key-file accounts, the credential store) is masked too.
+    for (const auto& s : mg::ai::sessionSecrets()) out.replace(QString::fromStdString(s), kRedactionMarker);
     static const QRegularExpression keyLike(QStringLiteral(R"(sk-ant-[A-Za-z0-9_\-]{4,})"));
     static const QRegularExpression bearer(QStringLiteral(R"((?i)(bearer\s+)[^\s"',;]+)"));
     static const QRegularExpression apiKeyHeader(QStringLiteral(R"((?i)(x-api-key\s*[:=]\s*)[^\s"',;]+)"));
