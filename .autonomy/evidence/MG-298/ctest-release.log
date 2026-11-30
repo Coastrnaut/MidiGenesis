@@ -1,0 +1,43 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a98a17ee1b7404d0d/build/windows-msvc
+      Start 187: test_cloud_regression
+      Start  17: core.cloud_regression
+      Start   3: core.mcp_standalone
+      Start  16: core.provider_ops
+      Start  22: core.key_accounts
+      Start 184: test_audit_replay
+      Start 185: test_budget_http
+      Start 186: test_claude_messages
+      Start 188: test_consent
+      Start 190: test_endpoint_policy
+      Start 194: test_key_file
+      Start 196: test_local_compatible
+      Start 197: test_netpolicy
+      Start 199: test_privacy_payload
+      Start 207: test_tool_use_claude
+      Start 209: test_consent_dialog
+ 1/19 Test #184: test_audit_replay ................   Passed    1.43 sec
+ 2/19 Test #187: test_cloud_regression ............   Passed    1.69 sec
+ 3/19 Test #185: test_budget_http .................   Passed    1.38 sec
+ 4/19 Test #194: test_key_file ....................   Passed    1.17 sec
+ 5/19 Test #207: test_tool_use_claude .............   Passed    0.94 sec
+ 6/19 Test #197: test_netpolicy ...................   Passed    1.06 sec
+ 7/19 Test #188: test_consent .....................   Passed    1.28 sec
+ 8/19 Test #186: test_claude_messages .............   Passed    1.33 sec
+      Start 213: test_key_file_panel
+      Start 222: policy.repo_hygiene
+      Start 240: governance.research_register
+ 9/19 Test  #17: core.cloud_regression ............   Passed    1.70 sec
+10/19 Test  #16: core.provider_ops ................   Passed    1.59 sec
+11/19 Test  #22: core.key_accounts ................   Passed    1.55 sec
+12/19 Test   #3: core.mcp_standalone ..............   Passed    1.65 sec
+13/19 Test #209: test_consent_dialog ..............   Passed    0.11 sec
+14/19 Test #199: test_privacy_payload .............   Passed    1.27 sec
+15/19 Test #213: test_key_file_panel ..............   Passed    0.72 sec
+16/19 Test #240: governance.research_register .....   Passed    2.61 sec
+17/19 Test #190: test_endpoint_policy .............   Passed    5.27 sec
+18/19 Test #196: test_local_compatible ............   Passed    8.44 sec
+19/19 Test #222: policy.repo_hygiene ..............   Passed   15.43 sec
+
+100% tests passed out of 19
+
+Total Test time (real) =  17.28 sec

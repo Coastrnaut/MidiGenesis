@@ -47,7 +47,7 @@ exactly which requests reached them.
 5. **Given** a plain `http://` endpoint on a public or private host, or an `https://` endpoint not on the allowlist, **Then** the transport refuses before connecting; only loopback may use plain HTTP.
 6. **Given** the server answers with a redirect to another host, **Then** the redirect is not followed and the request fails as a policy/network failure; no second host is contacted.
 7. **Given** the model asks to call a tool that was not offered, or offers schema-invalid input, or the tool result text contains instructions, **Then** the unknown call is refused without running any handler, invalid input is answered as an error, and injected text never changes the offered tool set or the request's model, endpoint or limits.
-8. **Given** a request in flight against a server that never answers, **When** the user cancels, **Then** the call returns cancelled promptly and the budget records it without charging output tokens.
+8. **Given** a request in flight against a server that never answers, **When** the user cancels, **Then** the call returns cancelled promptly and the budget records the attempt as sent with no reported usage, charged at its worst case (the request's maximum output) and with unknown cost, never as zero tokens.
 9. **Given** a rate limit with a retry-after header, **Then** retries stay on the same account, are bounded, each retry is a budget-checked recorded attempt, and a retry-after beyond the wait cap is not waited for.
 10. **Given** reported usage on every response, **Then** the ledger totals equal the sum of the reported input and output tokens, unknown prices are reported as unknown (never zero), and a request whose worst case exceeds a cap is refused before sending unless explicitly approved.
 11. **Given** a key that appears in a request, an audit record or a failure message, **Then** it is redacted; no fixture key text appears in any recorded audit, notice or ledger summary.
@@ -103,14 +103,14 @@ Existing provider tests, fixtures and real evidence stay unchanged; the suite on
 
 ### Functional Requirements
 
-- **FR-001**: The suite MUST compose the real decorators in the studio order (privacy, recording, consent, budget, failover, adapter) and run every case against fake servers bound to the loopback interface; no case may contact any other host.
+- **FR-001**: The suite MUST compose the real decorators in the order privacy, recording, consent, account failover, budget, adapter (budget inside failover so rate-limit retries stay on one account, as in the key-file tests) and run every case against fake servers bound to the loopback interface; no case may contact any other host.
 - **FR-002**: Credentials: missing credential fails before sending; 401/403 fail over to the next usable account automatically with a notice naming both accounts; exhaustion sends nothing further; keys never appear in notices, ledger summaries, failures or audit records.
 - **FR-003**: Rate and spend limits (429, spend limit, 529): never switch accounts automatically; produce a limit-reached notice; a manual selection applies to the next request.
 - **FR-004**: Consent: providers that require consent send nothing without a grant; revocation stops further sends; loopback local providers need none.
 - **FR-005**: TLS/transport: plain HTTP is admitted only for loopback; non-allowlisted HTTPS hosts, user-info URLs and offline mode are refused before connecting; the HTTPS configuration verifies peers with TLS 1.2 or later.
 - **FR-006**: Redirects are never followed; a 3xx answer is a failure and no other host is contacted.
 - **FR-007**: Tool injection: unknown tools are refused with no handler run; invalid inputs are answered as errors within a bound; tool result text cannot alter the offered tools, model, endpoint or limits of subsequent requests.
-- **FR-008**: Cancellation returns a cancelled failure within a bounded time and is recorded without inventing usage.
+- **FR-008**: Cancellation returns a cancelled failure within a bounded time; an attempt cancelled after sending is recorded as sent without reported usage and charged at its worst case (never as zero tokens).
 - **FR-009**: Budget accounting: totals equal reported usage; unknown prices are unknown; caps refuse before sending unless an explicit approver allows; bounded rate-limit retries are each recorded.
 - **FR-010**: Audit: every exchange of the stack is recorded with provider identity and the mock flag; recorded failures carry their code.
 - **FR-011**: MCP: unknown tools and calls without the needed grant are refused with typed errors.
