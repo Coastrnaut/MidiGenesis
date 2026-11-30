@@ -1,0 +1,78 @@
+# MGL reference
+
+MGL (MidiGenesis Language) is a small, deterministic plan language: a plan states the form, harmony, themes and
+tracks of a piece, and the compiler turns it into notes with the product's own engines. Plans are what language
+models and the MCP tools exchange with MidiGenesis; they never contain URLs, paths or code.
+
+| Page | Contents | Produced by |
+|---|---|---|
+| [model-reference.md](model-reference.md) | Rules and eight worked examples (the quick reference given to models) | `midigenesis mgl examples` |
+| [coverage-matrix.md](coverage-matrix.md) | Every construct with its realization (compiled, validated or recorded) | `midigenesis mgl coverage` |
+| [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
+
+The three pages are generated; the documentation checker regenerates them with the built tool and fails when a
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->126 constructs (aliases not counted).
+
+## Commands
+
+```text
+midigenesis mgl validate PLAN
+midigenesis mgl format PLAN [--json] [--out FILE] [--check]
+midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
+midigenesis mgl inspect PLAN [--base FILE.mgproj]
+midigenesis mgl revision PLAN PROJECT.mgproj
+midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
+midigenesis mgl schema|examples|coverage [--out FILE]
+midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
+```
+
+Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation or export.
+
+## A plan from start to finish
+
+The sample plan [morning_canon.mgl](../samples/morning_canon.mgl) (written for this repository) is used below; the
+documentation checker runs these commands in a scratch folder that holds a copy of `docs/samples/` as `samples/`.
+
+```console mg-verify
+# Validate, then confirm the plan is already in canonical form.
+$ midigenesis mgl validate samples/morning_canon.mgl
+ok samples/morning_canon.mgl warnings=0 notes=0
+$ midigenesis mgl format samples/morning_canon.mgl --check
+canonical samples/morning_canon.mgl
+# Compile with a seed; also write a project that remembers the plan.
+$ midigenesis mgl compile samples/morning_canon.mgl --seed 303 --out canon.mid --project canon.mgproj
+wrote canon.mid tracks=4 notes=144 bars=8 seed=303
+# The revision identifies the plan and project pair that a patch must be based on.
+$ midigenesis mgl revision samples/morning_canon.mgl canon.mgproj
+r1-...
+```
+
+`inspect` previews what a compile would change, as JSON, without writing anything. `decompile` goes the other way:
+it writes a plan that reproduces an existing MIDI file or project exactly (recorded engine notes are kept, not
+re-run) and lists what the plan cannot carry:
+
+```console mg-verify
+$ midigenesis mgl compile samples/morning_canon.mgl --seed 303 --out canon.mid
+wrote canon.mid ...
+$ midigenesis mgl decompile canon.mid --out back.mgl
+canon.mid: /tracks/0/engine: note mgl.decompile.engine: 4 recorded engine(s) are not re-run; their notes are kept exactly ...
+$ midigenesis mgl validate back.mgl
+ok back.mgl ...
+```
+
+A file that is not a plan is refused with a located diagnostic and a non-zero exit code (5 here; see the exit codes
+above):
+
+```console mg-verify
+$ midigenesis mgl validate samples/README.md
+samples/README.md: 1:1: error mgl.lex.unexpected_char: unexpected character '#' ...
+[exit 5]
+```
+
+## Where MGL is used
+
+- The studio's MGL editor (MG-162) edits, validates and previews plans.
+- The MCP server exposes `mgl.validate` and `mgl.format` and the transactional edit tools ([API and MCP setup](../guides/api-mcp-setup.md)).
+- Model providers receive [model-reference.md](model-reference.md) as the language description.
+- Locks are respected: `PATCH` and compile never change locked tracks, chords or notes.
