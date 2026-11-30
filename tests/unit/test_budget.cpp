@@ -1,0 +1,427 @@
+// MG-176 cost and rate budget (core, Qt-free library code; QtTest only as the harness). Providers are scripted
+// mocks and the clock is fake: these tests prove budget accounting and enforcement only, never a real model run
+// or real spend (MG-181). Prices below are arbitrary test numbers entered as a user would, not provider prices.
+#include <QElapsedTimer>
+#include <QtTest>
+
+#include <chrono>
+#include <cmath>
+#include <limits>
+#include <thread>
+
+#include "midigenesis/ai/budget.h"
+
+using namespace mg;
+using namespace mg::ai;
+
+namespace {
+struct FakeClock : BudgetClock {
+    std::int64_t now = 0;
+    std::vector<std::int64_t> sleeps;
+    std::int64_t nowMs() override { return now; }
+    bool sleepMs(std::int64_t ms, const std::atomic<bool>& cancel) override {
+        if (cancel.load()) return false;
+        sleeps.push_back(ms);
+        now += ms;
+        return true;
+    }
+};
+
+const char* kPromptText = "PRIVATE-PROMPT-TEXT-42";
+
+StructuredRequest req(int maxTokens = 100) {
+    StructuredRequest r;
+    r.model = "test-model";
+    r.turns = {{"user", kPromptText}};
+    r.maxTokens = maxTokens;
+    return r;
+}
+StructuredResponse okWith(std::int64_t in, std::int64_t out, bool reported = true) {
+    StructuredResponse s;
+    s.ok = true;
+    s.text = "ok";
+    s.model = "test-model";
+    s.stopReason = StopReason::EndTurn;
+    s.usage.inputTokens = in;
+    s.usage.outputTokens = out;
+    s.usage.reported = reported;
+    return s;
+}
+StructuredResponse failWith(FailureKind k, int status, int retryAfterMs = 0, bool retryable = true) {
+    StructuredResponse s;
+    s.failure = makeFailure(k, "http." + std::to_string(status), "HTTP " + std::to_string(status), status, retryAfterMs);
+    s.failure.retryable = retryable;
+    return s;
+}
+PriceTable testPrices() {
+    PriceTable t;
+    ModelPrice p;
+    p.model = "test-model";
+    p.inputPerMTok = 3.0;
+    p.outputPerMTok = 15.0;
+    p.currency = "USD";
+    t.set(p);
+    return t;
+}
+ProviderCapabilities localCaps() { return localCompatibleCapabilities(false); }
+}  // namespace
+
+class TestBudget : public QObject {
+    Q_OBJECT
+private slots:
+    void pricesAreValidated();
+    void costMatchesOracle();
+    void unknownPriceIsLabeledNeverZero();
+    void cacheTokensWithoutCachePricesAreUnknown();
+    void limitsAreValidated();
+    void requestLimitFailsClosed();
+    void worstCaseOutputIsCheckedBeforeSending();
+    void approvalCoversOneAttempt();
+    void declinedApprovalSendsNothing();
+    void costLimitWithUnknownPriceNeedsApproval();
+    void costLimitUsesWorstCase();
+    void unreportedUsageIsChargedAtWorstCase();
+    void durationLimit();
+    void paceDelaysThenRefuses();
+    void rateLimitRetriesAreBoundedAndRecorded();
+    void rateLimitThenSuccess();
+    void nonRetryableAndSpendLimitAreNotRetried();
+    void retryAfterAboveMaximumIsNotRetried();
+    void retryNeedsBudget();
+    void cancelDuringWait();
+    void ledgerHoldsNoPromptText();
+    void defaultModelPricesAdapterRequests();
+};
+
+void TestBudget::defaultModelPricesAdapterRequests() {
+    // Adapters such as Claude take the model from their own configuration: the request carries no model id.
+    StructuredRequest r = req(100);
+    r.model.clear();
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(1000, 2000)});
+    BudgetLimits l;
+    l.maxCost = 1.0;
+    BudgetedProvider noDefault(inner, l, testPrices());
+    QCOMPARE(QString::fromStdString(noDefault.send(r).failure.code), QString("budget.cost"));  // cannot be priced
+    BudgetedProvider b(inner, l, testPrices());
+    b.setDefaultModel("test-model");
+    QVERIFY(b.send(r).ok);
+    QVERIFY(b.ledger().attempts().back().cost.known);
+    QVERIFY(std::fabs(b.ledger().totals().knownCost - 0.033) < 1e-9);
+    // without a default, the model reported by the provider prices later attempts
+    StructuredResponse reported = okWith(1000, 2000);
+    ScriptedModelProvider inner2("scripted", localCaps(), {reported});
+    BudgetedProvider learn(inner2, {}, testPrices());
+    QVERIFY(learn.send(r).ok);
+    QVERIFY(learn.ledger().attempts().back().cost.known);  // response model "test-model" is priced
+    BudgetLimits capped;
+    capped.maxCost = 1.0;
+    BudgetedProvider learnCapped(inner2, capped, testPrices(), [](const OverCapRequest&) { return true; });
+    QVERIFY(learnCapped.send(r).ok);  // first attempt unpriced -> approved explicitly
+    QVERIFY(learnCapped.send(r).ok);  // later attempts use the learned model
+    QVERIFY(!learnCapped.ledger().attempts().back().approvedOverCap);
+}
+
+void TestBudget::pricesAreValidated() {
+    PriceTable t;
+    ModelPrice p;
+    p.model = "m";
+    p.inputPerMTok = -1;
+    QVERIFY(!t.set(p).ok());
+    QCOMPARE(QString::fromStdString(t.set(p).error().code), QString("budget.price_invalid"));
+    p.inputPerMTok = std::numeric_limits<double>::quiet_NaN();
+    QVERIFY(!t.set(p).ok());
+    p.inputPerMTok = std::numeric_limits<double>::infinity();
+    QVERIFY(!t.set(p).ok());
+    p.inputPerMTok = 1.0;
+    p.model.clear();
+    QVERIFY(!t.set(p).ok());
+    p.model = "m";
+    QVERIFY(t.set(p).ok());
+    QVERIFY(t.find("m").has_value());
+    QVERIFY(!t.find("M").has_value());  // exact match only
+}
+
+void TestBudget::costMatchesOracle() {
+    TokenUsage u;
+    u.inputTokens = 1000;
+    u.outputTokens = 2000;
+    u.reported = true;
+    const auto c = estimateCost(u, testPrices(), "test-model");
+    QVERIFY(c.known);
+    const double oracle = (1000 * 3.0 + 2000 * 15.0) / 1e6;  // 0.033
+    QVERIFY(std::fabs(c.amount - oracle) < 1e-9);
+    QVERIFY(QString::fromStdString(formatCost(c)).contains("USD"));
+    QVERIFY(QString::fromStdString(formatCost(c)).contains("estimate"));
+}
+
+void TestBudget::unknownPriceIsLabeledNeverZero() {
+    TokenUsage u;
+    u.inputTokens = 10;
+    u.outputTokens = 10;
+    const auto c = estimateCost(u, PriceTable{}, "other-model");
+    QVERIFY(!c.known);
+    const QString s = QString::fromStdString(formatCost(c));
+    QVERIFY2(s.startsWith("unknown ("), qPrintable(s));
+    QVERIFY(s.contains("other-model"));
+    QVERIFY(!s.contains("0.0"));
+    // through the provider: the ledger labels the attempt and counts it as unknown cost
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(10, 10)});
+    BudgetedProvider b(inner, {}, PriceTable{});
+    QVERIFY(b.send(req()).ok);
+    QCOMPARE(b.ledger().totals().unknownCostAttempts, 1);
+    QCOMPARE(b.ledger().totals().knownCost, 0.0);
+    QVERIFY(QString::fromStdString(b.ledger().summary()).contains("unknown"));
+}
+
+void TestBudget::cacheTokensWithoutCachePricesAreUnknown() {
+    TokenUsage u;
+    u.inputTokens = 10;
+    u.cacheReadInputTokens = 5;
+    QVERIFY(!estimateCost(u, testPrices(), "test-model").known);
+}
+
+void TestBudget::limitsAreValidated() {
+    BudgetLimits l;
+    QVERIFY(validateLimits(l).ok());
+    l.maxRateLimitRetries = 6;
+    QVERIFY(!validateLimits(l).ok());
+    l = {};
+    l.maxRequests = -1;
+    QVERIFY(!validateLimits(l).ok());
+    l = {};
+    l.maxCost = -0.5;
+    QVERIFY(!validateLimits(l).ok());
+    l = {};
+    l.maxRetryWaitMs = 3600001;
+    QVERIFY(!validateLimits(l).ok());
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(1, 1)});
+    BudgetLimits bad;
+    bad.maxOutputTokens = -3;
+    BudgetedProvider b(inner, bad, {});
+    const auto r = b.send(req());
+    QCOMPARE(r.failure.kind, FailureKind::InvalidRequest);
+    QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.invalid_limits"));
+    QCOMPARE(inner.calls(), 0);
+}
+
+void TestBudget::requestLimitFailsClosed() {
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(1, 1)});
+    BudgetLimits l;
+    l.maxRequests = 2;
+    BudgetedProvider b(inner, l, testPrices());
+    QVERIFY(b.send(req()).ok);
+    QVERIFY(b.send(req()).ok);
+    const auto r = b.send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.kind, FailureKind::LimitExceeded);
+    QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.requests"));
+    QCOMPARE(inner.calls(), 2);
+    QCOMPARE(b.ledger().totals().requestsSent, 2);
+    QCOMPARE(b.ledger().totals().attempts, 3);
+    QVERIFY(!b.ledger().attempts().back().sent);
+}
+
+void TestBudget::worstCaseOutputIsCheckedBeforeSending() {
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(1, 1)});
+    BudgetLimits l;
+    l.maxOutputTokens = 500;
+    BudgetedProvider b(inner, l, testPrices());
+    const auto r = b.send(req(1000));
+    QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.output_tokens"));
+    QCOMPARE(inner.calls(), 0);
+    QVERIFY(b.send(req(400)).ok);
+}
+
+void TestBudget::approvalCoversOneAttempt() {
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(1, 1)});
+    BudgetLimits l;
+    l.maxRequests = 1;
+    std::vector<OverCapRequest> asked;
+    BudgetedProvider b(inner, l, testPrices(), [&](const OverCapRequest& o) { asked.push_back(o); return asked.size() == 1; });
+    QVERIFY(b.send(req()).ok);
+    QVERIFY(asked.empty());
+    QVERIFY(b.send(req()).ok);  // approved once
+    QCOMPARE(asked.size(), size_t(1));
+    QCOMPARE(asked[0].dimension, BudgetDimension::Requests);
+    QCOMPARE(asked[0].limit, 1.0);
+    QCOMPARE(asked[0].used, 1.0);
+    QCOMPARE(asked[0].worstCase, 1.0);
+    QVERIFY(b.ledger().attempts().back().approvedOverCap);
+    QVERIFY(!b.send(req()).ok);  // asks again; declined this time
+    QCOMPARE(asked.size(), size_t(2));
+    QCOMPARE(inner.calls(), 2);
+}
+
+void TestBudget::declinedApprovalSendsNothing() {
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(1, 1)});
+    BudgetLimits l;
+    l.maxInputTokens = 1;
+    BudgetedProvider b(inner, l, testPrices(), [](const OverCapRequest&) { return false; });
+    const auto r = b.send(req());
+    QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.input_tokens"));
+    QCOMPARE(inner.calls(), 0);
+}
+
+void TestBudget::costLimitWithUnknownPriceNeedsApproval() {
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(1, 1)});
+    BudgetLimits l;
+    l.maxCost = 1.0;
+    std::string reason;
+    BudgetedProvider b(inner, l, PriceTable{}, [&](const OverCapRequest& o) { reason = o.reason; return false; });
+    const auto r = b.send(req());
+    QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.cost"));
+    QVERIFY2(QString::fromStdString(reason).contains("cost unknown"), reason.c_str());
+    QCOMPARE(inner.calls(), 0);
+}
+
+void TestBudget::costLimitUsesWorstCase() {
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(10, 10)});
+    BudgetLimits l;
+    l.maxCost = 0.010;  // 1000 output tokens at 15/MTok = 0.015 worst case > 0.010
+    BudgetedProvider b(inner, l, testPrices());
+    QCOMPARE(QString::fromStdString(b.send(req(1000)).failure.code), QString("budget.cost"));
+    QVERIFY(b.send(req(100)).ok);  // 100 * 15e-6 = 0.0015 plus small input
+    QVERIFY(b.ledger().totals().knownCost > 0);
+}
+
+void TestBudget::unreportedUsageIsChargedAtWorstCase() {
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(0, 0, false)});
+    BudgetedProvider b(inner, {}, testPrices());
+    const auto request = req(200);
+    QVERIFY(b.send(request).ok);
+    const auto& a = b.ledger().attempts().back();
+    QVERIFY(!a.usageReported);
+    QCOMPARE(a.chargedOutput, std::int64_t(200));
+    QCOMPARE(a.chargedInput, estimateInputTokensUpperBound(request));
+    QVERIFY(QString::fromStdString(a.cost.reason).contains("usage not reported"));
+}
+
+void TestBudget::durationLimit() {
+    FakeClock clock;
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(1, 1)});
+    BudgetLimits l;
+    l.maxDurationMs = 1000;
+    BudgetedProvider b(inner, l, testPrices(), {}, &clock);
+    QVERIFY(b.send(req()).ok);
+    clock.now = 1500;
+    QCOMPARE(QString::fromStdString(b.send(req()).failure.code), QString("budget.duration"));
+    QCOMPARE(inner.calls(), 1);
+}
+
+void TestBudget::paceDelaysThenRefuses() {
+    FakeClock clock;
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(1, 1)});
+    BudgetLimits l;
+    l.requestsPerMinute = 2;
+    BudgetedProvider b(inner, l, testPrices(), {}, &clock);
+    QVERIFY(b.send(req()).ok);
+    QVERIFY(b.send(req()).ok);
+    QVERIFY(b.send(req()).ok);  // delayed, not refused
+    QCOMPARE(clock.now, std::int64_t(60000));
+    QCOMPARE(b.ledger().attempts().back().waitBeforeMs, std::int64_t(60000));
+    // with a session time limit shorter than the wait: refused
+    FakeClock clock2;
+    ScriptedModelProvider inner2("scripted", localCaps(), {okWith(1, 1)});
+    l.maxDurationMs = 30000;
+    BudgetedProvider b2(inner2, l, testPrices(), {}, &clock2);
+    QVERIFY(b2.send(req()).ok);
+    QVERIFY(b2.send(req()).ok);
+    QCOMPARE(QString::fromStdString(b2.send(req()).failure.code), QString("budget.pace"));
+    QCOMPARE(inner2.calls(), 2);
+}
+
+void TestBudget::rateLimitRetriesAreBoundedAndRecorded() {
+    FakeClock clock;
+    ScriptedModelProvider inner("scripted", localCaps(), {failWith(FailureKind::RateLimited, 429, 0)});
+    BudgetedProvider b(inner, {}, testPrices(), {}, &clock);  // default bound 2
+    const auto r = b.send(req());
+    QCOMPARE(r.failure.kind, FailureKind::RateLimited);
+    QCOMPARE(inner.calls(), 3);
+    QCOMPARE(b.ledger().totals().attempts, 3);
+    QCOMPARE(b.ledger().totals().requestsSent, 3);
+    QCOMPARE(b.ledger().attempts()[2].retryIndex, 2);
+    QVERIFY2(QString::fromStdString(r.failure.message).contains("rate-limit retries: 2 of max 2"), r.failure.message.c_str());
+}
+
+void TestBudget::rateLimitThenSuccess() {
+    FakeClock clock;
+    ScriptedModelProvider inner("scripted", localCaps(), {failWith(FailureKind::RateLimited, 429, 2000), okWith(5, 5)});
+    BudgetedProvider b(inner, {}, testPrices(), {}, &clock);
+    QVERIFY(b.send(req()).ok);
+    QCOMPARE(inner.calls(), 2);
+    QCOMPARE(clock.sleeps, std::vector<std::int64_t>{2000});  // waited exactly retry-after
+    QCOMPARE(b.ledger().attempts()[1].waitBeforeMs, std::int64_t(2000));
+}
+
+void TestBudget::nonRetryableAndSpendLimitAreNotRetried() {
+    FakeClock clock;
+    ScriptedModelProvider a("scripted", localCaps(), {failWith(FailureKind::RateLimited, 429, 0, false)});
+    BudgetedProvider ba(a, {}, testPrices(), {}, &clock);
+    QVERIFY(!ba.send(req()).ok);
+    QCOMPARE(a.calls(), 1);
+    ScriptedModelProvider s("scripted", localCaps(), {failWith(FailureKind::SpendLimit, 429, -1, false)});
+    BudgetedProvider bs(s, {}, testPrices(), {}, &clock);
+    QCOMPARE(bs.send(req()).failure.kind, FailureKind::SpendLimit);
+    QCOMPARE(s.calls(), 1);
+    ScriptedModelProvider o("scripted", localCaps(), {failWith(FailureKind::Overloaded, 529, 0)});
+    BudgetedProvider bo(o, {}, testPrices(), {}, &clock);
+    QVERIFY(!bo.send(req()).ok);
+    QCOMPARE(o.calls(), 1);  // MG-176 retries rate limits only; broader policy is MG-177
+}
+
+void TestBudget::retryAfterAboveMaximumIsNotRetried() {
+    FakeClock clock;
+    ScriptedModelProvider inner("scripted", localCaps(), {failWith(FailureKind::RateLimited, 429, 120000)});
+    BudgetedProvider b(inner, {}, testPrices(), {}, &clock);
+    const auto r = b.send(req());
+    QCOMPARE(inner.calls(), 1);
+    QVERIFY(clock.sleeps.empty());
+    QVERIFY2(QString::fromStdString(r.failure.message).contains("120 s"), r.failure.message.c_str());
+}
+
+void TestBudget::retryNeedsBudget() {
+    FakeClock clock;
+    ScriptedModelProvider inner("scripted", localCaps(), {failWith(FailureKind::RateLimited, 429, 0)});
+    BudgetLimits l;
+    l.maxRequests = 1;
+    BudgetedProvider b(inner, l, testPrices(), {}, &clock);
+    const auto r = b.send(req());
+    QCOMPARE(inner.calls(), 1);
+    QCOMPARE(QString::fromStdString(r.failure.code), QString("budget.requests"));
+    QCOMPARE(b.ledger().totals().attempts, 2);  // the refused retry is visible
+}
+
+void TestBudget::cancelDuringWait() {
+    struct CancellingClock : FakeClock {
+        BudgetedProvider* p = nullptr;
+        bool sleepMs(std::int64_t, const std::atomic<bool>& cancel) override {
+            p->cancel();
+            return !cancel.load();
+        }
+    } clock;
+    ScriptedModelProvider inner("scripted", localCaps(), {failWith(FailureKind::RateLimited, 429, 5000)});
+    BudgetedProvider b(inner, {}, testPrices(), {}, &clock);
+    clock.p = &b;
+    const auto r = b.send(req());
+    QCOMPARE(r.failure.kind, FailureKind::Cancelled);
+    QCOMPARE(inner.calls(), 1);
+    // the steady clock returns promptly when cancelled
+    std::atomic<bool> flag{false};
+    QElapsedTimer t;
+    t.start();
+    std::thread th([&] { std::this_thread::sleep_for(std::chrono::milliseconds(30)); flag = true; });
+    QVERIFY(!steadyBudgetClock().sleepMs(5000, flag));
+    th.join();
+    QVERIFY2(t.elapsed() < 30 + 100, qPrintable(QString::number(t.elapsed())));
+}
+
+void TestBudget::ledgerHoldsNoPromptText() {
+    ScriptedModelProvider inner("scripted", localCaps(), {okWith(1, 1)});
+    BudgetedProvider b(inner, {}, testPrices());
+    QVERIFY(b.send(req()).ok);
+    QVERIFY(!QString::fromStdString(b.ledger().summary()).contains(kPromptText));
+    QVERIFY(b.isMock());  // a scripted inner provider stays a mock
+}
+
+QTEST_GUILESS_MAIN(TestBudget)
+#include "test_budget.moc"

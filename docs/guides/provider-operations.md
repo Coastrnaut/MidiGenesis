@@ -1,0 +1,185 @@
+# Provider operations: budgets, resilience, local servers, privacy and audit
+
+MidiGenesis works fully offline. This guide covers what happens once a user explicitly enables a model
+provider (Claude over the official API, a local OpenAI-compatible server such as LM Studio, or an
+approved compatible HTTPS host). Every provider request goes through the same guarded transport
+(networking policy, consent, TLS, no redirects). Mock providers only exercise protocols; they are never
+reported as real model results. Real-model validation is owner-run (MG-181).
+
+## Cost and rate budget (MG-176)
+
+A session's provider use can be limited by a `BudgetedProvider` (core, `midigenesis/ai/budget.h`)
+wrapped around any provider:
+
+| Limit | Meaning (0 = unlimited) |
+|---|---|
+| requests | requests handed to the provider (every retry counts) |
+| input tokens | input + cache-creation + cache-read tokens |
+| output tokens | output tokens; a request's `max_tokens` is its worst case |
+| total tokens | input side + output |
+| cost | estimated from **your** prices; requires known prices |
+| duration | wall-clock time since the session started |
+| requests per minute | local pace; waits (cancellable) instead of refusing |
+
+- **Checked before sending.** Each attempt is compared with its worst case (one more request, a
+  pessimistic input estimate of about one token per two characters, the full `max_tokens` output and
+  the cost of both). If any limit could be crossed, the attempt is **not sent** unless an approver
+  explicitly allows that one attempt; without an approver it is refused with `limit_exceeded`
+  (`budget.requests`, `budget.cost`, ...).
+- **Prices are yours.** MidiGenesis ships no prices and no model ids. Enter the per-million-token
+  prices from your provider's pricing page (for Claude: the official pricing page) for the exact
+  model id you use. Without a price the cost reads `unknown (no price configured for model ...)`,
+  never zero; with a cost limit set, an unknown price needs approval ("cost unknown").
+- **The ledger** lists every attempt: sent or not, retry index, reported tokens (or the worst case,
+  labeled "usage not reported", when the provider reports none), and the estimated or unknown cost.
+  Error responses with no usage are counted as requests and assumed not billed. The ledger holds
+  counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
+  is the authoritative bill.
+- **Rate limits (HTTP 429).** A retryable rate limit is retried at most `maxRateLimitRetries` times
+  (default 2, maximum 5), after the provider's `retry-after` (or 1 s when none is given), only while the
+  total retry waiting of the request stays within `maxRetryWaitMs` (default 60 s). Every retry is a full, budget-checked and recorded
+  attempt: no retry is hidden. A spend-limit 429 (`enforced_spend_limit_reached`, no `retry-after`)
+  and responses carrying `x-should-retry: false` are never retried. Cancelling during a wait returns
+  within about 10 ms.
+
+Provider facts used here were verified on the official Claude documentation on 2026-11-30 (rate
+limits, errors, pricing pages); see `specs/176-mg-176-cost-and-rate-budget/research.md`.
+
+## Provider resilience (MG-177)
+
+Every provider failure is typed (`midigenesis/ai/resilience.h`), with a short remediation hint that
+never contains keys or prompt text:
+
+| Situation | Kind | Retried automatically |
+|---|---|---|
+| 401 key rejected | `authentication` | no: re-enter the key |
+| 403 no access | `permission` | no |
+| 404 model or endpoint missing | `not_found` | no |
+| 400 / 413 bad request | `invalid_request` | no |
+| 400 "You have reached your specified ... API usage limits", 402, spend-cap 429 | `spend_limit` | never |
+| 429 rate limit (also ramp limit) | `rate_limited` | yes, honouring `retry-after` |
+| 500/502/503 | `server_error` | yes, unless `x-should-retry: false` |
+| 504 / timeout | `timeout` | yes |
+| 529 / `overloaded_error` | `overloaded` | yes |
+| model declined | `refusal` | no |
+| answer not JSON, truncated or wrong shape | `malformed_response` | no |
+| request too long, or answer cut off because the context window filled | `context_exhausted` | no: shorten the request or score context |
+
+Retries happen in the single budget loop described above, so each one is budget-checked and shown
+in the ledger. The default policy retries only rate limits (MG-176). `resilientRetryPolicy()` also
+retries overload, server errors, timeouts and dropped connections: at most 2 retries, waiting the
+provider's `retry-after` when given, otherwise `min(8 s, 0.5 s x 2^n)` reduced by up to 20 percent
+deterministic jitter. Cancelling stops at once.
+
+**No silent remote fallback.** A fallback may only be the offline engine or a local provider. A remote
+provider is refused as a fallback before anything is sent; a cancelled request is never "rescued";
+when a fallback answers, the result carries a notice such as "openai-compatible@127.0.0.1:1234
+failed (overloaded: http.529); answered by offline".
+
+## Local models with LM Studio (MG-178)
+
+MidiGenesis talks to any OpenAI-compatible server. LM Studio is the documented example; nothing is
+downloaded or selected by MidiGenesis, and no model id is built in.
+
+1. In LM Studio, download and load a model of your choice (for example a Qwen 27B instruct build
+   such as `qwen/qwen3.8-27b`; any instruct model works) and start the server in the Developer tab.
+2. Choose the **LM Studio** preset: `http://127.0.0.1:1234/v1` (the port used in LM Studio's
+   documentation; change it if you changed it in LM Studio), network mode **local only**, request
+   timeout 5 minutes (allowed 1 s to 15 min) because a large model can take a while to start
+   answering.
+3. Refresh the model list (`GET /v1/models` on your server) and select the loaded model. Embedding
+   models the server also lists (for example `text-embedding-...`) are labeled and not offered for chat.
+4. Set **context length** to the value LM Studio shows for the loaded model and an **output limit**
+   below it. A request whose estimated input plus output limit cannot fit is refused before sending
+   (`context_exhausted`); the estimate is deliberately pessimistic (about one token per two
+   characters), so raise the context length if you know the model has more.
+5. Structured output is requested with `response_format` `json_schema`; tools are sent as `tools`.
+   LM Studio notes that small models may not support structured output and that models without
+   native tool support may return tool calls as plain text. If your model cannot use tools or
+   schemas, switch those options off: such requests are then refused cleanly as `unsupported`
+   instead of producing unusable answers.
+6. **Reasoning models** (many current instruct models, including Qwen reasoning builds) first produce hidden
+   reasoning and then the answer, both inside the output limit. MidiGenesis reads only the answer
+   (`message.content`); the hidden reasoning text is never shown, logged or stored, but its token count
+   (`reasoning_tokens`) is shown in the budget ledger because it is part of the output. Give such models a
+   generous output limit: if the limit is used up before any answer, the result is a typed
+   `response.truncated` failure telling you to raise it.
+7. If you enabled **Require Authentication** in LM Studio, store the token in the provider settings.
+   It is kept in the Windows Credential Manager under `MidiGenesis/compatible-token/<host>:<port>`,
+   sent as `Authorization: Bearer`, and removed from every error text. Without it the server's 401
+   becomes an `authentication` failure telling you to add the token.
+
+A server on this computer needs no consent and no API key. A server elsewhere is used only when you
+choose it explicitly: an approved private-network profile (LM Studio's "Serve on Local Network") or
+a remote HTTPS host on the allowlist in approved-remote mode, with consent for that destination and
+model and the DNS checks of MG-170. Such a server is never used as a silent fallback.
+
+Automated tests use a mock server on 127.0.0.1 only. Running a real model in LM Studio and recording
+the result is the owner-run validation MG-181; a mock reply never counts as a real model result.
+
+## Privacy and retention (MG-179)
+
+**What leaves the machine.** Every provider request passes through a redaction wrapper
+(`PrivacyFilteredProvider`, `midigenesis/ai/privacy.h`) before any adapter sees it:
+
+- The score is described by a minimal musical summary: tempo, meter, key, sections (label, type,
+  bars, energy, chords) and tracks (role, note count, range). The song title, track names and all
+  project metadata (author, comments, file locations) are withheld unless you choose to share the
+  title or track names; the summary is capped at 8 000 characters.
+- File paths (`C:\...`, `\\server\share\...`, `/home/...`, `~/...`, `file://...`), e-mail
+  addresses, key-like secrets (`sk-ant-...`, `Bearer ...`, `x-api-key: ...`) and your Windows user
+  and computer names are replaced by `[path]`, `[email]`, `[secret]` and `[personal]`. Musical
+  notation such as `C/G` or `4/4` is left alone.
+- Audio, project files and API keys are never part of a prompt.
+
+**Payload preview.** `previewClaudePayload` / `previewCompatiblePayload` (`midigenesis/qt/payload.h`)
+show the destination ("this computer" for a local server), provider, model, whether the network
+policy would allow it, the redaction counts, the headers (credentials as `[REDACTED]`; the key is not
+even read) and the exact request body, byte-identical to what is then sent.
+
+**What the provider keeps.** Each preview carries a retention disclosure. For Claude it quotes
+Anthropic's "API and data retention" page as read on 2026-11-30: retained data is not used for model
+training without your express permission; prompts and outputs are not retained by default except for
+models Anthropic designates as Covered Models (30-day retention); zero data retention arrangements
+exist on request; flagged content or legal requirements can mean retention of inputs and outputs for
+up to 2 years; structured-output schemas (not prompts) are cached up to 24 hours. Terms change and
+depend on your own agreement: check the source. A local server keeps data on this computer under its
+own settings; for another approved server MidiGenesis cannot know its retention.
+
+**What MidiGenesis keeps.** Nothing by default. If you enable transcripts (1 to 365 days), each
+session is stored as redacted JSON in your application data folder (`transcripts/`), entries older
+than the retention are purged, and you can delete a session or everything at any time.
+
+**No telemetry.** MidiGenesis has no telemetry and no update or usage pings. The only network client
+code is the guarded provider transport; an automated test fails if network code appears anywhere else.
+In "local only" mode a remote provider is refused before any connection (the preview shows why).
+
+## Session audit and replay (MG-180)
+
+**Model output is nondeterministic.** Sending the same request to a model again can return a
+different answer, for Claude and for local models alike. MidiGenesis's own steps (plan parsing,
+composition with a seed, MIDI writing) are deterministic, so a session can be reproduced exactly only
+by replaying the answers that were recorded, never by re-sending the requests. Every audit file
+carries this statement.
+
+**What is audited.** A `RecordingProvider` (`midigenesis/ai/audit.h`) placed around the provider chain
+writes one record per exchange: provider and model, whether it was a mock, a SHA-256 of the request
+schema (tool definitions and output schema), the tool names, SHA-256 of the request and of the
+response, stop reason, token usage (including reasoning tokens when reported), the failure code, and
+the provider's request id with secrets removed. Without a transcript the audit contains no prompt or
+answer text. When you accept a result, the score's hash is stored in the audit.
+
+**Transcripts and replay.** With transcripts enabled, each record also keeps the redacted request and
+answer (MG-179 redaction). A `ReplayProvider` then feeds the recorded answers back in order without
+any network and checks that each request matches the recorded one: a different request stops the
+replay (`replay.diverged`), and so do more requests than recorded (`replay.exhausted`), an audit
+without transcript (`replay.no_transcript`) or a truncated audit (more than 1 000 exchanges). A replay
+is always labeled `replay:...` and treated as a mock, never as a real model result. If redaction had to
+change a recorded answer (because it contained, say, a file path), the record says so and the replay
+reports that the score may differ.
+
+**Files.** Audits are saved per session as `<session>.mgaudit` in your application data folder
+(`audits/`), either plain (with a SHA-256 integrity line) or with the content encrypted for your
+Windows account using the Windows data protection API: only the same Windows user, normally on the
+same computer, can open it, and any modification is detected. They follow the same retention as
+transcripts (not saved by default; 1 to 365 days) and can be deleted per session or all at once.

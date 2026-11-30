@@ -20,6 +20,11 @@ constexpr const char* kLimitTokens = "providers/limits/maxOutputTokens";
 constexpr const char* kLimitTimeout = "providers/limits/timeoutSeconds";
 constexpr const char* kLimitRequests = "providers/limits/maxRequestsPerSession";
 constexpr const char* kClaudeStream = "providers/claude/stream";
+// MG-178 local model settings
+constexpr const char* kLocalContext = "providers/local/contextTokens";
+constexpr const char* kLocalTimeout = "providers/local/timeoutSeconds";
+constexpr const char* kLocalTools = "providers/local/supportsTools";
+constexpr const char* kLocalStructured = "providers/local/supportsStructuredOutput";
 
 bool inRange(int v, int lo, int hi) { return v >= lo && v <= hi; }
 
@@ -60,7 +65,8 @@ QString claudeBase(const ProviderSettings& p) {
 bool secretKeyName(const QString& key) {
     // Known schema keys are never secrets by name (e.g. maxOutputTokens); their values are still checked.
     for (const char* known : {kVersionKey, kKindKey, kClaudeModel, kClaudeEndpoint, kClaudeWorkspace, kLocalModel, kLocalEndpoint,
-                              kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream})
+                              kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream, kLocalContext, kLocalTimeout, kLocalTools,
+                              kLocalStructured})
         if (key == QLatin1String(known)) return false;
     const QString leaf = key.section('/', -1).toLower();
     return leaf.contains("key") || leaf.contains("token") || leaf.contains("secret") || leaf.contains("password");
@@ -94,6 +100,14 @@ Result<ProviderLimits> validateLimits(const ProviderLimits& l) {
     return l;
 }
 
+Result<LocalModelSettings> validateLocalModelSettings(const LocalModelSettings& l, int maxOutputTokens) {
+    if (!inRange(l.contextTokens, 0, kMaxLocalContextTokens) || (l.contextTokens > 0 && l.contextTokens <= maxOutputTokens))
+        return Result<LocalModelSettings>::fail("local.context", "context length must be 0 (unknown) or larger than the output limit, at most 4194304");
+    if (!inRange(l.timeoutSeconds, 0, kMaxLocalTimeoutSeconds))
+        return Result<LocalModelSettings>::fail("local.timeout", "local timeout must be 0 (use the general limit) or 1..900 seconds");
+    return l;
+}
+
 ProviderSettings loadProviderSettings(QSettings& s) {
     ProviderSettings p;
     bool ok = false;
@@ -111,6 +125,12 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     p.limits.timeoutSeconds = intOr(s, kLimitTimeout, def.timeoutSeconds, 1, 600);
     p.limits.maxRequestsPerSession = intOr(s, kLimitRequests, def.maxRequestsPerSession, 0, 10000);
     p.streaming = s.value(kClaudeStream).toString() == "true";
+    LocalModelSettings local;
+    local.contextTokens = intOr(s, kLocalContext, 0, 0, kMaxLocalContextTokens);
+    local.timeoutSeconds = intOr(s, kLocalTimeout, 0, 0, kMaxLocalTimeoutSeconds);
+    local.supportsTools = s.value(kLocalTools).toString() != "false";
+    local.supportsStructuredOutput = s.value(kLocalStructured).toString() != "false";
+    if (validateLocalModelSettings(local, p.limits.maxOutputTokens)) p.local = local;  // inconsistent -> defaults
     return p;
 }
 
@@ -129,6 +149,12 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     s.setValue(kLimitTimeout, v.timeoutSeconds);
     s.setValue(kLimitRequests, v.maxRequestsPerSession);
     s.setValue(kClaudeStream, p.streaming ? "true" : "false");
+    const auto loc = validateLocalModelSettings(p.local, v.maxOutputTokens);
+    const LocalModelSettings lv = loc ? loc.value() : LocalModelSettings{};
+    s.setValue(kLocalContext, lv.contextTokens);
+    s.setValue(kLocalTimeout, lv.timeoutSeconds);
+    s.setValue(kLocalTools, lv.supportsTools ? "true" : "false");
+    s.setValue(kLocalStructured, lv.supportsStructuredOutput ? "true" : "false");
     s.sync();
 }
 
@@ -187,6 +213,10 @@ mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p) {
         case ProviderChoice::Offline: return mg::ai::offlineCapabilities();
     }
     c.maxOutputTokens = p.limits.maxOutputTokens;
+    if (p.provider == ProviderChoice::LocalCompatible) {  // MG-178: what the user says the loaded model supports
+        c.toolUse = c.toolUse && p.local.supportsTools;
+        c.structuredOutput = c.structuredOutput && p.local.supportsStructuredOutput;
+    }
     return c;
 }
 
@@ -217,7 +247,7 @@ ClaudeConfig claudeConfigFrom(const ProviderSettings& p, const NetworkSettings& 
     return c;
 }
 
-LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettings& net, ConsentCheck consent) {
+LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettings& net, ConsentCheck consent, SecretSource apiToken) {
     LlmEndpointConfig c;
     c.baseUrl = p.localEndpoint.trimmed();
     c.model = modelOrEmpty(p.localModel);
@@ -225,6 +255,14 @@ LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettin
     c.timeoutMs = p.limits.timeoutSeconds * 1000;
     c.network = net;
     c.consent = std::move(consent);
+    // MG-178: large local models; invalid local settings fall back to the defaults (no context check, tools on).
+    const auto loc = validateLocalModelSettings(p.local, p.limits.maxOutputTokens);
+    const LocalModelSettings l = loc ? loc.value() : LocalModelSettings{};
+    if (l.timeoutSeconds > 0) c.timeoutMs = l.timeoutSeconds * 1000;
+    c.contextTokens = l.contextTokens;
+    c.supportsTools = l.supportsTools;
+    c.supportsStructuredOutput = l.supportsStructuredOutput;
+    c.apiToken = std::move(apiToken);
     return c;
 }
 

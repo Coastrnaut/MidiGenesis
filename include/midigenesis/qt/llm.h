@@ -22,15 +22,24 @@
 
 namespace mg::qt {
 
+// MG-178: supplies a secret (e.g. an LM Studio API token) on demand; never persisted by the adapter.
+using SecretSource = std::function<std::optional<QString>()>;
+
 struct LlmEndpointConfig {
     QString baseUrl;            // e.g. http://127.0.0.1:1234/v1 (user supplied; empty = disabled)
-    QString model;              // model identifier as reported by the local server
-    int timeoutMs = 60000;
+    QString model;              // model identifier as reported by the local server; never defaulted (MG-178)
+    int timeoutMs = 60000;      // MG-178: > 900 000 ms refused at send; the LM Studio preset uses 300 000
     int maxTokens = 2048;
     double temperature = 0.7;
     double topP = 0.9;
     NetworkSettings network;    // MG-139: defaults to Offline; callers opt in explicitly
     ConsentCheck consent;       // MG-171: required for non-loopback (remote) endpoints; loopback needs none
+    // MG-178 (trailing so existing aggregate initialisers keep working):
+    int contextTokens = 0;               // the model's context length as configured by the user; 0 = unknown (no check)
+    bool supportsTools = true;           // false: requests with tools are refused as unsupported before sending
+    bool supportsStructuredOutput = true;// false: requests with an output schema are refused as unsupported
+    SecretSource apiToken;               // optional bearer token (LM Studio "Require Authentication")
+    HostResolver resolver;               // empty -> system resolver; used only for names the policy admitted
 };
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter. The MG-139 policy is evaluated
@@ -51,6 +60,7 @@ struct GuardedHttpRequest {
     std::function<bool(const QByteArray& chunk)> onChunk;
     int idleTimeoutMs = 0;
     std::function<bool()> shouldCancel;
+    QByteArray method = "POST";  // MG-178: "POST" (JSON body) or "GET" (no body, e.g. GET /v1/models)
 };
 #if QT_CONFIG(ssl)
 // MG-170: peer verification on, TLS 1.2 or later; applied to every HTTPS provider request.
@@ -73,6 +83,11 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
 // Typed failure for policy refusal, cancellation, timeout, oversize, redirect or unreachable; nullopt for a
 // completed exchange (including HTTP >= 400, which each adapter parses itself).
 std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult& r);
+// MG-177/178: transportFailure() or, for HTTP >= 400, the typed failure from an OpenAI-compatible error body.
+std::optional<mg::ai::ProviderFailure> compatibleFailure(const GuardedHttpResult& r);
+// MG-179: the exact /chat/completions body; used by OpenAiCompatibleProvider::send and the payload preview.
+QByteArray buildChatCompletionsBody(const mg::ai::StructuredRequest& req, const QString& model, double temperature, double topP);
+inline constexpr int kMaxCompatibleTimeoutMs = 900000;  // MG-178: 15 minutes, the upper bound for any compatible request
 
 // Local-only evaluation of the networking policy: accepts http(s) URLs whose host is 127.0.0.0/8, ::1 or localhost.
 Result<QUrl> validateLoopbackUrl(const QString& url);
