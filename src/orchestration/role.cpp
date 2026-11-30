@@ -48,6 +48,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"keep drum parts playable: GM channel 10, GM keys, grid timing, two hands and two feet", "create genre-sensitive grooves from the genre profiles",
           "control density in hits per bar", "place fills at section ends"},
          {"bar- and track-linked playability review", "groove candidates", "transaction proposal"}, true, true},
+        {"counterpoint_specialist", "Counterpoint specialist",
+         {"review voice pairs for crossings, parallel perfects and spacing", "control dissonance on strong and weak beats",
+          "apply a named, configurable counterpoint style", "compose independent two-voice passages from catalog strategies"},
+         {"bar- and voice-linked counterpoint review", "two-voice candidates", "transaction proposal"}, true, true},
     };
     return profiles;
 }
