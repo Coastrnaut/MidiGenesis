@@ -28,8 +28,10 @@
 ## Phase 6: Polish
 
 - [X] T008 Register research.round3_mg307 in tests/CMakeLists.txt
-- [ ] T009 Run checkers and self-test; save green.log and notes.txt; commit scoped to MG-307
+- [x] T009 Run checkers and self-test; save green.log and notes.txt; commit scoped to MG-307
 
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005..T007 -> T008 -> T009. MVP: Phases 1-3.
+
+- Lead verification 2026-11-30: closing run/commit tasks confirmed done (feature commit present; logs under .autonomy/evidence/MG-307/); Debug build skipped per owner speed rules, compiled by the lead gate.

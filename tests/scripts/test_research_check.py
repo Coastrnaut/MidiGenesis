@@ -143,7 +143,8 @@ class ResearchCheckTest(unittest.TestCase):
 
     # --- MG-304: Round 3 features may be informed (coverage stays MG-137..MG-301) -----------------
     def test_round3_feature_in_informs_accepted(self):
-        self.src(0)["informs"].append("MG-304")
+        self.src(0)["informs"].append("MG-580")
+        self.d["feature_map"]["MG-580"] = {"sources": [self.src(0)["id"]]}  # Round 3 informs need a map entry
         self.src(1)["category"] = "hci"
         self.src(2)["category"] = "accessibility"
         self.src(3)["category"] = "daw-practice"

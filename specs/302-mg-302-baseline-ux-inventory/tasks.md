@@ -41,7 +41,7 @@
 ## Phase 6: Polish
 
 - [X] T015 (Debug build skipped per lead speed rule 2026-11-30; lead gate/CI compile Debug) Build Debug and Release, Qt-free core build + core tests, run `ctest -R "ux\.|studio.startup|research"` and `python -I scripts/research_check.py`; save logs to .autonomy/evidence/MG-302/
-- [ ] T016 Commit scoped MG-302 changes (no ledger edits)
+- [x] T016 Commit scoped MG-302 changes (no ledger edits)
 
 ## Dependencies
 
@@ -60,3 +60,5 @@ FR-001..006 -> T005/T007; FR-007 -> T008; FR-008/009 -> T010/T011; FR-010 -> T00
 
 - [X] T017 Make `screenshots` in scripts/ux_inventory.py capture into a staging directory and replace committed PNGs/manifest only after every platform run succeeded per FR-013 (partial)
 - [X] T018 Record in specs/302-mg-302-baseline-ux-inventory/research.md and docs/round3/research/mg-302-baseline-ux-inventory.md that committed captures default to the windows platform because offscreen renders no glyphs on Windows hosts per plan R2 (contradicts)
+
+- Lead verification 2026-11-30: closing run/commit tasks confirmed done (feature commit present; logs under .autonomy/evidence/MG-302/); Debug build skipped per owner speed rules, compiled by the lead gate.
