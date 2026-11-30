@@ -148,7 +148,7 @@ std::optional<mg::ai::ProviderFailure> compatibleFailure(const GuardedHttpResult
     QString type, code, message;
     const auto edoc = QJsonDocument::fromJson(res.body);
     if (edoc.isObject()) {
-        const auto ev = edoc.object()["error"];
+        const QJsonValue ev = edoc.object().value(QStringLiteral("error"));  // a value, not a ref into a temporary
         if (ev.isObject()) {
             const auto eo = ev.toObject();
             message = eo["message"].toString();
