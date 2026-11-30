@@ -1,0 +1,15 @@
+MG-305 Usability heuristics - agent evidence (worktree agent, not a lead gate)
+source base: ff03555 + MG-305 changes; src/gui reviewed at e637254 (unchanged at ff03555)
+deliverable: docs/round3/research/usability-heuristics.md: 17 findings (7 severity 3, 8 severity 2, 2 severity 1),
+  coverage of H1-H10 and C1-C8 (C3 none, with reason), positive observations, limitations, evidence status.
+method: one evaluator (agent), source inspection only, no interactive session, no screenshots. Contrast figures in
+  F15 are calculations from palette constants (WCAG formula, gamma-space blend assumption), not screen measurements.
+sources added: S313-S317 (NN/g pages, official page level, fetched read-only 2026-11-30).
+checker: MG-305 profile in scripts/round3_research_check.py verifies evidence path:line references (file exists,
+  line in range) and that each quoted identifier occurs in the cited files; coverage table consistent with findings;
+  severity 1-4 sorted; numbered reproduction steps; feature IDs MG-302..MG-581.
+tests (green.log): round3 MG-304 OK, MG-305 OK (17 findings, 18/18 heuristics assessed, 5 sources cited);
+  self-test 25 tests OK; research_check OK; test_research_check OK.
+  CTest research.round3_mg305 is registered; it runs after the next configure (see ctest log added later).
+red phase (red.log): self-test failed (1 failure, 8 errors) before the profile and note existed.
+honesty: findings are probable issues from inspection; no participant or owner observation was made.

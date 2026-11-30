@@ -18,6 +18,7 @@ NOTES = ROOT / "docs" / "round3" / "research"
 REGISTER = Path("docs/research/sources.json")
 DOCS = {
     "MG-304": "human-ai-guidelines.md",
+    "MG-305": "usability-heuristics.md",
 }
 
 
@@ -42,9 +43,10 @@ class Round3ResearchCheckTest(unittest.TestCase):
         shutil.copytree(NOTES, root / "docs" / "round3" / "research")
         for note in NOTES.glob("*.md"):
             for tok in re.findall(r"`([^`]+)`", note.read_text(encoding="utf-8")):
-                src = ROOT / tok.strip()
-                if "/" in tok and " " not in tok.strip() and src.is_file():
-                    dst = root / tok.strip()
+                rel = re.sub(r":\d+$", "", tok.strip())
+                src = ROOT / rel
+                if "/" in rel and " " not in rel and src.is_file():
+                    dst = root / rel
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy(src, dst)
         return root
@@ -175,6 +177,67 @@ class Round3ResearchCheckTest(unittest.TestCase):
         root = self.make_root()
         self.edit_note(root, "MG-304", lambda t: re.sub(r"^(\| G18 \|.*)S311", r"\1S312", t, flags=re.M))
         self.assertFails(root, "MG-304", "row G18: Sources must cite S311")
+
+    # ------------------------------------------------------------------ MG-305 profile
+    def finding_row(self, t, fid):
+        return re.search(rf"^\| {fid} \|.*$", t, flags=re.M)
+
+    def test_mg305_unknown_identifier(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-305", lambda t: re.sub(r"^(\| F01 \|(?:[^|]*\|){3})", r"\1 `actionDoesNotExist`", t,
+                                                         count=1, flags=re.M))
+        self.assertFails(root, "MG-305", "identifier 'actionDoesNotExist' not found")
+
+    def test_mg305_missing_file(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-305", lambda t: re.sub(r"^(\| F02 \|(?:[^|]*\|){3})", r"\1 `src/gui/nope.cpp:1`", t,
+                                                         count=1, flags=re.M))
+        self.assertFails(root, "MG-305", "src/gui/nope.cpp does not exist")
+
+    def test_mg305_line_out_of_range(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-305", lambda t: re.sub(r"^(\| F03 \|(?:[^|]*\|){3})", r"\1 `src/gui/editors.cpp:99999`",
+                                                         t, count=1, flags=re.M))
+        self.assertFails(root, "MG-305", "line 99999 beyond")
+
+    def test_mg305_severity_order(self):
+        root = self.make_root()
+        def swap(t):
+            rows = [m for m in re.finditer(r"^\| F\d\d \|.*\n", t, flags=re.M)]
+            last = rows[-1]
+            moved = t[:last.start()] + t[last.end():]
+            first = re.search(r"^\| F\d\d \|", moved, flags=re.M)
+            return moved[:first.start()] + last.group(0) + moved[first.start():]
+        self.edit_note(root, "MG-305", swap)
+        self.assertFails(root, "MG-305", "not sorted by severity")
+
+    def test_mg305_missing_coverage_row(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-305", lambda t: re.sub(r"^\| H6 \|.*\n", "", t, flags=re.M))
+        self.assertFails(root, "MG-305", "coverage row H6 missing")
+
+    def test_mg305_missing_steps(self):
+        root = self.make_root()
+        def strip_steps(t):
+            m = self.finding_row(t, "F01")
+            row = re.sub(r"\b2\. ", "then ", m.group(0))
+            return t[:m.start()] + row + t[m.end():]
+        self.edit_note(root, "MG-305", strip_steps)
+        self.assertFails(root, "MG-305", "F01: reproduction steps")
+
+    def test_mg305_coverage_inconsistent(self):
+        root = self.make_root()
+        def drop(t):
+            m = re.search(r"^\| H1 \|[^|]*\|([^|]*)\|", t, flags=re.M)
+            ids = [x.strip() for x in m.group(1).split(",") if x.strip().startswith("F")]
+            return t[:m.start(1)] + " " + ", ".join(ids[1:] or ["none"]) + " " + t[m.end(1):]
+        self.edit_note(root, "MG-305", drop)
+        self.assertFails(root, "MG-305", "coverage row H1")
+
+    def test_mg305_bad_severity(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-305", lambda t: re.sub(r"^(\| F01 \|) \d \|", r"\1 5 |", t, flags=re.M))
+        self.assertFails(root, "MG-305", "F01: severity")
 
 
 if __name__ == "__main__":

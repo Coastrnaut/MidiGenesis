@@ -3135,6 +3135,126 @@
       "informs": [
         "MG-304"
       ]
+    },
+    {
+      "id": "S313",
+      "category": "hci",
+      "title": "10 Usability Heuristics for User Interface Design",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "1994 (page last reviewed 2024-01-30)",
+      "venue": "Nielsen Norman Group article",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the article page: title, author, original and last-reviewed dates, the ten headings and their summaries.",
+      "locator": "Headings #1-#10",
+      "claim": "Ten broad rules of thumb for interaction design (visibility of status, match with the real world, user control and freedom, consistency and standards, error prevention, recognition over recall, flexibility and efficiency, aesthetic and minimalist design, error recognition/diagnosis/recovery, help and documentation), used as the criteria of heuristic evaluation rather than as specific guidelines.",
+      "method": "Practitioner heuristics derived by the author from earlier factor analysis of usability problems; the page itself reports no new study.",
+      "limitations": "General principles, not domain-specific; a violation is a probable issue, not proven user difficulty; living page.",
+      "provenance_license": "NN/g article cited and paraphrased; heuristic names only; no text copied.",
+      "decision": "Review the existing Studio UI against all ten heuristics with findings tied to verified objectNames, actions and source lines (docs/round3/research/usability-heuristics.md).",
+      "alternatives": "Shneiderman's eight golden rules; ISO 9241-110 dialogue principles; cognitive walkthrough. Rejected as primary because the AutoCreator names Nielsen and NN/g.",
+      "test": "python -I scripts/round3_research_check.py --feature MG-305 requires coverage of H1-H10 and verifies every cited source line (CTest research.round3_mg305).",
+      "informs": [
+        "MG-305"
+      ]
+    },
+    {
+      "id": "S314",
+      "category": "hci",
+      "title": "10 Usability Heuristics Applied to Complex Applications",
+      "authors": "Kate Kaplan (Nielsen Norman Group)",
+      "year": "2021",
+      "venue": "Nielsen Norman Group article (2021-08-15)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/usability-heuristics-complex-applications/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the article page: author, date and the per-heuristic adaptations for complex, specialist software.",
+      "locator": "Headings #1-#10",
+      "claim": "Applies each of the ten heuristics to complex specialist applications: e.g. show completed and remaining steps for long operations, undo and cancel without losing work, live previews before committing, keyboard accelerators for experts while keeping standard paths, progressive disclosure of advanced options and specific actionable error messages.",
+      "method": "Practitioner article with product examples; no new study reported.",
+      "limitations": "Examples are enterprise/specialist tools, not music software; guidance, not evidence of effect sizes.",
+      "provenance_license": "NN/g article cited and paraphrased; no text or images copied.",
+      "decision": "Use the complex-application reading of each heuristic when judging the multi-dock studio (long AI jobs, previews, expert shortcuts).",
+      "alternatives": "Apply only the generic heuristics (misses the long-task and expert-path aspects of a composition workstation).",
+      "test": "MG-305 findings cite S314 where the complex-application reading drives the severity or recommendation (checker verifies citation).",
+      "informs": [
+        "MG-305"
+      ]
+    },
+    {
+      "id": "S315",
+      "category": "hci",
+      "title": "8 Design Guidelines for Complex Applications",
+      "authors": "Kate Kaplan (Nielsen Norman Group)",
+      "year": "2020",
+      "venue": "Nielsen Norman Group article (2020-11-08)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/complex-application-design/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the article page: author, date and the eight guideline headings with explanations.",
+      "locator": "Headings #1-#8",
+      "claim": "Eight guidelines for complex applications: support learning by doing with safe trial and error, help users discover more efficient methods, provide flexible non-linear pathways, help users track actions and thought processes across interruptions, coordinate transitions between tools and workspaces, reduce clutter without reducing capability, ease movement between primary and secondary information, and make important information salient.",
+      "method": "Practitioner synthesis from NN/g research on complex applications; no new study on this page.",
+      "limitations": "Not music-specific; the guidelines are qualitative and must be translated into testable requirements.",
+      "provenance_license": "NN/g article cited and paraphrased; no text copied.",
+      "decision": "Check the studio against C1-C8 in addition to H1-H10; findings on dock clutter, interruption recovery and preview-before-commit use these guidelines.",
+      "alternatives": "Treat complex-app guidance as out of scope (the studio creates 14 docks in src/gui/mainwindow.cpp; ignoring it would miss the main structural issue).",
+      "test": "Checker requires every C1-C8 guideline to be assessed in the MG-305 note.",
+      "informs": [
+        "MG-305"
+      ]
+    },
+    {
+      "id": "S316",
+      "category": "hci",
+      "title": "Severity Ratings for Usability Problems",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "1994",
+      "venue": "Nielsen Norman Group article (1994-11-01)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the article page: factor list, 0-4 scale and the paragraphs on rater reliability.",
+      "locator": "Severity factors; 0-4 rating scale; reliability of ratings",
+      "claim": "Severity combines frequency, impact and persistence (plus market impact) and is usually condensed into a 0-4 scale from not a problem through cosmetic, minor and major to catastrophe; ratings by a single evaluator are unreliable, so averaging several independent raters (about three) is advised.",
+      "method": "Practitioner method article; reliability statements summarize the author's earlier studies.",
+      "limitations": "A single-rater review (this feature) is explicitly less reliable than the recommended multi-rater average.",
+      "provenance_license": "NN/g article cited and paraphrased; no text copied.",
+      "decision": "Rate every MG-305 finding 1-4 with stated frequency, impact and persistence, record that one agent rated them, and leave re-rating by additional raters as an owner option.",
+      "alternatives": "Three-level high/medium/low scale (coarser, not comparable with NN/g practice).",
+      "test": "Checker requires severity 1-4, the three factors per finding and ordering by severity.",
+      "informs": [
+        "MG-305"
+      ]
+    },
+    {
+      "id": "S317",
+      "category": "hci",
+      "title": "How to Conduct a Heuristic Evaluation",
+      "authors": "Kate Moran; Kelley Gordon (Nielsen Norman Group)",
+      "year": "2023",
+      "venue": "Nielsen Norman Group article (2023-06-25)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Fetched the article page: preparation, independent evaluation, aggregation, discussion and limitations sections.",
+      "locator": "Sections on preparation, individual evaluation, aggregation and discussion, limitations",
+      "claim": "Heuristic evaluation is an inspection method in which 3-5 evaluators independently review a scoped interface against heuristics in a 1-2 hour timebox, log each issue, then aggregate and discuss; it finds probable issues cheaply but does not replace research with real users, and a heuristic violation is not automatically a problem.",
+      "method": "Practitioner method guide; no study reported.",
+      "limitations": "This feature uses one evaluator (an agent) and a source-code inspection plus offscreen behaviour rather than an interactive session, so coverage is lower than the recommended 3-5 evaluators.",
+      "provenance_license": "NN/g article cited and paraphrased; no text copied.",
+      "decision": "Document scope, evaluator count and inspection mode explicitly, and treat findings as probable issues to be confirmed by later automated task tests (MG-552..MG-557) and an optional owner walkthrough (MG-569).",
+      "alternatives": "Wait for a multi-evaluator review (no human evaluators in scope; owner decision excludes participant studies).",
+      "test": "Checker requires the evaluator-count and inspection-mode disclosure in the Method section and the evidence-status marker.",
+      "informs": [
+        "MG-305"
+      ]
     }
   ],
   "feature_map": {

@@ -1129,7 +1129,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.
 - Informs: MG-299
 
-### Round 3 human factors and DAW research (MG-304..MG-308) (3)
+### Round 3 human factors and DAW research (MG-304..MG-308) (8)
 
 Round 3 entries carry the extra fields method, alternatives and test; they inform Round 3 features only and are validated per feature by `python -I scripts/round3_research_check.py`.
 
@@ -1165,6 +1165,61 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Alternatives: Ad hoc failure brainstorming per feature (less systematic); full HAX Workbook exercise with a team (no team or participants in scope).
 - Test: Checker requires a non-empty failure case and test in every MG-304 row; MG-552..MG-571 own executable fault-injection tests.
 - Informs: MG-304
+
+**S313** Jakob Nielsen (Nielsen Norman Group) (1994 (page last reviewed 2024-01-30)). *10 Usability Heuristics for User Interface Design*. Nielsen Norman Group article. No DOI; <https://www.nngroup.com/articles/ten-usability-heuristics/>. Accessed 2026-11-30; verification: official page (Fetched the article page: title, author, original and last-reviewed dates, the ten headings and their summaries.).
+
+- Claim (Headings #1-#10): Ten broad rules of thumb for interaction design (visibility of status, match with the real world, user control and freedom, consistency and standards, error prevention, recognition over recall, flexibility and efficiency, aesthetic and minimalist design, error recognition/diagnosis/recovery, help and documentation), used as the criteria of heuristic evaluation rather than as specific guidelines.
+- Method: Practitioner heuristics derived by the author from earlier factor analysis of usability problems; the page itself reports no new study.
+- Limitations / opposing findings: General principles, not domain-specific; a violation is a probable issue, not proven user difficulty; living page.
+- Provenance / licence: NN/g article cited and paraphrased; heuristic names only; no text copied.
+- Decision (design hypothesis): Review the existing Studio UI against all ten heuristics with findings tied to verified objectNames, actions and source lines (docs/round3/research/usability-heuristics.md).
+- Alternatives: Shneiderman's eight golden rules; ISO 9241-110 dialogue principles; cognitive walkthrough. Rejected as primary because the AutoCreator names Nielsen and NN/g.
+- Test: python -I scripts/round3_research_check.py --feature MG-305 requires coverage of H1-H10 and verifies every cited source line (CTest research.round3_mg305).
+- Informs: MG-305
+
+**S314** Kate Kaplan (Nielsen Norman Group) (2021). *10 Usability Heuristics Applied to Complex Applications*. Nielsen Norman Group article (2021-08-15). No DOI; <https://www.nngroup.com/articles/usability-heuristics-complex-applications/>. Accessed 2026-11-30; verification: official page (Fetched the article page: author, date and the per-heuristic adaptations for complex, specialist software.).
+
+- Claim (Headings #1-#10): Applies each of the ten heuristics to complex specialist applications: e.g. show completed and remaining steps for long operations, undo and cancel without losing work, live previews before committing, keyboard accelerators for experts while keeping standard paths, progressive disclosure of advanced options and specific actionable error messages.
+- Method: Practitioner article with product examples; no new study reported.
+- Limitations / opposing findings: Examples are enterprise/specialist tools, not music software; guidance, not evidence of effect sizes.
+- Provenance / licence: NN/g article cited and paraphrased; no text or images copied.
+- Decision (design hypothesis): Use the complex-application reading of each heuristic when judging the multi-dock studio (long AI jobs, previews, expert shortcuts).
+- Alternatives: Apply only the generic heuristics (misses the long-task and expert-path aspects of a composition workstation).
+- Test: MG-305 findings cite S314 where the complex-application reading drives the severity or recommendation (checker verifies citation).
+- Informs: MG-305
+
+**S315** Kate Kaplan (Nielsen Norman Group) (2020). *8 Design Guidelines for Complex Applications*. Nielsen Norman Group article (2020-11-08). No DOI; <https://www.nngroup.com/articles/complex-application-design/>. Accessed 2026-11-30; verification: official page (Fetched the article page: author, date and the eight guideline headings with explanations.).
+
+- Claim (Headings #1-#8): Eight guidelines for complex applications: support learning by doing with safe trial and error, help users discover more efficient methods, provide flexible non-linear pathways, help users track actions and thought processes across interruptions, coordinate transitions between tools and workspaces, reduce clutter without reducing capability, ease movement between primary and secondary information, and make important information salient.
+- Method: Practitioner synthesis from NN/g research on complex applications; no new study on this page.
+- Limitations / opposing findings: Not music-specific; the guidelines are qualitative and must be translated into testable requirements.
+- Provenance / licence: NN/g article cited and paraphrased; no text copied.
+- Decision (design hypothesis): Check the studio against C1-C8 in addition to H1-H10; findings on dock clutter, interruption recovery and preview-before-commit use these guidelines.
+- Alternatives: Treat complex-app guidance as out of scope (the studio creates 14 docks in src/gui/mainwindow.cpp; ignoring it would miss the main structural issue).
+- Test: Checker requires every C1-C8 guideline to be assessed in the MG-305 note.
+- Informs: MG-305
+
+**S316** Jakob Nielsen (Nielsen Norman Group) (1994). *Severity Ratings for Usability Problems*. Nielsen Norman Group article (1994-11-01). No DOI; <https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/>. Accessed 2026-11-30; verification: official page (Fetched the article page: factor list, 0-4 scale and the paragraphs on rater reliability.).
+
+- Claim (Severity factors; 0-4 rating scale; reliability of ratings): Severity combines frequency, impact and persistence (plus market impact) and is usually condensed into a 0-4 scale from not a problem through cosmetic, minor and major to catastrophe; ratings by a single evaluator are unreliable, so averaging several independent raters (about three) is advised.
+- Method: Practitioner method article; reliability statements summarize the author's earlier studies.
+- Limitations / opposing findings: A single-rater review (this feature) is explicitly less reliable than the recommended multi-rater average.
+- Provenance / licence: NN/g article cited and paraphrased; no text copied.
+- Decision (design hypothesis): Rate every MG-305 finding 1-4 with stated frequency, impact and persistence, record that one agent rated them, and leave re-rating by additional raters as an owner option.
+- Alternatives: Three-level high/medium/low scale (coarser, not comparable with NN/g practice).
+- Test: Checker requires severity 1-4, the three factors per finding and ordering by severity.
+- Informs: MG-305
+
+**S317** Kate Moran; Kelley Gordon (Nielsen Norman Group) (2023). *How to Conduct a Heuristic Evaluation*. Nielsen Norman Group article (2023-06-25). No DOI; <https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/>. Accessed 2026-11-30; verification: official page (Fetched the article page: preparation, independent evaluation, aggregation, discussion and limitations sections.).
+
+- Claim (Sections on preparation, individual evaluation, aggregation and discussion, limitations): Heuristic evaluation is an inspection method in which 3-5 evaluators independently review a scoped interface against heuristics in a 1-2 hour timebox, log each issue, then aggregate and discuss; it finds probable issues cheaply but does not replace research with real users, and a heuristic violation is not automatically a problem.
+- Method: Practitioner method guide; no study reported.
+- Limitations / opposing findings: This feature uses one evaluator (an agent) and a source-code inspection plus offscreen behaviour rather than an interactive session, so coverage is lower than the recommended 3-5 evaluators.
+- Provenance / licence: NN/g article cited and paraphrased; no text copied.
+- Decision (design hypothesis): Document scope, evaluator count and inspection mode explicitly, and treat findings as probable issues to be confirmed by later automated task tests (MG-552..MG-557) and an optional owner walkthrough (MG-569).
+- Alternatives: Wait for a multi-evaluator review (no human evaluators in scope; owner decision excludes participant studies).
+- Test: Checker requires the evaluator-count and inspection-mode disclosure in the Method section and the evidence-status marker.
+- Informs: MG-305
 
 
 ## Feature-to-evidence map (MG-137..MG-301)

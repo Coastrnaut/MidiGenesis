@@ -171,9 +171,109 @@ def profile_mg304(ctx):
     return f"{len(seen)}/18 guidelines traced"
 
 
+# ------------------------------------------------------------------------------------------- MG-305 profile
+HEURISTICS = [f"H{i}" for i in range(1, 11)] + [f"C{i}" for i in range(1, 9)]
+MG305_COV = ("ID", "Heuristic", "Findings", "Assessment")
+MG305_COLS = ("ID", "Severity", "Heuristics", "Location", "Evidence", "Reproduction steps",
+              "Frequency, impact, persistence", "Recommendation", "Features")
+PATHLINE_RE = re.compile(r"^([A-Za-z0-9_.\-/]+):(\d+)$")
+
+
+def verify_evidence(ctx, fid, cell):
+    """Backticked path:line references must exist; every other backticked token must occur in a cited file."""
+    toks = [t.strip() for t in TICK_RE.findall(cell or "")]
+    texts, refs = [], 0
+    for t in toks:
+        m = PATHLINE_RE.match(t)
+        if not m:
+            continue
+        refs += 1
+        p = ctx.root / m.group(1)
+        if not p.is_file():
+            ctx.err(f"{fid}: evidence file {m.group(1)} does not exist")
+            continue
+        body = p.read_text(encoding="utf-8", errors="replace")
+        n = body.count("\n") + (0 if body.endswith("\n") else 1)
+        if not 1 <= int(m.group(2)) <= n:
+            ctx.err(f"{fid}: evidence line {m.group(2)} beyond {m.group(1)} ({n} lines)")
+        texts.append(body)
+    if refs == 0:
+        ctx.err(f"{fid}: evidence needs at least one backticked path:line reference")
+    for t in toks:
+        if PATHLINE_RE.match(t) or "/" in t:
+            continue
+        if texts and not any(t in body for body in texts):
+            ctx.err(f"{fid}: identifier '{t}' not found in the cited files")
+
+
+def profile_mg305(ctx):
+    method = section(ctx.text, "## Method") or ""
+    if "one evaluator" not in method.lower():
+        ctx.err("Method must disclose the evaluator count ('one evaluator')")
+    if not re.search(r"\b[0-9a-f]{7,40}\b", method):
+        ctx.err("Method must record the reviewed revision (commit id)")
+    h = "## Findings"
+    header, rows = table(ctx.text, h)
+    findings = {}
+    if expect_header(ctx, h, header, MG305_COLS):
+        prev = 5
+        for r in rows:
+            if "__malformed__" in r:
+                ctx.err(f"{h}: malformed row '{r['__malformed__'][:60]}'")
+                continue
+            fid = r["ID"]
+            if not re.fullmatch(r"F\d{2}", fid) or fid in findings:
+                ctx.err(f"{h}: bad or duplicate finding id '{fid}'")
+                continue
+            nonempty_cells(ctx, fid, r, MG305_COLS)
+            sev = r["Severity"]
+            if not re.fullmatch(r"[1-4]", sev):
+                ctx.err(f"{fid}: severity '{sev}' must be 1-4")
+                sev = "0"
+            elif int(sev) > prev:
+                ctx.err(f"{fid}: findings not sorted by severity (highest first)")
+            prev = min(prev, int(sev)) if sev != "0" else prev
+            hs = re.findall(r"\b([HC]\d{1,2})\b", r["Heuristics"])
+            if not hs or any(x not in HEURISTICS for x in hs):
+                ctx.err(f"{fid}: heuristics '{r['Heuristics']}' must name H1-H10 or C1-C8")
+            findings[fid] = set(hs)
+            verify_evidence(ctx, fid, r["Evidence"])
+            steps = r["Reproduction steps"]
+            if not (re.search(r"(^|\s)1\.\s", steps) and re.search(r"\s2\.\s", steps)):
+                ctx.err(f"{fid}: reproduction steps need numbered steps '1.' and '2.'")
+            check_feature_cell(ctx, f"{fid} Features", r["Features"])
+    if not findings:
+        ctx.err(f"{h}: no findings")
+    h = "## Heuristic coverage"
+    header, rows = table(ctx.text, h)
+    seen = {}
+    if expect_header(ctx, h, header, MG305_COV):
+        for r in rows:
+            if "__malformed__" in r or r["ID"] not in HEURISTICS or r["ID"] in seen:
+                ctx.err(f"{h}: bad or duplicate row '{r.get('ID', r.get('__malformed__', ''))[:40]}'")
+                continue
+            seen[r["ID"]] = r
+            nonempty_cells(ctx, r["ID"], r, MG305_COV)
+            listed = set(re.findall(r"\bF\d{2}\b", r["Findings"]))
+            for f in listed - set(findings):
+                ctx.err(f"coverage row {r['ID']}: unknown finding {f}")
+            expected = {f for f, hs in findings.items() if r["ID"] in hs}
+            if listed != expected:
+                ctx.err(f"coverage row {r['ID']}: findings {sorted(listed)} != findings naming it {sorted(expected)}")
+            if not listed and r["Findings"].strip().lower() != "none":
+                ctx.err(f"coverage row {r['ID']}: write 'none' when no finding applies")
+    for x in HEURISTICS:
+        if x not in seen:
+            ctx.err(f"coverage row {x} missing")
+    return f"{len(findings)} findings, {len(seen)}/18 heuristics assessed"
+
+
 FEATURES = {
     "MG-304": {"doc": "docs/round3/research/human-ai-guidelines.md", "sources": ("S310", "S311"),
                "sections": ("## Traceability matrix", "## Trade-offs"), "profile": profile_mg304},
+    "MG-305": {"doc": "docs/round3/research/usability-heuristics.md", "sources": ("S313", "S315", "S316", "S317"),
+               "sections": ("## Heuristic coverage", "## Findings", "## Positive observations"),
+               "profile": profile_mg305},
 }
 
 
