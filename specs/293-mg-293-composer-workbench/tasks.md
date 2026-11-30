@@ -50,8 +50,8 @@
 
 - [X] T019 Accessible names on every control in src/gui/composer_workbench.cpp
 - [X] T020 Add the MG-293 entry to docs/research/round2-musical-intelligence.md
-- [ ] T021 Build Debug+Release, run targeted Release tests, core-only configure/build/tests; save logs in .autonomy/evidence/MG-293/
-- [ ] T022 Regression: run existing studio GUI tests (test_studio, test_mgl_editor) in Release; save log
+- [X] T021 Build Debug+Release, run targeted Release tests, core-only configure/build/tests; save logs in .autonomy/evidence/MG-293/
+- [X] T022 Regression: run existing studio GUI tests (test_studio, test_mgl_editor) in Release; save log
 
 ## Dependencies
 
@@ -61,3 +61,7 @@ Parallel: T004, T005, T006 (different files).
 ## Implementation Strategy
 
 MVP = US1 (core + panel approve/undo). Then compare/audition, revise, tools, plan view; final logs.
+
+## Phase 9: Convergence
+
+- [X] T023 Add a mute selector (unchanged/on/off) to the revise form in src/gui/composer_workbench.cpp per FR-011 (partial)
