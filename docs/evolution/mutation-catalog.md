@@ -188,3 +188,33 @@ Qt-free API: `include/midigenesis/evolution/critic_guided.h`. Tests: `tests/unit
   the leap bars. This is a synthetic fitness comparison, not a measure of musical quality, and no significance
   test is claimed.
 - **Errors**: `critique.invalid`, `critic.bad_config`, `critic.no_operators`, `critic.cancelled`.
+
+# Staged campaigns (MG-282)
+
+Qt-free API: `include/midigenesis/evolution/staged_campaign.h`. Tests: `tests/unit/test_staged_campaign.cpp`. The
+MG-129 campaign (`campaign.h`) and its checkpoint format are unchanged; staged campaigns use their own schemas
+(`midigenesis.staged-campaign`, `midigenesis.staged-checkpoint`, `midigenesis.campaign-finalists`).
+
+- **Stages per job**: `evolve` (MG-091 evolution with the job's budget; best piece saved as `evolve.mgproj`),
+  `critique` (MG-281 offline metric critic; no provider call), `refine` (MG-281 critic-guided search with the
+  job's proposal budget; skipped when the budget is 0 or no finding is usable), `finalize` (score, `best.mid`,
+  `result.json`). Each stage reads its inputs only from saved artifacts whose hashes are cross-checked, so an
+  uninterrupted run and a resumed run take the same path.
+- **Per-job budgets**: population (0 = default, 2..256), generations (0 = default, 1..1000), refinement proposals
+  (0..100 000), maximum notes of the evolved piece (1..50 000 000; exceeding it fails the job with
+  `job_over_budget`, the campaign continues) and an optional wall-clock limit for the evolve stage (default 0;
+  any value > 0 makes results depend on machine speed).
+- **Checkpoint lineage**: after every stage, `checkpoint.json` is rewritten atomically with an integrity hash and
+  one new lineage entry (seq, job, stage, artifact, artifact hash, parent entry hash, entry hash). Loading
+  verifies integrity (`campaign.checkpoint_corrupt`) and the chain (`campaign.lineage_broken`); resume also
+  verifies the interrupted job's artifacts (`campaign.artifact_mismatch`).
+- **Stop and resume**: a per-session stage limit, a cancellation flag (checked before every stage and inside
+  evolution and refinement) and an `onStage` callback. A cancelled stage is discarded and reruns on resume.
+  Tests show that stopping after 1 stage then resuming 3 at a time, or cancelling after stage 5, ends with the
+  same lineage, stage records, MIDI hashes and `finalists.json` as an uninterrupted run.
+- **Finalists**: on completion (and on demand with `exportFinalists(dir, k)`), the best completed jobs by final
+  composite score (then job id) are copied to `finalists/<rank>-<id>.mid` with a manifest naming rank, job,
+  score, MIDI hash and the lineage entry. Scores are composite metric scores, not a measure of musical quality.
+- **Errors**: `campaign.config_invalid`, `campaign.config_mismatch`, `campaign.no_campaign`,
+  `campaign.no_checkpoint`, `campaign.checkpoint_corrupt`, `campaign.lineage_broken`, `campaign.artifact_mismatch`,
+  `campaign.bad_config`, `campaign.no_finalists`.
