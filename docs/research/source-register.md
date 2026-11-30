@@ -1129,6 +1129,43 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.
 - Informs: MG-299
 
+### Round 3 human factors and DAW research (MG-304..MG-308) (3)
+
+Round 3 entries carry the extra fields method, alternatives and test; they inform Round 3 features only and are validated per feature by `python -I scripts/round3_research_check.py`.
+
+**S310** Saleema Amershi; Dan Weld; Mihaela Vorvoreanu; Adam Fourney; Besmira Nushi; Penny Collisson; Jina Suh; Shamsi Iqbal; Paul N. Bennett; Kori Inkpen; Jaime Teevan; Ruth Kikin-Gil; Eric Horvitz (2019). *Guidelines for Human-AI Interaction*. Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (CHI 2019), ACM. DOI 10.1145/3290605.3300233; <https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/>. Accessed 2026-11-30; verification: full text (Crossref record for the DOI; Microsoft Research publication page (abstract); author-hosted camera-ready full text on the Microsoft Research site (Sections 1-8, Tables 1-4). The ACM Digital Library page refused automated access (HTTP 403) and was not read.).
+
+- Claim (Table 1 (18 guidelines by phase); Sections 3-6 (four-phase method); Section 7 (Discussion and future work)): The paper condenses two decades of scattered human-AI design advice into 18 short, action-oriented guidelines for AI-infused products, grouped by when they apply: initially (G1-G2), during interaction (G3-G6), when the system is wrong (G7-G11) and over time (G12-G18). Applications and violations of every guideline were found across many product categories.
+- Method: Four phases: affinity clustering of 168 candidate recommendations from industry, public articles and scholarship into 20 guidelines; an internal modified heuristic evaluation by 11 team members on 13 AI products reducing them to 18; a heuristic-evaluation style user study with 49 HCI practitioners on 20 products in 10 categories (785 examples, with clarity ratings); and an expert review of revised wordings by 11 UX/HCI experts.
+- Limitations / opposing findings: Authors note a generality/specialization trade-off (weaker fit for non-GUI products and high-risk domains), deliberate exclusion of model-level principles not visible in the interface, trade-offs between guidelines (e.g. G13 vs G16), only light treatment of fairness and ethics, participants largely from one company, and some guidelines (G10, G14) hard to observe in a single session. The guidelines are not specific to music or creative tools.
+- Provenance / licence: Paper cited and paraphrased; no text, tables or figures copied; PDF not committed.
+- Decision (design hypothesis): Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/round3/research/human-ai-guidelines.md).
+- Alternatives: Google People + AI Guidebook or Apple Human Interface Guidelines (Machine learning) as the organizing frame; rejected as primary because Amershi et al. is the peer-reviewed, empirically checked set named by the AutoCreator.
+- Test: python -I scripts/round3_research_check.py --feature MG-304 verifies 18/18 rows, phases and per-row test, failure case and owner features (CTest research.round3_mg304).
+- Informs: MG-304
+
+**S311** Microsoft (HAX Toolkit, Microsoft Research and Aether) (2026 (living page; no update date shown)). *HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1-G18 entries)*. Microsoft HAX Toolkit website. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/library/>. Accessed 2026-11-30; verification: official page (Fetched the Design Library page (G1-G18 titles and one-sentence descriptions) and the Design Library overview page (filters by AI type, product category and guideline).).
+
+- Claim (Design Library, guideline entries G1-G18; Design Library overview): The toolkit republishes the 18 CHI 2019 guidelines with current titles and short descriptions and pairs them with design patterns and real-product examples filterable by guideline, as practical guidance for building AI experiences people can understand and control.
+- Method: Practitioner resource curated by Microsoft; examples are collected product illustrations, not a new empirical study.
+- Limitations / opposing findings: Living page without a visible update date; the phase grouping is not shown on the fetched library page (taken from S310 Table 1); examples come from general AI products, none from music software.
+- Provenance / licence: Microsoft web content cited and paraphrased; guideline titles only; no images or pattern text copied.
+- Decision (design hypothesis): Use the toolkit's current guideline titles in the MG-304 matrix and its pattern catalogue as a lookup for UI options in downstream features.
+- Alternatives: Cite only the 2019 paper wording (risks drift from the maintained toolkit); cite the MSR blog summary (secondary).
+- Test: Every MG-304 matrix row cites S311 (checker rule); owners of downstream features re-check the living page when implementing.
+- Informs: MG-304
+
+**S312** Microsoft (HAX Toolkit) (2026 (living page; no update date shown)). *HAX Toolkit: Guidelines for Human-AI Interaction overview and toolkit components (Design Patterns, Workbook, Playbook)*. Microsoft HAX Toolkit website. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/>. Accessed 2026-11-30; verification: official page (Fetched the guidelines overview page (four interaction phases and links to the toolkit components); component pages were identified from its links but their content was not read.).
+
+- Claim (Guidelines overview page: phase headings and toolkit component links): The toolkit frames the guidelines by four interaction phases and offers companion tools: a design-pattern catalogue, a workbook for planning guideline implementation with a team, and a playbook for anticipating failures of AI features.
+- Method: Official product-guidance page; describes resources, reports no study.
+- Limitations / opposing findings: Workbook and Playbook content were not read in this pass; only their existence and purpose as stated on the overview page are recorded.
+- Provenance / licence: Microsoft web content cited and paraphrased; nothing copied.
+- Decision (design hypothesis): Adopt the playbook idea of enumerating failure scenarios up front: each MG-304 row carries a concrete failure case, and downstream failure-injection features (MG-552..MG-571) test them.
+- Alternatives: Ad hoc failure brainstorming per feature (less systematic); full HAX Workbook exercise with a team (no team or participants in scope).
+- Test: Checker requires a non-empty failure case and test in every MG-304 row; MG-552..MG-571 own executable fault-injection tests.
+- Informs: MG-304
+
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
