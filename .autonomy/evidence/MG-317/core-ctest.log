@@ -1,0 +1,10 @@
+﻿# core-ctest
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/build/windows-msvc-core
+    Start 1: core.standalone
+1/1 Test #1: core.standalone ..................   Passed    0.05 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.10 sec
+
+exit=0

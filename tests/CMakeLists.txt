@@ -441,6 +441,12 @@ if(Python3_FOUND)
     add_test(NAME governance.research_backlog COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/research_backlog.py" check)
     set_tests_properties(governance.research_backlog PROPERTIES PASS_REGULAR_EXPRESSION "research backlog: OK")
     add_test(NAME governance.research_backlog_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_backlog.py")
+    # MG-317: Round 3 workspace ADR (alternatives, single authority, ownership table, rules) and its negative fixture.
+    add_test(NAME governance.workspace_adr COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_adr_check.py")
+    set_tests_properties(governance.workspace_adr PROPERTIES PASS_REGULAR_EXPRESSION "workspace_adr_check: OK")
+    add_test(NAME governance.workspace_adr_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_adr_check.py"
+             --adr "${MG_FIXTURE_DIR}/workspace/adr_negative.md")
+    set_tests_properties(governance.workspace_adr_negative PROPERTIES WILL_FAIL TRUE)
     # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
     # removed-model rule, internal links, sample compositions) and its negative self-test.
     add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"
