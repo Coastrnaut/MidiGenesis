@@ -107,6 +107,18 @@ struct AttemptRecord {
     bool approvedOverCap = false;
     std::string failureCode;  // empty on success
     std::int64_t waitBeforeMs = 0;  // pace or retry wait before this attempt
+    std::string account;      // key-file account e-mail the attempt used (MG-169 amendment); empty otherwise
+};
+
+// Per-account attribution of the ledger (key-file accounts by e-mail; "" = no key-file account).
+struct AccountUsage {
+    int attempts = 0;
+    int requestsSent = 0;
+    std::int64_t inputTokens = 0;
+    std::int64_t outputTokens = 0;
+    int failures = 0;
+    double knownCost = 0;
+    int unknownCostAttempts = 0;
 };
 
 struct BudgetTotals {
@@ -128,6 +140,7 @@ public:
     const std::vector<AttemptRecord>& attempts() const { return attempts_; }
     std::string summary() const;  // counts and codes only; never prompt text or secrets
     void record(AttemptRecord a);
+    std::map<std::string, AccountUsage> perAccount() const;
 
 private:
     BudgetTotals totals_;
@@ -152,8 +165,11 @@ public:
     void setDefaultModel(std::string model) { defaultModel_ = std::move(model); }
     // MG-177: the retry policy of the single retry loop (default: rateLimitOnlyPolicy(limits) = MG-176 behaviour).
     void setRetryPolicy(RetryPolicy p) { policy_ = std::move(p); }
+    // Key-file amendment: called for every attempt to attribute it to the active account (e.g. AccountPool::activeEmail).
+    void setAccountLabel(std::function<std::string()> label) { accountLabel_ = std::move(label); }
 
 private:
+    std::function<std::string()> accountLabel_;
     std::optional<RetryPolicy> policy_;
     std::string defaultModel_;
     std::string learnedModel_;

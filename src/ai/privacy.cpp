@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cstdio>
 #include <map>
+#include <mutex>
 #include <regex>
 #include <sstream>
 
@@ -86,12 +87,44 @@ std::string fmt(double v, const char* f) {
 }
 }  // namespace
 
+namespace {
+std::mutex& secretMutex() {
+    static std::mutex m;
+    return m;
+}
+std::vector<std::string>& secretStore() {
+    static std::vector<std::string> v;
+    return v;
+}
+}  // namespace
+
+void registerSessionSecret(std::string_view secret) {
+    while (!secret.empty() && std::isspace(static_cast<unsigned char>(secret.front()))) secret.remove_prefix(1);
+    while (!secret.empty() && std::isspace(static_cast<unsigned char>(secret.back()))) secret.remove_suffix(1);
+    if (secret.size() < 8) return;
+    std::lock_guard lock(secretMutex());
+    auto& v = secretStore();
+    if (std::find(v.begin(), v.end(), secret) != v.end()) return;
+    if (v.size() >= 256) v.erase(v.begin());
+    v.emplace_back(secret);
+}
+std::vector<std::string> sessionSecrets() {
+    std::lock_guard lock(secretMutex());
+    return secretStore();
+}
+void clearSessionSecrets() {
+    std::lock_guard lock(secretMutex());
+    secretStore().clear();
+}
+
 std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report) {
     RedactionReport r;
     r.charsBefore = text.size();
     std::string s(text);
-    // 1. secrets: listed values first, then key-like tokens and auth forms.
-    for (const auto& secret : p.secrets) {
+    // 1. secrets: listed values and registered session secrets first, then key-like tokens and auth forms.
+    std::vector<std::string> all = p.secrets;
+    for (auto& k : sessionSecrets()) all.push_back(std::move(k));
+    for (const auto& secret : all) {
         if (secret.size() < 4) continue;
         std::size_t pos = 0;
         while ((pos = s.find(secret, pos)) != std::string::npos) {

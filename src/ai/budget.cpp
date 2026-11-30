@@ -153,6 +153,21 @@ void BudgetLedger::record(AttemptRecord a) {
     attempts_.push_back(std::move(a));
 }
 
+std::map<std::string, AccountUsage> BudgetLedger::perAccount() const {
+    std::map<std::string, AccountUsage> out;
+    for (const auto& a : attempts_) {
+        auto& u = out[a.account];
+        ++u.attempts;
+        if (a.sent) ++u.requestsSent;
+        u.inputTokens += a.chargedInput;
+        u.outputTokens += a.chargedOutput;
+        if (!a.failureCode.empty()) ++u.failures;
+        if (a.cost.known) u.knownCost += a.cost.amount;
+        else ++u.unknownCostAttempts;
+    }
+    return out;
+}
+
 std::string BudgetLedger::summary() const {
     const auto& t = totals_;
     std::string s = "attempts=" + std::to_string(t.attempts) + " requests=" + std::to_string(t.requestsSent) + " input_tokens=" +
@@ -166,7 +181,8 @@ std::string BudgetLedger::summary() const {
     for (const auto& a : attempts_) {
         s += "\n#" + std::to_string(a.sequence) + " retry=" + std::to_string(a.retryIndex) + (a.sent ? " sent" : " not-sent") +
              " in=" + std::to_string(a.chargedInput) + " out=" + std::to_string(a.chargedOutput) + (a.usageReported ? "" : " (usage not reported)") +
-             " cost=" + formatCost(a.cost) + (a.approvedOverCap ? " approved-over-cap" : "") + (a.failureCode.empty() ? "" : " failure=" + a.failureCode);
+             " cost=" + formatCost(a.cost) + (a.approvedOverCap ? " approved-over-cap" : "") + (a.failureCode.empty() ? "" : " failure=" + a.failureCode) +
+             (a.account.empty() ? "" : " account=" + a.account);
     }
     return s;
 }
@@ -278,6 +294,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     a.model = model;
     a.approvedOverCap = approved;
     a.waitBeforeMs = waited;
+    if (accountLabel_) a.account = accountLabel_();
     a.failureCode = r.ok ? std::string() : r.failure.code;
     a.sent = r.ok || !failedBeforeSending(r.failure);
     a.usage = r.usage;

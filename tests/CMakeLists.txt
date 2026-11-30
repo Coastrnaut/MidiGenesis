@@ -67,6 +67,13 @@ mg_apply_flags(provider_ops_check)
 add_test(NAME core.provider_ops COMMAND provider_ops_check)
 set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
 
+# MG-169/MG-172 key-file amendment: Qt-free key-file parser, precedence and failover policy, every preset.
+add_executable(key_accounts_check core_standalone/key_accounts_check.cpp)
+target_link_libraries(key_accounts_check PRIVATE mg_core)
+mg_apply_flags(key_accounts_check)
+add_test(NAME core.key_accounts COMMAND key_accounts_check)
+set_tests_properties(core.key_accounts PROPERTIES PASS_REGULAR_EXPRESSION "key_accounts_check: OK")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
