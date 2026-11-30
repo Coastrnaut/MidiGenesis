@@ -1,0 +1,74 @@
+﻿# ctest-release
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/build/windows-msvc
+      Start   1: core.standalone
+      Start 279: governance.workspace_adr
+      Start 280: governance.workspace_adr_negative
+      Start  21: core.composer_workbench_standalone
+      Start 281: governance.workspace_schema_oracle
+      Start  22: core.workspace_identity_standalone
+      Start  23: core.workspace_schema_standalone
+      Start   3: core.mcp_standalone
+      Start  20: core.orchestration_standalone
+      Start  24: core.workspace_envelope_standalone
+      Start  78: test_composer_workbench_core
+      Start 166: test_orch_bass
+      Start 167: test_orch_context
+      Start 168: test_orch_coordination
+      Start 169: test_orch_counterpoint
+      Start 170: test_orch_critic
+ 1/33 Test  #78: test_composer_workbench_core ...........   Passed    0.88 sec
+ 2/33 Test #166: test_orch_bass .........................   Passed    0.82 sec
+      Start 171: test_orch_expression
+      Start 172: test_orch_form
+ 3/33 Test   #1: core.standalone ........................   Passed    1.90 sec
+ 4/33 Test #280: governance.workspace_adr_negative ......   Passed    1.87 sec
+ 5/33 Test #279: governance.workspace_adr ...............   Passed    1.89 sec
+ 6/33 Test  #21: core.composer_workbench_standalone .....   Passed    1.72 sec
+ 7/33 Test  #23: core.workspace_schema_standalone .......   Passed    1.47 sec
+ 8/33 Test #281: governance.workspace_schema_oracle .....   Passed    1.56 sec
+ 9/33 Test  #22: core.workspace_identity_standalone .....   Passed    1.53 sec
+10/33 Test  #24: core.workspace_envelope_standalone .....   Passed    1.03 sec
+      Start 173: test_orch_genre
+      Start 174: test_orch_harmony
+      Start 175: test_orch_iteration
+      Start 176: test_orch_lead_composer
+      Start 177: test_orch_melody
+      Start 178: test_orch_orchestrator
+      Start 179: test_orch_percussion
+      Start 180: test_orch_revision
+11/33 Test #171: test_orch_expression ...................   Passed    1.19 sec
+12/33 Test #170: test_orch_critic .......................   Passed    1.24 sec
+13/33 Test #176: test_orch_lead_composer ................   Passed    0.89 sec
+14/33 Test #174: test_orch_harmony ......................   Passed    1.00 sec
+15/33 Test #177: test_orch_melody .......................   Passed    0.21 sec
+      Start 181: test_orch_rhythm
+      Start 182: test_orch_state
+      Start 183: test_orch_theorist
+      Start 184: test_orch_transition
+      Start 239: test_composer_session
+16/33 Test  #20: core.orchestration_standalone ..........   Passed    2.64 sec
+17/33 Test   #3: core.mcp_standalone ....................   Passed    2.84 sec
+18/33 Test #168: test_orch_coordination .................   Passed    1.68 sec
+19/33 Test #179: test_orch_percussion ...................   Passed    0.45 sec
+20/33 Test #167: test_orch_context ......................   Passed    1.74 sec
+21/33 Test #181: test_orch_rhythm .......................   Passed    0.32 sec
+22/33 Test #183: test_orch_theorist .....................   Passed    0.17 sec
+23/33 Test #182: test_orch_state ........................   Passed    0.23 sec
+      Start 240: test_composer_workbench
+      Start 282: governance.workspace_envelope_oracle
+24/33 Test #173: test_orch_genre ........................   Passed    1.59 sec
+25/33 Test #282: governance.workspace_envelope_oracle ...   Passed    0.14 sec
+26/33 Test #169: test_orch_counterpoint .................   Passed    1.96 sec
+27/33 Test #240: test_composer_workbench ................   Passed    0.64 sec
+28/33 Test #172: test_orch_form .........................   Passed    2.46 sec
+29/33 Test #239: test_composer_session ..................   Passed    1.24 sec
+30/33 Test #178: test_orch_orchestrator .................   Passed    2.45 sec
+31/33 Test #184: test_orch_transition ...................   Passed    2.60 sec
+32/33 Test #180: test_orch_revision .....................   Passed    3.67 sec
+33/33 Test #175: test_orch_iteration ....................   Passed   14.38 sec
+
+100% tests passed out of 33
+
+Total Test time (real) =  16.50 sec
+
+exit=0

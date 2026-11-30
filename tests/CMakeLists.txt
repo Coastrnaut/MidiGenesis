@@ -128,6 +128,34 @@ mg_apply_flags(composer_workbench_core_check)
 add_test(NAME core.composer_workbench_standalone COMMAND composer_workbench_core_check)
 set_tests_properties(core.composer_workbench_standalone PROPERTIES PASS_REGULAR_EXPRESSION "composer_workbench_check: OK")
 
+# MG-318: Qt-free workspace identity check (typed v7 IDs, monotonic concurrent minting, UTC time, export/import), every preset.
+add_executable(workspace_identity_core_check core_standalone/workspace_identity_check.cpp)
+target_link_libraries(workspace_identity_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_identity_core_check)
+add_test(NAME core.workspace_identity_standalone COMMAND workspace_identity_core_check)
+set_tests_properties(core.workspace_identity_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_identity_check: OK")
+
+# MG-319: Qt-free workspace schema check (embedded DDL validator, negative DDL, migration planning, pin), every preset.
+add_executable(workspace_schema_core_check core_standalone/workspace_schema_check.cpp)
+target_link_libraries(workspace_schema_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_schema_core_check)
+add_test(NAME core.workspace_schema_standalone COMMAND workspace_schema_core_check)
+set_tests_properties(core.workspace_schema_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_check: OK")
+
+# MG-320: Qt-free canonical revision envelope check (canonical bytes, golden hash, invariants, no recompilation), every preset.
+add_executable(workspace_envelope_core_check core_standalone/workspace_envelope_check.cpp)
+target_link_libraries(workspace_envelope_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_envelope_core_check)
+add_test(NAME core.workspace_envelope_standalone COMMAND workspace_envelope_core_check)
+set_tests_properties(core.workspace_envelope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_check: OK")
+
+# MG-321: Qt-free content-addressed blob layer check (dedupe, verified reads, corruption, no hash authorization), every preset.
+add_executable(workspace_blob_core_check core_standalone/workspace_blob_check.cpp)
+target_link_libraries(workspace_blob_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_blob_core_check)
+add_test(NAME core.workspace_blob_standalone COMMAND workspace_blob_core_check)
+set_tests_properties(core.workspace_blob_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_blob_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -471,6 +499,19 @@ if(Python3_FOUND)
     add_test(NAME governance.research_backlog COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/research_backlog.py" check)
     set_tests_properties(governance.research_backlog PROPERTIES PASS_REGULAR_EXPRESSION "research backlog: OK")
     add_test(NAME governance.research_backlog_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_backlog.py")
+    # MG-317: Round 3 workspace ADR (alternatives, single authority, ownership table, rules) and its negative fixture.
+    add_test(NAME governance.workspace_adr COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_adr_check.py")
+    set_tests_properties(governance.workspace_adr PROPERTIES PASS_REGULAR_EXPRESSION "workspace_adr_check: OK")
+    add_test(NAME governance.workspace_adr_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_adr_check.py"
+             --adr "${MG_FIXTURE_DIR}/workspace/adr_negative.md")
+    set_tests_properties(governance.workspace_adr_negative PROPERTIES WILL_FAIL TRUE)
+    # MG-319: independent SQLite oracle (Python sqlite3, test-time only) executes the schema, seed and negative fixtures.
+    add_test(NAME governance.workspace_schema_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_schema.py")
+    set_tests_properties(governance.workspace_schema_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_oracle: OK")
+    # MG-320: independent hash oracle (Python hashlib) over the envelope components dumped by the core check.
+    add_test(NAME governance.workspace_envelope_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.py"
+             $<TARGET_FILE:workspace_envelope_core_check> "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
+    set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
     # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
     # pending features are listed as next actions and only integrity errors fail)
     add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")

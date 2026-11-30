@@ -1,0 +1,16 @@
+﻿# ctest-release
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/build/windows-msvc
+    Start   1: core.standalone
+    Start  22: core.workspace_identity_standalone
+    Start  23: core.workspace_schema_standalone
+    Start 280: governance.workspace_schema_oracle
+1/4 Test   #1: core.standalone ......................   Passed    0.09 sec
+2/4 Test  #23: core.workspace_schema_standalone .....   Passed    0.02 sec
+3/4 Test  #22: core.workspace_identity_standalone ...   Passed    0.14 sec
+4/4 Test #280: governance.workspace_schema_oracle ...   Passed    0.19 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.36 sec
+
+exit=0

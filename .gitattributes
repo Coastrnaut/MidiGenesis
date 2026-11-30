@@ -5,3 +5,5 @@ tests/fixtures/musicxml/xsd-4.0/*.xsd -text
 # MG-300 sample compositions: SHA-256 recorded in docs/samples/samples.json; the MGL plan is compiled as-is
 docs/samples/*.mid binary
 docs/samples/*.mgl -text
+# MG-319 workspace schema migrations: pinned SHA-256 over the exact LF bytes
+src/workspace/schema/*.sql -text

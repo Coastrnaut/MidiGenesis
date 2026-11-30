@@ -1,0 +1,28 @@
+﻿# ctest-release
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/build/windows-msvc
+      Start 277: governance.research_register
+      Start 280: governance.workspace_adr
+      Start 281: governance.workspace_adr_negative
+      Start  24: core.workspace_envelope_standalone
+      Start 282: governance.workspace_schema_oracle
+      Start   1: core.standalone
+      Start  23: core.workspace_schema_standalone
+      Start  22: core.workspace_identity_standalone
+      Start 283: governance.workspace_envelope_oracle
+      Start  25: core.workspace_blob_standalone
+ 1/10 Test #280: governance.workspace_adr ...............   Passed    0.25 sec
+ 2/10 Test #281: governance.workspace_adr_negative ......   Passed    0.24 sec
+ 3/10 Test  #24: core.workspace_envelope_standalone .....   Passed    0.19 sec
+ 4/10 Test   #1: core.standalone ........................   Passed    0.14 sec
+ 5/10 Test #282: governance.workspace_schema_oracle .....   Passed    0.16 sec
+ 6/10 Test  #23: core.workspace_schema_standalone .......   Passed    0.10 sec
+ 7/10 Test  #25: core.workspace_blob_standalone .........   Passed    0.03 sec
+ 8/10 Test #283: governance.workspace_envelope_oracle ...   Passed    0.09 sec
+ 9/10 Test  #22: core.workspace_identity_standalone .....   Passed    0.14 sec
+10/10 Test #277: governance.research_register ...........   Passed    2.60 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =   2.66 sec
+
+exit=0

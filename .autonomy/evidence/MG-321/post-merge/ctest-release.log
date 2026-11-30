@@ -1,0 +1,70 @@
+﻿# ctest-release
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/build/windows-msvc
+      Start 177: test_orch_iteration
+      Start 285: governance.research_register
+      Start 182: test_orch_revision
+      Start  21: core.orchestration_standalone
+      Start 186: test_orch_transition
+      Start 174: test_orch_form
+      Start 180: test_orch_orchestrator
+      Start 171: test_orch_counterpoint
+      Start 169: test_orch_context
+      Start 170: test_orch_coordination
+      Start 175: test_orch_genre
+      Start 172: test_orch_critic
+      Start 173: test_orch_expression
+      Start 176: test_orch_harmony
+      Start  22: core.composer_workbench_standalone
+      Start 178: test_orch_lead_composer
+ 1/31 Test #172: test_orch_critic .......................   Passed    0.87 sec
+ 2/31 Test #173: test_orch_expression ...................   Passed    0.77 sec
+      Start 168: test_orch_bass
+      Start 290: governance.workspace_adr
+ 3/31 Test  #22: core.composer_workbench_standalone .....   Passed    0.54 sec
+ 4/31 Test  #21: core.orchestration_standalone ..........   Passed    2.08 sec
+ 5/31 Test #176: test_orch_harmony ......................   Passed    0.79 sec
+      Start 291: governance.workspace_adr_negative
+      Start 292: governance.workspace_schema_oracle
+      Start   1: core.standalone
+ 6/31 Test #290: governance.workspace_adr ...............   Passed    0.19 sec
+      Start  25: core.workspace_envelope_standalone
+ 7/31 Test #291: governance.workspace_adr_negative ......   Passed    0.24 sec
+ 8/31 Test #178: test_orch_lead_composer ................   Passed    0.39 sec
+      Start  24: core.workspace_schema_standalone
+      Start  23: core.workspace_identity_standalone
+ 9/31 Test   #1: core.standalone ........................   Passed    0.32 sec
+10/31 Test #168: test_orch_bass .........................   Passed    0.48 sec
+      Start 181: test_orch_percussion
+      Start 183: test_orch_rhythm
+11/31 Test  #25: core.workspace_envelope_standalone .....   Passed    0.34 sec
+12/31 Test #292: governance.workspace_schema_oracle .....   Passed    0.51 sec
+13/31 Test  #24: core.workspace_schema_standalone .......   Passed    0.26 sec
+      Start 184: test_orch_state
+      Start 179: test_orch_melody
+      Start 185: test_orch_theorist
+14/31 Test #179: test_orch_melody .......................   Passed    0.23 sec
+15/31 Test #181: test_orch_percussion ...................   Passed    0.45 sec
+16/31 Test #183: test_orch_rhythm .......................   Passed    0.39 sec
+      Start 293: governance.workspace_envelope_oracle
+      Start  26: core.workspace_blob_standalone
+17/31 Test  #23: core.workspace_identity_standalone .....   Passed    0.61 sec
+18/31 Test #184: test_orch_state ........................   Passed    0.40 sec
+19/31 Test #185: test_orch_theorist .....................   Passed    0.22 sec
+20/31 Test  #26: core.workspace_blob_standalone .........   Passed    0.08 sec
+21/31 Test #175: test_orch_genre ........................   Passed    2.11 sec
+22/31 Test #293: governance.workspace_envelope_oracle ...   Passed    0.16 sec
+23/31 Test #170: test_orch_coordination .................   Passed    2.32 sec
+24/31 Test #186: test_orch_transition ...................   Passed    3.08 sec
+25/31 Test #171: test_orch_counterpoint .................   Passed    2.92 sec
+26/31 Test #169: test_orch_context ......................   Passed    3.01 sec
+27/31 Test #180: test_orch_orchestrator .................   Passed    3.44 sec
+28/31 Test #174: test_orch_form .........................   Passed    3.63 sec
+29/31 Test #182: test_orch_revision .....................   Passed    4.58 sec
+30/31 Test #285: governance.research_register ...........   Passed    5.10 sec
+31/31 Test #177: test_orch_iteration ....................   Passed   15.78 sec
+
+100% tests passed out of 31
+
+Total Test time (real) =  15.90 sec
+
+exit=0

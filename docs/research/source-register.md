@@ -1019,6 +1019,169 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-295
 
 
+### Round 3 workspace storage (18)
+
+**S360** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *Write-Ahead Logging*. sqlite.org. No DOI; <https://www.sqlite.org/wal.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/wal.html).
+
+- Claim (sections 1 Overview, 2.1 Checkpointing, 3 Activating and configuring WAL mode): WAL lets readers and writers proceed concurrently, needs shared memory so all processes must be on the same host (no network filesystem), keeps -wal and -shm files beside the database, checkpoints copy WAL content back (default near 1000 pages) and long readers can stall them; synchronous FULL syncs the WAL on every commit while NORMAL may lose recent commits on power loss.
+- Limitations / opposing findings: Living page; behaviour depends on version and VFS; no measurement made here.
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Decision: Workspace database runs in WAL mode on a local disk only, one writer, readers on separate connections; checkpoints off the UI thread; -wal/-shm treated as part of the database.
+- Informs: MG-317, MG-319
+
+
+**S361** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *Pragma statements supported by SQLite*. sqlite.org. No DOI; <https://www.sqlite.org/pragma.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/pragma.html).
+
+- Claim (PRAGMA synchronous, foreign_keys, user_version, application_id, integrity_check, quick_check, busy_timeout): synchronous=FULL is ACID-durable in WAL mode whereas NORMAL may roll back committed transactions after power loss or crash; foreign key enforcement defaults off and is a no-op inside a transaction; user_version and application_id are free application integers in the header; integrity_check finds structural damage but not foreign key errors (foreign_key_check does).
+- Limitations / opposing findings: Only the cited pragmas were read (first 100k characters of the page).
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Decision: Open sequence sets journal_mode=WAL, synchronous=FULL, foreign_keys=ON outside any transaction and reads them back; schema version kept in a schema_migrations table and mirrored in user_version; application_id identifies workspace files; restore/verify runs integrity_check plus foreign_key_check.
+- Informs: MG-317, MG-319
+
+
+**S362** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *SQLite Foreign Key Support*. sqlite.org. No DOI; <https://www.sqlite.org/foreignkeys.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/foreignkeys.html).
+
+- Claim (sections 2 Enabling foreign key support, 3 Required and suggested indexes, 4.2 Deferred constraints, 4.3 ON DELETE and ON UPDATE actions): Foreign keys are disabled by default and enabled per connection; parent keys must be PRIMARY KEY or UNIQUE; child-key indexes are almost always beneficial; constraints are immediate unless declared deferrable; actions include RESTRICT, CASCADE, SET NULL.
+- Limitations / opposing findings: Living page; enforcement is per connection, so every connection must enable it.
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Decision: Schema declares every reference with an explicit parent key, an index on each child key and RESTRICT (no cascading deletes of history); tests execute the DDL with enforcement on and expect violations to fail.
+- Informs: MG-317, MG-319
+
+
+**S363** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *SQLite Online Backup API*. sqlite.org. No DOI; <https://www.sqlite.org/backup.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/backup.html).
+
+- Claim (sections 1 Using the online backup API, 1.1 Other backup techniques, 3 Online backup of a running database): The backup API copies a live database page by page into a destination that ends as a consistent snapshot, restarting when another connection writes; VACUUM INTO and sqlite3_rsync are listed alternatives.
+- Limitations / opposing findings: The API needs the C interface; it is not exposed by Qt Sql.
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Decision: With the Qt Sql adapter, backups use VACUUM INTO plus verification; the backup API becomes available if a pinned C build is adopted later.
+- Informs: MG-317
+
+
+**S364** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *SQLite Copyright*. sqlite.org. No DOI; <https://www.sqlite.org/copyright.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/copyright.html).
+
+- Claim (page body: public domain dedication and Warranty of Title): SQLite code and documentation are dedicated to the public domain; some build scripts carry other licences but do not end up in the library; a Warranty of Title can be purchased where a licence document is required.
+- Limitations / opposing findings: Not legal advice; jurisdictions that do not recognise the public domain are mentioned by the page itself.
+- Provenance / licence: Official licence statement; nothing vendored.
+- Decision: Vendoring a pinned amalgamation is licence-compatible with MIT distribution but is held for owner approval of the download; the Qt-bundled copy is covered by the Qt third-party inventory.
+- Informs: MG-317
+
+
+**S365** The Qt Company (living page (Qt 6)). *SQL Database Drivers (QSQLITE)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/sql-driver.html>. Accessed 2026-11-30; verification: official page (https://doc.qt.io/qt-6/sql-driver.html).
+
+- Claim (QSQLITE for SQLite (Version 3 and above); How to build the QSQLITE plugin; connection options): Qt ships SQLite 3 as a bundled third-party library for the QSQLITE driver (system SQLite optional at Qt build time); the driver retries locked writes up to QSQLITE_BUSY_TIMEOUT; reads and writes from different transactions can block until commit.
+- Limitations / opposing findings: Living page; the bundled SQLite version is not stated on the page (observed locally instead).
+- Provenance / licence: Qt documentation; paraphrased.
+- Decision: Adapter uses QSQLITE with QSQLITE_BUSY_TIMEOUT and verifies sqlite_version() at open (minimum 3.37.0).
+- Informs: MG-317
+
+
+**S366** The Qt Company (living page (Qt 6)). *Thread-Support in Qt Modules*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/threads-modules.html>. Accessed 2026-11-30; verification: official page (https://doc.qt.io/qt-6/threads-modules.html).
+
+- Claim (Threads and the SQL Module): A database connection must only be used from the thread that created it (it can be moved with moveToThread).
+- Limitations / opposing findings: Living page; says nothing about SQLite-level concurrency.
+- Provenance / licence: Qt documentation; paraphrased.
+- Decision: One writer connection owned by the workspace service thread; each reader thread opens its own connection; no connection crosses threads.
+- Informs: MG-317
+
+
+**S367** K. Davis; B. Peabody; P. Leach (IETF) (2024). *RFC 9562: Universally Unique IDentifiers (UUIDs)*. IETF RFC. No DOI; <https://www.rfc-editor.org/rfc/rfc9562.html>. Accessed 2026-11-30; verification: official page (https://www.rfc-editor.org/rfc/rfc9562.html).
+
+- Claim (sections 4 (format), 5.4 (UUIDv4), 5.7 (UUIDv7), 8 (security considerations)): Text form is 8-4-4-4-12 hex groups, upper or lower case accepted on input; v4 is random apart from version/variant bits; v7 puts a 48-bit Unix millisecond timestamp in the most significant bits followed by random bits; UUIDs must not be used as security capabilities and should not be assumed hard to guess.
+- Limitations / opposing findings: Only the first 100k characters were read; no conformance test vectors were used.
+- Provenance / licence: IETF RFC; paraphrased.
+- Decision: Workspace IDs are UUIDv7 printed in lowercase, parsed case-insensitively, version/variant validated; IDs never grant access.
+- Informs: MG-318
+
+
+**S368** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *How To Corrupt An SQLite Database File*. sqlite.org. No DOI; <https://www.sqlite.org/howtocorrupt.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/howtocorrupt.html).
+
+- Claim (sections 1.2-1.4 (backup or delete while in use, mispaired journals), 2.1 (broken locks on network filesystems), 3.1-3.2 (failure to sync, disk drives that do not honour sync)): Copying a live database mid-transaction can produce a corrupt mix; safe copies use the backup API, VACUUM INTO or sqlite3_rsync; separating or deleting a hot journal or WAL breaks recovery; network filesystems may have broken locking; drives can acknowledge writes before they are durable, which SQLite cannot detect; synchronous OFF risks corruption.
+- Limitations / opposing findings: Living page; describes failure classes, not frequencies.
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Decision: Never copy the live file; keep -wal/-shm with the database; warn on network/sync folders; claim no hardware-level zero loss; fault-injection results reported separately from power-cut.
+- Informs: MG-317
+
+
+**S369** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *Limits In SQLite*. sqlite.org. No DOI; <https://www.sqlite.org/limits.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/limits.html).
+
+- Claim (Maximum length of a string or BLOB; Maximum length of an SQL statement): Default maximum string/BLOB length and SQL length are 1,000,000,000 bytes; limits can be lowered at run time and security-sensitive applications are advised to lower the string/BLOB maximum to a few million bytes; large values should be bound as parameters.
+- Limitations / opposing findings: Run-time limit setting needs the C API.
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Decision: Payload bounds are enforced in the application and by CHECK(length(...)) constraints in the schema (blob data <= 64 MiB, text fields bounded); all values are bound parameters.
+- Informs: MG-319, MG-321
+
+
+**S370** A. Rundgren; B. Jordan; S. Erdtman (IETF) (2020). *RFC 8785: JSON Canonicalization Scheme (JCS)*. IETF RFC (Informational). No DOI; <https://www.rfc-editor.org/rfc/rfc8785.html>. Accessed 2026-11-30; verification: official page (https://www.rfc-editor.org/rfc/rfc8785.html).
+
+- Claim (sections 3.2.1 (whitespace), 3.2.2 (primitives), 3.2.3 (sorting), 3.2.4 (UTF-8), Appendix F): A canonical JSON form emits no whitespace, serialises numbers per ECMAScript, sorts object members by UTF-16 code units recursively, keeps array order and encodes UTF-8, producing deterministic bytes suitable for hashing or signing.
+- Limitations / opposing findings: MidiGenesis does not implement JCS; its serializer sorts by byte order and uses its own number printing, which equals JCS only for ASCII keys.
+- Provenance / licence: IETF RFC; paraphrased.
+- Decision: The revision envelope hashes the existing deterministic core JSON (sorted ASCII keys, no whitespace, integers for ticks and IDs) and pins golden hashes; JCS conformance is not claimed.
+- Informs: MG-320
+
+
+**S371** National Institute of Standards and Technology (2015). *FIPS 180-4 Secure Hash Standard (SHS)*. FIPS PUB 180-4. No DOI; <https://csrc.nist.gov/pubs/fips/180-4/upd1/final>. Accessed 2026-11-30; verification: official page (https://csrc.nist.gov/pubs/fips/180-4/upd1/final).
+
+- Claim (publication landing page (abstract)): The standard specifies hash algorithms producing message digests used to detect whether messages changed since the digest was generated.
+- Limitations / opposing findings: Only the landing page was read; algorithm details and test vectors come from the existing MG-020 SHA-256 implementation and its tests.
+- Provenance / licence: US government publication; paraphrased.
+- Decision: Component, envelope and blob hashes use SHA-256 for integrity detection; tests include the standard 'abc' digest as a sanity vector.
+- Informs: MG-320, MG-321
+
+
+**S372** S. Chacon; B. Straub (2014 (living web edition)). *Pro Git, 10.2 Git Internals - Git Objects*. git-scm.com. No DOI; <https://git-scm.com/book/en/v2/Git-Internals-Git-Objects>. Accessed 2026-11-30; verification: official page (https://git-scm.com/book/en/v2/Git-Internals-Git-Objects).
+
+- Claim (section 10.2 Git Objects (object storage)): Git is a content-addressable store: the object name is the hash of a header (type, space, byte size, NUL) followed by the content, so equal content of the same type has one name and different types differ.
+- Limitations / opposing findings: Describes Git's SHA-1 object format; MidiGenesis only borrows the header-plus-content idea.
+- Provenance / licence: Book text CC BY-NC-SA; paraphrased, nothing copied.
+- Decision: Blob hash = SHA-256 of 'mgblob1 <kind> <size>' NUL content, so identical payloads of one kind deduplicate and kinds cannot alias.
+- Informs: MG-321
+
+
+**S373** Git project (living document). *Git hash function transition*. git-scm.com. No DOI; <https://git-scm.com/docs/hash-function-transition>. Accessed 2026-11-30; verification: official page (https://git-scm.com/docs/hash-function-transition).
+
+- Claim (Background; Choice of hash; Caveats (meaning of signatures)): After a practical SHA-1 collision (SHAttered, 2017) Git moves to SHA-256; content hashes detect accidental corruption, and trusting a name for intended content depends on the hash's collision resistance, with signatures used where authenticity matters.
+- Limitations / opposing findings: Design document of another project; no statement about MidiGenesis threat model.
+- Provenance / licence: Git documentation (GPL-2.0 project docs); paraphrased.
+- Decision: Hashes in the workspace are integrity names only: a stored blob is byte-compared on dedupe hits, never accepted because a caller presents a hash, and no permission is derived from knowing a hash.
+- Informs: MG-321
+
+
+**S374** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *SQLite Over a Network, Caveats and Considerations*. sqlite.org. No DOI; <https://www.sqlite.org/useovernet.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/useovernet.html).
+
+- Claim (Issues arising with remote database files; Recommendations; Summary): Network filesystems can lose or reorder writes and have unreliable locking, so a database on another machine risks corruption; recommended alternatives are a client/server database, a same-host WAL database behind a proxy, or rollback mode with exclusive access; SQLite is designed for data and application on one machine.
+- Limitations / opposing findings: Living page; recommendations are general.
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Decision: Workspace stays on a local filesystem; the app warns on network shares and cloud-sync folders and uses the portable archive for transfer.
+- Informs: MG-317
+
+
+**S375** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *SQLite As An Application File Format*. sqlite.org. No DOI; <https://www.sqlite.org/appfileformat.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/appfileformat.html).
+
+- Claim (list of advantages): An SQLite file gives a single-file document with atomic transactions, incremental updates, a self-describing schema, an application ID for file typing, concurrent readers and a stable, documented format.
+- Limitations / opposing findings: Advocacy page by the SQLite authors; disadvantages are not discussed there.
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Decision: Supports one authoritative workspace database instead of a JSON file plus journal; the alternatives table records the counter-arguments (Qt dependency, network shares).
+- Informs: MG-317
+
+
+**S376** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *BEGIN TRANSACTION*. sqlite.org. No DOI; <https://www.sqlite.org/lang_transaction.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/lang_transaction.html).
+
+- Claim (Transactions; DEFERRED, IMMEDIATE and EXCLUSIVE transactions): Only one write transaction exists at a time; a deferred transaction that later writes can fail with SQLITE_BUSY mid-transaction, while BEGIN IMMEDIATE takes the write lock up front; in WAL mode EXCLUSIVE equals IMMEDIATE; a failed COMMIT leaves the transaction open.
+- Limitations / opposing findings: Living page.
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Decision: Every workspace commit runs as BEGIN IMMEDIATE on the single writer connection; busy is surfaced as a typed retryable error, never a silent overwrite.
+- Informs: MG-317
+
+
+**S377** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *STRICT Tables*. sqlite.org. No DOI; <https://www.sqlite.org/stricttables.html>. Accessed 2026-11-30; verification: official page (https://www.sqlite.org/stricttables.html).
+
+- Claim (sections 1 Introduction, 2 Datatypes, 3 Backwards compatibility): STRICT tables (SQLite 3.37.0, 2021-11-27) enforce declared column types INT, INTEGER, REAL, TEXT, BLOB or ANY and reject lossy values; older versions cannot read schemas containing STRICT tables without writable_schema.
+- Limitations / opposing findings: Living page.
+- Provenance / licence: SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.
+- Decision: All workspace tables are STRICT; the adapter refuses an effective SQLite older than 3.37.0.
+- Informs: MG-319
+
 ### Security and credential storage (5)
 
 **S076** Model Context Protocol project (2026). *MCP Security Best Practices (revision 2026-07-28)*. modelcontextprotocol.io. No DOI; <https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices>. Accessed 2026-11-30; verification: official page (https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices).
@@ -1929,6 +2092,11 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 | MG-298 | S066, S069, S071, S076, S078, S083, S084 |
 | MG-299 | S045, S064, S073, S075, S079, S082, S170, S171, S172, S200, S201 |
 | MG-300 | No external source needed: documentation and samples are original project material (no copied songs). |
+| MG-317 | S360, S361, S362, S363, S364, S365, S366, S368, S374, S375, S376 |
+| MG-318 | S367 |
+| MG-319 | S360, S361, S362, S369, S377 |
+| MG-320 | S370, S371 |
+| MG-321 | S369, S371, S372, S373 |
 | MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |
 
 ### Round 3 features (sources added so far)

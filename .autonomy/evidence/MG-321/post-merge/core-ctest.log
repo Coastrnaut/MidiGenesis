@@ -1,0 +1,20 @@
+﻿# core-ctest
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/build/windows-msvc-core
+    Start 21: core.orchestration_standalone
+    Start 23: core.workspace_identity_standalone
+    Start 24: core.workspace_schema_standalone
+    Start 26: core.workspace_blob_standalone
+    Start  1: core.standalone
+    Start 25: core.workspace_envelope_standalone
+1/6 Test  #1: core.standalone ......................   Passed    0.07 sec
+2/6 Test #24: core.workspace_schema_standalone .....   Passed    0.15 sec
+3/6 Test #26: core.workspace_blob_standalone .......   Passed    0.14 sec
+4/6 Test #25: core.workspace_envelope_standalone ...   Passed    0.06 sec
+5/6 Test #23: core.workspace_identity_standalone ...   Passed    0.98 sec
+6/6 Test #21: core.orchestration_standalone ........   Passed   10.40 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =  10.44 sec
+
+exit=0
