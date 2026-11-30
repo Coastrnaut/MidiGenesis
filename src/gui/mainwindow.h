@@ -15,6 +15,7 @@
 #include "editors.h"
 #include "mgl_editor.h"
 #include "evaluation.h"
+#include "generator_browser.h"
 #include "panels.h"
 
 class QTimer;
@@ -55,6 +56,7 @@ public:
     LibraryPanel* library() { return libraryPanel_; }
     MglEditorPanel* mglEditor() { return mgl_; }  // MG-162 "MGL plan" dock
     EvaluationPanel* evaluation() { return evaluation_; }  // MG-276
+    GeneratorBrowserPanel* generatorBrowser() { return generators_; }  // MG-256 "Generators" dock
     qt::PreviewPlayer* player() { return player_; }
     void togglePlayback();
     void stopPlayback();
@@ -114,6 +116,7 @@ private:
     JobManager* jobs_;
     ModelManager* models_;
     EvaluationPanel* evaluation_ = nullptr;
+    GeneratorBrowserPanel* generators_ = nullptr;
     std::unique_ptr<qt::LibraryDb> library_;
     LibraryPanel* libraryPanel_ = nullptr;
     MglEditorPanel* mgl_ = nullptr;

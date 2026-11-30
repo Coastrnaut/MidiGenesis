@@ -1,0 +1,106 @@
+# MG-256 feature check
+# base revision: 3d1776c9bef7bf4fa991156fb9c473f9dc137cde (working tree with the MG-256 changes, before the feature commit)
+# date: 2026-11-30T14:18:33.6726523-05:00
+# host: Windows 11 x64, MSVC (VS 18), presets windows-msvc / windows-msvc-core
+
+## cmake --preset windows-msvc
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a4396ff705c70cfd1/build/windows-msvc
+exit=0 wall_s=17.5
+
+## cmake --build --preset windows-msvc-debug -j 16 (warnings/errors shown)
+exit=0 wall_s=32.4
+
+## cmake --build --preset windows-msvc-release -j 16 (warnings/errors shown)
+exit=0 wall_s=18.5
+
+## ctest --preset windows-msvc-release -R "strategy_browser|cli.strategies|cli.preview|test_generator_browser|test_studio|test_evaluation|test_mgl_editor|catalog|baseline|studio"
+ 1/38 Test #127: test_mutation_catalog .................   Passed    0.22 sec
+ 2/38 Test #227: catalog.integration ...................   Passed    0.23 sec
+ 3/38 Test  #54: test_crossover_catalog ................   Passed    0.23 sec
+ 4/38 Test #223: benchmark.round1_baseline .............   Passed    0.42 sec
+ 5/38 Test  #49: test_catalog ..........................   Passed    0.18 sec
+ 6/38 Test #234: core.metric_baseline ..................   Passed    0.08 sec
+ 7/38 Test #215: governance.baseline_report ............   Passed    0.16 sec
+ 8/38 Test #340: perf.baseline_refuses_overwrite .......   Passed    0.07 sec
+ 9/38 Test  #24: core.strategy_browser .................   Passed    0.03 sec
+10/38 Test #250: cli.catalog_describe ..................   Passed    0.02 sec
+11/38 Test #228: catalog.integration_negative ..........   Passed    0.01 sec
+12/38 Test #230: catalog.semantic_diversity_negative ...   Passed    0.02 sec
+13/38 Test #341: perf.baseline_requires_note ...........   Passed    0.04 sec
+14/38 Test #251: cli.catalog_describe_unknown ..........   Passed    0.02 sec
+15/38 Test  #25: cli.strategies_search .................   Passed    0.02 sec
+16/38 Test  #31: cli.preview_reject ....................   Passed    0.01 sec
+17/38 Test #245: cli.catalog ...........................   Passed    0.03 sec
+18/38 Test  #26: cli.strategies_pins ...................   Passed    0.02 sec
+19/38 Test #196: studio.startup ........................   Passed    0.31 sec
+20/38 Test  #29: cli.preview_export ....................   Passed    0.03 sec
+21/38 Test  #30: cli.preview_pins ......................   Passed    0.02 sec
+22/38 Test  #32: cli.preview_pins_bad ..................   Passed    0.10 sec
+23/38 Test #232: catalog.discovery_lab_negative ........   Passed    0.17 sec
+24/38 Test  #27: cli.strategies_filters ................   Passed    0.09 sec
+25/38 Test #190: test_generator_browser ................   Passed    0.29 sec
+26/38 Test #111: test_mgl_editor_support ...............   Passed    0.07 sec
+27/38 Test  #28: cli.strategies_bad_policy .............   Passed    0.14 sec
+28/38 Test #231: catalog.discovery_lab .................   Passed    0.61 sec
+29/38 Test #203: governance.baseline_integrity .........   Passed    0.79 sec
+30/38 Test #189: test_evaluation .......................   Passed    0.17 sec
+31/38 Test #194: test_streaming_studio .................   Passed    1.05 sec
+32/38 Test #236: core.metric_catalog_target ............   Passed    1.21 sec
+33/38 Test  #90: test_metric_catalog ...................   Passed    1.28 sec
+34/38 Test #192: test_mgl_editor .......................   Passed    1.03 sec
+35/38 Test #195: test_studio ...........................   Passed    1.88 sec
+36/38 Test #233: catalog.cli_reachability ..............   Passed    2.63 sec
+37/38 Test #229: catalog.semantic_diversity ............   Passed    4.14 sec
+38/38 Test #202: governance.baseline_negative ..........   Passed   11.61 sec
+100% tests passed out of 38
+exit=0 wall_s=11.7
+
+## cmake --preset windows-msvc-core
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a4396ff705c70cfd1/build/windows-msvc-core
+exit=0 wall_s=1.5
+
+## cmake --build --preset windows-msvc-core-debug -j 16 (warnings/errors shown)
+exit=0 wall_s=7.3
+
+## ctest --preset windows-msvc-core-debug -R "core|catalog"
+ 1/31 Test #165: core.regression_repin_clean ...........   Passed    0.42 sec
+ 2/31 Test   #1: core.standalone .......................   Passed    0.04 sec
+ 3/31 Test  #12: core.provider_ops .....................   Passed    0.05 sec
+ 4/31 Test  #74: core.metric_catalog_target ............   Passed    0.20 sec
+ 5/31 Test  #17: core.key_accounts .....................   Passed    0.04 sec
+ 6/31 Test  #68: catalog.semantic_diversity_negative ...   Passed    0.21 sec
+ 7/31 Test #133: cli.mgl_compile_refused_score .........   Passed    0.05 sec
+ 8/31 Test #166: core.regression_repin_no_reason .......   Passed    0.03 sec
+ 9/31 Test #167: core.regression_repin_empty_reason ....   Passed    0.03 sec
+10/31 Test  #18: core.generator_pipeline ...............   Passed    0.18 sec
+11/31 Test #170: core.regression_check_missing_pins ....   Passed    0.04 sec
+12/31 Test  #66: catalog.integration_negative ..........   Passed    0.02 sec
+13/31 Test  #73: core.metric_freeze_refuses ............   Passed    0.01 sec
+14/31 Test  #87: cli.catalog_describe ..................   Passed    0.02 sec
+15/31 Test  #82: cli.catalog ...........................   Passed    0.08 sec
+16/31 Test  #88: cli.catalog_describe_unknown ..........   Passed    0.06 sec
+17/31 Test  #72: core.metric_baseline ..................   Passed    0.41 sec
+18/31 Test  #24: core.strategy_browser .................   Passed    0.13 sec
+19/31 Test  #70: catalog.discovery_lab_negative ........   Passed    1.08 sec
+20/31 Test  #13: core.evaluation_standalone ............   Passed    1.11 sec
+21/31 Test  #11: core.orchestration_standalone .........   Passed    1.90 sec
+22/31 Test   #3: core.mcp_standalone ...................   Passed    3.74 sec
+23/31 Test  #65: catalog.integration ...................   Passed    4.29 sec
+24/31 Test  #69: catalog.discovery_lab .................   Passed    4.33 sec
+25/31 Test  #71: catalog.cli_reachability ..............   Passed    5.78 sec
+26/31 Test #168: core.regression_repin_new .............   Passed    5.73 sec
+27/31 Test #169: core.regression_repin_exists ..........   Passed    0.02 sec
+28/31 Test #163: core.regression_library ...............   Passed    6.08 sec
+29/31 Test   #2: core.mgl_standalone ...................   Passed   11.08 sec
+30/31 Test #164: core.regression_selftest ..............   Passed   11.31 sec
+31/31 Test  #67: catalog.semantic_diversity ............   Passed  103.28 sec
+100% tests passed out of 31
+exit=0 wall_s=103.4
+
+## python -I scripts/research_check.py
+OK: 119 sources, 165/165 features covered (139 by source, 26 by rationale)
+exit=0 wall_s=0.1
+
+# done
+
+# notes: filter latency asserted < 100 ms over the full catalog in test_generator_browser (SC-005); architecture, research register and active-scope checks clean after the run; converge re-run after T015-T017: converged.

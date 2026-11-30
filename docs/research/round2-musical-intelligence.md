@@ -357,3 +357,15 @@ article text was read; equations are mathematics and were implemented independen
 - **Limits:** calibrated bands describe the project's synthetic calibration pieces, not real-world styles; reviews
   in committed cycles are the implementing agent's documented reviews, not owner approvals; no listening or
   quality claim is made. "Claude-assisted" research is recorded as brief authorship only; the lab is offline.
+
+## Feature notes: MG-256 generator UX
+
+- **Sources:** none. `feature_map` records MG-256 with the rationale that the generator UX exposes the project's own
+  registry in GUI and CLI; no external claim is made.
+- **Method:** one query rule shared by the studio and the CLI (case-insensitive AND over words in id, name, category,
+  description and provenance; category, role and seed-policy filters); previews are one-stage MG-254 pipelines, so a
+  preview and its application are the same computation; A/B comparison reuses the MG-276 difference table of
+  registered symbolic metrics (values and differences only). Pins use a closed JSON format shared by studio settings
+  and the CLI.
+- **Limits:** no audio preview of strategies in the panel (MIDI export and the existing transport cover listening by
+  the user); no perceptual or quality claim.
