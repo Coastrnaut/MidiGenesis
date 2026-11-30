@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" data-collapsed="evaluation,tools">
+<title>Conceptual wireframe — not built UI: Analyze workspace (1280x720)</title>
+<desc>Analyze workspace at 1280x720: Symbolic quality metrics and findings linked to bars; evaluation plots for experienced users.</desc>
+<rect x="0" y="0" width="1280" height="720" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="0" y="0" width="1280" height="56" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<g class="header-item" data-item="song">
+<rect x="8" y="10" width="295" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Untitled song · Version: Unnamed version</text>
+</g>
+<g class="header-item" data-item="revision">
+<rect x="311" y="10" width="131" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="321" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Revision 42 · 10:14</text>
+</g>
+<g class="header-item" data-item="save">
+<rect x="450" y="10" width="105" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<path d="M460 28 l5 6 l10 -12" fill="none" stroke="#1F1F1F" stroke-width="2"/>
+<text x="482" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Saved</text>
+</g>
+<g class="header-item" data-item="state">
+<rect x="563" y="10" width="105" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="573" y="21" width="12" height="12" rx="0" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="593" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Accepted</text>
+</g>
+<g class="header-item" data-item="tasks">
+<rect x="676" y="10" width="206" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="686" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Tasks: 0 queued · 0 running</text>
+</g>
+<g class="header-item" data-item="transport">
+<rect x="890" y="10" width="168" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="900" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Play  Stop  Loop  17:1</text>
+</g>
+<g class="header-item" data-item="tempo">
+<rect x="1066" y="10" width="194" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1076" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">96 BPM · A minor · 4/4</text>
+</g>
+<rect x="0" y="56" width="1280" height="36" rx="0" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="8" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="68" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Compose Ctrl+1</text>
+<rect x="136" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="196" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Edit Ctrl+2</text>
+<rect x="264" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="324" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Arrange Ctrl+3</text>
+<rect x="392" y="60" width="120" height="28" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="452" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="middle">Analyze Ctrl+4</text>
+<rect x="520" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="580" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">History Ctrl+5</text>
+<rect x="860" y="60" width="200" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="870" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#4D4D4D" text-anchor="start">Search commands (Ctrl+K)</text>
+<rect x="1068" y="60" width="204" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1078" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Level: AI-first (Ctrl+Shift+L)</text>
+<rect x="960" y="92" width="320" height="600" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="964" y="96" width="152" height="28" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="972" y="115" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Evaluation</text>
+<rect x="1120" y="96" width="152" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1128" y="115" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Tools</text>
+<rect x="8" y="100" width="944" height="288" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="120" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Quality (symbolic metrics, not taste or listening)</text>
+<rect x="18" y="130" width="924" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="144" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Harmonic tension: within target range</text>
+<rect x="18" y="152" width="924" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="166" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Repetition: high in verse 2 (bars 25-32)</text>
+<rect x="18" y="174" width="924" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="188" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Range: melody exceeds instrument range at bar 40</text>
+<rect x="8" y="396" width="944" height="288" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="416" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Findings linked to bars</text>
+<rect x="18" y="426" width="924" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="440" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Bar 40: melody above range · open in Edit</text>
+<rect x="0" y="692" width="1280" height="28" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="10" y="711" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start" id="conceptual-label">Conceptual wireframe — not built UI · Analyze workspace · 1280x720 · MG-311</text>
+<g class="callout" data-n="1" data-target="quality">
+<circle cx="22" cy="102" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="106" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+</g>
+<g class="callout" data-n="2" data-target="findings">
+<circle cx="22" cy="398" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="402" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+</g>
+<g class="callout" data-n="3" data-target="evaluation">
+<circle cx="978" cy="98" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="978" y="102" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+</g>
+<g class="callout" data-n="4" data-target="tools">
+<circle cx="1134" cy="98" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1134" y="102" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+</g>
+<g class="callout" data-n="5" data-target="hdr-save">
+<circle cx="464" cy="12" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="464" y="16" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+</g>
+<g class="callout" data-n="6" data-target="hdr-transport">
+<circle cx="904" cy="12" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="904" y="16" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+</g>
+<g id="annotations">
+<rect x="735" y="446" width="537" height="238" rx="2" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1" fill-opacity="0.96"/>
+<text x="747" y="466" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1F1F1F" text-anchor="start">Annotations (interactions)</text>
+<text class="annotation" data-n="1" data-target="quality" data-capability="dockQuality" x="747" y="486" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">1. Read metric values and targets → Explained estimates, reported separately</tspan>
+<tspan x="747" dy="18">from listening [dockQuality]</tspan>
+</text>
+<text class="annotation" data-n="2" data-target="findings" data-capability="new:findings-link" x="747" y="522" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">2. Click a finding or press Enter → Edit workspace opens at the bar with the</tspan>
+<tspan x="747" dy="18">note selected [new:findings-link]</tspan>
+</text>
+<text class="annotation" data-n="3" data-target="evaluation" data-capability="dockEvaluation" x="747" y="558" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">3. Open plots and export JSON or CSV → Available in the Professional level</tspan>
+<tspan x="747" dy="18">or from the View menu [dockEvaluation]</tspan>
+</text>
+<text class="annotation" data-n="4" data-target="tools" data-capability="wbRoles" x="747" y="594" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">4. Browse musical tools and the 20 role profiles → Read-only reference</tspan>
+<tspan x="747" dy="18">[wbRoles]</tspan>
+</text>
+<text class="annotation" data-n="5" data-target="hdr-save" data-capability="actionSave" x="747" y="630" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">5. Check the save state → Analysis never changes the song [actionSave]</tspan>
+</text>
+<text class="annotation" data-n="6" data-target="hdr-transport" data-capability="actionPlay" x="747" y="648" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">6. Play from a finding with Ctrl+Space → Playback starts at the finding's</tspan>
+<tspan x="747" dy="18">bar [actionPlay]</tspan>
+</text>
+</g>
+</svg>

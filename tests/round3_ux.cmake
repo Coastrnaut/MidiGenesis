@@ -11,3 +11,8 @@ add_test(NAME ux.glossary COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR
 set_tests_properties(ux.glossary PROPERTIES PASS_REGULAR_EXPRESSION "glossary: 17/17 terms, [0-9]+ workflows, [0-9]+ files scanned, 0 defects")
 add_test(NAME ux.glossary_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_glossary_check.py")
 
+# MG-311: conceptual wireframes (14 SVGs, labels, header, callouts, capability links, freshness); negative self-test.
+add_test(NAME ux.wireframes COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_wireframes.py" check)
+set_tests_properties(ux.wireframes PROPERTIES PASS_REGULAR_EXPRESSION "wireframes: 14 SVGs, [0-9]+ annotations, 0 defects")
+add_test(NAME ux.wireframes_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_wireframes.py")
+
