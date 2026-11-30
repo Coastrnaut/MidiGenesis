@@ -22,7 +22,6 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-129 | real overnight campaign | pending | Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed. |
 | MG-135 | clean machine install | pending | not started |
 | MG-142 | real CI and MusicXML validation | blocked | Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made. |
-| MG-181 | real Claude and local Qwen run | pending | not started |
 | MG-286 | real model and human comparison | pending | Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181. |
 | MG-294 | real speaker and approved instrument validation | pending | Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session). |
 | MG-295 | actual DAW import | pending | not started |
@@ -168,4 +167,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-294 (Instrument preview): divergence: Built and gated independently of MG-293 (composer workbench, in progress): the sampled FluidSynth backend touches playback/export and its own preview dock, not the workbench.
 - MG-296 (VisualCore/projectM interchange): divergence: Built and gated independently of MG-295 (MIDI production, in progress): the visual feed and projectM host do not depend on articulation/controller-lane export.
 
-Totals: 2 blocked feature(s), 14 real-validation sub-gate(s) awaiting the owner, 134 recorded decision(s).
+Totals: 2 blocked feature(s), 13 real-validation sub-gate(s) awaiting the owner, 134 recorded decision(s).
