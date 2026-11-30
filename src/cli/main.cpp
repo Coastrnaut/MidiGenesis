@@ -17,6 +17,7 @@
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/midi/smf.h"
 
 using namespace mg;
@@ -58,6 +59,7 @@ int usage() {
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
                  "  midigenesis reproduce generation_settings.json\n"
                  "  midigenesis catalog [ID]\n"
+                 "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)\n";
     return 2;
 }
@@ -312,6 +314,51 @@ int cmdCatalog(const Args& a) {
     std::cout << "fixture_sha256=" << gen::catalogFingerprint(out.value()) << "\nnotes=" << out.value().size() << "\n";
     return 0;
 }
+
+// MG-254: run a declarative generator pipeline (offline). Without --project the catalog fixture context is used and
+// outputs become new tracks; with --project the outputs are applied to the project's tracks (locks honoured, the
+// project file itself is never overwritten). Exit 4 parse, 5 validation, 6 run/apply failure.
+int cmdPipeline(const Args& a) {
+    if (a.positional.size() != 1) return usage();
+    auto text = readText(a.positional[0], 1024 * 1024);
+    if (!text) return fail(3, text.error().message);
+    auto p = gen::parsePipelineText(text.value());
+    if (!p) return fail(4, "[" + p.error().code + "] " + p.error().message);
+    if (a.has("seed")) p.value().seed = std::stoull(a.get("seed"));
+    if (auto st = gen::validatePipeline(p.value()); !st) return fail(5, "[" + st.error().code + "] " + st.error().message);
+    Composition c;
+    if (a.has("project")) {
+        auto loaded = loadProject(a.get("project"));
+        if (!loaded) return fail(3, loaded.error().message);
+        c = loaded.value();
+    } else {
+        const gen::Context fx = gen::catalogFixtureContext();
+        c.title = "Pipeline";
+        c.timeMap = fx.timeMap;
+        c.key = fx.key;
+        c.chords = fx.chords;
+    }
+    auto res = gen::runPipeline(p.value(), gen::contextFromComposition(c));
+    if (!res) return fail(6, "[" + res.error().code + "] " + res.error().message);
+    if (a.has("json")) std::cout << gen::pipelineResultJson(res.value()).dump(1) << "\n";
+    else {
+        for (const auto& r : res.value().records)
+            std::cout << "stage " << r.stage << " op=" << r.op << (r.strategy.empty() ? "" : " strategy=" + r.strategy + " v" + std::to_string(r.strategyVersion))
+                      << " notes=" << r.notesOut << (r.skipped ? " skipped=" + std::to_string(r.skipped) : "") << " sha256=" << r.fingerprint << "\n";
+        std::cout << "pipeline sha256=" << res.value().fingerprint << " seed=" << p.value().seed << "\n";
+    }
+    auto rep = gen::applyPipeline(c, p.value(), res.value());
+    if (!rep) return fail(6, "[" + rep.error().code + "] " + rep.error().message);
+    for (const auto& o : rep.value().outputs)
+        std::cout << "output " << o.layer << " track=" << o.track << (o.created ? " created" : "") << " removed=" << o.removed << " added=" << o.added
+                  << " dropped=" << o.dropped << " clipped=" << o.clipped << "\n";
+    if (a.has("out")) {
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));
+        if (!st) return fail(3, st.error().message);
+        std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << "\n";
+    }
+    return 0;
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -336,6 +383,7 @@ int main(int argc, char** argv) {
         if (cmd == "campaign") return cmdCampaign(a);
         if (cmd == "reproduce") return cmdReproduce(a);
         if (cmd == "catalog") return cmdCatalog(a);
+        if (cmd == "pipeline") return cmdPipeline(a);
     } catch (const std::exception& e) {
         return fail(2, std::string("invalid argument: ") + e.what());
     }

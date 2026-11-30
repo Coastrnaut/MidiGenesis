@@ -1,0 +1,22 @@
+{
+  "schema": "midigenesis.pipeline",
+  "version": 1,
+  "seed": 11,
+  "startBar": 0,
+  "bars": 4,
+  "stages": [
+    {"id": "groove", "op": "generate", "strategy": "drums_rock", "role": "drums"},
+    {"id": "tune", "op": "generate", "strategy": "contour_wave", "role": "lead", "low": 60, "high": 79},
+    {"id": "riff", "op": "rhythm_pitch", "rhythm": "groove", "pitch": "tune"},
+    {"id": "riff_shaped", "op": "transform", "input": "riff", "transforms": [
+      {"name": "snap_chord"},
+      {"name": "groove", "template": "swing_8th", "amount": 0.5},
+      {"name": "velocity", "scale": 0.9, "offset": 5},
+      {"name": "articulation", "value": "staccato"}
+    ]}
+  ],
+  "outputs": [
+    {"layer": "riff_shaped", "role": "lead"},
+    {"layer": "groove", "role": "drums"}
+  ]
+}

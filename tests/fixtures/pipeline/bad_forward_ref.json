@@ -1,0 +1,12 @@
+{
+  "schema": "midigenesis.pipeline",
+  "version": 1,
+  "seed": 1,
+  "startBar": 0,
+  "bars": 4,
+  "stages": [
+    {"id": "dev", "op": "transform", "input": "lead", "transforms": [{"name": "retrograde"}]},
+    {"id": "lead", "op": "generate", "strategy": "contour_arch", "role": "lead"}
+  ],
+  "outputs": [{"layer": "dev", "role": "lead"}]
+}

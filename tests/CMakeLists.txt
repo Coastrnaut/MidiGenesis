@@ -109,6 +109,27 @@ mg_apply_flags(key_accounts_check)
 add_test(NAME core.key_accounts COMMAND key_accounts_check)
 set_tests_properties(core.key_accounts PROPERTIES PASS_REGULAR_EXPRESSION "key_accounts_check: OK")
 
+# MG-254: Qt-free generator pipeline check (composition properties, provenance, locks, typed errors), every preset.
+add_executable(pipeline_core_check core_standalone/pipeline_check.cpp)
+target_link_libraries(pipeline_core_check PRIVATE mg_core)
+target_compile_definitions(pipeline_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
+mg_apply_flags(pipeline_core_check)
+add_test(NAME core.generator_pipeline COMMAND pipeline_core_check)
+set_tests_properties(core.generator_pipeline PROPERTIES PASS_REGULAR_EXPRESSION "pipeline_check: OK")
+add_test(NAME cli.pipeline_run COMMAND midigenesis pipeline "${MG_FIXTURE_DIR}/pipeline/melody_bass.json" --out "${CMAKE_CURRENT_BINARY_DIR}/pipeline_melody_bass.mid")
+set_tests_properties(cli.pipeline_run PROPERTIES PASS_REGULAR_EXPRESSION "stage both_leads op=merge.*pipeline sha256=[0-9a-f]+.*wrote")
+add_test(NAME cli.pipeline_project_setup COMMAND midigenesis generate --seed 3 --out "${CMAKE_CURRENT_BINARY_DIR}/pipeline_project.mid"
+         --project "${CMAKE_CURRENT_BINARY_DIR}/pipeline_project.mgproj")
+set_tests_properties(cli.pipeline_project_setup PROPERTIES FIXTURES_SETUP mg_pipeline_project)
+add_test(NAME cli.pipeline_project COMMAND midigenesis pipeline "${MG_FIXTURE_DIR}/pipeline/melody_bass.json"
+         --project "${CMAKE_CURRENT_BINARY_DIR}/pipeline_project.mgproj" --out "${CMAKE_CURRENT_BINARY_DIR}/pipeline_project_out.mid")
+set_tests_properties(cli.pipeline_project PROPERTIES FIXTURES_REQUIRED mg_pipeline_project
+    PASS_REGULAR_EXPRESSION "output lead_dev track=[0-9]+ removed=[0-9]+ added=[0-9]+.*wrote")
+add_test(NAME cli.pipeline_reject COMMAND midigenesis pipeline "${MG_FIXTURE_DIR}/pipeline/bad_forward_ref.json")
+set_tests_properties(cli.pipeline_reject PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.pipeline_reject_code COMMAND midigenesis pipeline "${MG_FIXTURE_DIR}/pipeline/bad_forward_ref.json")
+set_tests_properties(cli.pipeline_reject_code PROPERTIES PASS_REGULAR_EXPRESSION "\\[pipeline\\.unknown_layer\\]")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)

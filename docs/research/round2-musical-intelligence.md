@@ -330,3 +330,15 @@ article text was read; equations are mathematics and were implemented independen
   and restore the planned engine in the same transaction; candidates are kept only with zero out-of-range events, no
   change outside the window and the requested device confirmed. Sources: S017 (formal functions at boundaries), S060
   (grouping across boundaries, as cited by the catalog strategies). Detectors and thresholds are original defaults.
+
+## Feature notes: MG-254 advanced generator composition
+
+- **Sources:** none new. `feature_map` records S043 and S044 for MG-254. They are cited only for design lineage: the
+  functional decomposition of generation systems into melody, harmony, rhythm and arrangement functions (S044) and
+  hybrid systems that chain methods (S043). No empirical claim from either source is relied on.
+- **Method:** declarative stage list (a DAG by construction), static pitched/percussion typing, stage-local seeded
+  substreams, structural SHA-256 fingerprints and transactional, lock-aware application. Motif transforms
+  (inversion, retrograde, augmentation, diminution, sequence) are textbook technique already credited in MG-223;
+  the follow (chord-tone bass) and rhythm/pitch combination rules are original defaults documented in
+  `docs/guides/generator-pipelines.md`.
+- **Limits:** fingerprints and tested identities describe note data only; no listening or quality claim is made.
