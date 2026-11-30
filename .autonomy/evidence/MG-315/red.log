@@ -1,0 +1,18 @@
+# MG-315 red phase: self-test before checker and protocol exist (base a52d4c0)
+# utc 2026-11-30T22:50:44Z
+$ python -I tests/scripts/test_evaluation_protocol_check.py
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a69037e1006673913\tests\scripts\test_evaluation_protocol_check.py", line 165, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a69037e1006673913\tests\scripts\test_evaluation_protocol_check.py", line 135, in main
+    base = make_root(tmp, "clean")
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a69037e1006673913\tests\scripts\test_evaluation_protocol_check.py", line 45, in make_root
+    shutil.copyfile(ROOT / rel, root / rel)
+  File "<USERPROFILE>\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a69037e1006673913\\docs\\round3\\evaluation\\protocol.md'
+
+exit=1

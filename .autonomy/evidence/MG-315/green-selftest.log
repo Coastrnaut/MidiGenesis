@@ -1,0 +1,6 @@
+# MG-315 green: negative self-test
+# utc 2026-11-30T22:59:51Z
+$ python -I tests/scripts/test_evaluation_protocol_check.py
+evaluation protocol selftest: all 25 defects detected
+
+exit=0
