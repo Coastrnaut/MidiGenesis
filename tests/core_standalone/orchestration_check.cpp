@@ -20,6 +20,7 @@
 #include "midigenesis/orchestration/transition_specialist.h"
 #include "midigenesis/orchestration/form_specialist.h"
 #include "midigenesis/orchestration/genre_specialist.h"
+#include "midigenesis/orchestration/independent_critic.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -363,6 +364,25 @@ int main() {
         CHECK(res.ok() && res.candidates.size() == 1);
         auto staged = fresh.state->stage(orch::genreProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
+    }
+
+    // MG-216: an independent critique of a compiled plan is bounded, honest and converts to a valid MG-281 critique
+    {
+        auto crPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n");
+        CHECK(crPlan.ok());
+        mg::mgl::Project cp;
+        cp.plan = *crPlan.document;
+        auto cc = mg::mgl::compile(cp.plan);
+        CHECK(cc.ok());
+        cp.score = *cc.composition;
+        const auto snap = orch::buildSnapshot(cp, {}, 1, 0);
+        orch::CriticOptions co;
+        co.flagThreshold = 0.05;
+        const auto report = orch::critique(orch::criticInputFrom(snap), co);
+        CHECK(report.error.empty() && report.findings.size() <= orch::kMaxCriticFindings);
+        for (const auto& f : report.findings) CHECK(!orch::claimsListening(f.text) && f.bar >= 1);
+        CHECK(mg::evo::critiqueFromJson(mg::evo::critiqueToJson(orch::toCritique(report))).ok());
     }
 
     std::printf("orchestration_check: OK\n");
