@@ -6,6 +6,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/bass_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/melody_specialist.h"
@@ -151,6 +152,23 @@ int main() {
         auto res = orch::proposeRhythms(*snap, req);
         CHECK(res.ok() && !res.candidates.empty());
         auto staged = fresh.state->stage(orch::rhythmProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-208: the bass specialist reviews BASS against harmony; a candidate stays in register and stages
+    {
+        auto fresh = orch::CompositionState::create(p);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        const auto review = orch::analyseBass(*snap);
+        CHECK(review.error.empty() && review.bassTrack == "BASS");
+        orch::BassRequest req;
+        req.section = "A";
+        req.candidates = 2;
+        auto res = orch::proposeBassLines(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty());
+        CHECK(res.candidates.front().measures.collisions == 0);
+        auto staged = fresh.state->stage(orch::bassProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
     }
 

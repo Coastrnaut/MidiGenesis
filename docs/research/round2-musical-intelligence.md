@@ -270,3 +270,9 @@ article text was read; equations are mathematics and were implemented independen
   rhythm/groove strategies, dry-run on private copies. Sources: S019 (metrical hierarchy), S022 (syncopation
   measures), S021 (grid and onset sets), S020 (syncopation and groove, motivation only). Weights and thresholds are
   original; no perceptual claim, no groove template or recording.
+- **MG-208 Bass specialist**: register, chord tones and roots at chord changes, exact-onset kick alignment (GM 35/36),
+  near-miss flams and low-register collisions (unisons and semitone classes below middle C, octaves allowed), each
+  linked to bar and tracks; candidates from catalog bass strategies dry-run on private copies and kept only inside the
+  register, without collisions of non-locked notes and at least 0.1 apart; locked patterns survive. Sources: S060
+  (grouping and masking), S061 (voice denumerability), S020 and S025 (bass and kick coordination, motivation only).
+  Rules of thumb, not perceptual measurements; no transcribed bass line.

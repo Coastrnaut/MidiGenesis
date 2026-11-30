@@ -40,6 +40,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"weigh every bar on its own meter's grid", "profile density, syncopation and accents per track and bar",
           "relate tracks rhythmically (coincidence, unison, interlock)", "propose distinct candidate rhythms per section"},
          {"bar- and track-linked rhythm review", "candidate rhythms", "transaction proposal"}, true, true},
+        {"bass_specialist", "Bass specialist",
+         {"keep the bass inside its register", "sound chord tones at chord changes", "align bass onsets with the kick and avoid flams",
+          "avoid low-register collisions with other tracks", "keep locked bass patterns"},
+         {"bar- and track-linked bass review", "bass line candidates", "transaction proposal"}, true, true},
     };
     return profiles;
 }
