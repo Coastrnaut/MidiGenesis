@@ -223,6 +223,16 @@ class Register(unittest.TestCase):
             fx.write("dependencies.json", json.dumps(deps))
         self.assertRefused(self.mutate(f), "Unreviewed Library")
 
+    def test_runtime_dependency_without_notice_term(self):
+        def f(d, fx):
+            deps = json.loads(fx.text("dependencies.json"))
+            deps["runtime"].append({"name": "Quiet Runtime", "license": "MIT"})
+            fx.write("dependencies.json", json.dumps(deps))
+            d["claims"].append({"id": "DC-90", "component": "Quiet Runtime", "claim": "shipped quietly",
+                                "status": "open-owner-decision", "owner_decision": "OD-1",
+                                "dependencies": ["Quiet Runtime"]})
+        self.assertRefused(self.mutate(f), "Quiet Runtime")
+
     def test_uncovered_optional_dependency(self):
         def f(_, fx):
             deps = json.loads(fx.text("dependencies.json"))

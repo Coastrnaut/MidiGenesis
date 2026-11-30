@@ -1,6 +1,6 @@
 ﻿python : test_clean_install_claim_is_pending (__main__.LiveRepository.test_clean_install_claim_is_pending) ... ok
-At line:1 char:336
-+ ... ce/MG-299"; python -I tests/scripts/test_distribution_check.py *> "$e ...
+At line:1 char:579
++ ... g" -Tail 6; python -I tests/scripts/test_distribution_check.py *> "$e ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (test_clean_inst...pending) ... ok:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
@@ -33,6 +33,7 @@ test_notice_term_missing (__main__.Register.test_notice_term_missing) ... ok
 test_open_decision_not_listed_in_review (__main__.Register.test_open_decision_not_listed_in_review) ... ok
 test_open_decision_without_identifier (__main__.Register.test_open_decision_without_identifier) ... ok
 test_review_lists_decision_without_open_claim (__main__.Register.test_review_lists_decision_without_open_claim) ... ok
+test_runtime_dependency_without_notice_term (__main__.Register.test_runtime_dependency_without_notice_term) ... ok
 test_uncovered_external_service (__main__.Register.test_uncovered_external_service) ... ok
 test_uncovered_optional_dependency (__main__.Register.test_uncovered_optional_dependency) ... ok
 test_uncovered_runtime_dependency (__main__.Register.test_uncovered_runtime_dependency) ... ok
@@ -43,7 +44,7 @@ test_verified_without_existing_evidence (__main__.Register.test_verified_without
 test_wrong_schema (__main__.Register.test_wrong_schema) ... ok
 
 ----------------------------------------------------------------------
-Ran 36 tests in 5.982s
+Ran 37 tests in 5.586s
 
 OK
 exit 0
