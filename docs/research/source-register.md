@@ -1337,6 +1337,94 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Decision: Hypothesis: a hierarchical, step-counted flow per journey with separate novice and experienced plans, grounded in real inventory ids, exposes failure points before redesign. Alternative: GOMS/keystroke-level timing (rejected for now: needs measured operator times; step counts are recorded instead). Test: MG-303 checker resolves every step to an inventory id and recomputes step counts; MG-314/MG-552 later measure clicks and success.
 - Informs: MG-303
 
+### Round 3 provider routing sources (MG-482..MG-484)
+
+Added 2026-11-30 for the unified provider factory, provider profile IDs and role routing; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S400** Anthropic (living document). *Claude API errors (HTTP errors, Retries)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/api/errors>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-482 research); the HTTP error list and the Retries section were read).
+
+- Claim (Section 'HTTP errors' (400, 401, 403, 429, 529 entries) and section 'Retries'): 401 means a credential problem (malformed, revoked or expired key) and 403 means the key lacks permission for the resource. 429 means a rate limit, a tier spend cap or a ramp limit; a spend-cap 429 keeps failing until access resumes, so retries after a 429 should be limited. A 400 is also returned when a spend limit you set is reached. 529 means the API is temporarily overloaded.
+- Limitations / opposing findings: Living document; it describes the first-party Claude API, and partner platforms differ. No request was sent to verify behaviour; all MidiGenesis tests use scripted mocks.
+- Provenance / licence: Official documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Only credential failures are fixed by another account; usage and overload failures are not and must surface to the user.
+- Alternatives: Fail over on every 4xx/5xx (rejected: evades usage limits); no failover (rejected: removes the owner-approved recovery for revoked keys).
+- Test: tests/qt/test_provider_factory.cpp failoverOnlyOnUnusableKeys (401, 403 switch; 429, 400 spend limit, 529 do not).
+- Decision: MG-482: every Claude chain uses the existing account failover only for 401/403 (unusable key) and never for 429, 400 spend limit or 529, so a usage limit is never dodged by switching accounts. The default budget layer adds no automatic retries.
+- Informs: MG-482, MG-484
+
+
+**S401** OWASP Cheat Sheet Series (living document). *Server Side Request Forgery Prevention Cheat Sheet*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-482 research)).
+
+- Claim (Sections on allowlist validation, redirect handling and DNS resolution checks): Build outbound requests from an allowlist entry rather than accepting full URLs; disable redirect following; apply the same destination policy to retries and fallback connections; resolve host names and check every resolved address before connecting, because domain allowlisting alone does not prevent DNS rebinding.
+- Limitations / opposing findings: Generic web-application guidance; MidiGenesis's endpoint policy (MG-139/MG-170) predates this note, which is used here to justify a single choke point, not to re-derive the policy.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: A single construction site guarantees that every outbound request gets the same allowlist, no-redirect and DNS checks.
+- Alternatives: Per-call-site checks (rejected: easy to forget; the drift MG-482 removes).
+- Test: governance.architecture and governance.architecture_negative (planted bypasses).
+- Decision: MG-482: one factory constructs every adapter and only the guarded transport creates network objects, enforced by the architecture rules provider-adapter-factory-only and network-objects-transport-only.
+- Informs: MG-482
+
+
+**S402** The Qt Company (living document (Qt 6)). *QNetworkAccessManager Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qnetworkaccessmanager.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-482 research)).
+
+- Claim (Detailed Description): One access manager instance should be enough for a whole Qt application; being a QObject, it can only be used from the thread it belongs to.
+- Limitations / opposing findings: Describes Qt's class only; whether MidiGenesis should share one manager across worker threads is not decided by this source.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Confining network objects to one file keeps thread affinity and policy enforcement in one reviewed place.
+- Alternatives: An application-wide shared manager (deferred: adapters run on worker threads; the existing transport is already per request).
+- Test: governance.architecture rule network-objects-transport-only and its negative test.
+- Decision: MG-482: Qt network objects exist only in the guarded transport (src/qt/llm.cpp), created on the calling worker thread per request; a static rule forbids them elsewhere.
+- Informs: MG-482
+
+
+**S403** Anthropic (living document). *Models overview (Claude API model IDs and the Models API)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/about-claude/models/overview>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-482/MG-483 research)).
+
+- Claim (Latest models table notes ('Claude API ID') and section 'Using the Models API'): Every Claude model ID is a pinned snapshot, including the dateless IDs; the Models API reports per-model input and output token limits and a capabilities object.
+- Limitations / opposing findings: Living document; the model lineup and capability fields change. MidiGenesis ships no model id and never queries the Models API automatically.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: An exact model id is a stable, nonsecret identity component for provenance and profiles.
+- Alternatives: Display names or aliases (rejected: not stable identities).
+- Test: test_provider_factory layerOrderLocal (audit model); test_provider_profile identity tests.
+- Decision: MG-482 records the exact configured model id in the audit and budget ledger of every chain; MG-483 stores it in the nonsecret provider profile, with capabilities supplied by the user configuration.
+- Informs: MG-482, MG-483
+
+
+**S404** A. Barth (IETF) (2011). *RFC 6454: The Web Origin Concept*. IETF RFC Series (Standards Track). No DOI; <https://www.rfc-editor.org/rfc/rfc6454>. Accessed 2026-11-30; verification: full text (One read-only page fetch of the RFC Editor HTML on 2026-11-30 (MG-483 research); sections 4 and 6 read).
+
+- Claim (Section 4 (Origin of a URI) and section 6.2 (ASCII Serialization of an Origin)): The origin of a URI is the triple of scheme, host and port, with scheme and host lower-cased and the protocol's default port used when the URI gives none; non-hierarchical or unsupported URIs get a unique opaque origin. The ASCII serialization is scheme, '://', host, plus ':' and the port only when it differs from the default.
+- Limitations / opposing findings: Defines web origins for browser security; MidiGenesis uses only its normalization rule for naming provider endpoints, not its security model.
+- Provenance / licence: IETF RFC (Trust Legal Provisions) paraphrased; nothing copied.
+- Design hypothesis: Normalizing to an origin makes profile ids stable across spellings and removes every URL part that could carry a token.
+- Alternatives: Store the full base URL (rejected: unstable ids, may carry credentials).
+- Test: tests/unit/test_provider_profile.cpp canonicalOrigins and idsAreOpaqueAndDeterministic.
+- Decision: MG-483: a provider profile stores the RFC 6454 origin of its endpoint (default port omitted, base path dropped) and refuses user information, query and fragment, so equal endpoints get one id and no credential can be carried in the endpoint.
+- Informs: MG-483
+
+
+**S405** OWASP Cheat Sheet Series (living document). *Secrets Management Cheat Sheet*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-483 research)).
+
+- Claim (Sections 1 (Introduction), 8 (Detection), 8.1 and 8.2): Organizations often keep secrets hardcoded in plaintext in source and configuration files; detection should run early (before commit) and cover API keys, connection strings, passwords, private keys and session tokens; secrets should come from a secrets manager at runtime.
+- Limitations / opposing findings: Organizational guidance for services and pipelines; applied here only to the rule that portable configuration must never carry a secret.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: Refusing secrets at the data-structure boundary is more reliable than trusting every caller.
+- Alternatives: Rely on callers and later redaction only (rejected: defence in depth).
+- Test: tests/unit/test_provider_profile.cpp secretsEmailsAndPathsAreRefused, jsonRoundTripAndNoSecrets; tests/qt/test_provider_profiles_store.cpp registryRoundTripWithoutSecrets.
+- Decision: MG-483: provider profiles and the references stored with songs refuse key-, token- and e-mail-shaped values and credential-named fields by construction; keys stay in the Windows Credential Manager (MG-169).
+- Informs: MG-483
+
+
+**S406** Anthropic (living document). *Choosing the right model*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/about-claude/models/choosing-a-model>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-484 research)).
+
+- Claim (Sections 'Establish key criteria' and 'Combine models'): Choosing a model balances capabilities, speed and cost (and effort on supporting models); multi-model setups pair lower-cost models for bulk work with a stronger model for harder decisions, for example an orchestrator delegating to lower-cost workers.
+- Limitations / opposing findings: Vendor guide for Claude models only; says nothing about local models or musical tasks; no routing quality claim is derived from it.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Roles differ in what they need from a model, so per-role selection is useful; recording profile and model keeps provenance truthful.
+- Alternatives: One provider per session (rejected: owner-approved per-agent choice); automatic app-side routing (rejected: hidden choices and spending).
+- Test: tests/unit/test_role_routing.cpp precedenceAndSources, dispatchUsesChosenProfileAndRecordsIt.
+- Decision: MG-484: the musician selects a provider profile (Claude, local Qwen) or offline per composer role with per-task overrides; every dispatch records the exact profile and model so choices can be compared honestly.
+- Informs: MG-484
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -1518,6 +1606,9 @@ language features; counted separately from the Round 2 totals above. Feature not
 | MG-311 | S387, S388, S382 |
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S385, S386, S396, S397, S398 |
+| MG-482 | S400, S401, S402, S403 |
+| MG-483 | S404, S405, S403 |
+| MG-484 | S406, S400 |
 
 ## Excluded candidates (not counted)
 

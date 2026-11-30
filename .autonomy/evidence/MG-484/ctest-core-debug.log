@@ -1,0 +1,61 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a83e7789af020ed29/build/windows-msvc-core
+      Start 215: core.regression_repin_clean
+      Start   4: core.mcp_standalone
+      Start  21: core.orchestration_standalone
+      Start   2: core.mgl_standalone
+      Start 214: core.regression_selftest
+      Start 213: core.regression_library
+      Start  25: core.evaluation_standalone
+      Start  24: core.cloud_regression
+      Start 114: core.metric_baseline
+      Start  45: core.visual_feed
+      Start  22: core.composer_workbench_standalone
+      Start  23: core.provider_ops
+      Start  36: core.strategy_browser
+      Start  30: core.generator_pipeline
+      Start 116: core.metric_catalog_target
+      Start 220: core.regression_check_missing_pins
+ 1/28 Test #215: core.regression_repin_clean ..........   Passed    0.56 sec
+      Start 218: core.regression_repin_new
+ 2/28 Test  #23: core.provider_ops ....................   Passed    0.15 sec
+      Start 216: core.regression_repin_no_reason
+ 3/28 Test  #22: core.composer_workbench_standalone ...   Passed    0.20 sec
+      Start 217: core.regression_repin_empty_reason
+ 4/28 Test #220: core.regression_check_missing_pins ...   Passed    0.03 sec
+      Start 229: core.planner_inline_forms
+ 5/28 Test #216: core.regression_repin_no_reason ......   Passed    0.08 sec
+ 6/28 Test #217: core.regression_repin_empty_reason ...   Passed    0.08 sec
+ 7/28 Test  #36: core.strategy_browser ................   Passed    0.19 sec
+ 8/28 Test  #24: core.cloud_regression ................   Passed    0.41 sec
+      Start  29: core.key_accounts
+      Start   1: core.standalone
+      Start 230: core.quality_probe
+      Start 237: core.fluidsynth_standalone
+ 9/28 Test #114: core.metric_baseline .................   Passed    0.59 sec
+      Start   3: core.provider_routing
+10/28 Test  #45: core.visual_feed .....................   Passed    0.59 sec
+11/28 Test  #30: core.generator_pipeline ..............   Passed    0.41 sec
+12/28 Test #229: core.planner_inline_forms ............   Passed    0.31 sec
+13/28 Test #116: core.metric_catalog_target ...........   Passed    0.37 sec
+14/28 Test  #29: core.key_accounts ....................   Passed    0.25 sec
+15/28 Test   #1: core.standalone ......................   Passed    0.20 sec
+16/28 Test #230: core.quality_probe ...................   Passed    0.16 sec
+      Start 115: core.metric_freeze_refuses
+17/28 Test #237: core.fluidsynth_standalone ...........   Passed    0.12 sec
+18/28 Test   #3: core.provider_routing ................   Passed    0.04 sec
+19/28 Test #115: core.metric_freeze_refuses ...........   Passed    0.01 sec
+20/28 Test  #25: core.evaluation_standalone ...........   Passed    1.37 sec
+21/28 Test #213: core.regression_library ..............   Passed    4.96 sec
+22/28 Test #218: core.regression_repin_new ............   Passed    5.03 sec
+      Start 219: core.regression_repin_exists
+23/28 Test #219: core.regression_repin_exists .........   Passed    0.03 sec
+24/28 Test   #2: core.mgl_standalone ..................   Passed    9.08 sec
+25/28 Test #214: core.regression_selftest .............   Passed    9.51 sec
+26/28 Test  #21: core.orchestration_standalone ........   Passed   11.39 sec
+27/28 Test   #4: core.mcp_standalone ..................   Passed   16.22 sec
+      Start  48: core.production_midi
+28/28 Test  #48: core.production_midi .................   Passed    0.20 sec
+
+100% tests passed out of 28
+
+Total Test time (real) =  16.50 sec

@@ -28,5 +28,26 @@
     {"id": "cli-links-core-only", "targets": ["midigenesis"], "forbid": ["^Qt6?::", "^mg_qtsupport$", "^mg_gui$"], "transitive": true, "adr": "0006-cli-and-studio-composition"},
     {"id": "toolservice-links-no-studio", "targets": ["midigenesis_mcp"], "forbid": ["^mg_gui$", "^Qt6?::Widgets$", "^Qt6?::Gui$"], "transitive": true, "adr": "0005-mcp-tool-service-process"},
     {"id": "service-links-no-studio", "targets": ["mg_qtsupport"], "forbid": ["^mg_gui$", "^Qt6?::Widgets$"], "transitive": true, "adr": "0004-provider-transport-in-service-layer"}
+  ],
+  "construct_rules": [
+    {"id": "provider-adapter-factory-only", "paths": ["src", "tests/tools"],
+     "allow": ["src/qt/provider_factory.cpp", "src/qt/claude.cpp", "src/qt/llm.cpp"],
+     "patterns": [
+       "\\b(?:ClaudeMessagesProvider|OpenAiCompatibleProvider)\\s+[A-Za-z_]\\w*\\s*[({;]",
+       "\\b(?:ClaudeMessagesProvider|OpenAiCompatibleProvider)\\s*[({]",
+       "\\bnew\\s+(?:[A-Za-z_]\\w*::)*(?:ClaudeMessagesProvider|OpenAiCompatibleProvider)\\b",
+       "make_(?:shared|unique)\\s*<\\s*(?:[A-Za-z_]\\w*::)*(?:ClaudeMessagesProvider|OpenAiCompatibleProvider)\\b"
+     ],
+     "adr": "0007-unified-provider-factory"},
+    {"id": "network-objects-transport-only", "paths": ["src", "include", "tests/tools"],
+     "allow": ["src/qt/llm.cpp"],
+     "patterns": [
+       "\\b(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\s+[A-Za-z_]\\w*\\s*[({;=]",
+       "\\b(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\s*[({]",
+       "\\bnew\\s+(?:[A-Za-z_]\\w*::)*(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\b",
+       "make_(?:shared|unique)\\s*<\\s*(?:[A-Za-z_]\\w*::)*(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\b"
+     ],
+     "skip_preprocessor": true,
+     "adr": "0007-unified-provider-factory"}
   ]
 }

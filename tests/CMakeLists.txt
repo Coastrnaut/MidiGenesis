@@ -13,6 +13,13 @@ mg_apply_flags(mgl_core_check)
 add_test(NAME core.mgl_standalone COMMAND mgl_core_check)
 set_tests_properties(core.mgl_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_check: OK")
 
+# MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
+add_executable(provider_routing_check core_standalone/provider_routing_check.cpp)
+target_link_libraries(provider_routing_check PRIVATE mg_core)
+mg_apply_flags(provider_routing_check)
+add_test(NAME core.provider_routing COMMAND provider_routing_check)
+set_tests_properties(core.provider_routing PROPERTIES PASS_REGULAR_EXPRESSION "provider_routing_check: OK")
+
 # MG-182+: Qt-free MCP tool-service check (protocol, registry, server, workspace), every preset incl. core-only.
 add_executable(mcp_core_check core_standalone/mcp_check.cpp)
 target_link_libraries(mcp_core_check PRIVATE mg_mcp)
