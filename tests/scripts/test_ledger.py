@@ -114,6 +114,13 @@ class LedgerValidatorTest(unittest.TestCase):
         expected_last = f"MG-{int(last.split('-')[1]) + 1:03d}"
         self.assertIn(f"MG-001..{expected_last}", self.validate().stdout)
 
+    def test_round3_dependency_and_new_pending_ids(self):
+        ids = [f["id"] for f in self.d["features"]]
+        self.assertEqual(ids, [f"MG-{i:03d}" for i in range(1, 582)])
+        self.assertEqual(self.d["features"][301]["predecessors"], ["MG-301"])
+        self.d["features"][301]["predecessors"] = ["MG-300"]
+        self.assertIn("differ from plan", self.validate().stdout)
+
     def test_set_refuses_and_preserves_state(self):
         self.write()
         r = run(self.ledger, "set", "MG-005", "pass")

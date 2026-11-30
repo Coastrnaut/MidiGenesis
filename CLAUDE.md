@@ -1,6 +1,6 @@
 # MidiGenesis — agent runbook
 
-Authoritative scope: `autocreator.md` (301 cumulative; 165 active round-2 features, MG-137..MG-301; 136 historical records preserved). Constitution: `.specify/memory/constitution.md`.
+Authoritative scope: `autocreator.md` (581 cumulative; MG-302..MG-581 are the 280 Round 3 features; first 301 records preserved; archived plans in docs/archive/). Complete MG-301 if pending before MG-302. Constitution: `.specify/memory/constitution.md`.
 Execution ledger: `.autonomy/ledger.json` (validate with `python scripts/ledger.py validate`).
 After every ledger update regenerate `python -I scripts/feature_evidence.py` and `python scripts/ledger.py owner-review --write` (CTest `governance.owner_review` fails when stale).
 
@@ -42,6 +42,13 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   block on CI before continuing work.
 - **Clean up after agents**: once an agent's branch is merged into main, remove its worktree
   (`git worktree remove`) and delete its branch (`git branch -d`), after verifying it is merged and clean.
+
+## Round 3 Studio 2.0 rules
+- Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
+- Save prompts/assignments before requests, reserve budget durably, persist every validated musical output/candidate/proposal/decision before display; periodic 10-second checkpoint default. Pause potentially billable work on save failure. Do not auto-resend uncertain requests or automatically contact providers on reopen. Raw transcripts opt-in redacted DPAPI encryption, excluded from portable archive by default; deletion must not remove musical work. No credentials in workspace.
+- Guided, collaborative, autonomous modes; autonomous works on a draft branch, explicit user promotion. Provider per role, common consent/budget/privacy/audit pipeline; offline default and no silent fallback. Durable task DAG, real provenance, no invented progress. Preserve existing 20 roles, MGL, MCP and generation/evaluation engine.
+- Qt Widgets, AI-first and professional workspace modes; custom multi-track color-coded piano roll with active-track editing, ghost layers, noncolor cues, accessible keyboard equivalent, raster fallback and measured optional GPU acceleration. Research HCI/DAWs/AI co-creation, verify fault injection, usability and performance; no fabricated listening or human evidence. Read the active AutoCreator in full.
+- Do not re-append the 280 entries. Preserve prior records and round-specific reports; if MG-301 is pending use its archived spec and scope (first 301 entries) for final reconciliation. If concurrent agents have unpublished work, coordinate and merge without overwriting their valid evidence; lead serializes ledger writes.
 
 ## Build
 ```powershell
