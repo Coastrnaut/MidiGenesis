@@ -6,6 +6,7 @@
 #include <random>
 #include <string>
 
+#include "../support/mcp_fuzz.h"
 #include "../support/mcp_test_support.h"
 #include "../support/mcp_workspace_fixture.h"
 #include "midigenesis/generators/math.h"
@@ -13,6 +14,7 @@
 #include "midigenesis/mcp/host_config.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/protocol.h"
+#include "midigenesis/mcp/quotas.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -413,6 +415,30 @@ int stepMg198() {
     return 0;
 }
 
+int stepMg199() {
+    namespace mcp = mg::mcp;
+    const auto st = mgtest::fuzzAllTools(199, 8, std::chrono::milliseconds(2000));
+    for (std::size_t i = 0; i < st.failures.size() && i < 10; ++i) std::fprintf(stderr, "MG-199 fuzz failure: %s\n", st.failures[i].c_str());
+    CHECK(st.failures.empty());
+    CHECK(st.tools == mcp::builtinRegistry().size() && st.calls == st.tools * 8);
+    mcp::QuotaPolicy q;
+    q.sessionPerMinute = 60;
+    q.sessionBurst = 2;
+    q.sessionTotal = 3;
+    mcp::QuotaTracker t(q);
+    const auto t0 = std::chrono::steady_clock::time_point{} + std::chrono::hours(1);
+    const std::string sid = "s_x";
+    CHECK(t.admit(10, &sid, t0).allowed && t.admit(10, &sid, t0).allowed);
+    const auto limited = t.admit(10, &sid, t0);
+    CHECK(!limited.allowed && limited.code == "mcp.quota.rate_limited" && limited.retryAfterMs == 1000);
+    CHECK(t.admit(10, &sid, t0 + std::chrono::seconds(1)).allowed);
+    CHECK(t.admit(10, &sid, t0 + std::chrono::seconds(9)).code == "mcp.quota.session_exhausted");
+    CHECK(t.admit(q.maxArgumentBytes + 1, nullptr, t0).code == "mcp.quota.arguments_too_large");
+    std::printf("MG-199 fuzz/quotas: %zu tools x 8 seeded argument sets, %zu ok, %zu typed errors, 0 failures; quota oracle ok\n",
+                st.tools, st.okResults, st.toolErrors);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -434,6 +460,7 @@ int main() {
         if (int rc = stepMg196()) return rc;
         if (int rc = stepMg197()) return rc;
         if (int rc = stepMg198()) return rc;
+        if (int rc = stepMg199()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;

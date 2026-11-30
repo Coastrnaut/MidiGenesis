@@ -50,7 +50,7 @@ struct AuditEntry {
     std::string tool;        // registered name, or the requested name clipped to 64 bytes for unknown tools
     std::string sideEffect;  // read_only | candidate_write | project_mutation | export | "" (unknown tool)
     std::vector<std::string> capabilities;
-    std::string decision;    // allowed | denied | unknown_tool
+    std::string decision;    // allowed | denied | unknown_tool | throttled (MG-199 quotas)
     std::string outcome;     // ok | error | not_run
     std::int64_t durationMs = 0;
 };

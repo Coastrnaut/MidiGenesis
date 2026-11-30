@@ -1,0 +1,71 @@
+# MG-199 red phase (test-first): test_mcp_fuzz, test_mcp_quotas, tests/support/mcp_fuzz.h, the adversarial fixture and the MG-199 mcp_check step written; quotas stubbed (admit everything, no workspace.quota tool), registry errors untyped
+# source revision: b367193a19d5820a06498942e9155b30e9bd5b84 (+ uncommitted MG-199 test files)
+# commands: cmake --build --preset windows-msvc-release -j 16 --target test_mcp_fuzz test_mcp_quotas mcp_core_check; test_mcp_quotas.exe; test_mcp_fuzz.exe; mcp_core_check.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_core.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_mcp.lib
+  test_mcp_fuzz.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\Release\test_mcp_fuzz.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_core.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_mcp.lib
+  test_mcp_quotas.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\Release\test_mcp_quotas.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_core.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_mcp.lib
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\Release\mcp_core_check.exe
+# build exit code: 0
+********* Start testing of TestMcpQuotas *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestMcpQuotas::initTestCase()
+PASS   : TestMcpQuotas::defaultsAreDocumented()
+FAIL!  : TestMcpQuotas::burstAndRefill() 'r["isError"].asBool()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_quotas.cpp(73) : failure location
+FAIL!  : TestMcpQuotas::sessionTotal() Compared values are not the same
+   Actual   (r["structuredContent"]["session"]["calls_used"].asInt()): 0
+   Expected (std::int64_t{admitted})                                 : 1
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_quotas.cpp(97) : failure location
+FAIL!  : TestMcpQuotas::serverBucketAcrossSessions() Compared values are not the same
+   Actual   (ok): 10
+   Expected (3) : 3
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_quotas.cpp(127) : failure location
+FAIL!  : TestMcpQuotas::argumentsTooLarge() 'Harness::text(r).rfind("mcp.quota.arguments_too_large: ", 0) == 0' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_quotas.cpp(134) : failure location
+FAIL!  : TestMcpQuotas::refusalsRunNothingAndAreAudited() 'r["isError"].asBool()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_quotas.cpp(150) : failure location
+FAIL!  : TestMcpQuotas::deniedCallsConsumeNothing() Compared values are not the same
+   Actual   (q["structuredContent"]["session"]["calls_used"].asInt()): 0
+   Expected (std::int64_t{1})                                        : 1
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_quotas.cpp(170) : failure location
+FAIL!  : TestMcpQuotas::quotaToolReports() Compared values are not the same
+   Actual   (s["policy"]["session_total"].asInt()): 0
+   Expected (std::int64_t{5000})                  : 5000
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_quotas.cpp(179) : failure location
+PASS   : TestMcpQuotas::trackerPrunesClosedSessions()
+PASS   : TestMcpQuotas::cleanupTestCase()
+Totals: 4 passed, 7 failed, 0 skipped, 0 blacklisted, 78ms
+********* Finished testing of TestMcpQuotas *********
+# test_mcp_quotas exit code: 7
+********* Start testing of TestMcpFuzz *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestMcpFuzz::initTestCase()
+QINFO  : TestMcpFuzz::everyToolSurvivesFuzzing() fuzz: 69 tools, 3312 calls, 602 ok results, 2710 typed tool errors, 0 protocol errors, 1 s
+FAIL!  : TestMcpFuzz::everyToolSurvivesFuzzing() 'st.failures.empty()' returned FALSE. (arrangement.apply: untyped error: invalid arguments for arrangement.apply
+/base_revision: string longer than maxLength 67
+arrangement.apply: untyped error: invalid arguments for arrangement.apply
+/base_revision: expected string, got null
+arrangement.apply: untyped error: invalid arguments for arrangement.apply
+/zz_unexpected: unknown property
+arrangement.apply: untyped error: invalid arguments for arrangement.apply
+/base_revision: expected string, got array
+... (failure list truncated)
+PASS   : TestMcpFuzz::initTestCase()
+FAIL!  : TestMcpFuzz::everyToolSurvivesFuzzing() 'st.failures.empty()' returned FALSE. (arrangement.apply: untyped error: invalid arguments for arrangement.apply
+PASS   : TestMcpFuzz::fuzzIsReproducible()
+FAIL!  : TestMcpFuzz::adversarialFixture() 'mgtest::typedErrorText(text)' returned FALSE. (nested arrays where a string is expected: invalid arguments for mgl.validate
+FAIL!  : TestMcpFuzz::timeoutFixture() 'text.rfind("mcp.tool.timeout: ", 0) == 0' returned FALSE. (tool exceeded its time budget; retry with a smaller request
+FAIL!  : TestMcpFuzz::registryErrorsAreTyped() 'bad->text.rfind("mcp.tool.invalid_arguments: ", 0) == 0' returned FALSE. (invalid arguments for metrics.catalog
+PASS   : TestMcpFuzz::cleanupTestCase()
+Totals: 3 passed, 4 failed, 0 skipped, 0 blacklisted, 1091ms
+# test_mcp_fuzz exit code: 4
+MG-195 export: refused without the user's grant; MIDI 375 bytes, MusicXML and preview returned as content
+MG-196 permissions: default read-only policy denies candidate writes, audit 2 calls, forbidden words refused
+MG-197 resources/prompts: capabilities announced, 4 resources, guide equals the MGL reference, injected marker escaped
+MG-198 host config: Claude Code/Desktop documents generated, 56 default-grant tools in host form, relative path refused
+# mcp_core_check exit code: 1
