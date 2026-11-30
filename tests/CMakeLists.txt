@@ -135,6 +135,13 @@ mg_apply_flags(workspace_schema_core_check)
 add_test(NAME core.workspace_schema_standalone COMMAND workspace_schema_core_check)
 set_tests_properties(core.workspace_schema_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_check: OK")
 
+# MG-320: Qt-free canonical revision envelope check (canonical bytes, golden hash, invariants, no recompilation), every preset.
+add_executable(workspace_envelope_core_check core_standalone/workspace_envelope_check.cpp)
+target_link_libraries(workspace_envelope_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_envelope_core_check)
+add_test(NAME core.workspace_envelope_standalone COMMAND workspace_envelope_core_check)
+set_tests_properties(core.workspace_envelope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -469,6 +476,10 @@ if(Python3_FOUND)
     # MG-319: independent SQLite oracle (Python sqlite3, test-time only) executes the schema, seed and negative fixtures.
     add_test(NAME governance.workspace_schema_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_schema.py")
     set_tests_properties(governance.workspace_schema_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_oracle: OK")
+    # MG-320: independent hash oracle (Python hashlib) over the envelope components dumped by the core check.
+    add_test(NAME governance.workspace_envelope_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.py"
+             $<TARGET_FILE:workspace_envelope_core_check> "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
+    set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
     # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
     # pending features are listed as next actions and only integrity errors fail)
     add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")
