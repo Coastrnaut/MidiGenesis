@@ -1,0 +1,120 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\Debug\sample_extension.exe
+  ai.cpp
+  audit.cpp
+  budget.cpp
+  keyfile.cpp
+  privacy.cpp
+  provider.cpp
+  resilience.cpp
+  stream.cpp
+  structured.cpp
+  toolloop.cpp
+  analysis.cpp
+  calibration.cpp
+  diversity.cpp
+  evaluation_view.cpp
+  listening.cpp
+  localization.cpp
+  metric_audio.cpp
+  metric_catalog.cpp
+  metric_development.cpp
+  metric_expressive.cpp
+  Generating Code...
+  Compiling...
+  metric_form.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_validity.cpp
+  metric_voice.cpp
+  preference.cpp
+  ranking.cpp
+  structure_adherence.cpp
+  campaign.cpp
+  comparative_benchmark.cpp
+  critic_guided.cpp
+  diversity_search.cpp
+  evolution.cpp
+  Generating Code...
+  Compiling...
+  lab.cpp
+  local_refinement.cpp
+  staged_campaign.cpp
+  audio.cpp
+  package.cpp
+  bass_specialist.cpp
+  counterpoint_specialist.cpp
+  expression_specialist.cpp
+  harmony_specialist.cpp
+  lead_composer.cpp
+  melody_specialist.cpp
+  orchestrator.cpp
+  percussion_specialist.cpp
+  rhythm_specialist.cpp
+  role.cpp
+  specialist_util.cpp
+  theorist.cpp
+  transition_specialist.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_core.lib
+  orchestration_check.cpp
+  provider_ops_check.cpp
+  baseline_tool.cpp
+  main.cpp
+  regression_tool.cpp
+  evaluation_check.cpp
+  validity_tool.cpp
+  metric_tool.cpp
+  key_accounts_check.cpp
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  profile_tool.cpp
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  arrangement_tools.cpp
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\compare_tool.exe
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\study_tool.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\key_accounts_check.exe
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\provider_ops_check.exe
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\evaluation_core_check.exe
+  edit_tools.cpp
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\validity_tool.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\orchestration_core_check.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\regression_tool.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\profile_tool.exe
+  evaluation_tools.cpp
+  evolution_tools.cpp
+  export_tools.cpp
+  generator_tools.cpp
+  harmony_tools.cpp
+  inspection_tools.cpp
+  melody_tools.cpp
+  mgl_tools.cpp
+  music_context.cpp
+  permissions.cpp
+  resources.cpp
+  rhythm_tools.cpp
+  server.cpp
+  tool_registry.cpp
+  workspace.cpp
+  workspace_tools.cpp
+  Generating Code...
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  main.cpp
+  mcp_check.cpp
+  mcp_export_dump.cpp
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mcp_export_dump.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
