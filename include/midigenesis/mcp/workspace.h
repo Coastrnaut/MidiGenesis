@@ -13,6 +13,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -57,6 +58,14 @@ struct Candidate {
     mgl::Project project;
     std::string revision;
     mgl::ScoreDiff diff;
+    std::string parentCandidateId;  // MG-194: candidate the transaction was applied to; empty = the opened project
+    std::string transactionJson;    // MG-194: compact MGL patch JSON that produced this candidate
+};
+
+// MG-194 undo receipt: the state a removed candidate was derived from.
+struct UndoReceipt {
+    std::string parentCandidateId;  // empty = the opened project
+    std::string restoredRevision;   // equals the removed candidate's base revision
 };
 
 struct Session {
@@ -64,6 +73,8 @@ struct Session {
     std::map<std::string, ProjectEntry> projects;   // by project id
     std::map<std::string, OpenProject> open;        // by project id
     std::map<std::string, Candidate> candidates;    // by candidate id
+    // MG-196: capabilities this session is restricted to (set by the embedding application); empty optional = no restriction.
+    std::optional<std::set<std::string, std::less<>>> restriction;
 };
 
 class WorkspaceSessions {
@@ -88,6 +99,14 @@ public:
     Result<const Candidate*> createCandidate(const std::string& sessionId, const std::string& projectId,
                                              const mgl::Transaction& tx, const std::string& fromCandidate = {});
     Status discardCandidate(const std::string& sessionId, const std::string& candidateId);
+    // MG-194: removes the newest step of a candidate chain. Refusals (nothing removed): mcp.workspace.unknown_session,
+    // mcp.workspace.unknown_candidate, mcp.edit.stale_revision (expectedRevision differs from the candidate's revision),
+    // mcp.edit.has_descendants (another candidate was derived from it).
+    // MG-196: restricts one session to `capabilities` (closed set; workspace.session and audit.read are always kept). Calls naming
+    // the session get the server grants intersected with this set (narrowing only). Errors: mcp.workspace.unknown_session,
+    // mcp.permission.unknown_capability.
+    Status restrictSession(const std::string& sessionId, const std::vector<std::string>& capabilities);
+    Result<UndoReceipt> undoCandidate(const std::string& sessionId, const std::string& candidateId, const std::string& expectedRevision);
 
     // True when `file` (canonicalized) lies inside one of the roots.
     bool insideRoots(const std::filesystem::path& file) const;

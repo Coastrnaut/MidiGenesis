@@ -10,6 +10,7 @@
 #include <sstream>
 #include <system_error>
 
+#include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 
@@ -226,6 +227,8 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.revision = receipt.afterRevision;
     c.diff = receipt.diff;
     c.project = std::move(work);
+    c.parentCandidateId = fromCandidate;
+    c.transactionJson = mgl::transactionToJson(tx).dump();
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
     (void)ok;
     return &it->second;
@@ -236,6 +239,39 @@ Status WorkspaceSessions::discardCandidate(const std::string& sessionId, const s
     if (!s) return Status::fail("mcp.workspace.unknown_session", "unknown or closed session");
     if (!s->candidates.erase(candidateId)) return Status::fail("mcp.workspace.unknown_candidate", "unknown candidate id in this session");
     return okStatus();
+}
+
+Status WorkspaceSessions::restrictSession(const std::string& sessionId, const std::vector<std::string>& capabilities) {
+    Session* s = session(sessionId);
+    if (!s) return Status::fail("mcp.workspace.unknown_session", "unknown or closed session");
+    std::set<std::string, std::less<>> r{"audit.read", "workspace.session"};
+    for (const auto& c : capabilities) {
+        if (std::find(capabilitySet().begin(), capabilitySet().end(), c) == capabilitySet().end())
+            return Status::fail("mcp.permission.unknown_capability", "unknown capability");
+        r.insert(c);
+    }
+    s->restriction = std::move(r);
+    return okStatus();
+}
+
+Result<UndoReceipt> WorkspaceSessions::undoCandidate(const std::string& sessionId, const std::string& candidateId,
+                                                     const std::string& expectedRevision) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    auto it = s->candidates.find(candidateId);
+    if (it == s->candidates.end()) return Error{"mcp.workspace.unknown_candidate", "unknown candidate id in this session"};
+    if (it->second.revision != expectedRevision)
+        return Error{"mcp.edit.stale_revision", "the candidate's revision is not the expected revision; nothing was undone"};
+    for (const auto& [id, other] : s->candidates) {
+        (void)id;
+        if (other.parentCandidateId == candidateId)
+            return Error{"mcp.edit.has_descendants", "other candidates were derived from this candidate; undo them first"};
+    }
+    UndoReceipt r;
+    r.parentCandidateId = it->second.parentCandidateId;
+    r.restoredRevision = it->second.baseRevision;
+    s->candidates.erase(it);
+    return r;
 }
 
 }  // namespace mg::mcp

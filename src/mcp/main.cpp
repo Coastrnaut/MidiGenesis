@@ -41,7 +41,7 @@ void logLine(mg::mcp::LogLevel level, const std::string& text) {
 
 void usage() {
     std::fprintf(stderr,
-                 "usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]...\n"
+                 "usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]\n"
                  "       midigenesis_mcp --version\n"
                  "MCP stdio server (revisions 2026-07-28 and 2025-11-25). Reads JSON-RPC from stdin, writes responses to\n"
                  "stdout, logs to stderr, exits at end of input.\n");
@@ -76,6 +76,15 @@ int main(int argc, char** argv) {
             options.logLevel = mcp::LogLevel::Error;
         } else if (a == "--root" && i + 1 < argc) {
             workspaceConfig.roots.emplace_back(std::filesystem::path(argv[++i]));
+        } else if (a == "--grant" && i + 1 < argc) {
+            const std::string cap = argv[++i];
+            // MG-196: only launch-grantable capabilities (candidate.write, export.render); project.mutate and anything else
+            // (including any shell, file, network or credential name, which the closed set never contains) is a usage error.
+            if (!options.permissions.grantFromLaunch(cap).ok()) {
+                std::fprintf(stderr, "midigenesis_mcp: --grant accepts candidate.write or export.render (got '%.64s')\n", cap.c_str());
+                usage();
+                return 2;
+            }
         } else {
             std::fprintf(stderr, "midigenesis_mcp: unknown argument '%.64s'\n", a.c_str());
             usage();
@@ -98,6 +107,9 @@ int main(int argc, char** argv) {
     };
     mcp::McpServer server(mcp::builtinRegistry(), options);
     say(mcp::LogLevel::Info, "ready (stdio; " + std::to_string(server.registry().size()) + " tools, " + std::to_string(sessions->roots().size()) + " workspace roots)");
+    std::string granted;
+    for (const auto& c : server.permissions().grants()) granted += (granted.empty() ? "" : " ") + c;
+    say(mcp::LogLevel::Info, "granted capabilities: " + granted);
 
     std::string line;
     bool overflow = false;
