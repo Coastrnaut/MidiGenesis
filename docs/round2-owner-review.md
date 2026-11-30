@@ -24,9 +24,8 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-142 | real CI and MusicXML validation | blocked | Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made. |
 | MG-286 | real model and human comparison | pending | Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181. |
 | MG-294 | real speaker and approved instrument validation | pending | Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session). |
-| MG-295 | actual DAW import | pending | not started |
-| MG-298 | real authorized Claude smoke | pending | not started |
-| MG-299 | clean Windows VM | pending | not started |
+| MG-295 | actual DAW import | pending | Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md). |
+| MG-299 | clean Windows VM | pending | Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step). |
 
 ## Autonomous decisions recorded in the ledger
 
@@ -167,4 +166,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-294 (Instrument preview): divergence: Built and gated independently of MG-293 (composer workbench, in progress): the sampled FluidSynth backend touches playback/export and its own preview dock, not the workbench.
 - MG-296 (VisualCore/projectM interchange): divergence: Built and gated independently of MG-295 (MIDI production, in progress): the visual feed and projectM host do not depend on articulation/controller-lane export.
 
-Totals: 2 blocked feature(s), 13 real-validation sub-gate(s) awaiting the owner, 134 recorded decision(s).
+Totals: 2 blocked feature(s), 12 real-validation sub-gate(s) awaiting the owner, 134 recorded decision(s).
