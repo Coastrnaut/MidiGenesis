@@ -1,0 +1,20 @@
+{
+ "format": "mg.controller_lanes",
+ "version": 1,
+ "lanes": [
+  {
+   "track": 1,
+   "target": "cc:1",
+   "points": [
+    {
+     "tick": 480,
+     "value": 0
+    },
+    {
+     "tick": 480,
+     "value": 5
+    }
+   ]
+  }
+ ]
+}

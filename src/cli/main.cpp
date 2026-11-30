@@ -16,6 +16,7 @@
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/genre_profiles.h"
 
 #include "midigenesis/export/visual.h"
@@ -60,6 +61,7 @@ int usage() {
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
+                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]\n"
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
@@ -414,6 +416,51 @@ int cmdStrategies(const Args& a) {
 }
 
 // MG-256: preview one strategy on the catalog fixture context (D minor, 128 BPM, 4/4, i-VI-III-VII) and export it.
+// MG-295: production MIDI folder (song + per-track stems sharing the conductor, stems.json, DAW import checklist).
+int cmdMidiExport(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("dir") || a.get("dir") == "true") return usage();
+    for (const char* k : {"name", "articulations", "lanes"})
+        if (a.has(k) && (a.get(k).empty() || a.get(k) == "true")) return usage();
+    for (const auto& [k, v] : a.opts)
+        if (k != "dir" && k != "name" && k != "articulations" && k != "lanes" && k != "exclude-muted") return usage();
+    auto c = loadAny(a.positional[0]);
+    if (!c) return fail(4, c.error().message);
+    exporter::ProductionOptions o;
+    const int ppq = c.value().timeMap.ppq();
+    const std::string art = a.get("articulations", "none");
+    const auto builtins = exporter::builtinArticulationProfiles();
+    if (std::find(builtins.begin(), builtins.end(), art) != builtins.end() || art.find_first_of("/\\.") == std::string::npos) {
+        auto m = exporter::builtinArticulationMap(art, ppq);
+        if (!m) return fail(5, "[" + m.error().code + "] " + m.error().message);
+        o.articulation = m.value();
+    } else {
+        auto text = readText(art, exporter::kMaxProductionJsonBytes + 1);
+        if (!text) return fail(3, "[" + text.error().code + "] " + text.error().message);
+        auto m = exporter::parseArticulationMap(text.value(), ppq);
+        if (!m) return fail(5, "[" + m.error().code + "] " + m.error().message);
+        o.articulation = m.value();
+    }
+    if (a.has("lanes")) {
+        auto text = readText(a.get("lanes"), exporter::kMaxProductionJsonBytes + 1);
+        if (!text) return fail(3, "[" + text.error().code + "] " + text.error().message);
+        auto lanes = exporter::parseControllerLanes(text.value(), c.value());
+        if (!lanes) return fail(5, "[" + lanes.error().code + "] " + lanes.error().message);
+        o.lanes = lanes.value();
+    }
+    o.excludeMuted = a.has("exclude-muted");
+    o.name = a.get("name");
+    auto r = exporter::exportProductionMidi(c.value(), a.get("dir"), o);
+    if (!r) {
+        const auto& code = r.error().code;
+        int exitCode = (code == "production.exists" || code == "production.no_parent" || code == "production.io" || code.rfind("io.", 0) == 0) ? 3 : 5;
+        return fail(exitCode, "[" + code + "] " + r.error().message);
+    }
+    const auto& v = r.value();
+    std::cout << "midi-export " << v.directory << " stems=" << v.stems << " excluded=" << v.excluded << " keyswitches=" << v.keyswitches
+              << " lane_events=" << v.laneEvents << " song_sha256=" << v.songSha256 << "\n";
+    return 0;
+}
+
 int cmdPreview(const Args& a) {
     if (a.positional.size() != 1) return usage();
     gen::PreviewRequest r;
@@ -521,6 +568,7 @@ int main(int argc, char** argv) {
         if (cmd == "render") return cmdRender(a);
         if (cmd == "export") return cmdExport(a);
         if (cmd == "av") return cmdAv(a);
+        if (cmd == "midi-export") return cmdMidiExport(a);
         if (cmd == "batch") return cmdBatch(a);
         if (cmd == "campaign") return cmdCampaign(a);
         if (cmd == "reproduce") return cmdReproduce(a);

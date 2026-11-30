@@ -528,6 +528,22 @@ private slots:
         QVERIFY(w.exportBundleTo(d.path(), "unsaved_bundle", bo).ok());
         QCOMPARE(w.library()->rows(), 2);
     }
+    void exportProductionMidi() {  // MG-295: one accessible File action; defaults; project untouched
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        auto* a = w.findChild<QAction*>("actionExportProductionMidi");
+        QVERIFY(a);
+        QVERIFY(!a->text().isEmpty());
+        QVERIFY(!a->statusTip().isEmpty());
+        w.document()->setComposition(gen::composeSong(shortSong()).value(), "t");
+        const auto before = toJson(w.document()->comp()).dump();
+        QVERIFY(w.exportProductionMidiTo(d.path(), "prod").ok());
+        QCOMPARE(toJson(w.document()->comp()).dump(), before);
+        QVERIFY(QFileInfo::exists(d.filePath("prod/prod.mid")));
+        QVERIFY(QFileInfo::exists(d.filePath("prod/stems.json")));
+        QVERIFY(QFileInfo::exists(d.filePath("prod/daw_import_checklist.md")));
+        QVERIFY(!w.exportProductionMidiTo(d.path(), "prod").ok());  // existing folder refused
+    }
     void exportBundleReproducible() {  // MG-103/MG-106: the studio export carries the compose request
         QTemporaryDir d;
         MainWindow w(opts(d));

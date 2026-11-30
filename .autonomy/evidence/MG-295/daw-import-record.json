@@ -1,0 +1,14 @@
+{
+  "feature": "MG-295",
+  "check": "actual DAW import of the production MIDI export",
+  "daw": "Ableton Live 12 Standard (owner)",
+  "status": "pending_human_validation",
+  "procedure": "docs/production/daw-import-checklist.md",
+  "samples_dir": "%USERPROFILE%\\Documents\\MidiGenesis\\MG-295-daw-samples",
+  "samples_committed": false,
+  "checked_by": null,
+  "checked_at": null,
+  "daw_version": null,
+  "observations": [],
+  "note": "Only the owner may set status to passed or failed after importing the samples by hand. Automated tests (oracle.production_midi, oracle.production_midi_fixture) verify the files with an independent reader and are not a DAW import."
+}
