@@ -8,47 +8,48 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion sat
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is every failure class named in the feature (401, 403, 429, 5xx, refusal, overload, invalid JSON, context exhaustion) mapped to a typed kind? [Completeness, Spec §FR-001, §FR-003]
-- [ ] CHK002 Is a remediation hint required for every kind, including the new context-exhausted kind? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are both provider families (Claude, OpenAI-compatible) covered by the mapping requirements? [Coverage, Spec §FR-003]
-- [ ] CHK004 Is the fallback notice content specified (primary failure, answering provider)? [Completeness, Spec §FR-008]
+- [x] CHK001 Is every failure class named in the feature (401, 403, 429, 5xx, refusal, overload, invalid JSON, context exhaustion) mapped to a typed kind? [Completeness, Spec §FR-001, §FR-003]
+- [x] CHK002 Is a remediation hint required for every kind, including the new context-exhausted kind? [Completeness, Spec §FR-002]
+- [x] CHK003 Are both provider families (Claude, OpenAI-compatible) covered by the mapping requirements? [Coverage, Spec §FR-003]
+- [x] CHK004 Is the fallback notice content specified (primary failure, answering provider)? [Completeness, Spec §FR-008]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the backoff formula, including jitter range and seed, stated precisely enough to recompute independently? [Clarity, Spec §FR-005, §FR-005a]
-- [ ] CHK006 Is the context-exhaustion keyword heuristic documented as a heuristic with its exact keywords? [Clarity, Assumptions, research R1]
-- [ ] CHK007 Is the spend-limit message prefix rule unambiguous? [Clarity, Spec §FR-004]
+- [x] CHK005 Is the backoff formula, including jitter range and seed, stated precisely enough to recompute independently? [Clarity, Spec §FR-005, §FR-005a]
+- [x] CHK006 Is the context-exhaustion keyword heuristic documented as a heuristic with its exact keywords? [Clarity, Assumptions, research R1]
+- [x] CHK007 Is the spend-limit message prefix rule unambiguous? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the single-retry-loop decision consistent with MG-176's clarification and default behaviour? [Consistency, Spec §FR-006]
-- [ ] CHK009 Is the historical parser behaviour for `model_context_window_exceeded` reconciled with the typed-failure requirement? [Consistency, Clarifications]
-- [ ] CHK010 Are retryable kinds consistent between the policy defaults, the edge cases and the acceptance scenarios? [Consistency]
+- [x] CHK008 Is the single-retry-loop decision consistent with MG-176's clarification and default behaviour? [Consistency, Spec §FR-006]
+- [x] CHK009 Is the historical parser behaviour for `model_context_window_exceeded` reconciled with the typed-failure requirement? [Consistency, Clarifications]
+- [x] CHK010 Are retryable kinds consistent between the policy defaults, the edge cases and the acceptance scenarios? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can "no silent remote fallback" be measured by request counts at the fallback? [Measurability, Spec §SC-003]
-- [ ] CHK012 Is the failure table size and content fixed before implementation? [Measurability, Spec §SC-001]
+- [x] CHK011 Can "no silent remote fallback" be measured by request counts at the fallback? [Measurability, Spec §SC-003]
+- [x] CHK012 Is the failure table size and content fixed before implementation? [Measurability, Spec §SC-001]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are cancellation interactions with retries and fallback specified? [Coverage, Spec §US3/AC3]
-- [ ] CHK014 Are unknown 4xx/5xx statuses and non-object JSON bodies addressed? [Edge Case]
-- [ ] CHK015 Is ramp-limit 429 handling specified? [Edge Case]
-- [ ] CHK016 Is the case of a server ignoring the error-object convention (plain-text error body) covered? [Gap]
+- [x] CHK013 Are cancellation interactions with retries and fallback specified? [Coverage, Spec §US3/AC3]
+- [x] CHK014 Are unknown 4xx/5xx statuses and non-object JSON bodies addressed? [Edge Case]
+- [x] CHK015 Is ramp-limit 429 handling specified? [Edge Case]
+- [x] CHK016 Is the case of a server ignoring the error-object convention (plain-text error body) covered? [Gap]
 
 ## Non-Functional, Offline and Networking
 
-- [ ] CHK017 Do requirements forbid credentials, prompt text and full bodies in messages and hints? [Security, Spec §FR-002]
-- [ ] CHK018 Is the core/Qt boundary stated for the resilience logic? [Constraint, Spec §FR-009]
-- [ ] CHK019 Is it explicit that no real provider is contacted and real behaviour is validated in MG-181? [Assumption]
+- [x] CHK017 Do requirements forbid credentials, prompt text and full bodies in messages and hints? [Security, Spec §FR-002]
+- [x] CHK018 Is the core/Qt boundary stated for the resilience logic? [Constraint, Spec §FR-009]
+- [x] CHK019 Is it explicit that no real provider is contacted and real behaviour is validated in MG-181? [Assumption]
 
 ## Dependencies, Evidence and Regression
 
-- [ ] CHK020 Are the official sources for status codes, retry headers and backoff ranges recorded with URL and date? [Traceability, research.md]
-- [ ] CHK021 Are historical provider suites named as regression gates? [Coverage, Spec §SC-005, Plan §Gate]
-- [ ] CHK022 Is the threat-register impact (T09 fallback) tied to named tests? [Traceability, Gap]
+- [x] CHK020 Are the official sources for status codes, retry headers and backoff ranges recorded with URL and date? [Traceability, research.md]
+- [x] CHK021 Are historical provider suites named as regression gates? [Coverage, Spec §SC-005, Plan §Gate]
+- [x] CHK022 Is the threat-register impact (T09 fallback) tied to named tests? [Traceability, Gap]
 
 ## Notes
 
 - Generated by `/speckit-checklist`; items are left unchecked for the reviewing lead.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; spot-checked worst-case preflight against every budget dimension with prices only from the user (unknown never shown as zero), bounded retries that never retry spend limits, a visible local-only fallback, no built-in model ids and reasoning text never parsed or stored, redaction with a byte-identical payload preview, and DPAPI-encrypted audits whose replay reproduces the score offline. At integration with MG-172..175: streamed requests are budgeted too (a stream that did not finish is charged its worst case, which never undercounts).
