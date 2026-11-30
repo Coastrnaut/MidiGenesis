@@ -109,6 +109,9 @@ void MainWindow::build() {
     tabifyDockWidget(m, dock(mgl_, tr("MGL plan"), "dockMgl", Qt::RightDockWidgetArea));
     generators_ = new GeneratorBrowserPanel(doc_, opt_.settingsFile, this);  // MG-256: preview never changes doc_; apply is one undo step
     tabifyDockWidget(m, dock(generators_, tr("Generators"), "dockGenerators", Qt::RightDockWidgetArea));
+    // MG-292: provider studio (offline by default; shares this window's consent store; never contacts anything by itself).
+    providerStudio_ = new ProviderStudio(models_, consent_.get(), opt_.settingsFile, this);
+    tabifyDockWidget(m, dock(providerStudio_, tr("Provider studio"), "dockProviderStudio", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);

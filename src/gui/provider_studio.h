@@ -1,0 +1,139 @@
+#pragma once
+// MG-292 Provider studio: one panel for the model provider workflow. Mode (Offline by default, Mock demo, Local server,
+// Claude), consent state and revocation (MG-171), credentials and accounts shown masked only with a manual Switch
+// account (MG-169/MG-172 amendment; automatic failover only on 401/403, never on 429/spend/529), model status with an
+// explicit "Check status" action, cost (user prices, worst-case estimate, session budget; MG-176) and transcript
+// settings (retention off by default, sharing; MG-179).
+//
+// Nothing is contacted on construction, while idle or while settings are edited: the panel has no timers and creates
+// no network object. Every Local/Claude action asks for consent for the exact destination and model first (stricter
+// than the adapter minimum), then runs privacy filter -> budget -> (Claude: account failover) -> adapter. Mock mode
+// uses an in-process scripted provider and is always labelled as not a real model.
+#include <QString>
+#include <QWidget>
+#include <functional>
+#include <optional>
+
+#include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/keyfile.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/studioprefs.h"
+
+class QCheckBox;
+class QComboBox;
+class QDoubleSpinBox;
+class QLabel;
+class QLineEdit;
+class QPushButton;
+class QSpinBox;
+
+namespace mg::gui {
+
+class ModelManager;
+
+class ProviderStudio : public QWidget {
+    Q_OBJECT
+public:
+    enum class Mode { Offline, Mock, Local, Claude };
+    enum class Outcome { Done, Failed, ConsentDeclined, Gated, Mock };
+    using ConsentPrompter = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
+
+    // `models` and `consent` must outlive the panel. `settingsFile` empty = per-user default settings.
+    ProviderStudio(ModelManager* models, qt::ConsentStore* consent, QString settingsFile, QWidget* parent = nullptr);
+
+    static QString modeName(Mode m);  // Offline | Mock (offline demo) | Local server | Claude
+    Mode mode() const;
+    void setMode(Mode m);
+
+    // Default: the MG-171 consent dialog (modal). Declining or closing grants nothing.
+    void setConsentPrompter(ConsentPrompter p) { prompter_ = std::move(p); }
+    // Asked for an attempt over a session budget limit; empty = never (fail closed).
+    void setOverCapApprover(mg::ai::OverCapApprover a) { approver_ = std::move(a); }
+    void setTranscriptDirectory(const QString& dir);
+    QString transcriptDirectory() const { return transcriptDir_; }
+
+    // The only action that may contact a provider; never called by the panel itself.
+    Outcome checkStatus();
+    int consentPrompts() const { return prompts_; }
+    void revokeConsent();     // the current provider's destination and model
+    void revokeAllConsent();
+
+    bool loadKeyFile(const QString& path);
+    bool switchAccount(const QString& selection);  // key-file e-mail or mg::ai::kCredentialManagerAccount
+
+    // Prices per million tokens (blank = unknown) for `model`; false (unchanged) if invalid.
+    bool setPrices(const QString& model, const QString& inputPerMTok, const QString& outputPerMTok, const QString& currency);
+    bool setBudget(int maxRequests, qint64 maxTotalTokens, double maxCost);  // 0 = unlimited; false if out of range
+    bool setTranscriptRetention(int days);                                   // 0 (off) .. 365
+    void setSharing(bool title, bool trackNames);
+    int deleteAllTranscripts();
+    const qt::StudioProviderPrefs& prefs() const { return prefs_; }
+
+    QString statusText() const;
+    QString consentStateText() const;
+    QString credentialText() const;
+    QString costText() const;
+    QString lastCheckText() const { return lastCheck_; }
+    void refresh();
+
+signals:
+    void modeChanged();
+
+private:
+    ModelManager* models_;
+    qt::ConsentStore* consent_;
+    QString settingsFile_;
+    QString transcriptDir_;
+    QString sessionId_;
+    qt::StudioProviderPrefs prefs_;
+    ConsentPrompter prompter_;
+    mg::ai::OverCapApprover approver_;
+    int prompts_ = 0;
+    QString lastCheck_;
+    std::optional<mg::ai::AccountNotice> lastNotice_;
+    // Session usage across checks (the budget applies to the whole studio session).
+    int usedRequests_ = 0;
+    qint64 usedTokens_ = 0;
+    double usedCost_ = 0;
+    int unknownCostAttempts_ = 0;
+
+    QComboBox* mode_ = nullptr;
+    QLabel* status_ = nullptr;
+    QLabel* lastCheckLabel_ = nullptr;
+    QPushButton* check_ = nullptr;
+    QLabel* consentLabel_ = nullptr;
+    QLabel* retentionNote_ = nullptr;
+    QPushButton* revoke_ = nullptr;
+    QPushButton* revokeAll_ = nullptr;
+    QLabel* credentials_ = nullptr;
+    QComboBox* accounts_ = nullptr;
+    QPushButton* switch_ = nullptr;
+    QLineEdit* keyFilePath_ = nullptr;
+    QPushButton* loadKeyFile_ = nullptr;
+    QLineEdit* priceModel_ = nullptr;
+    QLineEdit* inputPrice_ = nullptr;
+    QLineEdit* outputPrice_ = nullptr;
+    QLineEdit* currency_ = nullptr;
+    QPushButton* applyPrices_ = nullptr;
+    QSpinBox* maxRequests_ = nullptr;
+    QSpinBox* maxTokens_ = nullptr;
+    QDoubleSpinBox* maxCost_ = nullptr;
+    QLabel* cost_ = nullptr;
+    QSpinBox* retention_ = nullptr;
+    QCheckBox* shareTitle_ = nullptr;
+    QCheckBox* shareTracks_ = nullptr;
+    QPushButton* deleteTranscripts_ = nullptr;
+    QLabel* transcriptNote_ = nullptr;
+
+    void build();
+    void persist();
+    void setLastCheck(const QString& text);
+    QString currentModel() const;
+    std::optional<qt::ConsentRequest> currentConsentRequest() const;
+    bool ensureConsent(const qt::ConsentRequest& request);
+    Outcome runMock();
+    Outcome runProvider(Mode m);
+    void recordTranscript(const QString& provider, const QString& model, const QString& request, const QString& response);
+};
+
+}  // namespace mg::gui

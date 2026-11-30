@@ -1,0 +1,1735 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>
+  1>
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target fake_fluidsynth
+  1>Automatic MOC and UIC for target fake_fluidsynth_incomplete
+  1>Automatic MOC and UIC for target fake_fluidsynth_old
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\mock_worker.exe
+  1>
+  1>
+  1>Automatic MOC and UIC for target projectm_stub_incomplete
+  1>Automatic MOC and UIC for target projectm_stub
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\sample_extension.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\adversarial_worker.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  fake_fluidsynth.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  fake_fluidsynth.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  fake_fluidsynth.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  projectm_stub.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_genre
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  projectm_stub.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_ranking
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+     Creating library C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc/tests/Debug/projectm_stub.lib and object C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc/tests/Debug/projectm_stub.exp
+  1>Automatic MOC and UIC for target test_spectral_mappings
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_song
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  projectm_stub.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\projectm_stub.dll
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_texture
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_privacy
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+     Creating library C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc/tests/Debug/projectm_stub_incomplete.lib and object C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc/tests/Debug/projectm_stub_incomplete.exp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_catalog
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_counterpoint
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target provider_ops_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/CMakeLists.txt
+  projectm_stub_incomplete.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\projectm_stub_incomplete.dll
+  1>Automatic MOC and UIC for target pipeline_core_check
+  1>Automatic MOC and UIC for target test_mgl_robustness
+  1>Automatic MOC and UIC for target lab_tool
+  1>Automatic MOC and UIC for target test_blind_listening
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_arpeggio_extensions
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_harmony
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+     Creating library C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc/tests/Debug/fake_fluidsynth.lib and object C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc/tests/Debug/fake_fluidsynth.exp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_resilience
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target planner_forms_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target midigenesis
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  fake_fluidsynth.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\tests\fake_fluidsynth\Debug\fake_fluidsynth\fake_fluidsynth.dll
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target quality_probe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_groove
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_rhythm_grammar
+  1>Automatic MOC and UIC for target compare_tool
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_reaction_automata
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_theorist
+  1>Automatic MOC and UIC for target test_core_model
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target fluidsynth_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+     Creating library C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc/tests/Debug/fake_fluidsynth_old.lib and object C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc/tests/Debug/fake_fluidsynth_old.exp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_local_refinement
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+     Creating library C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc/tests/Debug/fake_fluidsynth_incomplete.lib and object C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/build/windows-msvc/tests/Debug/fake_fluidsynth_incomplete.exp
+  lab_tool.cpp
+  1>Automatic MOC and UIC for target test_metric_interval
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  fake_fluidsynth_old.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\tests\fake_fluidsynth\Debug\fake_fluidsynth_old\fake_fluidsynth_old.dll
+  provider_ops_check.cpp
+  pipeline_check.cpp
+  1>Automatic MOC and UIC for target evaluation_core_check
+  1>Automatic MOC and UIC for target test_accompaniment_textures
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_staged_campaign
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_motif
+  1>Automatic MOC and UIC for target test_stochastic_phrases
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  fake_fluidsynth_incomplete.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\tests\fake_fluidsynth\Debug\fake_fluidsynth_incomplete\fake_fluidsynth_incomplete.dll
+  planner_forms_check.cpp
+  1>Automatic MOC and UIC for target test_narrative_energy
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_harmony
+  main.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target profile_tool
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_metric_texture.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target study_tool
+  test_mgl_robustness.cpp
+  1>Automatic MOC and UIC for target test_project
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_stream
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_audit
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target baseline_tool
+  test_catalog.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_rhythm
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_structured
+  1>Automatic MOC and UIC for target test_provider_contract
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_structure_adherence
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/visualhost/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  compare_tool.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_form
+  1>Automatic MOC and UIC for target test_orch_bass
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  evaluation_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target regression_tool
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_theory
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_tool_loop
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  quality_probe.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_security
+  mocs_compilation_Debug.cpp
+  study_tool.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_edit
+  mocs_compilation_Debug.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  fluidsynth_check.cpp
+  1>Automatic MOC and UIC for target test_export
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_metric_interval.cpp
+  1>Automatic MOC and UIC for target test_mgl_preview
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_privacy.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_orch_harmony.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_motif.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_stochastic_phrases.cpp
+  1>Automatic MOC and UIC for target test_bass_interaction
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  baseline_tool.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_campaign
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_stream.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_transition_generation
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\provider_ops_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_structure_adherence.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_theory.cpp
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_structured.cpp
+  mocs_compilation_Debug.cpp
+  test_tool_loop.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_reaction_automata.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_ranking.cpp
+  mocs_compilation_Debug.cpp
+  test_resilience.cpp
+  Generating Code...
+  Generating Code...
+  1>Automatic MOC and UIC for target test_voice_leading
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target validity_tool
+  mocs_compilation_Debug.cpp
+  test_rhythm_grammar.cpp
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\planner_forms_check.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_metric_form.cpp
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\pipeline_core_check.exe
+  mocs_compilation_Debug.cpp
+  mgl_cli.cpp
+  test_orch_rhythm.cpp
+  mocs_compilation_Debug.cpp
+  test_spectral_mappings.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_staged_campaign.cpp
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\quality_probe.exe
+  1>Automatic MOC and UIC for target test_mgl_patch
+  Generating Code...
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\fluidsynth_core_check.exe
+  mocs_compilation_Debug.cpp
+  test_security.cpp
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\evaluation_core_check.exe
+  1>Automatic MOC and UIC for target test_mgl_decompiler
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\lab_tool.exe
+  mocs_compilation_Debug.cpp
+  test_orch_bass.cpp
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\study_tool.exe
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\compare_tool.exe
+  mocs_compilation_Debug.cpp
+  test_transition_generation.cpp
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\baseline_tool.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target visual_feed_check
+  mocs_compilation_Debug.cpp
+  test_orch_genre.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_graph_composition
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_preview.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  validity_tool.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  1>Automatic MOC and UIC for target test_orch_state
+  1>Automatic MOC and UIC for target test_visual
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_campaign.cpp
+  Generating Code...
+  test_metric_texture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_texture.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_mgl_patch.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target test_genre_profiles
+  Generating Code...
+  test_mgl_robustness.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_robustness.exe
+  Generating Code...
+  1>Automatic MOC and UIC for target test_paired_stats
+  mocs_compilation_Debug.cpp
+  test_project.cpp
+  mocs_compilation_Debug.cpp
+  1>
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_catalog.exe
+  test_mgl_harmony.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  1>Automatic MOC and UIC for target catalog_tool
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  test_audit.cpp
+  Generating Code...
+  profile_tool.cpp
+  mocs_compilation_Debug.cpp
+  test_graph_composition.cpp
+  1>Automatic MOC and UIC for target mg_mcp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_mgl_decompiler.cpp
+  test_stochastic_phrases.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_stochastic_phrases.exe
+  test_mgl_motif.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_motif.exe
+  1>Automatic MOC and UIC for target test_evolution
+  Generating Code...
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_theory.exe
+  test_ranking.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_ranking.exe
+  test_stream.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_stream.exe
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\src\gui\Debug\mg_gui.lib
+  test_metric_interval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_interval.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_structure_adherence.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_structure_adherence.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target bench_tool
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_resilience.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_resilience.exe
+  1>Automatic MOC and UIC for target test_audio_listening
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_tool_loop.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_tool_loop.exe
+  test_structured.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_structured.exe
+  mocs_compilation_Debug.cpp
+  test_visual.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_edit.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target midigenesis_visualhost
+  mocs_compilation_Debug.cpp
+  test_bass_interaction.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target test_metric_voice
+  mocs_compilation_Debug.cpp
+  regression_tool.cpp
+  mocs_compilation_Debug.cpp
+  test_orch_state.cpp
+  1>Automatic MOC and UIC for target test_diversity
+  test_privacy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_privacy.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\validity_tool.exe
+  mocs_compilation_Debug.cpp
+  test_reaction_automata.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_reaction_automata.exe
+  test_voice_leading.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_song.cpp
+  test_orch_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_harmony.exe
+  1>Automatic MOC and UIC for target test_generators
+  test_security.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_security.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_genre_profiles.cpp
+  mocs_compilation_Debug.cpp
+  arrangement_tools.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\midigenesis.exe
+  test_rhythm_grammar.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_rhythm_grammar.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/visualhost/CMakeLists.txt
+  test_staged_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_staged_campaign.exe
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_metric_rhythm
+  catalog_tool.cpp
+  1>Automatic MOC and UIC for target test_budget
+  1>Automatic MOC and UIC for target test_arrangement_templates
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/gui/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  visual_feed_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  test_orch_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_rhythm.exe
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_audio_listening.cpp
+  test_spectral_mappings.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_spectral_mappings.exe
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_evolution.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/visualhost/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_expressive
+  test_transition_generation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_transition_generation.exe
+  mocs_compilation_Debug.cpp
+  test_metric_voice.cpp
+  1>Automatic MOC and UIC for target test_mutation_catalog
+  1>Automatic MOC and UIC for target test_counterpoint_expansion
+  1>Automatic MOC and UIC for target midigenesis_studio
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_diversity.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_lab
+  test_metric_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_form.exe
+  test_orch_bass.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_bass.exe
+  Generating Code...
+  1>Automatic MOC and UIC for target test_crossover_catalog
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_mgl_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_preview.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/gui/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  main.cpp
+  bench_tool.cpp
+  test_orch_genre.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_genre.exe
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  test_paired_stats.cpp
+  test_arrangement_templates.cpp
+  1>Automatic MOC and UIC for target test_localization
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_campaign.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\profile_tool.exe
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  edit_tools.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/gui/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_export.cpp
+  mocs_compilation_Debug.cpp
+  test_metric_rhythm.cpp
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  main.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_midi
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_mgl_patch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_patch.exe
+  1>Automatic MOC and UIC for target test_instrument_idioms
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\visual_feed_check.exe
+  mocs_compilation_Debug.cpp
+  test_narrative_energy.cpp
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\regression_tool.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_ast
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target fluidsynth_tool
+  test_counterpoint_expansion.cpp
+  test_lab.cpp
+  test_mutation_catalog.cpp
+  Generating Code...
+  Generating Code...
+  test_audit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_audit.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_project.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_project.exe
+  1>Automatic MOC and UIC for target test_integer_sequences
+  1>Automatic MOC and UIC for target test_mgl_arrangement
+  Generating Code...
+  test_graph_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_graph_composition.exe
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_metric_expressive.cpp
+  Generating Code...
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_generators.cpp
+  1>Automatic MOC and UIC for target test_phrase_architecture
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_edit.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_visual.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\catalog_tool.exe
+  test_mgl_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_harmony.exe
+  test_mgl_decompiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_decompiler.exe
+  1>Automatic MOC and UIC for target test_metric_harmonic
+  1>Automatic MOC and UIC for target test_math
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_provider_contract.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  evaluation_tools.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_localization.cpp
+  mocs_compilation_Debug.cpp
+  fluidsynth_tool.cpp
+  1>Automatic MOC and UIC for target test_metric_catalog
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  test_crossover_catalog.cpp
+  test_instrument_idioms.cpp
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  test_song.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_song.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  Generating Code...
+  test_budget.cpp
+  1>Automatic MOC and UIC for target test_percussion_composition
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_voice_leading.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_voice_leading.exe
+  1>Automatic MOC and UIC for target test_mgl_lexer
+  1>Automatic MOC and UIC for target test_tonal_motion
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_blind_listening.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_orch_state.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_state.exe
+  test_genre_profiles.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_genre_profiles.exe
+  1>Automatic MOC and UIC for target test_comparative_benchmark
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_midi.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_metric_voice.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_voice.exe
+  Generating Code...
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_audio_listening.exe
+  test_bass_interaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_bass_interaction.exe
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_calibration
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_arpeggio_extensions.cpp
+  mocs_compilation_Debug.cpp
+  test_integer_sequences.cpp
+  1>Automatic MOC and UIC for target test_critic_guided
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\bench_tool.exe
+  1>Automatic MOC and UIC for target test_metric_development
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_evolution.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_mgl_ast.cpp
+  mocs_compilation_Debug.cpp
+  test_metric_harmonic.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_paired_stats.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_paired_stats.exe
+  evolution_tools.cpp
+  test_diversity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_diversity.exe
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  1>Automatic MOC and UIC for target test_mgl_semantic
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_metric_groove.cpp
+  mocs_compilation_Debug.cpp
+  test_math.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target core_standalone_check
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_phrase_architecture.cpp
+  Generating Code...
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  midigenesis_visualhost.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\midigenesis_visualhost.exe
+  Generating Code...
+  test_arrangement_templates.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_arrangement_templates.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_arrangement.cpp
+  test_metric_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_rhythm.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\midigenesis_studio.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_lab.exe
+  test_narrative_energy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_narrative_energy.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_expression
+  mocs_compilation_Debug.cpp
+  test_metric_catalog.cpp
+  test_metric_expressive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_expressive.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_calibration.cpp
+  test_critic_guided.cpp
+  1>Automatic MOC and UIC for target test_metric_tension
+  1>Automatic MOC and UIC for target test_mgl_format
+  test_counterpoint_expansion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_counterpoint_expansion.exe
+  test_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_export.exe
+  mocs_compilation_Debug.cpp
+  fluidsynth_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\fluidsynth_tool.exe
+  test_orch_counterpoint.cpp
+  1>Automatic MOC and UIC for target test_dynamical_systems
+  1>Automatic MOC and UIC for target test_mgl_compiler
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_comparative_benchmark.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target test_metric_validity
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_percussion_composition.cpp
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_generators.exe
+  Generating Code...
+  test_mutation_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mutation_catalog.exe
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_metric_development.cpp
+  1>Automatic MOC and UIC for target test_orch_revision
+  1>Automatic MOC and UIC for target test_sandbox
+  1>
+  export_tools.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_netpolicy
+  1>Automatic MOC and UIC for target test_provider_settings
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>
+  1>Automatic MOC and UIC for target test_studio
+  test_provider_contract.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_provider_contract.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_studio_prefs.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_studio_prefs.exe
+  1>Automatic MOC and UIC for target test_mgl_editor
+  1>Automatic MOC and UIC for target test_extensions
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_endpoint_policy
+  Generating Code...
+  Generating Code...
+  1>Automatic MOC and UIC for target test_instrument_preview
+  1>Automatic MOC and UIC for target test_playback_library
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_instrument_idioms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_instrument_idioms.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_semantic.cpp
+  1>Automatic MOC and UIC for target test_key_file_panel
+  mocs_compilation_Debug.cpp
+  test_mgl_lexer.cpp
+  mocs_compilation_Debug.cpp
+  test_orch_expression.cpp
+  1>Automatic MOC and UIC for target test_orchestration_textures
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_localization.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_localization.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_blind_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_blind_listening.exe
+  Generating Code...
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_midi.exe
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_evaluation
+  test_orch_revision.cpp
+  1>Automatic MOC and UIC for target test_orch_lead_composer
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_claude_messages
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_fluidsynth_loader
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_projectm_loader
+  mocs_compilation_Debug.cpp
+  test_netpolicy.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_integer_sequences.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_integer_sequences.exe
+  test_budget.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_budget.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_dynamical_systems.cpp
+  mocs_compilation_Debug.cpp
+  Generating Code...
+  test_provider_settings.cpp
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_streaming_claude
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_human_study
+  test_endpoint_policy.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_extensions.cpp
+  test_studio.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  generator_tools.cpp
+  mocs_compilation_Debug.cpp
+  test_playback_library.cpp
+  test_arpeggio_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_arpeggio_extensions.exe
+  Generating Code...
+  1>Automatic MOC and UIC for target test_provider_panel
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_editor.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_key_file
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_mgl_ast.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_ast.exe
+  test_crossover_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_crossover_catalog.exe
+  Generating Code...
+  1>Automatic MOC and UIC for target test_privacy_payload
+  1>Automatic MOC and UIC for target test_budget_http
+  test_metric_harmonic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_harmonic.exe
+  test_metric_groove.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_groove.exe
+  1>Automatic MOC and UIC for target test_provider_local
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_orchestration_textures.cpp
+  test_provider_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_provider_studio.exe
+  Generating Code...
+  test_phrase_architecture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_phrase_architecture.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_evaluation.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_math.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_math.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_tension.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_mgl_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_arrangement.exe
+  mocs_compilation_Debug.cpp
+  Generating Code...
+  test_instrument_preview.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_melody
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  harmony_tools.cpp
+  Generating Code...
+  test_orch_lead_composer.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target test_resilience_http
+  1>Automatic MOC and UIC for target test_structured_claude
+  1>Automatic MOC and UIC for target test_streaming_studio
+  mocs_compilation_Debug.cpp
+  test_streaming_claude.cpp
+  1>Automatic MOC and UIC for target test_worker_host
+  1>Automatic MOC and UIC for target test_audit_replay
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_key_file.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_calibration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_calibration.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_key_file_panel.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_metric_development.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_development.exe
+  test_metric_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_catalog.exe
+  test_mgl_lexer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_lexer.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_credentials
+  test_mgl_format.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_claude_messages.cpp
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_local_compatible
+  test_human_study.cpp
+  test_percussion_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_percussion_composition.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_budget_http.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  main.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_comparative_benchmark.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_comparative_benchmark.exe
+  Generating Code...
+  test_mgl_semantic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_semantic.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_algorithmic_form
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_motif_transforms
+  test_critic_guided.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_critic_guided.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_resilience_http.cpp
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  test_worker_host.cpp
+  test_sandbox.cpp
+  inspection_tools.cpp
+  mocs_compilation_Debug.cpp
+  Generating Code...
+  test_fluidsynth_loader.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_orch_counterpoint.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_counterpoint.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_streaming_studio.cpp
+  test_netpolicy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_netpolicy.exe
+  Generating Code...
+  test_orch_expression.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_expression.exe
+  1>Automatic MOC and UIC for target test_llm_client
+  test_orch_revision.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_revision.exe
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_extensions.exe
+  1>Automatic MOC and UIC for target test_consent
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_provider_local.cpp
+  test_orch_melody.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_endpoint_policy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_endpoint_policy.exe
+  test_privacy_payload.cpp
+  1>Automatic MOC and UIC for target test_mgl_time
+  Generating Code...
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_provider_panel.cpp
+  mocs_compilation_Debug.cpp
+  test_audit_replay.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_validity.cpp
+  test_provider_settings.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_provider_settings.exe
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_playback_library.exe
+  Generating Code...
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\core_standalone_check.exe
+  1>Automatic MOC and UIC for target test_tool_use_claude
+  test_orchestration_textures.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orchestration_textures.exe
+  test_dynamical_systems.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_dynamical_systems.exe
+  mocs_compilation_Debug.cpp
+  test_credentials.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_schema
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  melody_tools.cpp
+  mocs_compilation_Debug.cpp
+  test_algorithmic_form.cpp
+  mocs_compilation_Debug.cpp
+  test_projectm_loader.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_melodic_expectation
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_compiler.cpp
+  Generating Code...
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_structured_claude.cpp
+  mocs_compilation_Debug.cpp
+  test_motif_transforms.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_studio.exe
+  test_mgl_editor.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_editor.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  1>Automatic MOC and UIC for target test_orch_transition
+  Generating Code...
+  1>Automatic MOC and UIC for target test_key_accounts
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_metric_tension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_tension.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_llm_client.cpp
+  Generating Code...
+  test_streaming_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_streaming_claude.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_orch_lead_composer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_lead_composer.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_local_compatible.cpp
+  test_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_evaluation.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  test_instrument_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_instrument_preview.exe
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_key_file.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_key_file.exe
+  1>Automatic MOC and UIC for target test_consent_dialog
+  mocs_compilation_Debug.cpp
+  mgl_tools.cpp
+  test_mgl_time.cpp
+  test_consent.cpp
+  mocs_compilation_Debug.cpp
+  test_mgl_schema.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_orch_theorist.cpp
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_sandbox.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  test_accompaniment_textures.cpp
+  test_tool_use_claude.cpp
+  mocs_compilation_Debug.cpp
+  test_tonal_motion.cpp
+  Generating Code...
+  test_mgl_format.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_format.exe
+  test_claude_messages.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_claude_messages.exe
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_worker_host.exe
+  Generating Code...
+  test_budget_http.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_budget_http.exe
+  test_human_study.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_human_study.exe
+  1>Automatic MOC and UIC for target test_mgl_transaction
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_core_model.cpp
+  1>Automatic MOC and UIC for target metric_tool
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target mgl_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_melodic_expectation.cpp
+  1>Automatic MOC and UIC for target test_mgl_corpus
+  Generating Code...
+  test_key_file_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_key_file_panel.exe
+  Generating Code...
+  test_resilience_http.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_resilience_http.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_key_accounts.cpp
+  music_context.cpp
+  1>Automatic MOC and UIC for target orchestration_core_check
+  Generating Code...
+  1>Automatic MOC and UIC for target key_accounts_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_fluidsynth_loader.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_fluidsynth_loader.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  metric_tool.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_canonic_forms
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_orch_melody.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_melody.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_orch_transition.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  test_privacy_payload.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_privacy_payload.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_provider_local.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_provider_local.exe
+  mocs_compilation_Debug.cpp
+  mgl_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_registry
+  1>Automatic MOC and UIC for target strategy_browser_check
+  mocs_compilation_Debug.cpp
+  test_mgl_transaction.cpp
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  test_streaming_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_streaming_studio.exe
+  mocs_compilation_Debug.cpp
+  test_consent_dialog.cpp
+  1>Automatic MOC and UIC for target test_generator_browser
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_algorithmic_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_algorithmic_form.exe
+  test_metric_validity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_validity.exe
+  test_credentials.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_credentials.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_audit_replay.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_audit_replay.exe
+  1>Automatic MOC and UIC for target test_analysis
+  test_projectm_loader.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_projectm_loader.exe
+  key_accounts_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  permissions.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_corpus.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target test_orch_critic
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_motif_transforms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_motif_transforms.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_provider_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_provider_panel.exe
+  test_structured_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_structured_claude.exe
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_mgl_compiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_compiler.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_canonic_forms.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target test_fluidsynth_backend
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  orchestration_check.cpp
+  1>Automatic MOC and UIC for target test_expression_generation
+  mocs_compilation_Debug.cpp
+  test_generator_browser.cpp
+  Generating Code...
+  Generating Code...
+  1>Automatic MOC and UIC for target mg_hybrid_run
+  Generating Code...
+  Generating Code...
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_llm_client.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_mgl_time.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_time.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\mgl_core_check.exe
+  test_mgl_schema.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_schema.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_consent.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_consent.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\key_accounts_check.exe
+  Generating Code...
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_orch_critic.cpp
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_core_model.exe
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_diversity_search
+  test_analysis.cpp
+  mocs_compilation_Debug.cpp
+  hybrid_run_lib.cpp
+  protocol.cpp
+  1>Automatic MOC and UIC for target test_groove_algorithms
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  strategy_browser_check.cpp
+  mocs_compilation_Debug.cpp
+  test_expression_generation.cpp
+  test_tonal_motion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_tonal_motion.exe
+  mocs_compilation_Debug.cpp
+  test_local_refinement.cpp
+  1>Automatic MOC and UIC for target test_ai
+  test_accompaniment_textures.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_accompaniment_textures.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\metric_tool.exe
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_metric_registry.cpp
+  1>Automatic MOC and UIC for target test_harmonic_progressions
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_melodic_expectation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_melodic_expectation.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  resources.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_tool_use_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_tool_use_claude.exe
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_mgl_parser
+  test_diversity_search.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_orch_theorist.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_theorist.exe
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_groove_algorithms.cpp
+  test_ai.cpp
+  1>Automatic MOC and UIC for target test_melody_search
+  1>Automatic MOC and UIC for target test_mgl_coverage
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_key_accounts.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_key_accounts.exe
+  mocs_compilation_Debug.cpp
+  test_harmonic_progressions.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_local_compatible.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_local_compatible.exe
+  mocs_compilation_Debug.cpp
+  Generating Code...
+  test_mgl_parser.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target test_orch_percussion
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_fluidsynth_backend.cpp
+  1>Automatic MOC and UIC for target test_metric_audio
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\orchestration_core_check.exe
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\strategy_browser_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_metric_pitch
+  test_mgl_coverage.cpp
+  1>Automatic MOC and UIC for target test_orch_form
+  test_orch_percussion.cpp
+  test_mgl_transaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_transaction.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  rhythm_tools.cpp
+  test_orch_transition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_transition.exe
+  mocs_compilation_Debug.cpp
+  test_metric_audio.cpp
+  1>Automatic MOC and UIC for target test_mgl_cli
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_metric_pitch.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_preference_model
+  mocs_compilation_Debug.cpp
+  test_orch_form.cpp
+  test_mgl_corpus.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_corpus.exe
+  test_consent_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_consent_dialog.exe
+  mg_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\tests\Debug\mg_hybrid_run.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_melody_search.cpp
+  1>Automatic MOC and UIC for target hybrid_run
+  test_canonic_forms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_canonic_forms.exe
+  1>Automatic MOC and UIC for target test_mgl_editor_support
+  1>Automatic MOC and UIC for target test_hybrid_run
+  Generating Code...
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_minimalism_phase
+  test_mgl_cli.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_preference_model.cpp
+  mocs_compilation_Debug.cpp
+  hybrid_run.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  test_expression_generation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_expression_generation.exe
+  schema_validator.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_local_refinement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_local_refinement.exe
+  test_metric_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_registry.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  test_minimalism_phase.cpp
+  test_orch_critic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_critic.exe
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_analysis.exe
+  Generating Code...
+  Generating Code...
+  test_generator_browser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_generator_browser.exe
+  server.cpp
+  Generating Code...
+  test_diversity_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_diversity_search.exe
+  test_groove_algorithms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_groove_algorithms.exe
+  test_harmonic_progressions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_harmonic_progressions.exe
+  test_mgl_parser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_parser.exe
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_ai.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_editor_support.cpp
+  mocs_compilation_Debug.cpp
+  test_hybrid_run.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target test_orch_orchestrator
+  test_fluidsynth_backend.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_fluidsynth_backend.exe
+  Generating Code...
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\hybrid_run.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Generating Code...
+  Generating Code...
+  test_metric_audio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_audio.exe
+  mocs_compilation_Debug.cpp
+  test_orch_orchestrator.cpp
+  test_mgl_coverage.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_coverage.exe
+  test_metric_pitch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_metric_pitch.exe
+  tool_registry.cpp
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  test_orch_percussion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_percussion.exe
+  Generating Code...
+  test_mgl_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_cli.exe
+  test_melody_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_melody_search.exe
+  test_preference_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_preference_model.exe
+  workspace.cpp
+  Generating Code...
+  test_orch_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_form.exe
+  Generating Code...
+  test_minimalism_phase.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_minimalism_phase.exe
+  Generating Code...
+  test_mgl_editor_support.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mgl_editor_support.exe
+  test_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_hybrid_run.exe
+  Generating Code...
+  Generating Code...
+  test_orch_orchestrator.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_orch_orchestrator.exe
+  Compiling...
+  workspace_tools.cpp
+  Generating Code...
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\src\Debug\mg_mcp.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mcp_evolution
+  1>Automatic MOC and UIC for target test_mcp_export
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mcp_registry
+  1>Automatic MOC and UIC for target test_mcp_rhythm
+  1>Automatic MOC and UIC for target test_mcp_resources
+  1>Automatic MOC and UIC for target test_mcp_melody
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mcp_inspection
+  1>Automatic MOC and UIC for target test_mcp_generators
+  1>Automatic MOC and UIC for target test_mcp_permissions
+  1>Automatic MOC and UIC for target test_mcp_evaluation
+  1>Automatic MOC and UIC for target test_mcp_protocol
+  1>Automatic MOC and UIC for target mcp_core_check
+  1>Automatic MOC and UIC for target mcp_export_dump
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mcp_workspace
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mcp_server
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mcp_edit
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_mcp_arrangement
+  mcp_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mcp_export_dump.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mcp_harmony
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_mcp_registry.cpp
+  mocs_compilation_Debug.cpp
+  test_mcp_permissions.cpp
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  test_mcp_rhythm.cpp
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  test_mcp_export.cpp
+  mocs_compilation_Debug.cpp
+  test_mcp_evaluation.cpp
+  test_mcp_resources.cpp
+  test_mcp_inspection.cpp
+  mocs_compilation_Debug.cpp
+  test_mcp_generators.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  test_mcp_protocol.cpp
+  1>Automatic MOC and UIC for target midigenesis_mcp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mcp_melody.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/CMakeLists.txt
+  test_mcp_evolution.cpp
+  mocs_compilation_Debug.cpp
+  test_mcp_workspace.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  test_mcp_server.cpp
+  test_mcp_edit.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/src/CMakeLists.txt
+  test_mcp_arrangement.cpp
+  mocs_compilation_Debug.cpp
+  test_mcp_harmony.cpp
+  mocs_compilation_Debug.cpp
+  main.cpp
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\mcp_export_dump.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\mcp_core_check.exe
+  Generating Code...
+  Generating Code...
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\midigenesis_mcp.exe
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  test_mcp_protocol.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_protocol.exe
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  Generating Code...
+  test_mcp_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_registry.exe
+  test_mcp_server.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_server.exe
+  test_mcp_resources.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_resources.exe
+  test_mcp_melody.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_melody.exe
+  test_mcp_permissions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_permissions.exe
+  test_mcp_inspection.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_inspection.exe
+  test_mcp_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_export.exe
+  test_mcp_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_rhythm.exe
+  test_mcp_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_evaluation.exe
+  test_mcp_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_workspace.exe
+  test_mcp_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_edit.exe
+  test_mcp_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_generators.exe
+  test_mcp_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_evolution.exe
+  test_mcp_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_arrangement.exe
+  test_mcp_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ad4cc50045413fdd8\build\windows-msvc\Debug\test_mcp_harmony.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ad4cc50045413fdd8/CMakeLists.txt
