@@ -15,6 +15,7 @@
 #include <QSignalSpy>
 #include <QSlider>
 #include <QSpinBox>
+#include <QStatusBar>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
@@ -400,6 +401,49 @@ private slots:
         w.document()->setComposition(c, "mute all");
         play->trigger();  // everything muted -> nothing to preview, refused with a message
         QVERIFY(!w.player()->isPlaying());
+    }
+    void transportOwnership() {  // MG-512: one transport; a new owner preempts the previous one, document untouched
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        gen::ComposeRequest r; r.preset = "synthwave"; r.form = "intro:4,verse:4"; r.seed = 4;
+        w.document()->setComposition(gen::composeSong(r).value(), "compose");
+        const Composition before = w.document()->comp();
+        const bool undoBefore = w.document()->canUndo();
+        auto* t = w.transport();
+        QSignalSpy pre(t, &qt::TransportService::preempted);
+        QVERIFY(w.instrumentPreview()->preview());
+        QCOMPARE(t->snapshot().owner, transport::TransportOwner::InstrumentPreview);
+        QVERIFY(t->isPlaying());
+        w.findChild<QAction*>("actionPlay")->trigger();  // main Play claims the song
+        QCOMPARE(t->snapshot().owner, transport::TransportOwner::Song);
+        QVERIFY(t->isPlaying());
+        QCOMPARE(pre.count(), 1);
+        QCOMPARE(pre.at(0).at(0).toInt(), int(transport::TransportOwner::InstrumentPreview));
+        QVERIFY(w.statusBar()->currentMessage().contains("song"));
+        QVERIFY(w.instrumentPreview()->statusText().contains("another source took over"));  // the preview was told
+        w.instrumentPreview()->stop();  // not the owner: the song keeps playing
+        QVERIFY(t->isPlaying());
+        // pause, then Play resumes the same fresh song material without re-rendering
+        w.findChild<QAction*>("actionPlay")->trigger();
+        QCOMPARE(t->snapshot().state, transport::PlayState::Paused);
+        const int renders = t->renderCount();
+        w.findChild<QAction*>("actionPlay")->trigger();
+        QVERIFY(t->isPlaying());
+        QCOMPARE(t->renderCount(), renders);
+        // a document edit makes the song stale and stops it; the next Play renders the current song
+        auto c = w.document()->comp();
+        c.title = "edited";
+        w.document()->setComposition(c, "edit");
+        QVERIFY(!t->isPlaying());
+        QVERIFY(t->snapshot().stale);
+        w.findChild<QAction*>("actionPlay")->trigger();
+        QVERIFY(t->isPlaying());
+        QCOMPARE(t->renderCount(), renders + 1);
+        w.findChild<QAction*>("actionStop")->trigger();
+        QCOMPARE(t->snapshot().state, transport::PlayState::Stopped);
+        // FR-009: transport use never changed the document (only the explicit edit above did)
+        QCOMPARE(w.document()->comp().tracks, before.tracks);
+        QVERIFY(undoBefore || w.document()->canUndo());
     }
     void accessibilitySmoke() {  // MG-119
         QTemporaryDir d;

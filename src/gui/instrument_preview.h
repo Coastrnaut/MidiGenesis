@@ -10,7 +10,7 @@
 #include "document.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/qt/fluidsynth_loader.h"
-#include "midigenesis/qt/playback.h"
+#include "midigenesis/qt/transport.h"
 
 class QComboBox;
 class QLabel;
@@ -22,11 +22,11 @@ namespace mg::gui {
 class InstrumentPreviewPanel : public QWidget {
     Q_OBJECT
 public:
-    InstrumentPreviewPanel(StudioDocument* doc, qt::PreviewPlayer* player, const QString& settingsFile,
-                           const QStringList& manifestFiles, const QString& userManifest, bool audioDevice,
+    InstrumentPreviewPanel(StudioDocument* doc, qt::TransportService* transport, const QString& settingsFile,
+                           const QStringList& manifestFiles, const QString& userManifest,
                            QWidget* parent = nullptr);
-    bool preview();                         // renders and plays the selected track's instrument
-    void stop();
+    bool preview();                         // claims the shared transport (MG-512) and plays the selected track's instrument
+    void stop();                            // stops only while the preview owns the transport
     bool applyProgram(QString* error = nullptr);  // one undo step; refused for locked tracks
     bool applyBackendSettings();            // saves the paths and resolves; true when FluidSynth is in use
     bool recordApproval(QString* error = nullptr);
@@ -36,7 +36,7 @@ public:
     QString statusText() const;
 
 signals:
-    void previewLoaded();   // the shared player now holds preview audio
+    void previewLoaded();   // the shared transport now holds preview audio
     void backendChanged();  // renders must be redone with the new backend
 
 private:
@@ -46,10 +46,9 @@ private:
     const Track* selectedTrack() const;
 
     StudioDocument* doc_;
-    qt::PreviewPlayer* player_;
+    qt::TransportService* transport_;
     QString settingsFile_, userManifest_;
     QStringList manifests_;
-    bool audioDevice_;
     qt::BackendResolution res_;
     exporter::InstrumentIdentity lastId_;
     QComboBox *track_, *program_, *mode_;

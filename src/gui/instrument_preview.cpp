@@ -34,11 +34,10 @@ std::unique_ptr<QSettings> openSettings(const QString& file) {
 }
 }  // namespace
 
-InstrumentPreviewPanel::InstrumentPreviewPanel(StudioDocument* doc, qt::PreviewPlayer* player, const QString& settingsFile,
-                                               const QStringList& manifestFiles, const QString& userManifest, bool audioDevice,
-                                               QWidget* parent)
-    : QWidget(parent), doc_(doc), player_(player), settingsFile_(settingsFile), userManifest_(userManifest),
-      manifests_(manifestFiles), audioDevice_(audioDevice) {
+InstrumentPreviewPanel::InstrumentPreviewPanel(StudioDocument* doc, qt::TransportService* transport, const QString& settingsFile,
+                                               const QStringList& manifestFiles, const QString& userManifest, QWidget* parent)
+    : QWidget(parent), doc_(doc), transport_(transport), settingsFile_(settingsFile), userManifest_(userManifest),
+      manifests_(manifestFiles) {
     if (!manifests_.contains(userManifest_)) manifests_ << userManifest_;
     auto* root = new QVBoxLayout(this);
 
@@ -107,6 +106,11 @@ InstrumentPreviewPanel::InstrumentPreviewPanel(StudioDocument* doc, qt::PreviewP
     resolve();
 
     connect(doc_, &StudioDocument::changed, this, [this] { refreshTracks(); });
+    // MG-512: the preview is told when the song or a candidate audition takes over the shared transport.
+    connect(transport_, &qt::TransportService::preempted, this, [this](int previous) {
+        if (previous == int(transport::TransportOwner::InstrumentPreview))
+            status_->setText(tr("Instrument preview stopped: another source took over the transport."));
+    });
     connect(track_, &QComboBox::currentIndexChanged, this, [this] { syncProgram(); });
     connect(play_, &QPushButton::clicked, this, [this] { preview(); });
     connect(stop_, &QPushButton::clicked, this, [this] { stop(); });
@@ -205,18 +209,23 @@ bool InstrumentPreviewPanel::preview() {
     r.programOverride = program_->currentIndex() != t->program ? program_->currentIndex() : -1;
     auto pc = exporter::makeInstrumentPreview(doc_->comp(), r);
     if (!pc) { status_->setText(QString::fromStdString(pc.error().message)); return false; }
-    player_->stop();
-    auto st = player_->load(pc.value(), {}, res_.backend.get());
+    lastId_ = exporter::instrumentIdentity(*res_.backend, pc.value().tracks[0]);
+    // MG-512: the preview claims the shared transport (whatever played before is stopped and told so).
+    const QString key = QString("track:%1/program:%2/mode:%3/backend:%4")
+                            .arg(t->id).arg(lastId_.program).arg(int(r.mode)).arg(QString::fromStdString(res_.backend->name()));
+    transport_->stop();  // a repeated preview always restarts from the beginning
+    auto st = transport_->claimAndLoad(transport::TransportOwner::InstrumentPreview, tr("instrument preview"), key, pc.value(), {}, res_.backend.get());
     emit previewLoaded();
     if (!st) { status_->setText(QString::fromStdString(st.error().message)); return false; }
-    lastId_ = exporter::instrumentIdentity(*res_.backend, pc.value().tracks[0]);
-    auto play = player_->play(audioDevice_);
+    auto play = transport_->play();
     status_->setText(play ? tr("Previewing %1 with %2").arg(QString::fromStdString(lastId_.str()), res_.usingFluidSynth ? tr("FluidSynth %1").arg(res_.fluidVersion) : tr("the oscillator"))
                           : tr("Preview rendered; playback unavailable: %1").arg(QString::fromStdString(play.error().message)));
     return true;
 }
 
-void InstrumentPreviewPanel::stop() { player_->stop(); }
+void InstrumentPreviewPanel::stop() {
+    if (transport_->isOwner(transport::TransportOwner::InstrumentPreview)) transport_->stop();
+}
 
 bool InstrumentPreviewPanel::applyProgram(QString* error) {
     const Track* t = selectedTrack();

@@ -1571,6 +1571,33 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 - Decision: MG-484: the musician selects a provider profile (Claude, local Qwen) or offline per composer role with per-task overrides; every dispatch records the exact profile and model so choices can be compared honestly.
 - Informs: MG-484
 
+### Round 3 playback and instrument sources (MG-512..MG-516)
+
+Added 2026-11-30 for transport, tempo/meter playback, instrument preview selector, instrument browser and track mixer; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S480** The Qt Company (living document). *QAudioSink Class (Qt Multimedia 6)*. doc.qt.io Qt 6 documentation. No DOI; <https://doc.qt.io/qt-6/qaudiosink.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 research)).
+
+- Claim (Section 'State and error handling' and the member function documentation of start, stop, suspend, resume, reset and stateChanged): suspend() pauses processing while keeping buffered data and resume() continues from the pre-suspend state; stop() releases the system resource and sets the stopped state; reset() halts output immediately and discards buffered data; every state change is reported through stateChanged, and errors leave the sink stopped.
+- Limitations / opposing findings: Living documentation for the current Qt 6 release; the project's Qt 6 baseline may differ in minor details (for example the QAudio/QtAudio namespace rename noted on the page). No device behaviour was measured.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: A single transport that maps pause to 'keep position, stop pulling frames' and stop to 'release output and reset to start' gives consistent semantics regardless of which panel started playback.
+- Alternatives: Each panel driving its own sink (rejected: competing output ownership); pause implemented as stop plus remembered position (rejected: needless device restarts).
+- Test: tests/qt/test_transport_service.cpp seekPauseStopMirrorPlayer, preemptionStopsAndNotifiesFirst; tests/unit/test_transport_state.cpp identicalScriptForEveryOwner.
+- Decision: MG-512: one TransportService owns the only preview player; pause keeps the position, stop releases output and returns to 0, and every state change is signalled so the studio shows the actual owner and state.
+- Informs: MG-512
+
+**S481** Ableton AG (living document). *Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transport and Playback, 6.5 Time Signature Changes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 and MG-513 research); sections 6.3 and 6.5 were read).
+
+- Claim (Sections 6.3 'Transport and Playback' and 6.5 'Time Signature Changes'): The Arrangement Position fields show the play position in bars, beats and sixteenths and can be edited; double-clicking Stop (or Home on Windows) returns the insert marker to the start position. Time signature markers can be placed anywhere, are not quantized and may create fragmentary bars; the meter can also be changed at the current play location.
+- Limitations / opposing findings: Vendor manual describing one commercial DAW; it shows a convention, not a usability result. MidiGenesis anchors meter changes to bar boundaries (MG-011) and does not support fragmentary bars.
+- Provenance / licence: Ableton manual paraphrased; nothing copied.
+- Design hypothesis: Musicians expect one shared transport with a musical position (bar.beat.tick) next to clock time, and a stop that returns to the start.
+- Alternatives: Per-view transports (rejected: conflicting ownership); showing seconds only (rejected for MG-513: loses musical orientation under variable tempo/meter).
+- Test: tests/gui/test_studio.cpp transportOwnership; tests/unit/test_tempo_position.cpp fixture round trips.
+- Decision: MG-512: a single shared transport; MG-513: the transport reports bar/beat/tick derived from the exact tempo and meter map; meter changes stay bar-anchored (no fragmentary bars) as a documented difference.
+- Informs: MG-512
+
+
 ### Round 3 human factors and DAW research (MG-304..MG-308) (31)
 
 Round 3 entries carry the extra fields method, alternatives and test; they inform Round 3 features only and are validated per feature by `python -I scripts/round3_research_check.py`.
@@ -2113,6 +2140,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
+| MG-512 | S480, S481 |
 
 ## Excluded candidates (not counted)
 

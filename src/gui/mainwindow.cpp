@@ -181,33 +181,29 @@ void MainWindow::build() {
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
-    player_ = new qt::PreviewPlayer(this);
+    transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
     {
         // MG-294: shipped (empty) manifest plus the user-local approval manifest next to the settings file.
         const QString manifestDir = opt_.manifestDir.isEmpty() ? QCoreApplication::applicationDirPath() + "/models/manifests" : opt_.manifestDir;
         const QString userManifest = opt_.settingsFile.isEmpty() ? qt::defaultUserSoundFontManifest()
                                                                  : QFileInfo(opt_.settingsFile).absolutePath() + "/soundfonts.json";
-        instrumentPreview_ = new InstrumentPreviewPanel(doc_, player_, opt_.settingsFile, {manifestDir + "/soundfonts.json"},
-                                                        userManifest, opt_.audioDevice, this);
+        instrumentPreview_ = new InstrumentPreviewPanel(doc_, transport_, opt_.settingsFile, {manifestDir + "/soundfonts.json"},
+                                                        userManifest, this);
         tabifyDockWidget(q, dock(instrumentPreview_, tr("Instrument preview"), "instrumentPreviewDock", Qt::BottomDockWidgetArea));
         j->raise();
-        connect(instrumentPreview_, &InstrumentPreviewPanel::previewLoaded, this, [this] { playerStale_ = true; });
         connect(instrumentPreview_, &InstrumentPreviewPanel::backendChanged, this, [this] {
-            if (player_->isPlaying()) player_->stop();
-            playerStale_ = true;
+            transport_->invalidateAll();  // every rendered audio used the old instruments
         });
     }
     {
-        // MG-293: composer workbench; only loadPlanText/approve change doc_ (one undo step each); audition uses player_.
-        workbench_ = new ComposerWorkbench(doc_, player_, this);
+        // MG-293: composer workbench; only loadPlanText/approve change doc_ (one undo step each); audition claims the shared transport (MG-512).
+        workbench_ = new ComposerWorkbench(doc_, transport_, this);
         tabifyDockWidget(m, dock(workbench_, tr("Composer workbench"), "dockComposerWorkbench", Qt::RightDockWidgetArea));
         if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the visible tab unchanged
         else m->raise();
-        connect(workbench_, &ComposerWorkbench::auditionLoaded, this, [this] { playerStale_ = true; });
     }
     connect(doc_, &StudioDocument::changed, this, [this] {
-        if (player_->isPlaying()) player_->stop();  // never keep playing stale material
-        playerStale_ = true;
+        transport_->invalidate(transport::TransportOwner::Song);  // never keep playing stale song material
         setWindowTitle(QString("MidiGenesis Studio - %1%2").arg(QString::fromStdString(doc_->comp().title), doc_->dirty() ? " *" : ""));
         if (roll_->track() == 0 && !doc_->comp().tracks.empty()) roll_->setTrack(doc_->comp().tracks.front().id);
     });
@@ -324,24 +320,26 @@ void MainWindow::buildMenus() {
 }
 
 void MainWindow::togglePlayback() {
-    if (player_->isPlaying()) { player_->pause(); statusBar()->showMessage(tr("Paused")); return; }
-    if (playerStale_) {
-        const auto& c = doc_->comp();
-        bool anySolo = std::any_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.solo; });
-        bool audible = std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return !t.notes.empty() && !t.muted && (!anySolo || t.solo); });
-        if (!audible) { statusBar()->showMessage(tr("Nothing to preview: no unmuted track has notes")); return; }
-        auto st = player_->load(c, {}, instrumentPreview_->backend().get());  // offline render (MG-294 backend); respects mute/solo
-        if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
-        playerStale_ = false;
+    // MG-512: Space pauses the playing song; otherwise it plays the song, claiming the single transport (which stops
+    // an instrument preview or candidate audition and tells it so). Fresh paused song material resumes where it was.
+    using transport::TransportOwner;
+    if (transport_->isPlaying() && transport_->isOwner(TransportOwner::Song)) {
+        transport_->pause();
+        statusBar()->showMessage(transport_->describe());
+        return;
     }
-    auto st = player_->play(opt_.audioDevice);
+    const auto& c = doc_->comp();
+    if (!qt::hasAudibleNotes(c)) { statusBar()->showMessage(tr("Nothing to preview: no unmuted track has notes")); return; }
+    auto st = transport_->claimAndLoad(TransportOwner::Song, "song", "song", c, {}, instrumentPreview_->backend().get());  // offline render (MG-294 backend); respects mute/solo
+    if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
+    st = transport_->play();
     const QString synth = instrumentPreview_->resolution().usingFluidSynth ? tr("FluidSynth %1").arg(instrumentPreview_->resolution().fluidVersion)
                                                                           : tr("original oscillator synth");
-    statusBar()->showMessage(st ? tr("Playing preview (%1)").arg(synth) : QString::fromStdString(st.error().message));
+    statusBar()->showMessage(st ? tr("%1 (%2)").arg(transport_->describe(), synth) : QString::fromStdString(st.error().message));
 }
 
 void MainWindow::stopPlayback() {
-    player_->stop();
+    transport_->stop();
     statusBar()->showMessage(tr("Stopped"));
 }
 

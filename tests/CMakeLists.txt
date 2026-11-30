@@ -156,6 +156,13 @@ mg_apply_flags(workspace_blob_core_check)
 add_test(NAME core.workspace_blob_standalone COMMAND workspace_blob_core_check)
 set_tests_properties(core.workspace_blob_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_blob_check: OK")
 
+# MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
+add_executable(transport_core_check core_standalone/transport_check.cpp)
+target_link_libraries(transport_core_check PRIVATE mg_core)
+mg_apply_flags(transport_core_check)
+add_test(NAME core.transport_standalone COMMAND transport_core_check)
+set_tests_properties(core.transport_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transport_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -385,6 +392,8 @@ if(MIDIGENESIS_BUILD_QT)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
         add_dependencies(${n} sample_extension)
     endforeach()
+    # MG-512: suites that start the studio window and drive its single transport run serially.
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview PROPERTIES RUN_SERIAL TRUE)
 
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
     if(WIN32)
