@@ -6,19 +6,22 @@ Usage:
 
 Reads docs/licenses/{distribution-claims.json, dependencies.json, THIRD_PARTY_NOTICES.md, packaging-review.md}
 under --root (default: this checkout) and refuses:
-  * a claim whose status is not verified / not-shipped / open-owner-decision / pending-human-validation
-    (an "unresolved" claim), a verified claim without existing evidence, a not-shipped claim without forbidden
-    file patterns (unless it is an external service), an open decision missing from the review's owner-decision
-    list (and the reverse), a human-validation claim marked anything but pending or verified-with-evidence
+  * a claim whose status is not verified / not-shipped / open-owner-decision / pending-human-validation /
+    on-hold (an "unresolved" claim), a verified claim without existing evidence, a not-shipped claim without
+    forbidden file patterns (unless it is an external service), an open decision missing from the review's
+    '## Open owner decisions' list (and the reverse), a taken owner decision without a 'decided' date or missing
+    from '## Decided owner decisions' (and the reverse), an on-hold claim without owner_decision and 'revisit',
+    a human-validation claim marked anything but pending or verified-with-evidence
   * a runtime, optional or external-service dependency in dependencies.json with no claim
-  * notices missing a claim's notice term, the LGPL relinking/source section or one of its statements, or
-    claiming a written offer while the source-mechanism decision is open
+  * notices missing a claim's notice term, the LGPL relinking/source section or one of its statements, the
+    written-offer section (owner decision OD-1, 2026-11-30) or one of its elements, notices containing an
+    e-mail address, or notices claiming a written offer while the source-mechanism decision is open
 With a package (--manifest from check_package.py, or --package DIR) it also refuses bundled optional assets
 (the not-shipped patterns, case-insensitive, any depth), missing or empty license texts, packaged notices that
 differ from the repository notices, and a shipped component family absent from the notices. With --sbom (SPDX
 from sbom.py --package) every package file must be in the SBOM with the same SHA-256 and a concluded license.
 
-Exit 0: no problems (open owner decisions and pending human validation are reported, not failures).
+Exit 0: no problems (open owner decisions, owner holds and pending human validation are reported, not failures).
 Exit 1: problems. Exit 2: unreadable input or usage error. Never uses the network. License facts only;
 not legal advice.
 """
@@ -33,7 +36,7 @@ from pathlib import Path, PurePosixPath
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 LIC = Path("docs") / "licenses"
 SCHEMA = "midigenesis.distribution-claims"
-STATUSES = ("verified", "not-shipped", "open-owner-decision", "pending-human-validation")
+STATUSES = ("verified", "not-shipped", "open-owner-decision", "pending-human-validation", "on-hold")
 DEP_SECTIONS = ("runtime", "optional_not_bundled", "external_services")
 
 LGPL_HEADING = r"^##+ Qt and FFmpeg \(LGPL\): relinking and corresponding source[ \t]*$"
@@ -52,6 +55,21 @@ LGPL_STATEMENTS = [
 ]
 SOURCE_DECISION = "OD-1"
 WRITTEN_OFFER_CLAIM = r"written offer (is|has been|are) (included|provided|enclosed|attached)"
+# Owner decision OD-1 (2026-11-30): corresponding source is provided through a written offer. The notices must
+# carry a section with this heading and every element below (case-insensitive, inside that section).
+OFFER_HEADING = r"^##+ Written offer for corresponding source \(Qt and FFmpeg\)[ \t]*$"
+OFFER_ELEMENTS = [
+    ("offer duration", r"at least three years"),
+    ("measured from the last distribution", r"last distribut\w+ of (the|this) binary"),
+    ("any third party", r"any third party"),
+    ("complete corresponding source", r"complete corresponding source"),
+    ("exact Qt version", r"Qt 6\.\d+\.\d+"),
+    ("exact FFmpeg version", r"FFmpeg n\d+\.\d+(\.\d+)?"),
+    ("cost limit", r"cost of physically performing"),
+    ("request channel", r"https://github\.com/Coastrnaut/MidiGenesis"),
+    ("request by issue", r"\bissue\b"),
+]
+EMAIL_RE = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
 
 REQUIRED_TEXTS = [
     "share/midigenesis/LICENSE",
@@ -109,8 +127,8 @@ def section(text, heading_pattern):
     return text[m.end():] if end < 0 else text[m.end():end]
 
 
-def review_decisions(review_text):
-    body = section(review_text, r"^## Open owner decisions[ \t]*$")
+def review_decisions(review_text, heading="Open owner decisions"):
+    body = section(review_text, r"^## " + re.escape(heading) + r"[ \t]*$")
     if body is None:
         return None
     return re.findall(r"^- \*\*(OD-\d+)\*\*", body, re.M)
@@ -145,8 +163,13 @@ def check_register(root, data, deps, notices, review_text, problems):
                 problems.append(f"claim {cid}: evidence not found: {ev}")
         if status == "not-shipped" and not c.get("service") and not c.get("forbidden_patterns"):
             problems.append(f"claim {cid}: not-shipped claim needs forbidden_patterns (or service: true)")
-        if status == "open-owner-decision" and not re.fullmatch(r"OD-\d+", str(c.get("owner_decision", ""))):
-            problems.append(f"claim {cid}: open-owner-decision claim needs owner_decision OD-n")
+        if status in ("open-owner-decision", "on-hold") and not re.fullmatch(r"OD-\d+", str(c.get("owner_decision", ""))):
+            problems.append(f"claim {cid}: {status} claim needs owner_decision OD-n")
+        if c.get("owner_decision") and status != "open-owner-decision" \
+                and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(c.get("decided", ""))):
+            problems.append(f"claim {cid}: owner decision {c.get('owner_decision')} is taken but 'decided' (YYYY-MM-DD) is missing")
+        if status == "on-hold" and not (isinstance(c.get("revisit"), str) and c["revisit"].strip()):
+            problems.append(f"claim {cid}: on-hold claim needs a non-empty 'revisit' condition")
         if c.get("human_validation") and status not in ("pending-human-validation", "verified"):
             problems.append(f"claim {cid}: a human validation claim must be pending-human-validation or verified with evidence")
         for term in c.get("notice_terms", []):
@@ -177,6 +200,19 @@ def check_register(root, data, deps, notices, review_text, problems):
     for od in listed:
         if od not in open_ids:
             problems.append(f"packaging-review.md lists {od}, which has no open-owner-decision claim")
+    taken = {c.get("owner_decision"): c.get("id") for c in claims
+             if c.get("owner_decision") and c.get("status") != "open-owner-decision"}
+    decided = review_decisions(review_text, "Decided owner decisions")
+    if decided is None:
+        if taken:
+            problems.append("packaging-review.md: section '## Decided owner decisions' not found")
+        decided = []
+    for od, cid in taken.items():
+        if od not in decided:
+            problems.append(f"owner decision {od} (claim {cid}) is taken but not listed under '## Decided owner decisions' in packaging-review.md")
+    for od in decided:
+        if od not in taken:
+            problems.append(f"packaging-review.md lists {od} as decided, but no claim records it as taken")
     return claims
 
 
@@ -189,8 +225,19 @@ def check_notices(notices, claims, problems):
             if not re.search(pattern, body, re.I):
                 problems.append(f"THIRD_PARTY_NOTICES.md: LGPL section lacks the statement: {key}")
     source_open = any(c.get("status") == "open-owner-decision" and c.get("owner_decision") == SOURCE_DECISION for c in claims)
-    if source_open and re.search(WRITTEN_OFFER_CLAIM, notices, re.I):
-        problems.append(f"THIRD_PARTY_NOTICES.md claims a written offer is provided while {SOURCE_DECISION} is open")
+    offer = section(notices, OFFER_HEADING)
+    if source_open:
+        if re.search(WRITTEN_OFFER_CLAIM, notices, re.I) or offer is not None:
+            problems.append(f"THIRD_PARTY_NOTICES.md claims a written offer is provided while {SOURCE_DECISION} is open")
+    elif offer is None:
+        problems.append("THIRD_PARTY_NOTICES.md: written offer section 'Written offer for corresponding source (Qt and FFmpeg)' "
+                        f"not found ({SOURCE_DECISION} decided: written offer)")
+    else:
+        for key, pattern in OFFER_ELEMENTS:
+            if not re.search(pattern, offer, re.I):
+                problems.append(f"THIRD_PARTY_NOTICES.md: written offer lacks the element: {key}")
+    if re.search(EMAIL_RE, notices):
+        problems.append("THIRD_PARTY_NOTICES.md contains an e-mail address; requests go through the GitHub repository")
 
 
 def forbidden_patterns(claims):
@@ -313,12 +360,18 @@ def main(argv=None):
     print("OPEN OWNER DECISIONS (distribution stays on hold until decided):")
     for d in decisions:
         print(f"  {d['id']} ({d['claim']}): {d['component']}")
+    holds = [{"id": c.get("owner_decision"), "claim": c.get("id"), "component": c.get("component"),
+              "decided": c.get("decided"), "revisit": c.get("revisit")}
+             for c in claims if c.get("status") == "on-hold"]
+    print("OWNER HOLDS (decided: nothing is published until revisited):")
+    for h in holds:
+        print(f"  {h['id']} ({h['claim']}, decided {h['decided']}): {h['component']}; revisit: {h['revisit']}")
     print("PENDING HUMAN VALIDATION (never reported as passed without evidence):")
     for p in pending:
         print(f"  {p['claim']}: {p['component']}")
     if a.report:
         rep = {"schema": "midigenesis.distribution-report", "version": 1, "status_counts": counts,
-               "open_owner_decisions": decisions, "pending_human_validation": pending,
+               "open_owner_decisions": decisions, "owner_holds": holds, "pending_human_validation": pending,
                "package_files": len(files) if files is not None else None, "problems": problems}
         a.report.parent.mkdir(parents=True, exist_ok=True)
         a.report.write_text(json.dumps(rep, indent=2) + "\n", encoding="utf-8")
