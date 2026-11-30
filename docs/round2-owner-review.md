@@ -12,7 +12,6 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-102 | MusicXML export | Formal MusicXML XSD validation not performed: the official MusicXML 4.0 XSD is not available offline. Implemented and passing: well-formedness, structural partwise checks, known fixtures, unsupported-feature report. |
 | MG-128 | End-to-end hybrid composition | No language or neural model is approved, installed or configured: all models/manifests/candidates.json entries are blocked pending owner license review, and no loopback LLM endpoint was configured by the owner. Actual model identity and runtime therefore cannot be recorded. The offline fallback is validated (test_llm_client offlineFallback, test_ai planWithFallback, cli.prompt). |
 | MG-135 | Release candidate | Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation). |
-| MG-222 | Constrained melody search | Withdrawn 2026-11-30 by owner decision: the constrained-search strategies were removed from the catalog; owner to decide whether to re-scope this feature. |
 
 ## Real-validation sub-gates awaiting the owner
 
@@ -147,4 +146,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-288 (Musical regression library): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-289 (Performance profiling): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 
-Totals: 6 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 93 recorded decision(s).
+Totals: 5 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 93 recorded decision(s).
