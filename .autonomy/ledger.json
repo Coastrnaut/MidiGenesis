@@ -24463,7 +24463,7 @@
       ],
       "slug": "mg-238-dynamical-systems-research",
       "spec_path": "specs/238-mg-238-dynamical-systems-research",
-      "scope": "Implement Rössler, Thomas, Ikeda, tent, circle and standard-map musical mappings.",
+      "scope": "Implement R\u00f6ssler, Thomas, Ikeda, tent, circle and standard-map musical mappings.",
       "acceptance": "Six finite bounded deterministic strategies, independent numeric references.",
       "state": "pass",
       "attempts": 2,
@@ -25750,7 +25750,7 @@
       ],
       "slug": "mg-251-arrangement-template-catalog",
       "spec_path": "specs/251-mg-251-arrangement-template-catalog",
-      "scope": "Add at least 100 meaningful form templates covering 1–20 minute songs and multiple meters.",
+      "scope": "Add at least 100 meaningful form templates covering 1\u201320 minute songs and multiple meters.",
       "acceptance": "All compile, duration validated, no duplicate aliases.",
       "state": "pass",
       "attempts": 1,
@@ -30549,11 +30549,11 @@
       "spec_path": "specs/299-mg-299-packaging-and-licensing",
       "scope": "Revisit Qt LGPL source mechanism, VC++ redistribution, optional assets, API terms and SBOM.",
       "acceptance": "No unresolved distribution claims; clean Windows VM if available.",
-      "state": "pass",
+      "state": "pending",
       "attempts": 1,
       "source_revision": "d824273235b205467ee03c2ed18e564999d386df",
       "started_utc": null,
-      "updated_utc": "2026-11-30T21:27:47+00:00",
+      "updated_utc": "2026-11-30T22:12:53+00:00",
       "checks": [
         {
           "name": "configure",
@@ -30638,7 +30638,7 @@
         "evidence": [],
         "note": "Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step)."
       },
-      "next_action": "run Spec Kit workflow and implement"
+      "next_action": "Re-gate after owner-decision amendment (OD-1..OD-5, 2026-11-30)"
     },
     {
       "id": "MG-300",
@@ -30655,7 +30655,7 @@
       "attempts": 1,
       "source_revision": "d824273235b205467ee03c2ed18e564999d386df",
       "started_utc": null,
-      "updated_utc": "2026-11-30T21:27:56+00:00",
+      "updated_utc": "2026-11-30T22:13:22+00:00",
       "checks": [
         {
           "name": "configure",
@@ -30732,7 +30732,7 @@
         ".autonomy/evidence/MG-300/20261130T212017Z/manifest.json"
       ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "MG-299 was reopened only to re-gate its 2026-11-30 owner-decision amendment (licence docs); MG-300 documentation does not depend on that amendment.",
       "notes": [],
       "real_validation": {
         "state": "not_applicable"
@@ -38094,7 +38094,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-11-30T21:40:00+00:00",
+  "updated_utc": "2026-11-30T22:13:32+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
