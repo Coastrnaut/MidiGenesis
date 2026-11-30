@@ -1,0 +1,18 @@
+{
+ "cycle": "c05_arpeggio_register",
+ "decisions": [
+  {
+   "candidate": "c05_arpeggio_register-000",
+   "decision": "promote",
+   "note": "Rank 1, inside both explicit bands with default parameters."
+  },
+  {
+   "candidate": "c05_arpeggio_register-059",
+   "decision": "reject",
+   "note": "Inside both bands; one arpeggio preset is enough for this cycle."
+  }
+ ],
+ "reviewer": "implementing agent (autonomous run, not owner approval)",
+ "schema": "midigenesis.lab.review",
+ "version": 1
+}

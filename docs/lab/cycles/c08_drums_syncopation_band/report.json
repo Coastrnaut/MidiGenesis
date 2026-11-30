@@ -1,0 +1,902 @@
+{
+ "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+ "bars": 8,
+ "brief": "c08_drums_syncopation_band",
+ "budget": 52,
+ "candidates": [
+  {
+   "fingerprint": "f9413db5204985444d761f5344272e6a6af42f505b100f3ca7ab4e23295dd9de",
+   "front": 23,
+   "id": "c08_drums_syncopation_band-000",
+   "insideAll": false,
+   "notes": 47,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 37,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_ambient_pulse",
+   "values": [
+    0.2127659574468085
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "bbcb78bb3d85c7d4de3a2a4e2b11862b550af6bfd68bf89195e1f620b506a8d9",
+   "front": 23,
+   "id": "c08_drums_syncopation_band-001",
+   "insideAll": false,
+   "notes": 47,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 39,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_ambient_pulse",
+   "values": [
+    0.2127659574468085
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "f9413db5204985444d761f5344272e6a6af42f505b100f3ca7ab4e23295dd9de",
+   "front": 23,
+   "id": "c08_drums_syncopation_band-002",
+   "insideAll": false,
+   "notes": 47,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "energy": 0.7108672868927396
+   },
+   "rank": 40,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_ambient_pulse",
+   "values": [
+    0.2127659574468085
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "bbcb78bb3d85c7d4de3a2a4e2b11862b550af6bfd68bf89195e1f620b506a8d9",
+   "front": 23,
+   "id": "c08_drums_syncopation_band-003",
+   "insideAll": false,
+   "notes": 47,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "energy": 0.7108672868927396
+   },
+   "rank": 38,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_ambient_pulse",
+   "values": [
+    0.2127659574468085
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "bcf92f93317d5c70d571807ccfed24fa5b07115851f3490946160612ed5be0cd",
+   "front": 5,
+   "id": "c08_drums_syncopation_band-004",
+   "insideAll": false,
+   "notes": 114,
+   "objectives": [
+    0.8863251879699254
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 17,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_breakbeat",
+   "values": [
+    0.3815789473684211
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "89168f9abc0a815c26f507b693115936c6d5925cf07f9b07194c3b7c4d5e7bc8",
+   "front": 1,
+   "id": "c08_drums_syncopation_band-005",
+   "insideAll": false,
+   "notes": 117,
+   "objectives": [
+    0.9807921245421249
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 11,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_breakbeat",
+   "values": [
+    0.391025641025641
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e4aa08369b97f189401484892b1e93e19e167bacaee8fb330119fcce4de77705",
+   "front": 14,
+   "id": "c08_drums_syncopation_band-006",
+   "insideAll": false,
+   "notes": 105,
+   "objectives": [
+    0.6419642857142862
+   ],
+   "params": {
+    "energy": 0.36622004024387866
+   },
+   "rank": 27,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_breakbeat",
+   "values": [
+    0.35714285714285715
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "178b002b2f4490efb79ccc87ea79c4cf41c833032597fa4b4f67b97c14f97c13",
+   "front": 3,
+   "id": "c08_drums_syncopation_band-007",
+   "insideAll": false,
+   "notes": 114,
+   "objectives": [
+    0.9521146616541356
+   ],
+   "params": {
+    "energy": 0.36622004024387866
+   },
+   "rank": 14,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_breakbeat",
+   "values": [
+    0.3881578947368421
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "8067087805e637af99abca823b18a3c3387c6bb9cbfb4b68cae7fcb94f40df2f",
+   "front": 7,
+   "id": "c08_drums_syncopation_band-008",
+   "insideAll": false,
+   "notes": 122,
+   "objectives": [
+    0.8452356557377052
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 20,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_broken_beat",
+   "values": [
+    0.4651639344262295
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c63bd48a9506b23b814ec97b03de11708e77e82d4d204107a40eca073c4ae250",
+   "front": 10,
+   "id": "c08_drums_syncopation_band-009",
+   "insideAll": false,
+   "notes": 125,
+   "objectives": [
+    0.7768750000000004
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 23,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_broken_beat",
+   "values": [
+    0.472
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "15d39f88ffcd57994a93e59d2a17cefa433c4706572a0c5d1560f2f1af5cf10b",
+   "front": 8,
+   "id": "c08_drums_syncopation_band-010",
+   "insideAll": false,
+   "notes": 121,
+   "objectives": [
+    0.8067923553719011
+   ],
+   "params": {
+    "energy": 0.4903255270647907
+   },
+   "rank": 21,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_broken_beat",
+   "values": [
+    0.4690082644628099
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "6a16a7e56177aeace9894e9c800f2ecc4b5f14ca5a839bcfbec44c49162c21cc",
+   "front": 12,
+   "id": "c08_drums_syncopation_band-011",
+   "insideAll": false,
+   "notes": 124,
+   "objectives": [
+    0.7388104838709677
+   ],
+   "params": {
+    "energy": 0.4903255270647907
+   },
+   "rank": 25,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_broken_beat",
+   "values": [
+    0.47580645161290325
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "a8a7f9afaec0afc2fe038710b53cf33e4433223b5b1c714a144a900b17b770ec",
+   "front": 0,
+   "id": "c08_drums_syncopation_band-012",
+   "insideAll": true,
+   "notes": 113,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 1,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_four_on_floor",
+   "values": [
+    0.413716814159292
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "d96ca22fce8d6dfd7ee34fd7d374f3f6053b2ba107a1f6b480180e0d3538ee8f",
+   "front": 0,
+   "id": "c08_drums_syncopation_band-013",
+   "insideAll": true,
+   "notes": 109,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 3,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_four_on_floor",
+   "values": [
+    0.4013761467889908
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "a8a7f9afaec0afc2fe038710b53cf33e4433223b5b1c714a144a900b17b770ec",
+   "front": 0,
+   "id": "c08_drums_syncopation_band-014",
+   "insideAll": true,
+   "notes": 113,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "energy": 0.7773331792732948
+   },
+   "rank": 4,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_four_on_floor",
+   "values": [
+    0.413716814159292
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "d96ca22fce8d6dfd7ee34fd7d374f3f6053b2ba107a1f6b480180e0d3538ee8f",
+   "front": 0,
+   "id": "c08_drums_syncopation_band-015",
+   "insideAll": true,
+   "notes": 109,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "energy": 0.7773331792732948
+   },
+   "rank": 5,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_four_on_floor",
+   "values": [
+    0.4013761467889908
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "87e5da6050fc0c5694059fef43ce9b0e1699eee15005bb605f2ee6c6d1a15c01",
+   "front": 6,
+   "id": "c08_drums_syncopation_band-016",
+   "insideAll": false,
+   "notes": 103,
+   "objectives": [
+    0.856943481276006
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 18,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_half_time",
+   "values": [
+    0.3786407766990291
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "9417fe31171dca54987b8a8b39df2d38acd4ca94fdc0084cfd02bf46a7188693",
+   "front": 2,
+   "id": "c08_drums_syncopation_band-017",
+   "insideAll": false,
+   "notes": 106,
+   "objectives": [
+    0.9620451482479788
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 12,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_half_time",
+   "values": [
+    0.3891509433962264
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "87e5da6050fc0c5694059fef43ce9b0e1699eee15005bb605f2ee6c6d1a15c01",
+   "front": 6,
+   "id": "c08_drums_syncopation_band-018",
+   "insideAll": false,
+   "notes": 103,
+   "objectives": [
+    0.856943481276006
+   ],
+   "params": {
+    "energy": 0.6347911713573081
+   },
+   "rank": 19,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_half_time",
+   "values": [
+    0.3786407766990291
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "9417fe31171dca54987b8a8b39df2d38acd4ca94fdc0084cfd02bf46a7188693",
+   "front": 2,
+   "id": "c08_drums_syncopation_band-019",
+   "insideAll": false,
+   "notes": 106,
+   "objectives": [
+    0.9620451482479788
+   ],
+   "params": {
+    "energy": 0.6347911713573081
+   },
+   "rank": 13,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_half_time",
+   "values": [
+    0.3891509433962264
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0a7dc5a7451a551827208b76367e5eb14f8adb2ae3162d00b34fce19b13eeb73",
+   "front": 13,
+   "id": "c08_drums_syncopation_band-020",
+   "insideAll": false,
+   "notes": 118,
+   "objectives": [
+    0.7146035108958839
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 26,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_rock",
+   "values": [
+    0.3644067796610169
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "11f6fa9cc8cb91ef4902c0c091e44ba48598ebd132b7817c7debb23d49332aea",
+   "front": 9,
+   "id": "c08_drums_syncopation_band-021",
+   "insideAll": false,
+   "notes": 120,
+   "objectives": [
+    0.7788690476190482
+   ],
+   "params": {
+    "energy": 0.7
+   },
+   "rank": 22,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_rock",
+   "values": [
+    0.37083333333333335
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "a4a53c4b687d2313be969c7b50b329218e4e0359a9881a4954f67f42b1d7f7eb",
+   "front": 18,
+   "id": "c08_drums_syncopation_band-022",
+   "insideAll": false,
+   "notes": 106,
+   "objectives": [
+    0.5139319407008088
+   ],
+   "params": {
+    "energy": 0.13875898092157168
+   },
+   "rank": 31,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "drums_rock",
+   "values": [
+    0.3443396226415094
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "bf5b7a67390f83ff6008c0bbd94292ca60e16a5031a0ca4cda23632d969aa861",
+   "front": 16,
+   "id": "c08_drums_syncopation_band-023",
+   "insideAll": false,
+   "notes": 108,
+   "objectives": [
+    0.5890542328042333
+   ],
+   "params": {
+    "energy": 0.13875898092157168
+   },
+   "rank": 29,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "drums_rock",
+   "values": [
+    0.35185185185185186
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "26c63c05806d937cbf44f4417650d84366bea4f2c6dc238caeb6c79dfa9f618b",
+   "front": 0,
+   "id": "c08_drums_syncopation_band-024",
+   "insideAll": true,
+   "notes": 120,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "hat": 9.0,
+    "kick": 4.0
+   },
+   "rank": 6,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "euclid_drum_layers",
+   "values": [
+    0.4166666666666667
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "26c63c05806d937cbf44f4417650d84366bea4f2c6dc238caeb6c79dfa9f618b",
+   "front": 0,
+   "id": "c08_drums_syncopation_band-025",
+   "insideAll": true,
+   "notes": 120,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "hat": 9.0,
+    "kick": 4.0
+   },
+   "rank": 7,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "euclid_drum_layers",
+   "values": [
+    0.4166666666666667
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "62fe617e7c5a417e820e36f8c83ae3f61fddc25379dbd86cc51244697d340161",
+   "front": 0,
+   "id": "c08_drums_syncopation_band-026",
+   "insideAll": true,
+   "notes": 128,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "hat": 10.0,
+    "kick": 4.0
+   },
+   "rank": 8,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "euclid_drum_layers",
+   "values": [
+    0.4375
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "62fe617e7c5a417e820e36f8c83ae3f61fddc25379dbd86cc51244697d340161",
+   "front": 0,
+   "id": "c08_drums_syncopation_band-027",
+   "insideAll": true,
+   "notes": 128,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "hat": 10.0,
+    "kick": 4.0
+   },
+   "rank": 9,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "euclid_drum_layers",
+   "values": [
+    0.4375
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "7967c4d4841b1b994f0687669fba285d426042dfddda4fad78cb1b3bab65260c",
+   "front": 19,
+   "id": "c08_drums_syncopation_band-028",
+   "insideAll": false,
+   "notes": 110,
+   "objectives": [
+    0.41144480519480575
+   ],
+   "params": {},
+   "rank": 32,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "pc_breakbeat_variation",
+   "values": [
+    0.3340909090909091
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c27d4641ea8b1c4eeab32a6f95a0cf975bfeed68272f50c39b0cdbb7eb239a8a",
+   "front": 17,
+   "id": "c08_drums_syncopation_band-029",
+   "insideAll": false,
+   "notes": 109,
+   "objectives": [
+    0.5338384665792925
+   ],
+   "params": {},
+   "rank": 30,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "pc_breakbeat_variation",
+   "values": [
+    0.3463302752293578
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0803a6d956fecff28015432f6dd50bad8644ba395d1e2f016ff1993f10b879ad",
+   "front": 4,
+   "id": "c08_drums_syncopation_band-030",
+   "insideAll": false,
+   "notes": 176,
+   "objectives": [
+    0.9514204545454549
+   ],
+   "params": {},
+   "rank": 15,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "pc_brush_accents",
+   "values": [
+    0.45454545454545453
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "58331c0929cede54f51703dd63a281fc0eed276ea7e3e365dcf8b7c4487e3210",
+   "front": 4,
+   "id": "c08_drums_syncopation_band-031",
+   "insideAll": false,
+   "notes": 176,
+   "objectives": [
+    0.9514204545454549
+   ],
+   "params": {},
+   "rank": 16,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "pc_brush_accents",
+   "values": [
+    0.45454545454545453
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "6c6c6b1806e21ecc75f18d91d531ef7bd1d53d9acc6dc22188df03302af2a081",
+   "front": 22,
+   "id": "c08_drums_syncopation_band-032",
+   "insideAll": false,
+   "notes": 68,
+   "objectives": [
+    0.08524159663865571
+   ],
+   "params": {},
+   "rank": 36,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "pc_call_response",
+   "values": [
+    0.3014705882352941
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0610fd3e9c40388b88baf26f4e8f64d42e74ea217512138c0a2f99afb9d40294",
+   "front": 15,
+   "id": "c08_drums_syncopation_band-033",
+   "insideAll": false,
+   "notes": 76,
+   "objectives": [
+    0.6231672932330831
+   ],
+   "params": {},
+   "rank": 28,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "pc_call_response",
+   "values": [
+    0.35526315789473684
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "64ef9cbcec0366640bd6385f53b2a663d1e0bcbda6af2997aa9d7ed3eb4e39e2",
+   "front": 11,
+   "id": "c08_drums_syncopation_band-034",
+   "insideAll": false,
+   "notes": 68,
+   "objectives": [
+    0.7470063025210091
+   ],
+   "params": {},
+   "rank": 24,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "pc_ostinato_development",
+   "values": [
+    0.36764705882352944
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3fb15017f64cad0f844f61cfeba6ca0feb987f3f5c9443ee04c35052e42ae23e",
+   "front": 21,
+   "id": "c08_drums_syncopation_band-035",
+   "insideAll": false,
+   "notes": 68,
+   "objectives": [
+    0.1587710084033619
+   ],
+   "params": {},
+   "rank": 35,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "pc_ostinato_development",
+   "values": [
+    0.3088235294117647
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0b873ea6fc5d5923bbfeef0e7c2afb30e4fac4cff5bfe37a60b216993a21f426",
+   "front": 20,
+   "id": "c08_drums_syncopation_band-036",
+   "insideAll": false,
+   "notes": 101,
+   "objectives": [
+    0.33786244695898215
+   ],
+   "params": {},
+   "rank": 33,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "pc_phrase_boundary_fills",
+   "values": [
+    0.32673267326732675
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "8ab80aa4f989419e5897336313887486852bccbab10dd3701bbe6336bf5d2190",
+   "front": 20,
+   "id": "c08_drums_syncopation_band-037",
+   "insideAll": false,
+   "notes": 101,
+   "objectives": [
+    0.33786244695898215
+   ],
+   "params": {},
+   "rank": 34,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "pc_phrase_boundary_fills",
+   "values": [
+    0.32673267326732675
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "fda6462819ea1992b35ef6f134454d5304213dc73ee6730acdaa9c990e1c1094",
+   "front": 0,
+   "id": "c08_drums_syncopation_band-038",
+   "insideAll": true,
+   "notes": 119,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 10,
+   "role": "drums",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "pc_tom_fill",
+   "values": [
+    0.40336134453781514
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "8c576a6d99d94a0dc06eaec604f9a5192fc2089baf46db105dd6e3ebb4bac884",
+   "front": 0,
+   "id": "c08_drums_syncopation_band-039",
+   "insideAll": true,
+   "notes": 119,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 2,
+   "role": "drums",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "pc_tom_fill",
+   "values": [
+    0.40336134453781514
+   ],
+   "version": 1
+  }
+ ],
+ "context": "catalog fixture context: D minor, 128 BPM, 4/4, i-VI-III-VII; one track of the candidate's role",
+ "counts": {
+  "combinations": 40,
+  "evaluated": 40,
+  "invalid": 0,
+  "notEvaluated": 0,
+  "refused": 0,
+  "strategies": 13,
+  "unstable": 0,
+  "valid": 40
+ },
+ "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
+ "hypothesis": "Grid-based drum patterns fall inside the electronic syncopation band on their own.",
+ "question": "Follow-up to c03: no drum pattern met both electronic bands; the onset-entropy band (0.976..1.0) was calibrated on whole arrangements. Does the electronic syncopation band alone hold for drum strategies?",
+ "schema": "midigenesis.lab.report",
+ "seed": 255,
+ "shortlist": [
+  "c08_drums_syncopation_band-012",
+  "c08_drums_syncopation_band-039",
+  "c08_drums_syncopation_band-013",
+  "c08_drums_syncopation_band-024",
+  "c08_drums_syncopation_band-026"
+ ],
+ "successful": true,
+ "targets": [
+  {
+   "high": 0.4496875,
+   "low": 0.39294642857142853,
+   "metric": "rhythm.syncopation",
+   "origin": "calibrated:electronic",
+   "weight": 1.0
+  }
+ ],
+ "version": 1
+}

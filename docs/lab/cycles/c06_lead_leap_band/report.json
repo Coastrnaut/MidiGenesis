@@ -1,0 +1,1482 @@
+{
+ "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+ "bars": 8,
+ "brief": "c06_lead_leap_band",
+ "budget": 63,
+ "candidates": [
+  {
+   "fingerprint": "c3a078e29332b67e7a30c63ba9a0d89ae096903f86edf2c9d07a50e6f8047f73",
+   "front": 10,
+   "id": "c06_lead_leap_band-000",
+   "insideAll": false,
+   "notes": 50,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 25,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5510204081632653
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e0d4b3daa8a6ce2a4f60e75044091caf724aa42cc998b695e40f6955818050c0",
+   "front": 10,
+   "id": "c06_lead_leap_band-001",
+   "insideAll": false,
+   "notes": 52,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 27,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.5098039215686274
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "084f4b2c62dbd423f783e04221f2b5c38eed9173b40656b0b311c0e9ac58900a",
+   "front": 10,
+   "id": "c06_lead_leap_band-002",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 28,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.46
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "2cf3384ce52b7abd43a6ceb9c2db025bc34f1c6688f9af74ab15d5563054ad90",
+   "front": 10,
+   "id": "c06_lead_leap_band-003",
+   "insideAll": false,
+   "notes": 58,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.3708992739556346
+   },
+   "rank": 29,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.3684210526315789
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "f057862aba38fccc7457821a9c2c714e9dca3adbd4d9ca1c804a5fe47e10cd2e",
+   "front": 10,
+   "id": "c06_lead_leap_band-004",
+   "insideAll": false,
+   "notes": 55,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.3708992739556346
+   },
+   "rank": 30,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.3888888888888889
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3a0e4adf0ef05aa7957a9115d6ae02caf6a982a07bc8c48f68e63ebb82db1a00",
+   "front": 10,
+   "id": "c06_lead_leap_band-005",
+   "insideAll": false,
+   "notes": 63,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.3708992739556346
+   },
+   "rank": 31,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.3548387096774194
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "1049c999b62c0fd53826f83b0d1ab779b8ddfbb8db2ee57a1eec0b9f78fde774",
+   "front": 6,
+   "id": "c06_lead_leap_band-006",
+   "insideAll": false,
+   "notes": 84,
+   "objectives": [
+    0.6593759654000617
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.016168325096370173
+   },
+   "rank": 21,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.1566265060240964
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "045293a24965b105a88b50ad28c60e6175e0e41dc0b200be5aaf6734f595f7f5",
+   "front": 10,
+   "id": "c06_lead_leap_band-007",
+   "insideAll": false,
+   "notes": 82,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.016168325096370173
+   },
+   "rank": 32,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.2345679012345679
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "efcb2d13d2cb4f19500066a8ee5b426397d9786546a7a8dbf350a3a4e3a73d16",
+   "front": 8,
+   "id": "c06_lead_leap_band-008",
+   "insideAll": false,
+   "notes": 82,
+   "objectives": [
+    0.2503323836657172
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.016168325096370173
+   },
+   "rank": 23,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_arch",
+   "values": [
+    0.19753086419753085
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "726bdc3975c7bdf85b4bc6351baf556c52dcdbc2a2e26582911be971bec5efa3",
+   "front": 10,
+   "id": "c06_lead_leap_band-009",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 33,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.24
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "6319886600e9c2efe5d1ec595dabc10df59bc8cb77f13f688fb308e7081c0abf",
+   "front": 10,
+   "id": "c06_lead_leap_band-010",
+   "insideAll": false,
+   "notes": 49,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 34,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.25
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "dca79ce4de35e8c8e7a1345014f5f43be984b6c4e282191adc3ad08de598cdd6",
+   "front": 10,
+   "id": "c06_lead_leap_band-011",
+   "insideAll": false,
+   "notes": 53,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 35,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.23076923076923078
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "51b33d890b43b6a32d2c1ef41b069c566d75a6f3e3011b49f86849c6f4a26630",
+   "front": 10,
+   "id": "c06_lead_leap_band-012",
+   "insideAll": false,
+   "notes": 27,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 1.0,
+    "rest": 0.154935277029703
+   },
+   "rank": 36,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.6153846153846154
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "369066fb150d8a09f772e5b47862062224fdf6b9e6f65aebb73714bb12c4fcb5",
+   "front": 10,
+   "id": "c06_lead_leap_band-013",
+   "insideAll": false,
+   "notes": 29,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 1.0,
+    "rest": 0.154935277029703
+   },
+   "rank": 37,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5357142857142857
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "7c78fef16b4623cc1a5fd3b53a12efa0fc6168d0aac538a93e49d526f633de3a",
+   "front": 10,
+   "id": "c06_lead_leap_band-014",
+   "insideAll": false,
+   "notes": 27,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 1.0,
+    "rest": 0.154935277029703
+   },
+   "rank": 38,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.5769230769230769
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "5ab20a2f2dc20bc4c0efbf27a8439fea71921102470fdf9584ffd8b5a8b51f98",
+   "front": 10,
+   "id": "c06_lead_leap_band-015",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.07478803395023148
+   },
+   "rank": 39,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.26
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "5dfb7773488def998e86cbed82e742e5ae5d68e84b185773520534c571210021",
+   "front": 9,
+   "id": "c06_lead_leap_band-016",
+   "insideAll": false,
+   "notes": 52,
+   "objectives": [
+    0.0687782805429864
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.07478803395023148
+   },
+   "rank": 24,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.21568627450980393
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "4d58030ed470a0d8ecdd57165bbe6b67bbe8187b0665ebc3f0c2ebadc87af030",
+   "front": 10,
+   "id": "c06_lead_leap_band-017",
+   "insideAll": false,
+   "notes": 54,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.07478803395023148
+   },
+   "rank": 40,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_ascending",
+   "values": [
+    0.22641509433962265
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "f9059fef3469e46fde73b9f5c8fa1a65a05c3b0ab61a4611598a8729849ce29d",
+   "front": 7,
+   "id": "c06_lead_leap_band-018",
+   "insideAll": false,
+   "notes": 58,
+   "objectives": [
+    0.6466936572199731
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 22,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.15789473684210525
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "87761cbcb2b3edc367498bf9c0788e17ae27c87002d5c07e4c43b9089992ef08",
+   "front": 10,
+   "id": "c06_lead_leap_band-019",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 41,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.26
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "df28f372f884fa302d98894f41296b90cb31f4de629b28288af5dd701d0ad47e",
+   "front": 10,
+   "id": "c06_lead_leap_band-020",
+   "insideAll": false,
+   "notes": 48,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 42,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.3191489361702128
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3aac9a1f5b995d3ca0c818770c7d5d2a1c8ec89cbe493f5111ac7d22b75b2142",
+   "front": 3,
+   "id": "c06_lead_leap_band-021",
+   "insideAll": false,
+   "notes": 67,
+   "objectives": [
+    0.8620046620046621
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.22204710983564507
+   },
+   "rank": 9,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.13636363636363635
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "83d68bccf4dc22cb94f045f362068fa51a8d095e7e900482b65e056fea8ce088",
+   "front": 0,
+   "id": "c06_lead_leap_band-022",
+   "insideAll": true,
+   "notes": 70,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.22204710983564507
+   },
+   "rank": 1,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.11594202898550725
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "cd8837b796a3230f8427da863ecb016cce9e0a7b97f01605276445937bc62612",
+   "front": 4,
+   "id": "c06_lead_leap_band-023",
+   "insideAll": false,
+   "notes": 62,
+   "objectives": [
+    0.7502311895754519
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.22204710983564507
+   },
+   "rank": 10,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.14754098360655737
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "7e7c9532e03627a103123454a18129ca94f4fd00029818dd0c65fa00212e049d",
+   "front": 10,
+   "id": "c06_lead_leap_band-024",
+   "insideAll": false,
+   "notes": 47,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.24206353070968867
+   },
+   "rank": 43,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.30434782608695654
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "7deec30da3153d3bd49606daf370f6ff97ddfaf0c339a0f9b257d5a6f8a46a34",
+   "front": 10,
+   "id": "c06_lead_leap_band-025",
+   "insideAll": false,
+   "notes": 46,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.24206353070968867
+   },
+   "rank": 44,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.26666666666666666
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "f77f8c139cfef200f4778dbe54f94ed41dbc7ffd48582096b92b344a0450b386",
+   "front": 10,
+   "id": "c06_lead_leap_band-026",
+   "insideAll": false,
+   "notes": 39,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.24206353070968867
+   },
+   "rank": 45,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_descending",
+   "values": [
+    0.42105263157894735
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "1748b01ccaaf994c67964d8048ff95e910a2e654a46a05c4c3293a39e38b960d",
+   "front": 5,
+   "id": "c06_lead_leap_band-027",
+   "insideAll": false,
+   "notes": 52,
+   "objectives": [
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 12,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "d3f88580eca5be63401477586ba9029e37affaed65095c3dd27fa9e16f9e5938",
+   "front": 5,
+   "id": "c06_lead_leap_band-028",
+   "insideAll": false,
+   "notes": 54,
+   "objectives": [
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 14,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "bed86a90e50971457dbe62e8aefc643a7e57bf9ba44e187bbea93b2bc0c4bdbe",
+   "front": 2,
+   "id": "c06_lead_leap_band-029",
+   "insideAll": false,
+   "notes": 52,
+   "objectives": [
+    0.8832579185520363
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 7,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.0196078431372549
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0131a2f187286ce5779ac8ab2b41fe03dc14b1a8a5faaa0f14333fc4b542a126",
+   "front": 5,
+   "id": "c06_lead_leap_band-030",
+   "insideAll": false,
+   "notes": 44,
+   "objectives": [
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.22303817902776935
+   },
+   "rank": 15,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c0f97b5ec838a91cb178d23beb93e7c8454dd2e01c463af3377d4d0811b3b17f",
+   "front": 5,
+   "id": "c06_lead_leap_band-031",
+   "insideAll": false,
+   "notes": 45,
+   "objectives": [
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.22303817902776935
+   },
+   "rank": 16,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "2d9514938c30920ae423f2079144bd0054115426ebce5dfe7368096507516269",
+   "front": 5,
+   "id": "c06_lead_leap_band-032",
+   "insideAll": false,
+   "notes": 47,
+   "objectives": [
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.22303817902776935
+   },
+   "rank": 17,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "2b19dc9ef49a45f3642e99fd6199466a9af0ade3c2d05af8915316c95dfd130e",
+   "front": 5,
+   "id": "c06_lead_leap_band-033",
+   "insideAll": false,
+   "notes": 42,
+   "objectives": [
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.26287112776696037
+   },
+   "rank": 18,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0cd78f7fc730ae2b08acd5089e7a7da65c37fa9f43dcc30b64bdecf9fab5619f",
+   "front": 5,
+   "id": "c06_lead_leap_band-034",
+   "insideAll": false,
+   "notes": 41,
+   "objectives": [
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.26287112776696037
+   },
+   "rank": 19,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "05c7b4b970c51f6a83046b111506d8b6ec9cfc00c6edff5f928862b751790f5d",
+   "front": 5,
+   "id": "c06_lead_leap_band-035",
+   "insideAll": false,
+   "notes": 49,
+   "objectives": [
+    0.6871794871794872
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.26287112776696037
+   },
+   "rank": 20,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_flat",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "1a282f547bc12ba6915eeb706c0c64436ac6cc40e67fd5ab22afd182fe9b6ebf",
+   "front": 10,
+   "id": "c06_lead_leap_band-036",
+   "insideAll": false,
+   "notes": 50,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 46,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.6122448979591837
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "69e9b401e8db7af7d11be706bc81f6147189dae1119d271a39371df47ff73af5",
+   "front": 10,
+   "id": "c06_lead_leap_band-037",
+   "insideAll": false,
+   "notes": 53,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 47,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.5192307692307693
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "ba85999a23a9b8fe9565e236aea21032355c0da068d1bcd1ec8a2f399bfbb358",
+   "front": 10,
+   "id": "c06_lead_leap_band-038",
+   "insideAll": false,
+   "notes": 49,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 48,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.4791666666666667
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "db17744549a51b8b0e46568db3b5318a423f179586d90b432527780e604b2bdc",
+   "front": 10,
+   "id": "c06_lead_leap_band-039",
+   "insideAll": false,
+   "notes": 79,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.41691176250637485
+   },
+   "rank": 49,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.23076923076923078
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "df395d6fbdd7fd82a04b9d0542239260a42de80565bd1dd8e761164c7f94c939",
+   "front": 10,
+   "id": "c06_lead_leap_band-040",
+   "insideAll": false,
+   "notes": 73,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.41691176250637485
+   },
+   "rank": 50,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.2777777777777778
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c9cc5841a38058ea649e46c96a274aea6c9a3a2ccb15556c6ccbceb3f2b630bd",
+   "front": 10,
+   "id": "c06_lead_leap_band-041",
+   "insideAll": false,
+   "notes": 68,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.41691176250637485
+   },
+   "rank": 51,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.2835820895522388
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "db17744549a51b8b0e46568db3b5318a423f179586d90b432527780e604b2bdc",
+   "front": 10,
+   "id": "c06_lead_leap_band-042",
+   "insideAll": false,
+   "notes": 79,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.4171716413641433
+   },
+   "rank": 52,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.23076923076923078
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "df395d6fbdd7fd82a04b9d0542239260a42de80565bd1dd8e761164c7f94c939",
+   "front": 10,
+   "id": "c06_lead_leap_band-043",
+   "insideAll": false,
+   "notes": 73,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.4171716413641433
+   },
+   "rank": 53,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.2777777777777778
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c9cc5841a38058ea649e46c96a274aea6c9a3a2ccb15556c6ccbceb3f2b630bd",
+   "front": 10,
+   "id": "c06_lead_leap_band-044",
+   "insideAll": false,
+   "notes": 68,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.4171716413641433
+   },
+   "rank": 54,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_inverted_arch",
+   "values": [
+    0.2835820895522388
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "301b7c9ebe03c13cca467ba0faf7c7f5598b5c848c9de8ae451b3d594184f6e3",
+   "front": 10,
+   "id": "c06_lead_leap_band-045",
+   "insideAll": false,
+   "notes": 48,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 55,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.7872340425531915
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "554eb485ff23a3195029f49e6132863d5bf376d5a85fdb7492562d589959c48f",
+   "front": 10,
+   "id": "c06_lead_leap_band-046",
+   "insideAll": false,
+   "notes": 51,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 56,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.7
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0550bf8978878043b338b33e7f449277c099c1c65fc2b34c898f091847e4f7a7",
+   "front": 10,
+   "id": "c06_lead_leap_band-047",
+   "insideAll": false,
+   "notes": 49,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 2.0,
+    "rest": 0.1
+   },
+   "rank": 57,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.7291666666666666
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "4f1f7c1ebd3c6f92583387e74a06fee1f9767f100ccfdca46206429e0c4c8dec",
+   "front": 10,
+   "id": "c06_lead_leap_band-048",
+   "insideAll": false,
+   "notes": 68,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.09461095977829526
+   },
+   "rank": 58,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.582089552238806
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "dbfc0c4c905a95a94d3a49b102b836acb31bddbc3a2bffb56707274207c2048e",
+   "front": 10,
+   "id": "c06_lead_leap_band-049",
+   "insideAll": false,
+   "notes": 73,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.09461095977829526
+   },
+   "rank": 59,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.6527777777777778
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0913232a4bcfbf591ac79d9e50f1c963cacad5a110036be8c8feb7763a2794ac",
+   "front": 10,
+   "id": "c06_lead_leap_band-050",
+   "insideAll": false,
+   "notes": 77,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 3.0,
+    "rest": 0.09461095977829526
+   },
+   "rank": 60,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.5789473684210527
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "5829cd96ec17887b1fda9c83d2b6eaa1cf44132dfffae216c8bfcfb4c640596f",
+   "front": 10,
+   "id": "c06_lead_leap_band-051",
+   "insideAll": false,
+   "notes": 70,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.40837436177176956
+   },
+   "rank": 61,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.6231884057971014
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3df37bcf14267f7528a90cf06c7ebbe92114df583ce8597228d9d16d9d73a804",
+   "front": 10,
+   "id": "c06_lead_leap_band-052",
+   "insideAll": false,
+   "notes": 65,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.40837436177176956
+   },
+   "rank": 62,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.625
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "0b3f2410fd0a80c8bf8ab0643811543348e5f408a2361e9c0c029f7dfa9dfafc",
+   "front": 10,
+   "id": "c06_lead_leap_band-053",
+   "insideAll": false,
+   "notes": 80,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "density": 4.0,
+    "rest": 0.40837436177176956
+   },
+   "rank": 63,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "contour_wave",
+   "values": [
+    0.6582278481012658
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3a8172b4cdf072bcaddb60c7e2cfb1661f48034dc4d8de3c09146b5dfe2a7d42",
+   "front": 4,
+   "id": "c06_lead_leap_band-054",
+   "insideAll": false,
+   "notes": 62,
+   "objectives": [
+    0.7502311895754519
+   ],
+   "params": {
+    "amount": 0.4
+   },
+   "rank": 11,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.14754098360655737
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e03ad4fefbea3854b04bee9d7693e700b6e371b8ae214ca2420dabc76b3b8a52",
+   "front": 0,
+   "id": "c06_lead_leap_band-055",
+   "insideAll": true,
+   "notes": 63,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "amount": 0.4
+   },
+   "rank": 3,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.0967741935483871
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3f2f8386efdb5b2636b5d78bf59b953fadc78020d50698dc245be5a66d9a1431",
+   "front": 5,
+   "id": "c06_lead_leap_band-056",
+   "insideAll": false,
+   "notes": 62,
+   "objectives": [
+    0.6871794871794872
+   ],
+   "params": {
+    "amount": 0.4
+   },
+   "rank": 13,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "2ebff46bfe0b61417fa1b4092adeed22d8850ea658d14d1a8bd8ab8c48897211",
+   "front": 1,
+   "id": "c06_lead_leap_band-057",
+   "insideAll": false,
+   "notes": 56,
+   "objectives": [
+    0.952913752913753
+   ],
+   "params": {
+    "amount": 0.11032478173549842
+   },
+   "rank": 5,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.12727272727272726
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3926b2e089318e52f7da9b977820fd59ffa5da8542e5f960b850dce509013a14",
+   "front": 1,
+   "id": "c06_lead_leap_band-058",
+   "insideAll": false,
+   "notes": 56,
+   "objectives": [
+    0.952913752913753
+   ],
+   "params": {
+    "amount": 0.11032478173549842
+   },
+   "rank": 6,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.12727272727272726
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e198664705943dca8908cafd731029b98e736026c6e3f8c34922535e5de123b9",
+   "front": 2,
+   "id": "c06_lead_leap_band-059",
+   "insideAll": false,
+   "notes": 52,
+   "objectives": [
+    0.8832579185520363
+   ],
+   "params": {
+    "amount": 0.11032478173549842
+   },
+   "rank": 8,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.0196078431372549
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "1b89212d1bd1ec5748a891df1a677afa8d07fac42dafa6dacec33988e613fa33",
+   "front": 10,
+   "id": "c06_lead_leap_band-060",
+   "insideAll": false,
+   "notes": 66,
+   "objectives": [
+    0.0
+   ],
+   "params": {
+    "amount": 0.5405611688974392
+   },
+   "rank": 26,
+   "role": "lead",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.23076923076923078
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "2c0675cc64507bae09b7c50971e5c8973fc443bc845796c218269d1955e89c60",
+   "front": 0,
+   "id": "c06_lead_leap_band-061",
+   "insideAll": true,
+   "notes": 68,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "amount": 0.5405611688974392
+   },
+   "rank": 4,
+   "role": "lead",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.11940298507462686
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "bfd8569f7608ee2d09acecd70b1e947f0eaa06fdbc343e1c47e2b6ac9ea5dc86",
+   "front": 0,
+   "id": "c06_lead_leap_band-062",
+   "insideAll": true,
+   "notes": 62,
+   "objectives": [
+    1.0
+   ],
+   "params": {
+    "amount": 0.5405611688974392
+   },
+   "rank": 2,
+   "role": "lead",
+   "seed": 3,
+   "status": "valid",
+   "strategy": "ornamented_phrase",
+   "values": [
+    0.04918032786885246
+   ],
+   "version": 1
+  }
+ ],
+ "context": "catalog fixture context: D minor, 128 BPM, 4/4, i-VI-III-VII; one track of the candidate's role",
+ "counts": {
+  "combinations": 63,
+  "evaluated": 63,
+  "invalid": 0,
+  "notEvaluated": 0,
+  "refused": 0,
+  "strategies": 7,
+  "unstable": 0,
+  "valid": 63
+ },
+ "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
+ "hypothesis": "The leap-ratio band is a property of the melodic line itself, so several melody strategies fall inside it even though the arrangement-level range band does not transfer to a single track.",
+ "question": "Follow-up to c01: the single-line pitch range (about 0.48..0.52) stayed below the pop_rock range band, which was calibrated on whole arrangements. Does the pop_rock leap-ratio band alone hold for melody-category lead lines?",
+ "schema": "midigenesis.lab.report",
+ "seed": 255,
+ "shortlist": [
+  "c06_lead_leap_band-022",
+  "c06_lead_leap_band-062",
+  "c06_lead_leap_band-055",
+  "c06_lead_leap_band-061",
+  "c06_lead_leap_band-057"
+ ],
+ "successful": true,
+ "targets": [
+  {
+   "high": 0.12256410256410256,
+   "low": 0.031282051282051276,
+   "metric": "interval.leap_ratio",
+   "origin": "calibrated:pop_rock",
+   "weight": 1.0
+  }
+ ],
+ "version": 1
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "midigenesis.lab.brief",
+  "version": 1,
+  "id": "c07_bass_interval_band",
+  "question": "Follow-up to c02: bass lines alone have a chord-tone ratio of 1.0 or about 0.75, outside the narrow common_practice band calibrated on whole pieces (where melody non-chord tones lower the ratio). Does the common_practice mean-interval band alone hold for bass strategies?",
+  "hypothesis": "Root-oriented and walking bass idioms move by intervals inside the common_practice mean-interval band.",
+  "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+  "seed": 255,
+  "bars": 8,
+  "targets": [
+    {"calibratedStyle": "common_practice", "metrics": ["interval.mean_abs"]}
+  ],
+  "space": {"category": "bass", "role": "bass", "maxStrategies": 13, "samples": 2, "seeds": [1, 2]},
+  "budget": 52
+}

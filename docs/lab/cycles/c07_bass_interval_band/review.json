@@ -1,0 +1,18 @@
+{
+ "cycle": "c07_bass_interval_band",
+ "decisions": [
+  {
+   "candidate": "c07_bass_interval_band-006",
+   "decision": "promote",
+   "note": "Rank 1, inside the common_practice mean-interval band with default parameters."
+  },
+  {
+   "candidate": "c07_bass_interval_band-010",
+   "decision": "reject",
+   "note": "Inside the band; the walking idiom is kept as a finding only."
+  }
+ ],
+ "reviewer": "implementing agent (autonomous run, not owner approval)",
+ "schema": "midigenesis.lab.review",
+ "version": 1
+}

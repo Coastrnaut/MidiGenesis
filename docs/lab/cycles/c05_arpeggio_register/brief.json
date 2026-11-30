@@ -1,0 +1,16 @@
+{
+  "schema": "midigenesis.lab.brief",
+  "version": 1,
+  "id": "c05_arpeggio_register",
+  "question": "Which arpeggio strategies keep a dense, chord-tone-led figure within a compact register (explicit bands)?",
+  "hypothesis": "Arpeggio strategies with default octave span keep the chord-tone ratio high and the range compact; wider-span samples leave the range band.",
+  "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+  "seed": 255,
+  "bars": 8,
+  "targets": [
+    {"metric": "harmony.chord_tone_ratio", "low": 0.8, "high": 1.0},
+    {"metric": "pitch.range_semitones", "low": 0.1, "high": 0.5}
+  ],
+  "space": {"category": "arpeggio", "role": "arpeggio", "maxStrategies": 14, "samples": 3, "seeds": [1, 2]},
+  "budget": 84
+}

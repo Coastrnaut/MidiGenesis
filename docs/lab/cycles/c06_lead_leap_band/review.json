@@ -1,0 +1,18 @@
+{
+ "cycle": "c06_lead_leap_band",
+ "decisions": [
+  {
+   "candidate": "c06_lead_leap_band-022",
+   "decision": "promote",
+   "note": "Rank 1, inside the pop_rock leap-ratio band with sampled (non-default) density and rest probability."
+  },
+  {
+   "candidate": "c06_lead_leap_band-057",
+   "decision": "reject",
+   "note": "Shortlisted but outside the band (0.1273 above 0.1226)."
+  }
+ ],
+ "reviewer": "implementing agent (autonomous run, not owner approval)",
+ "schema": "midigenesis.lab.review",
+ "version": 1
+}
