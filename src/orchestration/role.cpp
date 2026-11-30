@@ -44,6 +44,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"keep the bass inside its register", "sound chord tones at chord changes", "align bass onsets with the kick and avoid flams",
           "avoid low-register collisions with other tracks", "keep locked bass patterns"},
          {"bar- and track-linked bass review", "bass line candidates", "transaction proposal"}, true, true},
+        {"percussion_specialist", "Percussion specialist",
+         {"keep drum parts playable: GM channel 10, GM keys, grid timing, two hands and two feet", "create genre-sensitive grooves from the genre profiles",
+          "control density in hits per bar", "place fills at section ends"},
+         {"bar- and track-linked playability review", "groove candidates", "transaction proposal"}, true, true},
     };
     return profiles;
 }
