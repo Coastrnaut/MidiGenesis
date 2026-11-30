@@ -79,6 +79,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 - planned in MG-196: Per-tool permissions, workspace path roots and user approval for writes
 - implemented: Workspace-scoped sessions: roots fixed at launch, no path accepted or returned by any tool, opaque per-session ids, containment re-checked at open, candidates in memory via the transaction engine, no cross-session access (MG-185) (tests: `test_mcp_workspace::noAbsolutePathAccess`, `test_mcp_workspace::crossSessionIsolation`, `test_mcp_workspace::rootsValidated`, `mcp.stdio_bad_root`)
+- implemented: Export tools (MG-195) never write files: exports are returned as bounded content (base64 or text, at most 180000 bytes, with SHA-256 and provenance written_to_disk false); no export tool accepts a path, folder, file name or destination (closed schemas); no file-writing API exists in src/mcp (source scan); export is off unless the user grants export.render when starting the server, checked before any rendering (tests: `test_mcp_export::noFileWritten`, `test_mcp_export::noFileWriteInSource`, `test_mcp_export::confirmationRequired`, `test_mcp_export::registryClassRules`, `mcp.export_musicxml_xsd`)
 
 ### T05: Flooding or malformed tool requests exhaust CPU or memory
 

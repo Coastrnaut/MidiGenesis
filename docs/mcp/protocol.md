@@ -82,7 +82,7 @@ captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixture
 
 ## Running the server (MG-184)
 
-`midigenesis_mcp [--verbose|--quiet] [--root DIR]...` — stdio only. stdout carries only JSON-RPC responses (one per line,
+`midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant export.render]` — stdio only. stdout carries only JSON-RPC responses (one per line,
 flushed); stderr carries `midigenesis_mcp <level>: <text>` log lines (`--verbose` adds one debug line per message). The server
 exits 0 when stdin reaches end of file (or stdout is closed by the client — not covered by an automated test) and 2 on an
 unknown argument (usage on stderr, nothing on stdout). `--version` and `--help` print and exit without serving. Tool calls have
@@ -97,11 +97,12 @@ Every tool is registered in `mg::mcp::ToolRegistry` (`include/midigenesis/mcp/to
 - **Names**: 1..64 characters, `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$` (a strict subset of the P6 recommendation), unique
   also when letter case is ignored; duplicates are refused (`mcp.registry.duplicate_name`) and the registry stays unchanged.
 - **Capabilities** (closed set): `mgl.read`, `score.read`, `catalog.read`, `workspace.session`, `candidate.write`,
-  `project.mutate`. There is no shell, process, file-system, path or network capability; names or capabilities containing
+  `project.mutate`, `export.render` (MG-195). There is no shell, process, file-system, path or network capability; names or capabilities containing
   the segments `shell`, `exec`, `process`, `spawn`, `cmd`, `file`, `path`, `fs`, `dir`, `net`, `http`, `url`, `socket` or
   `download` are refused.
 - **Side-effect class** → advertised annotations: `read_only` (readOnly, idempotent), `candidate_write` (not read-only, not
-  destructive), `project_mutation` (destructive); `openWorldHint` is always false. The class, capabilities and version are
+  destructive), `project_mutation` (destructive), `export` (MG-195: readOnly, idempotent; requires `export.render`, which no other
+  class may declare); `openWorldHint` is always false. The class, capabilities and version are
   also in the tool's `_meta` under `io.midigenesis/sideEffect`, `io.midigenesis/capabilities`, `io.midigenesis/version`.
   Annotations are hints; enforcement stays in the server.
 - **Schemas**: a bounded JSON Schema 2020-12 subset — `type` (single), `properties`, `required`, `additionalProperties`
@@ -320,6 +321,26 @@ Contract: `specs/194-mg-194-transactional-edit-tools/contracts/edit-tools.md`. A
 - `edit.compare` (read_only; `score.read`): `from_revision`, `to_revision`, `identical` and the same `summary` for any two states
   of one opened project (absent candidate id = the project).
 - Tests: `test_mcp_edit` (session snapshots before and after every refusal), `core.mcp_standalone` (MG-194 step).
+## Audio and export tools (MG-195)
+
+Contract: `specs/195-mg-195-audio-and-export-tools/contracts/export-tools.md`. Class `export`; capabilities `export.render` and
+`score.read`; target `session_id`, `project_id`, optional `candidate_id` (closed schemas: no path, folder, file name or
+destination argument exists).
+
+- Explicit confirmation: export is off by default. The user enables it when starting the server (`--grant export.render` in the
+  host's server configuration; the embedding studio sets `ServerOptions::grantExport`). Without it every export tool returns
+  `mcp.export.not_confirmed` before resolving the target or rendering anything. A model cannot enable export.
+- No arbitrary file write: exports come back as content in the result, never as files. `export.midi` returns the Standard
+  MIDI File as base64 (RFC 4648) with `bytes` and `sha256`; `export.musicxml` returns the uncompressed MusicXML 4.0 partwise
+  text (percussion parts listed in `unsupported`; validated against the vendored MusicXML 4.0 XSD by `mcp.export_musicxml_xsd`);
+  content is at most 180000 bytes before encoding (`mcp.export.too_large`). Every result carries `provenance`
+  {`revision`, `source` project|candidate, `written_to_disk`: false}. Saving the content is a user action.
+- `export.audio_preview`: the first `seconds` (1..30, default 8; notes starting before the window end, cut at it) rendered by
+  the built-in original oscillator synthesizer (`midigenesis-osc-v1`; no samples, SoundFonts, players or devices) at 16 kHz,
+  mixed to mono; returns frames, seconds, peak and RMS dBFS, clipped samples, onsets and notes rendered; `include_wav` adds the
+  16-bit WAV as base64 for `seconds` <= 3.
+- Tests: `test_mcp_export` (confirmation, folder snapshot, source scan for file-writing APIs, equality with the library),
+  `mcp.export_musicxml_xsd`, `core.mcp_standalone` (MG-195 step).
 
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
