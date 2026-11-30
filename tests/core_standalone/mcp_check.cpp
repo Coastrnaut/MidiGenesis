@@ -190,6 +190,27 @@ int stepMg188() {
     return 0;
 }
 
+int stepMg189() {
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({});
+    std::size_t checked = 0;
+    for (const char* tool : {"melody.motif", "melody.constrained"}) {
+        const mg::Json a = args({{"seed", mg::Json(3)}, {"start_bar", mg::Json(3)}, {"bars", mg::Json(2)}, {"low", mg::Json(60)}, {"high", mg::Json(72)},
+                                 {"meter", args({{"numerator", mg::Json(3)}, {"denominator", mg::Json(4)}})}});
+        auto r = f.call(tool, a);
+        auto again = f.call(tool, a);
+        CHECK(!r.isError && r.structured.dump() == again.structured.dump());
+        const std::int64_t t0 = 2 * 1440, t1 = 4 * 1440;  // bars 3..4 of 3/4 at PPQ 480
+        for (const auto& n : r.structured["notes"].asArray()) {
+            CHECK(n["start"].asInt() >= t0 && n["end"].asInt() <= t1 && n["pitch"].asInt() >= 60 && n["pitch"].asInt() <= 72);
+            ++checked;
+        }
+    }
+    CHECK(checked > 0);
+    std::printf("MG-189 melody: %zu notes inside span and register, deterministic\n", checked);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -201,6 +222,7 @@ int main() {
         if (int rc = stepMg186()) return rc;
         if (int rc = stepMg187()) return rc;
         if (int rc = stepMg188()) return rc;
+        if (int rc = stepMg189()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;

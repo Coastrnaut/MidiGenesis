@@ -25,4 +25,8 @@ void registerGeneratorTools(ToolRegistry& r);
 // score chord locks refused) (MG-188). Contract: specs/188-mg-188-harmony-tools/contracts/harmony-tools.md
 void registerHarmonyTools(ToolRegistry& r);
 
+// melody.motif|phrase|constrained|vary|counterpoint (read only; notes confined to the requested span and register, seeded) and
+// melody.apply_motif (candidate write via replace_motif) (MG-189). Contract: specs/189-mg-189-melody-tools/contracts/melody-tools.md
+void registerMelodyTools(ToolRegistry& r);
+
 }  // namespace mg::mcp

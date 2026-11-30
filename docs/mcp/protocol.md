@@ -202,6 +202,25 @@ Contract: `specs/188-mg-188-harmony-tools/contracts/harmony-tools.md`. Chord nam
   transaction engine refuse `revise_chord` by itself; a named harmony that no section realizes compiles to no chord events, so
   `candidate.create` with a raw `revise_chord` on its locked bar is accepted. `harmony.apply` refuses both cases.
 
+## Melody tools (MG-189)
+
+Contract: `specs/189-mg-189-melody-tools/contracts/melody-tools.md`.
+
+- Read-only (`catalog.read`), deterministic from the required `seed`, with the MG-187 context arguments (key, meter, tempo,
+  `start_bar`, `bars`, chords, `low`/`high`, default register 60..91): `melody.motif` (motif degrees/durations, placed notes, plus
+  `pitch_names` and `rhythm` usable as an MGL theme), `melody.phrase` (call and response, antecedent and consequent or question and
+  answer; span = 2 × `bars_each`), `melody.constrained` (`max_leap`, `end_pitch_class`, chord tones on strong beats, grid density,
+  search width), `melody.vary` (ornament, passing, neighbour, syncopation and octave amounts on a given line that must lie inside
+  the span and register) and `melody.counterpoint` (first species above a cantus of one note per bar, register default 48..84,
+  rule violations reported).
+- Exact spans and register: every note satisfies `span.start_tick <= start`, `end <= span.end_tick` and `low <= pitch <= high`.
+  Generator output is confined in one step — notes starting outside the span are dropped, notes running past its end shortened,
+  pitches outside the register moved by octaves when the register holds all twelve pitch classes (`high - low >= 11`) and
+  dropped otherwise — and the counts are returned in `adjustments` {`shortened`, `folded`, `dropped`}.
+- `melody.apply_motif` (candidate_write; `candidate.write`, `score.read`): replaces a plan theme's `motif` (pitch names or `r`)
+  and `rhythm` (fractions of a whole note) through an MGL `replace_motif` transaction; tracks that play the theme without an
+  engine are re-tiled, locked tracks and sections are refused, the base revision must match; the project and files are unchanged.
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its

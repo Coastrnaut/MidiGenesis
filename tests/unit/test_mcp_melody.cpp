@@ -1,0 +1,301 @@
+// MG-189 melody tools. Acceptance: exact spans, pitch range and deterministic seed. The span oracle is recomputed here from the
+// request (bar length = numerator * 1920 / denominator ticks at PPQ 480) and every returned note is checked against it and
+// against the register, for every read-only tool over several seeds, meters, start bars and registers. melody.apply_motif creates
+// workspace candidates only through MGL replace_motif transactions (locks and base revision enforced).
+#include <QtTest>
+
+#include <algorithm>
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+#include "../support/mcp_test_support.h"
+#include "../support/mcp_workspace_fixture.h"
+#include "midigenesis/mcp/music_tools.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/transaction.h"
+
+using namespace mg;
+namespace mcp = mg::mcp;
+using mgtest::args;
+
+namespace {
+
+struct Setting { int num, den, startBar, bars, low, high; };
+const Setting kSettings[] = {{4, 4, 1, 2, 60, 84}, {3, 4, 3, 4, 55, 79}, {6, 8, 5, 2, 60, 71}};
+
+std::int64_t barTicks(const Setting& s) { return static_cast<std::int64_t>(s.num) * 1920 / s.den; }
+
+Json with(Json j, std::initializer_list<std::pair<const char*, Json>> kv) {
+    for (const auto& [k, v] : kv) j[k] = v;
+    return j;
+}
+
+Json base(const Setting& s, int seed, bool withBars = true) {
+    Json a = args({{"meter", args({{"numerator", Json(s.num)}, {"denominator", Json(s.den)}})}, {"start_bar", Json(s.startBar)},
+                   {"low", Json(s.low)}, {"high", Json(s.high)}, {"seed", Json(seed)}, {"key", args({{"tonic", Json("D")}, {"scale", Json("minor")}})},
+                   {"chords", Json(JsonArray{Json("Dm"), Json("Bb"), Json("F"), Json("C")})}});
+    if (withBars) a["bars"] = Json(s.bars);
+    return a;
+}
+
+// Independent span/register oracle; returns the number of notes checked.
+std::size_t checkSpan(const mgtest::ToolCall& r, const Setting& s, int bars, const char* what) {
+    if (r.isError) {
+        QTest::qFail((std::string(what) + ": " + r.text).c_str(), __FILE__, __LINE__);
+        return 0;
+    }
+    const std::int64_t t0 = (s.startBar - 1) * barTicks(s), t1 = t0 + bars * barTicks(s);
+    std::size_t n = 0;
+    for (const auto& x : r.structured["notes"].asArray()) {
+        const std::int64_t st = x["start"].asInt(), en = x["end"].asInt(), p = x["pitch"].asInt();
+        if (st < t0 || en > t1 || en <= st || p < s.low || p > s.high || en != st + x["duration"].asInt()) {
+            QTest::qFail((std::string(what) + ": note outside span/register " + x.dump() + " span " + std::to_string(t0) + ".." + std::to_string(t1)).c_str(),
+                         __FILE__, __LINE__);
+            return 0;
+        }
+        ++n;
+    }
+    if (r.structured["span"]["start_tick"].asInt() != t0 || r.structured["span"]["end_tick"].asInt() != t1)
+        QTest::qFail((std::string(what) + ": reported span differs " + r.structured["span"].dump()).c_str(), __FILE__, __LINE__);
+    return n;
+}
+
+Json lineIn(const Setting& s) {  // one note per beat across the span, inside the register
+    JsonArray notes;
+    const std::int64_t beat = 1920 / s.den, t0 = (s.startBar - 1) * barTicks(s);
+    for (std::int64_t t = t0, i = 0; t < t0 + s.bars * barTicks(s); t += beat, ++i)
+        notes.push_back(args({{"start", Json(t)}, {"duration", Json(beat)}, {"pitch", Json(s.low + 2 + (i % 5))}, {"velocity", Json(90)}}));
+    return Json(std::move(notes));
+}
+
+const char* kThemePlan = R"(MGL 1
+COMPOSITION "Theme study"
+TEMPO 120
+KEY D_MINOR
+METER 4/4
+SECTION A 4 BARS
+HARMONY { Dm | Bb | F | C }
+THEME MAIN { MOTIF D5 F5 A5 G5; RHYTHM 1/4 1/8 1/8 1/2 }
+TRACK MEL { ROLE lead; THEME MAIN }
+)";
+
+const char* kTools[] = {"melody.motif", "melody.phrase", "melody.constrained", "melody.vary", "melody.counterpoint"};
+
+mgtest::ToolCall run(mgtest::McpWorkspaceFixture& f, const char* tool, const Setting& s, int seed, int& bars) {
+    const std::string t = tool;
+    bars = s.bars;
+    if (t == "melody.motif") return f.call(tool, with(base(s, seed), {{"length", Json(6)}}));
+    if (t == "melody.phrase") return f.call(tool, with(base(s, seed, false), {{"bars_each", Json(s.bars / 2)}, {"type", Json("antecedent_consequent")}}));
+    if (t == "melody.constrained") return f.call(tool, with(base(s, seed), {{"notes_per_beat", Json(2)}, {"max_leap", Json(5)}}));
+    if (t == "melody.vary") return f.call(tool, with(base(s, seed), {{"notes", lineIn(s)}, {"ornament", Json(0.6)}, {"octave", Json(0.5)}}));
+    // counterpoint: one cantus note per bar, counter voice in the setting's register, cantus below it
+    bars = 4;
+    Json a = base(s, seed, false);
+    a.mutObject().erase("chords");
+    a["cantus"] = Json(JsonArray{Json(s.low - 12), Json(s.low - 10), Json(s.low - 9), Json(s.low - 12)});
+    return f.call(tool, a);
+}
+
+}  // namespace
+
+class TestMcpMelody : public QObject {
+    Q_OBJECT
+private slots:
+    void toolsRegistered();
+    void exactSpansAndRange();
+    void deterministicSeeds();
+    void constrainedRules();
+    void counterpointRules();
+    void narrowRegisterReportsDrops();
+    void inputRefusals();
+    void motifFeedsApplyMotif();
+    void applyMotifRefusals();
+};
+
+void TestMcpMelody::toolsRegistered() {
+    const auto reg = mcp::builtinRegistry();
+    for (const char* n : kTools) {
+        const auto* t = reg.find(n);
+        QVERIFY2(t, n);
+        QCOMPARE(t->sideEffect, mcp::SideEffect::ReadOnly);
+        QCOMPARE(t->capabilities, std::vector<std::string>{"catalog.read"});
+    }
+    const auto* a = reg.find("melody.apply_motif");
+    QVERIFY(a);
+    QCOMPARE(a->sideEffect, mcp::SideEffect::CandidateWrite);
+}
+
+void TestMcpMelody::exactSpansAndRange() {
+    mgtest::McpWorkspaceFixture f({});
+    std::size_t total = 0, runs = 0;
+    for (const char* tool : kTools)
+        for (const auto& s : kSettings)
+            for (int seed = 1; seed <= 5; ++seed) {
+                int bars = 0;
+                auto r = run(f, tool, s, seed, bars);
+                total += checkSpan(r, s, bars, tool);
+                QVERIFY(r.bytes <= mcp::kMaxToolResultBytes);
+                QVERIFY(r.structured["adjustments"].isObject());
+                ++runs;
+            }
+    QCOMPARE(runs, std::size_t{75});
+    QVERIFY(total > 300);
+    qInfo("%zu notes in 75 runs all inside their span and register", total);
+}
+
+void TestMcpMelody::deterministicSeeds() {
+    mgtest::McpWorkspaceFixture f({});
+    for (const char* tool : kTools) {
+        int bars = 0;
+        auto a = run(f, tool, kSettings[0], 7, bars), b = run(f, tool, kSettings[0], 7, bars);
+        QCOMPARE(a.structured.dump(), b.structured.dump());
+        QCOMPARE(a.structured["provenance"]["seed"].asInt(), std::int64_t{7});
+        bool differs = false;
+        for (int seed = 1; seed <= 5 && !differs; ++seed) {
+            auto x = run(f, tool, kSettings[0], seed, bars), y = run(f, tool, kSettings[0], seed + 50, bars);
+            differs = x.structured["notes"].dump() != y.structured["notes"].dump();
+        }
+        QVERIFY2(differs, tool);
+    }
+}
+
+void TestMcpMelody::constrainedRules() {
+    mgtest::McpWorkspaceFixture f({});
+    for (const auto& s : kSettings)
+        for (int seed = 1; seed <= 5; ++seed)
+            for (const char* end : {"D", "A"}) {
+                auto r = f.call("melody.constrained", with(base(s, seed), {{"max_leap", Json(4)}, {"end_pitch_class", Json(end)}}));
+                QVERIFY2(!r.isError, r.text.c_str());
+                const auto& n = r.structured["notes"].asArray();
+                QVERIFY(n.size() >= 2);
+                for (std::size_t i = 1; i < n.size(); ++i) QVERIFY(std::llabs(n[i]["pitch"].asInt() - n[i - 1]["pitch"].asInt()) <= 4);
+                QCOMPARE(n.back()["pitch"].asInt() % 12, std::int64_t{std::string(end) == "D" ? 2 : 9});
+                QCOMPARE(r.structured["adjustments"]["folded"].asInt() + r.structured["adjustments"]["dropped"].asInt(), std::int64_t{0});
+            }
+}
+
+void TestMcpMelody::counterpointRules() {
+    mgtest::McpWorkspaceFixture f({});
+    const Json cantus(JsonArray{Json(50), Json(53), Json(52), Json(50), Json(55), Json(53), Json(52), Json(50)});  // D minor line
+    for (int seed = 1; seed <= 5; ++seed) {
+        auto r = f.call("melody.counterpoint", args({{"cantus", cantus}, {"key", args({{"tonic", Json("D")}, {"scale", Json("minor")}})},
+                                                     {"low", Json(57)}, {"high", Json(76)}, {"seed", Json(seed)}}));
+        QVERIFY2(!r.isError, r.text.c_str());
+        QCOMPARE(r.structured["counter"].size(), std::size_t{8});
+        QCOMPARE(r.structured["violations"].size(), std::size_t{0});
+        QCOMPARE(r.structured["notes"].size(), std::size_t{8});
+        QCOMPARE(r.structured["cantus_notes"].size(), std::size_t{8});
+        for (std::size_t i = 0; i < 8; ++i) {
+            const auto c = r.structured["counter"].asArray()[i].asInt();
+            QVERIFY(c >= 57 && c <= 76);
+            QVERIFY(c > cantus.asArray()[i].asInt());  // above
+            QCOMPARE(r.structured["notes"].asArray()[i]["bar"].asInt(), static_cast<std::int64_t>(i + 1));
+        }
+    }
+    // only the upper voice is written (theory library); asking for a lower voice is refused by the schema
+    auto below = f.call("melody.counterpoint", args({{"cantus", cantus}, {"above", Json(false)}, {"seed", Json(1)}}));
+    QVERIFY(below.isError && below.text.find("invalid arguments") != std::string::npos);
+    // no counterpoint fits a register of a few semitones: typed refusal, no notes
+    auto none = f.call("melody.counterpoint", args({{"cantus", cantus}, {"low", Json(57)}, {"high", Json(59)}, {"seed", Json(1)}}));
+    QVERIFY(none.isError);
+    QVERIFY2(none.text.find("counterpoint.infeasible") != std::string::npos, none.text.c_str());
+    QVERIFY(!none.structured.contains("notes"));
+}
+
+void TestMcpMelody::narrowRegisterReportsDrops() {
+    mgtest::McpWorkspaceFixture f({});
+    const Setting narrow{4, 4, 1, 4, 62, 66};
+    for (int seed = 1; seed <= 5; ++seed) {
+        auto r = f.call("melody.motif", with(base(narrow, seed), {{"length", Json(8)}}));
+        checkSpan(r, narrow, 4, "narrow motif");
+        const auto placed = r.structured["notes"].size() + static_cast<std::size_t>(r.structured["adjustments"]["dropped"].asInt());
+        QCOMPARE(placed, r.structured["motif"]["degrees"].size());  // every motif note is either returned or reported dropped
+        QCOMPARE(r.structured["adjustments"]["folded"].asInt(), std::int64_t{0});  // never folded into a sub-octave register
+    }
+}
+
+void TestMcpMelody::inputRefusals() {
+    mgtest::McpWorkspaceFixture f({});
+    const Setting s = kSettings[0];
+    Json outside = lineIn(s);
+    outside.mutArray()[1]["start"] = Json(std::int64_t{999999});
+    Json lowPitch = lineIn(s);
+    lowPitch.mutArray()[2]["pitch"] = Json(10);
+    struct Case { const char* tool; Json a; const char* expect; };
+    const std::vector<Case> cases = {
+        {"melody.vary", with(base(s, 1), {{"notes", outside}}), "mcp.melody.span"},
+        {"melody.vary", with(base(s, 1), {{"notes", lowPitch}}), "mcp.melody.register"},
+        {"melody.motif", with(base(s, 1), {{"length", Json(1)}}), "invalid arguments"},
+        {"melody.motif", with(base(s, 1), {{"bars", Json(65)}}), "invalid arguments"},
+        {"melody.phrase", with(base(s, 1, false), {{"type", Json("fugue")}}), "invalid arguments"},
+        {"melody.constrained", with(base(s, 1), {{"max_leap", Json(13)}}), "invalid arguments"},
+        {"melody.constrained", with(base(s, 1), {{"end_pitch_class", Json("H")}}), "invalid arguments"},
+        {"melody.counterpoint", args({{"cantus", Json(JsonArray{Json(200), Json(60)})}, {"seed", Json(1)}}), "invalid arguments"},
+        {"melody.counterpoint", args({{"cantus", Json(JsonArray{Json(60)})}, {"seed", Json(1)}}), "invalid arguments"},
+        {"melody.motif", with(base(s, 1), {{"low", Json(70)}, {"high", Json(60)}}), "mcp.context.register"},
+    };
+    for (const auto& c : cases) {
+        auto r = f.call(c.tool, c.a);
+        QVERIFY2(r.isError, (std::string(c.tool) + " " + c.a.dump()).c_str());
+        QVERIFY2(r.text.find(c.expect) != std::string::npos, (std::string(c.expect) + " not in: " + r.text).c_str());
+    }
+    auto r = f.call("melody.vary", with(base(s, 1), {{"notes", outside}}));
+    QCOMPARE(r.structured["errors"].asArray()[0]["path"].asString(), std::string("/notes/1"));
+}
+
+void TestMcpMelody::motifFeedsApplyMotif() {
+    mgtest::McpWorkspaceFixture f({{"ref.mgl", kThemePlan}});
+    const auto o = f.open("ref.mgl");
+    auto m = f.call("melody.motif", args({{"seed", Json(5)}, {"length", Json(5)}, {"key", args({{"tonic", Json("D")}, {"scale", Json("minor")}})},
+                                          {"low", Json(62)}, {"high", Json(86)}, {"bars", Json(4)}}));
+    QVERIFY2(!m.isError, m.text.c_str());
+    const Json names = m.structured["motif"]["pitch_names"], rhythm = m.structured["motif"]["rhythm"];
+    QCOMPARE(names.size(), rhythm.size());
+    auto* s = f.ws()->session(o.session);
+    const auto beforeRev = s->open.at(o.project).revision;
+    auto r = f.call("melody.apply_motif", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(o.revision)},
+                                                {"theme", Json("MAIN")}, {"motif", names}, {"rhythm", rhythm}}));
+    QVERIFY2(!r.isError, r.text.c_str());
+    const auto& cand = s->candidates.at(r.structured["candidate_id"].asString()).project;
+    const auto it = std::find_if(cand.plan.themes.begin(), cand.plan.themes.end(), [](const mgl::ThemeStmt& t) { return t.name == "MAIN"; });
+    QVERIFY(it != cand.plan.themes.end());
+    QCOMPARE(it->motif.size(), names.size());
+    for (std::size_t i = 0; i < names.size(); ++i) QCOMPARE(it->motif[i], names.asArray()[i].asString());
+    QVERIFY(r.structured["notes_added"].asInt() + r.structured["notes_removed"].asInt() > 0);  // MEL (plays the theme) re-tiled
+    QCOMPARE(s->open.at(o.project).revision, beforeRev);
+    QCOMPARE(mgl::revisionOf(s->open.at(o.project).project), beforeRev);
+}
+
+void TestMcpMelody::applyMotifRefusals() {
+    mgtest::McpWorkspaceFixture f({{"ref.mgl", kThemePlan}});
+    const auto o = f.open("ref.mgl");
+    auto* s = f.ws()->session(o.session);
+    auto apply = [&](const std::string& rev, const char* theme, Json motif, Json rhythm) {
+        return f.call("melody.apply_motif", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(rev)},
+                                                  {"theme", Json(theme)}, {"motif", motif}, {"rhythm", rhythm}}));
+    };
+    const Json motif(JsonArray{Json("E5"), Json("G5"), Json("r"), Json("A5")});
+    const Json rhythm(JsonArray{Json("1/4"), Json("1/8"), Json("1/8"), Json("1/2")});
+    auto mismatch = apply(o.revision, "MAIN", motif, Json(JsonArray{Json("1/4")}));
+    QVERIFY(mismatch.isError && mismatch.text.find("mcp.melody.length_mismatch") != std::string::npos);
+    auto badPitch = apply(o.revision, "MAIN", Json(JsonArray{Json("H5"), Json("G5"), Json("r"), Json("A5")}), rhythm);
+    QVERIFY(badPitch.isError && badPitch.text.find("mcp.melody.bad_pitch") != std::string::npos);
+    auto badDur = apply(o.revision, "MAIN", motif, Json(JsonArray{Json("1/4"), Json("1/0"), Json("1/8"), Json("1/2")}));
+    QVERIFY(badDur.isError && badDur.text.find("mcp.melody.bad_duration") != std::string::npos);
+    auto unknown = apply(o.revision, "NOPE", motif, rhythm);
+    QVERIFY(unknown.isError && unknown.text.find("mgl.tx.unknown_theme") != std::string::npos);
+    auto stale = apply("r1-" + std::string(64, 'b'), "MAIN", motif, rhythm);
+    QVERIFY(stale.isError && stale.text.find("stale") != std::string::npos);
+    for (auto& t : s->open.at(o.project).project.score.tracks)
+        if (t.name == "MEL") t.locked = true;
+    const std::string rev = mgl::revisionOf(s->open.at(o.project).project);
+    s->open.at(o.project).revision = rev;
+    auto locked = apply(rev, "MAIN", motif, rhythm);
+    QVERIFY(locked.isError);
+    QVERIFY2(locked.text.find("mgl.tx.locked_track") != std::string::npos, locked.text.c_str());
+    QVERIFY(s->candidates.empty());
+}
+
+QTEST_MAIN(TestMcpMelody)
+#include "test_mcp_melody.moc"
