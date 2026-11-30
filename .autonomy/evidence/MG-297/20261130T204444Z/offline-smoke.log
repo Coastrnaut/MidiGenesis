@@ -1,0 +1,8 @@
+[ok] cli.version exit=0 samples=1 endpoints=0 violations=0
+[ok] cli.catalog exit=0 samples=1 endpoints=0 violations=0
+[ok] cli.generate exit=0 samples=2 endpoints=0 violations=0
+[ok] cli.validate exit=0 samples=1 endpoints=0 violations=0
+[ok] cli.export exit=0 samples=113 endpoints=0 violations=0
+[ok] mcp.end_to_end exit=0 samples=29 endpoints=0 violations=0
+[ok] studio.smoke_offscreen exit=0 samples=21 endpoints=0 violations=0
+offline smoke: OFFLINE (7 commands, 0 violations, 0 proxy attempts)

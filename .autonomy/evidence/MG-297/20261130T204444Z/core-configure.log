@@ -1,0 +1,11 @@
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.51.36260.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.51.36231/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Python3: C:/Users/rpanc/AppData/Local/Programs/Python/Python312/python.exe (found suitable version "3.12.10", minimum required is "3.10") found components: Interpreter
+-- Configuring done (2.6s)
+-- Generating done (0.3s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a7c66f2a9f3c2a8f9/build/windows-msvc-core
