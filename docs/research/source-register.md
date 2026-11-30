@@ -20,7 +20,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-127 verified sources; 139 features mapped to sources and
+130 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -839,7 +839,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-211, MG-235, MG-246, MG-247, MG-265
 
 
-### Provider API documentation (living documents) (12)
+### Provider API documentation (living documents) (13)
 
 **S065** Anthropic (living document). *Messages API reference: Create a Message*. Claude Platform Docs (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/messages>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/api/messages (first 100k characters read)).
 
@@ -938,6 +938,15 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: --print-config claude-desktop prints a complete claude_desktop_config.json document with absolute paths and the restart and log notes; Desktop rows of the compatibility matrix are labelled documented only.
 - Informs: MG-198, MG-201
 
+**S152** Ableton AG (living document (Live 12)). *Live 12 Reference Manual, section 5.2 MIDI Files*. ableton.com. No DOI; <https://www.ableton.com/en/live-manual/12/managing-files-and-sets/>. Accessed 2026-11-30; verification: official page (https://www.ableton.com/en/live-manual/12/managing-files-and-sets/ (first 100k characters read)).
+
+- Claim (5.2 MIDI Files; 5.2.1 Exporting MIDI Files): MIDI files are imported from the browser or with Create > Import MIDI File; in the Arrangement View they land at the insert marker, in the Session View in the selected clip slot; imported data becomes part of the Set without a reference to the file; clips export with File > Export MIDI Clip.
+- Limitations / opposing findings: The page read does not state how multi-track files, file tempo or time signature are handled; no Live behaviour beyond the quoted procedure is claimed.
+- Provenance / licence: Ableton documentation; paraphrased, not copied.
+- Decision: The MG-295 DAW import checklist uses this procedure and makes multi-track, tempo and meter handling explicit human observations; the real import stays pending human validation.
+- Informs: MG-295
+
+
 ### Protocols (2)
 
 **S075** Model Context Protocol project (2026 (revision 2026-07-28)). *Model Context Protocol Specification, revision 2026-07-28*. modelcontextprotocol.io. No DOI; <https://modelcontextprotocol.io/specification/2026-07-28>. Accessed 2026-11-30; verification: official page (/specification/latest; /2026-07-28/basic/lifecycle; /basic/transports; /basic/transports/stdio; /server/tools).
@@ -957,7 +966,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-182, MG-184, MG-199
 
 
-### File-format specifications (3)
+### File-format specifications (5)
 
 **S079** W3C Music Notation Community Group; ed. Michael Good (2021). *MusicXML 4.0 (Final Community Group Report)*. W3C Community Group report (w3.org). No DOI; <https://www.w3.org/2021/06/musicxml40/>. Accessed 2026-11-30; verification: official page (https://www.w3.org/2021/06/musicxml40/).
 
@@ -990,6 +999,24 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Provenance / licence: PNAS article; cited, not reproduced.
 - Decision: MG-145 freezes hypotheses, outcomes, arms and analysis before round-2 tuning; changes only as new versions with rationale.
 - Informs: MG-145, MG-285, MG-287
+
+
+**S150** MIDI Association (living page). *MIDI 1.0 Control Change Messages (Data Bytes)*. midi.org. No DOI; <https://midi.org/midi-1-0-control-change-messages>. Accessed 2026-11-30; verification: official page (https://midi.org/midi-1-0-control-change-messages).
+
+- Claim (controller number table): Controller table: 0 bank select MSB and 32 its LSB; 6/38 data entry MSB/LSB; 96/97 data increment/decrement; 98/99 NRPN LSB/MSB; 100/101 RPN LSB/MSB; 120-127 channel mode messages; 20-31 undefined; 11 expression.
+- Limitations / opposing findings: Living page; only the controller assignments listed were read; no device behaviour is implied.
+- Provenance / licence: MIDI Association page; facts paraphrased, nothing copied or committed.
+- Decision: MG-295 refuses lanes and articulation controllers on 0, 32, 6, 38, 96-101 and 120-127; the cc-basic profile uses undefined controller 20.
+- Informs: MG-295
+
+
+**S151** MIDI Association (living page). *Summary of MIDI 1.0 Messages*. midi.org. No DOI; <https://midi.org/summary-of-midi-1-0-messages>. Accessed 2026-11-30; verification: official page (https://midi.org/summary-of-midi-1-0-messages).
+
+- Claim (Channel Voice Messages; Channel Mode Messages): Channel voice messages: note off/on (key, velocity), control change (controller 0-119, value 0-127), program change, channel pressure, pitch bend as two 7-bit bytes LSB first with centre 2000H; controllers 120-127 are reserved for channel mode messages.
+- Limitations / opposing findings: Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).
+- Provenance / licence: MIDI Association page; paraphrased, not committed.
+- Decision: Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.
+- Informs: MG-295
 
 
 ### Security and credential storage (5)
@@ -1265,7 +1292,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-292 | S072, S074 |
 | MG-293 | No external source needed: composer workbench is internal UI integration of existing features. |
 | MG-294 | S037, S038, S086 |
-| MG-295 | S079, S085, S086 |
+| MG-295 | S079, S085, S086, S150, S151, S152 |
 | MG-296 | S122, S123 |
 | MG-297 | No external source needed: offline release regression reruns the project's own test suites. |
 | MG-298 | S066, S069, S071, S076, S078, S083, S084 |
