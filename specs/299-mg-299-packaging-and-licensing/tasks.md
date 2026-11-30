@@ -7,55 +7,55 @@ Tests are required (constitution V, test-first). Evidence goes under `.autonomy/
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind the feature and confirm the existing package tooling is unchanged (`scripts/check_package.py`, `scripts/sbom.py`, `tests/scripts/test_sbom.py`); record the source revision in .autonomy/evidence/MG-299/revision.txt
+- [X] T001 Bind the feature and confirm the existing package tooling is unchanged (`scripts/check_package.py`, `scripts/sbom.py`, `tests/scripts/test_sbom.py`); record the source revision in .autonomy/evidence/MG-299/revision.txt
 
 ## Phase 2: Foundational (tests first)
 
-- [ ] T002 Write tests/scripts/test_distribution_check.py: live-repository case, a complete synthetic package (tree + manifest + SBOM) that passes, and one negative case per rule (see plan "Negative tests") on temporary copies of docs/licenses
-- [ ] T003 Register CTest `governance.distribution` in tests/CMakeLists.txt next to `governance.sbom`
-- [ ] T004 Run the new test before the checker exists and save the failing output to .autonomy/evidence/MG-299/red-phase-test.log
+- [X] T002 Write tests/scripts/test_distribution_check.py: live-repository case, a complete synthetic package (tree + manifest + SBOM) that passes, and one negative case per rule (see plan "Negative tests") on temporary copies of docs/licenses
+- [X] T003 Register CTest `governance.distribution` in tests/CMakeLists.txt next to `governance.sbom`
+- [X] T004 Run the new test before the checker exists and save the failing output to .autonomy/evidence/MG-299/red-phase-test.log
 
 ## Phase 3: User Story 1 - Every distribution claim is accounted for (P1)
 
 **Independent test**: `python -I scripts/distribution_check.py` on the repository exits 0, lists counts per status and the open decisions; the register negatives fail.
 
-- [ ] T005 [US1] Create docs/licenses/distribution-claims.json (schema `midigenesis.distribution-claims` v1) with claims for MIT code, Qt, FFmpeg, SQLite, VC++ runtime, FluidSynth (+SDL3, libsndfile), SoundFonts, libprojectM (+presets), GLEW, model weights, Anthropic API, LM Studio/Qwen, SBOM, LGPL source mechanism, clean install; status enum "verified, not-shipped, open-owner-decision, pending-human-validation"; `verified` requires existing evidence paths; `not-shipped` requires `forbidden_patterns` unless `service: true`
-- [ ] T006 [US1] Create docs/licenses/packaging-review.md with per-topic facts (Qt LGPL, VC++, optional assets, API terms, SBOM), `## Open owner decisions` list (`- **OD-n** ...`) with facts and options, and the clean Windows Sandbox/VM procedure
-- [ ] T007 [US1] Add `external_services` (Anthropic API, LM Studio/local Qwen) and update the Qt `release_hold` text in docs/licenses/dependencies.json
-- [ ] T008 [US1] Implement register validation, owner-decision cross-reference and dependency coverage in scripts/distribution_check.py
+- [X] T005 [US1] Create docs/licenses/distribution-claims.json (schema `midigenesis.distribution-claims` v1) with claims for MIT code, Qt, FFmpeg, SQLite, VC++ runtime, FluidSynth (+SDL3, libsndfile), SoundFonts, libprojectM (+presets), GLEW, model weights, Anthropic API, LM Studio/Qwen, SBOM, LGPL source mechanism, clean install; status enum "verified, not-shipped, open-owner-decision, pending-human-validation"; `verified` requires existing evidence paths; `not-shipped` requires `forbidden_patterns` unless `service: true`
+- [X] T006 [US1] Create docs/licenses/packaging-review.md with per-topic facts (Qt LGPL, VC++, optional assets, API terms, SBOM), `## Open owner decisions` list (`- **OD-n** ...`) with facts and options, and the clean Windows Sandbox/VM procedure
+- [X] T007 [US1] Add `external_services` (Anthropic API, LM Studio/local Qwen) and update the Qt `release_hold` text in docs/licenses/dependencies.json
+- [X] T008 [US1] Implement register validation, owner-decision cross-reference and dependency coverage in scripts/distribution_check.py
 
 ## Phase 4: User Story 2 - No bundled optional assets, no missing license texts (P1)
 
 **Independent test**: synthetic packages with one defect each are refused; the complete one passes.
 
-- [ ] T009 [US2] Implement package input (`--manifest` / `--package`), forbidden-pattern refusal (case-insensitive basename, any depth), required license texts present and non-empty, shipped-family-to-notices check in scripts/distribution_check.py
-- [ ] T010 [US2] Implement `--sbom` cross-check (every manifest file present as `./package/<path>`, equal SHA-256, licenseConcluded not NOASSERTION) in scripts/distribution_check.py
+- [X] T009 [US2] Implement package input (`--manifest` / `--package`), forbidden-pattern refusal (case-insensitive basename, any depth), required license texts present and non-empty, shipped-family-to-notices check in scripts/distribution_check.py
+- [X] T010 [US2] Implement `--sbom` cross-check (every manifest file present as `./package/<path>`, equal SHA-256, licenseConcluded not NOASSERTION) in scripts/distribution_check.py
 
 ## Phase 5: User Story 3 - LGPL relinking and source text (P1)
 
 **Independent test**: removing the LGPL heading or any required statement fails; "written offer is provided" wording fails while OD-1 is open.
 
-- [ ] T011 [US3] Add the section "Qt and FFmpeg (LGPL): relinking and corresponding source" and the API/local-model terms paragraph to docs/licenses/THIRD_PARTY_NOTICES.md
-- [ ] T012 [US3] Implement the LGPL statement checks and the forbidden written-offer wording rule in scripts/distribution_check.py
+- [X] T011 [US3] Add the section "Qt and FFmpeg (LGPL): relinking and corresponding source" and the API/local-model terms paragraph to docs/licenses/THIRD_PARTY_NOTICES.md
+- [X] T012 [US3] Implement the LGPL statement checks and the forbidden written-offer wording rule in scripts/distribution_check.py
 
 ## Phase 6: User Story 4 - Clean install procedure, pending (P2)
 
 **Independent test**: the clean-install claim is reported pending-human-validation; verified without evidence fails.
 
-- [ ] T013 [US4] Implement the `human_validation` rule in scripts/distribution_check.py and keep the clean-install claim pending in docs/licenses/distribution-claims.json
+- [X] T013 [US4] Implement the `human_validation` rule in scripts/distribution_check.py and keep the clean-install claim pending in docs/licenses/distribution-claims.json
 
 ## Phase 7: Polish and evidence
 
-- [ ] T014 [P] Add research sources S170-S172 to docs/research/sources.json and docs/research/source-register.md, extend the MG-299 feature map, and add an MG-299 paragraph to docs/research/round2-musical-intelligence.md; run `python -I scripts/research_check.py`
-- [ ] T015 [P] Point docs/licenses/review-register.md to the MG-299 review (history preserved)
+- [X] T014 [P] Add research sources S170-S172 to docs/research/sources.json and docs/research/source-register.md, extend the MG-299 feature map, and add an MG-299 paragraph to docs/research/round2-musical-intelligence.md; run `python -I scripts/research_check.py`
+- [X] T015 [P] Point docs/licenses/review-register.md to the MG-299 review (history preserved)
 - [ ] T016 Build Debug and Release presets and the Qt-free core (configure + core Debug build + `ctest` core subset); save logs to .autonomy/evidence/MG-299/
 - [ ] T017 Run `ctest --preset windows-msvc-release -R "governance\.(distribution|sbom|research_register)"` and save the log to .autonomy/evidence/MG-299/
 - [ ] T018 Stage the Release install to build/stage-mg299, run check_package.py --manifest, sbom.py --package and distribution_check.py --manifest --sbom; save logs and reports to .autonomy/evidence/MG-299/staged-package/
-- [ ] T019 Confirm the sbom.py source scan stays clean with the new script (`python -I scripts/sbom.py --out <tmp>` reports 0 unresolved)
+- [X] T019 Confirm the sbom.py source scan stays clean with the new script (`python -I scripts/sbom.py --out <tmp>` reports 0 unresolved)
 
 ## Dependencies
 
-T001 → T002..T004 → US1 (T005..T008) → US2 (T009, T010) and US3 (T011, T012) → US4 (T013) → T014..T019.
+T001 â†’ T002..T004 â†’ US1 (T005..T008) â†’ US2 (T009, T010) and US3 (T011, T012) â†’ US4 (T013) â†’ T014..T019.
 US2 and US3 touch the same checker file, so they run sequentially; T014 and T015 are parallel.
 
 ## Implementation strategy

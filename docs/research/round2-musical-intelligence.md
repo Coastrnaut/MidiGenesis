@@ -237,6 +237,19 @@ article text was read; equations are mathematics and were implemented independen
 - **Limitations:** real renders record measured facts only (hashes, durations, peak/RMS, non-silence,
   determinism). Audibility, sound quality and the local speaker check are human-only and pending.
 
+## Feature notes: MG-299 packaging and licensing
+
+- **Sources:** existing S082 (Qt LGPL obligations) and S073 (Anthropic Commercial Terms); new S171 (the Qt 6.11.1
+  installation's license file: LGPL-3.0 section 4 shared-library mechanism; Installation Information only for
+  User Products), S170 (the Visual Studio 18 `Redist.txt`, which only points to the online distributable-code
+  list) and S172 (the local Qwen GGUF metadata, which carries no license key). All three were read offline.
+- **Result:** every distribution statement is a classified claim in `docs/licenses/distribution-claims.json`
+  (checked by `scripts/distribution_check.py`, CTest `governance.distribution`); the LGPL source mechanism, VC++
+  redistribution, Qt attribution completeness, publication and local-model license wording are open owner
+  decisions OD-1..OD-5 in `docs/licenses/packaging-review.md`; the clean Windows install is pending human
+  validation.
+- **Limitations:** license facts, not legal advice; the online VC++ list and the Qwen model card were not read.
+
 - **MG-242 Spectral and acoustic mappings** (spec `specs/242-mg-242-spectral-and-acoustic-mappings/research.md`):
   - S112 Fletcher (1964), J. Acoust. Soc. Am. 36(1):203-209 - stiff-string partials f_n = n f0 sqrt(1 + B n^2).
   - S113 Fletcher and Rossing (1998), The Physics of Musical Instruments, 2nd ed. - ideal string modes, harmonic series, beats.

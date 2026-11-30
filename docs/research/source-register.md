@@ -1062,6 +1062,30 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Record GLEW as an optional, user-installed runtime dependency of libprojectM on Windows in dependencies.json and third-party notices; MidiGenesis never links or ships it.
 - Informs: MG-296
 
+**S170** Microsoft Corporation (2026 (Visual Studio 18.11.3 installation)). *Distributable Code for Microsoft Visual Studio (Redist.txt, Visual Studio 18 Community installation)*. Visual Studio 18 Community, Licenses/1033/Redist.txt. No DOI; <https://aka.ms/vs/18/redistribution>. Accessed 2026-11-30; verification: full text (Local file C:/Program Files/Microsoft Visual Studio/18/Community/Licenses/1033/Redist.txt (3 lines, SHA-256 2d69e3b0ac782d5513b503bafdf269a93c4fec0f1f8efac82bfbfa4b6296aef5) read offline; the deployed CRT files come from VC/Redist/MSVC/14.51.36231/x64/Microsoft.VC145.CRT).
+
+- Claim (Redist.txt lines 1-3): The installed Redist.txt names the Visual Studio distributable-code list but contains no file list; it refers to https://aka.ms/vs/18/redistribution for the current version.
+- Limitations / opposing findings: The online distributable-code list was not read (offline pass), so whether it names vcruntime140*.dll, msvcp140*.dll and concrt140.dll for this edition is not verified here; license terms, not legal advice.
+- Provenance / licence: Microsoft license document, proprietary; cited, not copied.
+- Decision: Keep the VC++ runtime claim (DC-06) as open owner decision OD-2: confirm against the current list, or stop deploying the CRT and require vc_redist.x64.exe.
+- Informs: MG-299
+
+**S171** The Qt Company; Free Software Foundation (license texts) (2026 (Qt 6.11.1 installation)). *Qt 6.11.1 open-source installation license file (Licenses/LICENSE: GPLv3 and LGPLv3) and licenseInfo.txt*. Qt online installer, open-source installation C:/Qt. No DOI; <https://download.qt.io/official_releases/qt/>. Accessed 2026-11-30; verification: full text (Local files C:/Qt/Licenses/LICENSE (SHA-256 2004ee3ef8282a85f7dbd035dfacf63cf03d569537bc08655ffeb140ea3671c5) and C:/Qt/licenseInfo.txt ('License type [Opensource]', SHA-256 5400bda130de4fd84900a000b0659f3e71c8078cf37d9fce18f682da2c0e37e6) read offline).
+
+- Claim (LICENSE 'GENERAL' preamble; GPL-3.0 section 6 'User Product' and 'Installation Information'; LGPL-3.0 section 4 'Combined Works'): Most Qt functionality is available under LGPLv3 while some tools and add-ons are GPLv3 only; LGPL-3.0 section 4 permits conveying a Combined Work that uses the library through a suitable shared library mechanism (4(d)(1)), and section 4(e) asks for Installation Information only where GPL-3.0 section 6 would (object code conveyed in or with a User Product as part of its transfer).
+- Limitations / opposing findings: License text read, not legal advice; the LGPL-only status of each deployed module relies on Qt's module licensing and was not re-verified per module.
+- Provenance / licence: LGPL-3.0 and GPL-3.0 texts (verbatim copying permitted); shipped in the package as Qt-LICENSE-LGPL3-GPL3.txt.
+- Decision: Keep Qt and FFmpeg as separate unmodified DLLs, state relinking and source locations in the notices (checked by distribution_check.py), and leave the corresponding-source mechanism as open owner decision OD-1.
+- Informs: MG-299
+
+**S172** Qwen team (model); lmstudio-community (quantization) (2026). *Local Qwen3.8-27B GGUF file metadata (LM Studio model folder lmstudio-community/Qwen3.8-27B-GGUF)*. LM Studio local model store (user profile .lmstudio/models). No DOI; <https://huggingface.co/lmstudio-community/Qwen3.8-27B-GGUF>. Accessed 2026-11-30; verification: full text (GGUF v3 header key-value metadata of Qwen3.8-27B-Q4_K_M.gguf read offline with a standard-library parser (weights not loaded)).
+
+- Claim (GGUF header general.* keys): The general.* metadata gives architecture qwen35, name Qwen_Qwen3.8 27B, size label 27B and quantization fields but no general.license key, so the model license cannot be read from the file itself.
+- Limitations / opposing findings: The URL is derived from LM Studio's local folder naming and was not fetched; the model card and its Apache-2.0 statement (the owner's statement) were not read in this offline pass.
+- Provenance / licence: Model weights user-installed outside the repository; not committed, shipped or downloaded by MidiGenesis; only metadata keys were read.
+- Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.
+- Informs: MG-299
+
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -1229,7 +1253,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-296 | S122, S123 |
 | MG-297 | No external source needed: offline release regression reruns the project's own test suites. |
 | MG-298 | S066 |
-| MG-299 | S045, S064, S073, S075, S079, S082 |
+| MG-299 | S045, S064, S073, S075, S079, S082, S170, S171, S172 |
 | MG-300 | No external source needed: documentation and samples are original project material (no copied songs). |
 | MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |
 
