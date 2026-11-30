@@ -1,0 +1,104 @@
+﻿# MG-192 red phase (tests written first; register function is a stub)
+# source revision: 5f5305380664b402b9de931845e769f069799922 + uncommitted MG-192 test files
+# 2026-11-30T12:24:42.8488446-05:00
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (9.6s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-aff244ded4e2b1d4b/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aff244ded4e2b1d4b\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target mg_mcp
+  arrangement_tools.cpp
+  evaluation_tools.cpp
+  generator_tools.cpp
+  harmony_tools.cpp
+  inspection_tools.cpp
+  melody_tools.cpp
+  music_context.cpp
+  rhythm_tools.cpp
+  tool_registry.cpp
+  Generating Code...
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aff244ded4e2b1d4b\build\windows-msvc\src\Release\mg_mcp.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aff244ded4e2b1d4b/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mcp_evaluation
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aff244ded4e2b1d4b/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aff244ded4e2b1d4b/tests/CMakeLists.txt
+  test_mcp_evaluation.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_mcp_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aff244ded4e2b1d4b\build\windows-msvc\Release\test_mcp_evaluation.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aff244ded4e2b1d4b\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aff244ded4e2b1d4b\build\windows-msvc\src\Release\mg_mcp.lib
+  1>Automatic MOC and UIC for target mcp_core_check
+  mcp_check.cpp
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aff244ded4e2b1d4b\build\windows-msvc\Release\mcp_core_check.exe
+## build exit=0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aff244ded4e2b1d4b/build/windows-msvc
+    Start  3: core.mcp_standalone
+    Start 45: test_mcp_evaluation
+1/2 Test #45: test_mcp_evaluation ..............***Failed    0.10 sec
+A crash occurred in C:\GIT\MidiGenesis\.claude\worktrees\agent-aff244ded4e2b1d4b\build\windows-msvc\Release\test_mcp_evaluation.exe.
+Function time: 12ms Total time: 18ms
+
+Exception address: 0x00007FFD7F60569A
+Exception code   : 0xe06d7363
+Nearby symbol    : RaiseException
+
+Stack:
+#  1: QTest::CrashHandler::prepareStackTrace() - 0x00007FFD20499F50
+#  2: UnhandledExceptionFilter() - 0x00007FFD7F64F8B0
+#  3: strncpy() - 0x00007FFD8237C790
+#  4: _C_specific_handler() - 0x00007FFD823376A0
+#  5: _chkstk() - 0x00007FFD8237AAA0
+#  6: RtlWow64GetCurrentMachine() - 0x00007FFD822D6330
+#  7: RtlRaiseException() - 0x00007FFD82229DB0
+#  8: RaiseException() - 0x00007FFD7F605610
+#  9: Unable to obtain symbol
+# 10: RtlCaptureContext2() - 0x00007FFD82336D40
+# 11: QTest::qRun() - 0x00007FFD2047B5B0
+# 12: QTest::qExec() - 0x00007FFD20478B60
+# 13: Unable to obtain symbol
+# 14: Unable to obtain symbol
+# 15: BaseThreadInitThunk() - 0x00007FFD8006DD90
+# 16: RtlUserThreadStart() - 0x00007FFD822D9C30
+
+
+2/2 Test  #3: core.mcp_standalone ..............***Failed  Required regular expression not found. Regex=[mcp_check: OK
+]  0.16 sec
+MG-186 step threw: unknown tool evaluate.metrics
+MG-182 protocol: 31 fixture cases ok
+MG-183 registry: 49 built-in tools, export valid, duplicates refused
+MG-184 server: legacy handshake, tools/list, discover and parse errors ok
+MG-185 workspace: per-session ids, revision, cross-session refusal ok
+MG-186 inspection: 32 notes paged, 110 metrics, schema bound and size bound ok
+MG-187 generators: 268 strategies reachable, parameter refusal and candidate apply ok
+MG-188 harmony: known modulation and cadence, plan lock refusal ok
+MG-189 melody: 10 notes inside span and register, deterministic
+MG-190 rhythm: 92 events inside the 5/4 passage, meter and length preserved, deterministic
+MG-191 arrangement: seven roles, scoped change (1 changed, 6 unchanged) ok
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.23 sec
+
+The following tests FAILED:
+	  3 - core.mcp_standalone (Failed)
+	 45 - test_mcp_evaluation (Failed)
+ctest : Errors while running CTest
+At line:6 char:1
++ ctest --preset windows-msvc-release -R "test_mcp_evaluation|core.mcp_ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+## ctest exit=8 (expected non-zero: red)

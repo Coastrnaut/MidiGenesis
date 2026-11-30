@@ -255,6 +255,10 @@ ToolRegistry builtinRegistry() {
     registerGeneratorTools(r);
     registerHarmonyTools(r);
     registerMelodyTools(r);
+    registerRhythmTools(r);
+    registerArrangementTools(r);
+    registerEvaluationTools(r);
+    registerEvolutionTools(r);
     return r;
 }
 
