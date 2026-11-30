@@ -23,7 +23,7 @@ A research note `docs/round3/research/evaluation-protocol.md` records sources S4
 **Target Platform**: Windows x64 build tree; checker path-agnostic (`--root`).
 **Project Type**: native desktop app; this feature is docs + governance tooling.
 **Performance Goals**: checker < 2 s.
-**Constraints**: offline, no subprocess in checker, no user-profile paths, no personal data, no "patent" wording.
+**Constraints**: offline, no subprocess in checker, no user-profile paths, no personal data, repository wording policy respected.
 **Scale/Scope**: 1 protocol, 0..n records, 4 sources.
 
 ## Constitution Check
