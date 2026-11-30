@@ -190,6 +190,22 @@ endif()
 add_executable(catalog_tool tools/catalog_tool.cpp)
 target_link_libraries(catalog_tool PRIVATE mg_core)
 mg_apply_flags(catalog_tool)
+# MG-252: catalog integration (metadata, vocabulary, >= 250 target, fixture runs, MGL reachability, genre-profile
+# references, docs/catalog/integration.md freshness) and its negative self-test; Qt-free, every preset.
+add_test(NAME catalog.integration COMMAND catalog_tool integration-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.integration PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "\\(target 250\\), 0 gaps, report fresh")
+add_test(NAME catalog.integration_negative COMMAND catalog_tool integration-selftest)
+set_tests_properties(catalog.integration_negative PROPERTIES PASS_REGULAR_EXPRESSION "integration selftest: all [0-9]+ defects detected")
+# MG-253: multi-seed semantic diversity, near-duplicates, coverage matrix (5 contexts x 8 seeds), alias audit and
+# instability; docs/catalog/semantic-diversity.md freshness; negative self-test. Qt-free, every preset.
+add_test(NAME catalog.semantic_diversity COMMAND catalog_tool diversity-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.semantic_diversity PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "strategies, 0 violations, report fresh")
+add_test(NAME catalog.semantic_diversity_negative COMMAND catalog_tool diversity-selftest)
+set_tests_properties(catalog.semantic_diversity_negative PROPERTIES PASS_REGULAR_EXPRESSION "diversity selftest: all [0-9]+ defects detected")
+# Every id reachable from the CLI: `midigenesis catalog <id>` fingerprint equals the committed fixture.
+add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+    "-DFIXTURES=${PROJECT_SOURCE_DIR}/docs/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")
+set_tests_properties(catalog.cli_reachability PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "catalog_reachability: [0-9]+ ids ok")
 
 # MG-257 metric registry tool + Qt-free frozen-baseline regression (runs in every preset, incl. core-only).
 add_executable(metric_tool tools/metric_tool.cpp)
@@ -243,6 +259,26 @@ set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
 set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
+# MG-252: describe/run one strategy by id; select strategies per role when composing (one per role group + negatives).
+add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
+set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")
+add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_strategy)
+set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
+foreach(_mg_pair IN ITEMS "lead=contour_arch" "bass=bass_octave" "drums=drums_four_on_floor" "pad=pad_voice_led" "arpeggio=arp_up" "chords=hp_circle_of_fifths" "strings=ii_string_divisi" "piano=ii_piano_hands" "guitar=ii_guitar_voicing" "piano=cpx_florid")
+    string(REPLACE "=" ";" _mg_parts "${_mg_pair}")
+    list(GET _mg_parts 0 _mg_role)
+    list(GET _mg_parts 1 _mg_id)
+    add_test(NAME cli.generate_strategy_${_mg_role}_${_mg_id} COMMAND midigenesis generate --preset progressive_trance --form drop:4 --seed 7
+        --strategy ${_mg_pair} --out "${MG_CLI_OUT}/strategy_${_mg_id}.mid")
+    set_tests_properties(cli.generate_strategy_${_mg_role}_${_mg_id} PROPERTIES PASS_REGULAR_EXPRESSION "track ${_mg_role} strategy=${_mg_id} notes=[1-9]")
+endforeach()
+add_test(NAME cli.generate_strategy_two COMMAND midigenesis generate --preset progressive_trance --form drop:4 --seed 7
+    --strategy lead=contour_wave,bass=bass_octave --out "${MG_CLI_OUT}/strategy_two.mid")
+set_tests_properties(cli.generate_strategy_two PROPERTIES PASS_REGULAR_EXPRESSION "track bass strategy=bass_octave notes=[1-9].*track lead strategy=contour_wave notes=[1-9]")
+add_test(NAME cli.generate_strategy_unknown_id COMMAND midigenesis generate --strategy lead=no_such_strategy --out "${MG_CLI_OUT}/x.mid")
+add_test(NAME cli.generate_strategy_unknown_role COMMAND midigenesis generate --strategy kazoo=arp_up --out "${MG_CLI_OUT}/x.mid")
+add_test(NAME cli.generate_strategy_malformed COMMAND midigenesis generate --strategy arp_up --out "${MG_CLI_OUT}/x.mid")
+set_tests_properties(cli.generate_strategy_unknown_id cli.generate_strategy_unknown_role cli.generate_strategy_malformed PROPERTIES WILL_FAIL TRUE)
 set_tests_properties(cli.bad_preset cli.missing_file PROPERTIES WILL_FAIL TRUE)
 # MG-129 campaign: clean -> interrupted after 2 of 4 jobs -> resume completes only the remaining 2
 add_test(NAME cli.campaign_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_CLI_OUT}/campaign")
