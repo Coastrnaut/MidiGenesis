@@ -1,5 +1,5 @@
 {
- "count": 260,
+ "count": 266,
  "fixtures": {
   "additive_meter_riff": {
    "notes": 64,
@@ -1115,6 +1115,42 @@
    "notes": 64,
    "provenance": "Ornamentation practice; original implementation",
    "sha256": "d9da02b144b3611308785ee727cf676a90d73922f3d4eb7319d2536050c23f6e",
+   "version": 1
+  },
+  "ot_antiphonal": {
+   "notes": 64,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "56b06354a5787817b3e5692f2eb19da013e20c9b9966d7acad43446cc2e4999e",
+   "version": 1
+  },
+  "ot_melody_foreground": {
+   "notes": 83,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "08fafdda87f11b94214ada1d4b81bfa26238b5234ad6ab55cac9691eee3fad34",
+   "version": 1
+  },
+  "ot_octave_doubling": {
+   "notes": 94,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "7d50b9a5a6ae4c3dec4eca5b002a42dbf7fce237a8320be0a2692543b2bf83b3",
+   "version": 1
+  },
+  "ot_register_partition": {
+   "notes": 104,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "d7591270a33a3a7f7c03ee5b0ebe5801fbf86ad119b7950c26f0ba2e694fb264",
+   "version": 1
+  },
+  "ot_sparse_to_dense": {
+   "notes": 80,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "24101c1eac8e4d83fc579e01c8ef0dbfce9d6e35daeb3ef445b94950fbb29e0c",
+   "version": 1
+  },
+  "ot_timbral_handoff": {
+   "notes": 64,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "d95953707cb2dfbfbb5f7b29c277b35b13268e2bfca346f3d5e9303ff32c5d4d",
    "version": 1
   },
   "pad_evolving_sparse": {

@@ -526,6 +526,18 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Two or three energy peaks separated by dips, each peak higher than the previous one. |  |  |  |  |  |  |
 | 260 | `ne_controlled_release` | Controlled release | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `c7cc788b9805` |
 |  |  | High energy held, then released linearly to a quiet, sparse, low ending. |  |  |  |  |  |  |
+| 261 | `ot_register_partition` | Register partition | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `d7591270a33a` |
+|  |  | Three register bands with separate rates: bar-long foundation, beat-level chord tones and a half-beat moving line on top. |  |  |  |  |  |  |
+| 262 | `ot_timbral_handoff` | Timbral handoff | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `d95953707cb2` |
+|  |  | A half-beat line alternates two declared colours bar by bar (full and detached), passing its last note to the next colour. |  |  |  |  |  |  |
+| 263 | `ot_octave_doubling` | Octave doubling | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `7d50b9a5a6ae` |
+|  |  | Every melody note is doubled exactly one octave below with the same rhythm, the doubling softer than the line. |  |  |  |  |  |  |
+| 264 | `ot_antiphonal` | Antiphonal choirs | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `56b06354a578` |
+|  |  | Upper and lower choirs alternate in blocks of one or two bars, each sounding two-note chords on every beat. |  |  |  |  |  |  |
+| 265 | `ot_sparse_to_dense` | Sparse-to-dense layering | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `24101c1eac8e` |
+|  |  | Four register layers enter one per section, from a bar-long foundation to two half-beat lines. |  |  |  |  |  |  |
+| 266 | `ot_melody_foreground` | Melody foregrounding | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `08fafdda87f1` |
+|  |  | A loud melody always on top, with a soft beat accompaniment kept at least a minor third below it. |  |  |  |  |  |  |
 
 ## Counts by category
 
@@ -549,6 +561,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - melody: 7
 - minimalism: 7
 - motif: 18
+- orchestration: 6
 - phrase: 11
 - progression: 8
 - rhythm: 12
@@ -563,4 +576,4 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - transition: 1
 - voice_leading: 6
 
-Total: 260 strategies.
+Total: 266 strategies.

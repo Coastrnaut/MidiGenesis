@@ -223,7 +223,7 @@ set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PR
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
-set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "260 strategies")
+set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "266 strategies")
 set_tests_properties(cli.bad_preset cli.missing_file PROPERTIES WILL_FAIL TRUE)
 # MG-129 campaign: clean -> interrupted after 2 of 4 jobs -> resume completes only the remaining 2
 add_test(NAME cli.campaign_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_CLI_OUT}/campaign")

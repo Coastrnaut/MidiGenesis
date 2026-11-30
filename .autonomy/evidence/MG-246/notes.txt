@@ -1,0 +1,25 @@
+MG-246 orchestration textures - feature check notes
+source revision: 8a882d2 plus the uncommitted feature changes (feat(mg-246) commit); worktree branch, not main
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6 msvc2022_64
+red phase: red-phase-build.log (C1083 missing orchestration_textures.h; exit code 1)
+verification (lead workflow: no per-feature run-gates.ps1, no Debug ctest):
+  feature-check.log: configure, Debug build, Release build (/W4 /WX) exit 0, 0 compiler warnings; Release ctest of
+  test_orchestration_textures plus every test matching catalog|baseline 14/14 pass; core-only configure/build exit 0;
+  core ctest "core|catalog" 17/17 pass; convergence T017 rerun of test_orchestration_textures (Release) pass.
+acceptance: generic rules (span, register, diatonic, velocity) and each role property read from the notes for
+  6 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, 60-72, no harmony), >= 2 distinct outputs per 5 seeds;
+  band arithmetic by hand (P 8/18/19 x B 2/3/4); matrix: each property fails for the other five and for comp_block,
+  pad_voice_led, vl_spacing_targets, cpx_second_species, canon_at_octave, at_waltz; typed errors (span 11, 1/4 meter,
+  8200 steps, sparse-to-dense with 3 bars, octave doubling with no pair, unknown id); locked chords read-only.
+properties: register partition = 3 rank bands with bar / beat / half-beat layers (velocities 72/80/92), exact counts;
+  timbral handoff = bar-wise colours (96, h | 64, h/2), shared handoff note, steps <= 2 ranks; octave doubling =
+  every onset exactly {p, p-12}, 96/80, legato cover; antiphonal = g in {1,2} bar blocks of upper/lower choir, two
+  distinct pitches per beat; sparse-to-dense = 4 bands, bar b sounds layers 0..floor(4b/K) exactly; melody
+  foreground = velocity-100 legato line on top, background one per beat >= 3 semitones below every overlapping
+  foreground note and equal to the highest chord tone (else scale pitch) in [s0, m-3].
+provenance: existing sources S060, S061, S048 (context; no new source); research_check OK.
+baseline: 118/118 frozen fingerprints unchanged (test).
+catalog: 260 -> 266 on this branch; docs/catalog regenerated with catalog_tool (fixtures.json diff adds only ot_*
+  entries and the count); README.md, engines.md, tutorial.md, cli.catalog -> 266.
+checklists: requirements.md 16/16 (spec quality); orchestration.md reviewer-owned 0/16 (left for the lead reviewer).
+not done: full gate (lead runs it); no listening.
