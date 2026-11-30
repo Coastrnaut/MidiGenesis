@@ -134,6 +134,11 @@ failed (overloaded: http.529); answered by offline".
 MidiGenesis talks to any OpenAI-compatible server. LM Studio is the documented example; nothing is
 downloaded or selected by MidiGenesis, and no model id is built in.
 
+**Tested example.** `qwen/qwen3.8-27b` loaded in LM Studio was used for the recorded real local runs (MG-128 hybrid
+composition, MG-181 provider smoke). Its official model card, <https://huggingface.co/Qwen/Qwen3.8-27B>, states the
+license Apache-2.0 (as read on 2026-11-30; check the card for the current terms). You install and use any model
+under its own license; MidiGenesis neither ships nor downloads models.
+
 1. In LM Studio, download and load a model of your choice (for example a Qwen 27B instruct build
    such as `qwen/qwen3.8-27b`; any instruct model works) and start the server in the Developer tab.
 2. Choose the **LM Studio** preset: `http://127.0.0.1:1234/v1` (the port used in LM Studio's

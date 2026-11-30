@@ -279,6 +279,13 @@ article text was read; equations are mathematics and were implemented independen
   decisions OD-1..OD-5 in `docs/licenses/packaging-review.md`; the clean Windows install is pending human
   validation.
 - **Limitations:** license facts, not legal advice; the online VC++ list and the Qwen model card were not read.
+- **Owner decisions 2026-11-30 (amendment):** two read-only page fetches added S200 (Microsoft's Visual Studio 2026
+  distributable-code list: any unmodified file under `VC\redist` except `debug_nonredist`; the 8 shipped CRT DLLs
+  are byte-identical to `Microsoft.VC145.CRT`, so DC-06 is verified) and S201 (the official Qwen3.8-27B model card,
+  which states apache-2.0; user docs now name `qwen/qwen3.8-27b` in LM Studio as a tested example). OD-1 is a
+  written offer in the notices (checked element by element), OD-4 is an owner hold (no tag, release or
+  publication), and OD-3 stays open: Qt's overview lists every Windows component but not their copyright notices
+  and license texts. Counsel review is still advised before any public release.
 
 ## Feature notes: MG-295 MIDI production enhancements
 
