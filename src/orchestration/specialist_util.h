@@ -45,7 +45,8 @@ struct DryRun {
 DryRun dryRun(const mgl::Project& base, mgl::Transaction tx);
 
 // MG-212: compiles a revised plan over `base.score` with `seed` (as MG-202 staging does for a plan revision) into a
-// private project and checks the MG-202 lock invariant.
+// private project and checks the MG-202 lock invariant. A plan that changes PPQ, tempo or meter is compiled fresh
+// (no base merge), exactly as MG-202 staging does (MG-215).
 DryRun planDryRun(const mgl::Project& base, const mgl::Document& plan, std::uint64_t seed);
 
 // Optional one-call commentary over a symbolic brief (MG-203 policy). Returns the commentary or "" and records a

@@ -95,6 +95,12 @@ DryRun planDryRun(const mgl::Project& base, const mgl::Document& plan, std::uint
     o.seed = seed;
     o.base = &base.score;
     auto c = mgl::compile(plan, o);
+    // MG-215: as MG-202 staging does, a plan that changes PPQ, tempo or meter is compiled fresh; the lock invariant
+    // below then refuses it if any locked material would be lost.
+    if (!c.ok() && std::any_of(c.diagnostics.begin(), c.diagnostics.end(), [](const mgl::Diagnostic& d) { return d.code == "mgl.compile.timeline_mismatch"; })) {
+        o.base = nullptr;
+        c = mgl::compile(plan, o);
+    }
     if (!c.ok()) {
         out.failure = "MGL refused the revised plan";
         for (const auto& d : c.diagnostics)

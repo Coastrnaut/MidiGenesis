@@ -339,3 +339,10 @@ article text was read; equations are mathematics and were implemented independen
   strategies, and a minimal energy revision for the climax; each is dry-run and confirmed by the same measurement.
   Sources: S017 (formal functions), S028 (novelty from self-similarity, applied here to notes, not audio), S062
   (narrative tension arc). Thresholds are original, uncalibrated defaults; no listening claim.
+- **MG-215 Genre specialist**: explicit style targets of an MG-250 catalog profile (tempo range, metre, key mode,
+  harmonic rhythm, roles, the profile strategy per track, and the advisory MG-261/264/265 metric ranges of the
+  matching style, localized to bars), each met, missed, excepted or unknown; profile selection by request, genre
+  intent or best core-target match; transparent exceptions (target, reason, owner, origin) from the request or from
+  conflicting hard intent constraints, never adapted; tempo and strategy adaptation under locks. Style hints naming an
+  artist or work are refused. Sources: S018 (culture-dependent expectations), S020 (style-dependent groove responses).
+  Targets are conventions, not quality or authenticity.

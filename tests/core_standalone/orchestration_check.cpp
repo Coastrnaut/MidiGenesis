@@ -19,6 +19,7 @@
 #include "midigenesis/orchestration/theorist.h"
 #include "midigenesis/orchestration/transition_specialist.h"
 #include "midigenesis/orchestration/form_specialist.h"
+#include "midigenesis/orchestration/genre_specialist.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -334,6 +335,33 @@ int main() {
         auto res = orch::proposeForm(*snap, req);
         CHECK(res.ok() && !res.candidates.empty() && res.candidates.front().confirmed);
         auto staged = fresh.state->stage(orch::formProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-215: artist references refused; a house review lists the tempo target and a tempo candidate stages
+    {
+        CHECK(orch::artistReference("in the style of someone").has_value());
+        auto gnPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n");
+        CHECK(gnPlan.ok());
+        mg::mgl::Project gp;
+        gp.plan = *gnPlan.document;
+        auto gc = mg::mgl::compile(gp.plan);
+        CHECK(gc.ok());
+        gp.score = *gc.composition;
+        auto fresh = orch::CompositionState::create(gp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        orch::GenreOptions go;
+        go.profile = "house";
+        const auto review = orch::analyseGenre(*snap, go);
+        CHECK(review.error.empty() && !review.targets.empty() && review.targets.front().id == "tempo" && review.targets.front().status == "missed");
+        orch::GenreRequest req;
+        req.profile = "house";
+        req.targets = {"tempo"};
+        auto res = orch::proposeGenre(*snap, req);
+        CHECK(res.ok() && res.candidates.size() == 1);
+        auto staged = fresh.state->stage(orch::genreProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
     }
 
