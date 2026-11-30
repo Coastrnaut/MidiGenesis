@@ -8,7 +8,7 @@ title, venue and standard attribution; no article text read). Added to the regis
 
 | Id | Source | Used for |
 |---|---|---|
-| S045 | Pachet and Roy (2011), Markov constraints: steerable generation of Markov sequences (existing) | context: constraint-steered Markov generation (background only; no strategy of this feature uses it) |
+| S045 | Pachet and Roy (2011), Markov constraints: steerable generation of Markov sequences (existing) | context: constraint-steered generation of first-order sequences (background for the constrained first-order line, which uses an unweighted successor relation with boolean feasibility) |
 | S046 | Papadopoulos, Roy, Pachet (2014), Avoiding plagiarism in Markov sequence generation (existing) | context only: MG-241 has no corpus, so no copying risk arises |
 | S052 | Xenakis (1992), Formalized Music (existing, bibliographic) | historical basis of probability-driven composition |
 | S055 | Voss and Clarke (1975) (existing) | background on stochastic fluctuation models; not used for a parameter |
@@ -19,9 +19,10 @@ title, venue and standard attribution; no article text read). Added to the regis
 
 ## Decisions
 
-The constrained first-order line (`sp_constrained_first_order`) and its successor-model helpers were withdrawn on 2026-11-30 by owner decision; the feature delivers four strategies.
-
-1. **Constrained first-order line**: withdrawn by owner decision (see note above).
+1. **Constrained first-order sampling over an unweighted successor relation.** Decision: unweighted successor
+   relation, boolean backward reachability, uniform choice among feasible successors. Rationale: guarantees the
+   constraints whenever feasible and reports infeasibility with a typed error. Alternative: rejection sampling with
+   restarts (unbounded; rejected).
 2. **Renewal rhythm** with three original interval distributions on 1-4 half beats, one per seed; legato; chord-tone
    cycle for pitch (so the rhythm is the only stochastic dimension).
 3. **Correlated walk** with persistence 3/4 and reflection; single scale steps only, so the property is exact.
@@ -36,6 +37,7 @@ The constrained first-order line (`sp_constrained_first_order`) and its successo
 
 | Strategy | Meaningful aspect | Arbitrary choices |
 |---|---|---|
+| Constrained first-order line | random conjunct line guaranteed to land on chord tones at downbeats and on the tonic at the end | uniform successor choice; the move set |
 | Renewal rhythm | irregular but statistically stable rhythm with no memory between intervals | the three weight vectors |
 | Correlated walk | runs of rising or falling steps of random length (persistence) | 3/4 persistence |
 | Weighted grammar | bars built from rise-and-fall cells and turns | the five rules and weights; fixed anchor |

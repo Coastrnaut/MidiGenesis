@@ -32,11 +32,11 @@ Defaults (no interactive answers in this autonomous run): depth standard; audien
 ## Regression and Distinctness
 
 - [x] CHK013 - Are comparator strategies named and "fails" defined for FR-009? [Measurability, Spec §FR-009]
-- [x] CHK014 - Are catalog growth (255 -> 260), append-only ids and unchanged baseline fingerprints stated as acceptance? [Completeness, Spec §SC-003]
+- [x] CHK014 - Are catalog growth (263 -> 268), append-only ids and unchanged baseline fingerprints stated as acceptance? [Completeness, Spec §SC-003]
 - [x] CHK015 - Are the evaluation contexts and seed count for SC-002 specified? [Clarity, Spec §SC-002]
 - [x] CHK016 - Is it documented which aspects are meaningful and which arbitrary for each curve? [Honesty, research.md]
 
 ## Notes
 
 - `/speckit-implement` reads this checklist but never changes markers; the lead reviewer owns them.
-- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; spot-checked exact checkable properties per strategy with named comparators, the stiff-string and beat formulas with independent reference values, finite cycle lengths for the process strategies, exact theme-return equalities per form, and the energy model (density, dynamics, register only; no harmonic tension between chord and melody) with its closed-form bound. Catalog counts in these specs were corrected at merge to 239 -> 260 (constraint-search strategies withdrawn earlier); sources renumbered S112/S113 to avoid clashing with S110/S111.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; spot-checked exact checkable properties per strategy with named comparators, the stiff-string and beat formulas with independent reference values, finite cycle lengths for the process strategies, exact theme-return equalities per form, and the energy model (density, dynamics, register only; no harmonic tension between chord and melody) with its closed-form bound. Catalog counts in these specs were corrected at merge to 247 -> 268; sources renumbered S112/S113 to avoid clashing with S110/S111.

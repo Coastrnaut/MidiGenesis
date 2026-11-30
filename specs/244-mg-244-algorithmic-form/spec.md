@@ -51,7 +51,7 @@ Every strategy: each voice is legato and covers every bar exactly on the half-be
 ### User Story 3 - Explicit failures, provenance, history (Priority: P1)
 
 1. **Given** fewer than five bars, a register narrower than 12 semitones or holding fewer than eight scale pitches, or more than 8192 half-beat steps, **When** a strategy runs, **Then** it fails with a typed error; an unknown id fails with a typed error.
-2. **Given** the catalog after the feature, **Then** the 118 baseline fingerprints and earlier fixtures are unchanged and the catalog grows from 249 to 255.
+2. **Given** the catalog after the feature, **Then** the 118 baseline fingerprints and earlier fixtures are unchanged and the catalog grows from 257 to 263.
 
 ### Edge Cases
 
@@ -68,7 +68,7 @@ Every strategy: each voice is legato and covers every bar exactly on the half-be
 - **FR-008 (common)**: category `form`, version 1, role Lead (`af_ground_bass`: Bass); diatonic, inside span and register, velocity 1-127, no duplicate note; exact duration; deterministic per seed; work bounded by bars x N.
 - **FR-009**: Typed errors `form.infeasible`, `form.budget`, `form.unknown_strategy`.
 - **FR-010**: Each strategy's property fails for the other five and for `phrase_rounded`, `motif_repetition`, `motif_sequence_down`, `call_response`, `bass_pedal` and `gc_spanning_tree_form` on at least one seed and context.
-- **FR-011**: Themes are seeded and original; no existing work is quoted; 118 baseline fingerprints and earlier fixtures unchanged; catalog 249 -> 255; the core stays free of the UI toolkit; no network.
+- **FR-011**: Themes are seeded and original; no existing work is quoted; 118 baseline fingerprints and earlier fixtures unchanged; catalog 257 -> 263; the core stays free of the UI toolkit; no network.
 
 ### Key Entities
 
@@ -79,7 +79,7 @@ Every strategy: each voice is legato and covers every bar exactly on the half-be
 
 - **SC-001**: Transformations and plans equal the hand-computed references (100%).
 - **SC-002**: For 6 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, a 12-semitone register, 4/4 without harmony) and for K in {5, 6, 7, 13}, the generic rules (including exact duration) and each form property hold (100%) with at least 2 distinct outputs per 5 seeds, and FR-010 holds.
-- **SC-003**: Typed failures (100%); catalog 249 -> 255 without aliases; 118/118 baseline fingerprints unchanged.
+- **SC-003**: Typed failures (100%); catalog 257 -> 263 without aliases; 118/118 baseline fingerprints unchanged.
 
 ## Assumptions
 

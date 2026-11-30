@@ -1,0 +1,113 @@
+﻿# feature check (restoration of MG-222, MG-241 sp_constrained_first_order, MG-203 mood mapping, MG-250 chorale lead); base 6e132d5 plus working-tree changes; 2026-11-30T11:32:35.7167612-05:00
+## ctest --preset windows-msvc-release -R melody_search|stochastic|orch|genre|catalog|baseline|regression|cli.catalog
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a21db609282a0c875/build/windows-msvc
+      Start 240: core.regression_repin_clean
+      Start 138: governance.baseline_negative
+      Start 239: core.regression_selftest
+      Start  51: test_metric_catalog
+      Start  35: test_genre_profiles
+      Start 238: core.regression_library
+      Start 157: benchmark.round1_baseline
+      Start  89: test_orch_lead_composer
+      Start  27: test_crossover_catalog
+      Start  87: test_mutation_catalog
+      Start  24: test_catalog
+      Start  91: test_orch_state
+      Start  49: test_melody_search
+      Start 103: test_stochastic_phrases
+      Start  92: test_orch_theorist
+      Start  10: core.orchestration_standalone
+ 1/29 Test #240: core.regression_repin_clean ..........   Passed    1.03 sec
+ 2/29 Test  #89: test_orch_lead_composer ..............   Passed    0.72 sec
+ 3/29 Test  #27: test_crossover_catalog ...............   Passed    0.67 sec
+ 4/29 Test  #87: test_mutation_catalog ................   Passed    0.62 sec
+ 5/29 Test  #24: test_catalog .........................   Passed    0.57 sec
+ 6/29 Test  #35: test_genre_profiles ..................   Passed    0.81 sec
+ 7/29 Test  #49: test_melody_search ...................   Passed    0.47 sec
+ 8/29 Test  #91: test_orch_state ......................   Passed    0.52 sec
+ 9/29 Test #103: test_stochastic_phrases ..............   Passed    0.41 sec
+10/29 Test  #92: test_orch_theorist ...................   Passed    0.35 sec
+      Start 243: core.regression_repin_new
+      Start 161: core.metric_baseline
+      Start 139: governance.baseline_integrity
+      Start  90: test_orch_melody
+      Start 151: governance.baseline_report
+      Start 163: core.metric_catalog_target
+      Start 171: cli.catalog
+      Start 241: core.regression_repin_no_reason
+      Start 242: core.regression_repin_empty_reason
+      Start 250: perf.baseline_refuses_overwrite
+11/29 Test #157: benchmark.round1_baseline ............   Passed    1.00 sec
+12/29 Test  #90: test_orch_melody .....................   Passed    0.10 sec
+      Start 245: core.regression_check_missing_pins
+      Start 251: perf.baseline_requires_note
+13/29 Test #238: core.regression_library ..............   Passed    1.03 sec
+14/29 Test  #10: core.orchestration_standalone ........   Passed    0.40 sec
+15/29 Test #161: core.metric_baseline .................   Passed    0.22 sec
+16/29 Test #239: core.regression_selftest .............   Passed    1.15 sec
+17/29 Test #163: core.metric_catalog_target ...........   Passed    0.07 sec
+18/29 Test #241: core.regression_repin_no_reason ......   Passed    0.03 sec
+19/29 Test #171: cli.catalog ..........................   Passed    0.06 sec
+20/29 Test #242: core.regression_repin_empty_reason ...   Passed    0.03 sec
+21/29 Test #245: core.regression_check_missing_pins ...   Passed    0.03 sec
+22/29 Test #151: governance.baseline_report ...........   Passed    0.10 sec
+23/29 Test #139: governance.baseline_integrity ........   Passed    0.22 sec
+24/29 Test #251: perf.baseline_requires_note ..........   Passed    0.05 sec
+25/29 Test #250: perf.baseline_refuses_overwrite ......   Passed    0.06 sec
+26/29 Test  #51: test_metric_catalog ..................   Passed    1.24 sec
+27/29 Test #243: core.regression_repin_new ............   Passed    0.52 sec
+      Start 244: core.regression_repin_exists
+28/29 Test #244: core.regression_repin_exists .........   Passed    0.02 sec
+29/29 Test #138: governance.baseline_negative .........   Passed   10.37 sec
+
+100% tests passed out of 29
+
+Total Test time (real) =  10.40 sec
+exit=0
+## core-only: cmake --preset windows-msvc-core; build windows-msvc-core-debug; ctest -R core|catalog
+-- Generating done (0.1s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a21db609282a0c875/build/windows-msvc-core
+build exit=0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a21db609282a0c875/build/windows-msvc-core
+      Start 116: core.regression_repin_clean
+      Start   1: core.standalone
+      Start   2: core.mgl_standalone
+      Start   3: core.mcp_standalone
+      Start  10: core.orchestration_standalone
+      Start  40: core.metric_baseline
+      Start  41: core.metric_freeze_refuses
+      Start  42: core.metric_catalog_target
+      Start  49: cli.catalog
+      Start  84: cli.mgl_compile_refused_score
+      Start 114: core.regression_library
+      Start 115: core.regression_selftest
+      Start 121: core.regression_check_missing_pins
+ 1/17 Test #116: core.regression_repin_clean ..........   Passed    0.29 sec
+      Start 119: core.regression_repin_new
+      Start 117: core.regression_repin_no_reason
+      Start 118: core.regression_repin_empty_reason
+ 2/17 Test   #1: core.standalone ......................   Passed    0.27 sec
+ 3/17 Test  #41: core.metric_freeze_refuses ...........   Passed    0.11 sec
+ 4/17 Test   #3: core.mcp_standalone ..................   Passed    0.20 sec
+ 5/17 Test  #42: core.metric_catalog_target ...........   Passed    0.10 sec
+ 6/17 Test  #84: cli.mgl_compile_refused_score ........   Passed    0.06 sec
+ 7/17 Test  #49: cli.catalog ..........................   Passed    0.09 sec
+ 8/17 Test #121: core.regression_check_missing_pins ...   Passed    0.03 sec
+ 9/17 Test #117: core.regression_repin_no_reason ......   Passed    0.02 sec
+10/17 Test #118: core.regression_repin_empty_reason ...   Passed    0.02 sec
+11/17 Test  #10: core.orchestration_standalone ........   Passed    0.27 sec
+12/17 Test  #40: core.metric_baseline .................   Passed    0.25 sec
+13/17 Test #114: core.regression_library ..............   Passed    4.53 sec
+14/17 Test #119: core.regression_repin_new ............   Passed    4.87 sec
+      Start 120: core.regression_repin_exists
+15/17 Test #120: core.regression_repin_exists .........   Passed    0.02 sec
+16/17 Test   #2: core.mgl_standalone ..................   Passed    7.95 sec
+17/17 Test #115: core.regression_selftest .............   Passed    8.74 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =   9.05 sec
+exit=0
+## Debug full suite: ctest --preset windows-msvc-debug -j 8 -> 100% tests passed out of 253 (Debug and Release builds /W4 /WX clean)
+## python scripts/research_check.py -> OK: 113 sources, 165/165 features covered
+## catalog_tool: wrote 268 fixtures; fixtures.json adds 8 ids only (0 removed, 0 changed); all 8 entries equal the original commits a4bb07d (search_*) and 996f2f2 (sp_constrained_first_order)

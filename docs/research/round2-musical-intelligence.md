@@ -196,7 +196,6 @@ article text was read; equations are mathematics and were implemented independen
   - S108 Booth and Thompson (1973), IEEE Trans. Computers C-22(5):442-450 - probabilistic grammars.
   - S109 Yu (2010), Artificial Intelligence 174(2):215-243 - explicit state durations (semi-Markov idea only; no hidden states, inference or learning).
   - Existing S045/S046 (Pachet, Roy et al.) are context only. All MG-241 weights and rules are original fixtures written for the feature; no corpus is used.
-  - The constrained first-order strategy was withdrawn by owner decision; MG-241 ships four strategies.
   - Limitations: bibliographic verification only; statistical checks use fixed seeds and 0.02 tolerances; no listening or perceptual claim.
 
 ## Feature notes: MG-288 musical regression library

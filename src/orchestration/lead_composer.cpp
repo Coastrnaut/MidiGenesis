@@ -72,9 +72,33 @@ std::string roleDescription(const std::string& r) {
     return "resolves to the tonic";
 }
 
-// ---------------- mood (recorded only; spec Clarifications) ----------------
+// ---------------- mood mapping (spec Clarifications) ----------------
+struct MoodMap {
+    std::string group;  // calm | dark | bright | tense | ""
+    double energyScale = 1.0, tension = 0.0;
+    std::string mode;   // "major" | "minor" | ""
+    int tempoBand = 0;  // -1 lower third, +1 upper third, 0 profile default
+};
+MoodMap moodMap(const std::string& mood) {
+    const std::string m = lower(mood);
+    for (const char* w : {"calm", "peaceful", "dreamy", "relaxed"})
+        if (m == w) return {"calm", 0.8, 0.0, "major", -1};
+    for (const char* w : {"dark", "sad", "melancholic", "nostalgic"})
+        if (m == w) return {"dark", 1.0, 0.1, "minor", 0};
+    for (const char* w : {"happy", "bright", "uplifting", "joyful"})
+        if (m == w) return {"bright", 1.0, 0.0, "major", 1};
+    for (const char* w : {"tense", "aggressive", "energetic", "epic"})
+        if (m == w) return {"tense", 1.1, 0.15, "", 1};
+    return {};
+}
 std::string moodMappingText(const std::string& mood) {
-    return "mood '" + mood + "' recorded only (moods set no musical parameters)";
+    const MoodMap m = moodMap(mood);
+    if (m.group.empty()) return "mood '" + mood + "' has no mapping; recorded only";
+    std::string s = "mood '" + mood + "' (" + m.group + " group): energy x" + fmtNumber(m.energyScale) + ", tension +" + fmtNumber(m.tension);
+    if (!m.mode.empty()) s += ", " + m.mode + " key by default";
+    if (m.tempoBand < 0) s += ", tempo in the lower third of the genre range";
+    if (m.tempoBand > 0) s += ", tempo in the upper third of the genre range";
+    return s;
 }
 
 // ---------------- harmony templates (original) ----------------
@@ -387,8 +411,10 @@ LeadResult planComposition(const CompositionBrief& brief, const RoleContext& ctx
     lp.notes.push_back("genre profile '" + preset->id + "': " + preset->description);
 
     // 3. mood
+    MoodMap mm;
     if (b.mood) {
         lp.mood = *b.mood;
+        mm = moodMap(*b.mood);
         lp.moodMapping = moodMappingText(*b.mood);
         lp.userConstraints.push_back(makeConstraint("mood", ConstraintKind::Mood, lower(*b.mood), true, user, "explicit in the brief"));
         lp.notes.push_back(lp.moodMapping);
@@ -399,9 +425,20 @@ LeadResult planComposition(const CompositionBrief& brief, const RoleContext& ctx
         if (!(*b.tempo >= 20.0 && *b.tempo <= 300.0)) return refuse("orch.lead.bad_tempo", "tempo must be 20..300 BPM");
         lp.tempo = *b.tempo;
         lp.userConstraints.push_back(makeConstraint("tempo", ConstraintKind::Tempo, fmtNumber(lp.tempo), true, user, "explicit in the brief"));
+        if (mm.tempoBand != 0) {
+            const double third = (preset->tempoMax - preset->tempoMin) / 3.0;
+            const bool inBand = mm.tempoBand < 0 ? lp.tempo <= preset->tempoMin + third : lp.tempo >= preset->tempoMax - third;
+            if (!inBand) lp.notes.push_back("conflict: mood '" + lp.mood + "' suggests a " + (mm.tempoBand < 0 ? "slower" : "faster") + " tempo; explicit " + fmtNumber(lp.tempo) + " BPM kept");
+        }
     } else {
         double t = preset->tempoDefault;
         std::string why = "default tempo of the '" + preset->id + "' profile";
+        if (mm.tempoBand != 0) {
+            const double span = preset->tempoMax - preset->tempoMin;
+            t = mm.tempoBand < 0 ? preset->tempoMin + span / 6.0 : preset->tempoMax - span / 6.0;
+            why = "mood '" + lp.mood + "': " + (mm.tempoBand < 0 ? "lower" : "upper") + " third of the '" + preset->id + "' range " +
+                  fmtNumber(preset->tempoMin) + "-" + fmtNumber(preset->tempoMax);
+        }
         lp.tempo = std::round(t);
         lp.leadConstraints.push_back(makeConstraint("tempo", ConstraintKind::Tempo, fmtNumber(lp.tempo), false, lead, why));
     }
@@ -424,9 +461,15 @@ LeadResult planComposition(const CompositionBrief& brief, const RoleContext& ctx
             return refuse("orch.lead.bad_key", "unknown key '" + std::to_string(b.key->tonic) + " " + b.key->scale.substr(0, 32) + "'");
         lp.key = *b.key;
         lp.userConstraints.push_back(makeConstraint("key", ConstraintKind::Key, keyText(lp.key), true, user, "explicit in the brief"));
+        if (!mm.mode.empty() && (lp.key.scale == "major" || lp.key.scale == "minor") && lp.key.scale != mm.mode)
+            lp.notes.push_back("conflict: mood '" + lp.mood + "' suggests a " + mm.mode + " key; explicit " + keyText(lp.key) + " kept");
     } else {
         lp.key = preset->defaultKey;
         std::string why = "default key of the '" + preset->id + "' profile";
+        if (!mm.mode.empty()) {
+            lp.key.scale = mm.mode;
+            why = "tonic of the '" + preset->id + "' profile, " + mm.mode + " for mood '" + lp.mood + "'";
+        }
         lp.leadConstraints.push_back(makeConstraint("key", ConstraintKind::Key, keyText(lp.key), false, lead, why));
     }
 
@@ -594,8 +637,8 @@ LeadResult planComposition(const CompositionBrief& brief, const RoleContext& ctx
     }
     for (std::size_t i = 0; i < n; ++i) {
         auto& s = lp.sections[i];
-        s.energy = round3(std::clamp(e[i], 0.05, 1.0));
-        s.tension = round3(clamp01(0.25 + 0.5 * s.energy));
+        s.energy = round3(std::clamp(e[i] * mm.energyScale, 0.05, 1.0));
+        s.tension = round3(clamp01(0.25 + 0.5 * s.energy + mm.tension));
     }
     for (std::size_t i = 0; i < n; ++i) {
         auto& s = lp.sections[i];

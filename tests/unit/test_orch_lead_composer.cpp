@@ -353,21 +353,11 @@ void TestOrchLeadComposer::moodRecorded() {
 }
 
 void TestOrchLeadComposer::conflictNoted() {
-    // Moods set no musical parameters: the same brief with and without a mood yields the same tempo, key and energy.
     orch::CompositionBrief b = trance5();
-    b.tempo.reset();
-    b.key.reset();
-    b.mood = "happy";
-    const auto withMood = planOk(b);
-    b.mood = "calm";
-    const auto otherMood = planOk(b);
-    b.mood.reset();
-    const auto noMood = planOk(b);
-    for (const auto* p : {&withMood, &otherMood}) {
-        QCOMPARE(p->tempo, noMood.tempo);
-        QCOMPARE(p->key.scale, noMood.key.scale);
-        QVERIFY(std::none_of(p->notes.begin(), p->notes.end(), [](const std::string& n) { return n.find("conflict: mood") != std::string::npos; }));
-    }
+    b.mood = "happy";  // maps to a major default, but the explicit key is minor
+    const auto p = planOk(b);
+    QCOMPARE(p.key.scale, std::string("minor"));  // explicit hard value wins
+    QVERIFY(std::any_of(p.notes.begin(), p.notes.end(), [](const std::string& n) { return n.find("conflict") != std::string::npos; }));
 }
 
 void TestOrchLeadComposer::textBriefCompiledLocally() {

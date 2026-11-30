@@ -54,7 +54,7 @@ In every case each bar's onsets, velocity and highest rank equal the realisation
 ### User Story 3 - Explicit failures, provenance, history (Priority: P1)
 
 1. **Given** fewer than four bars, a register narrower than 12 semitones or more than 8192 half-beat steps, **When** a strategy runs, **Then** it fails with a typed error; an unknown id fails with a typed error.
-2. **Given** the catalog after the feature, **Then** the 118 baseline fingerprints and earlier fixtures are unchanged and the catalog grows from 255 to 260.
+2. **Given** the catalog after the feature, **Then** the 118 baseline fingerprints and earlier fixtures are unchanged and the catalog grows from 263 to 268.
 
 ### Edge Cases
 
@@ -71,7 +71,7 @@ In every case each bar's onsets, velocity and highest rank equal the realisation
 - **FR-007 (common)**: category `energy`, role Lead, version 1; monophonic, legato within each bar and covering the span, diatonic, inside register, one velocity per bar in 40-120; deterministic per seed; work bounded by bars x N.
 - **FR-008**: Typed errors `energy.infeasible`, `energy.budget`, `energy.unknown_strategy`.
 - **FR-009**: Each strategy's property (target match plus even onsets) fails for the other four and for `riser_build`, `contour_arch`, `expect_phrase_arch`, `rg_alternating_density`, `drums_ambient_pulse` and `pad_evolving_sparse` on at least one seed and context.
-- **FR-010**: Energy is modelled only through density, dynamics, register and section-level planning; no harmonic tension between chord and melody drives note choice and no interactive curve editing is provided; 118 baseline fingerprints and earlier fixtures unchanged; catalog 255 -> 260; the core stays free of the UI toolkit; no network.
+- **FR-010**: Energy is modelled only through density, dynamics, register and section-level planning; no harmonic tension between chord and melody drives note choice and no interactive curve editing is provided; 118 baseline fingerprints and earlier fixtures unchanged; catalog 263 -> 268; the core stays free of the UI toolkit; no network.
 
 ### Key Entities
 
@@ -82,7 +82,7 @@ In every case each bar's onsets, velocity and highest rank equal the realisation
 
 - **SC-001**: Realisation arithmetic, the bound (over a sweep of 1001 targets for several N and P) and every target curve's declared parameterisation and shape hold (100%).
 - **SC-002**: For 5 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, a 12-semitone register, 4/4 without harmony) the generic rules and each target match hold (100%) with at least 2 distinct outputs per 5 seeds, and FR-009 holds.
-- **SC-003**: Typed failures (100%); catalog 255 -> 260 without aliases; 118/118 baseline fingerprints unchanged.
+- **SC-003**: Typed failures (100%); catalog 263 -> 268 without aliases; 118/118 baseline fingerprints unchanged.
 
 ## Assumptions
 
