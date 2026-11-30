@@ -1355,6 +1355,22 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Decision: Research only: not mandated; the backend interface stays independent of the GPU API so a QRhiWidget backend could be added after an owner-approved Qt baseline change.
 - Informs: MG-407
 
+**S425** David Goldberg (1991). *What Every Computer Scientist Should Know About Floating-Point Arithmetic*. ACM Computing Surveys 23(1) (edited reprint as Appendix D of the Oracle/Sun Numerical Computation Guide). DOI 10.1145/103162.103163; <https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html>. Accessed 2026-11-30; verification: full text (Live retrieval of the edited reprint; the ACM publisher page refused automated access).
+
+- Claim (Rounding Error (Floating-point Formats; Relative Error and Ulps; Cancellation); The IEEE Standard): Rounding error is the characteristic feature of floating-point computation: most real results must be rounded, many simple decimal values such as 0.1 are not exactly representable in binary, error is bounded relative to magnitude (ulps, machine epsilon) so absolute spacing grows with the exponent, and subtracting nearby rounded values can cancel catastrophically; equality comparisons of computed values are unreliable.
+- Limitations / opposing findings: General numerical analysis tutorial; says nothing about graphics or music software; the reprint is edited.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Decision: Positions are integer ticks and integer pixels with a rational zoom (num/den) and floor/ceil integer division; no floating point in the forward or inverse mapping, so long songs have no drift and pixel-to-tick-to-pixel round trips are exact by construction.
+- Informs: MG-408
+
+**S428** The Qt Company (2026 (Qt 6 documentation, current)). *High DPI (Qt 6)*. Qt documentation, overviews. No DOI; <https://doc.qt.io/qt-6/highdpi.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the overview page).
+
+- Claim (Conceptual Model; Drawing; Device Independent Screen Geometry; Configuring (Windows)): Qt applications work in device-independent pixels mapped to physical pixels by a floating-point device pixel ratio (for example 1.75 on Windows with 25 percent steps); window, widget and event geometry use device-independent pixels; low-level drawing code must account for the ratio; a rounding policy can limit fractional factors when artifacts appear.
+- Limitations / opposing findings: No dedicated guidance on artifacts at fractional scales beyond the rounding policy.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: The roll's integer coordinates are device-independent pixels; the device pixel ratio is applied only by QPainter at paint time, never stored in the musical mapping, so the same tick/pixel mapping and hit tests hold at any DPI.
+- Informs: MG-408
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -1535,7 +1551,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S385, S386, S396, S397, S398 |
 | MG-407 | S420, S421, S422, S423, S424, S429 |
-| MG-408 | S420, S424 |
+| MG-408 | S420, S424, S425, S428 |
 
 ## Excluded candidates (not counted)
 
