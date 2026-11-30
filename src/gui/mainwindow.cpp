@@ -169,6 +169,14 @@ void MainWindow::build() {
             playerStale_ = true;
         });
     }
+    {
+        // MG-293: composer workbench; only loadPlanText/approve change doc_ (one undo step each); audition uses player_.
+        workbench_ = new ComposerWorkbench(doc_, player_, this);
+        tabifyDockWidget(m, dock(workbench_, tr("Composer workbench"), "dockComposerWorkbench", Qt::RightDockWidgetArea));
+        if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the visible tab unchanged
+        else m->raise();
+        connect(workbench_, &ComposerWorkbench::auditionLoaded, this, [this] { playerStale_ = true; });
+    }
     connect(doc_, &StudioDocument::changed, this, [this] {
         if (player_->isPlaying()) player_->stop();  // never keep playing stale material
         playerStale_ = true;
@@ -269,6 +277,9 @@ void MainWindow::buildMenus() {
     rm->setCheckable(true);
     act(view, tr("Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
         if (auto* d = findChild<QDockWidget*>("instrumentPreviewDock")) { d->show(); d->raise(); }
+    });
+    act(view, tr("Composer workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
+        if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });
     act(view, tr("Save layout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
     auto* help = menuBar()->addMenu(tr("&Help"));
