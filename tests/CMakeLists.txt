@@ -466,6 +466,8 @@ if(Python3_FOUND)
     # MG-287: independent Spearman, Kendall tau-b and Krippendorff alpha oracle on constructed data (no ratings).
     add_test(NAME oracle.validity_statistics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/validity_stats_oracle.py" "$<TARGET_FILE:validity_tool>")
     set_tests_properties(oracle.validity_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
+    # Round 3 UX/design document checks (MG-309..MG-313).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/round3_ux.cmake")
 endif()
 
 # Catalog fixture/doc generator (explicit developer tool, not a test).
