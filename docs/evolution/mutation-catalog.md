@@ -1,0 +1,157 @@
+# Mutation catalog (MG-277, `mg.mutations.v1`)
+
+Qt-free API: `include/midigenesis/evolution/mutation_catalog.h`. Tests: `tests/unit/test_mutation_catalog.cpp`.
+
+## Count
+
+| | operators |
+|---|---|
+| Before MG-277 (round-1 MG-089 `Mutation` enum: phrase, rhythm, chord, octave, arrangement, instrumentation) | 6 |
+| MG-277 catalog (separate, versioned; round-1 set unchanged and not counted) | **66** |
+| by family | motif 19, rhythm 15, harmony 11, arrangement 7, expression 14 |
+
+The round-1 operators, `evolve()` and every evolution / campaign fixture are unchanged.
+
+## Contract
+
+`applyMutation(composition, opId, {track, startBar, bars}, rng)`:
+
+- **Region**: `bars = 0` means the whole piece (start bar must be 0); otherwise bars `[startBar, startBar + bars)`, which must lie
+  inside the piece. Region membership is by note onset / chord start.
+- **Editable note**: on the target track, track unlocked, note unlocked, onset in the region, onset not inside a
+  locked section. **Editable chord**: unlocked, start in the region, not inside a locked section.
+- **Track choice** (`track = -1`): the seed picks uniformly among tracks with notes in the region (pitched tracks
+  only for pitch / program / controller operators) that have editable material. Harmony operators ignore the track.
+- **Single-item operators** pick uniformly by seed among the items that satisfy their precondition.
+- **Allowed pitch range**: `[min(role low, lowest editable pitch), max(role high, highest editable pitch)]` within 0..127.
+- **Postcondition (generic)**: only the fields in the operator's touch mask change, and only on editable notes or chords
+  (program / controller operators change only the target track's program or the controller events in the region).
+  Everything else stays byte-identical, including the ids of kept notes. Added notes get fresh ids, lie in the region and
+  never start in a locked section. The result passes `validateComposition` without errors.
+- **Program change** is refused (`mutation.locked`) when the track has a locked note or any section is locked, because
+  the program affects every note. Controller operators skip bars in locked sections.
+- **Transactional**: the work is done on a copy, which is then audited and validated. On any error the input is left
+  unchanged.
+- **Bounds**: O(n log n) per operator on the target track; at most one added note per editable note (pedal: one per
+  bar); at most 20 000 notes per track afterwards (`mutation.size_limit`).
+
+Errors: `mutation.unknown_op`, `mutation.bad_target`, `mutation.no_material`, `mutation.locked`,
+`mutation.not_applicable` (precondition not met, or the result would change nothing or move material into a locked
+section), `mutation.out_of_range`, `mutation.size_limit`, and `mutation.invalid_result` (defensive, internal; never
+expected).
+
+## Operators
+
+Exact per-operator postconditions are the `changes` / `preserves` strings of `mutationCatalog()` and the tables
+in `specs/277-mg-277-mutation-catalog/spec.md` § Operator postconditions. Each operator is tested for seed
+determinism, the generic invariant, an independent postcondition oracle, full-lock refusal and partial-lock
+preservation.
+
+- **motif**: transpose_diatonic, transpose_chromatic, invert, retrograde, retrograde_inversion, rotate_pitches,
+  swap_adjacent, octave_note, octave_region, contour_expand, contour_compress, step_one_note,
+  repeat_previous_pitch, snap_to_scale, snap_to_chord_tone, passing_tone, neighbor_embellish, fragment_repeat,
+  sequence
+- **rhythm**: shift_later, shift_earlier, split_note, merge_repeated, dot_note, halve_durations, legato,
+  quantize_sixteenth, swing_eighths, syncopate, rest_insert, fill_gap, rotate_bar, augment, diminish
+- **harmony**: substitute, tritone_substitute, relative_swap, add_seventh, reduce_to_triad, sus4,
+  first_inversion, second_inversion, root_position, swap_adjacent, repeat_previous
+- **arrangement**: thin_alternate, dropout, octave_double, harmonize_third, pedal_tonic, copy_bar, change_program
+- **expression**: velocity_up, velocity_down, crescendo, decrescendo, accent_downbeats, ghost_offbeats,
+  humanize_velocity, humanize_timing, flatten_velocity, articulation_staccato, articulation_legato,
+  articulation_accent_beats, sustain_pedal, swell_cc11
+
+## Limitations
+
+- Beat and sixteenth grids are measured on the quarter-note grid (ppq), counted from tick 0. That is exact for x/4
+  meters; for compound meters these are grid moves, not metrical accents.
+- Scale operators use the composition's main key (`Composition::key`), not later key changes.
+- Roman numerals written by harmony operators (other than `substitute`) are informational labels derived from the
+  root and quality.
+- Operators are moves for search and editing. They make no claim about musical quality.
+
+# Crossover catalog (MG-278, `mg.crossover.v1`)
+
+Qt-free API: `include/midigenesis/evolution/crossover_catalog.h`. Tests: `tests/unit/test_crossover_catalog.cpp`.
+The round-1 MG-090 `crossover` (identical forms and track order only, ids reassigned) is unchanged.
+
+`crossoverWithProvenance(a, idA, b, idB, kind, rng, {track})` returns a child based on parent A, with
+note and chord origins, provenance spans and repair notes, or a typed error.
+
+- **Alignment**: ticks per quarter and the meter at every bar must match (`crossover.incompatible`). B is
+  transposed by the shortest signed interval between the tonics (-6..+5). When the scale names differ, only the
+  tonic is aligned and this is recorded. Each A track pairs with the first unused B track of the same role, in
+  order. Each A section maps to the first unused B section with the same label, else to the B section with the
+  same index; A bar j of the section maps to B bar (j mod B section length), so B bars tile when B's section is
+  shorter. Without a mapping, A bar i maps to B bar i mod (B bars).
+- **Kinds**: `section` (each eligible section from B with probability 1/2; at least one from B, and at least one
+  from A when A has two or more sections); `phrase` (one phrase of a paired track, where phrases are split by rests of
+  at least one quarter note); `rhythm` (in one section, B's onsets, durations and velocities, with A's pitches cycled
+  in onset order); `harmonic` (one section's chords from B, with nearby non-chord tones of A's harmonic-role tracks
+  snapped to chord tones); `motif` (B's first bar of the paired track placed in one A bar, transposed to A's first
+  pitch there, then snapped to A's scale).
+- **What is replaced**: only A's editable material (track, note and chord unlocked, onset not in a locked section).
+  Bars inside locked sections are skipped. A's identities are kept, and inserted notes get fresh ids.
+- **Repair**: clip at the end of the replaced unit, fold by octaves into the A track's role range, shorten or drop
+  inserted notes that overlap a same-pitch onset, clamp velocities. Repaired origins are flagged. The child is
+  validated before return.
+- **Provenance**: one `NoteOrigin` per child note (A: same id, identical unless harmonic repair changed the pitch;
+  B: source id, transposition, time shift; rhythm also has the A pitch-source id) and one `ChordOrigin` per chord.
+  Metadata `lineage` = `crossover.<kind>(<idA>,<idB>)`; `crossover.spans` holds one line per span.
+- **Errors**: `crossover.incompatible`, `crossover.no_material`, `crossover.locked`, `crossover.bad_options`,
+  `crossover.unknown_kind`, `crossover.size_limit` (more than 200 000 notes), `crossover.invalid_result`
+  (defensive).
+
+# Diversity search (MG-279, research candidates)
+
+Qt-free API: `include/midigenesis/evolution/diversity_search.h`. Tests: `tests/unit/test_diversity_search.cpp`.
+These are opt-in research candidates. The default composition and evolution paths do not call them.
+
+- **Novelty archive** (after Lehman & Stanley 2011): novelty is the mean Euclidean distance to the k nearest
+  descriptors among the archive and the current population (the item itself excluded); with none it is infinite.
+  A descriptor joins when its novelty is at least the threshold and the archive is below capacity. Novelty search
+  keeps the `populationSize` most novel of population plus children; the final set is the archive.
+- **Quality-diversity grid** (after Mouret & Clune 2015): per dimension, bin = floor((x - lo)/(hi - lo) * bins),
+  clamped; row-major cells (at most 1 000 000). A cell's elite is replaced only by strictly greater fitness.
+  Parents are chosen uniformly among elites. Coverage = filled / cells; QD score = sum of elite fitness.
+- **Deterministic crowding** (after Mahfoud 1995): children pair with the more similar parents (straight when
+  equal); a child replaces its parent only when strictly fitter.
+- **Driver**: `runDiversitySearch<G>` for any genome (variation, fitness, descriptor). Every evaluation counts,
+  including the seed and refused variations; stops on the budget, cancellation or the optional time budget.
+  Deterministic per seed without a time budget. When every variation is refused (for example, everything locked),
+  the search ends at the budget with the seed as the final set.
+- **Compositions**: `diversitySearchCompositions` varies with MG-277 operators (locks honoured). Descriptors are
+  round-1 baseline metric values from the public catalog (unknown values = 0.5). The report adds the MG-270
+  fingerprint duplicate rate and the mean nearest distance of the final set.
+- **Report** (`DiversityReport::toJson`): method, evaluations, rejected, generations, stop reason, final set size,
+  archive size, grid cells / filled / coverage / QD score, best fitness and id, mean nearest descriptor distance,
+  distinct descriptors and fingerprint figures. These are descriptor statistics, not a quality judgement.
+- **Toy oracle**: a 10 x 10 integer grid where every genome owns one cell, so a complete QD search has an exactly
+  known QD score. The novelty and crowding thresholds in the tests are fixed-seed oracles, not statistical
+  guarantees.
+- **Errors**: `diversity.bad_config`, `diversity.bad_grid`, `diversity.bad_descriptor`, `diversity.bad_fitness`,
+  `diversity.unknown_metric`, `mutation.unknown_op`.
+
+# Local refinement (MG-280)
+
+Qt-free API: `include/midigenesis/evolution/local_refinement.h`. Tests: `tests/unit/test_local_refinement.cpp`.
+
+`refine(start, cfg, score, objectives, constraint, cancel)` improves one region (track and bars) of a composition.
+Each proposal applies one MG-277 operator, drawn uniformly by seed from `cfg.ops` (default all), to the region. So
+locked material and everything outside the region are preserved by construction, and an audit checks this for
+every proposal. An optional hard constraint must hold for every accepted state, and the start state must satisfy
+it (`refine.constraint_violated`).
+
+- **hill_climb**: accept only when the score rises by more than 1e-12.
+- **annealing** (after Kirkpatrick, Gelatt & Vecchi 1983; Metropolis acceptance): T_k = T0 * cooling^k; a
+  non-improving move is accepted when u < exp(delta / T), with one uniform draw only when T > 0. At T0 = 0 this
+  is exactly hill climbing. The best state so far is returned.
+- **beam**: each round expands every kept state `beamExpansions` times, merges kept and new distinct states
+  (canonical JSON), and keeps the best `beamWidth` (stable on ties).
+- **pareto**: objectives are all maximized; a proposal is accepted when no archived state dominates it and its
+  objective vector is new. Dominated archive states are removed, the archive is capped at 64, and the current
+  state moves to the accepted proposal. The best state is the one with the highest first objective.
+- **Result**: best state and score or objectives, Pareto front, proposals, accepted, refused by operator,
+  rejected by constraint, maximum beam size, stop reason, best trajectory per proposal and a step log.
+- **Errors**: `refine.bad_config`, `refine.constraint_violated`, `refine.invalid_result` (defensive audit),
+  `mutation.unknown_op`, `mutation.bad_target`.
+- Refinement optimizes only the supplied objective; it makes no claim of musical improvement.

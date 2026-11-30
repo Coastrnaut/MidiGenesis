@@ -109,6 +109,26 @@ Start with existing 118 strategy registry entries and exact fixture hashes. New 
 - **MG-274 Multiobjective ranking:** Implement Pareto front, diversity archive, normalized metrics and preference-aware scoring. Gate: Synthetic dominance oracle and unknown metric handling. **Implemented (MG-274):** Pareto fronts by repeated non-dominated sorting with crowding distance (Deb et al. 2002, S111, bibliographic record), unknown objectives incomparable by default (pessimistic policy explicit), preference score only inside a front, RMS-distance diversity archive; brute-force oracle 240 synthetic candidates x 2 policies, 0 mismatches. Bradley-Terry (S039) not used: no human paired comparisons exist. See [../metrics/ranking.md](../metrics/ranking.md).
 - **MG-275 Metric catalog target:** Register at least 100 distinct meaningful metrics total after dedup, with formula, bounds, direction, confidence, source and tests. Gate: Count unique IDs and coverage; metric estimates not claims of quality.
 - **MG-276 Evaluation visualization:** Add self-similarity heatmap, tension/energy curves, per-track metric breakdown and candidate differences. Gate: Qt model and rendered plot tests; export JSON/CSV.
+- **MG-277 Mutation catalog:** 66 named operators (motif 19, rhythm 15, harmony 11, arrangement 7, expression 14) next to the 6 frozen round-1 operators; exact postconditions; lock, seed and invariant tests. See `docs/evolution/mutation-catalog.md`.
+- **MG-278 Crossover catalog:** section, phrase, rhythm, harmonic and motif crossover with key/track/bar alignment, repair and note-level provenance; 500-child validity property test.
+- **MG-279 Diversity search:** novelty archive, quality-diversity grid and deterministic crowding as opt-in research candidates; exact toy oracle and diversity report.
+- **MG-280 Local refinement:** region-restricted hill climbing, bounded beam, simulated annealing and Pareto acceptance over the mutation catalog; known-objective tests and preservation audit.
+
+## Evolution search literature pending register verification (MG-279, MG-280)
+
+Cited from prior knowledge in an offline run. Bibliographic data was not re-checked online, so these are not yet
+entries in `sources.json`. Verify them before registering. The implementations are independent; no code or text was
+copied.
+
+| Candidate | Locator | Used for | Limitation |
+|---|---|---|---|
+| Lehman & Stanley (2011), Abandoning objectives: evolution through the search for novelty alone, Evolutionary Computation 19(2) 189-223 | DOI 10.1162/EVCO_a_00025 | k-nearest-neighbour novelty, threshold archive (MG-279) | Non-musical domains; novelty depends on descriptors |
+| Mouret & Clune (2015), Illuminating search spaces by mapping elites | arXiv:1504.04909 | Grid of elites over behaviour descriptors (MG-279) | Grid resolution and ranges are design choices |
+| Mahfoud (1995), Niching methods for genetic algorithms, PhD thesis, UIUC (IlliGAL 95001) | thesis | Deterministic crowding (MG-279) | Mutation-only variant used here |
+| Kirkpatrick, Gelatt & Vecchi (1983), Optimization by simulated annealing, Science 220(4598) 671-680 | DOI 10.1126/science.220.4598.671 | Annealing schedule (MG-280) | Heuristic cooling |
+| Metropolis et al. (1953), Equation of state calculations by fast computing machines, J. Chem. Phys. 21(6) 1087-1092 | DOI 10.1063/1.1699114 | Acceptance criterion (MG-280) | Physics context |
+| Russell & Norvig, Artificial Intelligence: A Modern Approach, 4th ed., Pearson | textbook | Hill climbing, local beam search (MG-280) | Textbook summary |
+| Deb, Pratap, Agarwal & Meyarivan (2002), NSGA-II, IEEE TEC 6(2) 182-197 | DOI 10.1109/4235.996017 | Pareto dominance definition only (MG-280) | No NSGA-II machinery implemented |
 
 ## Genre profile evidence (MG-250)
 
