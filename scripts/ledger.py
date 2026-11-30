@@ -92,9 +92,38 @@ def now() -> str:
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
 
-def git(*args: str) -> tuple[int, str]:
+_GIT_CACHE: dict | None = None  # filled by _prefetch_git for the duration of one validate() run (HEAD is fixed then)
+
+
+def _git_run(args: tuple) -> tuple[int, str]:
     p = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
     return p.returncode, p.stdout.strip()
+
+
+def git(*args: str) -> tuple[int, str]:
+    if _GIT_CACHE is not None and args in _GIT_CACHE:
+        return _GIT_CACHE[args]
+    return _git_run(args)
+
+
+def _prefetch_git(d: dict, head: str) -> None:
+    """Run the read-only git queries validate() will ask, concurrently and once per distinct query.
+    Results are identical to sequential calls; only the wall time changes."""
+    global _GIT_CACHE
+    from concurrent.futures import ThreadPoolExecutor
+    keys = set()
+    for f in d["features"]:
+        rev = f.get("source_revision")
+        if not rev or f.get("state") != "pass" or int(f["id"][3:]) < ROUND2_FIRST:
+            continue
+        keys.add(("cat-file", "-e", f"{rev}^{{commit}}"))
+        keys.add(("merge-base", "--is-ancestor", rev, head))
+        sp = f.get("spec_path") or ""
+        if sp and not Path(sp).is_absolute():
+            keys.add(("log", "--format=%h", f"{rev}..HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
+    keys = sorted(keys)
+    with ThreadPoolExecutor(max_workers=min(16, len(keys) or 1)) as ex:
+        _GIT_CACHE = dict(zip(keys, ex.map(_git_run, keys)))
 
 
 def load() -> dict:
@@ -169,6 +198,16 @@ def validate(d: dict) -> list[str]:
         errs.append(f"feature IDs must be exactly {expected[0]}..{expected[-1]} in order" if expected else "feature IDs missing from plan")
     by = {f["id"]: f for f in d["features"]}
     rc, head = git("rev-parse", "HEAD")
+    global _GIT_CACHE
+    if rc == 0:
+        _prefetch_git(d, head)
+    try:
+        return _validate_body(d, errs, by, rc, head)
+    finally:
+        _GIT_CACHE = None
+
+
+def _validate_body(d: dict, errs: list, by: dict, rc: int, head: str) -> list[str]:
     for f in d["features"]:
         fid, st = f["id"], f["state"]
         if st not in STATES:
