@@ -26,7 +26,7 @@
 
 ## Phase 5: User Story 3 - Failures, provenance, history (P1)
 
-- [X] T010 [US3] Append `mph::registerMinimalismPhaseStrategies(r)` in `src/generators/catalog.cpp`; `cli.catalog` -> `249 strategies` in `tests/CMakeLists.txt`; regenerate `docs/catalog`; update counts in `docs/guides/engines.md`, `docs/guides/tutorial.md`, README.md line ~75 (FR-010)
+- [X] T010 [US3] Append `mph::registerMinimalismPhaseStrategies(r)` in `src/generators/catalog.cpp`; `cli.catalog` -> `257 strategies` in `tests/CMakeLists.txt`; regenerate `docs/catalog`; update counts in `docs/guides/engines.md`, `docs/guides/tutorial.md`, README.md line ~75 (FR-010)
 - [X] T011 [US3] Add the MG-243 entry (existing S021, S058, S059; generic techniques) to `docs/research/round2-musical-intelligence.md`; run `python -I scripts/research_check.py` (FR-010)
 - [X] T012 [US3] Verify the `docs/catalog/fixtures.json` diff only adds `mp_*` entries and the count (SC-003)
 

@@ -242,289 +242,305 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | A rising scale riser that accelerates and crescendos into every fourth bar line. |  |  |  |  |  |  |
 | 118 | `groove_swing_riff` | Swung riff | 1 | groove | lead | swing [0.00..1.00] | Swing feel (jazz practice); original implementation | `5aabe5eb7b24` |
 |  |  | Eighth-note chord-tone riff on an E(5,8) pattern with 2:1 swing applied. |  |  |  |  |  |  |
-| 119 | `motif_interval_expansion` | Motif: interval expansion | 1 | motif | lead | length [4.00..6.00] | Motive variation (Schoenberg, Fundamentals of Musical Composition); original implementation | `452367fdc66b` |
+| 119 | `search_dp_smooth` | Search: optimal smooth line | 1 | search | lead | max_leap [3.00..12.0]; noise [0.00..1.00] | Dynamic programming (Bellman 1957) over melodic constraint satisfaction; original implementation | `f4cca6c2214d` |
+|  |  | Bounded dynamic programming returns the globally smoothest line (minimum total motion, no repeated notes) with chord tones on every strong beat and a tonic ending. |  |  |  |  |  |  |
+| 120 | `search_forward_check` | Search: forward-checking line | 1 | search | lead | max_leap [5.00..12.0] | Forward checking (Haralick & Elliott 1980) with gap-fill rules (Fux 1725; Meyer 1956); original implementation | `7a3fa35d4c70` |
+|  |  | Backtracking search with forward checking enforcing history rules: every leap of a fourth or more is filled by a contrary step, at most two repeated notes, and one such leap in every two-bar phrase. |  |  |  |  |  |  |
+| 121 | `search_bidirectional_phrase` | Search: bidirectional phrase completion | 1 | search | lead | figure_len [2.00..4.00] | Bidirectional (meet-in-the-middle) search (Pohl 1971) for phrase completion; original implementation | `ba9fd0dd3303` |
+|  |  | Each two-bar phrase opens with the same seed-chosen figure on a chord tone and closes stepwise onto the tonic; the middle is completed where forward- and backward-reachable pitch sets meet. |  |  |  |  |  |  |
+| 122 | `search_cadence_target` | Search: cadence-targeted phrases | 1 | search | lead | phrase_bars [2.00..4.00] | Cadence typology (Caplin 1998, Classical Form) with beam search; original implementation | `3a81771b43f2` |
+|  |  | Reachability-aware beam search whose phrases land alternately on a lengthened dominant (half cadence) and a step-approached tonic (authentic cadence); the last phrase always closes on the tonic. |  |  |  |  |  |  |
+| 123 | `search_exact_endpoint` | Search: exact endpoints | 1 | search | lead | span [0.00..14.0]; max_leap [2.00..12.0] | Uniform sampling of constrained sequences by path counting; original implementation | `16a37d2fed22` |
+|  |  | Samples uniformly among all lines that start exactly on the lowest tonic in range and end exactly a given number of scale degrees higher, with strong-beat chord tones in between. |  |  |  |  |  |  |
+| 124 | `search_interval_budget` | Search: interval budget | 1 | search | lead | motion [1.00..4.00] | Resource-constrained path search (knapsack-style DP) over melodic rules; original implementation | `b8ca416dc5c2` |
+|  |  | Samples lines whose total semitone motion inside every two-bar phrase stays within a band (half to all of motion x intervals), with strong-beat chord tones and a tonic ending. |  |  |  |  |  |  |
+| 125 | `search_rhythm_conditioned` | Search: rhythm-conditioned line | 1 | search | lead | long_bias [0.00..1.00] | Non-chord-tone practice (passing and neighbour tones; Aldwell & Schachter) as rhythm-dependent constraints; original implementation | `bd7f870a1d09` |
+|  |  | Draws a rhythm first, then searches pitches whose rules depend on it: long notes on strong beats are chord tones, notes shorter than a beat are approached and left by step, so leaps occur only between long notes. |  |  |  |  |  |  |
+| 126 | `motif_interval_expansion` | Motif: interval expansion | 1 | motif | lead | length [4.00..6.00] | Motive variation (Schoenberg, Fundamentals of Musical Composition); original implementation | `452367fdc66b` |
 |  |  | States a seed motif on a bar line and answers it with versions whose scale-degree intervals are widened by 1.5x, 2x and 2.5x, keeping the contour. |  |  |  |  |  |  |
-| 120 | `motif_interval_contraction` | Motif: interval contraction | 1 | motif | lead | length [4.00..6.00] | Motive variation (Schoenberg, Fundamentals of Musical Composition); original implementation | `9e3e740b02d8` |
+| 127 | `motif_interval_contraction` | Motif: interval contraction | 1 | motif | lead | length [4.00..6.00] | Motive variation (Schoenberg, Fundamentals of Musical Composition); original implementation | `9e3e740b02d8` |
 |  |  | Answers a seed motif with versions whose intervals are narrowed (0.5x, 0.34x) without turning any step into a repetition. |  |  |  |  |  |  |
-| 121 | `motif_pitch_rotation` | Motif: pitch rotation | 1 | motif | lead | length [4.00..6.00] | Cyclic pitch rotation (serial practice, Krenek); original implementation | `06a8c458fe32` |
+| 128 | `motif_pitch_rotation` | Motif: pitch rotation | 1 | motif | lead | length [4.00..6.00] | Cyclic pitch rotation (serial practice, Krenek); original implementation | `06a8c458fe32` |
 |  |  | Keeps the seed rhythm and cyclically rotates the order of its pitches, one more position for each answer. |  |  |  |  |  |  |
-| 122 | `motif_rhythm_rotation` | Motif: rhythmic rotation | 1 | motif | lead | length [4.00..6.00] | Talea rotation (isorhythmic practice, concept); original implementation | `4634a2b8734e` |
+| 129 | `motif_rhythm_rotation` | Motif: rhythmic rotation | 1 | motif | lead | length [4.00..6.00] | Talea rotation (isorhythmic practice, concept); original implementation | `4634a2b8734e` |
 |  |  | Keeps the seed pitch order and cyclically rotates its rhythm (onset gaps with their durations), preserving the motif length. |  |  |  |  |  |  |
-| 123 | `motif_fragmentation` | Motif: fragmentation (liquidation) | 1 | motif | lead | length [4.00..6.00] | Fragmentation and liquidation (Schoenberg; Caplin, Classical Form); original implementation | `b61cea3a4859` |
+| 130 | `motif_fragmentation` | Motif: fragmentation (liquidation) | 1 | motif | lead | length [4.00..6.00] | Fragmentation and liquidation (Schoenberg; Caplin, Classical Form); original implementation | `b61cea3a4859` |
 |  |  | Answers the seed with ever shorter head fragments (n-1, n-2, ... notes, at least two), a classical liquidation process. |  |  |  |  |  |  |
-| 124 | `motif_recombination` | Motif: recombination | 1 | motif | lead | length [4.00..6.00] | Motive combination (Schoenberg); original implementation | `5a620320f142` |
+| 131 | `motif_recombination` | Motif: recombination | 1 | motif | lead | length [4.00..6.00] | Motive combination (Schoenberg); original implementation | `5a620320f142` |
 |  |  | Joins the head of the seed motif to the tail of a second seeded motif (and vice versa), keeping the second motif's junction interval. |  |  |  |  |  |  |
-| 125 | `motif_interpolation` | Motif: interpolation | 1 | motif | lead | length [4.00..6.00] | Passing-tone diminution (Aldwell & Schachter, Harmony and Voice Leading); original implementation | `26739c842ff4` |
+| 132 | `motif_interpolation` | Motif: interpolation | 1 | motif | lead | length [4.00..6.00] | Passing-tone diminution (Aldwell & Schachter, Harmony and Voice Leading); original implementation | `26739c842ff4` |
 |  |  | Answers the seed with a version whose leaps are filled with stepwise passing degrees inside the earlier note's time, keeping every original onset. |  |  |  |  |  |  |
-| 126 | `motif_metric_displacement` | Motif: metric displacement | 1 | motif | lead | length [4.00..6.00] | Metric displacement (Krebs, Fantasy Pieces, 1999); original implementation | `acff03f83870` |
+| 133 | `motif_metric_displacement` | Motif: metric displacement | 1 | motif | lead | length [4.00..6.00] | Metric displacement (Krebs, Fantasy Pieces, 1999); original implementation | `acff03f83870` |
 |  |  | Shifts the seed cyclically within its own length by a half, one and one-and-a-half beats so its accents fall on new metric positions. |  |  |  |  |  |  |
-| 127 | `motif_rational_augmentation` | Motif: rational augmentation (3:2) | 1 | motif | lead | length [4.00..6.00] | Proportional augmentation (mensural practice, concept); original implementation | `7377dfd6472d` |
+| 134 | `motif_rational_augmentation` | Motif: rational augmentation (3:2) | 1 | motif | lead | length [4.00..6.00] | Proportional augmentation (mensural practice, concept); original implementation | `7377dfd6472d` |
 |  |  | Answers the seed with an exact 3:2 augmentation of onsets, durations and length (a non-doubling proportional augmentation). |  |  |  |  |  |  |
-| 128 | `motif_rational_diminution` | Motif: rational diminution (3:4) | 1 | motif | lead | length [4.00..6.00] | Proportional diminution (mensural practice, concept); original implementation | `8c29296b75d8` |
+| 135 | `motif_rational_diminution` | Motif: rational diminution (3:4) | 1 | motif | lead | length [4.00..6.00] | Proportional diminution (mensural practice, concept); original implementation | `8c29296b75d8` |
 |  |  | Answers the seed with an exact 3:4 diminution of onsets, durations and length, refusing inexact ticks or notes under 30 ticks. |  |  |  |  |  |  |
-| 129 | `motif_progressive_rhythm` | Motif: progressive rhythm | 1 | motif | lead | length [4.00..6.00] | Written-out tempo modification (rhythmic notation practice); original implementation | `ed48c6a81fcb` |
+| 136 | `motif_progressive_rhythm` | Motif: progressive rhythm | 1 | motif | lead | length [4.00..6.00] | Written-out tempo modification (rhythmic notation practice); original implementation | `ed48c6a81fcb` |
 |  |  | Answers the seed with written-out ritardando (gaps growing linearly to 2x) and accelerando (shrinking to 0.5x) versions. |  |  |  |  |  |  |
-| 130 | `motif_metric_reinterpretation` | Motif: metric reinterpretation | 1 | motif | lead | length [4.00..6.00] | Metric regrouping and hemiola (Krebs; additive aksak rhythm, concept); original implementation | `4efde7073076` |
+| 137 | `motif_metric_reinterpretation` | Motif: metric reinterpretation | 1 | motif | lead | length [4.00..6.00] | Metric regrouping and hemiola (Krebs; additive aksak rhythm, concept); original implementation | `4efde7073076` |
 |  |  | Keeps pitches and timing of the seed and re-accents it in additive groupings (3+3+2, 3+2+3 eighths), a hemiola-like regrouping. |  |  |  |  |  |  |
-| 131 | `phrase_sentence` | Phrase: sentence | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `9bfc8390a9a3` |
+| 138 | `phrase_sentence` | Phrase: sentence | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `9bfc8390a9a3` |
 |  |  | Sentence: basic idea, exact repetition, fragmenting continuation and an authentic cadence held on the tonic. |  |  |  |  |  |  |
-| 132 | `phrase_contrasting_period` | Phrase: period with contrasting consequent | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `55a9fb975070` |
+| 139 | `phrase_contrasting_period` | Phrase: period with contrasting consequent | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `55a9fb975070` |
 |  |  | Antecedent (basic + contrasting idea, half cadence) answered by a consequent that starts with new material and closes on an authentic cadence. |  |  |  |  |  |  |
-| 133 | `phrase_compound_period` | Phrase: compound period | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `7c4c34d01af9` |
+| 140 | `phrase_compound_period` | Phrase: compound period | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `7c4c34d01af9` |
 |  |  | Sixteen-bar compound period: a sentence ending on a half cadence, then the same basic idea restarting a sentence that ends on an authentic cadence. |  |  |  |  |  |  |
-| 134 | `phrase_rounded` | Phrase: rounded phrase | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `360b1f639976` |
+| 141 | `phrase_rounded` | Phrase: rounded phrase | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `360b1f639976` |
 |  |  | Rounded a-b-a' phrase: opening idea, contrasting idea on a half cadence, return of the opening closing on the tonic. |  |  |  |  |  |  |
-| 135 | `phrase_sequence_to_cadence` | Phrase: sequence to cadence | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `b9d1312cc62c` |
+| 142 | `phrase_sequence_to_cadence` | Phrase: sequence to cadence | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `b9d1312cc62c` |
 |  |  | A model stated and sequenced down by one and two scale steps, then a cadential approach to an authentic cadence. |  |  |  |  |  |  |
-| 136 | `phrase_antecedent_expansion` | Phrase: expanded antecedent | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `0a7d4923640a` |
+| 143 | `phrase_antecedent_expansion` | Phrase: expanded antecedent | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `0a7d4923640a` |
 |  |  | Antecedent expanded by an extension (the contrasting idea one step lower) before its half cadence, then a regular consequent. |  |  |  |  |  |  |
-| 137 | `phrase_elision` | Phrase: elision | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `27e904d5a724` |
+| 144 | `phrase_elision` | Phrase: elision | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `27e904d5a724` |
 |  |  | Two phrases where the authentic cadence of the first is the first beat of the second (phrase overlap). |  |  |  |  |  |  |
-| 138 | `phrase_truncation` | Phrase: truncation | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `fb2e62b0291d` |
+| 145 | `phrase_truncation` | Phrase: truncation | 1 | phrase | lead | unit_bars [1.00..4.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `fb2e62b0291d` |
 |  |  | A four-bar antecedent answered by a consequent one bar short, its authentic cadence arriving early. |  |  |  |  |  |  |
-| 139 | `expect_implication_realization` | Expectation: implication-realization | 1 | expectation | lead | temperature [0.05..0.50] | Implication-realization concepts (Narmour 1990; Schellenberg 1997) with original weights; original implementation | `fa56a245e21a` |
+| 146 | `expect_implication_realization` | Expectation: implication-realization | 1 | expectation | lead | temperature [0.05..0.50] | Implication-realization concepts (Narmour 1990; Schellenberg 1997) with original weights; original implementation | `fa56a245e21a` |
 |  |  | Chooses every note among candidates whose original implication-realization-style expectancy score is at least 0.6 (proximity, direction, interval size, return), never three equal pitches. |  |  |  |  |  |  |
-| 140 | `expect_leap_compensation` | Expectation: leap compensation | 1 | expectation | lead | leap_rate [0.10..0.60] | Gap-fill (Meyer 1956) with an original expectancy score; original implementation | `1478d1b38623` |
+| 147 | `expect_leap_compensation` | Expectation: leap compensation | 1 | expectation | lead | leap_rate [0.10..0.60] | Gap-fill (Meyer 1956) with an original expectancy score; original implementation | `1478d1b38623` |
 |  |  | Expectancy-weighted line with deliberate leaps of 5-9 semitones, each recovered by contrary 2-4 semitone steps covering at least half the leap within three notes. |  |  |  |  |  |  |
-| 141 | `expect_phrase_arch` | Expectation: phrase arch with focal note | 1 | expectation | lead | focal_position [0.40..0.80] | Arch contour and focal point (Huron 1996 contour typology) with an original expectancy score; original implementation | `8d49b37258e8` |
+| 148 | `expect_phrase_arch` | Expectation: phrase arch with focal note | 1 | expectation | lead | focal_position [0.40..0.80] | Arch contour and focal point (Huron 1996 contour typology) with an original expectancy score; original implementation | `8d49b37258e8` |
 |  |  | Every two-bar phrase rises to one unique highest focal note at a set position and falls away, with expectancy-weighted choices along the arch. |  |  |  |  |  |  |
-| 142 | `expect_controlled_surprise` | Expectation: controlled surprise | 1 | expectation | lead | surprises [0.00..2.00] | Expectation and surprise (Huron 2006, Sweet Anticipation) with an original expectancy score; original implementation | `6b9ac62b5ffd` |
+| 149 | `expect_controlled_surprise` | Expectation: controlled surprise | 1 | expectation | lead | surprises [0.00..2.00] | Expectation and surprise (Huron 2006, Sweet Anticipation) with an original expectancy score; original implementation | `6b9ac62b5ffd` |
 |  |  | High-expectancy line with exactly the requested number of surprising notes (score below 0.35) per phrase, each resolved by a note scoring at least 0.6. |  |  |  |  |  |  |
-| 143 | `expect_repetition_avoidance` | Expectation: repetition avoidance | 1 | expectation | lead | window [8.00..32.0] | Original repetition-avoidance rules over an original expectancy score; original implementation | `dfac62ccdc6b` |
+| 150 | `expect_repetition_avoidance` | Expectation: repetition avoidance | 1 | expectation | lead | window [8.00..32.0] | Original repetition-avoidance rules over an original expectancy score; original implementation | `dfac62ccdc6b` |
 |  |  | Expectancy-weighted line that never repeats an interval trigram within the window and never reuses a pitch among the previous three notes. |  |  |  |  |  |  |
-| 144 | `vl_shortest_path` | Voice-leading: shortest-path voicing | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Shortest paths by dynamic programming (Bellman 1957) over voice-leading distance (Tymoczko 2011); original implementation | `72360b57439f` |
+| 151 | `vl_shortest_path` | Voice-leading: shortest-path voicing | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Shortest paths by dynamic programming (Bellman 1957) over voice-leading distance (Tymoczko 2011); original implementation | `72360b57439f` |
 |  |  | Root-position voicings for every chord, chosen by exact dynamic programming to minimise the total semitone movement of all voices over the span. |  |  |  |  |  |  |
-| 145 | `vl_assignment_motion` | Voice-leading: assignment-based motion | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Assignment and bottleneck assignment problems (Kuhn 1955; Gross 1959) applied to voice-leading distance; original implementation | `3d4572db4a59` |
+| 152 | `vl_assignment_motion` | Voice-leading: assignment-based motion | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Assignment and bottleneck assignment problems (Kuhn 1955; Gross 1959) applied to voice-leading distance; original implementation | `3d4572db4a59` |
 |  |  | Free-inversion voicings; each chord change takes the next voicing whose optimal voice assignment (all matchings enumerated) has the smallest largest single-voice move, then the smallest total. |  |  |  |  |  |  |
-| 146 | `vl_common_tone` | Voice-leading: common-tone retention | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Common-tone rule of four-part-writing pedagogy; exact dynamic programming; original implementation | `1975fd5823a7` |
+| 153 | `vl_common_tone` | Voice-leading: common-tone retention | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Common-tone rule of four-part-writing pedagogy; exact dynamic programming; original implementation | `1975fd5823a7` |
 |  |  | Every pitch class shared by consecutive chords is held in the same voice as one tied note; the other voices move as little as possible overall. |  |  |  |  |  |  |
-| 147 | `vl_contrary_outer` | Voice-leading: contrary outer voices | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Contrary outer-voice motion (Fux 1725; four-part-writing pedagogy) with original penalties; original implementation | `7002950cb0a1` |
+| 154 | `vl_contrary_outer` | Voice-leading: contrary outer voices | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Contrary outer-voice motion (Fux 1725; four-part-writing pedagogy) with original penalties; original implementation | `7002950cb0a1` |
 |  |  | Smoothest voicings in which bass and soprano never move in the same direction, oblique motion is penalised and at least one change is strictly contrary. |  |  |  |  |  |  |
-| 148 | `vl_register_aware` | Voice-leading: register-aware voicing | 1 | voice_leading | piano, chords, pad, strings | register [0.20..0.80] | Low-interval limits and register balance (orchestration pedagogy) with original thresholds; original implementation | `375035960a0b` |
+| 155 | `vl_register_aware` | Voice-leading: register-aware voicing | 1 | voice_leading | piano, chords, pad, strings | register [0.20..0.80] | Low-interval limits and register balance (orchestration pedagogy) with original thresholds; original implementation | `375035960a0b` |
 |  |  | Four-voice voicings whose mean pitch stays within 4 semitones of a register target, with a low-interval limit (gaps of at least 7 below MIDI 52), smoothly connected. |  |  |  |  |  |  |
-| 149 | `vl_spacing_targets` | Voice-leading: spacing targets | 1 | voice_leading | piano, chords, pad, strings | spacing [0.00..1.00] | Open and close spacing (keyboard-harmony pedagogy) with an original span formula; original implementation | `0bae928b3af9` |
+| 156 | `vl_spacing_targets` | Voice-leading: spacing targets | 1 | voice_leading | piano, chords, pad, strings | spacing [0.00..1.00] | Open and close spacing (keyboard-harmony pedagogy) with an original span formula; original implementation | `0bae928b3af9` |
 |  |  | Four-voice voicings whose outer span stays within 2 semitones of a target set by the spacing parameter (close to open), smoothly connected. |  |  |  |  |  |  |
-| 150 | `hp_circle_of_fifths` | Progression: circle of fifths | 1 | progression | piano, chords, pad, strings | sevenths [0.00..1.00] | Falling-fifth root motion (common-practice pedagogy; Meeus 2000 root-motion classes); original implementation | `13b975449bdb` |
+| 157 | `hp_circle_of_fifths` | Progression: circle of fifths | 1 | progression | piano, chords, pad, strings | sevenths [0.00..1.00] | Falling-fifth root motion (common-practice pedagogy; Meeus 2000 root-motion classes); original implementation | `13b975449bdb` |
 |  |  | Diatonic chords, one per bar, whose roots each fall a diatonic fifth, ending on the tonic; voiced smoothly in root position. |  |  |  |  |  |  |
-| 151 | `hp_descending_thirds` | Progression: descending thirds | 1 | progression | piano, chords, pad, strings | sevenths [0.00..1.00] | Falling-third root motion (common-practice pedagogy; Meeus 2000); original implementation | `6c3f8beb93d1` |
+| 158 | `hp_descending_thirds` | Progression: descending thirds | 1 | progression | piano, chords, pad, strings | sevenths [0.00..1.00] | Falling-third root motion (common-practice pedagogy; Meeus 2000); original implementation | `6c3f8beb93d1` |
 |  |  | Diatonic chords, one per bar, whose roots each fall a diatonic third, ending on the tonic; voiced smoothly in root position. |  |  |  |  |  |  |
-| 152 | `hp_ascending_fifths` | Progression: ascending fifths | 1 | progression | piano, chords, pad, strings | sevenths [0.00..1.00] | Rising-fifth (retrogressive) root motion (common-practice pedagogy; Meeus 2000); original implementation | `236987b25bac` |
+| 159 | `hp_ascending_fifths` | Progression: ascending fifths | 1 | progression | piano, chords, pad, strings | sevenths [0.00..1.00] | Rising-fifth (retrogressive) root motion (common-practice pedagogy; Meeus 2000); original implementation | `236987b25bac` |
 |  |  | Diatonic chords, one per bar, whose roots each rise a diatonic fifth, ending on the tonic; voiced smoothly in root position. |  |  |  |  |  |  |
-| 153 | `hp_pedal_point` | Reharmonization: pedal point | 1 | progression | piano, chords, pad, strings | pedal [0.00..1.00] | Pedal point (common-practice pedagogy); original implementation | `a2896fb32f6e` |
+| 160 | `hp_pedal_point` | Reharmonization: pedal point | 1 | progression | piano, chords, pad, strings | pedal [0.00..1.00] | Pedal point (common-practice pedagogy); original implementation | `a2896fb32f6e` |
 |  |  | One sustained tonic or dominant bass note under the context chords, voiced above it, with at least one chord moving against the pedal. |  |  |  |  |  |  |
-| 154 | `hp_modal_interchange` | Reharmonization: modal interchange | 1 | progression | piano, chords, pad, strings | rate [0.20..1.00] | Modal mixture (Aldwell & Schachter; Kostka & Payne); original implementation | `99b901ff5f6b` |
+| 161 | `hp_modal_interchange` | Reharmonization: modal interchange | 1 | progression | piano, chords, pad, strings | rate [0.20..1.00] | Modal mixture (Aldwell & Schachter; Kostka & Payne); original implementation | `99b901ff5f6b` |
 |  |  | Context progression with chords borrowed from the parallel mode on the same scale degree (at least one), the rest unchanged. |  |  |  |  |  |  |
-| 155 | `hp_secondary_dominant_chain` | Progression: secondary-dominant chain | 1 | progression | piano, chords, pad, strings | length [2.00..5.00] | Applied (secondary) dominants (common-practice pedagogy); original implementation | `3160adf4b7b8` |
+| 162 | `hp_secondary_dominant_chain` | Progression: secondary-dominant chain | 1 | progression | piano, chords, pad, strings | length [2.00..5.00] | Applied (secondary) dominants (common-practice pedagogy); original implementation | `3160adf4b7b8` |
 |  |  | Tonic, then a chain of dominant-seventh chords each resolving down a perfect fifth into the tonic in the last bar. |  |  |  |  |  |  |
-| 156 | `hp_deceptive_cadence` | Progression: deceptive cadence | 1 | progression | piano, chords, pad, strings | - | Deceptive and authentic cadences (common-practice pedagogy); original implementation | `116f20b7e238` |
+| 163 | `hp_deceptive_cadence` | Progression: deceptive cadence | 1 | progression | piano, chords, pad, strings | - | Deceptive and authentic cadences (common-practice pedagogy); original implementation | `116f20b7e238` |
 |  |  | Four-bar phrases (tonic, ii or IV, V or V7, cadence): every phrase but the last ends deceptively on vi, the last authentically on I. |  |  |  |  |  |  |
-| 157 | `hp_chromatic_approach` | Reharmonization: chromatic approach | 1 | progression | piano, chords, pad, strings | - | Chromatic approach chords (arranging practice); original implementation | `143539f73354` |
+| 164 | `hp_chromatic_approach` | Reharmonization: chromatic approach | 1 | progression | piano, chords, pad, strings | - | Chromatic approach chords (arranging practice); original implementation | `143539f73354` |
 |  |  | Context chords with the second half of each span filled by the next chord transposed a semitone up or down (chromatic approach chord). |  |  |  |  |  |  |
-| 158 | `tm_pivot_modulation` | Tonal motion: pivot modulation | 1 | tonal | piano, chords, pad, strings | - | Pivot (common-chord) modulation (Aldwell & Schachter; Kostka & Payne); original implementation | `e4ed29da4c7a` |
+| 165 | `tm_pivot_modulation` | Tonal motion: pivot modulation | 1 | tonal | piano, chords, pad, strings | - | Pivot (common-chord) modulation (Aldwell & Schachter; Kostka & Payne); original implementation | `e4ed29da4c7a` |
 |  |  | Home opening with a cadence, then a chord shared by both keys leads to a closely related key that closes with V7-I; explicit key segments. |  |  |  |  |  |  |
-| 159 | `tm_common_tone_modulation` | Tonal motion: common-tone modulation | 1 | tonal | piano, chords, pad, strings | - | Common-tone modulation and chromatic mediants (Kostka & Payne; Kopp 2002); original implementation | `5fb66d9d593b` |
+| 166 | `tm_common_tone_modulation` | Tonal motion: common-tone modulation | 1 | tonal | piano, chords, pad, strings | - | Common-tone modulation and chromatic mediants (Kostka & Payne; Kopp 2002); original implementation | `5fb66d9d593b` |
 |  |  | Home opening with a cadence, then a held common tone links the home tonic to a chromatic-mediant key that closes with V7-I. |  |  |  |  |  |  |
-| 160 | `tm_direct_modulation` | Tonal motion: direct modulation | 1 | tonal | piano, chords, pad, strings | - | Direct (phrase) modulation (Kostka & Payne); original implementation | `fc602d3b9c5e` |
+| 167 | `tm_direct_modulation` | Tonal motion: direct modulation | 1 | tonal | piano, chords, pad, strings | - | Direct (phrase) modulation (Kostka & Payne); original implementation | `fc602d3b9c5e` |
 |  |  | Home opening with a cadence, then the new key (a step away) starts abruptly on its tonic with no shared tone and closes with V7-I. |  |  |  |  |  |  |
-| 161 | `tm_sequential_modulation` | Tonal motion: sequential modulation | 1 | tonal | piano, chords, pad, strings | step [1.00..5.00] | Sequential modulation (Aldwell & Schachter; Caplin 1998); original implementation | `b53cf8ff794e` |
+| 168 | `tm_sequential_modulation` | Tonal motion: sequential modulation | 1 | tonal | piano, chords, pad, strings | step [1.00..5.00] | Sequential modulation (Aldwell & Schachter; Caplin 1998); original implementation | `b53cf8ff794e` |
 |  |  | Home opening with a cadence, then a V7-I unit sequenced twice by a constant step, each unit its own key segment. |  |  |  |  |  |  |
-| 162 | `tm_tonicization` | Tonal motion: tonicization | 1 | tonal | piano, chords, pad, strings | - | Tonicization by applied dominants (Aldwell & Schachter); original implementation | `9dcf8a49e397` |
+| 169 | `tm_tonicization` | Tonal motion: tonicization | 1 | tonal | piano, chords, pad, strings | - | Tonicization by applied dominants (Aldwell & Schachter); original implementation | `9dcf8a49e397` |
 |  |  | One home key throughout with a two-bar tonicization: an applied dominant seventh resolving to a diatonic chord, then a home cadence. |  |  |  |  |  |  |
-| 163 | `tm_return_to_tonic` | Tonal motion: return-to-tonic plan | 1 | tonal | piano, chords, pad, strings | - | Home-away-home tonal plans (common-practice pedagogy; Caplin 1998); original implementation | `b9971e64a89c` |
+| 170 | `tm_return_to_tonic` | Tonal motion: return-to-tonic plan | 1 | tonal | piano, chords, pad, strings | - | Home-away-home tonal plans (common-practice pedagogy; Caplin 1998); original implementation | `b9971e64a89c` |
 |  |  | Home, away (dominant or relative major, entered by a pivot) and home again, each key segment closing with an authentic cadence. |  |  |  |  |  |  |
-| 164 | `cpx_second_species` | Counterpoint: second species | 1 | counterpoint | strings, piano | - | Species counterpoint (Fux 1725; Jeppesen; Salzer & Schachter); bounded seeded search; original implementation | `53b0e578510d` |
+| 171 | `cpx_second_species` | Counterpoint: second species | 1 | counterpoint | strings, piano | - | Species counterpoint (Fux 1725; Jeppesen; Salzer & Schachter); bounded seeded search; original implementation | `53b0e578510d` |
 |  |  | Two half notes against each whole-note cantus: consonant downbeats, weak passing or neighbour dissonances by step, no parallel perfects. |  |  |  |  |  |  |
-| 165 | `cpx_third_species` | Counterpoint: third species | 1 | counterpoint | strings, piano | - | Species counterpoint (Fux 1725; Jeppesen; Salzer & Schachter); bounded seeded search; original implementation | `c153b1497c09` |
+| 172 | `cpx_third_species` | Counterpoint: third species | 1 | counterpoint | strings, piano | - | Species counterpoint (Fux 1725; Jeppesen; Salzer & Schachter); bounded seeded search; original implementation | `c153b1497c09` |
 |  |  | Four quarter notes against each cantus note: consonant downbeats, stepwise passing and neighbour dissonances, playable ranges. |  |  |  |  |  |  |
-| 166 | `cpx_fourth_species` | Counterpoint: fourth species (suspensions) | 1 | counterpoint | strings, piano | - | Species counterpoint (Fux 1725; Jeppesen; Salzer & Schachter); bounded seeded search; original implementation | `c5236af370ed` |
+| 173 | `cpx_fourth_species` | Counterpoint: fourth species (suspensions) | 1 | counterpoint | strings, piano | - | Species counterpoint (Fux 1725; Jeppesen; Salzer & Schachter); bounded seeded search; original implementation | `c5236af370ed` |
 |  |  | Syncopated counterpoint tied over each barline; downbeat dissonances are prepared suspensions resolving down by step (at least one). |  |  |  |  |  |  |
-| 167 | `cpx_florid` | Counterpoint: florid | 1 | counterpoint | strings, piano | - | Species counterpoint (Fux 1725; Jeppesen; Salzer & Schachter) fifth species; bounded seeded search; original implementation | `5a50da75ffd2` |
+| 174 | `cpx_florid` | Counterpoint: florid | 1 | counterpoint | strings, piano | - | Species counterpoint (Fux 1725; Jeppesen; Salzer & Schachter) fifth species; bounded seeded search; original implementation | `5a50da75ffd2` |
 |  |  | Mixed rhythms (at least three bar patterns) over a cantus with consonant downbeats and stepwise dissonance handling. |  |  |  |  |  |  |
-| 168 | `cpx_invertible_octave` | Counterpoint: invertible at the octave | 1 | counterpoint | strings, piano | - | Invertible counterpoint at the octave (counterpoint pedagogy); bounded seeded search; original implementation | `9229d44d6807` |
+| 175 | `cpx_invertible_octave` | Counterpoint: invertible at the octave | 1 | counterpoint | strings, piano | - | Invertible counterpoint at the octave (counterpoint pedagogy); bounded seeded search; original implementation | `9229d44d6807` |
 |  |  | First-species pair using only thirds and sixths inside, then restated with the voices exchanged at the octave; both statements valid. |  |  |  |  |  |  |
-| 169 | `cpx_contrary_motion` | Counterpoint: strict contrary motion | 1 | counterpoint | strings, piano | - | Species counterpoint (Fux 1725; Jeppesen; Salzer & Schachter) first species with an original strict contrary-motion rule; original implementation | `0c7fb12b7aae` |
+| 176 | `cpx_contrary_motion` | Counterpoint: strict contrary motion | 1 | counterpoint | strings, piano | - | Species counterpoint (Fux 1725; Jeppesen; Salzer & Schachter) first species with an original strict contrary-motion rule; original implementation | `0c7fb12b7aae` |
 |  |  | Note-against-note counterpoint in which the voices move in opposite directions at every change, with consonant intervals. |  |  |  |  |  |  |
-| 170 | `cpx_rhythmic_imitation` | Counterpoint: rhythmic imitation | 1 | counterpoint | strings, piano | - | Imitative counterpoint (counterpoint pedagogy); bounded seeded search; original implementation | `fdf3c2652daf` |
+| 177 | `cpx_rhythmic_imitation` | Counterpoint: rhythmic imitation | 1 | counterpoint | strings, piano | - | Imitative counterpoint (counterpoint pedagogy); bounded seeded search; original implementation | `fdf3c2652daf` |
 |  |  | The upper voice repeats the lower voice's rhythm one bar later, consonant at downbeats and half bars, stepwise elsewhere. |  |  |  |  |  |  |
-| 171 | `cnf_delayed_canon` | Canon: delayed at the unison | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); strict canon at the unison; bounded seeded search; original implementation | `2f7e0f5c0c0a` |
+| 178 | `cnf_delayed_canon` | Canon: delayed at the unison | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); strict canon at the unison; bounded seeded search; original implementation | `2f7e0f5c0c0a` |
 |  |  | Leader imitated at the same pitch after a seeded delay of one beat to two bars; consonant beats, no collisions. |  |  |  |  |  |  |
-| 172 | `cnf_interval_canon` | Canon: at a diatonic interval | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); canon at the interval; bounded seeded search; original implementation | `397e1281f679` |
+| 179 | `cnf_interval_canon` | Canon: at a diatonic interval | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); canon at the interval; bounded seeded search; original implementation | `397e1281f679` |
 |  |  | Follower imitates the leader a third to a sixth lower (constant scale steps) one or two bars later, staying below it. |  |  |  |  |  |  |
-| 173 | `cnf_diminution_canon` | Canon: diminution | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); canon by diminution; bounded seeded search; original implementation | `8507ed25da0a` |
+| 180 | `cnf_diminution_canon` | Canon: diminution | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); canon by diminution; bounded seeded search; original implementation | `8507ed25da0a` |
 |  |  | Follower enters at mid-span and states the whole leader twice as fast an octave higher, ending with it. |  |  |  |  |  |  |
-| 174 | `cnf_augmentation_canon` | Canon: augmentation | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); canon by augmentation; bounded seeded search; original implementation | `7e0a3d8fce97` |
+| 181 | `cnf_augmentation_canon` | Canon: augmentation | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); canon by augmentation; bounded seeded search; original implementation | `7e0a3d8fce97` |
 |  |  | Follower states the leader's opening subject at half speed an octave lower, ending at the span end while the leader continues freely. |  |  |  |  |  |  |
-| 175 | `cnf_stretto` | Fugal: stretto | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); stretto; bounded seeded search; original implementation | `30740aaaefd0` |
+| 182 | `cnf_stretto` | Fugal: stretto | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); stretto; bounded seeded search; original implementation | `30740aaaefd0` |
 |  |  | Three overlapping entries of a short subject at successive diatonic fourths below, repeated while they fit, with free counterpoint. |  |  |  |  |  |  |
-| 176 | `cnf_fugal_exposition` | Fugal: exposition with countersubject | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); fugal exposition with diatonic answer; bounded seeded search; original implementation | `0cd8c41c8a43` |
+| 183 | `cnf_fugal_exposition` | Fugal: exposition with countersubject | 1 | canon | piano, strings | - | Canon and fugue (counterpoint pedagogy; Fux 1725); fugal exposition with diatonic answer; bounded seeded search; original implementation | `0cd8c41c8a43` |
 |  |  | Subject, answer a fourth lower against a countersubject, third entry an octave lower against the countersubject, free close on the tonic. |  |  |  |  |  |  |
-| 177 | `rg_additive_grouping` | Rhythm: additive grouping | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Additive rhythm (general theory); original implementation | `03d5c0b0c3f8` |
+| 184 | `rg_additive_grouping` | Rhythm: additive grouping | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Additive rhythm (general theory); original implementation | `03d5c0b0c3f8` |
 |  |  | Each bar grouped additively into twos and threes (varying per bar when seeded), one accented note per group. |  |  |  |  |  |  |
-| 178 | `rg_metric_displacement` | Rhythm: metric displacement | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Metric displacement (concept, Krebs); pulse-grid rotation (Toussaint 2005); original implementation | `c5b26de60992` |
+| 185 | `rg_metric_displacement` | Rhythm: metric displacement | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Metric displacement (concept, Krebs); pulse-grid rotation (Toussaint 2005); original implementation | `c5b26de60992` |
 |  |  | A one-bar figure repeated, then shifted an odd number of half-beat pulses so its accent falls off the beat. |  |  |  |  |  |  |
-| 179 | `rg_complementary` | Rhythm: complementary layers | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Complementary / interlocking rhythm (general theory); original implementation | `7b7a2bcd13c6` |
+| 186 | `rg_complementary` | Rhythm: complementary layers | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Complementary / interlocking rhythm (general theory); original implementation | `7b7a2bcd13c6` |
 |  |  | Two register layers interlock: the upper layer sounds exactly the pulses the lower layer leaves silent. |  |  |  |  |  |  |
-| 180 | `rg_hocket` | Rhythm: run-length hocket | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Hocket (medieval technique, concept); original implementation | `8a8b06c8a7cb` |
+| 187 | `rg_hocket` | Rhythm: run-length hocket | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Hocket (medieval technique, concept); original implementation | `8a8b06c8a7cb` |
 |  |  | A stepwise line split between two registers an octave apart in runs of one to three notes. |  |  |  |  |  |  |
-| 181 | `rg_hemiola` | Rhythm: hemiola | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Hemiola (general theory); original implementation | `cc717aef3c0f` |
+| 188 | `rg_hemiola` | Rhythm: hemiola | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Hemiola (general theory); original implementation | `cc717aef3c0f` |
 |  |  | Two-bar units alternate between the written metre and three equal accented notes across the two bars. |  |  |  |  |  |  |
-| 182 | `rg_cross_rhythm` | Rhythm: cross-rhythm | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Cross-rhythm (general theory); metrical hierarchy (Longuet-Higgins & Lee 1984); original implementation | `a2e08d56ce9f` |
+| 189 | `rg_cross_rhythm` | Rhythm: cross-rhythm | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Cross-rhythm (general theory); metrical hierarchy (Longuet-Higgins & Lee 1984); original implementation | `a2e08d56ce9f` |
 |  |  | An upper layer every 3, 5 or 7 pulses runs across bar lines against a lower layer on every beat. |  |  |  |  |  |  |
-| 183 | `rg_alternating_density` | Rhythm: alternating density | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Density contrast (general theory); original implementation | `1e693f997afa` |
+| 190 | `rg_alternating_density` | Rhythm: alternating density | 1 | rhythm | lead, percussion | variant [0.00..2.00] | Density contrast (general theory); original implementation | `1e693f997afa` |
 |  |  | Sparse bars (two notes) alternate with dense bars (a note on every pulse) with metric accents. |  |  |  |  |  |  |
-| 184 | `gv_accent_redistribution` | Groove: accent redistribution | 1 | groove | lead, piano | amount [0.00..1.00] | Syncopation and groove (Witek et al. 2014); original implementation | `4b78b74436de` |
+| 191 | `gv_accent_redistribution` | Groove: accent redistribution | 1 | groove | lead, piano | amount [0.00..1.00] | Syncopation and groove (Witek et al. 2014); original implementation | `4b78b74436de` |
 |  |  | Moves each bar's main accent of the upper layer to a seeded off-beat and softens the downbeat; timing unchanged. |  |  |  |  |  |  |
-| 185 | `gv_correlated_timing` | Groove: correlated timing | 1 | groove | lead, piano | amount [0.00..1.00] | Correlated microtiming (performance practice; Janata et al. 2012); original implementation | `f29116bd349e` |
+| 192 | `gv_correlated_timing` | Groove: correlated timing | 1 | groove | lead, piano | amount [0.00..1.00] | Correlated microtiming (performance practice; Janata et al. 2012); original implementation | `f29116bd349e` |
 |  |  | Shifts every onset by a slowly drifting, bounded first-order autoregressive offset shared by simultaneous notes. |  |  |  |  |  |  |
-| 186 | `gv_laid_back_bass` | Groove: laid-back bass | 1 | groove | lead, piano | amount [0.00..1.00] | Laid-back feel (performance practice); original implementation | `f124358e7097` |
+| 193 | `gv_laid_back_bass` | Groove: laid-back bass | 1 | groove | lead, piano | amount [0.00..1.00] | Laid-back feel (performance practice); original implementation | `f124358e7097` |
 |  |  | Delays the lower layer (bass) by the timing bound while the upper layer stays on the grid. |  |  |  |  |  |  |
-| 187 | `gv_push_pull` | Groove: push-pull ensemble | 1 | groove | lead, piano | amount [0.00..1.00] | Ensemble push and pull (performance practice); original implementation | `8c40ef4bb8cc` |
+| 194 | `gv_push_pull` | Groove: push-pull ensemble | 1 | groove | lead, piano | amount [0.00..1.00] | Ensemble push and pull (performance practice); original implementation | `8c40ef4bb8cc` |
 |  |  | Upper and lower layers lean ahead of and behind the beat in opposite directions, swapping every bar. |  |  |  |  |  |  |
-| 188 | `gv_swing_curve` | Groove: swing ratio curve | 1 | groove | lead, piano | amount [0.00..1.00] | Swing ratio (performance practice); original implementation | `8e256327cb1f` |
+| 195 | `gv_swing_curve` | Groove: swing ratio curve | 1 | groove | lead, piano | amount [0.00..1.00] | Swing ratio (performance practice); original implementation | `8e256327cb1f` |
 |  |  | Off-beat half-beats are delayed by an amount that grows from straight in the first bar to the bound in the last. |  |  |  |  |  |  |
-| 189 | `gv_ghost_variation` | Groove: ghost-note variation | 1 | groove | lead, piano | amount [0.00..1.00] | Ghost notes (performance practice); original implementation | `774e5bb1d2a9` |
+| 196 | `gv_ghost_variation` | Groove: ghost-note variation | 1 | groove | lead, piano | amount [0.00..1.00] | Ghost notes (performance practice); original implementation | `774e5bb1d2a9` |
 |  |  | Adds very soft anticipations half a pulse before beats, with seeded placement varying from bar to bar. |  |  |  |  |  |  |
-| 190 | `pc_call_response` | Percussion: call and response | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `67a80e11c210` |
+| 197 | `pc_call_response` | Percussion: call and response | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `67a80e11c210` |
 |  |  | Two-bar units: a kick/snare call answered by the same rhythm on toms, over hi-hat beats (GM keys). |  |  |  |  |  |  |
-| 191 | `pc_tom_fill` | Percussion: orchestrated tom fills | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `220f73811ce0` |
+| 198 | `pc_tom_fill` | Percussion: orchestrated tom fills | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `220f73811ce0` |
 |  |  | Half-bar groove then a tom run across three to six toms from high to low, crash on each following bar. |  |  |  |  |  |  |
-| 192 | `pc_brush_accents` | Percussion: brush-inspired accents | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `25d6a7946be6` |
+| 199 | `pc_brush_accents` | Percussion: brush-inspired accents | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `25d6a7946be6` |
 |  |  | Soft snare strokes on every step swelling within each beat, accented odd beats with pedal hi-hat, ride on beats. |  |  |  |  |  |  |
-| 193 | `pc_breakbeat_variation` | Percussion: breakbeat variation | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `e56fc6ee548e` |
+| 200 | `pc_breakbeat_variation` | Percussion: breakbeat variation | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `e56fc6ee548e` |
 |  |  | An original base bar restated every four bars and varied in between by one or two small edits. |  |  |  |  |  |  |
-| 194 | `pc_ostinato_development` | Percussion: ostinato development | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `7989dfc26eb0` |
+| 201 | `pc_ostinato_development` | Percussion: ostinato development | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `7989dfc26eb0` |
 |  |  | A fixed wood-block/cowbell ostinato while kick, snare and hi-hat enter in stages. |  |  |  |  |  |  |
-| 195 | `pc_phrase_boundary_fills` | Percussion: phrase-boundary fills | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `67280dad5eec` |
+| 202 | `pc_phrase_boundary_fills` | Percussion: phrase-boundary fills | 1 | drums | drums, percussion | - | Drumming practice (general concepts); General MIDI percussion keys (S086, table not document-verified); original implementation | `67280dad5eec` |
 |  |  | Groove inside four-bar phrases, snare/tom fills only in each phrase's last half bar, crash on the next phrase. |  |  |  |  |  |  |
-| 196 | `bi_contrary_to_lead` | Bass: contrary to lead | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `a2f94092db43` |
+| 203 | `bi_contrary_to_lead` | Bass: contrary to lead | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `a2f94092db43` |
 |  |  | One chord tone at each guide-lead onset, moving against the lead's direction except at the register edge. |  |  |  |  |  |  |
-| 197 | `bi_syncopated_anticipation` | Bass: syncopated anticipations | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `aeb0e91b53cb` |
+| 204 | `bi_syncopated_anticipation` | Bass: syncopated anticipations | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `aeb0e91b53cb` |
 |  |  | Each new chord root anticipated half a beat before the barline and tied over it, with off-beat chord-tone fills. |  |  |  |  |  |  |
-| 198 | `bi_chromatic_walk` | Bass: chromatic approach walk | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `d7c80dec7d5e` |
+| 205 | `bi_chromatic_walk` | Bass: chromatic approach walk | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `d7c80dec7d5e` |
 |  |  | Walking line, one note per beat, chord root on each downbeat, entered by a two-note chromatic approach. |  |  |  |  |  |  |
-| 199 | `bi_delayed_root` | Bass: delayed root | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `6eae6d1598c8` |
+| 206 | `bi_delayed_root` | Bass: delayed root | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `6eae6d1598c8` |
 |  |  | A non-root chord tone on each downbeat, the root arriving on a later beat within the first half bar. |  |  |  |  |  |  |
-| 200 | `bi_pedal_to_walking` | Bass: pedal to walking | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `144ee341e3ac` |
+| 207 | `bi_pedal_to_walking` | Bass: pedal to walking | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `144ee341e3ac` |
 |  |  | Tonic pedal in a constant rhythm for the first half of the span, then a diatonic walking line on chord roots. |  |  |  |  |  |  |
-| 201 | `bi_call_response` | Bass: call and response | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `40a2c93f8f1f` |
+| 208 | `bi_call_response` | Bass: call and response | 1 | bass | bass | - | Bass-line practice (general concepts); voice independence (Huron 2001, S002); original implementation | `40a2c93f8f1f` |
 |  |  | Held roots in call bars leave space for the lead; response bars answer with one recurring off-downbeat rhythm. |  |  |  |  |  |  |
-| 202 | `at_stride` | Accompaniment: stride | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `da4ea80363a5` |
+| 209 | `at_stride` | Accompaniment: stride | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `da4ea80363a5` |
 |  |  | Low octave bass strokes on even pulses (root first, then root or fifth) and high-zone chords on odd pulses. |  |  |  |  |  |  |
-| 203 | `at_ragtime_alternating` | Accompaniment: ragtime-style alternating bass | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `20f1969dd141` |
+| 210 | `at_ragtime_alternating` | Accompaniment: ragtime-style alternating bass | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `20f1969dd141` |
 |  |  | Single low bass notes alternating root and fifth across the span, three-note high-zone chords between them. |  |  |  |  |  |  |
-| 204 | `at_waltz` | Accompaniment: waltz | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `01790867de2f` |
+| 211 | `at_waltz` | Accompaniment: waltz | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `01790867de2f` |
 |  |  | A root held through each bar in the low zone with high-zone chords on every following pulse. |  |  |  |  |  |  |
-| 205 | `at_ostinato_development` | Accompaniment: ostinato development | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `7aeb325fac3f` |
+| 212 | `at_ostinato_development` | Accompaniment: ostinato development | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `7aeb325fac3f` |
 |  |  | A fixed one-bar chord-tone figure that keeps every onset and gains one new onset every two bars. |  |  |  |  |  |  |
-| 206 | `at_broken_contrary` | Accompaniment: broken chords in contrary motion | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `5e4e6b9234f7` |
+| 213 | `at_broken_contrary` | Accompaniment: broken chords in contrary motion | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `5e4e6b9234f7` |
 |  |  | Two broken-chord lines, one per register zone, moving in strictly opposite directions on every pulse. |  |  |  |  |  |  |
-| 207 | `at_sparse_comping_response` | Accompaniment: sparse comping response | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `41d56f679182` |
+| 214 | `at_sparse_comping_response` | Accompaniment: sparse comping response | 1 | accompaniment | piano, chords | - | Keyboard accompaniment idioms (general practice); register stratification (McAdams et al. 2022, S060); original implementation | `41d56f679182` |
 |  |  | One or two short chords per bar on off-beat half pulses in the second half only, leaving the first half free. |  |  |  |  |  |  |
-| 208 | `ax_pendulum_skip` | Arpeggio: pendulum with skipped endpoints | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `caea6c75dbcc` |
+| 215 | `ax_pendulum_skip` | Arpeggio: pendulum with skipped endpoints | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `caea6c75dbcc` |
 |  |  | Stepwise pendulum over a two-octave chord ladder whose turns alternately reach and skip each endpoint. |  |  |  |  |  |  |
-| 209 | `ax_alternating_inversion` | Arpeggio: alternating inversion | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `e61414ac5a1d` |
+| 216 | `ax_alternating_inversion` | Arpeggio: alternating inversion | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `e61414ac5a1d` |
 |  |  | Close-position chord cycles from each bar start, alternating root position with one fixed inversion. |  |  |  |  |  |  |
-| 210 | `ax_rhythmic_mask` | Arpeggio: rhythmic masking | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `b347901958e6` |
+| 217 | `ax_rhythmic_mask` | Arpeggio: rhythmic masking | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `b347901958e6` |
 |  |  | An ascending ladder arpeggio heard only on the steps of a repeating eight-step mask, notes held across rests. |  |  |  |  |  |  |
-| 211 | `ax_register_exchange` | Arpeggio: register exchange | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `fed7fe0c3121` |
+| 218 | `ax_register_exchange` | Arpeggio: register exchange | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `fed7fe0c3121` |
 |  |  | Low/high alternation in which two chord pitch classes swap registers every two steps. |  |  |  |  |  |  |
-| 212 | `ax_interleaved_sets` | Arpeggio: interleaved chord sets | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `217729d333e9` |
+| 219 | `ax_interleaved_sets` | Arpeggio: interleaved chord sets | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `217729d333e9` |
 |  |  | Current-chord tones (low zone) interleaved step by step with the next chord's tones (high zone). |  |  |  |  |  |  |
-| 213 | `ax_phase_shift` | Arpeggio: phase-shifted arpeggiation | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `ac58aa123586` |
+| 220 | `ax_phase_shift` | Arpeggio: phase-shifted arpeggiation | 1 | arpeggio | arpeggio | - | Arpeggiation practice (general concepts); beat-class rotation (Cohn 1992, S058); original implementation | `ac58aa123586` |
 |  |  | One chord-tone pattern in two registers, the upper copy shifted one more position in every bar. |  |  |  |  |  |  |
-| 214 | `is_prime_gap_rhythm` | Prime-gap rhythm | 1 | sequence | lead | - | prime gaps (OEIS A001223); computed from the definition, no OEIS data bundled; original implementation | `adf539560e21` |
+| 221 | `is_prime_gap_rhythm` | Prime-gap rhythm | 1 | sequence | lead | - | prime gaps (OEIS A001223); computed from the definition, no OEIS data bundled; original implementation | `adf539560e21` |
 |  |  | Inter-onset times from consecutive prime gaps (capped at four beats) carrying an upward chord-tone cycle. |  |  |  |  |  |  |
-| 215 | `is_golomb_staircase` | Golomb staircase | 1 | sequence | lead | - | Golomb's sequence (OEIS A001462); computed from the definition, no OEIS data bundled; original implementation | `ebd2d4952881` |
+| 222 | `is_golomb_staircase` | Golomb staircase | 1 | sequence | lead | - | Golomb's sequence (OEIS A001462); computed from the definition, no OEIS data bundled; original implementation | `ebd2d4952881` |
 |  |  | Eighth notes whose scale position follows Golomb's self-describing sequence: a staircase of growing runs. |  |  |  |  |  |  |
-| 216 | `is_vdc_fill` | Van der Corput bar fill | 1 | sequence | lead | - | van der Corput radical inverse (1935); computed from the definition, no OEIS data bundled; original implementation | `ad61d4f432b8` |
+| 223 | `is_vdc_fill` | Van der Corput bar fill | 1 | sequence | lead | - | van der Corput radical inverse (1935); computed from the definition, no OEIS data bundled; original implementation | `ad61d4f432b8` |
 |  |  | Each bar adds onsets in van der Corput order (base 2 or 3), filling the bar evenly as density grows. |  |  |  |  |  |  |
-| 217 | `is_beatty_hocket` | Beatty hocket | 1 | sequence | lead | - | Beatty sequences, Rayleigh's theorem (OEIS A001951, A000201); computed from the definition, no OEIS data bundled; original implementation | `86ca6fa032a1` |
+| 224 | `is_beatty_hocket` | Beatty hocket | 1 | sequence | lead | - | Beatty sequences, Rayleigh's theorem (OEIS A001951, A000201); computed from the definition, no OEIS data bundled; original implementation | `86ca6fa032a1` |
 |  |  | Two voices split the eighth-note grid exactly by a Beatty sequence and its complement (sqrt 2 or phi). |  |  |  |  |  |  |
-| 218 | `is_stern_brocot_polyrhythm` | Stern-Brocot polyrhythm | 1 | sequence | lead | - | Stern's diatomic sequence / Calkin-Wilf tree (OEIS A002487); computed from the definition, no OEIS data bundled; original implementation | `f6527e9908df` |
+| 225 | `is_stern_brocot_polyrhythm` | Stern-Brocot polyrhythm | 1 | sequence | lead | - | Stern's diatomic sequence / Calkin-Wilf tree (OEIS A002487); computed from the definition, no OEIS data bundled; original implementation | `f6527e9908df` |
 |  |  | Each bar is a p:q cross-rhythm taken from successive Calkin-Wilf pairs of Stern's diatomic sequence. |  |  |  |  |  |  |
-| 219 | `is_rudin_shapiro_walk` | Rudin-Shapiro walk | 1 | sequence | lead | - | Rudin-Shapiro sequence (OEIS A020985); computed from the definition, no OEIS data bundled; original implementation | `1d0794a7d57c` |
+| 226 | `is_rudin_shapiro_walk` | Rudin-Shapiro walk | 1 | sequence | lead | - | Rudin-Shapiro sequence (OEIS A020985); computed from the definition, no OEIS data bundled; original implementation | `1d0794a7d57c` |
 |  |  | Scale walk stepping up or down by the Rudin-Shapiro sign, wrapping within the register. |  |  |  |  |  |  |
-| 220 | `ds_rossler_spikes` | Rossler spikes | 1 | chaos | lead | - | Rossler (1976) flow, RK4; original implementation | `37c7e2b7a067` |
+| 227 | `ds_rossler_spikes` | Rossler spikes | 1 | chaos | lead | - | Rossler (1976) flow, RK4; original implementation | `37c7e2b7a067` |
 |  |  | Rossler x as a lower scale line; the attractor's z spikes add upper chord-tone accents. |  |  |  |  |  |  |
-| 221 | `ds_thomas_rotation` | Thomas rotation | 1 | chaos | lead | - | Thomas (1999) cyclically symmetric flow, RK4; original implementation | `6751c08fe858` |
+| 228 | `ds_thomas_rotation` | Thomas rotation | 1 | chaos | lead | - | Thomas (1999) cyclically symmetric flow, RK4; original implementation | `6751c08fe858` |
 |  |  | The largest coordinate of Thomas' cyclically symmetric flow picks one of three register thirds. |  |  |  |  |  |  |
-| 222 | `ds_ikeda_dynamics` | Ikeda dynamics | 1 | chaos | lead | - | Ikeda (1979) ring-cavity map, planar form (Hammel, Jones, Moloney 1985); original implementation | `ad63fb7e6284` |
+| 229 | `ds_ikeda_dynamics` | Ikeda dynamics | 1 | chaos | lead | - | Ikeda (1979) ring-cavity map, planar form (Hammel, Jones, Moloney 1985); original implementation | `ad63fb7e6284` |
 |  |  | Ikeda map x sets the scale pitch and y the velocity of a steady line. |  |  |  |  |  |  |
-| 223 | `ds_tent_rational_rhythm` | Tent rational rhythm | 1 | chaos | lead | - | tent map on exact rationals (one-dimensional maps, May 1976); original implementation | `dfd9aa61e35c` |
+| 230 | `ds_tent_rational_rhythm` | Tent rational rhythm | 1 | chaos | lead | - | tent map on exact rationals (one-dimensional maps, May 1976); original implementation | `dfd9aa61e35c` |
 |  |  | Exact rational tent-map orbit sets inter-onset times (1-4 half beats) and pitch: an eventually periodic rhythm. |  |  |  |  |  |  |
-| 224 | `ds_circle_map_lock` | Circle-map lock | 1 | chaos | lead | - | sine circle map, mode locking (Jensen, Bak, Bohr 1983); original implementation | `8d64026f16b4` |
+| 231 | `ds_circle_map_lock` | Circle-map lock | 1 | chaos | lead | - | sine circle map, mode locking (Jensen, Bak, Bohr 1983); original implementation | `8d64026f16b4` |
 |  |  | Onsets where the sine circle map's lift passes an integer: mode-locked rhythms on chord tones. |  |  |  |  |  |  |
-| 225 | `ds_standard_map_two_voice` | Standard-map two voice | 1 | chaos | lead | - | Chirikov (1979) standard map; original implementation | `511ca4eca439` |
+| 232 | `ds_standard_map_two_voice` | Standard-map two voice | 1 | chaos | lead | - | Chirikov (1979) standard map; original implementation | `511ca4eca439` |
 |  |  | Dyads from the Chirikov standard map: angle in the lower voice, momentum in the upper voice. |  |  |  |  |  |  |
-| 226 | `ra_gray_scott_rhythm` | Gray-Scott rhythm | 1 | automata | lead | - | Gray-Scott kinetics (Gray and Scott 1984; Pearson 1993), integer fixed-point ring; original implementation | `4b083c649fa5` |
+| 233 | `ra_gray_scott_rhythm` | Gray-Scott rhythm | 1 | automata | lead | - | Gray-Scott kinetics (Gray and Scott 1984; Pearson 1993), integer fixed-point ring; original implementation | `4b083c649fa5` |
 |  |  | A fixed-point Gray-Scott-inspired ring, one cell per half beat: the pattern grows, fills the bar, decays and is reseeded. |  |  |  |  |  |  |
-| 227 | `ra_excitable_ring` | Excitable ring | 1 | automata | lead | - | Greenberg and Hastings (1978) excitable medium; original implementation | `64da5e3bbea6` |
+| 234 | `ra_excitable_ring` | Excitable ring | 1 | automata | lead | - | Greenberg and Hastings (1978) excitable medium; original implementation | `64da5e3bbea6` |
 |  |  | Greenberg-Hastings excitable medium on a ring of scale pitches: waves spread both ways from a pacemaker note. |  |  |  |  |  |  |
-| 228 | `ra_reversible_palindrome` | Reversible palindrome | 1 | automata | lead | - | Fredkin second-order reversible automata (Toffoli and Margolus 1990); original implementation | `eda065e59e56` |
+| 235 | `ra_reversible_palindrome` | Reversible palindrome | 1 | automata | lead | - | Fredkin second-order reversible automata (Toffoli and Margolus 1990); original implementation | `eda065e59e56` |
 |  |  | Second-order reversible elementary automaton: bar rhythms run forward, then the rule is run backward into an exact retrograde. |  |  |  |  |  |  |
-| 229 | `ra_cyclic_waves` | Cyclic waves | 1 | automata | lead | - | cyclic cellular automaton (Bramson and Griffeath 1989; Fisch, Gravner and Griffeath 1991); original implementation | `941ef54ab042` |
+| 236 | `ra_cyclic_waves` | Cyclic waves | 1 | automata | lead | - | cyclic cellular automaton (Bramson and Griffeath 1989; Fisch, Gravner and Griffeath 1991); original implementation | `941ef54ab042` |
 |  |  | Cyclic cellular automaton across the bar: the first bar states every cell, later bars sound only the cells that advance. |  |  |  |  |  |  |
-| 230 | `ra_coupled_cells` | Coupled cells | 1 | automata | lead | - | pulse-coupled oscillators (after Mirollo and Strogatz 1990); original implementation | `4a8e90e3e861` |
+| 237 | `ra_coupled_cells` | Coupled cells | 1 | automata | lead | - | pulse-coupled oscillators (after Mirollo and Strogatz 1990); original implementation | `4a8e90e3e861` |
 |  |  | Three pulse-coupled integer oscillators in three registers; a firing voice nudges the others, sometimes firing them at once. |  |  |  |  |  |  |
-| 231 | `gc_degree_walk` | Scale-graph walk | 1 | graph | lead | - | graph walk on scale positions; original implementation | `e416ca52cb65` |
+| 238 | `gc_degree_walk` | Scale-graph walk | 1 | graph | lead | - | graph walk on scale positions; original implementation | `e416ca52cb65` |
 |  |  | Non-backtracking random walk on the scale-step graph (steps and thirds) of the register. |  |  |  |  |  |  |
-| 232 | `gc_chord_graph` | Chord-transition graph | 1 | graph | piano, chords, pad, strings | - | functional chord-transition table (common-practice tendencies, own summary); breadth-first distances; original implementation | `f6ac66ac7f71` |
+| 239 | `gc_chord_graph` | Chord-transition graph | 1 | graph | piano, chords, pad, strings | - | functional chord-transition table (common-practice tendencies, own summary); breadth-first distances; original implementation | `f6ac66ac7f71` |
 |  |  | One diatonic triad per bar walking a functional chord-transition graph from the tonic and back, steered by distances to the tonic. |  |  |  |  |  |  |
-| 233 | `gc_path_motif` | Shortest-path motif | 1 | graph | lead | - | Dijkstra (1959) shortest paths; original implementation | `689ed7734a7e` |
+| 240 | `gc_path_motif` | Shortest-path motif | 1 | graph | lead | - | Dijkstra (1959) shortest paths; original implementation | `689ed7734a7e` |
 |  |  | A three-note motif per bar, consecutive statements joined by a shortest path on the scale-step graph. |  |  |  |  |  |  |
-| 234 | `gc_eulerian_phrase` | Eulerian phrase | 1 | graph | lead | - | Eulerian circuits (Euler 1736; Hierholzer 1873); original implementation | `c102df81de5b` |
+| 241 | `gc_eulerian_phrase` | Eulerian phrase | 1 | graph | lead | - | Eulerian circuits (Euler 1736; Hierholzer 1873); original implementation | `c102df81de5b` |
 |  |  | A ten-note phrase using every interval among five scale pitches exactly once (Eulerian circuit of K5), repeated. |  |  |  |  |  |  |
-| 235 | `gc_spanning_tree_form` | Spanning-tree form | 1 | graph | lead | - | minimum spanning trees (Prim 1957; Kruskal 1956); original implementation | `2f895bdf0ca1` |
+| 242 | `gc_spanning_tree_form` | Spanning-tree form | 1 | graph | lead | - | minimum spanning trees (Prim 1957; Kruskal 1956); original implementation | `2f895bdf0ca1` |
 |  |  | Eight variants of a motif, bar order following Prim's growth of a minimum spanning tree over their distances. |  |  |  |  |  |  |
-| 236 | `sp_renewal_rhythm` | Renewal rhythm | 1 | stochastic | lead | - | discrete renewal process (Smith 1958); original implementation | `b7ac2f62df00` |
+| 243 | `sp_constrained_first_order` | Constrained first-order line | 1 | stochastic | lead | - | constrained sampling with backward reachability over an unweighted successor relation (no transition matrices); original implementation | `6e165f0bde44` |
+|  |  | Steps of one or two scale positions sampled forward among successors that can still meet the constraints (chord tones on downbeats, tonic at the end). |  |  |  |  |  |  |
+| 244 | `sp_renewal_rhythm` | Renewal rhythm | 1 | stochastic | lead | - | discrete renewal process (Smith 1958); original implementation | `b7ac2f62df00` |
 |  |  | Independent inter-onset intervals of one to four half beats from a fixed distribution, legato, cycling through chord tones. |  |  |  |  |  |  |
-| 237 | `sp_correlated_walk` | Correlated walk | 1 | stochastic | lead | - | correlated random walk (Goldstein 1951); original implementation | `d5a7ba0f8259` |
+| 245 | `sp_correlated_walk` | Correlated walk | 1 | stochastic | lead | - | correlated random walk (Goldstein 1951); original implementation | `d5a7ba0f8259` |
 |  |  | Single scale steps that keep their direction with probability 3/4 and reflect at the register edges. |  |  |  |  |  |  |
-| 238 | `sp_weighted_grammar` | Weighted grammar phrase | 1 | stochastic | lead | - | probabilistic context-free grammar (Booth and Thompson 1973), original rules; original implementation | `7c5fdc1bf6a4` |
+| 246 | `sp_weighted_grammar` | Weighted grammar phrase | 1 | stochastic | lead | - | probabilistic context-free grammar (Booth and Thompson 1973), original rules; original implementation | `7c5fdc1bf6a4` |
 |  |  | Each bar is derived from a small weighted grammar of rising and falling step cells around a fixed anchor. |  |  |  |  |  |  |
-| 239 | `sp_duration_conditioned` | Duration-conditioned line | 1 | stochastic | lead | - | explicit-duration (semi-Markov) state durations (Yu 2010), original fixture; original implementation | `42009a48e0d3` |
+| 247 | `sp_duration_conditioned` | Duration-conditioned line | 1 | stochastic | lead | - | explicit-duration (semi-Markov) state durations (Yu 2010), original fixture; original implementation | `42009a48e0d3` |
 |  |  | Chord tones last two to four half beats; short non-chord tones are approached and left by step. |  |  |  |  |  |  |
-| 240 | `sa_partial_ranking` | Harmonic partial ranking | 1 | spectral | lead | - | harmonic series and equal-temperament quantization (Fletcher and Rossing 1998); original implementation | `0226aae18d89` |
+| 248 | `sa_partial_ranking` | Harmonic partial ranking | 1 | spectral | lead | - | harmonic series and equal-temperament quantization (Fletcher and Rossing 1998); original implementation | `0226aae18d89` |
 |  |  | Each bar cycles through the strongest admissible harmonic partials of the chord root (1/n amplitude, within 30 cents of equal temperament), louder for stronger partials. |  |  |  |  |  |  |
-| 241 | `sa_inharmonic_partials` | Inharmonic partial sweep | 1 | spectral | lead | - | stiff-string partials f_n = n f0 sqrt(1 + B n^2) (Fletcher 1964); original implementation | `df0c2e00ee87` |
+| 249 | `sa_inharmonic_partials` | Inharmonic partial sweep | 1 | spectral | lead | - | stiff-string partials f_n = n f0 sqrt(1 + B n^2) (Fletcher 1964); original implementation | `df0c2e00ee87` |
 |  |  | Each bar sweeps upward through the stretched partials of an ideal stiff string (one stiffness per run), quantized within 30 cents. |  |  |  |  |  |  |
-| 242 | `sa_modal_contour` | Modal vibration contour | 1 | spectral | lead | - | ideal string mode shapes (Fletcher and Rossing 1998); original implementation | `9a18a1b83f5a` |
+| 250 | `sa_modal_contour` | Modal vibration contour | 1 | spectral | lead | - | ideal string mode shapes (Fletcher and Rossing 1998); original implementation | `9a18a1b83f5a` |
 |  |  | Contours follow the standing-wave shape of string modes 1-3, whose sign alternates over an eight-bar period, rounded to scale positions. |  |  |  |  |  |  |
-| 243 | `sa_interference_rhythm` | Interference rhythm | 1 | spectral | lead | - | superposition of periodic pulse trains; original implementation | `4f8a75e82d91` |
+| 251 | `sa_interference_rhythm` | Interference rhythm | 1 | spectral | lead | - | superposition of periodic pulse trains; original implementation | `4f8a75e82d91` |
 |  |  | The resultant rhythm of two pulse trains with coprime periods; coincidences are accented on the chord root. |  |  |  |  |  |  |
-| 244 | `sa_beat_accents` | Beat-frequency accents | 1 | spectral | lead | - | beats of two close tones (Fletcher and Rossing 1998); original implementation | `abc5095af0d8` |
+| 252 | `sa_beat_accents` | Beat-frequency accents | 1 | spectral | lead | - | beats of two close tones (Fletcher and Rossing 1998); original implementation | `abc5095af0d8` |
 |  |  | Dynamics follow the beating envelope of the chord root and a copy detuned by a few cents, at the actual tempo. |  |  |  |  |  |  |
-| 245 | `mp_additive_process` | Additive process (staged) | 1 | minimalism | lead | - | additive process (generic process technique); original implementation | `87b71b6ee5ce` |
+| 253 | `mp_additive_process` | Additive process (staged) | 1 | minimalism | lead | - | additive process (generic process technique); original implementation | `87b71b6ee5ce` |
 |  |  | A seeded cell of four to six notes grows one note per stage, each stage played twice, then repeats in full. |  |  |  |  |  |  |
-| 246 | `mp_subtractive_process` | Subtractive process | 1 | minimalism | lead | - | subtractive process (generic process technique); original implementation | `189cc1ff79b7` |
+| 254 | `mp_subtractive_process` | Subtractive process | 1 | minimalism | lead | - | subtractive process (generic process technique); original implementation | `189cc1ff79b7` |
 |  |  | A one-bar cell loses one note per bar (replaced by a rest) in a seeded order, restarting full every N bars. |  |  |  |  |  |  |
-| 247 | `mp_phase_shift` | Gradual phase shift | 1 | minimalism | lead | - | gradual phase shifting (generic process technique; beat-class view after Cohn 1992); original implementation | `c18f36e42ad3` |
+| 255 | `mp_phase_shift` | Gradual phase shift | 1 | minimalism | lead | - | gradual phase shifting (generic process technique; beat-class view after Cohn 1992); original implementation | `c18f36e42ad3` |
 |  |  | Two copies of a one-bar cell; the upper copy alternates locked bars and drift bars in which it gains one slot, cycling through every offset. |  |  |  |  |  |  |
-| 248 | `mp_rhythmic_permutation` | Rhythmic permutation | 1 | minimalism | lead | - | permutation of durations (generic process technique); original implementation | `20a5d9c053f3` |
+| 256 | `mp_rhythmic_permutation` | Rhythmic permutation | 1 | minimalism | lead | - | permutation of durations (generic process technique); original implementation | `20a5d9c053f3` |
 |  |  | The same pitches every bar while the bar's durations step through their lexicographic permutations. |  |  |  |  |  |  |
-| 249 | `mp_register_accumulation` | Register accumulation | 1 | minimalism | lead | - | accumulation of layers (generic process technique); original implementation | `c69ace9ca203` |
+| 257 | `mp_register_accumulation` | Register accumulation | 1 | minimalism | lead | - | accumulation of layers (generic process technique); original implementation | `c69ace9ca203` |
 |  |  | A fixed one-bar line gains one parallel copy two scale steps higher per bar, up to four layers. |  |  |  |  |  |  |
-| 250 | `af_rondo` | Rondo | 1 | form | lead | - | rondo form (refrain and episodes); original implementation | `dd298f50de6c` |
+| 258 | `af_rondo` | Rondo | 1 | form | lead | - | rondo form (refrain and episodes); original implementation | `dd298f50de6c` |
 |  |  | A one-bar refrain returns every other bar and at the end; two contrasting episodes in a higher band alternate between its returns. |  |  |  |  |  |  |
-| 251 | `af_variation_set` | Variation set | 1 | form | lead | - | theme and variations; original implementation | `f8035793f706` |
+| 259 | `af_variation_set` | Variation set | 1 | form | lead | - | theme and variations; original implementation | `f8035793f706` |
 |  |  | A one-bar theme, then exact variations (inversion, retrograde, transposition, ornamentation) in turn, and the theme again at the end. |  |  |  |  |  |  |
-| 252 | `af_arch` | Arch form | 1 | form | lead | - | arch form (palindromic section order); original implementation | `54d07562487e` |
+| 260 | `af_arch` | Arch form | 1 | form | lead | - | arch form (palindromic section order); original implementation | `54d07562487e` |
 |  |  | Sections mirror around the centre (A B C ... C B A): each bar equals its mirror bar. |  |  |  |  |  |  |
-| 253 | `af_sonata` | Sonata-inspired form | 1 | form | lead | - | sonata-inspired exposition / development / recapitulation (cf. Caplin 1998), simplified; original implementation | `1f9616dc4b32` |
+| 261 | `af_sonata` | Sonata-inspired form | 1 | form | lead | - | sonata-inspired exposition / development / recapitulation (cf. Caplin 1998), simplified; original implementation | `1f9616dc4b32` |
 |  |  | Exposition (theme, second theme four steps higher), development (sequenced fragments of the theme), recapitulation (both themes at home). |  |  |  |  |  |  |
-| 254 | `af_passacaglia` | Passacaglia | 1 | form | lead | - | passacaglia over a ground; original implementation | `4f75700d683a` |
+| 262 | `af_passacaglia` | Passacaglia | 1 | form | lead | - | passacaglia over a ground; original implementation | `4f75700d683a` |
 |  |  | A one-bar ground repeats in the low register while an upper voice gains one note per bar; the opening upper voice returns at the end. |  |  |  |  |  |  |
-| 255 | `af_ground_bass` | Ground bass development | 1 | form | bass | - | ground bass with progressive division; original implementation | `7aa0d64d49ae` |
+| 263 | `af_ground_bass` | Ground bass development | 1 | form | bass | - | ground bass with progressive division; original implementation | `7aa0d64d49ae` |
 |  |  | A one-bar ground whose notes are divided progressively (neighbour figures) while every ground onset is kept; the plain ground returns at the end. |  |  |  |  |  |  |
-| 256 | `ne_piecewise_target` | Piecewise energy target | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `e212f694fab9` |
+| 264 | `ne_piecewise_target` | Piecewise energy target | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `e212f694fab9` |
 |  |  | Density, dynamics and register follow a piecewise-linear energy target through four seeded levels. |  |  |  |  |  |  |
-| 257 | `ne_density_staging` | Density staging | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `d26c1d516be2` |
+| 265 | `ne_density_staging` | Density staging | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `d26c1d516be2` |
 |  |  | Three or four equal stages of rising note density at constant dynamics and register. |  |  |  |  |  |  |
-| 258 | `ne_delayed_climax` | Delayed climax | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `ee155a4f0b4f` |
+| 266 | `ne_delayed_climax` | Delayed climax | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `ee155a4f0b4f` |
 |  |  | Energy rises slowly to a single peak at 75-85 % of the span, then falls quickly. |  |  |  |  |  |  |
-| 259 | `ne_multiple_climaxes` | Multiple climaxes | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `9b70cacdad30` |
+| 267 | `ne_multiple_climaxes` | Multiple climaxes | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `9b70cacdad30` |
 |  |  | Two or three energy peaks separated by dips, each peak higher than the previous one. |  |  |  |  |  |  |
-| 260 | `ne_controlled_release` | Controlled release | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `c7cc788b9805` |
+| 268 | `ne_controlled_release` | Controlled release | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `c7cc788b9805` |
 |  |  | High energy held, then released linearly to a quiet, sparse, low ending. |  |  |  |  |  |  |
 
 ## Counts by category
@@ -552,15 +568,15 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - phrase: 11
 - progression: 8
 - rhythm: 12
-- search: 1
+- search: 8
 - sequence: 24
 - serial: 4
 - spectral: 7
-- stochastic: 14
+- stochastic: 15
 - technique: 2
 - texture: 2
 - tonal: 6
 - transition: 1
 - voice_leading: 6
 
-Total: 260 strategies.
+Total: 268 strategies.

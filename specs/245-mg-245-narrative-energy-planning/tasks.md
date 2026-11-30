@@ -27,7 +27,7 @@
 
 ## Phase 5: User Story 3 - Failures, provenance, history (P1)
 
-- [X] T011 [US3] Append `ne::registerNarrativeEnergyStrategies(r)` in `src/generators/catalog.cpp`; `cli.catalog` -> `260 strategies` in `tests/CMakeLists.txt`; regenerate `docs/catalog`; update counts in `docs/guides/engines.md`, `docs/guides/tutorial.md`, README.md line ~75 (FR-010)
+- [X] T011 [US3] Append `ne::registerNarrativeEnergyStrategies(r)` in `src/generators/catalog.cpp`; `cli.catalog` -> `268 strategies` in `tests/CMakeLists.txt`; regenerate `docs/catalog`; update counts in `docs/guides/engines.md`, `docs/guides/tutorial.md`, README.md line ~75 (FR-010)
 - [X] T012 [US3] Add the MG-245 entry (existing S009, S062, S011) to `docs/research/round2-musical-intelligence.md`; run `python -I scripts/research_check.py` (FR-010)
 - [X] T013 [US3] Verify the `docs/catalog/fixtures.json` diff only adds `ne_*` entries and the count (SC-003)
 

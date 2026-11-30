@@ -55,7 +55,7 @@ The composer wants five strategies whose notes obey an exact rule derived from t
 ### User Story 3 - Explicit failures, provenance, history (Priority: P1)
 
 1. **Given** fewer than two bars, a register narrower than 12 semitones, more than 8192 half-beat steps, a register too low for a virtual fundamental two octaves below it, or too few admissible partials, **When** a strategy runs, **Then** it fails with a typed error; an unknown id fails with a typed error.
-2. **Given** the catalog after the feature, **Then** the 118 baseline fingerprints and earlier fixtures are unchanged and the catalog grows from 239 to 244.
+2. **Given** the catalog after the feature, **Then** the 118 baseline fingerprints and earlier fixtures are unchanged and the catalog grows from 247 to 252.
 
 ### Edge Cases
 
@@ -76,7 +76,7 @@ The composer wants five strategies whose notes obey an exact rule derived from t
 - **FR-007 (common)**: category `spectral`, role Lead, version 1; monophonic, inside span and register, on the half-beat grid, velocity 1-127; deterministic per seed; at most 8192 steps and 64 partials per bar.
 - **FR-008**: Typed errors `spectral.infeasible`, `spectral.budget`, `spectral.unknown_strategy`.
 - **FR-009**: Each strategy's property fails for the other four and for `harmonic_series_melody`, `shepard_ascent`, `rg_cross_rhythm`, `polyrhythm_layers`, `fourier_contour` and `contour_wave` on at least one seed and context.
-- **FR-010**: Pitch quantization is controlled: every partial-derived note is within 30 cents of its partial; no audio is analysed; 118 baseline fingerprints and earlier fixtures unchanged; catalog 239 -> 244; the core stays free of the UI toolkit; no network.
+- **FR-010**: Pitch quantization is controlled: every partial-derived note is within 30 cents of its partial; no audio is analysed; 118 baseline fingerprints and earlier fixtures unchanged; catalog 247 -> 252; the core stays free of the UI toolkit; no network.
 
 ### Key Entities
 
@@ -88,7 +88,7 @@ The composer wants five strategies whose notes obey an exact rule derived from t
 
 - **SC-001**: All reference computations agree with the independent references (to 1e-9 relative, or exact where integral) (100%).
 - **SC-002**: For 5 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, a 12-semitone register, 4/4 without harmony) the generic rules and each property hold (100%) with at least 2 distinct outputs per 5 seeds, and FR-009 holds.
-- **SC-003**: Typed failures (100%); catalog 239 -> 244 without aliases; 118/118 baseline fingerprints unchanged.
+- **SC-003**: Typed failures (100%); catalog 247 -> 252 without aliases; 118/118 baseline fingerprints unchanged.
 
 ## Assumptions
 

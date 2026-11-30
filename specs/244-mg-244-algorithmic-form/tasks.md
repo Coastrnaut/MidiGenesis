@@ -26,7 +26,7 @@
 
 ## Phase 5: User Story 3 - Failures, provenance, history (P1)
 
-- [X] T010 [US3] Append `af::registerAlgorithmicFormStrategies(r)` in `src/generators/catalog.cpp`; `cli.catalog` -> `255 strategies` in `tests/CMakeLists.txt`; regenerate `docs/catalog`; update counts in `docs/guides/engines.md`, `docs/guides/tutorial.md`, README.md line ~75 (FR-011)
+- [X] T010 [US3] Append `af::registerAlgorithmicFormStrategies(r)` in `src/generators/catalog.cpp`; `cli.catalog` -> `263 strategies` in `tests/CMakeLists.txt`; regenerate `docs/catalog`; update counts in `docs/guides/engines.md`, `docs/guides/tutorial.md`, README.md line ~75 (FR-011)
 - [X] T011 [US3] Add the MG-244 entry (existing S017, S011, S053 context) to `docs/research/round2-musical-intelligence.md`; run `python -I scripts/research_check.py` (FR-011)
 - [X] T012 [US3] Verify the `docs/catalog/fixtures.json` diff only adds `af_*` entries and the count (SC-003)
 
