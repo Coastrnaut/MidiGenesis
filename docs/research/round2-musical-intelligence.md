@@ -346,3 +346,9 @@ article text was read; equations are mathematics and were implemented independen
   conflicting hard intent constraints, never adapted; tempo and strategy adaptation under locks. Style hints naming an
   artist or work are refused. Sources: S018 (culture-dependent expectations), S020 (style-dependent groove responses).
   Targets are conventions, not quality or authenticity.
+- **MG-216 Independent critic**: structured findings are MG-272 localizations of registered metrics (bar, track and
+  phrase slices with value, typical value, deviation, severity, confidence, supporting notes, lock flag, suggested
+  role and advisory suggestion); unknown metrics are listed, never scored; no output claims listening and the basis
+  states that no audio was rendered. Independence by construction: the input holds only the score, the intent
+  constraints and explicit context, which never changes the findings. Findings convert to the MG-281 critique schema.
+  Sources: the metric families' own register entries as mapped for MG-216; no new measure.

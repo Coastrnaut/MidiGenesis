@@ -72,6 +72,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"select a catalog genre profile (no artist or work imitation)", "state explicit style targets and check each one",
           "record transparent exceptions with target, reason, owner and origin", "adapt tempo and track strategies under locks"},
          {"target-linked genre review", "profile ranking", "transaction proposal", "plan_revision proposal"}, true, true},
+        {"independent_critic", "Independent critic",
+         {"measure the actual score with registered symbolic metrics only", "localize deviating bars, tracks and phrases with evidence",
+          "report unknown metrics and never claim to have heard audio", "read only the score and intent constraints, not other roles' rationales"},
+         {"bar- and track-linked structured critique", "MG-281 critique"}, false, true},
     };
     return profiles;
 }
