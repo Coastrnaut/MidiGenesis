@@ -1,0 +1,539 @@
+#!/usr/bin/env python3
+"""MG-301 final reconciliation. Standard library only, offline, read-only except for its own report.
+
+Reconciles every feature ID MG-001..MG-301 (rounds 1 and 2) across the archived plans, the execution ledger and the
+Spec Kit directories;
+verifies gate evidence, real-validation sub-gates and the commit history; states the release hold; and hands off an
+exact, ordered next-action list. Scope is strictly MG-001..MG-301: the round-1 plan (docs/archive/autocreator-round1.md)
+and the archived round-2 plan (docs/archive/autocreator-round2.md). Later ledger records (Round 3, MG-302 onward, planned
+in the root autocreator.md) are reported as out of scope with their states, never as missing or failed.
+
+Commands (all accept --root DIR, default: this repository):
+  verify [--require-complete]  print the reconciliation; exit 1 on any integrity error (or while incomplete with
+                               --require-complete); exit 2 when an input is missing or unreadable
+  write                        write docs/release/final-reconciliation.json and .md (history pinned to HEAD)
+  check                        recompute with history pinned to the revision recorded in the committed report (it must
+                               be an ancestor of HEAD), compare with the committed files, and scan later commits
+
+Rules (see specs/301-mg-301-final-reconciliation/plan.md):
+  R1 plan definitions and table rows: every ID exactly once      R6 not_applicable needs a reason; blocked a note
+  R2 ledger: every ID exactly once, in plan order, same name     R7 mock evidence labelled real
+  R3 round 2: exactly one specs/NNN-mg-NNN-* directory           R8 blocked items, release hold, no tags
+  R4 pass: checks, native check, exit 0, logs + digests, revision R9 commit messages: no attribution, no forbidden wording
+  R5 real sub-gate pass: real evidence present with its digest   R10 next actions
+
+This tool never contacts a network service, never creates tags or releases and never edits the ledger. It makes no
+claim about musical quality.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from ledger import NON_MOCK_KINDS, REAL_GATES  # noqa: E402
+from quality_gate import ATTRIBUTION, TERMS  # noqa: E402  (forbidden terms are assembled from fragments there)
+
+SCHEMA = "midigenesis.final_reconciliation"
+LAST_ID = 301
+ROUND2_FIRST = 137
+EXPECTED = [f"MG-{i:03d}" for i in range(1, LAST_ID + 1)]
+REAL_KINDS = NON_MOCK_KINDS - {"native-windows"}
+OWNER_BLOCKED = ("MG-010", "MG-135")
+ARCHIVE = "docs/archive/autocreator-round1.md"
+ACTIVE = "docs/archive/autocreator-round2.md"
+LEDGER = ".autonomy/ledger.json"
+OUT_JSON = "docs/release/final-reconciliation.json"
+OUT_MD = "docs/release/final-reconciliation.md"
+RELEASE_HOLD = ("Release hold: no tag, no release and no publication without the owner's separate authorization. "
+                "Owner decision OD-4 (2026-11-30): hold. MG-135 (release candidate) stays blocked until the owner "
+                "authorizes a release; this tool never creates tags, releases or uploads.")
+OUT_OF_SCOPE = "out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation"
+QUALITY = ("This is a technical reconciliation of identifiers, evidence and history. It makes no claim about musical "
+           "quality; a complete result is not a listening verdict.")
+
+HEAD_RE = re.compile(r"^#### (MG-\d{3}) — (.+?)\s*$", re.M)
+ROW_RE = re.compile(r"^\| (MG-\d{3}) \|", re.M)
+SPEC_RE = re.compile(r"^(\d{3})-mg-(\d{3})-")
+MOCK_WORD = re.compile(r"mock|fake|simulat", re.I)
+MOCK_KEYS = {"mock", "is_mock", "fake", "is_fake", "simulated", "is_simulated"}
+MOCK_PROVIDERS = {"mock", "fake", "simulated", "stub"}
+
+
+class Fatal(Exception):
+    pass
+
+
+def git(root: Path, *args: str) -> tuple[int, str]:
+    r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return r.returncode, r.stdout.strip()
+
+
+def read_text(root: Path, rel: str) -> str:
+    p = root / rel
+    if not p.is_file():
+        raise Fatal(f"missing input file {rel}")
+    return p.read_text(encoding="utf-8")
+
+
+def mock_marker(obj, depth: int = 0) -> str | None:
+    """Return a reason when a JSON evidence document marks itself as mock, fake or simulated."""
+    if depth > 40:
+        return None
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            kl = str(k).lower()
+            if kl in MOCK_KEYS and (v is True or str(v).lower() == "true"):
+                return f"field '{k}' is true"
+            if kl in ("provider", "backend") and isinstance(v, str) and v.lower() in MOCK_PROVIDERS:
+                return f"{k} '{v}'"
+            if kl == "kind" and isinstance(v, str) and MOCK_WORD.search(v):
+                return f"kind '{v}'"
+            r = mock_marker(v, depth + 1)
+            if r:
+                return r
+    elif isinstance(obj, list):
+        for v in obj:
+            r = mock_marker(v, depth + 1)
+            if r:
+                return r
+    return None
+
+
+class Reconciler:
+    def __init__(self, root: Path, pin: str):
+        self.root = root
+        self.pin = pin
+        self.errors: list[dict] = []
+        self._hash: dict[str, str | None] = {}
+        self._exists: dict[str, str | None] = {}
+        self.historical: set[str] = set()
+        rc, out = git(root, "rev-list", pin)
+        if rc != 0:
+            raise Fatal(f"no git history at {pin}")
+        self.reachable = set(out.split())
+
+    def err(self, rule: str, ident: str, msg: str) -> None:
+        self.errors.append({"id": ident, "rule": rule, "message": msg})
+
+    def digest(self, rel: str) -> str | None:
+        if rel not in self._hash:
+            p = self.root / rel
+            self._hash[rel] = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+        return self._hash[rel]
+
+    def full(self, rev: str) -> str | None:
+        if rev not in self._exists:
+            rc, out = git(self.root, "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}")
+            self._exists[rev] = out if rc == 0 and out else None
+        return self._exists[rev]
+
+    # R1 ------------------------------------------------------------------------------------------------------------
+    def plan(self) -> dict[str, str]:
+        texts = {ARCHIVE: read_text(self.root, ARCHIVE), ACTIVE: read_text(self.root, ACTIVE)}
+        heads, rows, names = collections.Counter(), collections.Counter(), {}
+        where: dict[str, set] = collections.defaultdict(set)
+        for rel, text in texts.items():
+            for m in HEAD_RE.finditer(text):
+                heads[m.group(1)] += 1
+                names.setdefault(m.group(1), m.group(2))
+                where[m.group(1)].add(rel)
+            for m in ROW_RE.finditer(text):
+                rows[m.group(1)] += 1
+        for fid in EXPECTED:
+            home = ARCHIVE if int(fid[3:]) < ROUND2_FIRST else ACTIVE
+            if heads[fid] != 1:
+                self.err("R1", fid, f"appears {heads[fid]} time(s) among plan feature definitions (expected 1)")
+            elif where[fid] != {home}:
+                self.err("R1", fid, f"defined in {sorted(where[fid])[0]}, expected {home}")
+            if rows[fid] != 1:
+                self.err("R1", fid, f"appears {rows[fid]} time(s) in the plan feature tables (expected 1)")
+        for fid in sorted((set(heads) | set(rows)) - set(EXPECTED)):
+            self.err("R1", fid, "unexpected ID in the plan")
+        return names
+
+    # R2 ------------------------------------------------------------------------------------------------------------
+    def ledger(self, names: dict[str, str]) -> list[dict]:
+        try:
+            d = json.loads(read_text(self.root, LEDGER))
+            feats = d["features"]
+            assert isinstance(feats, list)
+        except Fatal:
+            raise
+        except (ValueError, KeyError, AssertionError) as e:
+            raise Fatal(f"unreadable ledger {LEDGER}: {e}")
+        later = [f for f in feats if re.fullmatch(r"MG-\d{3,}", str(f.get("id"))) and int(str(f["id"])[3:]) > LAST_ID]
+        self.later = later
+        feats = [f for f in feats if not any(f is x for x in later)]
+        ids = [f.get("id") for f in feats]
+        count = collections.Counter(ids)
+        for fid in EXPECTED:
+            if count[fid] != 1:
+                self.err("R2", fid, f"appears {count[fid]} time(s) in the ledger (expected 1)")
+        for fid in sorted(set(i for i in ids if i not in EXPECTED), key=str):
+            self.err("R2", str(fid), "unexpected ID in the ledger")
+        if sorted(ids, key=str) == EXPECTED and ids != EXPECTED:
+            i = next(k for k, (a, b) in enumerate(zip(ids, EXPECTED)) if a != b)
+            self.err("R2", EXPECTED[i], f"ledger out of plan order at position {i + 1}: found {ids[i]}")
+        for f in feats:
+            want = names.get(f.get("id"))
+            if want is not None and f.get("name") != want:
+                self.err("R2", f["id"], f"ledger name '{f.get('name')}' differs from plan name '{want}'")
+        return feats
+
+    # R3 ------------------------------------------------------------------------------------------------------------
+    def spec_dirs(self, states: dict[str, str]) -> collections.Counter:
+        dirs = collections.Counter()
+        base = self.root / "specs"
+        for p in sorted(base.iterdir()) if base.is_dir() else []:
+            m = SPEC_RE.match(p.name)
+            if p.is_dir() and m and m.group(1) == m.group(2):
+                dirs[f"MG-{m.group(2)}"] += 1
+        for fid in EXPECTED[ROUND2_FIRST - 1:]:
+            # a feature that has not started yet may lack its directory (listed as a next action); never duplicates
+            if dirs[fid] > 1 or (dirs[fid] == 0 and states.get(fid) not in ("pending", "in_progress")):
+                self.err("R3", fid, f"{dirs[fid]} spec directories specs/{fid[3:]}-mg-{fid[3:]}-* (expected 1)")
+        return dirs
+
+    # R4 ------------------------------------------------------------------------------------------------------------
+    def pass_evidence(self, f: dict, totals: dict) -> None:
+        fid, checks = f["id"], f.get("checks") or []
+        totals["passed"] += 1
+        if not checks:
+            self.err("R4", fid, "pass with no checks (fake pass)")
+        elif not any(c.get("kind") == "native-windows" for c in checks):
+            self.err("R4", fid, "pass without a native-windows check (mock-only cannot pass)")
+        for c in checks:
+            totals["checks_verified"] += 1
+            if c.get("exit_code") != 0:
+                self.err("R4", fid, f"check '{c.get('name')}' exit code {c.get('exit_code')}")
+            log = str(c.get("log") or "")
+            h = self.digest(log) if log else None
+            if h is None:
+                self.err("R4", fid, f"check '{c.get('name')}' log missing: {log}")
+            elif h != c.get("log_sha256"):
+                self.err("R4", fid, f"check '{c.get('name')}' log digest mismatch: {log}")
+        rev = f.get("source_revision")
+        if not rev:
+            self.err("R4", fid, "pass without a source revision")
+            return
+        full = self.full(rev)
+        if full is None and int(fid[3:]) < ROUND2_FIRST:
+            # round-1 records are frozen history that predates the current history root; their records are
+            # protected by the frozen digest (scripts/baseline_check.py), so this is reported, not failed
+            self.historical.add(rev)
+            totals["round1_outside_history"] += 1
+        elif full is None:
+            self.err("R4", fid, f"source revision {rev} is not in the history")
+        elif int(fid[3:]) >= ROUND2_FIRST and full not in self.reachable:
+            self.err("R4", fid, f"source revision {rev} is not in the history of {self.pin[:10]} (stale source)")
+
+    # R5..R7 --------------------------------------------------------------------------------------------------------
+    def real(self, f: dict, totals: dict) -> dict | None:
+        fid = f["id"]
+        rv = f.get("real_validation") or {}
+        st, evs = rv.get("state"), [e for e in rv.get("evidence") or [] if isinstance(e, dict)]
+        kinds = []
+        for e in evs:
+            kind, path = str(e.get("kind") or ""), str(e.get("path") or "")
+            kinds.append(kind)
+            h = self.digest(path) if path else None
+            if h is None:
+                self.err("R5", fid, f"real-validation evidence missing: {path}")
+            elif e.get("sha256") and h != e.get("sha256"):
+                self.err("R5", fid, f"real-validation evidence digest mismatch: {path}")
+            reason = None
+            if MOCK_WORD.search(kind):
+                reason = f"kind '{kind}'"
+            elif any(MOCK_WORD.search(part) for part in Path(path).parts):
+                reason = f"path {path}"
+            elif h is not None and path.lower().endswith(".json") and (self.root / path).stat().st_size < 16 << 20:
+                try:
+                    reason = mock_marker(json.loads((self.root / path).read_text(encoding="utf-8-sig")))
+                except ValueError:
+                    reason = None
+            if reason and (kind in REAL_KINDS or st == "pass"):
+                self.err("R7", fid, f"mock evidence labelled real ({reason})")
+            elif st == "pass" and kind not in REAL_KINDS:
+                self.err("R7", fid, f"mock evidence labelled real: kind '{kind}' is not a real evidence kind")
+        if st == "pass":
+            if not any(k in REAL_KINDS for k in kinds):
+                self.err("R5", fid, "real-validation pass without real evidence")
+            else:
+                totals["real_passes"] += 1
+        note = str(rv.get("note") or "").strip()
+        if st == "not_applicable" and fid in REAL_GATES and f.get("state") == "pass" and not note:
+            self.err("R6", fid, "defined real sub-gate marked not_applicable without a recorded reason")
+        if st == "blocked" and not note:
+            self.err("R6", fid, "blocked real sub-gate without a note naming the owner action")
+        if fid in REAL_GATES or len(rv) > 1:
+            return {"id": fid, "scope": rv.get("scope") or REAL_GATES.get(fid, ""), "state": st,
+                    "kinds": sorted(set(kinds)), "note": note}
+        return None
+
+    # R9 ------------------------------------------------------------------------------------------------------------
+    def scan_messages(self, rev_range: str) -> tuple[int, int]:
+        rc, out = git(self.root, "log", "--format=%H%x1f%B%x1e", rev_range)
+        attr = words = 0
+        for rec in out.split("\x1e") if rc == 0 else []:
+            if "\x1f" not in rec:
+                continue
+            h, msg = rec.strip().split("\x1f", 1)
+            if any(rx.search(msg) for rx in ATTRIBUTION):
+                attr += 1
+                self.err("R9", h[:10], "commit message carries a co-author or AI attribution trailer")
+            if any(rx.search(msg) for rx in TERMS):
+                words += 1
+                self.err("R9", h[:10], "forbidden wording in commit message")
+        return attr, words
+
+    # ----------------------------------------------------------------------------------------------------------------
+    def run(self) -> dict:
+        names = self.plan()
+        self.later: list[dict] = []
+        feats = self.ledger(names)
+        dirs = self.spec_dirs({str(f.get("id")): str(f.get("state")) for f in feats})
+        totals = {"passed": 0, "checks_verified": 0, "logs_verified": 0, "real_passes": 0,
+                  "round1_outside_history": 0, "round1_revisions_outside_history": 0}
+        real_rows, blocked, not_passed = [], [], []
+        for f in feats:
+            fid, st = f.get("id"), f.get("state")
+            if fid not in EXPECTED:
+                continue
+            if st == "pass":
+                self.pass_evidence(f, totals)
+                if fid == "MG-135":
+                    self.err("R8", fid, "release candidate recorded as pass: a release requires the owner's separate "
+                                        "authorization")
+            else:
+                not_passed.append({"id": fid, "name": f.get("name"), "state": st})
+            if st in ("blocked", "failed"):
+                if not str(f.get("blocker") or "").strip():
+                    self.err("R8", fid, f"{st} without blocker text")
+                blocked.append({"id": fid, "name": f.get("name"), "blocker": f.get("blocker")})
+            row = self.real(f, totals)
+            if row:
+                real_rows.append(row)
+        totals["logs_verified"] = sum(1 for v in self._hash.values() if v is not None)
+        totals["round1_revisions_outside_history"] = len(self.historical)
+        for x in not_passed:
+            x["spec_dir"] = dirs[x["id"]] > 0 if int(x["id"][3:]) >= ROUND2_FIRST else None
+        rc, tags = git(self.root, "for-each-ref", "--format=%(refname:short)", "refs/tags")
+        tags_list = tags.split() if rc == 0 and tags else []
+        for t in tags_list:
+            self.err("R8", t, f"tag '{t}' exists; tags and releases need the owner's separate authorization")
+        rc, n = git(self.root, "rev-list", "--count", self.pin)
+        attr, words = self.scan_messages(self.pin)
+        history = {"revision": self.pin, "commits": int(n) if rc == 0 else 0, "attribution_findings": attr,
+                   "wording_findings": words}
+        states = dict(sorted(collections.Counter(str(f.get("state")) for f in feats).items()))
+        open_feats = [x for x in not_passed if not (x["id"] in OWNER_BLOCKED and x["state"] == "blocked")]
+        result = "fail" if self.errors else ("incomplete" if open_feats else "complete")
+        return {
+            "schema": SCHEMA, "version": 1, "revision": self.pin, "result": result,
+            "plan_count": len(names), "ledger_count": len(feats),
+            "spec_dirs": {"round1": sum(dirs[i] for i in EXPECTED[:ROUND2_FIRST - 1]),
+                          "round2": sum(dirs[i] for i in EXPECTED[ROUND2_FIRST - 1:])},
+            "states": states, "not_passed": not_passed, "evidence": totals, "real_validation": real_rows,
+            "blocked": blocked, "tags": tags_list, "release_hold": RELEASE_HOLD, "quality_claim": QUALITY,
+            "out_of_scope": {"ids": (f"{self.later[0]['id']}..{self.later[-1]['id']}" if self.later else "none"),
+                             "count": len(self.later), "note": OUT_OF_SCOPE,
+                             "states": dict(sorted(collections.Counter(str(f.get("state")) for f in self.later).items()))},
+            "history": history, "errors": self.errors,
+            "next_actions": next_actions(self.errors, open_feats, real_rows, blocked),
+        }
+
+
+def next_actions(errors, open_feats, real_rows, blocked) -> list[str]:
+    acts = []
+    if errors:
+        acts.append(f"Lead: fix the {len(errors)} integrity error(s) in this report, then re-run "
+                    "`python -I scripts/final_reconcile.py verify`.")
+    for x in open_feats:
+        extra = " (no spec directory on this revision yet: run the Spec Kit workflow first)"             if x.get("spec_dir") is False else ""
+        acts.append(f"Lead: land, gate and record {x['id']} ({x['name']}); ledger state is {x['state']}{extra}.")
+    if open_feats:
+        acts.append("Lead: after the last feature is recorded on clean main, run "
+                    "`python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the "
+                    "report and run `check`.")
+    else:
+        acts.append("Lead: after any ledger change run `python -I scripts/final_reconcile.py write`, commit the "
+                    "report and confirm `check` passes.")
+    for r in real_rows:
+        if r["state"] in ("pending", "blocked"):
+            what = r["note"] or "provide real evidence or record not_applicable with a reason"
+            acts.append(f"Owner: {r['id']} real-validation sub-gate '{r['scope']}' is {r['state']}: {what}")
+    for b in blocked:
+        if b["id"] == "MG-010":
+            acts.append(f"Owner: none for MG-010 ({b['blocker']} It stays blocked.)")
+        elif b["id"] == "MG-135":
+            acts.append(f"Owner: MG-135 release candidate stays blocked ({str(b['blocker']).rstrip('.')}). Decide whether and when to "
+                        "authorize a release; until then nothing is tagged or published.")
+        else:
+            acts.append(f"Owner: resolve or confirm the blocker of {b['id']}: {b['blocker']}")
+    acts.append("Owner: no tag, release or publication will be made by automation; authorize any release "
+                "separately and explicitly.")
+    return acts
+
+
+def cell(s) -> str:
+    return str(s if s is not None else "").replace("|", "/").replace("\n", " ")
+
+
+def render_md(r: dict) -> str:
+    h = r["history"]
+    L = ["# Final reconciliation (MG-301)", "",
+         "Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.",
+         "Do not edit by hand.", "",
+         f"**Result: {r['result']}** at revision `{r['revision'][:10]}`.", "",
+         "## Release hold", "", r["release_hold"], "",
+         "## Quality statement", "", r["quality_claim"], "",
+         "## Inventory", "",
+         f"- Plan feature definitions: {r['plan_count']} (MG-001..MG-{LAST_ID:03d})",
+         f"- Ledger entries: {r['ledger_count']}",
+         f"- Spec directories: {r['spec_dirs']['round1']} round 1, {r['spec_dirs']['round2']} round 2",
+         "- States: " + ", ".join(f"{k} {v}" for k, v in r["states"].items()),
+         f"- Later ledger records {r['out_of_scope']['ids']} ({r['out_of_scope']['count']}): "
+         f"{r['out_of_scope']['note']}; states: "
+         + (", ".join(f"{k} {v}" for k, v in r["out_of_scope"]["states"].items()) or "none"), "",
+         "## Features not passed", "", "| Feature | Name | State |", "|---|---|---|"]
+    L += [f"| {x['id']} | {cell(x['name'])} | {x['state']} |" for x in r["not_passed"]] or ["| none | | |"]
+    e = r["evidence"]
+    L += ["", "## Evidence", "",
+          f"Passed features verified: {e['passed']}; checks verified: {e['checks_verified']}; distinct logs hashed: "
+          f"{e['logs_verified']}; real-validation passes with real evidence: {e['real_passes']}.", "",
+          f"Round-1 passes whose recorded source revision predates the current history root: "
+          f"{e['round1_outside_history']} ({e['round1_revisions_outside_history']} distinct revisions). These frozen "
+          "records are protected by the round-1 baseline digest (`python -I scripts/baseline_check.py check`); their "
+          "logs and digests above were verified.", "",
+          "## Real-validation sub-gates", "", "| Feature | Scope | State | Evidence kinds | Note |", "|---|---|---|---|---|"]
+    L += [f"| {x['id']} | {cell(x['scope'])} | {x['state']} | {', '.join(x['kinds']) or '-'} | {cell(x['note']) or '-'} |"
+          for x in r["real_validation"]] or ["| none | | | | |"]
+    L += ["", "## Blocked", "", "| Feature | Name | Blocker |", "|---|---|---|"]
+    L += [f"| {x['id']} | {cell(x['name'])} | {cell(x['blocker'])} |" for x in r["blocked"]] or ["| none | | |"]
+    L += ["", f"Tags present: {', '.join(r['tags']) or 'none'}.", "",
+          "## Commit history", "",
+          f"Revision `{h['revision'][:10]}`; commits: {h['commits']}; attribution findings: "
+          f"{h['attribution_findings']}; forbidden-wording findings: {h['wording_findings']}.", "",
+          "## Integrity errors", ""]
+    L += [f"- [{x['rule']}] {x['id']}: {cell(x['message'])}" for x in r["errors"]] or ["None."]
+    L += ["", "## Next actions", ""]
+    L += [f"{i}. {a}" for i, a in enumerate(r["next_actions"], 1)]
+    return "\n".join(L) + "\n"
+
+
+def render_json(r: dict) -> str:
+    return json.dumps(r, indent=2, ensure_ascii=False) + "\n"
+
+
+def print_report(r: dict) -> None:
+    h, e = r["history"], r["evidence"]
+    print(f"plan IDs: {r['plan_count']} (MG-001..MG-{LAST_ID:03d}); ledger entries: {r['ledger_count']}; "
+          f"round-2 spec directories: {r['spec_dirs']['round2']}")
+    print("states: " + ", ".join(f"{k}={v}" for k, v in r["states"].items()))
+    o = r["out_of_scope"]
+    print(f"later records {o['ids']} ({o['count']}): {o['note']}; states: "
+          + (", ".join(f"{k}={v}" for k, v in o["states"].items()) or "none"))
+    print("not passed: " + (", ".join(f"{x['id']} ({x['state']})" for x in r["not_passed"]) or "none"))
+    print(f"evidence: passed={e['passed']} checks verified={e['checks_verified']} logs hashed={e['logs_verified']} "
+          f"real passes={e['real_passes']} round-1 revisions outside history={e['round1_revisions_outside_history']}")
+    for x in r["blocked"]:
+        print(f"blocked: {x['id']} - {x['blocker']}")
+    print(r["release_hold"])
+    print(f"history: revision {h['revision'][:10]}, commits: {h['commits']}, attribution findings: "
+          f"{h['attribution_findings']}, wording findings: {h['wording_findings']}")
+    for x in r["errors"]:
+        print(f"ERROR [{x['rule']}] {x['id']}: {x['message']}")
+    print("next actions:")
+    for i, a in enumerate(r["next_actions"], 1):
+        print(f"  {i}. {a}")
+    print(r["quality_claim"])
+
+
+def head(root: Path) -> str:
+    rc, out = git(root, "rev-parse", "HEAD")
+    if rc != 0 or not out:
+        raise Fatal("no git history (HEAD unresolved)")
+    return out
+
+
+def cmd_verify(root: Path, a) -> int:
+    r = Reconciler(root, head(root)).run()
+    print_report(r)
+    print(f"final reconciliation: {r['result']}")
+    if r["result"] == "fail" or (a.require_complete and r["result"] != "complete"):
+        return 1
+    return 0
+
+
+def cmd_write(root: Path, _a) -> int:
+    r = Reconciler(root, head(root)).run()
+    (root / OUT_JSON).parent.mkdir(parents=True, exist_ok=True)
+    (root / OUT_JSON).write_text(render_json(r), encoding="utf-8", newline="\n")
+    (root / OUT_MD).write_text(render_md(r), encoding="utf-8", newline="\n")
+    print(f"wrote {OUT_JSON} and {OUT_MD} (result: {r['result']}, {len(r['errors'])} error(s))")
+    return 0
+
+
+def cmd_check(root: Path, _a) -> int:
+    jp, mp = root / OUT_JSON, root / OUT_MD
+    if not jp.is_file() or not mp.is_file():
+        print(f"STALE {OUT_JSON} or {OUT_MD} missing; run `final_reconcile.py write`")
+        return 1
+    try:
+        rev = json.loads(jp.read_text(encoding="utf-8"))["revision"]
+    except (ValueError, KeyError):
+        print(f"STALE {OUT_JSON} unreadable; run `final_reconcile.py write`")
+        return 1
+    tip = head(root)
+    if git(root, "merge-base", "--is-ancestor", rev, tip)[0] != 0:
+        print(f"STALE recorded revision {str(rev)[:10]} is not an ancestor of HEAD; run `final_reconcile.py write`")
+        return 1
+    rec = Reconciler(root, rev)
+    r = rec.run()
+    norm = lambda s: s.replace("\r\n", "\n")  # noqa: E731
+    stale = [p for p, want in ((OUT_JSON, render_json(r)), (OUT_MD, render_md(r)))
+             if norm((root / p).read_text(encoding="utf-8")) != want]
+    later = Reconciler(root, tip)
+    later.scan_messages(f"{rev}..{tip}")
+    for x in later.errors:
+        print(f"ERROR [{x['rule']}] {x['id']}: {x['message']}")
+    if stale:
+        print(f"STALE {', '.join(stale)} differ(s) from the repository state; run `final_reconcile.py write`")
+        return 1
+    if later.errors:
+        return 1
+    print(f"final reconciliation report: OK (result {r['result']}, revision {rev[:10]})")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    for name, fn in (("verify", cmd_verify), ("write", cmd_write), ("check", cmd_check)):
+        s = sub.add_parser(name)
+        s.add_argument("--root", default=str(HERE.parent))
+        if name == "verify":
+            s.add_argument("--require-complete", action="store_true")
+        s.set_defaults(fn=fn)
+    a = p.parse_args(argv)
+    try:
+        return a.fn(Path(a.root).resolve(), a)
+    except Fatal as e:
+        print(f"final reconciliation: error: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

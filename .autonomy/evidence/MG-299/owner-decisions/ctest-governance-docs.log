@@ -1,0 +1,168 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad1792e6ffb599277/build/windows-msvc
+      Start 254: governance.ledger_validator
+ 1/28 Test #254: governance.ledger_validator ............   Passed    2.80 sec
+      Start 255: governance.sbom
+      Start 256: governance.distribution
+      Start 257: governance.baseline_negative
+      Start 258: governance.baseline_integrity
+      Start 259: governance.active_scope_negative
+      Start 260: governance.active_scope
+      Start 261: governance.ci_evidence
+      Start 262: governance.architecture_negative
+      Start 263: governance.architecture
+      Start 264: governance.threat_model_negative
+      Start 265: governance.threat_model
+      Start 266: governance.protocol_negative
+      Start 267: governance.protocol
+      Start 268: governance.round2_audit
+      Start 269: governance.owner_review
+      Start 270: governance.baseline_report
+ 2/28 Test #270: governance.baseline_report .............   Passed    0.16 sec
+      Start 271: governance.research_register
+ 3/28 Test #269: governance.owner_review ................   Passed    0.18 sec
+      Start 272: governance.research_backlog
+ 4/28 Test #258: governance.baseline_integrity ..........   Passed    0.27 sec
+      Start 273: governance.research_backlog_negative
+ 5/28 Test #260: governance.active_scope ................   Passed    0.37 sec
+      Start 274: docs.check
+ 6/28 Test #272: governance.research_backlog ............   Passed    0.22 sec
+      Start 275: docs.check_negative
+ 7/28 Test #267: governance.protocol ....................   Passed    0.58 sec
+      Start 413: governance.quality_gate
+ 8/28 Test #261: governance.ci_evidence .................   Passed    1.01 sec
+      Start 414: governance.quality_gate_negative
+ 9/28 Test #259: governance.active_scope_negative .......   Passed    1.17 sec
+      Start 415: governance.offline_probe_selftest
+10/28 Test #265: governance.threat_model ................   Passed    2.00 sec
+      Start 416: governance.offline_probe_negative
+11/28 Test #262: governance.architecture_negative .......   Passed    2.10 sec
+      Start 417: governance.evidence_map_negative
+12/28 Test #415: governance.offline_probe_selftest ......   Passed    1.50 sec
+      Start 418: governance.evidence_map
+13/28 Test #273: governance.research_backlog_negative ...   Passed    2.46 sec
+14/28 Test #418: governance.evidence_map ................   Passed    0.21 sec
+15/28 Test #263: governance.architecture ................   Passed    2.91 sec
+16/28 Test #275: docs.check_negative ....................   Passed    2.83 sec
+17/28 Test #413: governance.quality_gate ................***Failed  Required regular expression not found. Regex=[quality gate report: OK
+]  3.00 sec
+stale-check: skipped (no --build-dir)
+ERROR T10: status does not follow the recorded run and current checks (expected fail)
+quality gate report: 1 violation(s)
+
+18/28 Test #417: governance.evidence_map_negative .......   Passed    1.54 sec
+19/28 Test #271: governance.research_register ...........   Passed    3.52 sec
+20/28 Test #266: governance.protocol_negative ...........   Passed    5.95 sec
+21/28 Test #416: governance.offline_probe_negative ......   Passed    4.13 sec
+22/28 Test #255: governance.sbom ........................   Passed    6.41 sec
+23/28 Test #264: governance.threat_model_negative .......   Passed    6.46 sec
+24/28 Test #274: docs.check .............................   Passed    7.69 sec
+25/28 Test #256: governance.distribution ................   Passed   10.96 sec
+26/28 Test #257: governance.baseline_negative ...........   Passed   19.06 sec
+27/28 Test #414: governance.quality_gate_negative .......***Failed   35.26 sec
+test_committed_report_passes (__main__.QualityGateTest.test_committed_report_passes) ... FAIL
+test_criterion_removed (__main__.QualityGateTest.test_criterion_removed) ... ok
+test_failed_test_hidden (__main__.QualityGateTest.test_failed_test_hidden) ... ok
+test_good_music_claim_overclaim (__main__.QualityGateTest.test_good_music_claim_overclaim) ... ok
+test_owner_criterion_marked_pass (__main__.QualityGateTest.test_owner_criterion_marked_pass) ... ok
+test_owner_criterion_removed (__main__.QualityGateTest.test_owner_criterion_removed) ... ok
+test_recorded_run_missing_registered_test (__main__.QualityGateTest.test_recorded_run_missing_registered_test) ... ok
+test_release_status_overclaim (__main__.QualityGateTest.test_release_status_overclaim) ... ok
+test_repository_scan_is_clean (__main__.QualityGateTest.test_repository_scan_is_clean) ... FAIL
+test_scan_finds_key_shaped_string_and_key_file (__main__.QualityGateTest.test_scan_finds_key_shaped_string_and_key_file) ... ok
+test_scan_finds_terms_without_printing_them (__main__.QualityGateTest.test_scan_finds_terms_without_printing_them) ... ok
+test_static_result_edited (__main__.QualityGateTest.test_static_result_edited) ... FAIL
+test_technical_verdict_inconsistent (__main__.QualityGateTest.test_technical_verdict_inconsistent) ... ok
+
+======================================================================
+FAIL: test_committed_report_passes (__main__.QualityGateTest.test_committed_report_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ad1792e6ffb599277\tests\scripts\test_quality_gate.py", line 67, in test_committed_report_passes
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : stale-check: skipped (no --build-dir)
+ERROR T10: status does not follow the recorded run and current checks (expected fail)
+quality gate report: 1 violation(s)
+
+
+======================================================================
+FAIL: test_repository_scan_is_clean (__main__.QualityGateTest.test_repository_scan_is_clean)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ad1792e6ffb599277\tests\scripts\test_quality_gate.py", line 142, in test_repository_scan_is_clean
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : .autonomy/ledger.json:31148: forbidden term #1
+autocreator.md:11: forbidden term #1
+autocreator.md:637: forbidden term #1
+autocreator.md:640: forbidden term #1
+autocreator.md:641: forbidden term #1
+autocreator.md:642: forbidden term #1
+autocreator.md:643: forbidden term #1
+autocreator.md:644: forbidden term #1
+autocreator.md:645: forbidden term #1
+autocreator.md:646: forbidden term #1
+autocreator.md:647: forbidden term #1
+autocreator.md:5201: forbidden term #1
+docs/round3/ledger-append.json:389: forbidden term #1
+scan: 13 wording hit(s) (4117 tracked files; 189 commit messages); 0 secret hit(s) (4117 tracked files)
+
+
+======================================================================
+FAIL: test_static_result_edited (__main__.QualityGateTest.test_static_result_edited)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ad1792e6ffb599277\tests\scripts\test_quality_gate.py", line 85, in test_static_result_edited
+    self.assertRejected("T10: differs from a fresh recomputation")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ad1792e6ffb599277\tests\scripts\test_quality_gate.py", line 60, in assertRejected
+    self.assertIn(needle, r.stdout)
+AssertionError: 'T10: differs from a fresh recomputation' not found in 'stale-check: skipped (no --build-dir)\nERROR T10: status does not follow the recorded run and current checks (expected fail)\nERROR summary: docs/release/quality-gate.md does not match the report\nquality gate report: 2 violation(s)\n'
+
+----------------------------------------------------------------------
+Ran 13 tests in 35.063s
+
+FAILED (failures=3)
+
+28/28 Test #268: governance.round2_audit ................***Failed  221.04 sec
+..............F.F
+======================================================================
+FAIL: test_real_ledger_valid (__main__.Round2AuditTest.test_real_ledger_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ad1792e6ffb599277\tests\scripts\test_round2_audit.py", line 71, in test_real_ledger_valid
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ERROR MG-299: unchecked item in tasks.md
+ERROR MG-299: stale evidence: spec/plan changed after gated revision d824273235 (1ec8644)
+2 violation(s)
+
+
+======================================================================
+FAIL: test_scratch_copy_valid (__main__.Round2AuditTest.test_scratch_copy_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ad1792e6ffb599277\tests\scripts\test_round2_audit.py", line 75, in test_scratch_copy_valid
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ERROR MG-299: unchecked item in tasks.md
+ERROR MG-299: stale evidence: spec/plan changed after gated revision d824273235 (1ec8644)
+2 violation(s)
+
+
+----------------------------------------------------------------------
+Ran 17 tests in 220.832s
+
+FAILED (failures=2)
+
+
+89% tests passed, 3 tests failed out of 28
+
+Total Test time (real) = 223.97 sec
+
+The following tests FAILED:
+	268 - governance.round2_audit (Failed)
+	413 - governance.quality_gate (Failed)
+	414 - governance.quality_gate_negative (Failed)
+ctest : Errors while running CTest
+At line:1 char:350
++ ... decisions"; ctest --preset windows-msvc-release -R "governance|^docs\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
