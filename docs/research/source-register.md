@@ -1371,6 +1371,14 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Decision: The roll's integer coordinates are device-independent pixels; the device pixel ratio is applied only by QPainter at paint time, never stored in the musical mapping, so the same tick/pixel mapping and hit tests hold at any DPI.
 - Informs: MG-408
 
+**S426** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, section 10.8 Multi-Clip Editing (incl. 10.8.1 Focus Mode)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Live retrieval of the manual chapter).
+
+- Claim (10.8 Multi-Clip Editing; 10.8.1 Focus Mode; 10.8.2 and 10.8.3): Notes of several selected clips can be shown and edited together in one MIDI note editor, each clip identified by a coloured loop bar; with Focus mode on only the active clip's notes are coloured and editing affects only that clip while the others are shown in grey; with Focus off all notes keep their clip colour and edits apply to all selected clips; velocity and chance editors work on the foreground clip only.
+- Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Decision: Layer model keeps one active track edited by default and other visible tracks as context, with per-layer editable flags for an explicit multi-track editing policy; non-colour cues are required in addition (MG-410) because grey-versus-colour alone would encode state only in colour.
+- Informs: MG-409
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -1552,6 +1560,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 | MG-313 | S380, S385, S386, S396, S397, S398 |
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |
+| MG-409 | S426 |
 
 ## Excluded candidates (not counted)
 
@@ -1572,3 +1581,4 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 | Initial survey R12: Pachet research notes page | Not re-verified; primary papers S045/S046 used instead. |
 | Initial survey R19: Briot, Hadjeres & Pachet, Deep Learning Techniques for Music Generation | Not re-verified; out of active scope (no neural training). |
 | Initial survey R20: Empirical study on perception of AI-generated music (CIKM 2022) | Not re-verified in the MG-140 pass. |
+| Cubase Pro 16 help: Handling Several MIDI Parts (Steinberg) | Automated retrieval (2026-11-30, MG-409) returned only the site navigation, not the article body; not relied on. |

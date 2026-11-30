@@ -1,0 +1,33 @@
+﻿MG-409 verification 2026-11-30T18:42:07.7225948-05:00 (working tree on 89482b82401e27ba647dd6af4e1300f45d2ab1d6); Release + core-only; Debug not built by the agent (owner speed rules)
+release build exit 0
+
+438: pianoroll_viewport_check: OK
+439: random ops: OK (1000 operations, 221 refused unchanged, song byte-identical)
+439: active rules: OK
+439: visibility vs mute: OK (hiding keeps mute/solo/lock; muted tracks stay visible)
+439: reopen: OK (rename, song reorder, project save/load and layer document keep every setting)
+439: document errors: OK (12 refusals with typed errors; unknown fields ignored)
+439: render integration: OK (hidden not drawn; non-editable not hit under AllEditable)
+439: pianoroll_layers_check: OK
+1/6 Test #243: test_layered_roll_raster .........   Passed    0.12 sec
+2/6 Test #438: core.pianoroll_viewport ..........   Passed    1.17 sec
+3/6 Test #439: core.pianoroll_layers ............   Passed    0.17 sec
+4/6 Test #233: test_studio_prefs ................   Passed    0.11 sec
+437: pianoroll_scene_check: OK
+5/6 Test #437: core.pianoroll_scene .............   Passed    0.75 sec
+6/6 Test #248: test_studio ......................   Passed    3.31 sec
+The following tests passed:
+100% tests passed out of 6
+
+
+release ctest exit 0
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a7a892f10ec719927/build/windows-msvc-core
+core build exit 0
+
+1/3 Test #241: core.pianoroll_layers ............   Passed    0.76 sec
+2/3 Test #240: core.pianoroll_viewport ..........   Passed    1.60 sec
+3/3 Test #239: core.pianoroll_scene .............   Passed    3.61 sec
+100% tests passed out of 3
+
+
+core ctest exit 0
