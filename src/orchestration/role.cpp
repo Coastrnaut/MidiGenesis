@@ -32,6 +32,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"generate hooks and phrase arcs", "derive contrasting themes", "propose exact-note theme candidates",
           "revise themes under locks while preserving the motif"},
          {"theme candidates", "transaction proposal"}, true, true},
+        {"harmony_specialist", "Harmony specialist",
+         {"plan progressions from catalog harmonic maps", "set harmonic rhythm (one or two chords per bar)",
+          "check voicings of harmony tracks at every chord", "plan modulations and voicing styles", "keep every locked bar exactly"},
+         {"bar- and track-linked harmony review", "progression candidates", "transaction proposal", "plan_revision proposal"}, true, true},
     };
     return profiles;
 }

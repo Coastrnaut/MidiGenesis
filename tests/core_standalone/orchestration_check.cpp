@@ -6,6 +6,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/melody_specialist.h"
 #include "midigenesis/orchestration/state.h"
@@ -115,6 +116,23 @@ int main() {
         auto rev = orch::reviseTheme(hooks.candidates.front().notes, rc, req);
         CHECK(rev.ok());
         for (const auto& m : rev.candidates) CHECK(orch::headPreserved(hooks.candidates.front().notes, m.notes, 2));
+    }
+
+    // MG-206: the harmony specialist links every chord to its bar; a candidate keeps locks and stages
+    {
+        auto fresh = orch::CompositionState::create(p);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        const auto review = orch::reviewHarmonyPlan(*snap);
+        CHECK(review.chords.size() == snap->project.score.chords.size());
+        for (const auto& h : review.chords) CHECK(h.chord == snap->project.score.chords[h.index].symbol);
+        CHECK(orch::voicingProblem({48, 52, 55}, 0, {0, 4, 7}).empty());
+        CHECK(!orch::voicingProblem({48, 53, 55}, 0, {0, 4, 7}).empty());
+        auto plan = orch::planProgressions(*snap, {});
+        CHECK(plan.ok() && !plan.candidates.empty());
+        auto staged = fresh.state->stage(orch::harmonyProposal(*snap, plan.candidates.front()));
+        CHECK(staged.ok());
+        CHECK(fresh.state->approve({staged.pending->id, staged.pending->baseRevision, "user"}).ok());
     }
 
     std::printf("orchestration_check: OK\n");
