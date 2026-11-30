@@ -123,6 +123,15 @@ class Fixture:
         return run("--root", self.dir, *extra)
 
 
+def reopen(fx, od):
+    """Move owner decision `od` from the review's decided list back to its open list."""
+    text = fx.text("packaging-review.md")
+    head, decided = text.split("## Decided owner decisions", 1)
+    decided = re.sub(r"^- \*\*" + re.escape(od) + r"\*\*.*\n(?:  .*\n)*", "", decided, count=1, flags=re.M)
+    head = head.replace("## Open owner decisions\n", "## Open owner decisions\n\n- **%s** reopened\n" % od, 1)
+    fx.write("packaging-review.md", head + "## Decided owner decisions" + decided)
+
+
 class LiveRepository(unittest.TestCase):
     def test_committed_documents_have_no_unresolved_claim(self):
         code, out = run()
@@ -138,6 +147,20 @@ class LiveRepository(unittest.TestCase):
         self.assertTrue(human, "a clean-install claim must exist")
         for c in human:
             self.assertEqual(c["status"], "pending-human-validation", c["id"])
+
+    def test_owner_decisions_2026_11_30_applied(self):
+        data = json.loads((ROOT / LIC / "distribution-claims.json").read_text(encoding="utf-8"))
+        by_od = {c["owner_decision"]: c for c in data["claims"] if c.get("owner_decision")}
+        self.assertEqual(by_od["OD-1"]["status"], "verified")   # written offer
+        self.assertEqual(by_od["OD-4"]["status"], "on-hold")    # no tag, no release, no publication
+        self.assertEqual(by_od["OD-3"]["status"], "open-owner-decision")
+        self.assertEqual(by_od["OD-2"]["status"], "verified")   # VC++ runtime on the distributable list
+        self.assertEqual(by_od["OD-5"]["status"], "verified")   # tested example named with its model-card licence
+        for od in ("OD-1", "OD-2", "OD-4", "OD-5"):
+            self.assertEqual(by_od[od].get("decided"), "2026-11-30", od)
+        code, out = run()
+        self.assertIn("OWNER HOLDS", out)
+        self.assertIn("OD-4", out.split("OWNER HOLDS", 1)[1])
 
     def test_report_file(self):
         fx = Fixture()
@@ -215,6 +238,39 @@ class Register(unittest.TestCase):
             text = text.replace("## Open owner decisions\n", "## Open owner decisions\n\n- **OD-77** orphan decision\n", 1)
             fx.write("packaging-review.md", text)
         self.assertRefused(self.mutate(f), "OD-77")
+
+    def test_on_hold_without_revisit(self):
+        def f(d, _):
+            c = next(c for c in d["claims"] if c["status"] == "on-hold")
+            c.pop("revisit", None)
+        self.assertRefused(self.mutate(f), "revisit")
+
+    def test_on_hold_without_owner_decision(self):
+        def f(d, _):
+            c = next(c for c in d["claims"] if c["status"] == "on-hold")
+            c.pop("owner_decision", None)
+        self.assertRefused(self.mutate(f), "owner_decision")
+
+    def test_decided_owner_decision_without_date(self):
+        def f(d, _):
+            c = next(c for c in d["claims"] if c.get("owner_decision") and c["status"] != "open-owner-decision")
+            c.pop("decided", None)
+        self.assertRefused(self.mutate(f), "decided")
+
+    def test_decided_owner_decision_not_listed_in_review(self):
+        def f(_, fx):
+            text = fx.text("packaging-review.md")
+            head, decided = text.split("## Decided owner decisions", 1)
+            decided = re.sub(r"^- \*\*OD-2\*\*.*\n(?:  .*\n)*", "", decided, count=1, flags=re.M)
+            fx.write("packaging-review.md", head + "## Decided owner decisions" + decided)
+        self.assertRefused(self.mutate(f), "OD-2")
+
+    def test_review_lists_open_decision_as_decided(self):
+        def f(_, fx):
+            text = fx.text("packaging-review.md")
+            text = text.replace("## Decided owner decisions\n", "## Decided owner decisions\n\n- **OD-3** wrongly decided\n", 1)
+            fx.write("packaging-review.md", text)
+        self.assertRefused(self.mutate(f), "OD-3")
 
     def test_uncovered_runtime_dependency(self):
         def f(_, fx):
@@ -298,7 +354,47 @@ class Notices(unittest.TestCase):
                 self.notices_case(strip, key)
 
     def test_written_offer_claimed_while_decision_open(self):
-        self.notices_case(lambda t: t + "\nA written offer is included with this package.\n", "written offer")
+        fx = Fixture()
+        data = fx.claims()
+        c = next(c for c in data["claims"] if c.get("owner_decision") == self.tool.SOURCE_DECISION)
+        c["status"] = "open-owner-decision"
+        c.pop("evidence", None)
+        fx.write_claims(data)
+        reopen(fx, self.tool.SOURCE_DECISION)
+        code, out = fx.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("written offer", out)
+
+    # --- Owner decision OD-1 (2026-11-30): written offer for corresponding source ---
+
+    def offer_bounds(self, t):
+        m = re.search(self.tool.OFFER_HEADING, t, re.M | re.I)
+        self.assertIsNotNone(m, "written-offer section missing from the committed notices")
+        end = t.find("\n## ", m.end())
+        return m, (len(t) if end < 0 else end)
+
+    def test_written_offer_section_required(self):
+        def drop(t):
+            m, end = self.offer_bounds(t)
+            return t[:m.start()] + t[end:]
+        self.notices_case(drop, "written offer")
+
+    def test_each_written_offer_element_required(self):
+        for key, pattern in self.tool.OFFER_ELEMENTS:
+            with self.subTest(element=key):
+                def strip(t, pattern=pattern):
+                    m, end = self.offer_bounds(t)
+                    return t[:m.end()] + re.sub(pattern, "", t[m.end():end], flags=re.I) + t[end:]
+                self.notices_case(strip, key)
+
+    def test_email_address_refused(self):
+        addr = "requests" + "@" + "example.org"
+        self.notices_case(lambda t: t + f"\nSend requests to {addr}.\n", "e-mail address")
+
+    def test_committed_offer_has_no_email_address(self):
+        text = (ROOT / LIC / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(self.tool.EMAIL_RE, text))
+        self.assertIn("https://github.com/Coastrnaut/MidiGenesis", text)
 
     def test_runtime_dependency_absent_from_notices(self):
         self.notices_case(lambda t: re.sub(r"Visual C\+\+", "VCRT", t), "Visual C++")

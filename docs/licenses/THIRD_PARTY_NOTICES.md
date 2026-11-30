@@ -8,7 +8,7 @@ third-party runtime components. They are dynamically linked and can be replaced 
 | Qt (Core, Gui, Widgets, Network, Multimedia, Sql, Svg as deployed) | 6.11.1 | LGPL-3.0-only | `bin/Qt6*.dll`, `plugins/` | https://download.qt.io/official_releases/qt/ |
 | FFmpeg libraries bundled by Qt Multimedia (avcodec, avformat, avutil, swresample, swscale) | 7.1.3 (as shipped with Qt 6.11.1) | LGPL-2.1-or-later (Qt's LGPL build) | `bin/av*.dll`, `bin/sw*.dll` | https://code.qt.io/cgit/qt/qtmultimedia.git and https://ffmpeg.org |
 | SQLite (inside the Qt `qsqlite` driver) | as shipped with Qt 6.11.1 | SQLite Blessing (public-domain dedication) | `plugins/sqldrivers/` | https://sqlite.org |
-| Microsoft Visual C++ runtime | 14.51 | Microsoft redistribution terms (VC++ redistributable) | `bin/vcruntime140*.dll`, `bin/msvcp140*.dll`, `bin/concrt140.dll` | Visual Studio |
+| Microsoft Visual C++ runtime | 14.51 | Microsoft Visual Studio distributable-code terms (unmodified files from `VC\redist`) | `bin/vcruntime140*.dll`, `bin/msvcp140*.dll`, `bin/concrt140.dll` | Visual Studio (Microsoft.VC145.CRT) |
 
 ## Qt and FFmpeg (LGPL): relinking and corresponding source
 
@@ -25,9 +25,19 @@ third-party runtime components. They are dynamically linked and can be replaced 
   `Qt-third-party-attributions.html` (GNU FDL 1.3, text in `GNU-FDL-1.3.txt`).
 - **Upstream source.** Qt 6.11.1 source: https://download.qt.io/official_releases/qt/ (and
   https://code.qt.io for Qt's FFmpeg build scripts); FFmpeg n7.1.3 source: https://ffmpeg.org.
-- **Corresponding-source mechanism.** How corresponding source for these exact versions is provided with a public
-  release (a written offer, or a source archive published next to the binaries) is an open owner decision
-  (OD-1 in `packaging-review.md`); until it is decided no binary package is published.
+- **Corresponding-source mechanism.** Corresponding source for these exact versions is provided through the
+  written offer below (owner decision OD-1 of 2026-11-30, recorded in `packaging-review.md`). Publication of
+  binary packages is on hold (owner decision OD-4).
+
+## Written offer for corresponding source (Qt and FFmpeg)
+
+For at least three years from the last distribution of the binary package by the MidiGenesis project, the
+project offers to any third party the complete corresponding source code of the exact versions of the
+LGPL-licensed libraries shipped in that package: Qt 6.11.1 and FFmpeg n7.1.3 (as built and bundled by Qt
+Multimedia, including Qt's FFmpeg build scripts), for a charge no more than the cost of physically performing
+source distribution. To request it, open an issue in the project's GitHub repository,
+https://github.com/Coastrnaut/MidiGenesis, naming the MidiGenesis package version you received. The upstream
+locations above remain available as well; this offer does not depend on them.
 
 Not included: no SoundFonts, samples, model weights or datasets are shipped. Optional components
 need explicit owner approval.
@@ -38,7 +48,8 @@ need explicit owner approval.
   with Anthropic. MidiGenesis ships no key, key file or account data.
 - **LM Studio with a local model such as Qwen** (optional): LM Studio and any model are installed by you and used
   under their own terms and licenses; MidiGenesis connects only to the localhost endpoint you configure and never
-  ships or downloads model weights.
+  ships or downloads model weights. Tested example: `qwen/qwen3.8-27b` in LM Studio; its official model card
+  (https://huggingface.co/Qwen/Qwen3.8-27B) states the license Apache-2.0.
 
 Optional, user-installed, not distributed (MG-296): the optional `midigenesis_visualhost` developer tool can
 load a libprojectM 4.x library (LGPL-2.1-only, https://github.com/projectM-visualizer/projectm) that the user

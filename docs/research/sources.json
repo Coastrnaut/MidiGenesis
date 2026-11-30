@@ -3063,6 +3063,48 @@
       "informs": [
         "MG-299"
       ]
+    },
+    {
+      "id": "S200",
+      "category": "legal-license",
+      "title": "Visual Studio Redistribution: Distributable Code Files for Visual Studio 2026 and later",
+      "authors": "Microsoft Corporation",
+      "year": "2025",
+      "venue": "Microsoft Learn, Visual Studio release documentation (page dated 2025-11-11)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only fetch of the official page on 2026-11-30 (owner decision OD-2: verify, then ship); the page is the Distributable List / REDIST.TXT referenced by the Visual Studio 2026 license terms that the installed Redist.txt (S170) points to",
+      "claim": "For licensed Visual Studio Enterprise, Professional, Community and Build Tools users, the Visual C++ Runtime Files entry allows copying and distributing with a program any file within [VisualStudioFolder]\\VC\\redist and its subfolders, unmodified, except the debug_nonredist and onecore\\debug_nonredist folders; pre-release or preview files are excluded.",
+      "locator": "Section 'Distributable Code Files for Visual Studio 2026 and later', subsection 'Visual C++ Runtime Files'",
+      "limitations": "Living page (re-verify at each release); it lists folders rather than individual DLL names, so coverage of the shipped files rests on their provenance: all 8 shipped CRT DLLs are byte-identical to VC\\Redist\\MSVC\\14.51.36231\\x64\\Microsoft.VC145.CRT (.autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log). Distribution stays subject to the Visual Studio license terms the owner accepted; license facts, not legal advice.",
+      "provenance_license": "Microsoft documentation, cited and paraphrased, not copied.",
+      "decision": "Mark the VC++ runtime claim DC-06 verified (owner decision OD-2, 2026-11-30: verify, then ship) and keep deploying the unmodified CRT DLLs app-locally.",
+      "informs": [
+        "MG-299"
+      ]
+    },
+    {
+      "id": "S201",
+      "category": "legal-license",
+      "title": "Qwen3.8-27B model card (Hugging Face repository Qwen/Qwen3.8-27B)",
+      "authors": "Qwen team",
+      "year": "2026",
+      "venue": "Hugging Face model repository Qwen/Qwen3.8-27B",
+      "doi": "none",
+      "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only fetch of the official model card on 2026-11-30 (owner decision OD-5: name as a tested example); the repository exists and its card header states the license",
+      "claim": "The official Qwen3.8-27B model card states the license apache-2.0 in its header metadata; it points to quantized variants usable in llama.cpp, Ollama or LM Studio.",
+      "locator": "Model card header (License field) and the 'Browse Quantizations' link",
+      "limitations": "Living page; the card shows no LICENSE file link or update date in the extracted content. The license applies to the upstream weights; the LM Studio community GGUF build used on the development host carries no license metadata (S172). MidiGenesis neither ships nor downloads any model; license facts, not legal advice.",
+      "provenance_license": "Model card cited and paraphrased; no weights or card text committed.",
+      "decision": "Name qwen/qwen3.8-27b in LM Studio as a tested example (MG-128/MG-181) with the license as stated on this card and a link (DC-19, OD-5 decided 2026-11-30).",
+      "informs": [
+        "MG-299"
+      ]
     }
   ],
   "feature_map": {
@@ -4176,7 +4218,9 @@
         "S082",
         "S170",
         "S171",
-        "S172"
+        "S172",
+        "S200",
+        "S201"
       ]
     },
     "MG-300": {

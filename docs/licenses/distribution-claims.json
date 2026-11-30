@@ -2,7 +2,7 @@
   "schema": "midigenesis.distribution-claims",
   "version": 1,
   "review": "docs/licenses/packaging-review.md",
-  "note": "License facts and owner decisions, not legal advice. Status is one of verified, not-shipped, open-owner-decision, pending-human-validation; anything else fails scripts/distribution_check.py. Claims are never deleted: an open decision or pending validation moves to verified with evidence.",
+  "note": "License facts and owner decisions, not legal advice. Status is one of verified, not-shipped, open-owner-decision, pending-human-validation, on-hold; anything else fails scripts/distribution_check.py. Claims are never deleted: an open decision or pending validation moves to verified with evidence, or to on-hold when the owner decides to hold (with a revisit condition). A taken owner decision carries its 'decided' date.",
   "claims": [
     {
       "id": "DC-01",
@@ -43,20 +43,26 @@
     {
       "id": "DC-05",
       "component": "LGPL corresponding-source mechanism (Qt, FFmpeg)",
-      "claim": "Corresponding source for the exact Qt and FFmpeg versions is offered to recipients.",
-      "status": "open-owner-decision",
+      "claim": "Corresponding source for the exact Qt and FFmpeg versions is offered to recipients through a written offer in the notices: at least three years from the last distribution of the binary, to any third party, at no more than the cost of physically performing distribution, requested by an issue in the project's GitHub repository.",
+      "status": "verified",
       "owner_decision": "OD-1",
+      "decided": "2026-11-30",
+      "decision": "Owner decision 2026-11-30: written offer. Counsel review is still advised before any public release.",
       "dependencies": ["Qt"],
-      "notice_terms": ["corresponding source", "OD-1"]
+      "notice_terms": ["corresponding source", "written offer", "OD-1"],
+      "evidence": ["docs/licenses/THIRD_PARTY_NOTICES.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
     },
     {
       "id": "DC-06",
       "component": "Microsoft Visual C++ runtime 14.51",
-      "claim": "The deployed CRT DLLs may be redistributed with the application under the Visual Studio distributable-code terms.",
-      "status": "open-owner-decision",
+      "claim": "The deployed CRT DLLs may be redistributed with the application under the Visual Studio distributable-code terms: they are unmodified files from VC\\Redist\\MSVC\\14.51.36231\\x64\\Microsoft.VC145.CRT, a subfolder of VC\\redist, which Microsoft's Visual Studio 2026 distributable-code list (S200) allows to be distributed with a program (debug_nonredist folders excluded).",
+      "status": "verified",
       "owner_decision": "OD-2",
+      "decided": "2026-11-30",
+      "decision": "Owner decision 2026-11-30: verify, then ship. Verified against the official list (S200); re-verify that living page at each release.",
       "dependencies": ["Microsoft Visual C++ Redistributable"],
-      "notice_terms": ["Visual C++"]
+      "notice_terms": ["Visual C++"],
+      "evidence": [".autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log", "docs/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
     },
     {
       "id": "DC-07",
@@ -138,7 +144,9 @@
       "claim": "Qt-third-party-attributions.html covers every third-party component inside the deployed Qt modules and plugins.",
       "status": "open-owner-decision",
       "owner_decision": "OD-3",
-      "dependencies": ["Qt"]
+      "dependencies": ["Qt"],
+      "gaps": "Checked 2026-11-30 (reversible default, no owner choice given): the shipped page is byte-identical to Qt's licenses-used-in-qt.html and lists every third-party component of the deployed modules and plugins (59 of 62 attribution pages of Core, Gui, Widgets, Network, Multimedia, Sql, Svg; the 3 unlisted are build-system or Android items with no code in the Windows DLLs), but only by name, version and license name. The copyright notices and full license texts (for example BSD, MIT, zlib, libjpeg, FreeType) are in the per-module attribution pages it links to, which the package does not ship.",
+      "evidence_partial": [".autonomy/evidence/MG-299/owner-decisions/od3-qt-attribution-coverage.log"]
     },
     {
       "id": "DC-16",
@@ -159,18 +167,25 @@
     {
       "id": "DC-18",
       "component": "Publication of a binary package",
-      "claim": "A MidiGenesis binary package may be published and tagged.",
-      "status": "open-owner-decision",
+      "claim": "No MidiGenesis binary package is published and no tag or release is created (the MG-135 v0.1.0 tag and release are held).",
+      "status": "on-hold",
       "owner_decision": "OD-4",
-      "dependencies": []
+      "decided": "2026-11-30",
+      "decision": "Owner decision 2026-11-30: hold for now; no tag, no release, no publication.",
+      "revisit": "after MG-301, the clean Windows Sandbox install test (DC-17) and OD-1/OD-2; OD-3 (still open) must also be closed",
+      "dependencies": [],
+      "evidence": [".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
     },
     {
       "id": "DC-19",
       "component": "Local model license wording",
-      "claim": "User documentation names a specific local model and states its license (Apache-2.0 per the owner for Qwen).",
-      "status": "open-owner-decision",
+      "claim": "User documentation says any OpenAI-compatible local server works and names qwen/qwen3.8-27b in LM Studio as a tested example (MG-128/MG-181 evidence), with the license as stated on its official model card (Apache-2.0, S201) and a link.",
+      "status": "verified",
       "owner_decision": "OD-5",
-      "dependencies": ["LM Studio with a local Qwen model"]
+      "decided": "2026-11-30",
+      "decision": "Owner decision 2026-11-30: name as a tested example.",
+      "dependencies": ["LM Studio with a local Qwen model"],
+      "evidence": ["docs/guides/provider-operations.md", "docs/guides/api-mcp-setup.md", "docs/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
     }
   ]
 }
