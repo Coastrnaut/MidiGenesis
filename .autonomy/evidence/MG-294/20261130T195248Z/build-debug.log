@@ -1,0 +1,899 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target adversarial_worker
+  1>Automatic MOC and UIC for target mg_core
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target mock_worker
+  1>Automatic MOC and UIC for target fake_fluidsynth_old
+  1>Automatic MOC and UIC for target fake_fluidsynth
+  1>Automatic MOC and UIC for target fake_fluidsynth_incomplete
+  1>
+  1>Automatic MOC and UIC for target projectm_stub
+  1>Automatic MOC and UIC for target projectm_stub_incomplete
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\sample_extension.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\mock_worker.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  accompaniment_textures.cpp
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\adversarial_worker.exe
+  mocs_compilation_Debug.cpp
+  fake_fluidsynth.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  fake_fluidsynth.cpp
+  mocs_compilation_Debug.cpp
+  mocs_compilation_Debug.cpp
+  fake_fluidsynth.cpp
+  projectm_stub.cpp
+  Generating Code...
+  mocs_compilation_Debug.cpp
+  projectm_stub.cpp
+  Generating Code...
+     Creating library C:/GIT/MidiGenesis/build/windows-msvc/tests/Debug/projectm_stub.lib and object C:/GIT/MidiGenesis/build/windows-msvc/tests/Debug/projectm_stub.exp
+     Creating library C:/GIT/MidiGenesis/build/windows-msvc/tests/Debug/projectm_stub_incomplete.lib and object C:/GIT/MidiGenesis/build/windows-msvc/tests/Debug/projectm_stub_incomplete.exp
+  projectm_stub.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\projectm_stub.dll
+  projectm_stub_incomplete.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\projectm_stub_incomplete.dll
+  Generating Code...
+  Generating Code...
+  Generating Code...
+     Creating library C:/GIT/MidiGenesis/build/windows-msvc/tests/Debug/fake_fluidsynth.lib and object C:/GIT/MidiGenesis/build/windows-msvc/tests/Debug/fake_fluidsynth.exp
+     Creating library C:/GIT/MidiGenesis/build/windows-msvc/tests/Debug/fake_fluidsynth_old.lib and object C:/GIT/MidiGenesis/build/windows-msvc/tests/Debug/fake_fluidsynth_old.exp
+     Creating library C:/GIT/MidiGenesis/build/windows-msvc/tests/Debug/fake_fluidsynth_incomplete.lib and object C:/GIT/MidiGenesis/build/windows-msvc/tests/Debug/fake_fluidsynth_incomplete.exp
+  fake_fluidsynth.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\tests\fake_fluidsynth\Debug\fake_fluidsynth\fake_fluidsynth.dll
+  fake_fluidsynth_old.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\tests\fake_fluidsynth\Debug\fake_fluidsynth_old\fake_fluidsynth_old.dll
+  fake_fluidsynth_incomplete.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\tests\fake_fluidsynth\Debug\fake_fluidsynth_incomplete\fake_fluidsynth_incomplete.dll
+  algorithmic_form.cpp
+  arpeggio_extensions.cpp
+  arrangement_templates.cpp
+  bass_interaction.cpp
+  canonic_forms.cpp
+  catalog.cpp
+  catalog_integration.cpp
+  counterpoint_expansion.cpp
+  discovery_lab.cpp
+  dynamical_systems.cpp
+  edit.cpp
+  expression_generation.cpp
+  genre_profiles.cpp
+  graph_composition.cpp
+  groove_algorithms.cpp
+  harmonic_progressions.cpp
+  instrument_idioms.cpp
+  integer_sequences.cpp
+  math_engines.cpp
+  Generating Code...
+  Compiling...
+  melodic_expectation.cpp
+  melody.cpp
+  melody_search.cpp
+  minimalism_phase.cpp
+  motif_transforms.cpp
+  narrative_energy.cpp
+  orchestration_textures.cpp
+  percussion_composition.cpp
+  phrase_architecture.cpp
+  pipeline.cpp
+  reaction_automata.cpp
+  rhythm_arrangement.cpp
+  rhythm_grammar.cpp
+  semantic_diversity.cpp
+  song.cpp
+  spectral_mappings.cpp
+  stochastic_phrases.cpp
+  strategy_browser.cpp
+  tonal_motion.cpp
+  transition_generation.cpp
+  Generating Code...
+  Compiling...
+  voice_leading.cpp
+  ai.cpp
+  audit.cpp
+  budget.cpp
+  keyfile.cpp
+  privacy.cpp
+  provider.cpp
+  resilience.cpp
+  stream.cpp
+  structured.cpp
+  toolloop.cpp
+  analysis.cpp
+  calibration.cpp
+  diversity.cpp
+  evaluation_view.cpp
+  listening.cpp
+  localization.cpp
+  metric_audio.cpp
+  metric_catalog.cpp
+  metric_development.cpp
+  Generating Code...
+  Compiling...
+  metric_expressive.cpp
+  metric_form.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_validity.cpp
+  metric_voice.cpp
+  preference.cpp
+  ranking.cpp
+  structure_adherence.cpp
+  campaign.cpp
+  comparative_benchmark.cpp
+  critic_guided.cpp
+  diversity_search.cpp
+  Generating Code...
+  Compiling...
+  evolution.cpp
+  lab.cpp
+  local_refinement.cpp
+  staged_campaign.cpp
+  fluidsynth.cpp
+  package.cpp
+  visual_feed.cpp
+  arrangement.cpp
+  compiler.cpp
+  editor.cpp
+  preview.cpp
+  robustness.cpp
+  semantic.cpp
+  transaction.cpp
+  bass_specialist.cpp
+  counterpoint_specialist.cpp
+  expression_specialist.cpp
+  form_specialist.cpp
+  genre_specialist.cpp
+  harmony_specialist.cpp
+  Generating Code...
+  Compiling...
+  independent_critic.cpp
+  lead_composer.cpp
+  melody_specialist.cpp
+  orchestrator.cpp
+  percussion_specialist.cpp
+  revision_specialist.cpp
+  rhythm_specialist.cpp
+  role.cpp
+  specialist_util.cpp
+  state.cpp
+  theorist.cpp
+  transition_specialist.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_parser
+  1>Automatic MOC and UIC for target test_mutation_catalog
+  1>Automatic MOC and UIC for target test_security
+  1>Automatic MOC and UIC for target test_tool_loop
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_tonal_motion
+  1>Automatic MOC and UIC for target test_metric_texture
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_schema
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target metric_tool
+  1>Automatic MOC and UIC for target regression_tool
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target evaluation_core_check
+  1>Automatic MOC and UIC for target baseline_tool
+  1>Automatic MOC and UIC for target test_motif_transforms
+  1>Automatic MOC and UIC for target core_standalone_check
+  1>Automatic MOC and UIC for target key_accounts_check
+  1>Automatic MOC and UIC for target mgl_core_check
+  1>Automatic MOC and UIC for target fluidsynth_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target pipeline_core_check
+  1>Automatic MOC and UIC for target test_mgl_semantic
+  1>Automatic MOC and UIC for target compare_tool
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target lab_tool
+  1>Automatic MOC and UIC for target test_ai
+  1>Automatic MOC and UIC for target test_mgl_arrangement
+  1>Automatic MOC and UIC for target planner_forms_check
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target mg_mcp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  regression_tool.cpp
+  1>Automatic MOC and UIC for target test_mgl_corpus
+  metric_tool.cpp
+  1>Automatic MOC and UIC for target test_metric_registry
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  baseline_tool.cpp
+  1>Automatic MOC and UIC for target orchestration_core_check
+  test_mgl_parser.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_parser.exe
+  evaluation_check.cpp
+  key_accounts_check.cpp
+  1>Automatic MOC and UIC for target test_bass_interaction
+  mgl_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_harmony
+  1>Automatic MOC and UIC for target test_accompaniment_textures
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\core_standalone_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  lab_tool.cpp
+  1>Automatic MOC and UIC for target test_preference_model
+  1>Automatic MOC and UIC for target test_orch_state
+  test_tool_loop.cpp
+  arrangement_tools.cpp
+  test_mutation_catalog.cpp
+  test_security.cpp
+  1>Automatic MOC and UIC for target test_mgl_editor_support
+  test_tonal_motion.cpp
+  test_metric_texture.cpp
+  test_motif_transforms.cpp
+  1>Automatic MOC and UIC for target visual_feed_check
+  1>Automatic MOC and UIC for target test_spectral_mappings
+  1>Automatic MOC and UIC for target test_percussion_composition
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_transition
+  1>Automatic MOC and UIC for target validity_tool
+  1>Automatic MOC and UIC for target test_mgl_patch
+  1>Automatic MOC and UIC for target catalog_tool
+  test_orch_harmony.cpp
+  1>Automatic MOC and UIC for target test_project
+  test_preference_model.cpp
+  test_mgl_arrangement.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_arrangement.exe
+  1>Automatic MOC and UIC for target test_stochastic_phrases
+  test_mgl_editor_support.cpp
+  test_orch_state.cpp
+  1>Automatic MOC and UIC for target test_orch_bass
+  test_mgl_schema.cpp
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\compare_tool.exe
+  test_spectral_mappings.cpp
+  test_orch_transition.cpp
+  catalog_tool.cpp
+  1>Automatic MOC and UIC for target test_voice_leading
+  test_project.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_project.exe
+  test_orch_bass.cpp
+  test_stochastic_phrases.cpp
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\key_accounts_check.exe
+  1>Automatic MOC and UIC for target test_orchestration_textures
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\baseline_tool.exe
+  test_mgl_patch.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_patch.exe
+  1>Automatic MOC and UIC for target test_metric_validity
+  test_voice_leading.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target test_orch_lead_composer
+  1>Automatic MOC and UIC for target test_metric_development
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\evaluation_core_check.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\mgl_core_check.exe
+  test_orchestration_textures.cpp
+  1>Automatic MOC and UIC for target test_reaction_automata
+  validity_tool.cpp
+  test_orch_lead_composer.cpp
+  evaluation_tools.cpp
+  1>Automatic MOC and UIC for target test_visual
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\lab_tool.exe
+  test_reaction_automata.cpp
+  test_metric_validity.cpp
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\metric_tool.exe
+  1>Automatic MOC and UIC for target test_orch_genre
+  test_visual.cpp
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\regression_tool.exe
+  test_metric_development.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_orch_genre.cpp
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\catalog_tool.exe
+  evolution_tools.cpp
+  test_bass_interaction.cpp
+  test_metric_texture.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_texture.exe
+  test_security.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_security.exe
+  test_tool_loop.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_tool_loop.exe
+  1>Automatic MOC and UIC for target test_core_model
+  test_ai.cpp
+  1>Automatic MOC and UIC for target test_catalog
+  test_tonal_motion.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_tonal_motion.exe
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\validity_tool.exe
+  1>Automatic MOC and UIC for target test_mgl_cli
+  test_preference_model.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_preference_model.exe
+  test_metric_registry.cpp
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_core_model.exe
+  1>Automatic MOC and UIC for target test_mgl_lexer
+  1>Automatic MOC and UIC for target test_metric_catalog
+  test_motif_transforms.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_motif_transforms.exe
+  mocs_compilation_Debug.cpp
+  planner_forms_check.cpp
+  test_catalog.cpp
+  test_mgl_cli.cpp
+  test_mgl_lexer.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_lexer.exe
+  test_mgl_editor_support.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_editor_support.exe
+  1>Automatic MOC and UIC for target test_orch_counterpoint
+  test_metric_catalog.cpp
+  1>Automatic MOC and UIC for target test_orch_expression
+  test_spectral_mappings.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_spectral_mappings.exe
+  test_mutation_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mutation_catalog.exe
+  1>Automatic MOC and UIC for target test_dynamical_systems
+  test_mgl_schema.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_schema.exe
+  1>Automatic MOC and UIC for target test_stream
+  1>Automatic MOC and UIC for target test_audit
+  test_orch_counterpoint.cpp
+  Generating Code...
+  test_orch_expression.cpp
+  test_orch_harmony.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_harmony.exe
+  test_stochastic_phrases.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_stochastic_phrases.exe
+  1>Automatic MOC and UIC for target test_provider_contract
+  test_percussion_composition.cpp
+  test_dynamical_systems.cpp
+  1>Automatic MOC and UIC for target test_harmonic_progressions
+  test_audit.cpp
+  1>Automatic MOC and UIC for target test_lab
+  test_orch_state.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_state.exe
+  test_mgl_corpus.cpp
+  1>Automatic MOC and UIC for target test_narrative_energy
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\planner_forms_check.exe
+  1>Automatic MOC and UIC for target test_fluidsynth_backend
+  test_provider_contract.cpp
+  test_orch_transition.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_transition.exe
+  test_orch_bass.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_bass.exe
+  1>Automatic MOC and UIC for target test_groove_algorithms
+  export_tools.cpp
+  test_harmonic_progressions.cpp
+  1>Automatic MOC and UIC for target test_metric_tension
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_lab.cpp
+  test_voice_leading.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_voice_leading.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_orchestration_textures.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orchestration_textures.exe
+  test_groove_algorithms.cpp
+  1>Automatic MOC and UIC for target test_mgl_harmony
+  mocs_compilation_Debug.cpp
+  test_fluidsynth_backend.cpp
+  test_metric_tension.cpp
+  1>Automatic MOC and UIC for target test_mgl_preview
+  test_reaction_automata.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_reaction_automata.exe
+  test_metric_validity.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_validity.exe
+  1>Automatic MOC and UIC for target test_metric_expressive
+  test_orch_lead_composer.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_lead_composer.exe
+  test_narrative_energy.cpp
+  Generating Code...
+  test_mgl_harmony.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_harmony.exe
+  1>Automatic MOC and UIC for target test_orch_revision
+  test_metric_development.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_development.exe
+  1>Automatic MOC and UIC for target test_generators
+  1>Automatic MOC and UIC for target strategy_browser_check
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  strategy_browser_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_metric_expressive.cpp
+  1>Automatic MOC and UIC for target test_mgl_coverage
+  mocs_compilation_Debug.cpp
+  test_orch_revision.cpp
+  generator_tools.cpp
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_visual.exe
+  test_generators.cpp
+  test_bass_interaction.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_bass_interaction.exe
+  1>Automatic MOC and UIC for target test_crossover_catalog
+  test_mgl_coverage.cpp
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_ai.exe
+  1>Automatic MOC and UIC for target test_rhythm_grammar
+  test_orch_genre.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_genre.exe
+  1>Automatic MOC and UIC for target test_audio_listening
+  test_metric_registry.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_registry.exe
+  1>Automatic MOC and UIC for target test_campaign
+  test_crossover_catalog.cpp
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_catalog.exe
+  Generating Code...
+  test_stream.cpp
+  test_rhythm_grammar.cpp
+  test_mgl_cli.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_cli.exe
+  1>Automatic MOC and UIC for target test_localization
+  test_mgl_preview.cpp
+  test_audio_listening.cpp
+  test_localization.cpp
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\strategy_browser_check.exe
+  test_metric_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_catalog.exe
+  1>Automatic MOC and UIC for target test_orch_form
+  test_campaign.cpp
+  harmony_tools.cpp
+  1>Automatic MOC and UIC for target test_diversity_search
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_accompaniment_textures.cpp
+  1>Automatic MOC and UIC for target test_blind_listening
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_mgl_corpus.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_corpus.exe
+  test_provider_contract.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_provider_contract.exe
+  test_dynamical_systems.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_dynamical_systems.exe
+  mocs_compilation_Debug.cpp
+  test_orch_form.cpp
+  1>Automatic MOC and UIC for target mg_qtsupport
+  test_audit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_audit.exe
+  test_diversity_search.cpp
+  Generating Code...
+  test_blind_listening.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_blind_listening.exe
+  1>Automatic MOC and UIC for target test_genre_profiles
+  test_orch_counterpoint.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_counterpoint.exe
+  1>Automatic MOC and UIC for target test_mgl_decompiler
+  test_percussion_composition.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_percussion_composition.exe
+  orchestration_check.cpp
+  1>Automatic MOC and UIC for target test_key_accounts
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target quality_probe
+  test_harmonic_progressions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_harmonic_progressions.exe
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_lab.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target provider_ops_check
+  test_genre_profiles.cpp
+  1>Automatic MOC and UIC for target test_orch_critic
+  test_orch_expression.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_expression.exe
+  1>Automatic MOC and UIC for target test_math
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  quality_probe.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_budget
+  test_fluidsynth_backend.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_fluidsynth_backend.exe
+  test_metric_tension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_tension.exe
+  test_mgl_decompiler.cpp
+  1>Automatic MOC and UIC for target test_privacy
+  test_key_accounts.cpp
+  test_math.cpp
+  test_narrative_energy.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_narrative_energy.exe
+  inspection_tools.cpp
+  test_groove_algorithms.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_groove_algorithms.exe
+  1>Automatic MOC and UIC for target test_midi
+  1>Automatic MOC and UIC for target test_melody_search
+  test_budget.cpp
+  1>Automatic MOC and UIC for target test_diversity
+  Generating Code...
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_midi.exe
+  Generating Code...
+  test_metric_expressive.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_expressive.exe
+  1>Automatic MOC and UIC for target test_orch_percussion
+  1>Automatic MOC and UIC for target test_metric_voice
+  test_privacy.cpp
+  1>Automatic MOC and UIC for target test_staged_campaign
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_generators.exe
+  1>Automatic MOC and UIC for target test_metric_groove
+  auditstore.cpp
+  provider_ops_check.cpp
+  test_metric_voice.cpp
+  1>Automatic MOC and UIC for target test_calibration
+  1>Automatic MOC and UIC for target study_tool
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\quality_probe.exe
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\study_tool.exe
+  1>Automatic MOC and UIC for target test_metric_form
+  test_metric_groove.cpp
+  1>Automatic MOC and UIC for target test_instrument_idioms
+  test_orch_revision.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_revision.exe
+  test_orch_percussion.cpp
+  test_calibration.cpp
+  test_stream.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_stream.exe
+  test_crossover_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_crossover_catalog.exe
+  test_mgl_coverage.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_coverage.exe
+  1>Automatic MOC and UIC for target test_human_study
+  test_diversity.cpp
+  1>Automatic MOC and UIC for target test_graph_composition
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\orchestration_core_check.exe
+  melody_tools.cpp
+  test_instrument_idioms.cpp
+  test_melody_search.cpp
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_audio_listening.exe
+  1>Automatic MOC and UIC for target test_mgl_compiler
+  test_rhythm_grammar.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_rhythm_grammar.exe
+  test_human_study.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_human_study.exe
+  1>Automatic MOC and UIC for target test_arpeggio_extensions
+  test_metric_form.cpp
+  test_mgl_preview.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_preview.exe
+  test_graph_composition.cpp
+  1>Automatic MOC and UIC for target test_minimalism_phase
+  1>Automatic MOC and UIC for target test_mgl_time
+  test_localization.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_localization.exe
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_campaign.exe
+  test_mgl_compiler.cpp
+  test_arpeggio_extensions.cpp
+  1>Automatic MOC and UIC for target test_expression_generation
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\provider_ops_check.exe
+  1>Automatic MOC and UIC for target test_local_refinement
+  test_mgl_time.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_time.exe
+  1>Automatic MOC and UIC for target test_orch_rhythm
+  test_minimalism_phase.cpp
+  Generating Code...
+  1>Automatic MOC and UIC for target test_structure_adherence
+  1>Automatic MOC and UIC for target test_metric_audio
+  test_accompaniment_textures.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_accompaniment_textures.exe
+  test_local_refinement.cpp
+  1>Automatic MOC and UIC for target test_melodic_expectation
+  1>Automatic MOC and UIC for target test_paired_stats
+  claude.cpp
+  test_paired_stats.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_paired_stats.exe
+  test_expression_generation.cpp
+  1>Automatic MOC and UIC for target test_arrangement_templates
+  test_metric_audio.cpp
+  test_diversity_search.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_diversity_search.exe
+  music_context.cpp
+  1>Automatic MOC and UIC for target test_canonic_forms
+  test_melodic_expectation.cpp
+  1>Automatic MOC and UIC for target test_mgl_transaction
+  test_orch_form.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_form.exe
+  1>Automatic MOC and UIC for target test_orch_theorist
+  test_genre_profiles.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_genre_profiles.exe
+  test_canonic_forms.cpp
+  1>Automatic MOC and UIC for target test_edit
+  test_mgl_transaction.cpp
+  test_math.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_math.exe
+  test_mgl_decompiler.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_decompiler.exe
+  1>Automatic MOC and UIC for target test_mgl_ast
+  test_key_accounts.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_key_accounts.exe
+  1>Automatic MOC and UIC for target test_phrase_architecture
+  test_budget.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_budget.exe
+  1>Automatic MOC and UIC for target test_mgl_robustness
+  1>Automatic MOC and UIC for target test_song
+  test_structure_adherence.cpp
+  test_arrangement_templates.cpp
+  test_orch_rhythm.cpp
+  test_mgl_ast.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_ast.exe
+  test_privacy.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_privacy.exe
+  test_metric_voice.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_voice.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_orchestrator
+  test_song.cpp
+  mocs_compilation_Debug.cpp
+  fluidsynth_check.cpp
+  test_edit.cpp
+  resources.cpp
+  test_metric_groove.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_groove.exe
+  test_mgl_robustness.cpp
+  1>Automatic MOC and UIC for target test_theory
+  consent.cpp
+  test_calibration.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_calibration.exe
+  test_orch_orchestrator.cpp
+  test_diversity.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_diversity.exe
+  1>Automatic MOC and UIC for target test_metric_pitch
+  1>Automatic MOC and UIC for target test_metric_interval
+  Generating Code...
+  test_instrument_idioms.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_instrument_idioms.exe
+  test_melody_search.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_melody_search.exe
+  test_metric_form.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_form.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_staged_campaign.cpp
+  mocs_compilation_Debug.cpp
+  visual_feed_check.cpp
+  mocs_compilation_Debug.cpp
+  test_metric_pitch.cpp
+  test_orch_critic.cpp
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_theory.exe
+  1>Automatic MOC and UIC for target test_counterpoint_expansion
+  test_orch_percussion.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_percussion.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_phrase_architecture.cpp
+  mocs_compilation_Debug.cpp
+  pipeline_check.cpp
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\fluidsynth_core_check.exe
+  test_metric_interval.cpp
+  test_graph_composition.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_graph_composition.exe
+  1>Automatic MOC and UIC for target test_mgl_format
+  test_local_refinement.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_local_refinement.exe
+  test_minimalism_phase.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_minimalism_phase.exe
+  1>Automatic MOC and UIC for target test_evolution
+  test_orch_theorist.cpp
+  test_mgl_compiler.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_compiler.exe
+  rhythm_tools.cpp
+  test_arpeggio_extensions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_arpeggio_extensions.exe
+  test_mgl_semantic.cpp
+  test_counterpoint_expansion.cpp
+  test_mgl_format.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_format.exe
+  1>Automatic MOC and UIC for target test_ranking
+  1>Automatic MOC and UIC for target profile_tool
+  test_metric_audio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_audio.exe
+  credentials.cpp
+  test_evolution.cpp
+  profile_tool.cpp
+  Generating Code...
+  test_expression_generation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_expression_generation.exe
+  test_melodic_expectation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_melodic_expectation.exe
+  Generating Code...
+  1>Automatic MOC and UIC for target test_critic_guided
+  1>Automatic MOC and UIC for target test_orch_melody
+  1>Automatic MOC and UIC for target test_mgl_motif
+  1>Automatic MOC and UIC for target midigenesis
+  test_critic_guided.cpp
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\visual_feed_check.exe
+  main.cpp
+  test_ranking.cpp
+  1>Automatic MOC and UIC for target test_analysis
+  test_canonic_forms.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_canonic_forms.exe
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\pipeline_core_check.exe
+  test_analysis.cpp
+  1>Automatic MOC and UIC for target test_comparative_benchmark
+  test_structure_adherence.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_structure_adherence.exe
+  test_mgl_motif.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_motif.exe
+  test_mgl_transaction.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_transaction.exe
+  1>Automatic MOC and UIC for target test_algorithmic_form
+  workspace.cpp
+  test_song.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_song.exe
+  test_arrangement_templates.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_arrangement_templates.exe
+  test_algorithmic_form.cpp
+  1>Automatic MOC and UIC for target test_metric_rhythm
+  fluidsynth_loader.cpp
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_edit.exe
+  test_mgl_robustness.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_robustness.exe
+  Generating Code...
+  test_comparative_benchmark.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_comparative_benchmark.exe
+  1>Automatic MOC and UIC for target test_export
+  test_metric_rhythm.cpp
+  test_orch_rhythm.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_rhythm.exe
+  mgl_cli.cpp
+  test_metric_pitch.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_pitch.exe
+  test_orch_melody.cpp
+  test_export.cpp
+  1>Automatic MOC and UIC for target test_integer_sequences
+  test_staged_campaign.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_staged_campaign.exe
+  test_metric_interval.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_interval.exe
+  test_orch_orchestrator.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_orchestrator.exe
+  test_integer_sequences.cpp
+  1>Automatic MOC and UIC for target test_resilience
+  1>Automatic MOC and UIC for target test_metric_harmonic
+  1>Automatic MOC and UIC for target test_transition_generation
+  test_orch_critic.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_critic.exe
+  Generating Code...
+  test_phrase_architecture.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_phrase_architecture.exe
+  1>Automatic MOC and UIC for target test_structured
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\profile_tool.exe
+  test_counterpoint_expansion.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_counterpoint_expansion.exe
+  test_mgl_semantic.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_semantic.exe
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_evolution.exe
+  test_orch_theorist.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_theorist.exe
+  test_structured.cpp
+  Generating Code...
+  test_metric_harmonic.cpp
+  test_resilience.cpp
+  keyfile.cpp
+  test_ranking.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_ranking.exe
+  test_critic_guided.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_critic_guided.exe
+  test_transition_generation.cpp
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_analysis.exe
+  test_algorithmic_form.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_algorithmic_form.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis.exe
+  library.cpp
+  test_metric_rhythm.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_rhythm.exe
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_mcp.lib
+  test_export.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_export.exe
+  1>Automatic MOC and UIC for target test_mcp_generators
+  1>Automatic MOC and UIC for target test_mcp_inspection
+  1>Automatic MOC and UIC for target test_mcp_harmony
+  1>Automatic MOC and UIC for target mcp_export_dump
+  1>Automatic MOC and UIC for target test_mcp_edit
+  1>Automatic MOC and UIC for target test_mcp_evolution
+  1>Automatic MOC and UIC for target test_mcp_export
+  1>Automatic MOC and UIC for target test_mcp_rhythm
+  1>Automatic MOC and UIC for target test_mcp_resources
+  1>Automatic MOC and UIC for target test_mcp_workspace
+  1>Automatic MOC and UIC for target test_mcp_protocol
+  1>Automatic MOC and UIC for target test_mcp_arrangement
+  1>Automatic MOC and UIC for target test_mcp_permissions
+  1>Automatic MOC and UIC for target test_mcp_melody
+  1>Automatic MOC and UIC for target test_mcp_server
+  test_orch_melody.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_orch_melody.exe
+  1>Automatic MOC and UIC for target test_mcp_registry
+  test_mcp_protocol.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_protocol.exe
+  test_integer_sequences.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_integer_sequences.exe
+  1>Automatic MOC and UIC for target test_mcp_evaluation
+  test_mcp_generators.cpp
+  test_mcp_inspection.cpp
+  test_mcp_arrangement.cpp
+  test_mcp_rhythm.cpp
+  test_mcp_export.cpp
+  test_mcp_evolution.cpp
+  test_mcp_resources.cpp
+  test_mcp_harmony.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_harmony.exe
+  test_mcp_melody.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_melody.exe
+  test_mcp_workspace.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_workspace.exe
+  test_mcp_server.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_server.exe
+  test_mcp_permissions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_permissions.exe
+  test_mcp_edit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_edit.exe
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\mcp_export_dump.exe
+  1>Automatic MOC and UIC for target midigenesis_mcp
+  1>Automatic MOC and UIC for target mcp_core_check
+  test_mcp_registry.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_registry.exe
+  test_metric_harmonic.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_metric_harmonic.exe
+  test_structured.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_structured.exe
+  test_resilience.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_resilience.exe
+  test_mcp_evaluation.cpp
+  mcp_check.cpp
+  test_transition_generation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_transition_generation.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis_mcp.exe
+  llm.cpp
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\mcp_core_check.exe
+  test_mcp_resources.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_resources.exe
+  localserver.cpp
+  test_mcp_arrangement.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_arrangement.exe
+  test_mcp_evolution.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_evolution.exe
+  test_mcp_inspection.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_inspection.exe
+  test_mcp_rhythm.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_rhythm.exe
+  test_mcp_export.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_export.exe
+  test_mcp_generators.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_generators.exe
+  test_mcp_evaluation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mcp_evaluation.exe
+  payload.cpp
+  playback.cpp
+  projectm_library.cpp
+  providersettings.cpp
+  transcripts.cpp
+  Generating Code...
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/src/visualhost/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target bench_tool
+  1>Automatic MOC and UIC for target test_netpolicy
+  1>Automatic MOC and UIC for target test_provider_local
+  1>Automatic MOC and UIC for target test_resilience_http
+  1>Automatic MOC and UIC for target test_worker_host
+  1>Automatic MOC and UIC for target test_credentials
+  1>Automatic MOC and UIC for target test_sandbox
+  1>Automatic MOC and UIC for target test_playback_library
+  1>Automatic MOC and UIC for target test_endpoint_policy
+  1>Automatic MOC and UIC for target mg_gui
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_audit_replay
+  1>Automatic MOC and UIC for target test_budget_http
+  1>Automatic MOC and UIC for target midigenesis_visualhost
+  1>Automatic MOC and UIC for target test_claude_messages
+  Building Custom Rule C:/GIT/MidiGenesis/src/visualhost/CMakeLists.txt
+  bench_tool.cpp
+  1>Automatic MOC and UIC for target test_projectm_loader
+  Building Custom Rule C:/GIT/MidiGenesis/src/visualhost/CMakeLists.txt
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_sandbox.exe
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_extensions
+  main.cpp
+  test_netpolicy.cpp
+  1>Automatic MOC and UIC for target test_privacy_payload
+  test_resilience_http.cpp
+  test_endpoint_policy.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_worker_host.cpp
+  1>Automatic MOC and UIC for target test_structured_claude
+  test_credentials.cpp
+  test_budget_http.cpp
+  1>Automatic MOC and UIC for target mg_hybrid_run
+  test_playback_library.cpp
+  1>Automatic MOC and UIC for target fluidsynth_tool
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_extensions.exe
+  test_audit_replay.cpp
+  1>Automatic MOC and UIC for target test_fluidsynth_loader
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  hybrid_run_lib.cpp
+  1>Automatic MOC and UIC for target test_local_compatible
+  test_provider_local.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  fluidsynth_tool.cpp
+  test_claude_messages.cpp
+  test_structured_claude.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_consent
+  test_privacy_payload.cpp
+  1>Automatic MOC and UIC for target test_provider_settings
+  1>Automatic MOC and UIC for target test_streaming_claude
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_consent.cpp
+  1>Automatic MOC and UIC for target test_key_file
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_projectm_loader.cpp
+  mocs_compilation_Debug.cpp
+  1>Automatic MOC and UIC for target test_llm_client
+  test_fluidsynth_loader.cpp
+  1>Automatic MOC and UIC for target test_tool_use_claude
+  test_provider_settings.cpp
+  test_local_compatible.cpp
+  test_streaming_claude.cpp
+  test_key_file.cpp
+  test_llm_client.cpp
+  test_tool_use_claude.cpp
+  Generating Code...
+  midigenesis_visualhost.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis_visualhost.exe
+  Generating Code...
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\bench_tool.exe
+  mg_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\tests\Debug\mg_hybrid_run.lib
+  1>Automatic MOC and UIC for target hybrid_run
+  1>Automatic MOC and UIC for target test_hybrid_run
+  fluidsynth_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\fluidsynth_tool.exe
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_worker_host.exe
+  test_netpolicy.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_netpolicy.exe
+  hybrid_run.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\hybrid_run.exe
+  test_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_hybrid_run.exe
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_playback_library.exe
+  test_endpoint_policy.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_endpoint_policy.exe
+  consentdialog.cpp
+  test_budget_http.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_budget_http.exe
+  test_resilience_http.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_resilience_http.exe
+  test_audit_replay.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_audit_replay.exe
+  test_credentials.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_credentials.exe
+  Generating Code...
+  test_provider_local.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_provider_local.exe
+  test_structured_claude.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_structured_claude.exe
+  Generating Code...
+  test_privacy_payload.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_privacy_payload.exe
+  test_projectm_loader.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_projectm_loader.exe
+  test_claude_messages.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_claude_messages.exe
+  test_consent.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_consent.exe
+  test_fluidsynth_loader.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_fluidsynth_loader.exe
+  test_provider_settings.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_provider_settings.exe
+  test_streaming_claude.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_streaming_claude.exe
+  test_local_compatible.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_local_compatible.exe
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_llm_client.exe
+  test_key_file.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_key_file.exe
+  document.cpp
+  test_tool_use_claude.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_tool_use_claude.exe
+  editors.cpp
+  evaluation.cpp
+  generator_browser.cpp
+  instrument_preview.cpp
+  mainwindow.cpp
+  mgl_editor.cpp
+  panels.cpp
+  Generating Code...
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\gui\Debug\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_provider_panel
+  1>Automatic MOC and UIC for target test_evaluation
+  1>Automatic MOC and UIC for target test_consent_dialog
+  1>
+  1>Automatic MOC and UIC for target test_studio
+  1>Automatic MOC and UIC for target test_mgl_editor
+  1>Automatic MOC and UIC for target test_streaming_studio
+  1>Automatic MOC and UIC for target test_instrument_preview
+  1>Automatic MOC and UIC for target test_generator_browser
+  main.cpp
+  test_consent_dialog.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_key_file_panel
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_streaming_studio.cpp
+  test_evaluation.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_mgl_editor.cpp
+  test_studio.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_generator_browser.cpp
+  mocs_compilation_Debug.cpp
+  test_instrument_preview.cpp
+  test_key_file_panel.cpp
+  test_provider_panel.cpp
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis_studio.exe
+  Generating Code...
+  Generating Code...
+  test_consent_dialog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_consent_dialog.exe
+  test_instrument_preview.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_instrument_preview.exe
+  test_streaming_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_streaming_studio.exe
+  test_evaluation.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_evaluation.exe
+  test_mgl_editor.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_mgl_editor.exe
+  test_generator_browser.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_generator_browser.exe
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_studio.exe
+  test_provider_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_provider_panel.exe
+  test_key_file_panel.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_key_file_panel.exe

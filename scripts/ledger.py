@@ -45,7 +45,7 @@ SPEC = ROOT / "autocreator.md"
 LEGACY_SPEC = ROOT / "docs" / "archive" / "autocreator-round1.md"
 STATES = {"pending", "in_progress", "pass", "blocked", "failed"}
 REAL_STATES = {"not_applicable", "pending", "blocked", "pass"}
-NON_MOCK_KINDS = {"native-windows", "real-model", "real-audio-device", "daw", "human-listening", "clean-vm"}
+NON_MOCK_KINDS = {"native-windows", "real-model", "real-audio-device", "daw", "human-listening", "clean-vm", "real-integration"}
 # Features whose scope includes optional external real validation tracked separately (AutoCreator §5).
 REAL_GATES = {
     "MG-063": "real local Qwen run", "MG-070": "real Text2midi inference", "MG-071": "real MIDI-LLM inference",
