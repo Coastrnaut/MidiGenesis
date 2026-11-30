@@ -1221,7 +1221,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: Written for web content; used as desktop design targets only; meeting computed ratios is not a conformance claim.
 - Provenance / licence: W3C document cited and paraphrased; formula reimplemented independently.
 - Decision: Design token checker computes WCAG contrast for every text/background and UI pair; minimum control size 24 px; colour is always paired with a non-colour cue.
-- Informs: MG-311, MG-312
+- Informs: MG-311, MG-312, MG-410
 
 **S389** W3C WAI (2026 (updated 4 October 2026)). *Understanding Success Criterion 1.4.11: Non-text Contrast*. W3C WAI Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html>. Accessed 2026-11-30; verification: official page (Live retrieval).
 
@@ -1237,7 +1237,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The palette values appear only as an image on the page (not copied); simulation is approximate; no consultation with colour-blind users has been performed for this project.
 - Provenance / licence: Principle cited; palette values not copied; MidiGenesis track colours are original values chosen and checked by script.
 - Decision: Original 12-colour track palette spaced in hue and lightness, verified by simulated-deficiency distance check, always paired with track number/name label and pattern.
-- Informs: MG-312
+- Informs: MG-312, MG-410
 
 **S391** Gustavo M. Machado, Manuel M. Oliveira, Leandro A. F. Fernandes (2009). *A Physiologically-based Model for Simulation of Color Vision Deficiency*. IEEE Transactions on Visualization and Computer Graphics 15(6):1291-1298. DOI 10.1109/TVCG.2009.113; <https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the authors' project page with the published simulation matrices).
 
@@ -1245,7 +1245,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The project page does not state whether matrices apply to linear or gamma-encoded RGB; we apply them to linearised sRGB as a heuristic screen, not a model of any individual's vision.
 - Provenance / licence: Numeric matrices cited as published scientific data and used in an independent check script.
 - Decision: Design token checker requires every pair of track palette colours to remain separated (minimum distance) under all three simulated dichromacies.
-- Informs: MG-312
+- Informs: MG-312, MG-410
 
 **S392** The Qt Company (Qt 6 (living document)). *QPalette Class*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qpalette.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference).
 
@@ -1378,6 +1378,14 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
 - Decision: Layer model keeps one active track edited by default and other visible tracks as context, with per-layer editable flags for an explicit multi-track editing policy; non-colour cues are required in addition (MG-410) because grey-versus-colour alone would encode state only in colour.
 - Informs: MG-409
+
+**S427** W3C Web Accessibility Initiative (AG Working Group) (2023 (Understanding WCAG 2.2, current)). *Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)*. W3C WAI Understanding documents. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the Understanding page).
+
+- Claim (Intent; Success Criterion text and notes; Examples; Sufficient Techniques Situations A and B): Colour must not be the only visual means of conveying information, indicating an action, prompting a response or distinguishing an element; another visual cue such as shape, pattern or a text label is needed; a colour difference that also has 3:1 lightness contrast counts as an additional distinction; sufficient techniques include colour plus pattern (G111) and colour plus text (G14).
+- Limitations / opposing findings: Web-content guidance applied to a desktop canvas as a design target, not a conformance claim; does not address categorical palettes with many hues.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.
+- Informs: MG-410
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -1561,6 +1569,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |
 | MG-409 | S426 |
+| MG-410 | S427, S388, S390, S391 |
 
 ## Excluded candidates (not counted)
 

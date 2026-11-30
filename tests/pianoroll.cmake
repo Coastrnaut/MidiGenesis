@@ -21,3 +21,18 @@ target_link_libraries(pianoroll_layers_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_layers_check)
 add_test(NAME core.pianoroll_layers COMMAND pianoroll_layers_check)
 set_tests_properties(core.pianoroll_layers PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_layers_check: OK" TIMEOUT 300)
+
+# MG-410: track palette from the embedded MG-312 tokens; contrast/CVD, cues, label ink, custom colours.
+add_executable(pianoroll_palette_check core_standalone/pianoroll_palette_check.cpp)
+target_link_libraries(pianoroll_palette_check PRIVATE mg_core)
+target_compile_definitions(pianoroll_palette_check PRIVATE MG_TOKENS_FILE="${PROJECT_SOURCE_DIR}/docs/round3/design/tokens.json")
+mg_apply_flags(pianoroll_palette_check)
+add_test(NAME core.pianoroll_palette COMMAND pianoroll_palette_check)
+set_tests_properties(core.pianoroll_palette PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_palette_check: OK" TIMEOUT 300)
+# Independent oracle: the MG-312 Python reference checker recomputes every dumped value.
+find_package(Python3 3.10 COMPONENTS Interpreter)
+if(Python3_EXECUTABLE)
+    add_test(NAME core.pianoroll_palette_oracle
+             COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_palette_oracle.py" $<TARGET_FILE:pianoroll_palette_check>)
+    set_tests_properties(core.pianoroll_palette_oracle PROPERTIES PASS_REGULAR_EXPRESSION "palette oracle: [0-9]+ values compared, 0 mismatches" TIMEOUT 300)
+endif()

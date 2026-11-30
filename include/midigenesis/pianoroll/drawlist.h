@@ -79,7 +79,20 @@ struct RenderTheme {
     std::function<Rgba(StableId trackId)> trackColor;  // required for note layers
     // Optional per-note style hook (MG-410: patterns, outlines, state cues). Receives the base style.
     std::function<DrawStyle(const NoteItem&, bool active, DrawStyle base)> noteStyle;
+    // MG-410: note labels (non-colour cues) drawn in the Label layer when the visible note is wide/tall enough.
+    std::function<std::string(const NoteItem&, bool active)> noteLabel;
+    std::function<Rgba(Rgba displayedFill)> labelInk;  // default: text colour
+    int labelMinWidth = 24;
+    int labelMinRowHeight = 8;
 };
+
+// Source-over composite of `over` (using its alpha) onto an opaque `under`; result is opaque.
+inline Rgba blendOver(Rgba over, Rgba under) {
+    auto mix = [&](std::uint8_t a, std::uint8_t b) {
+        return std::uint8_t((unsigned(a) * over.a + unsigned(b) * (255u - over.a) + 127u) / 255u);
+    };
+    return {mix(over.r, under.r), mix(over.g, under.g), mix(over.b, under.b), 255};
+}
 
 // Bar/beat grid source; when null only background rows are drawn.
 DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewport& vp, const RenderTheme& theme,
