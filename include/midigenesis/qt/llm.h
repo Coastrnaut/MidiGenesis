@@ -89,6 +89,10 @@ std::optional<mg::ai::ProviderFailure> compatibleFailure(const GuardedHttpResult
 QByteArray buildChatCompletionsBody(const mg::ai::StructuredRequest& req, const QString& model, double temperature, double topP);
 inline constexpr int kMaxCompatibleTimeoutMs = 900000;  // MG-178: 15 minutes, the upper bound for any compatible request
 
+// MG-482: true when the endpoint host is localhost or a loopback literal (the rule behind requiresConsent of the
+// OpenAI-compatible adapter: loopback endpoints need no consent, MG-171). Pure; no lookup.
+bool endpointIsLoopback(const QString& url);
+
 // Local-only evaluation of the networking policy: accepts http(s) URLs whose host is 127.0.0.0/8, ::1 or localhost.
 Result<QUrl> validateLoopbackUrl(const QString& url);
 

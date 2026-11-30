@@ -1,4 +1,6 @@
 #include "panels.h"
+
+#include "midigenesis/qt/provider_profiles.h"
 #include "editors.h"
 #include <memory>
 #include <QSignalBlocker>
@@ -747,10 +749,18 @@ QString ModelManager::testConnection() {
     if (!cfg) { testResult_->setText(tr("Not contacted: %1.").arg(llmGateReason())); return testResult_->text(); }
     cfg->timeoutMs = 10000;
     cfg->maxTokens = 8;
-    qt::OpenAiCompatibleProvider p(*cfg);
+    qt::ProviderChainOptions o;  // MG-482: shared pipeline (loopback endpoint: no consent needed, MG-171)
+    o.entry = qt::ProviderEntryPoint::ModelsConnectionTest;
+    o.local = *cfg;
+    auto built = factory_->build(std::move(o));
+    if (!built) {
+        testResult_->setText(tr("Not contacted: %1.").arg(QString::fromStdString(built.error().message)));
+        return testResult_->text();
+    }
+    qt::ProviderChain& p = *built.value();
     auto r = p.complete("You are a connectivity check for a local music tool.", "Reply with the single word OK.");
     if (r.ok) testResult_->setText(tr("Connected to %1 (model '%2', %3 ms). Reply is shown only as a connectivity check.")
-                                       .arg(QString::fromStdString(p.name()), QString::fromStdString(r.model)).arg(p.last().elapsedMs));
+                                       .arg(QString::fromStdString(p.name()), QString::fromStdString(r.model)).arg(p.adapterElapsedMs()));
     else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
     return testResult_->text();
 }
@@ -759,6 +769,16 @@ QString ModelManager::testConnection() {
 void ModelManager::persistProvider() {
     std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
     qt::saveProviderSettings(*st, prov_);
+    // MG-483: remember the nonsecret profile (opaque id, kind, origin, model, capabilities) of a complete provider
+    // choice; incomplete settings (e.g. no model yet) register nothing. Never a key or an e-mail address.
+    if (auto profile = qt::profileFromSettings(prov_); profile && profile.value().kind != mg::ai::ProviderKind::Offline) {
+        auto reg = qt::loadProviderProfiles(*st);
+        if (reg.add(profile.value())) qt::saveProviderProfiles(*st, reg);
+    }
+}
+mg::ai::ProviderProfileRegistry ModelManager::providerProfiles() const {
+    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    return qt::loadProviderProfiles(*st);
 }
 void ModelManager::refreshProvider() {
     if (!providerKind_) return;
