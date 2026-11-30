@@ -1,0 +1,120 @@
+revision a75ee3d13c6441d8f66501be3242abeffc6967a5 + working tree (MG-277 red phase: header include/midigenesis/evolution/mutation_catalog.h and tests/unit/test_mutation_catalog.cpp before src/evolution/mutation_catalog.cpp exists)
+> cmake --preset windows-msvc
+-- Configuring done (0.6s)
+-- Generating done (14.8s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa0a7f043a17cf4b0/build/windows-msvc
+> cmake --build --preset windows-msvc-debug --target test_mutation_catalog
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa0a7f043a17cf4b0/src/CMakeLists.txt
+  1>Automatic MOC and UIC for target mg_core
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa0a7f043a17cf4b0/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa0a7f043a17cf4b0/src/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  json.cpp
+  project.cpp
+  random.cpp
+  score.cpp
+  time.cpp
+  validate.cpp
+  smf.cpp
+  scales_chords.cpp
+  voice_counterpoint_instruments.cpp
+  accompaniment_textures.cpp
+  arpeggio_extensions.cpp
+  bass_interaction.cpp
+  canonic_forms.cpp
+  catalog.cpp
+  counterpoint_expansion.cpp
+  edit.cpp
+  groove_algorithms.cpp
+  harmonic_progressions.cpp
+  integer_sequences.cpp
+  Generating Code...
+  Compiling...
+  math_engines.cpp
+  melodic_expectation.cpp
+  melody.cpp
+  melody_search.cpp
+  motif_transforms.cpp
+  percussion_composition.cpp
+  phrase_architecture.cpp
+  rhythm_arrangement.cpp
+  rhythm_grammar.cpp
+  song.cpp
+  tonal_motion.cpp
+  voice_leading.cpp
+  ai.cpp
+  provider.cpp
+  analysis.cpp
+  diversity.cpp
+  listening.cpp
+  localization.cpp
+  metric_audio.cpp
+  metric_development.cpp
+  Generating Code...
+  Compiling...
+  metric_expressive.cpp
+  metric_form.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_voice.cpp
+  structure_adherence.cpp
+  campaign.cpp
+  evolution.cpp
+  lab.cpp
+  audio.cpp
+  package.cpp
+  visual.cpp
+  arrangement.cpp
+  Generating Code...
+  Compiling...
+  ast_json.cpp
+  compiler.cpp
+  coverage.cpp
+  decompiler.cpp
+  diagnostic.cpp
+  editor.cpp
+  examples.cpp
+  exit_codes.cpp
+  format.cpp
+  lexer.cpp
+  motif.cpp
+  notation.cpp
+  parser.cpp
+  patch.cpp
+  preview.cpp
+  robustness.cpp
+  schema.cpp
+  semantic.cpp
+  timeline.cpp
+  transaction.cpp
+  Generating Code...
+  harmony.cpp
+  harmony.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa0a7f043a17cf4b0\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa0a7f043a17cf4b0/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mutation_catalog
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa0a7f043a17cf4b0/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa0a7f043a17cf4b0/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mutation_catalog.cpp
+  Generating Code...
+test_mutation_catalog.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::evo::mutationFamilyName(enum mg::evo::MutationFamily)" (?mutationFamilyName@evo@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@W4MutationFamily@12@@Z) referenced in function "private: void __cdecl TestMutationCatalog::catalogCountAndFamilies(void)" (?catalogCountAndFamilies@TestMutationCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa0a7f043a17cf4b0\build\windows-msvc\tests\test_mutation_catalog.vcxproj]
+test_mutation_catalog.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::evo::MutationOpInfo,class std::allocator<struct mg::evo::MutationOpInfo> > const & __cdecl mg::evo::mutationCatalog(void)" (?mutationCatalog@evo@mg@@YAAEBV?$vector@UMutationOpInfo@evo@mg@@V?$allocator@UMutationOpInfo@evo@mg@@@std@@@std@@XZ) referenced in function "private: void __cdecl TestMutationCatalog::boundedTime(void)" (?boundedTime@TestMutationCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa0a7f043a17cf4b0\build\windows-msvc\tests\test_mutation_catalog.vcxproj]
+test_mutation_catalog.obj : error LNK2019: unresolved external symbol "unsigned __int64 __cdecl mg::evo::mutationCatalogSize(void)" (?mutationCatalogSize@evo@mg@@YA_KXZ) referenced in function "private: void __cdecl TestMutationCatalog::catalogCountAndFamilies(void)" (?catalogCountAndFamilies@TestMutationCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa0a7f043a17cf4b0\build\windows-msvc\tests\test_mutation_catalog.vcxproj]
+test_mutation_catalog.obj : error LNK2019: unresolved external symbol "struct mg::evo::MutationOpInfo const * __cdecl mg::evo::findMutationOp(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?findMutationOp@evo@mg@@YAPEBUMutationOpInfo@12@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) referenced in function "private: void __cdecl TestMutationCatalog::catalogCountAndFamilies(void)" (?catalogCountAndFamilies@TestMutationCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa0a7f043a17cf4b0\build\windows-msvc\tests\test_mutation_catalog.vcxproj]
+test_mutation_catalog.obj : error LNK2019: unresolved external symbol "class mg::Result<struct std::pair<__int64,__int64> > __cdecl mg::evo::resolveMutationRegion(struct mg::Composition const &,struct mg::evo::MutationTarget const &)" (?resolveMutationRegion@evo@mg@@YA?AV?$Result@U?$pair@_J_J@std@@@2@AEBUComposition@2@AEBUMutationTarget@12@@Z) referenced in function "private: void __cdecl TestMutationCatalog::typedErrors(void)" (?typedErrors@TestMutationCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa0a7f043a17cf4b0\build\windows-msvc\tests\test_mutation_catalog.vcxproj]
+test_mutation_catalog.obj : error LNK2019: unresolved external symbol "bool __cdecl mg::evo::inLockedSection(struct mg::Composition const &,__int64)" (?inLockedSection@evo@mg@@YA_NAEBUComposition@2@_J@Z) referenced in function "private: void __cdecl TestMutationCatalog::typedErrors(void)" (?typedErrors@TestMutationCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa0a7f043a17cf4b0\build\windows-msvc\tests\test_mutation_catalog.vcxproj]
+test_mutation_catalog.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::evo::MutationReport> __cdecl mg::evo::applyMutation(struct mg::Composition &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,struct mg::evo::MutationTarget const &,class mg::RandomStream &)" (?applyMutation@evo@mg@@YA?AV?$Result@UMutationReport@evo@mg@@@2@AEAUComposition@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUMutationTarget@12@AEAVRandomStream@2@@Z) referenced in function "public: __cdecl `private: void __cdecl TestMutationCatalog::typedErrors(void)'::`2'::<lambda_1>::operator()(struct mg::Composition,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,struct mg::evo::MutationTarget,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)const " (??R<lambda_1>@?1??typedErrors@TestMutationCatalog@@AEAAXXZ@QEBA@UComposition@mg@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UMutationTarget@evo@4@1@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa0a7f043a17cf4b0\build\windows-msvc\tests\test_mutation_catalog.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa0a7f043a17cf4b0\build\windows-msvc\Debug\test_mutation_catalog.exe : fatal error LNK1120: 7 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa0a7f043a17cf4b0\build\windows-msvc\tests\test_mutation_catalog.vcxproj]
+exit code: 1

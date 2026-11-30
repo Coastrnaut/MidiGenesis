@@ -2,6 +2,7 @@
 #include <cstdio>
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/evolution/mutation_catalog.h"
 #include "midigenesis/midi/smf.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -31,6 +32,17 @@ int main() {
     CHECK(back.value().tracks.size() == 1);
     CHECK(back.value().tracks[0].notes.size() == 8);
     CHECK(back.value().timeMap.microsAt(0) == mg::TempoChange::microsFromBpm(128.0));
+    // MG-277: the mutation catalog is part of the Qt-free core.
+    CHECK(mg::evo::mutationCatalogSize() >= 50);
+    {
+        mg::Composition m = c;
+        mg::RandomStream rng(1);
+        mg::evo::MutationTarget target;
+        target.track = 0;
+        auto r = mg::evo::applyMutation(m, "expression.velocity_down", target, rng);
+        CHECK(r.ok());
+        CHECK(m.tracks[0].notes[0].velocity == 72);
+    }
     std::puts("core_standalone_check: OK (mg_core linked without Qt)");
     return 0;
 }
