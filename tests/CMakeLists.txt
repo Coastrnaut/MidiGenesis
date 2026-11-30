@@ -512,6 +512,19 @@ if(Python3_FOUND)
     add_test(NAME governance.workspace_envelope_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.py"
              $<TARGET_FILE:workspace_envelope_core_check> "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
+
+    # MG-315: Round 3 evaluation protocol (owner walkthroughs, optional consenting sessions, accessibility, local
+    # instrumentation); rejects automation or owner walkthroughs presented as participant research.
+    add_test(NAME governance.evaluation_protocol COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/evaluation_protocol_check.py")
+    set_tests_properties(governance.evaluation_protocol PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol: OK")
+    add_test(NAME governance.evaluation_protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evaluation_protocol_check.py")
+    set_tests_properties(governance.evaluation_protocol_negative PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol selftest: all [0-9]+ defects detected")
+    # MG-495: provider privacy notice and review (recipients, unknown retention, no unattributed blanket privacy or
+    # zero-retention claims) and its negative self-test.
+    add_test(NAME governance.provider_privacy COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/provider_privacy_check.py")
+    set_tests_properties(governance.provider_privacy PROPERTIES PASS_REGULAR_EXPRESSION "provider privacy: OK")
+    add_test(NAME governance.provider_privacy_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_provider_privacy_check.py")
+    set_tests_properties(governance.provider_privacy_negative PROPERTIES PASS_REGULAR_EXPRESSION "provider privacy selftest: all [0-9]+ defects detected")
     # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
     # pending features are listed as next actions and only integrity errors fail)
     add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")

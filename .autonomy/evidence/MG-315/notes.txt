@@ -1,0 +1,19 @@
+MG-315 Evaluation protocol - agent notes (2026-11-30, worktree branch from main a52d4c0)
+
+Kind: research/design + governance checker. No C++ or src/ change.
+Deliverables: docs/round3/evaluation/protocol.md (W1..W8, record form, evidence classes, optional consenting
+session, accessibility checks A1..A8, local instrumentation, owner decisions OD-E1..E3, forbidden wording),
+docs/round3/evaluation/records/README.md, docs/round3/research/evaluation-protocol.md,
+scripts/evaluation_protocol_check.py, tests/scripts/test_evaluation_protocol_check.py (25 planted defects),
+CTest governance.evaluation_protocol + governance.evaluation_protocol_negative.
+Sources S410..S413 (WCAG 2.2, Narrator guide, Accessibility Insights for Windows, NN/g thinking aloud), read-only fetches.
+scripts/research_check.py: same hunk as the unmerged MG-304 branch (Round 3 informs IDs, hci/accessibility/daw-practice
+categories) so the register accepts MG-315; identical change should merge cleanly with that branch.
+
+Evidence: red.log (self-test before checker/protocol: exit 1), green-*.log (checker OK 8 walkthroughs/0 records/8
+checks; self-test 25/25; research register OK; research_check unit tests 28 OK), ctest log added after the one
+Release configure+build.
+Spec Kit: specify, clarify (5 autonomous defaults), plan, checklist (evidence-integrity.md, 22 items unchecked),
+tasks (14), analyze (0 critical/high; G1 fixed by FR-015), implement, converge (converged: no new tasks; T014 is the
+ctest/evidence step). requirements.md 16 items left unchecked for the lead.
+No human result observed or claimed: every walkthrough, accessibility check and session is pending.

@@ -1924,6 +1924,124 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Informs: MG-308
 
 
+### Round 3 evaluation protocol (MG-315) (4)
+
+Round 3 entries carry the extra fields method, alternatives and test and inform Round 3 features only.
+
+**S410** W3C Accessibility Guidelines Working Group (eds. Alastair Campbell, Chuck Adams, Rachael Bradley Montgomery, Michael Cooper, Andrew Kirkpatrick) (2024). *Web Content Accessibility Guidelines (WCAG) 2.2*. W3C Recommendation REC-WCAG22-20241212. No DOI; <https://www.w3.org/TR/WCAG22/>. Accessed 2026-11-30; verification: official page (One read-only fetch of the W3C Recommendation on 2026-11-30 (status and date block; success criteria 1.4.1, 1.4.3, 1.4.11, 2.1.1, 2.4.7, 2.4.11 read; the remainder of the long page was not read)).
+
+- Claim (Status of this document (12 December 2024); SC 1.4.1 Use of Color; SC 1.4.3 Contrast (Minimum); SC 1.4.11 Non-text Contrast; SC 2.1.1 Keyboard; SC 2.4.7 Focus Visible; SC 2.4.11 Focus Not Obscured (Minimum)): Text needs a contrast ratio of at least 4.5:1 (3:1 for large text); visual information identifying UI components, their states and needed graphics needs at least 3:1 against adjacent colours; colour must not be the only means of conveying information; all functionality must be operable by keyboard; keyboard focus must be visible and not entirely hidden by author content.
+- Method: Consensus W3C standard; normative success criteria with testable thresholds; not an empirical study.
+- Limitations / opposing findings: Written for web content; applied to a native Qt Widgets desktop application only as design targets, never as a conformance claim. Numeric thresholds do not establish that real users with disabilities can complete the tasks; only manual review with assistive technology approaches that.
+- Provenance / licence: W3C document cited and paraphrased; no normative text copied.
+- Decision (design hypothesis): MG-315 accessibility checks A1..A8 use these criteria as thresholds and name the evidence class for each (computed contrast is automation; Narrator and keyboard observation are owner walkthrough).
+- Alternatives: Windows high-contrast and Microsoft Learn accessibility guidance only (no single numeric contrast target); Section 508 (references WCAG 2.0 AA, older).
+- Test: python -I scripts/evaluation_protocol_check.py requires each accessibility check to cite S410 or S411/S412, carry an evidence class and a pending result (CTest governance.evaluation_protocol).
+- Informs: MG-315
+
+**S411** Microsoft Corporation (2026 (living page; no update date shown)). *Complete guide to Narrator*. Microsoft Support, Windows accessibility. No DOI; <https://support.microsoft.com/en-us/windows/complete-guide-to-narrator-e4397a0d-ef4f-b386-d8ae-c172f109bdb1>. Accessed 2026-11-30; verification: official page (One read-only fetch of the guide's landing page on 2026-11-30; chapter list and basic commands read; individual chapter pages were not opened).
+
+- Claim (Landing page summary; Chapter 1 Introducing Narrator; Chapter 2 Narrator basics; Chapter 3 Using scan mode; Chapter 5 Navigation): Narrator starts with Ctrl + Windows logo key + Enter; the Narrator key is Caps Lock or Insert by default (configurable); scan mode is toggled with Narrator + Spacebar and then navigated with the arrow keys; views are changed with Narrator + Page Up/Page Down.
+- Method: Vendor user documentation; no study.
+- Limitations / opposing findings: Living page; the excerpt read did not state the exit command explicitly, so the protocol only cites the start command and the toggle. Narrator behaviour differs between Windows builds; an owner check on one machine is one observation, not a compatibility claim.
+- Provenance / licence: Microsoft documentation cited and paraphrased.
+- Decision (design hypothesis): Owner Narrator walkthrough steps (W7, A5..A6) use only these documented commands and record the Windows build observed.
+- Alternatives: NVDA or JAWS screen readers (third-party installs; not required); UI Automation inspection only (no speech output).
+- Test: Checker requires the Narrator checks to cite S411 and keep evidence class owner-walkthrough with result pending until observed.
+- Informs: MG-315
+
+**S412** Microsoft Corporation (2026 (living page; no update date shown)). *Accessibility Insights for Windows: overview (Live Inspect, FastPass, Troubleshooting)*. accessibilityinsights.io documentation. No DOI; <https://accessibilityinsights.io/docs/windows/overview/>. Accessed 2026-11-30; verification: official page (One read-only fetch of the overview page on 2026-11-30; the tool was not downloaded or run).
+
+- Claim (Sections 'What's Accessibility Insights for Windows?' (Live Inspect, FastPass, Troubleshooting)): The tool offers Live Inspect of UI Automation properties, FastPass (automated checks covering more than 60 requirements plus a tab-stops test for missing tab stops, keyboard traps and wrong tab order) and troubleshooting tools including a contrast checker.
+- Method: Vendor tool documentation; no study.
+- Limitations / opposing findings: FastPass targets common high-impact issues and is not a complete audit; the tab-stops test is manual. Installing it is an owner choice (no automatic download by MidiGenesis or agents). Results of the tool are automation evidence, not human evaluation.
+- Provenance / licence: Documentation cited and paraphrased; tool not redistributed.
+- Decision (design hypothesis): Optional owner-run FastPass is listed as an automated evidence class item (A8), never as a walkthrough or participant result.
+- Alternatives: Qt QAccessible unit tests inside the project (preferred automation, owned by MG-308/MG-540); Windows Inspect.exe from the SDK.
+- Test: Checker requires A8 to carry evidence class automated and cite S412.
+- Informs: MG-315
+
+**S413** Jakob Nielsen (Nielsen Norman Group) (2012). *Thinking Aloud: The #1 Usability Tool*. nngroup.com articles (published 2012-01-15). No DOI; <https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/>. Accessed 2026-11-30; verification: official page (One read-only fetch of the article on 2026-11-30).
+
+- Claim (Article sections defining the method, its benefits and its downsides): Thinking aloud asks a representative user to perform representative tasks while verbalising their thoughts, with the facilitator mostly silent; a handful of users finds the most important problems; prompts can bias behaviour and the method does not support detailed statistics.
+- Method: Practitioner essay summarising long industry experience; not a controlled study.
+- Limitations / opposing findings: Practitioner guidance, not peer reviewed; small-sample qualitative findings cannot support statistical or generalised claims; participants may filter remarks; the setting is unnatural.
+- Provenance / licence: Article cited and paraphrased; one short phrase not quoted.
+- Decision (design hypothesis): The optional consenting human session uses thinking aloud, reports only qualitative observations with n stated, and is never required by any gate.
+- Alternatives: Formal controlled user study with statistics (rejected: owner decision, no participant study); questionnaires such as SUS (not meaningful at n=1).
+- Test: Checker rejects participant sessions without a consent record and any wording presenting owner walkthroughs or automation as participant research.
+- Informs: MG-315
+
+### Round 3 provider privacy review (MG-495) (6)
+
+Round 3 entries carry the extra fields method, alternatives and test and inform Round 3 features only.
+
+**S414** Anthropic (2026 (living page; no update date shown)). *API and data retention (Claude Platform documentation)*. platform.claude.com documentation, Manage Claude. No DOI; <https://platform.claude.com/docs/en/manage-claude/api-and-data-retention>. Accessed 2026-11-30; verification: official page (One read-only fetch of the full page on 2026-11-30 for MG-495 (re-verification of the page first registered as S072 for MG-179)).
+
+- Claim (Introduction (processor per platform); 'How Anthropic approaches data retention'; 'Legacy zero data retention'; 'Model-specific data retention requirements'; 'Feature eligibility' tables (Structured outputs, Batch processing, Files API, MCP connector, Code execution); 'Retention regardless of arrangement'): Anthropic states that retained data is not used for model training without express permission; conversation content is not retained by default except for designated Covered Models, which require 30-day retention; Legacy ZDR is an arrangement requested through sales and applies per organization; structured-output JSON schemas are cached up to 24 hours since last use; stateful features (Batch 29 days, Files API until deleted, code execution containers up to 30 days, MCP connector standard policy) are outside ZDR; regardless of arrangement, data may be retained where required by law or when flagged by trust and safety systems, inputs and outputs for up to 2 years. On Amazon Bedrock and Google-managed Google Cloud the cloud provider is the processor.
+- Method: Vendor documentation read in full; statements paraphrased with section locators; no request to the API was made.
+- Limitations / opposing findings: Living page that changes with products and models (Covered Models list was new compared with the MG-179 reading); it defers standard commercial retention to a separate privacy article (S415) and states that the contract governs. Which arrangement applies to a given user's organization is unknown to MidiGenesis.
+- Provenance / licence: Anthropic documentation cited and paraphrased; nothing copied beyond short field names.
+- Decision (design hypothesis): The Claude notice discloses Anthropic as recipient, names the facts above as Anthropic statements with this source ID and date, and states that the retention for a given request is unknown to MidiGenesis (depends on model, features and account arrangement). No zero-retention or blanket privacy claim.
+- Alternatives: Quote only the in-app MG-179 disclosure (stale wording, omits Covered Models naming and the commercial 30-day article); link only without facts (less useful to users).
+- Test: python -I scripts/provider_privacy_check.py requires S414 cited in the Claude notice and rejects blanket claims unless quoted with a source ID (CTest governance.provider_privacy).
+- Informs: MG-495
+
+**S415** Anthropic (2026 (article states Updated July 1, 2026)). *How long do you store my organization's data? (commercial data retention article)*. Anthropic Privacy Center (privacy.claude.com). No DOI; <https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data>. Accessed 2026-11-30; verification: official page (One read-only fetch on 2026-11-30, followed from the S414 page link to the commercial data retention policy).
+
+- Claim (Sections 'Standard Retention Timeframe', 'Usage Policy Violations', 'Feedback Data'; header 'Updated'): For API customers Anthropic states inputs and outputs are deleted from its backend within 30 days of receipt or generation, except where the customer uses a service with longer retention (such as the Files API), agrees other terms (such as zero data retention), for Usage Policy enforcement or legal compliance; flagged inputs and outputs may be kept up to 2 years and classification scores up to 7 years; feedback data is kept 5 years; data may be anonymised and kept longer where the contract allows.
+- Method: Vendor policy article read in full; paraphrased.
+- Limitations / opposing findings: Its 30-day default reads differently from S414's 'not retained by default' wording; MidiGenesis cannot resolve which applies to a given organization and model, so both statements are disclosed and the effective retention is labelled unknown. Living article; contract terms prevail.
+- Provenance / licence: Anthropic article cited and paraphrased.
+- Decision (design hypothesis): Disclose the commercial 30-day statement next to S414 and label effective retention unknown; never summarise as zero retention.
+- Alternatives: Rely on S414 alone (omits the 30-day statement and the 7-year classification score retention).
+- Test: Checker requires S415 cited in the Claude notice and the phrase 'unknown' for effective retention.
+- Informs: MG-495
+
+**S416** Anthropic (2026 (living terms; effective on first acceptance or access per preamble)). *Commercial Terms of Service*. anthropic.com legal. No DOI; <https://www.anthropic.com/legal/commercial-terms>. Accessed 2026-11-30; verification: official page (One read-only fetch on 2026-11-30; sections B, C and E read).
+
+- Claim (Section B (Customer Content), Section C (Data Processing Addendum reference), Sections E.1-E.2 (confidentiality); preamble (effective date)): Under the commercial terms the customer retains rights to inputs and owns outputs as far as law permits; Anthropic may not train models on customer content from the services; customer content is treated as the customer's confidential information and processed under Anthropic's Data Processing Addendum.
+- Method: Terms read and paraphrased; not legal advice.
+- Limitations / opposing findings: Applies to the user's own agreement with Anthropic, which MidiGenesis does not see; consumer plans and other agreements differ; the DPA itself was not read. License and terms facts, not legal advice.
+- Provenance / licence: Terms cited and paraphrased.
+- Decision (design hypothesis): The notice states that requests are governed by the user's own agreement with Anthropic, summarises the training and ownership terms as Anthropic statements, and tells users to check their own terms.
+- Alternatives: Consumer terms (not applicable to API keys); no terms summary (users lack context).
+- Test: Checker requires S416 cited in the Claude notice.
+- Informs: MG-495
+
+**S417** LM Studio (Element Labs) (living document). *LM Studio: Offline Operation*. lmstudio.ai/docs. No DOI; <https://lmstudio.ai/docs/app/offline>. Accessed 2026-11-30; verification: official page (One read-only fetch on 2026-11-30).
+
+- Claim (Sections 'Using downloaded LLMs', 'Running a local server', 'Searching for models', 'Downloading runtimes', 'Checking for app updates'): LM Studio states that with downloaded models chats and document processing stay on the device and the local server works without internet; network requests are made for model search and catalog details, model and runtime downloads, and update checks at launch on Windows and macOS.
+- Method: Vendor documentation read; paraphrased.
+- Limitations / opposing findings: Vendor statement about its own app, not verified by traffic inspection in this feature; it describes LM Studio only, not other servers on the same port or proxies; plugins/MCP features are covered separately (S419).
+- Provenance / licence: Documentation cited and paraphrased.
+- Decision (design hypothesis): The local notice attributes 'chat data stays on the device' to LM Studio (S417) rather than stating it as a MidiGenesis guarantee, and lists LM Studio's own outbound network activity.
+- Alternatives: Claim local equals private (rejected: blanket claim); packet capture by the owner (optional future evidence, not performed).
+- Test: Checker requires S417 cited in the local notice and rejects unquoted blanket local-privacy claims.
+- Informs: MG-495
+
+**S418** LM Studio (Element Labs) (living document). *LM Studio: Serve on Local Network*. lmstudio.ai/docs (developer, core, server). No DOI; <https://lmstudio.ai/docs/developer/core/server/serve-on-network>. Accessed 2026-11-30; verification: official page (One read-only fetch on 2026-11-30; the server overview page https://lmstudio.ai/docs/developer/core/server was also read).
+
+- Claim (Section 'Serve on Local Network' and its 'Heads Up' callout): Enabling Serve on Local Network makes the API server reachable by other devices and binds it to a non-localhost address (CLI: lms server start --bind 0.0.0.0); LM Studio warns that binding beyond 127.0.0.1 exposes the server and recommends enabling authentication.
+- Method: Vendor documentation read; paraphrased.
+- Limitations / opposing findings: The page does not state the default explicitly (localhost-only is implied); the default port is not stated on the pages read (MidiGenesis uses 1234 from LM Studio examples, S078).
+- Provenance / licence: Documentation cited and paraphrased.
+- Decision (design hypothesis): The local notice tells users that a server reachable on the network can receive requests from other devices and that a LAN profile sends data to that other computer; MidiGenesis does not change LM Studio settings.
+- Alternatives: Ignore LAN mode (rejected: MidiGenesis supports approved local-network profiles).
+- Test: Checker requires S418 cited in the local notice.
+- Informs: MG-495
+
+**S419** LM Studio (Element Labs) (living document). *LM Studio: Server Settings*. lmstudio.ai/docs (developer, core, server). No DOI; <https://lmstudio.ai/docs/developer/core/server/settings>. Accessed 2026-11-30; verification: official page (One read-only fetch on 2026-11-30).
+
+- Claim (Sections 'Server Port', 'Serve on Local Network', 'Enable CORS', 'Require Authentication', 'Allow Per-Request MCPs', 'Allow Calling Servers from mcp.json'): Server settings include the port, Serve on Local Network, CORS, just-in-time model loading, Require Authentication (API tokens), Allow Per-Request MCPs (clients may use remote MCP servers not in mcp.json for the duration of a request) and Allow Calling Servers from mcp.json (can expose file systems or private data; requires authentication).
+- Method: Vendor documentation read; paraphrased.
+- Limitations / opposing findings: Does not document request logging or retention of prompts by the server; defaults are not stated for every setting. MidiGenesis does not send MCP fields, but other clients or server-side configuration could route data elsewhere.
+- Provenance / licence: Documentation cited and paraphrased.
+- Decision (design hypothesis): The local notice states that LM Studio settings such as MCP integrations can forward data to other services and that what the local server logs or keeps is unknown to MidiGenesis.
+- Alternatives: State that loopback requests never leave the computer (rejected: the server, a proxy or MCP settings may forward them).
+- Test: Checker requires S419 cited in the local notice and 'unknown' retention for local servers.
+- Informs: MG-495
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
