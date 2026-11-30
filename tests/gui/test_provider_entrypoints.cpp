@@ -5,6 +5,7 @@
 #include <QCheckBox>
 #include <QDir>
 #include <QFile>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <map>
@@ -14,6 +15,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/providersettings.h"
 #include "provider_studio.h"
 
@@ -226,6 +228,27 @@ private slots:
         QCOMPARE(rec.entries(), std::vector<std::string>{"composer_session"});
         QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "consent_gate"}));
         QVERIFY2(p->providerModeText().contains("mock-claude"), qPrintable(p->providerModeText()));
+    }
+    void routingTableIsLoadedAndExposed() {  // MG-484: persisted per user, loaded by the window (no editing UI yet)
+        QTemporaryDir d;
+        const auto o = opts(d);
+        const auto profile = mg::ai::makeProviderProfile(mg::ai::ProviderKind::LocalCompatible, "http://127.0.0.1:1234/v1", "qwen/qwen3.8-27b", {});
+        QVERIFY(profile.ok());
+        {
+            QSettings s(o.settingsFile, QSettings::IniFormat);
+            mg::orch::RoutingTable t;
+            QVERIFY(t.setRole("percussion_specialist", mg::orch::RouteTarget::profile(profile.value().id)).ok());
+            qt::saveRoutingTable(s, t);
+        }
+        MainWindow w(o);
+        const auto sel = w.routingTable().select("percussion_specialist", "verse.drums");
+        QVERIFY(sel.ok());
+        QCOMPARE(QString::fromStdString(sel.value().target.profileId), QString::fromStdString(profile.value().id));
+        QVERIFY(w.routingTable().select("melody_specialist", "x").value().target.offline);  // default offline
+        // The routed profile is not configured on this computer: resolution reports it missing, never substitutes.
+        const auto res = mg::ai::resolveReferences({mg::ai::referenceTo(profile.value())}, w.providerProfiles());
+        QCOMPARE(res.missing.size(), std::size_t(1));
+        QVERIFY(w.providerProfiles().find(mg::ai::offlineProviderProfile().id) != nullptr);
     }
 };
 
