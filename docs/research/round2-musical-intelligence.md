@@ -110,6 +110,35 @@ Start with existing 118 strategy registry entries and exact fixture hashes. New 
 - **MG-275 Metric catalog target:** Register at least 100 distinct meaningful metrics total after dedup, with formula, bounds, direction, confidence, source and tests. Gate: Count unique IDs and coverage; metric estimates not claims of quality.
 - **MG-276 Evaluation visualization:** Add self-similarity heatmap, tension/energy curves, per-track metric breakdown and candidate differences. Gate: Qt model and rendered plot tests; export JSON/CSV.
 
+## Genre profile evidence (MG-250)
+
+Before: 10 MG-060 presets. After: 52 profiles (10 historical unchanged + 42 new: electronic 10, acoustic 6, jazz 7,
+classical 7, ambient 4, experimental 6, popular 2), each composable by id with existing engines only
+(`include/midigenesis/generators/genre_profiles.h`, user table in `docs/guides/genre-profiles.md`). Parameters are
+generic, widely taught conventions; each profile records which existing register entries inform it (S001 species
+counterpoint, S017 classical form, S020 syncopation/groove, S021 timelines, S048 chorale harmonisation, S049 jazz
+tune forms, S052 stochastic composition, S053 L-systems, S054 cellular automata, S055 1/f noise, S058/S059 process
+music) and labels everything else "general practice convention". No artist, composer, work or recording is named
+or modelled; no stylistic authenticity or listening outcome is claimed. No new sources were fetched (offline run).
+Distinctness: a 12-field categorical descriptor (family, metre, tempo band, groove@amount, grammar, key mode, bars
+per chord, form signature, role set, drum, bass and melodic engines) must differ in at least 4 fields for every
+pair involving a new profile (frozen historical pair classical~piano_solo differs in 3: documented exception);
+`test_genre_profiles` recomputes it independently and reports the closest pairs. Profiles are a static,
+explicitly selected parameter table.
+
+## Arrangement template evidence (MG-251)
+
+Before: 8 MG-060 form templates (label:bars only). After: 108 templates (8 historical unchanged + 100 new: song 16,
+dance 18, jazz 12, classical 16, score 10, ambient 10, folk 8, experimental 10) in 11 metres (2/4, 3/4, 4/4, 5/4,
+7/4, 6/8, 7/8, 9/8, 11/8, 12/8, 13/8), each with aliases, nominal tempo, a declared 1..20-minute window, and
+sections with bars, energy and roles (`include/midigenesis/generators/arrangement_templates.h`, user table in
+`docs/guides/arrangement-templates.md`). Durations are computed (bars x metre / tempo) and must fall inside the
+declared window; 31 first drafts failed that check and were corrected before implementation. Structural distance
+(section-type edit distance, beat ratio, metre, energy curve) is at least 0.10 for every pair involving a new
+template. Forms are generic, widely taught conventions informed by existing register entries (S017, S001, S048,
+S049, S020, S021, S052, S053, S054, S055, S059, S062) or labelled "general practice convention"; no song-specific
+structure is reproduced and no listening outcome is claimed. No new sources were fetched (offline run).
+
 ## Benchmark experiment
 Freeze 10 genre prompts from round 1 and add stratified new prompts (short motifs, 32-bar forms, five-minute songs, odd meter, harmonic constraints, sparse ambience, dense groove, locked revision), split development/holdout by seed and prompt. A offline baseline, B expanded algorithmic, C local Qwen MGL, D Claude MGL direct, E Claude tool orchestration, F E + critic/evolution. Use fixed candidate budgets and matched playback, report prompt adherence, hard validity, metric distributions, novelty, listening preference, token/cost/latency and errors. Keep original source and separate real-model runs from mocks. No superiority claim until observed.
 
