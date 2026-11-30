@@ -8,6 +8,7 @@
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/critique_iteration.h"
 #include "midigenesis/orchestration/counterpoint_specialist.h"
 #include "midigenesis/orchestration/expression_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
@@ -434,6 +435,16 @@ int main() {
         CHECK(fresh.state->current()->contentRevision == before);
         CHECK(!coord.log().entries().empty() && coord.log().entries().back().event == "status");
         CHECK(orch::builtinRoleProfiles().size() >= 20);
+
+        // MG-219: a bounded critique iteration on a private copy leaves the shared state unchanged
+        orch::IterationOptions io;
+        io.maxRounds = 2;
+        io.critic.flagThreshold = 0.05;
+        const auto it = orch::iterateCritique(*fresh.state->current(), io);
+        CHECK(it.ok());
+        CHECK(it.rounds.size() <= 2);
+        CHECK(it.stop != orch::IterationStop::None);
+        CHECK(fresh.state->current()->contentRevision == before);
     }
 
     std::printf("orchestration_check: OK\n");

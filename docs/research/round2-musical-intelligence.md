@@ -365,3 +365,9 @@ article text was read; equations are mathematics and were implemented independen
   proposals untouched by an approved change are re-staged. Budgets bound steps, provider calls, tokens, proposals and
   findings; the run log is bounded and redacted. Parallel analysis runs offline; provider calls stay sequential,
   following the tool-use guidance of disabling parallel tool use initially (S069). The rules are internal policy.
+- **MG-219 Critique iteration**: bounded critique -> revise rounds on a private copy (MG-216 critic, MG-217 minimal
+  patches); a round is accepted only when the measured finding load (sum of |deviation|) drops by the margin without
+  more findings, otherwise it rolls back; stops at the round limit, stagnation, no finding or candidate, provider or
+  time budget, or cancellation. Every round is traceable (before/after revisions and measurements) and any accepted
+  round is a reproducible rollback proposal through MG-202. The internal critic is a feedback mechanism, not a
+  self-certified judgment (S036); accepted rounds are candidates for audition, not quality claims (S063).
