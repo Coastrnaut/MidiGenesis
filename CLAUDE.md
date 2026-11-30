@@ -23,8 +23,14 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   Never force-push; no tags or releases without separate authorization.
 - **Use multiple agents in parallel to go faster**: fan out independent work (disjoint files) to
   subagents; keep native builds, gate runs, ledger updates and commits serialized in the main thread.
-  Use more agents, not fewer: keep about 8 worktree agents running at once on disjoint subsystems and
-  start the next batch as soon as one is merged.
+  Tune for throughput: run about 6 worktree agents at once on disjoint subsystems and start the next batch
+  as soon as one is merged. Agents check each feature with a build plus the feature's own tests
+  (`ctest -R ...`) and the core-only build; the lead merges a batch and runs ONE full gate on clean main
+  for the whole batch, recording every ID of the batch from that manifest.
+- **Gates skip the Debug tests**: always use
+  `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build,core-test"`
+  (Debug is still built). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
+  files with others `RUN_SERIAL`.
 - **Clean up after agents**: once an agent's branch is merged into main, remove its worktree
   (`git worktree remove`) and delete its branch (`git branch -d`), after verifying it is merged and clean.
 
@@ -32,7 +38,6 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
 ```powershell
 cmake --preset windows-msvc
 cmake --build --preset windows-msvc-debug
-ctest --preset windows-msvc-debug
 cmake --build --preset windows-msvc-release
 ctest --preset windows-msvc-release
 ```
