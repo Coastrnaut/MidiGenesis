@@ -17,6 +17,19 @@ instruction, not owner approvals.
 
 - Q: Which model? → A: None: no model is approved or configured, so the feature is blocked; the offline fallback is validated.
 
+### Session 2026-11-30
+
+- Note: round-2 scope (MG-138) removed the optional neural backend; the "hybrid" path is now the LLM
+  planner (structured plan with bounded repair and offline fallback, MG-173/178) composed by the offline
+  engine, compared with the algorithmic baseline for the same brief and seed.
+- Note: real evidence was recorded with the owner's local model on 2026-11-30. Owner approvals given in chat
+  that day: run MG-128 with the local model; model `qwen/qwen3.8-27b` loaded in LM Studio at
+  `http://127.0.0.1:1234` (OpenAI-compatible); license apache-2.0 on the official Hugging Face card
+  `Qwen/Qwen3.8-27B` (verified by the lead); loopback calls only, no remote host, no API keys, no Claude
+  calls, no downloads. Result: model identity and runtime recorded; all three plans were schema-valid but
+  rejected semantically (invented engine ids), so every brief fell back offline (evidence:
+  `.autonomy/evidence/MG-128/real-run/20261130T180734Z/`). The earlier "no model, blocked" answer is superseded.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - End-to-end hybrid composition (Priority: P1)
