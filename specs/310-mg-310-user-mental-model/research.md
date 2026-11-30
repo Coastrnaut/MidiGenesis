@@ -5,9 +5,9 @@
 - Rationale: mental models come from other products and resist change (S384); match the users' language and keep consistency (S380 heuristics 2 and 4).
 - Alternatives: technical terms from the storage design (revision token, branch head, attempt) as labels — rejected for the UI; "revision" kept because the header must show a durable revision, defined plainly.
 
-## R2 AI material is explicitly not yet accepted (S385, S386)
+## R2 AI material is explicitly not yet accepted (S327, S310)
 - Decision: separate "candidate" (any generated result kept) from "proposal" (a candidate offered for your review, with compare/accept/reject) and "alternative" (a kept option you can audition), and "draft" (not yet accepted) from "accepted".
-- Rationale: co-creation users benefit from multiple alternatives and steering, and can be overwhelmed by unscoped output (S385); human-AI guidelines require making clear what the system did and enabling correction (S386).
+- Rationale: co-creation users benefit from multiple alternatives and steering, and can be overwhelmed by unscoped output (S327); human-AI guidelines require making clear what the system did and enabling correction (S310).
 
 ## R3 Today's labels (source at e637254)
 - "Composer session", "Composer workbench", "Variations", "Make variations", "Jobs", "Models", "Provider studio", "Quality", "Evaluation", "Library", "MGL plan", "Generators", window title " *" dirty marker, status bar "Ready. Offline algorithmic engine; no network used.", recovery prompt "A recovery journal was found...". Mapping to Studio 2.0 labels is in the glossary; verify against the MG-302 inventory when merged.

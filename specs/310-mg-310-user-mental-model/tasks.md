@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Confirm sources S380, S384, S385, S386 are registered with MG-310 in docs/research/sources.json (done in MG-309 setup) and run `python -I scripts/research_check.py`
+- [X] T001 Confirm sources S380, S384, S327, S310 are registered with MG-310 in docs/research/sources.json (done in MG-309 setup) and run `python -I scripts/research_check.py`
 
 ## Phase 2: User Story 1 - One plain word per idea (P1)
 

@@ -1,0 +1,17 @@
+MG-308 Accessibility research - agent evidence (worktree agent, not a lead gate)
+source base: 2321eb7 + MG-308 changes
+deliverable: docs/round3/research/accessibility.md: 23-item native desktop checklist (WCAG 2.2 via WCAG2ICT plus
+  Windows high contrast, reduced motion, Narrator and UIA items) with measurable criteria, Qt mapping, labelled
+  Automated:/Manual: tests and owning features; 13-row contrast table computed from src/gui theme constants.
+key computed results (calculations, not screen measurements): dark and high-contrast theme text pairs 5.30:1 to
+  21.00:1 (meet 4.5:1); velocity-dependent note fills fall below the 3:1 graphics target below velocity 116 (dark)
+  and 20 (high contrast); high-contrast locked note at velocity 1 is 2.65:1.
+sources added: S335 WCAG 2.2 (full text), S336 WCAG2ICT 2025 note (1.4.3/2.4.13 text not read), S337-S339 Qt docs
+  (6.12), S340 UIA overview, S341 Narrator guide, S342 high contrast parameter, S343 contrast themes,
+  S344 Accessibility Insights. Read-only fetches 2026-11-30.
+checker: MG-308 profile recomputes every ratio with the WCAG formula (+/-0.01), checks meets/below, verifies colour
+  source path:line evidence, requires 17 WCAG criteria and platform sources S339/S341/S342, >= 20 items, labelled tests.
+tests (green.log): round3 MG-304..MG-308 OK; self-test 38 tests OK; research_check OK; test_research_check OK.
+red phase (red.log): 1 failure, 4 errors before the profile and note existed.
+not performed: Narrator, Accessibility Insights and Windows contrast-theme reviews (manual, MG-540).
+native builds and ctest for the batch: .autonomy/evidence/MG-304/native-checks.log (research.round3_* pass in Release and core-only presets).

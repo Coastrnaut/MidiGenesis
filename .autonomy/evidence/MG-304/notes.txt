@@ -1,0 +1,18 @@
+MG-304 Human-AI guidelines - agent evidence (worktree agent, not a lead gate)
+source base: e637254 (main) + MG-304 changes
+deliverable: docs/round3/research/human-ai-guidelines.md (G1..G18 traceability matrix, trade-offs, limits, evidence status)
+sources added: S310 (Amershi et al. CHI 2019, full text via author-hosted camera-ready; ACM page HTTP 403, not read),
+  S311 (HAX Toolkit Design Library entries, official page), S312 (HAX Toolkit guidelines overview, official page;
+  Workbook/Playbook content not read). All fetched read-only on 2026-11-30; nothing downloaded into the repo.
+  Note: the WebFetch tool cached the MSR camera-ready PDF in the agent's tool-results folder outside the repository;
+  it is not committed.
+tooling: scripts/research_check.py now accepts Round 3 informs IDs MG-302..MG-581 and categories hci, accessibility,
+  daw-practice (feature_map coverage unchanged at MG-137..MG-301, 165/165).
+  scripts/round3_research_check.py (new, shared by MG-304..MG-308) + tests/scripts/test_round3_research_check.py.
+tests (green.log): research_check OK (133 sources), test_research_check 30 tests OK,
+  round3 MG-304 OK (18/18 guidelines traced, 3 sources cited), self-test 17 tests OK,
+  ctest -R research (Release preset, configure only needed for Python tests) 5/5 passed.
+red phase (red.log): both test files failed before the register extension and the note existed.
+honesty: every matrix row is "planned" or "partially present (baseline)" with an existing path; no observed user
+  evidence; owner-walkthrough tests are optional and owner-only.
+native builds and ctest: see native-checks.log (Debug, Release, core-only builds exit 0 with 0 compiler warnings; research tests pass in Release and core presets; quality_gate failures are pre-existing at e637254).

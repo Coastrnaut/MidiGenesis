@@ -28,7 +28,7 @@ of `docs/round3/ux/trust-language.md` fresh. Negative self-test seeds each rule.
 |---|---|
 | V | Pass: red-phase log, negative self-test for each rule. |
 | VI | Pass: the feature exists to forbid unsupported claims (saved, completed, listened, cost). |
-| VII | Pass: S380, S385, S386, S396, S397, S398 registered. |
+| VII | Pass: S380, S327, S310, S396, S397, S398 registered. |
 | Studio 2.0 | Pass: sticky save failures, paused paid requests, no automatic resend, no automatic network on reopen (constitution "Studio 2.0"). |
 
 Post-design re-check: pass.

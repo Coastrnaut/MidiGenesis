@@ -1,0 +1,30 @@
+## source base: ff03555395adab348e52ad551ff7bb33a31bdc4f + MG-305 working tree
+## research_check
+OK: 138 sources, 165/165 features covered (140 by source, 25 by rationale)
+exit 0
+## round3_research_check --feature all
+round3 research MG-304: OK (18/18 guidelines traced, 3 sources cited)
+round3 research MG-305: OK (17 findings, 18/18 heuristics assessed, 5 sources cited)
+exit 0
+## test_round3_research_check
+Ran 25 tests in 3.483s
+System.Management.Automation.RemoteException
+OK
+exit 0
+## test_research_check
+Ran 30 tests in 2.328s
+System.Management.Automation.RemoteException
+OK
+exit 0
+## ctest --preset windows-msvc-release -R research
+    Start 274: research.round3_mg304
+1/5 Test #274: research.round3_mg304 ..................   Passed    0.09 sec
+2/5 Test #272: governance.research_backlog ............   Passed    0.19 sec
+3/5 Test #273: governance.research_backlog_negative ...   Passed    1.89 sec
+4/5 Test #271: governance.research_register ...........   Passed    2.88 sec
+5/5 Test #275: research.round3_negative ...............   Passed    4.18 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   4.24 sec
+exit 0

@@ -16,7 +16,7 @@ Status: design copy; the GUI does not show these messages yet. Source: [messages
      unknown". Never "free" or "no cost" when a provider may be used.
    - No promise that a provider deleted data, and no promise that data stays on the computer when a local server is
      used (it can forward data).
-   - No automatic resend: uncertain requests wait for Retry or Discard (S386, AutoCreator sections 5 and 6).
+   - No automatic resend: uncertain requests wait for Retry or Discard (S310, AutoCreator sections 5 and 6).
 3. Placement: background and task problems appear in the header status and task list (banner); dialogs only when
    work is blocked (consent, a song open in another window, recovery choice, unsaved close) (S397, S398).
 4. Message text never contains keys, e-mail addresses or user-profile paths.

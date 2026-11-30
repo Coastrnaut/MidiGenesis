@@ -1,0 +1,22 @@
+## git rev: e6372543a118af25b01db88145dc710e148ffac8 (red phase, before register extension and note)
+## test_research_check.py
+ERROR S004.category: 'daw-practice' not in allowed set
+FAIL: 4 violation(s)
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 30 tests in 2.135s
+System.Management.Automation.RemoteException
+FAILED (failures=1)
+exit 1
+## test_round3_research_check.py
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : ERROR MG-304 cannot read docs/round3/research/human-ai-guidelines.md: [Errno 2] No such file or directory: '<TEMP>\\mg_r3research_htq5morz\\test_unmodified_copy_passes\\docs\\round3\\research\\human-ai-guidelines.md'
+System.Management.Automation.RemoteException
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 17 tests in 0.181s
+System.Management.Automation.RemoteException
+FAILED (failures=2, errors=15)
+exit 1
+

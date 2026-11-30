@@ -141,6 +141,20 @@ class ResearchCheckTest(unittest.TestCase):
         self.src(0)["informs"].append("MG-136")
         self.assertFails("MG-136")
 
+    # --- MG-304: Round 3 features may be informed (coverage stays MG-137..MG-301) -----------------
+    def test_round3_feature_in_informs_accepted(self):
+        self.src(0)["informs"].append("MG-304")
+        self.src(1)["category"] = "hci"
+        self.src(2)["category"] = "accessibility"
+        self.src(3)["category"] = "daw-practice"
+        self.save()
+        r = self.run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_beyond_round3_feature_in_informs_rejected(self):
+        self.src(0)["informs"].append("MG-582")
+        self.assertFails("MG-582")
+
     def test_feature_without_source_or_rationale(self):
         self.d["feature_map"]["MG-221"] = {"sources": [], "rationale": "seems fine"}
         self.assertFails("MG-221")
