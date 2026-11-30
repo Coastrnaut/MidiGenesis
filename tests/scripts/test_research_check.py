@@ -124,8 +124,17 @@ class ResearchCheckTest(unittest.TestCase):
         self.assertFails("MG-200")
 
     def test_unknown_feature_key(self):
-        self.d["feature_map"]["MG-302"] = {"sources": [], "rationale": "No external source needed: x."}
-        self.assertFails("MG-302")
+        self.d["feature_map"]["MG-582"] = {"sources": [], "rationale": "No external source needed: x."}
+        self.assertFails("MG-582")
+
+    def test_round3_informs_without_feature_map_entry(self):
+        self.src(0)["informs"].append("MG-450")
+        self.assertFails("MG-450")
+
+    def test_round3_feature_map_without_informs(self):
+        sid = self.src(0)["id"]
+        self.d["feature_map"]["MG-451"] = {"sources": [sid]}
+        self.assertFails("MG-451")
 
     def test_unknown_feature_in_informs(self):
         sid = self.src(0)["id"]
