@@ -1,0 +1,8 @@
+MG-578 preflight (read-only observation before implementation)
+source HEAD e6372543a118af25b01db88145dc710e148ffac8
+baseline c8955b1 records 301 ; activation e637254 records 581 ; HEAD records 581
+MG-001..301 differing baseline vs activation: []
+MG-001..301 differing baseline vs HEAD: []
+MG-302..581 activation vs manifest mismatches: 0 of 280
+Implementation provenance: archive, append, manifest and validator updates landed in owner activation commit e637254; this feature adds only the audit and tests.
+(empty diff stat above = HEAD equals activation)

@@ -1,0 +1,36 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa980e6dbede9b31c/build/windows-msvc-core
+    Start 65: governance.baseline_negative
+    Start 66: governance.baseline_integrity
+    Start 78: governance.baseline_report
+    Start 79: governance.round3_migration
+    Start 80: governance.round3_migration_negative
+1/5 Test #78: governance.baseline_report .............   Passed    0.08 sec
+2/5 Test #66: governance.baseline_integrity ..........   Passed    0.19 sec
+3/5 Test #80: governance.round3_migration_negative ...   Passed    3.08 sec
+4/5 Test #65: governance.baseline_negative ...........   Passed   12.56 sec
+5/5 Test #79: governance.round3_migration ............***Failed  Required regular expression not found. Regex=[round3 migration: OK
+] 14.30 sec
+ids: ledger 581 MG-001..MG-581 contiguous
+ids: plans 581 contiguous (round1 136, round2 165, active 280)
+historical: 301 records, 301 unchanged, 0 allowed, 0 not accepted
+round3: 1 documented manifest wording edit(s) since activation
+round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
+validators: baseline_check ok; ledger validate FAILED
+allowed: MG-316 documented wording edit since activation in acceptance (commit 23e49f4, docs/round3/migration.md)
+FAIL: validator ledger validate: exit 1: 1 violation(s)
+round3 migration: FAILED (1 problem)
+
+
+80% tests passed, 1 tests failed out of 5
+
+Total Test time (real) =  14.33 sec
+
+The following tests FAILED:
+	 79 - governance.round3_migration (Failed)
+ctest : Errors while running CTest
+At line:1 char:530
++ ... t -First 5; ctest --preset windows-msvc-core-debug -j 8 -R "governanc ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

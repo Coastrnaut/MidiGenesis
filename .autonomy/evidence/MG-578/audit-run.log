@@ -1,0 +1,64 @@
+﻿HEAD: 15c1eb8ec31035bfd27a9bbbdfb65d500ec7c30d (merged main 15c1eb8) + uncommitted MG-578 changes
+command: python -I scripts/round3_migration_check.py check --no-validators
+ids: ledger 581 MG-001..MG-581 contiguous
+ids: plans 581 contiguous (round1 136, round2 165, active 280)
+historical: 301 records, 301 unchanged, 0 allowed, 0 not accepted
+round3: 1 documented manifest wording edit(s) since activation
+round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
+validators: skipped
+allowed: MG-316 documented wording edit since activation in acceptance (commit 23e49f4, docs/round3/migration.md)
+round3 migration: OK (0.1s)
+exit=0
+command: python -I scripts/round3_migration_check.py check
+ids: ledger 581 MG-001..MG-581 contiguous
+ids: plans 581 contiguous (round1 136, round2 165, active 280)
+historical: 301 records, 301 unchanged, 0 allowed, 0 not accepted
+round3: 1 documented manifest wording edit(s) since activation
+round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
+validators: baseline_check ok; ledger validate FAILED
+allowed: MG-316 documented wording edit since activation in acceptance (commit 23e49f4, docs/round3/migration.md)
+FAIL: validator ledger validate: exit 1: 1 violation(s)
+round3 migration: FAILED (1 problem)
+exit=1
+command: python -I tests/scripts/test_round3_migration.py
+test_activation_record_differs_from_manifest (__main__.AuditTest.test_activation_record_differs_from_manifest) ... ok
+test_activation_record_not_pending (__main__.AuditTest.test_activation_record_not_pending) ... ok
+test_documented_wording_edit_requires_migration_note (__main__.AuditTest.test_documented_wording_edit_requires_migration_note) ... ok
+test_duplicate_id (__main__.AuditTest.test_duplicate_id) ... ok
+test_ledger_must_follow_current_manifest (__main__.AuditTest.test_ledger_must_follow_current_manifest) ... ok
+test_live_repository_passes (__main__.AuditTest.test_live_repository_passes) ... ok
+test_manifest_header_tampered (__main__.AuditTest.test_manifest_header_tampered) ... ok
+test_mg301_identity_change_fails (__main__.AuditTest.test_mg301_identity_change_fails) ... ok
+test_mg301_progress_is_allowed_and_reported (__main__.AuditTest.test_mg301_progress_is_allowed_and_reported) ... ok
+test_missing_id (__main__.AuditTest.test_missing_id) ... ok
+test_out_of_order (__main__.AuditTest.test_out_of_order) ... ok
+test_plan_entry_in_wrong_document (__main__.AuditTest.test_plan_entry_in_wrong_document) ... ok
+test_plan_entry_without_dependency_line (__main__.AuditTest.test_plan_entry_without_dependency_line) ... ok
+test_plan_scope_drift (__main__.AuditTest.test_plan_scope_drift) ... ok
+test_reappended_manifest (__main__.AuditTest.test_reappended_manifest) ... ok
+test_round3_predecessor_drift (__main__.AuditTest.test_round3_predecessor_drift) ... ok
+test_round3_progress_passes (__main__.AuditTest.test_round3_progress_passes) ... ok
+test_round3_slug_drift (__main__.AuditTest.test_round3_slug_drift) ... ok
+test_state_change_dropping_baseline_evidence_fails (__main__.AuditTest.test_state_change_dropping_baseline_evidence_fails) ... ok
+test_state_change_with_extended_evidence_is_allowed (__main__.AuditTest.test_state_change_with_extended_evidence_is_allowed) ... ok
+test_state_change_without_new_evidence_fails (__main__.AuditTest.test_state_change_without_new_evidence_fails) ... ok
+test_status_reset_blocked_to_pending (__main__.AuditTest.test_status_reset_blocked_to_pending) ... ok
+test_status_reset_pass_to_pending (__main__.AuditTest.test_status_reset_pass_to_pending) ... ok
+test_tampered_historical_record (__main__.AuditTest.test_tampered_historical_record) ... ok
+test_tampered_progress_field_without_state_change (__main__.AuditTest.test_tampered_progress_field_without_state_change) ... ok
+test_undocumented_wording_edit_on_other_record_fails (__main__.AuditTest.test_undocumented_wording_edit_on_other_record_fails) ... ok
+test_wording_edit_allowance_is_limited_to_text_fields (__main__.AuditTest.test_wording_edit_allowance_is_limited_to_text_fields) ... ok
+test_cli_ok (__main__.CliTest.test_cli_ok) ... ok
+test_cli_tampered_exits_1 (__main__.CliTest.test_cli_tampered_exits_1) ... ok
+test_cli_unknown_revision_exits_2 (__main__.CliTest.test_cli_unknown_revision_exits_2) ... ok
+test_cli_unreadable_input_exits_2 (__main__.CliTest.test_cli_unreadable_input_exits_2) ... ok
+test_new_kinds_satisfy_real_validation_pass_and_mock_does_not (__main__.Round3LedgerChangesTest.test_new_kinds_satisfy_real_validation_pass_and_mock_does_not) ... ok
+test_new_non_mock_kinds_present (__main__.Round3LedgerChangesTest.test_new_non_mock_kinds_present) ... ok
+test_owner_review_title_is_cumulative (__main__.Round3LedgerChangesTest.test_owner_review_title_is_cumulative) ... ok
+test_round3_real_gates_match_ledger_records (__main__.Round3LedgerChangesTest.test_round3_real_gates_match_ledger_records) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 5.851s
+
+OK
+exit=0
