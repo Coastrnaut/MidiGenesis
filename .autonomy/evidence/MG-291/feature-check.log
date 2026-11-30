@@ -1,0 +1,136 @@
+﻿MG-291 feature check; base revision 2e6e04f + working tree; 2026-11-30T14:07:52.1233552-05:00
+== configure ==
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc
+== build Debug ==
+debug build exit 0
+== build Release ==
+release build exit 0
+== ctest Release (targeted) ==
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc
+      Start 197: governance.round2_audit
+      Start 330: governance.quality_gate_negative
+      Start 186: governance.baseline_negative
+      Start 193: governance.threat_model_negative
+      Start 185: governance.sbom
+      Start 195: governance.protocol_negative
+      Start  14: benchmark.comparative_report
+      Start 200: governance.research_register
+ 1/32 Test #200: governance.research_register ...........   Passed    2.69 sec
+      Start  35: test_comparative_benchmark
+ 2/32 Test  #14: benchmark.comparative_report ...........   Passed    3.65 sec
+      Start 192: governance.architecture
+ 3/32 Test  #35: test_comparative_benchmark .............   Passed    2.33 sec
+      Start 202: governance.research_backlog_negative
+ 4/32 Test #195: governance.protocol_negative ...........   Passed    5.09 sec
+      Start  16: metrics.validity_report
+ 5/32 Test #185: governance.sbom ........................   Passed    5.13 sec
+      Start 194: governance.threat_model
+ 6/32 Test #193: governance.threat_model_negative .......   Passed    5.51 sec
+      Start 191: governance.architecture_negative
+ 7/32 Test #192: governance.architecture ................   Passed    2.41 sec
+      Start 329: governance.quality_gate
+ 8/32 Test #194: governance.threat_model ................   Passed    1.64 sec
+      Start  15: benchmark.comparative_reduced
+ 9/32 Test #202: governance.research_backlog_negative ...   Passed    1.75 sec
+      Start 188: governance.active_scope_negative
+10/32 Test #191: governance.architecture_negative .......   Passed    1.46 sec
+      Start 210: benchmark.round1_tool_mutation
+11/32 Test  #16: metrics.validity_report ................   Passed    1.96 sec
+      Start 190: governance.ci_evidence
+12/32 Test #188: governance.active_scope_negative .......   Passed    1.07 sec
+      Start 211: benchmark.round1_audit_unit
+13/32 Test #190: governance.ci_evidence .................   Passed    0.92 sec
+      Start 189: governance.active_scope
+14/32 Test #210: benchmark.round1_tool_mutation .........   Passed    1.04 sec
+      Start 196: governance.protocol
+15/32 Test #329: governance.quality_gate ................   Passed    2.11 sec
+      Start 187: governance.baseline_integrity
+16/32 Test  #15: benchmark.comparative_reduced ..........   Passed    1.41 sec
+      Start 209: benchmark.round1_baseline
+17/32 Test #189: governance.active_scope ................   Passed    0.29 sec
+      Start 327: core.planner_inline_forms
+18/32 Test #211: benchmark.round1_audit_unit ............   Passed    0.61 sec
+      Start 201: governance.research_backlog
+19/32 Test #196: governance.protocol ....................   Passed    0.47 sec
+      Start 199: governance.baseline_report
+20/32 Test #327: core.planner_inline_forms ..............   Passed    0.23 sec
+      Start 198: governance.owner_review
+21/32 Test #209: benchmark.round1_baseline ..............   Passed    0.35 sec
+      Start 212: benchmark.round1_audit
+22/32 Test #199: governance.baseline_report .............   Passed    0.11 sec
+      Start  67: test_mcp_protocol
+23/32 Test #187: governance.baseline_integrity ..........   Passed    0.43 sec
+      Start 328: core.quality_probe
+24/32 Test #198: governance.owner_review ................   Passed    0.12 sec
+25/32 Test #328: core.quality_probe .....................   Passed    0.01 sec
+26/32 Test  #67: test_mcp_protocol ......................   Passed    0.02 sec
+27/32 Test #212: benchmark.round1_audit .................   Passed    0.10 sec
+28/32 Test #201: governance.research_backlog ............   Passed    0.18 sec
+29/32 Test #186: governance.baseline_negative ...........   Passed   21.63 sec
+30/32 Test #330: governance.quality_gate_negative .......   Passed   42.49 sec
+31/32 Test #197: governance.round2_audit ................   Passed  244.56 sec
+      Start 184: governance.ledger_validator
+32/32 Test #184: governance.ledger_validator ............   Passed    2.79 sec
+
+100% tests passed out of 32
+
+Total Test time (real) = 247.40 sec
+ctest exit 0
+== gate scan ==
+scan: 0 wording hit(s) (3362 tracked files; 90 commit messages); 0 secret hit(s) (3362 tracked files)
+== core-only ==
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc-core
+core build exit 0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc-core
+      Start 150: core.regression_repin_clean
+      Start   2: core.mgl_standalone
+      Start 149: core.regression_selftest
+      Start 148: core.regression_library
+      Start   3: core.mcp_standalone
+      Start  11: core.orchestration_standalone
+      Start  13: core.evaluation_standalone
+      Start  57: core.metric_baseline
+ 1/23 Test #150: core.regression_repin_clean ..........   Passed    0.23 sec
+      Start 153: core.regression_repin_new
+ 2/23 Test  #57: core.metric_baseline .................   Passed    0.32 sec
+      Start   1: core.standalone
+ 3/23 Test   #1: core.standalone ......................   Passed    0.04 sec
+      Start 152: core.regression_repin_empty_reason
+ 4/23 Test #152: core.regression_repin_empty_reason ...   Passed    0.03 sec
+      Start  12: core.provider_ops
+ 5/23 Test  #12: core.provider_ops ....................   Passed    0.04 sec
+      Start  17: core.key_accounts
+ 6/23 Test  #17: core.key_accounts ....................   Passed    0.04 sec
+      Start  59: core.metric_catalog_target
+ 7/23 Test  #59: core.metric_catalog_target ...........   Passed    0.10 sec
+      Start 118: cli.mgl_compile_refused_score
+ 8/23 Test #118: cli.mgl_compile_refused_score ........   Passed    0.10 sec
+      Start 155: core.regression_check_missing_pins
+ 9/23 Test #155: core.regression_check_missing_pins ...   Passed    0.03 sec
+      Start 151: core.regression_repin_no_reason
+10/23 Test  #13: core.evaluation_standalone ...........   Passed    0.82 sec
+      Start 164: core.planner_inline_forms
+11/23 Test #151: core.regression_repin_no_reason ......   Passed    0.06 sec
+      Start  58: core.metric_freeze_refuses
+12/23 Test  #58: core.metric_freeze_refuses ...........   Passed    0.01 sec
+      Start 165: core.quality_probe
+13/23 Test #164: core.planner_inline_forms ............   Passed    0.08 sec
+      Start 166: governance.quality_gate
+14/23 Test #165: core.quality_probe ...................   Passed    0.04 sec
+      Start 167: governance.quality_gate_negative
+15/23 Test  #11: core.orchestration_standalone ........   Passed    1.77 sec
+16/23 Test   #3: core.mcp_standalone ..................   Passed    2.99 sec
+17/23 Test #166: governance.quality_gate ..............   Passed    2.00 sec
+18/23 Test #153: core.regression_repin_new ............   Passed    5.51 sec
+      Start 154: core.regression_repin_exists
+19/23 Test #154: core.regression_repin_exists .........   Passed    0.03 sec
+20/23 Test #148: core.regression_library ..............   Passed    5.86 sec
+21/23 Test   #2: core.mgl_standalone ..................   Passed   11.01 sec
+22/23 Test #149: core.regression_selftest .............   Passed   11.42 sec
+23/23 Test #167: governance.quality_gate_negative .....   Passed   20.30 sec
+
+100% tests passed out of 23
+
+Total Test time (real) =  21.43 sec
+core ctest exit 0
+DONE
