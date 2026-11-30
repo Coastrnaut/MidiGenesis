@@ -31,6 +31,9 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build,core-test"`
   (Debug is still built). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
   files with others `RUN_SERIAL`.
+- **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
+  `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
+  block on CI before continuing work.
 - **Clean up after agents**: once an agent's branch is merged into main, remove its worktree
   (`git worktree remove`) and delete its branch (`git branch -d`), after verifying it is merged and clean.
 
