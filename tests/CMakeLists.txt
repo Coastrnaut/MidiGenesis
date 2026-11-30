@@ -442,6 +442,11 @@ if(Python3_FOUND)
     add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
     add_test(NAME governance.owner_review COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ledger.py" owner-review --check)
     add_test(NAME governance.baseline_report COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/baseline_check.py" report --check-stale)
+    # MG-578: Round 3 migration audit (contiguous 581 IDs, MG-001..301 preserved vs c8955b1 with no status reset,
+    # MG-302..581 equal the append manifest and plan; also runs baseline_check and ledger validate) and its negative tests
+    add_test(NAME governance.round3_migration COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_migration_check.py" check)
+    set_tests_properties(governance.round3_migration PROPERTIES PASS_REGULAR_EXPRESSION "round3 migration: OK" TIMEOUT 300)
+    add_test(NAME governance.round3_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_migration.py")
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
     # MG-290: research backlog (items, evidence, sources, before/after measurements against the committed reports)
