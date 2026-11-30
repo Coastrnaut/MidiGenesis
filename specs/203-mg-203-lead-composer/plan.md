@@ -11,7 +11,7 @@ usage, fallback reason), `askProvider()` (one bounded, minimized, validated stru
 `promptMinimizationViolation()`. `lead_composer.h` holds `CompositionBrief`, `LeadPlan`, `planComposition()`,
 `briefConstraints()`, `leadProposal()` and `checkIntent()`.
 
-The lead composer resolves the genre profile (MG-060 presets) and records the mood without deriving parameters from it. It derives the target
+The lead composer resolves the genre profile (MG-060 presets) and applies the mood mapping. It derives the target
 bars, builds the form (see spec Clarifications), the energy curve, narrative roles, harmony per section (roman
 numeral templates per narrative role with matching MG-152 cadence goals, or absolute chord symbols for modal keys),
 a seed hook theme and the ensemble from the preset roles (excluded roles dropped, energy-gated roles muted per

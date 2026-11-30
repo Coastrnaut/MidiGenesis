@@ -25,7 +25,7 @@
 - [X] T007 Add a lead composer step to tests/core_standalone/orchestration_check.cpp (2-minute brief plans, compiles, stages through the state)
 - [X] T008 Record the failing build to .autonomy/evidence/MG-203/red-phase-build.log
 - [X] T009 Implement src/orchestration/role.cpp (profiles, provenance labels, minimization guard, askProvider with call/token/time budgets and JSON validation)
-- [X] T010 Implement src/orchestration/lead_composer.cpp (brief resolution with MG-064 text compile and artist markers, preset lookup, mood recorded only, target bars, form construction per spec Clarifications, energy shapes, narrative roles, harmony templates with cadence goals, seed hook, ensemble from preset roles with exclusions and energy-gated mutes, MGL document + validateSemantics, constraints, checker, proposal builders, provider suggestion path)
+- [X] T010 Implement src/orchestration/lead_composer.cpp (brief resolution with MG-064 text compile and artist markers, preset lookup, mood mapping, target bars, form construction per spec Clarifications, energy shapes, narrative roles, harmony templates with cadence goals, seed hook, ensemble from preset roles with exclusions and energy-gated mutes, MGL document + validateSemantics, constraints, checker, proposal builders, provider suggestion path)
 
 ## Phase 5: Polish
 
