@@ -21,4 +21,8 @@ void registerInspectionTools(ToolRegistry& r);
 inline constexpr std::size_t kMaxGeneratedNotes = 3000;
 void registerGeneratorTools(ToolRegistry& r);
 
+// harmony.progression|voicing|modulation|substitute|cadence (read only) and harmony.apply (candidate write; plan lock ranges and
+// score chord locks refused) (MG-188). Contract: specs/188-mg-188-harmony-tools/contracts/harmony-tools.md
+void registerHarmonyTools(ToolRegistry& r);
+
 }  // namespace mg::mcp

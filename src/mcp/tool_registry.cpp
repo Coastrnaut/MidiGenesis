@@ -253,6 +253,7 @@ ToolRegistry builtinRegistry() {
     registerWorkspaceTools(r);
     registerInspectionTools(r);
     registerGeneratorTools(r);
+    registerHarmonyTools(r);
     return r;
 }
 
