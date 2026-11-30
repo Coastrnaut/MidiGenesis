@@ -1,0 +1,76 @@
+// Qt-free provider operations check (MG-176+): links only mg_core and runs in the core-only preset, proving the
+// budget/resilience/privacy/audit layers keep the MG-009 boundary (no Qt, no network). Scripted providers only:
+// protocol evidence, never a real model run. Each provider-operations feature appends a step here.
+#include <cmath>
+#include <cstdio>
+#include <string>
+
+#include "midigenesis/ai/budget.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg;
+using namespace mg::ai;
+
+namespace {
+StructuredRequest request() {
+    StructuredRequest r;
+    r.model = "check-model";
+    r.turns = {{"user", "hello"}};
+    r.maxTokens = 50;
+    return r;
+}
+StructuredResponse ok() {
+    StructuredResponse s;
+    s.ok = true;
+    s.text = "ok";
+    s.usage.inputTokens = 1000;
+    s.usage.outputTokens = 2000;
+    s.usage.reported = true;
+    return s;
+}
+struct NoSleepClock : BudgetClock {
+    std::int64_t now = 0;
+    std::int64_t nowMs() override { return now; }
+    bool sleepMs(std::int64_t ms, const std::atomic<bool>& cancel) override { now += ms; return !cancel.load(); }
+};
+
+int budgetStep() {
+    // MG-176: cost oracle, unknown price label, fail-closed request limit, bounded rate-limit retry.
+    PriceTable prices;
+    ModelPrice p;
+    p.model = "check-model";
+    p.inputPerMTok = 3.0;
+    p.outputPerMTok = 15.0;
+    CHECK(prices.set(p).ok());
+    TokenUsage u;
+    u.inputTokens = 1000;
+    u.outputTokens = 2000;
+    const auto c = estimateCost(u, prices, "check-model");
+    CHECK(c.known && std::fabs(c.amount - 0.033) < 1e-9);
+    CHECK(formatCost(estimateCost(u, prices, "nope")).rfind("unknown (", 0) == 0);
+
+    ScriptedModelProvider inner("scripted", localCompatibleCapabilities(false), {ok()});
+    BudgetLimits l;
+    l.maxRequests = 1;
+    BudgetedProvider b(inner, l, prices);
+    CHECK(b.send(request()).ok);
+    const auto refused = b.send(request());
+    CHECK(!refused.ok && refused.failure.code == "budget.requests" && inner.calls() == 1);
+
+    StructuredResponse limited;
+    limited.failure = makeFailure(FailureKind::RateLimited, "http.429", "HTTP 429", 429, 0);
+    ScriptedModelProvider rl("scripted", localCompatibleCapabilities(false), {limited});
+    NoSleepClock clock;
+    BudgetedProvider br(rl, {}, prices, {}, &clock);
+    CHECK(!br.send(request()).ok);
+    CHECK(rl.calls() == 3 && br.ledger().totals().attempts == 3);
+    return 0;
+}
+}  // namespace
+
+int main() {
+    if (int rc = budgetStep()) return rc;
+    std::printf("provider_ops_check: OK\n");
+    return 0;
+}

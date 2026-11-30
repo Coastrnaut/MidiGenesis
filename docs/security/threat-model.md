@@ -20,7 +20,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 24; fully mitigated with tests: 14; open (planned work remains): 10.
+- Threats: 24; fully mitigated with tests: 15; open (planned work remains): 9.
 
 - Spoofing (S): 2
 - Tampering (T): 7
@@ -44,7 +44,7 @@ when every mitigation is implemented and cites a registered automated test.
 | T09 | I | provider-endpoints | user privacy | any outbound connection | Silent network use or remote fallback leaks data without consent | low | high | implemented |
 | T10 | I | secrets-logs | API key | settings, project files, logs | The Claude API key is stored in plain text, written to a project or printed in logs | medium | high | planned |
 | T11 | R | secrets-logs | accountability for remote calls | provider session | Remote calls and their cost cannot be attributed or reviewed afterwards | medium | medium | planned |
-| T12 | D | provider-endpoints | user money and time | provider requests | Runaway requests spend money or hang the application | medium | high | planned |
+| T12 | D | provider-endpoints | user money and time | provider requests | Runaway requests spend money or hang the application | medium | high | implemented |
 | T13 | T | filesystem | user projects | save/export while interrupted | A crash or interruption leaves a truncated project file | medium | medium | implemented |
 | T14 | E | filesystem | files outside the library | export and library file names | Path traversal in names writes outside the chosen folder | low | high | implemented |
 | T15 | E | extensions-workers | host machine | third-party extension executable | A hostile extension reads user files or uses the network | medium | high | implemented |
@@ -115,7 +115,7 @@ when every mitigation is implemented and cites a registered automated test.
 ### T12: Runaway requests spend money or hang the application
 
 - implemented: Request timeouts and cancellation in the LLM client (tests: `test_llm_client::timeoutAndCancellation`)
-- planned in MG-176: Token, cost and rate budgets
+- implemented: Token, cost and rate budgets: worst-case preflight before every attempt (requests, input/output/total tokens, user-priced cost, session time, pace) failing closed without explicit per-attempt approval; ledger of every attempt with unknown prices labeled; bounded, budget-checked 429 retries that honour retry-after, x-should-retry and spend limits; cancellable waits (tests: `test_budget::requestLimitFailsClosed`, `test_budget::worstCaseOutputIsCheckedBeforeSending`, `test_budget::approvalCoversOneAttempt`, `test_budget::costLimitWithUnknownPriceNeedsApproval`, `test_budget::unknownPriceIsLabeledNeverZero`, `test_budget::retryNeedsBudget`, `test_budget_http::alwaysRateLimitedIsBoundedAndVisible`, `test_budget_http::spendLimitIsNotRetried`, `test_budget_http::shouldRetryFalseIsNotRetried`, `test_budget_http::cancelDuringRetryWait`, `core.provider_ops`)
 
 ### T13: A crash or interruption leaves a truncated project file
 
@@ -176,7 +176,6 @@ when every mitigation is implemented and cites a registered automated test.
 - T06 (tool-calls): A tool response carries injected instructions that a model then follows — closes with MG-174, MG-194
 - T10 (secrets-logs): The Claude API key is stored in plain text, written to a project or printed in logs — closes with MG-179
 - T11 (secrets-logs): Remote calls and their cost cannot be attributed or reviewed afterwards — closes with MG-180
-- T12 (provider-endpoints): Runaway requests spend money or hang the application — closes with MG-176
 - T20 (malformed-input): Hostile MGL input crashes the compiler or applies a partial patch — closes with MG-159, MG-166
 
 ## Tool-surface allowlist
