@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a98a17ee1b7404d0d/build/windows-msvc
+    Start 187: test_cloud_regression
+    Start  17: core.cloud_regression
+1/2 Test  #17: core.cloud_regression ............   Passed    0.05 sec
+2/2 Test #187: test_cloud_regression ............   Passed    0.31 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.36 sec

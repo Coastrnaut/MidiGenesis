@@ -1,0 +1,50 @@
+﻿python : test_clean_install_claim_is_pending (__main__.LiveRepository.test_clean_install_claim_is_pending) ... ok
+At line:1 char:579
++ ... g" -Tail 6; python -I tests/scripts/test_distribution_check.py *> "$e ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_clean_inst...pending) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_committed_documents_have_no_unresolved_claim 
+(__main__.LiveRepository.test_committed_documents_have_no_unresolved_claim) ... ok
+test_report_file (__main__.LiveRepository.test_report_file) ... ok
+test_each_lgpl_statement_required (__main__.Notices.test_each_lgpl_statement_required) ... ok
+test_lgpl_heading_missing (__main__.Notices.test_lgpl_heading_missing) ... ok
+test_runtime_dependency_absent_from_notices (__main__.Notices.test_runtime_dependency_absent_from_notices) ... ok
+test_written_offer_claimed_while_decision_open (__main__.Notices.test_written_offer_claimed_while_decision_open) ... ok
+test_bundled_asset_in_manifest_refused (__main__.Package.test_bundled_asset_in_manifest_refused) ... ok
+test_bundled_optional_assets_refused (__main__.Package.test_bundled_optional_assets_refused) ... ok
+test_complete_manifest_and_sbom_pass (__main__.Package.test_complete_manifest_and_sbom_pass) ... ok
+test_complete_package_tree_passes (__main__.Package.test_complete_package_tree_passes) ... ok
+test_empty_license_text_refused (__main__.Package.test_empty_license_text_refused) ... ok
+test_missing_license_text_refused (__main__.Package.test_missing_license_text_refused) ... ok
+test_sbom_hash_mismatch_refused (__main__.Package.test_sbom_hash_mismatch_refused) ... ok
+test_sbom_missing_file_refused (__main__.Package.test_sbom_missing_file_refused) ... ok
+test_sbom_noassertion_refused (__main__.Package.test_sbom_noassertion_refused) ... ok
+test_sbom_requires_package (__main__.Package.test_sbom_requires_package) ... ok
+test_shipped_family_absent_from_notices (__main__.Package.test_shipped_family_absent_from_notices) ... ok
+test_stale_notices_in_package_refused (__main__.Package.test_stale_notices_in_package_refused) ... ok
+test_unreadable_manifest (__main__.Package.test_unreadable_manifest) ... ok
+test_clean_install_verified_without_evidence (__main__.Register.test_clean_install_verified_without_evidence) ... ok
+test_clean_install_with_other_status (__main__.Register.test_clean_install_with_other_status) ... ok
+test_duplicate_id (__main__.Register.test_duplicate_id) ... ok
+test_not_shipped_without_patterns (__main__.Register.test_not_shipped_without_patterns) ... ok
+test_notice_term_missing (__main__.Register.test_notice_term_missing) ... ok
+test_open_decision_not_listed_in_review (__main__.Register.test_open_decision_not_listed_in_review) ... ok
+test_open_decision_without_identifier (__main__.Register.test_open_decision_without_identifier) ... ok
+test_review_lists_decision_without_open_claim (__main__.Register.test_review_lists_decision_without_open_claim) ... ok
+test_runtime_dependency_without_notice_term (__main__.Register.test_runtime_dependency_without_notice_term) ... ok
+test_uncovered_external_service (__main__.Register.test_uncovered_external_service) ... ok
+test_uncovered_optional_dependency (__main__.Register.test_uncovered_optional_dependency) ... ok
+test_uncovered_runtime_dependency (__main__.Register.test_uncovered_runtime_dependency) ... ok
+test_unknown_status (__main__.Register.test_unknown_status) ... ok
+test_unresolved_status (__main__.Register.test_unresolved_status) ... ok
+test_verified_without_any_evidence (__main__.Register.test_verified_without_any_evidence) ... ok
+test_verified_without_existing_evidence (__main__.Register.test_verified_without_existing_evidence) ... ok
+test_wrong_schema (__main__.Register.test_wrong_schema) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 5.586s
+
+OK
+exit 0

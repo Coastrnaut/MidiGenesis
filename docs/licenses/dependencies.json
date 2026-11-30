@@ -11,8 +11,12 @@
     {"name": "Python", "minimum": "3.10", "verified": "3.12", "license": "PSF-2.0", "scope": "development scripts and independent test oracles only; never required by the product"}
   ],
   "runtime": [
-    {"name": "Qt", "modules": ["Core", "Gui", "Widgets", "Network", "Multimedia", "Sql", "Test", "Concurrent"], "minimum": "6.5", "verified": "6.11.1 msvc2022_64", "license": "LGPL-3.0-only (dynamic linking; relinking permitted by shipping Qt as separate DLLs) — or commercial Qt", "abi": "MSVC x64 only; MinGW and 32-bit kits refused at configure (cmake/MidiGenesisAbiCheck.cmake)", "scope": "studio, Qt services and QtTest; NOT linked by mg_core or the CLI", "release_hold": "Qt notices and source-offer review pending MG-133"},
+    {"name": "Qt", "modules": ["Core", "Gui", "Widgets", "Network", "Multimedia", "Sql", "Test", "Concurrent"], "minimum": "6.5", "verified": "6.11.1 msvc2022_64", "license": "LGPL-3.0-only (dynamic linking; relinking permitted by shipping Qt as separate DLLs) — or commercial Qt", "abi": "MSVC x64 only; MinGW and 32-bit kits refused at configure (cmake/MidiGenesisAbiCheck.cmake)", "scope": "studio, Qt services and QtTest; NOT linked by mg_core or the CLI", "release_hold": "LGPL relinking text and license texts in place (MG-133, MG-299); corresponding-source mechanism is open owner decision OD-1 and attribution completeness OD-3 (docs/licenses/packaging-review.md)"},
     {"name": "Microsoft Visual C++ Redistributable", "verified": "14.51", "license": "Microsoft redistribution terms", "scope": "runtime for all executables"}
+  ],
+  "external_services": [
+    {"name": "Anthropic Claude API", "terms": "Anthropic Commercial Terms of Service (user's own agreement)", "status": "optional, opt-in with consent; the user supplies their own key; no key, key file or account data is shipped (MG-172, MG-299)"},
+    {"name": "LM Studio with a local Qwen model", "terms": "LM Studio application terms and the model's own license (Apache-2.0 per the owner for Qwen; not verified offline, see S172)", "status": "optional, user-installed; localhost endpoint only; MidiGenesis ships and downloads nothing (MG-178, MG-181, MG-299)"}
   ],
   "vendored_code": [
     {"name": "SHA-256 (src/core/project.cpp)", "origin": "original implementation of FIPS 180-4", "license": "MIT (project)"},

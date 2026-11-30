@@ -1,0 +1,2986 @@
+{
+  "schema": "midigenesis.evidence-map",
+  "version": 1,
+  "mode": "default",
+  "features": [
+    {
+      "id": "MG-137",
+      "state": "pass",
+      "spec_dir": "specs/137-mg-137-baseline-evidence-reconciliation",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-137",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-138",
+      "state": "pass",
+      "spec_dir": "specs/138-mg-138-remove-specialized-neural-model-scope",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-138",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-139",
+      "state": "pass",
+      "spec_dir": "specs/139-mg-139-provider-networking-policy",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-139",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-140",
+      "state": "pass",
+      "spec_dir": "specs/140-mg-140-research-intake-and-source-registry",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-140",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-141",
+      "state": "pass",
+      "spec_dir": "specs/141-mg-141-musical-benchmark-baseline",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-141",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-142",
+      "state": "pass",
+      "spec_dir": "specs/142-mg-142-ci-and-xsd-closure",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-142",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-143",
+      "state": "pass",
+      "spec_dir": "specs/143-mg-143-revised-architecture-contracts",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-143",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-144",
+      "state": "pass",
+      "spec_dir": "specs/144-mg-144-security-threat-model",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-144",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-145",
+      "state": "pass",
+      "spec_dir": "specs/145-mg-145-experimental-protocol",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-145",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-146",
+      "state": "pass",
+      "spec_dir": "specs/146-mg-146-roadmap-gate-audit",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-146",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-147",
+      "state": "pass",
+      "spec_dir": "specs/147-mg-147-mgl-design-contract",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-147",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-148",
+      "state": "pass",
+      "spec_dir": "specs/148-mg-148-lexical-grammar",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-148",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-149",
+      "state": "pass",
+      "spec_dir": "specs/149-mg-149-parser-and-ast",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-149",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-150",
+      "state": "pass",
+      "spec_dir": "specs/150-mg-150-semantic-validation",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-150",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-151",
+      "state": "pass",
+      "spec_dir": "specs/151-mg-151-time-and-duration",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-151",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-152",
+      "state": "pass",
+      "spec_dir": "specs/152-mg-152-harmony-language",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-152",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-153",
+      "state": "pass",
+      "spec_dir": "specs/153-mg-153-motif-language",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-153",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-154",
+      "state": "pass",
+      "spec_dir": "specs/154-mg-154-arrangement-language",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-154",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-155",
+      "state": "pass",
+      "spec_dir": "specs/155-mg-155-exact-note-directives",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-155",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-156",
+      "state": "pass",
+      "spec_dir": "specs/156-mg-156-canonical-formatter",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-156",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-157",
+      "state": "pass",
+      "spec_dir": "specs/157-mg-157-mgl-compiler",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-157",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-158",
+      "state": "pass",
+      "spec_dir": "specs/158-mg-158-mgl-decompiler",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-158",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-159",
+      "state": "pass",
+      "spec_dir": "specs/159-mg-159-mgl-patches",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-159",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-160",
+      "state": "pass",
+      "spec_dir": "specs/160-mg-160-mgl-preview-and-dry-run",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-160",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-161",
+      "state": "pass",
+      "spec_dir": "specs/161-mg-161-mgl-cli",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-161",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-162",
+      "state": "pass",
+      "spec_dir": "specs/162-mg-162-mgl-studio-editor",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-162",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-163",
+      "state": "pass",
+      "spec_dir": "specs/163-mg-163-mgl-schema-tooling",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-163",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-164",
+      "state": "pass",
+      "spec_dir": "specs/164-mg-164-mgl-coverage",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-164",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-165",
+      "state": "pass",
+      "spec_dir": "specs/165-mg-165-mgl-corpus",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-165",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-166",
+      "state": "pass",
+      "spec_dir": "specs/166-mg-166-mgl-robustness",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-166",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-167",
+      "state": "pass",
+      "spec_dir": "specs/167-mg-167-provider-abstraction",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-167",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-168",
+      "state": "pass",
+      "spec_dir": "specs/168-mg-168-claude-messages-api",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-168",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-169",
+      "state": "pass",
+      "spec_dir": "specs/169-mg-169-secure-api-credentials",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-169",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-170",
+      "state": "pass",
+      "spec_dir": "specs/170-mg-170-endpoint-policy",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-170",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-171",
+      "state": "pass",
+      "spec_dir": "specs/171-mg-171-network-consent",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-171",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-172",
+      "state": "pass",
+      "spec_dir": "specs/172-mg-172-provider-settings",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-172",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-173",
+      "state": "pass",
+      "spec_dir": "specs/173-mg-173-structured-outputs",
+      "evidence": [
+        ".autonomy/evidence/MG-197/20261130T191116Z/configure.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/build-debug.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/build-release.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/test-release.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-configure.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-build.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-test.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-173",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-174",
+      "state": "pass",
+      "spec_dir": "specs/174-mg-174-strict-tool-use",
+      "evidence": [
+        ".autonomy/evidence/MG-185/20261130T160238Z/configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-debug.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/test-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-build.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-test.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-174",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-175",
+      "state": "pass",
+      "spec_dir": "specs/175-mg-175-streaming-and-cancellation",
+      "evidence": [
+        ".autonomy/evidence/MG-185/20261130T160238Z/configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-debug.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/test-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-build.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-test.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-175",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-176",
+      "state": "pass",
+      "spec_dir": "specs/176-mg-176-cost-and-rate-budget",
+      "evidence": [
+        ".autonomy/evidence/MG-180/20261130T173928Z/configure.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/build-debug.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/build-release.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/test-release.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-configure.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-build.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-test.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-176",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-177",
+      "state": "pass",
+      "spec_dir": "specs/177-mg-177-provider-resilience",
+      "evidence": [
+        ".autonomy/evidence/MG-180/20261130T173928Z/configure.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/build-debug.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/build-release.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/test-release.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-configure.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-build.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-test.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-177",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-178",
+      "state": "pass",
+      "spec_dir": "specs/178-mg-178-local-qwen-lm-studio",
+      "evidence": [
+        ".autonomy/evidence/MG-180/20261130T173928Z/configure.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/build-debug.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/build-release.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/test-release.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-configure.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-build.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-test.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-178",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-179",
+      "state": "pass",
+      "spec_dir": "specs/179-mg-179-privacy-and-retention",
+      "evidence": [
+        ".autonomy/evidence/MG-180/20261130T173928Z/configure.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/build-debug.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/build-release.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/test-release.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-configure.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-build.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-test.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-179",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-180",
+      "state": "pass",
+      "spec_dir": "specs/180-mg-180-session-audit-and-replay",
+      "evidence": [
+        ".autonomy/evidence/MG-180/20261130T173928Z/configure.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/build-debug.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/build-release.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/test-release.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-configure.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-build.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/core-test.log",
+        ".autonomy/evidence/MG-180/20261130T173928Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-180",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-181",
+      "state": "pending",
+      "spec_dir": "specs/181-mg-181-actual-provider-smoke",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-181",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-182",
+      "state": "pass",
+      "spec_dir": "specs/182-mg-182-mcp-protocol-research",
+      "evidence": [
+        ".autonomy/evidence/MG-185/20261130T160238Z/configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-debug.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/test-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-build.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-test.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-182",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-183",
+      "state": "pass",
+      "spec_dir": "specs/183-mg-183-tool-registry",
+      "evidence": [
+        ".autonomy/evidence/MG-185/20261130T160238Z/configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-debug.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/test-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-build.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-test.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-183",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-184",
+      "state": "pass",
+      "spec_dir": "specs/184-mg-184-mcp-stdio-transport",
+      "evidence": [
+        ".autonomy/evidence/MG-185/20261130T160238Z/configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-debug.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/test-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-build.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-test.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-184",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-185",
+      "state": "pass",
+      "spec_dir": "specs/185-mg-185-workspace-sessions",
+      "evidence": [
+        ".autonomy/evidence/MG-185/20261130T160238Z/configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-debug.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/test-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-build.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-test.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-185",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-186",
+      "state": "pass",
+      "spec_dir": "specs/186-mg-186-read-only-inspection-tools",
+      "evidence": [
+        ".autonomy/evidence/MG-189/20261130T165721Z/configure.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/build-debug.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/build-release.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/test-release.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-configure.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-build.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-test.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-186",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-187",
+      "state": "pass",
+      "spec_dir": "specs/187-mg-187-generator-tools",
+      "evidence": [
+        ".autonomy/evidence/MG-189/20261130T165721Z/configure.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/build-debug.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/build-release.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/test-release.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-configure.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-build.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-test.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-187",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-188",
+      "state": "pass",
+      "spec_dir": "specs/188-mg-188-harmony-tools",
+      "evidence": [
+        ".autonomy/evidence/MG-189/20261130T165721Z/configure.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/build-debug.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/build-release.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/test-release.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-configure.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-build.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-test.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-188",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-189",
+      "state": "pass",
+      "spec_dir": "specs/189-mg-189-melody-tools",
+      "evidence": [
+        ".autonomy/evidence/MG-189/20261130T165721Z/configure.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/build-debug.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/build-release.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/test-release.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-configure.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-build.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/core-test.log",
+        ".autonomy/evidence/MG-189/20261130T165721Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-189",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-190",
+      "state": "pass",
+      "spec_dir": "specs/190-mg-190-rhythm-tools",
+      "evidence": [
+        ".autonomy/evidence/MG-193/20261130T175519Z/configure.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/build-debug.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/build-release.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/test-release.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-configure.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-build.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-test.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-190",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-191",
+      "state": "pass",
+      "spec_dir": "specs/191-mg-191-arrangement-tools",
+      "evidence": [
+        ".autonomy/evidence/MG-193/20261130T175519Z/configure.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/build-debug.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/build-release.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/test-release.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-configure.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-build.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-test.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-191",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-192",
+      "state": "pass",
+      "spec_dir": "specs/192-mg-192-evaluation-tools",
+      "evidence": [
+        ".autonomy/evidence/MG-193/20261130T175519Z/configure.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/build-debug.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/build-release.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/test-release.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-configure.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-build.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-test.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-192",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-193",
+      "state": "pass",
+      "spec_dir": "specs/193-mg-193-evolution-tools",
+      "evidence": [
+        ".autonomy/evidence/MG-193/20261130T175519Z/configure.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/build-debug.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/build-release.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/test-release.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-configure.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-build.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/core-test.log",
+        ".autonomy/evidence/MG-193/20261130T175519Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-193",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-194",
+      "state": "pass",
+      "spec_dir": "specs/194-mg-194-transactional-edit-tools",
+      "evidence": [
+        ".autonomy/evidence/MG-197/20261130T191116Z/configure.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/build-debug.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/build-release.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/test-release.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-configure.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-build.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-test.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-194",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-195",
+      "state": "pass",
+      "spec_dir": "specs/195-mg-195-audio-and-export-tools",
+      "evidence": [
+        ".autonomy/evidence/MG-197/20261130T191116Z/configure.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/build-debug.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/build-release.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/test-release.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-configure.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-build.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-test.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-195",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-196",
+      "state": "pass",
+      "spec_dir": "specs/196-mg-196-mcp-permissions",
+      "evidence": [
+        ".autonomy/evidence/MG-197/20261130T191116Z/configure.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/build-debug.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/build-release.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/test-release.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-configure.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-build.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-test.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-196",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-197",
+      "state": "pass",
+      "spec_dir": "specs/197-mg-197-mcp-resources-and-prompts",
+      "evidence": [
+        ".autonomy/evidence/MG-197/20261130T191116Z/configure.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/build-debug.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/build-release.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/test-release.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-configure.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-build.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/core-test.log",
+        ".autonomy/evidence/MG-197/20261130T191116Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-197",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-198",
+      "state": "pending",
+      "spec_dir": "specs/198-mg-198-mcp-host-configuration",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-198",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-199",
+      "state": "pending",
+      "spec_dir": "specs/199-mg-199-tool-fuzz-and-quotas",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-199",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-200",
+      "state": "pending",
+      "spec_dir": "specs/200-mg-200-tool-count-target",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-200",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-201",
+      "state": "pending",
+      "spec_dir": "specs/201-mg-201-mcp-end-to-end",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-201",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-202",
+      "state": "pass",
+      "spec_dir": "specs/202-mg-202-composition-state",
+      "evidence": [
+        ".autonomy/evidence/MG-280/20261130T161628Z/configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-debug.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/test-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-build.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-test.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-202",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-203",
+      "state": "pass",
+      "spec_dir": "specs/203-mg-203-lead-composer",
+      "evidence": [
+        ".autonomy/evidence/MG-222/20261130T163758Z/configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-debug.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/test-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-build.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-test.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-203",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-204",
+      "state": "pass",
+      "spec_dir": "specs/204-mg-204-music-theorist-role",
+      "evidence": [
+        ".autonomy/evidence/MG-280/20261130T161628Z/configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-debug.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/test-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-build.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-test.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-204",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-205",
+      "state": "pass",
+      "spec_dir": "specs/205-mg-205-melody-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-280/20261130T161628Z/configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-debug.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/test-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-build.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-test.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-205",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-206",
+      "state": "pass",
+      "spec_dir": "specs/206-mg-206-harmony-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-249/20261130T171903Z/configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-debug.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/test-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-build.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-test.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-206",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-207",
+      "state": "pass",
+      "spec_dir": "specs/207-mg-207-rhythm-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-249/20261130T171903Z/configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-debug.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/test-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-build.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-test.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-207",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-208",
+      "state": "pass",
+      "spec_dir": "specs/208-mg-208-bass-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-249/20261130T171903Z/configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-debug.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/test-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-build.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-test.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-208",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-209",
+      "state": "pass",
+      "spec_dir": "specs/209-mg-209-percussion-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-249/20261130T171903Z/configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-debug.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/test-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-build.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-test.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-209",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-210",
+      "state": "pass",
+      "spec_dir": "specs/210-mg-210-counterpoint-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-210",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-211",
+      "state": "pass",
+      "spec_dir": "specs/211-mg-211-orchestrator-role",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-211",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-212",
+      "state": "pass",
+      "spec_dir": "specs/212-mg-212-expression-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-212",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-213",
+      "state": "pass",
+      "spec_dir": "specs/213-mg-213-transition-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-213",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-214",
+      "state": "pass",
+      "spec_dir": "specs/214-mg-214-form-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-294/20261130T195248Z/configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-debug.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/test-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-build.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-test.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-214",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-215",
+      "state": "pass",
+      "spec_dir": "specs/215-mg-215-genre-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-294/20261130T195248Z/configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-debug.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/test-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-build.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-test.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-215",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-216",
+      "state": "pass",
+      "spec_dir": "specs/216-mg-216-independent-critic",
+      "evidence": [
+        ".autonomy/evidence/MG-294/20261130T195248Z/configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-debug.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/test-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-build.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-test.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-216",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-217",
+      "state": "pass",
+      "spec_dir": "specs/217-mg-217-revision-specialist",
+      "evidence": [
+        ".autonomy/evidence/MG-294/20261130T195248Z/configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-debug.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/test-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-build.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-test.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-217",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-218",
+      "state": "pending",
+      "spec_dir": "specs/218-mg-218-agent-coordination",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-218",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-219",
+      "state": "pending",
+      "spec_dir": "specs/219-mg-219-critique-iteration",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-219",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-220",
+      "state": "pending",
+      "spec_dir": "specs/220-mg-220-context-compression",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-220",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-221",
+      "state": "pending",
+      "spec_dir": "specs/221-mg-221-composer-session-ui",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-221",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-222",
+      "state": "pass",
+      "spec_dir": "specs/222-mg-222-constrained-melody-search",
+      "evidence": [
+        ".autonomy/evidence/MG-222/20261130T163758Z/configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-debug.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/test-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-build.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-test.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-222",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-223",
+      "state": "pass",
+      "spec_dir": "specs/223-mg-223-motivic-transformation-library",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-223",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-224",
+      "state": "pass",
+      "spec_dir": "specs/224-mg-224-phrase-architecture",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-224",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-225",
+      "state": "pass",
+      "spec_dir": "specs/225-mg-225-melodic-expectation",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-225",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-226",
+      "state": "pass",
+      "spec_dir": "specs/226-mg-226-voice-leading-optimization",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-226",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-227",
+      "state": "pass",
+      "spec_dir": "specs/227-mg-227-harmonic-progressions",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-227",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-228",
+      "state": "pass",
+      "spec_dir": "specs/228-mg-228-tonal-motion",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-228",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-229",
+      "state": "pass",
+      "spec_dir": "specs/229-mg-229-counterpoint-expansion",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-229",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-230",
+      "state": "pass",
+      "spec_dir": "specs/230-mg-230-canonic-and-fugal-forms",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-230",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-231",
+      "state": "pass",
+      "spec_dir": "specs/231-mg-231-rhythm-grammar",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-231",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-232",
+      "state": "pass",
+      "spec_dir": "specs/232-mg-232-groove-algorithms",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-232",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-233",
+      "state": "pass",
+      "spec_dir": "specs/233-mg-233-percussion-composition",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-233",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-234",
+      "state": "pass",
+      "spec_dir": "specs/234-mg-234-bass-interaction",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-234",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-235",
+      "state": "pass",
+      "spec_dir": "specs/235-mg-235-accompaniment-textures",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-235",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-236",
+      "state": "pass",
+      "spec_dir": "specs/236-mg-236-arpeggio-extensions",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-236",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-237",
+      "state": "pass",
+      "spec_dir": "specs/237-mg-237-integer-sequence-research",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-237",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-238",
+      "state": "pass",
+      "spec_dir": "specs/238-mg-238-dynamical-systems-research",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-238",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-239",
+      "state": "pass",
+      "spec_dir": "specs/239-mg-239-reaction-diffusion-and-automata",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-239",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-240",
+      "state": "pass",
+      "spec_dir": "specs/240-mg-240-graph-based-composition",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-240",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-241",
+      "state": "pass",
+      "spec_dir": "specs/241-mg-241-stochastic-phrase-design",
+      "evidence": [
+        ".autonomy/evidence/MG-222/20261130T163758Z/configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-debug.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/test-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-build.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-test.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-241",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-242",
+      "state": "pass",
+      "spec_dir": "specs/242-mg-242-spectral-and-acoustic-mappings",
+      "evidence": [
+        ".autonomy/evidence/MG-222/20261130T163758Z/configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-debug.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/test-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-build.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-test.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-242",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-243",
+      "state": "pass",
+      "spec_dir": "specs/243-mg-243-minimalism-and-phase",
+      "evidence": [
+        ".autonomy/evidence/MG-222/20261130T163758Z/configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-debug.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/test-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-build.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-test.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-243",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-244",
+      "state": "pass",
+      "spec_dir": "specs/244-mg-244-algorithmic-form",
+      "evidence": [
+        ".autonomy/evidence/MG-222/20261130T163758Z/configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-debug.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/test-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-build.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-test.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-244",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-245",
+      "state": "pass",
+      "spec_dir": "specs/245-mg-245-narrative-energy-planning",
+      "evidence": [
+        ".autonomy/evidence/MG-222/20261130T163758Z/configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-debug.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/build-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/test-release.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-configure.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-build.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/core-test.log",
+        ".autonomy/evidence/MG-222/20261130T163758Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-245",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-246",
+      "state": "pass",
+      "spec_dir": "specs/246-mg-246-orchestration-textures",
+      "evidence": [
+        ".autonomy/evidence/MG-249/20261130T171903Z/configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-debug.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/test-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-build.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-test.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-246",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-247",
+      "state": "pass",
+      "spec_dir": "specs/247-mg-247-instrument-idioms",
+      "evidence": [
+        ".autonomy/evidence/MG-249/20261130T171903Z/configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-debug.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/test-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-build.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-test.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-247",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-248",
+      "state": "pass",
+      "spec_dir": "specs/248-mg-248-expression-generation",
+      "evidence": [
+        ".autonomy/evidence/MG-249/20261130T171903Z/configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-debug.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/test-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-build.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-test.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-248",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-249",
+      "state": "pass",
+      "spec_dir": "specs/249-mg-249-transition-generation",
+      "evidence": [
+        ".autonomy/evidence/MG-249/20261130T171903Z/configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-debug.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/build-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/test-release.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-configure.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-build.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/core-test.log",
+        ".autonomy/evidence/MG-249/20261130T171903Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-249",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-250",
+      "state": "pass",
+      "spec_dir": "specs/250-mg-250-genre-profiles",
+      "evidence": [
+        ".autonomy/evidence/MG-185/20261130T160238Z/configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-debug.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/test-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-build.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-test.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-250",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-251",
+      "state": "pass",
+      "spec_dir": "specs/251-mg-251-arrangement-template-catalog",
+      "evidence": [
+        ".autonomy/evidence/MG-185/20261130T160238Z/configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-debug.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/test-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-build.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-test.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-251",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-252",
+      "state": "pass",
+      "spec_dir": "specs/252-mg-252-catalog-integration",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-252",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-253",
+      "state": "pass",
+      "spec_dir": "specs/253-mg-253-multi-seed-semantic-diversity",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-253",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-254",
+      "state": "pass",
+      "spec_dir": "specs/254-mg-254-advanced-generator-composition",
+      "evidence": [
+        ".autonomy/evidence/MG-294/20261130T195248Z/configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-debug.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/test-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-build.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-test.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-254",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-255",
+      "state": "pass",
+      "spec_dir": "specs/255-mg-255-generator-discovery-lab",
+      "evidence": [
+        ".autonomy/evidence/MG-294/20261130T195248Z/configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-debug.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/test-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-build.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-test.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-255",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-256",
+      "state": "pass",
+      "spec_dir": "specs/256-mg-256-generator-ux",
+      "evidence": [
+        ".autonomy/evidence/MG-294/20261130T195248Z/configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-debug.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/test-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-build.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-test.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-256",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-257",
+      "state": "pass",
+      "spec_dir": "specs/257-mg-257-metric-baseline-audit",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-257",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-258",
+      "state": "pass",
+      "spec_dir": "specs/258-mg-258-pitch-statistics",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-258",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-259",
+      "state": "pass",
+      "spec_dir": "specs/259-mg-259-interval-descriptors",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-259",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-260",
+      "state": "pass",
+      "spec_dir": "specs/260-mg-260-harmonic-descriptors",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-260",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-261",
+      "state": "pass",
+      "spec_dir": "specs/261-mg-261-voice-leading-descriptors",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-261",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-262",
+      "state": "pass",
+      "spec_dir": "specs/262-mg-262-tonal-tension-descriptors",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-262",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-263",
+      "state": "pass",
+      "spec_dir": "specs/263-mg-263-rhythmic-descriptors",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-263",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-264",
+      "state": "pass",
+      "spec_dir": "specs/264-mg-264-cross-track-groove-descriptors",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-264",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-265",
+      "state": "pass",
+      "spec_dir": "specs/265-mg-265-texture-descriptors",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-265",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-266",
+      "state": "pass",
+      "spec_dir": "specs/266-mg-266-form-and-recurrence-metrics",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-266",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-267",
+      "state": "pass",
+      "spec_dir": "specs/267-mg-267-development-metrics",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-267",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-268",
+      "state": "pass",
+      "spec_dir": "specs/268-mg-268-expressive-descriptors",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-268",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-269",
+      "state": "pass",
+      "spec_dir": "specs/269-mg-269-audio-preview-descriptors",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-269",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-270",
+      "state": "pass",
+      "spec_dir": "specs/270-mg-270-originality-and-diversity",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-270",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-271",
+      "state": "pass",
+      "spec_dir": "specs/271-mg-271-prompt-and-structure-adherence",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-271",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-272",
+      "state": "pass",
+      "spec_dir": "specs/272-mg-272-metric-localization",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-272",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-273",
+      "state": "pass",
+      "spec_dir": "specs/273-mg-273-metric-calibration",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-273",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-274",
+      "state": "pass",
+      "spec_dir": "specs/274-mg-274-multiobjective-ranking",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-274",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-275",
+      "state": "pass",
+      "spec_dir": "specs/275-mg-275-metric-catalog-target",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-275",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-276",
+      "state": "pass",
+      "spec_dir": "specs/276-mg-276-evaluation-visualization",
+      "evidence": [
+        ".autonomy/evidence/MG-137/20261130T154128Z/configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-debug.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/build-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/test-release.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-configure.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-build.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/core-test.log",
+        ".autonomy/evidence/MG-137/20261130T154128Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-276",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-277",
+      "state": "pass",
+      "spec_dir": "specs/277-mg-277-mutation-catalog",
+      "evidence": [
+        ".autonomy/evidence/MG-280/20261130T161628Z/configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-debug.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/test-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-build.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-test.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-277",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-278",
+      "state": "pass",
+      "spec_dir": "specs/278-mg-278-crossover-catalog",
+      "evidence": [
+        ".autonomy/evidence/MG-280/20261130T161628Z/configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-debug.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/test-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-build.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-test.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-278",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-279",
+      "state": "pass",
+      "spec_dir": "specs/279-mg-279-diversity-search",
+      "evidence": [
+        ".autonomy/evidence/MG-280/20261130T161628Z/configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-debug.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/test-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-build.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-test.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-279",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-280",
+      "state": "pass",
+      "spec_dir": "specs/280-mg-280-local-refinement",
+      "evidence": [
+        ".autonomy/evidence/MG-280/20261130T161628Z/configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-debug.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/build-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/test-release.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-configure.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-build.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/core-test.log",
+        ".autonomy/evidence/MG-280/20261130T161628Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-280",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-281",
+      "state": "pass",
+      "spec_dir": "specs/281-mg-281-critic-guided-evolution",
+      "evidence": [
+        ".autonomy/evidence/MG-284/20261130T170653Z/configure.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/build-debug.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/build-release.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/test-release.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-configure.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-build.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-test.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-281",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-282",
+      "state": "pass",
+      "spec_dir": "specs/282-mg-282-campaign-improvements",
+      "evidence": [
+        ".autonomy/evidence/MG-284/20261130T170653Z/configure.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/build-debug.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/build-release.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/test-release.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-configure.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-build.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-test.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-282",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-283",
+      "state": "pass",
+      "spec_dir": "specs/283-mg-283-preference-modeling",
+      "evidence": [
+        ".autonomy/evidence/MG-284/20261130T170653Z/configure.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/build-debug.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/build-release.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/test-release.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-configure.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-build.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-test.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-283",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-284",
+      "state": "pass",
+      "spec_dir": "specs/284-mg-284-blind-listening-protocol",
+      "evidence": [
+        ".autonomy/evidence/MG-284/20261130T170653Z/configure.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/build-debug.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/build-release.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/test-release.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-configure.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-build.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/core-test.log",
+        ".autonomy/evidence/MG-284/20261130T170653Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-284",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-285",
+      "state": "pass",
+      "spec_dir": "specs/285-mg-285-human-evaluation-study",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-285",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-286",
+      "state": "pass",
+      "spec_dir": "specs/286-mg-286-comparative-benchmark",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-286",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-287",
+      "state": "pass",
+      "spec_dir": "specs/287-mg-287-metric-validity-study",
+      "evidence": [
+        ".autonomy/evidence/MG-287/20261130T182358Z/configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-debug.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/build-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/test-release.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-configure.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-build.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/core-test.log",
+        ".autonomy/evidence/MG-287/20261130T182358Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-287",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-288",
+      "state": "pass",
+      "spec_dir": "specs/288-mg-288-musical-regression-library",
+      "evidence": [
+        ".autonomy/evidence/MG-185/20261130T160238Z/configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-debug.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/test-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-build.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-test.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-288",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-289",
+      "state": "pass",
+      "spec_dir": "specs/289-mg-289-performance-profiling",
+      "evidence": [
+        ".autonomy/evidence/MG-185/20261130T160238Z/configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-debug.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/build-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/test-release.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-configure.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-build.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/core-test.log",
+        ".autonomy/evidence/MG-185/20261130T160238Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-289",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-290",
+      "state": "pending",
+      "spec_dir": "specs/290-mg-290-research-iteration",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-290",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-291",
+      "state": "pending",
+      "spec_dir": "specs/291-mg-291-quality-release-gate",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-291",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-292",
+      "state": "pending",
+      "spec_dir": null,
+      "evidence": [],
+      "evidence_dir": null,
+      "mapped": false,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-293",
+      "state": "pending",
+      "spec_dir": null,
+      "evidence": [],
+      "evidence_dir": null,
+      "mapped": false,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-294",
+      "state": "pass",
+      "spec_dir": "specs/294-mg-294-instrument-preview",
+      "evidence": [
+        ".autonomy/evidence/MG-294/20261130T195248Z/configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-debug.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/test-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-build.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-test.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-294",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-295",
+      "state": "pending",
+      "spec_dir": null,
+      "evidence": [],
+      "evidence_dir": null,
+      "mapped": false,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-296",
+      "state": "pass",
+      "spec_dir": "specs/296-mg-296-visualcore-projectm-interchange",
+      "evidence": [
+        ".autonomy/evidence/MG-294/20261130T195248Z/configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-debug.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/build-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/test-release.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-configure.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-build.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/core-test.log",
+        ".autonomy/evidence/MG-294/20261130T195248Z/manifest.json"
+      ],
+      "evidence_dir": ".autonomy/evidence/MG-296",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-297",
+      "state": "pending",
+      "spec_dir": "specs/297-mg-297-offline-release-regression",
+      "evidence": [],
+      "evidence_dir": ".autonomy/evidence/MG-297",
+      "mapped": true,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-298",
+      "state": "pending",
+      "spec_dir": null,
+      "evidence": [],
+      "evidence_dir": null,
+      "mapped": false,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-299",
+      "state": "pending",
+      "spec_dir": null,
+      "evidence": [],
+      "evidence_dir": null,
+      "mapped": false,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-300",
+      "state": "pending",
+      "spec_dir": null,
+      "evidence": [],
+      "evidence_dir": null,
+      "mapped": false,
+      "problems": [],
+      "failing": false
+    },
+    {
+      "id": "MG-301",
+      "state": "pending",
+      "spec_dir": null,
+      "evidence": [],
+      "evidence_dir": null,
+      "mapped": false,
+      "problems": [],
+      "failing": false
+    }
+  ],
+  "summary": {
+    "total": 165,
+    "mapped": 158,
+    "unmapped": [
+      "MG-292",
+      "MG-293",
+      "MG-295",
+      "MG-298",
+      "MG-299",
+      "MG-300",
+      "MG-301"
+    ],
+    "broken": [],
+    "ok": true
+  }
+}

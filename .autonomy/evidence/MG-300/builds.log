@@ -1,0 +1,4 @@
+﻿source_revision: bef59a5581cde54429cfd643f61b3e9ab68035d1
+release build: exit 0, 0 warning/error lines (/W4 /WX)
+debug build: exit 0, 0 warning/error lines
+core-only debug build: exit 0, 0 warning/error lines

@@ -1,0 +1,19 @@
+﻿classifier: structural rules -> invalid, every mock marker -> mock, remote and local real shapes -> real
+refused  mock_labelled_real.json  classified=mock code=smoke.mock_labelled_real
+refused  claude_on_loopback_labelled_real.json claude classified=mock code=smoke.mock_labelled_real
+refused  no_usage_labelled_real.json  classified=invalid code=smoke.invalid_labelled_real
+ok  .autonomy/evidence/MG-128/real-run/20261130T180734Z/evidence.json runs[0] declared=real classified=real (local) smoke.ok: 2 successful exchange(s) with reported usage, local endpoint, model qwen/qwen3.8-27b
+ok  .autonomy/evidence/MG-128/real-run/20261130T180734Z/evidence.json runs[1] declared=real classified=real (local) smoke.ok: 2 successful exchange(s) with reported usage, local endpoint, model qwen/qwen3.8-27b
+ok  .autonomy/evidence/MG-128/real-run/20261130T180734Z/evidence.json runs[2] declared=real classified=real (local) smoke.ok: 2 successful exchange(s) with reported usage, local endpoint, model qwen/qwen3.8-27b
+ok  .autonomy/evidence/MG-128/real-run/20261130T190306Z/evidence.json runs[0] declared=real classified=real (local) smoke.ok: 1 successful exchange(s) with reported usage, local endpoint, model qwen/qwen3.8-27b
+ok  .autonomy/evidence/MG-128/real-run/20261130T190306Z/evidence.json runs[1] declared=real classified=real (local) smoke.ok: 1 successful exchange(s) with reported usage, local endpoint, model qwen/qwen3.8-27b
+ok  .autonomy/evidence/MG-128/real-run/20261130T190306Z/evidence.json runs[2] declared=real classified=real (local) smoke.ok: 1 successful exchange(s) with reported usage, local endpoint, model qwen/qwen3.8-27b
+ok  .autonomy/evidence/MG-181/real-smoke/20261130T195150Z/evidence.json claude declared=real classified=real (remote) smoke.ok: 2 successful exchange(s) with reported usage, remote endpoint, model claude-opus-5-5
+ok  .autonomy/evidence/MG-181/real-smoke/20261130T195150Z/evidence.json local declared=real classified=real (local) smoke.ok: 1 successful exchange(s) with reported usage, local endpoint, model qwen/qwen3.8-27b
+ok  tests/fixtures/cloud_regression/mock_local.json declared=mock classified=mock smoke.ok: smoke_kind is 'mock'
+warning  tests/fixtures/cloud_regression/real_remote_shape.json declared=mock classified=real (remote) smoke.under_claimed: 1 successful exchange(s) with reported usage, remote endpoint, model claude-example-model
+smoke summary: real=9 mock=1 invalid=0 refused=0 warnings=1 missing_required=0 absent_optional=0 -> OK
+mcp: unknown tool refused, mutation without grant refused, no candidate created
+stack: 401/403 fail over, 429/spend/529 stop with a limit notice, manual switch applies next; no key text in notices, ledger or audit
+tool injection: unoffered tool refused, injected result text did not change tools, model or limits
+cloud_regression_check: OK

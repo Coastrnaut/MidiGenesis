@@ -114,12 +114,28 @@ mg_apply_flags(orchestration_core_check)
 add_test(NAME core.orchestration_standalone COMMAND orchestration_core_check)
 set_tests_properties(core.orchestration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_check: OK")
 
+# MG-293: Qt-free composer workbench check (plan storage, offline proposals, preview, approval gate), every preset.
+add_executable(composer_workbench_core_check core_standalone/composer_workbench_check.cpp)
+target_link_libraries(composer_workbench_core_check PRIVATE mg_core)
+mg_apply_flags(composer_workbench_core_check)
+add_test(NAME core.composer_workbench_standalone COMMAND composer_workbench_core_check)
+set_tests_properties(core.composer_workbench_standalone PROPERTIES PASS_REGULAR_EXPRESSION "composer_workbench_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
 mg_apply_flags(provider_ops_check)
 add_test(NAME core.provider_ops COMMAND provider_ops_check)
 set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
+
+# MG-298: Qt-free cloud integration regression check (smoke evidence classifier over the committed manifest and the
+# real MG-128/MG-181 evidence, MCP refusals, scripted decorator chain), every preset incl. core-only. Reads files only.
+add_executable(cloud_regression_check core_standalone/cloud_regression_check.cpp)
+target_link_libraries(cloud_regression_check PRIVATE mg_mcp mg_core)
+target_compile_definitions(cloud_regression_check PRIVATE MG_REPO_DIR="${PROJECT_SOURCE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(cloud_regression_check)
+add_test(NAME core.cloud_regression COMMAND cloud_regression_check)
+set_tests_properties(core.cloud_regression PROPERTIES PASS_REGULAR_EXPRESSION "cloud_regression_check: OK")
 
 # MG-285+: Qt-free evaluation check (paired statistics, human-study analysis on synthetic data), every preset.
 add_executable(evaluation_core_check core_standalone/evaluation_check.cpp)
@@ -220,6 +236,49 @@ if(Python3_EXECUTABLE)
     add_test(NAME oracle.visual_feed_alignment COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/visual_feed_oracle.py" "${MG_FEED_WORK}/pkg")
     set_tests_properties(oracle.visual_feed_alignment PROPERTIES FIXTURES_REQUIRED visual_feed_pkg
         PASS_REGULAR_EXPRESSION "alignment ok: frames=[0-9]+ section_cues=[0-9]+ beat_cues=[0-9]+ mismatches=0")
+endif()
+
+# MG-295: production MIDI export (Qt-free, every preset). Reference export via the CLI, checked by an independent
+# standard-library SMF reader written from the SMF 1.0 structure (not the product reader). The real DAW import is
+# human-only (docs/production/daw-import-checklist.md) and never a CTest result.
+set(MG_PROD_FIX "${MG_FIXTURE_DIR}/production")
+set(MG_PROD_WORK "${CMAKE_CURRENT_BINARY_DIR}/production_midi")
+add_executable(production_midi_check core_standalone/production_midi_check.cpp)
+target_link_libraries(production_midi_check PRIVATE mg_core)
+mg_apply_flags(production_midi_check)
+add_test(NAME core.production_midi COMMAND production_midi_check)
+set_tests_properties(core.production_midi PROPERTIES PASS_REGULAR_EXPRESSION "production_midi_check: OK" RUN_SERIAL TRUE)
+add_test(NAME cli.midi_export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
+         "-DLANES=${MG_PROD_FIX}/lanes_expression.json" "-DMAP=${MG_PROD_FIX}/artmap_valid.json"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_test.cmake")
+set_tests_properties(cli.midi_export PROPERTIES FIXTURES_SETUP production_midi_pkg
+    PASS_REGULAR_EXPRESSION "midi-export .* stems=[0-9]+ excluded=[0-9]+ keyswitches=[0-9]+ lane_events=[0-9]+ song_sha256=[0-9a-f]+")
+add_test(NAME cli.midi_export_usage COMMAND midigenesis midi-export)
+set_tests_properties(cli.midi_export_usage PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.midi_export_missing_input COMMAND midigenesis midi-export "${CMAKE_CURRENT_BINARY_DIR}/no-such-piece.mgproj" --dir "${CMAKE_CURRENT_BINARY_DIR}")
+set_tests_properties(cli.midi_export_missing_input PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.midi_export_reserved_lane COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
+         "-DARGS=--lanes|${MG_PROD_FIX}/lanes_reserved.json" "-DEXPECT_EXIT=5" "-DEXPECT_ERR=lanes\\.reserved_controller"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")
+add_test(NAME cli.midi_export_bad_profile COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
+         "-DARGS=--articulations|vendor-x" "-DEXPECT_EXIT=5" "-DEXPECT_ERR=artmap\\.unknown_profile"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")
+add_test(NAME cli.midi_export_bad_map COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
+         "-DARGS=--articulations|${MG_PROD_FIX}/artmap_bad_version.json" "-DEXPECT_EXIT=5" "-DEXPECT_ERR=artmap\\.version"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")
+set_tests_properties(cli.midi_export_reserved_lane cli.midi_export_bad_profile cli.midi_export_bad_map PROPERTIES
+    FIXTURES_REQUIRED production_midi_pkg PASS_REGULAR_EXPRESSION "midi_export_negative: OK")
+if(Python3_EXECUTABLE)
+    add_test(NAME oracle.production_midi COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/smf_reader_independent.py"
+             "${MG_PROD_WORK}/ref/piece" --project "${MG_PROD_WORK}/piece.mgproj" --lanes "${MG_PROD_FIX}/lanes_expression.json")
+    set_tests_properties(oracle.production_midi PROPERTIES FIXTURES_REQUIRED production_midi_pkg
+        PASS_REGULAR_EXPRESSION "production ok: files=[0-9]+ notes=[0-9]+ keyswitches=[0-9]+ lane_events=[0-9]+ mismatches=0")
+    add_test(NAME oracle.production_midi_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_production_oracle_negative.py"
+             "${MG_PROD_WORK}/ref/piece" "${MG_PROD_WORK}/piece.mgproj" "${MG_PROD_FIX}/lanes_expression.json")
+    set_tests_properties(oracle.production_midi_negative PROPERTIES FIXTURES_REQUIRED production_midi_pkg
+        PASS_REGULAR_EXPRESSION "production_oracle_negative: OK")
+    add_test(NAME oracle.smf_reader_selftest COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_smf_reader_independent.py")
+    set_tests_properties(oracle.smf_reader_selftest PROPERTIES PASS_REGULAR_EXPRESSION "smf_reader_selftest: OK")
 endif()
 
 add_test(NAME cli.version COMMAND midigenesis --version)
@@ -353,6 +412,8 @@ find_package(Python3 3.10 COMPONENTS Interpreter)
 if(Python3_FOUND)
     add_test(NAME governance.ledger_validator COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger.py")
     add_test(NAME governance.sbom COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_sbom.py")
+    # MG-299: distribution claim register, bundled optional assets, license texts, LGPL relinking/source text, SBOM
+    add_test(NAME governance.distribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_distribution_check.py")
     # MG-137: round-1 history immutability (negative paths on temp copies; integrity check on the live repo)
     add_test(NAME governance.baseline_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_check.py")
     add_test(NAME governance.baseline_integrity COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/baseline_check.py" check)
@@ -386,6 +447,13 @@ if(Python3_FOUND)
     set_tests_properties(governance.final_reconcile_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.final_reconcile COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/final_reconcile.py" verify)
     set_tests_properties(governance.final_reconcile PROPERTIES PASS_REGULAR_EXPRESSION "final reconciliation: (incomplete|complete)" TIMEOUT 300)
+    # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
+    # removed-model rule, internal links, sample compositions) and its negative self-test.
+    add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"
+        --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:metric_tool>)
+    set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*; 0 defects")
+    add_test(NAME docs.check_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_docs_check.py" $<TARGET_FILE:midigenesis>)
+    set_tests_properties(docs.check_negative PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
     add_test(NAME oracle.rng_reference COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/xoshiro_oracle.py" 0)
     set_tests_properties(oracle.rng_reference PROPERTIES PASS_REGULAR_EXPRESSION "^0x99ec5f36cb75f2b4 ")
     set_tests_properties(governance.ledger_validator PROPERTIES RUN_SERIAL TRUE)
@@ -473,6 +541,13 @@ if(MIDIGENESIS_BUILD_QT AND Python3_FOUND)
     set_tests_properties(test_export PROPERTIES FIXTURES_SETUP export_bundle)
     add_test(NAME oracle.export_bundle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/bundle_oracle.py" "${CMAKE_BINARY_DIR}/artifacts/Composition_ref")
     set_tests_properties(oracle.export_bundle PROPERTIES FIXTURES_REQUIRED export_bundle)
+    # MG-295: exact keyswitch / clamp / mixed-chord / lane re-derivation on the articulation fixture.
+    set_tests_properties(test_production_midi PROPERTIES FIXTURES_SETUP production_ref)
+    add_test(NAME oracle.production_midi_fixture COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/smf_reader_independent.py"
+             "${CMAKE_BINARY_DIR}/artifacts/production_ref/fixture" --project "${CMAKE_BINARY_DIR}/artifacts/production_ref/fixture.mgproj"
+             --lanes "${MG_FIXTURE_DIR}/production/lanes_expression.json")
+    set_tests_properties(oracle.production_midi_fixture PROPERTIES FIXTURES_REQUIRED production_ref
+        PASS_REGULAR_EXPRESSION "production ok: files=[0-9]+ notes=[0-9]+ keyswitches=[1-9][0-9]* lane_events=[1-9][0-9]* mismatches=0")
 endif()
 
 # ---- MG-121 CLI integration (headless; same mg_core as the studio) ----
@@ -516,6 +591,11 @@ set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
 set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
+# MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
+add_test(NAME cli.presets COMMAND midigenesis presets)
+set_tests_properties(cli.presets PROPERTIES PASS_REGULAR_EXPRESSION "progressive_trance\t[a-z]+\t4/4\t.*historical.*\n[0-9]+ presets")
+add_test(NAME cli.presets_rejects_arguments COMMAND midigenesis presets extra)
+set_tests_properties(cli.presets_rejects_arguments PROPERTIES WILL_FAIL TRUE)
 # MG-252: describe/run one strategy by id; select strategies per role when composing (one per role group + negatives).
 add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
 set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")
@@ -735,6 +815,27 @@ if(Python3_FOUND)
     add_test(NAME governance.quality_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_quality_gate.py")
     set_tests_properties(governance.quality_gate_negative PROPERTIES TIMEOUT 1200 ENVIRONMENT
         "MG_BUILD_DIR=${CMAKE_BINARY_DIR};MG_CONFIG=$<CONFIG>;MG_PROBE=$<TARGET_FILE:quality_probe>")
+endif()
+
+# ---- MG-297 offline release regression: fast parts only (the full run is scripts/release_regression.ps1, opt-in) ----
+if(Python3_FOUND)
+    add_test(NAME governance.offline_probe_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/offline_probe.py" selftest)
+    set_tests_properties(governance.offline_probe_selftest PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "offline_probe selftest: OK")
+    add_test(NAME governance.offline_probe_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_offline_probe.py")
+    set_tests_properties(governance.offline_probe_negative PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "test_offline_probe: OK")
+    add_test(NAME governance.evidence_map_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evidence_map.py")
+    set_tests_properties(governance.evidence_map_negative PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "test_evidence_map: OK")
+    # Default mode: every passed round-2 feature must have intact evidence; pending IDs are listed, not failed.
+    add_test(NAME governance.evidence_map COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/evidence_map.py" check)
+    set_tests_properties(governance.evidence_map PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "evidence map: OK")
+    if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio AND TARGET midigenesis_mcp)
+        # Offline smoke of the built (unpackaged) CLI, MCP server and studio under the endpoint observer.
+        add_test(NAME release.offline_smoke COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/offline_probe.py" smoke
+                 --origin build-tree --cli $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp>
+                 --studio $<TARGET_FILE:midigenesis_studio> --qt-bin "${MG_QT_BIN_DIR}"
+                 --out "${CMAKE_CURRENT_BINARY_DIR}/offline_smoke_$<CONFIG>.json")
+        set_tests_properties(release.offline_smoke PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "offline smoke: OFFLINE")
+    endif()
 endif()
 
 # MG-294 instrument preview / runtime-loaded FluidSynth backend. The core check runs in every preset (mock table).

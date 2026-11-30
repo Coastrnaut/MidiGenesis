@@ -221,6 +221,35 @@ article text was read; equations are mathematics and were implemented independen
   wall-clock timing with median reporting is used as plain engineering practice and no claim is attributed to the
   literature. Measurements cover only the recorded development machine (`docs/benchmarks/perf-baseline-v1.json`).
 
+## Feature notes: MG-298 cloud integration regression
+
+- **Sources:** none new (the range from S160 stays unused); the regression oracles reuse registered, already verified
+  sources: S066 (API base URL and versions), S069 (client tools: only offered tools are callable; strict schemas),
+  S071 (401/403 key errors, 429 with `retry-after`, the spend-cap 429 without it, 529 overloaded, `request_id`),
+  S076 (MCP least privilege and injection risks), S078 (LM Studio OpenAI-compatible endpoints on localhost), S083
+  (SSRF: allowlists, no redirects, resolved-address checks) and S084 (RFC 9110 redirect semantics).
+- **Real versus mock:** no provider was contacted for MG-298. The "actual authorized provider smoke" is the existing
+  owner-authorized evidence of MG-128 (local Qwen, 2 records, 6 runs) and MG-181 (Claude remote and local Qwen arms);
+  the classifier in `include/midigenesis/ai/smoke_evidence.h` only reads those records. Limitation: a loopback
+  endpoint alone cannot prove a real local server, so a real local claim also needs the full provenance set (commit,
+  timestamp, completed status, reported usage, response model equal to the configured model) and no mock marker;
+  a Claude provider on a loopback endpoint is always a fake server.
+
+## Feature notes: MG-293 composer workbench
+
+- **Sources:** none new (no S140+ entry was needed). `feature_map` records MG-293 as internal UI integration of
+  existing features. The workbench reuses the project's own contracts: MG-159 transactions (revision check, lock
+  refusals, undo snapshot), MG-183 tool registry (read-only listing), the built-in role profiles and the MG-216
+  independent critic (measured findings only).
+- **Design decisions:** the plan is stored as canonical MGL text in the piece metadata so one studio undo step
+  restores plan and piece; approval installs exactly the compared candidate and is refused when the piece or the
+  proposal changed since the comparison or when any locked material would differ (lock digest).
+- **Provenance:** proposals are offline algorithmic (no model, no provider, no network) and are labelled so; the
+  fixture plan is original.
+- **Limitations:** proposals are simple deterministic edits (chord substitution from the same progression, a velocity
+  offset, a phrase regeneration); they make no claim of musical improvement. Audition renders offline; listening
+  judgements are human-only and not claimed.
+
 ## Feature notes: MG-294 instrument preview
 
 - **Sources:** registered S086 (General MIDI: channel 10 is percussion, programs select instruments) defines the
@@ -237,6 +266,38 @@ article text was read; equations are mathematics and were implemented independen
   names and signatures; it never counts as a real render.
 - **Limitations:** real renders record measured facts only (hashes, durations, peak/RMS, non-silence,
   determinism). Audibility, sound quality and the local speaker check are human-only and pending.
+
+## Feature notes: MG-299 packaging and licensing
+
+- **Sources:** existing S082 (Qt LGPL obligations) and S073 (Anthropic Commercial Terms); new S171 (the Qt 6.11.1
+  installation's license file: LGPL-3.0 section 4 shared-library mechanism; Installation Information only for
+  User Products), S170 (the Visual Studio 18 `Redist.txt`, which only points to the online distributable-code
+  list) and S172 (the local Qwen GGUF metadata, which carries no license key). All three were read offline.
+- **Result:** every distribution statement is a classified claim in `docs/licenses/distribution-claims.json`
+  (checked by `scripts/distribution_check.py`, CTest `governance.distribution`); the LGPL source mechanism, VC++
+  redistribution, Qt attribution completeness, publication and local-model license wording are open owner
+  decisions OD-1..OD-5 in `docs/licenses/packaging-review.md`; the clean Windows install is pending human
+  validation.
+- **Limitations:** license facts, not legal advice; the online VC++ list and the Qwen model card were not read.
+
+## Feature notes: MG-295 MIDI production enhancements
+
+- **Sources:** new S150 (MIDI 1.0 controller table: bank select 0/32, data entry 6/38, increment/decrement and
+  NRPN/RPN 96-101, channel mode 120-127, undefined 20-31) decides the reserved controllers and the `cc-basic`
+  articulation controller 20; S151 (MIDI 1.0 message summary: message lengths, pitch bend 14-bit LSB first, centre
+  2000H) bounds lane values and the independent reader; S152 (Ableton Live 12 manual 5.2 "MIDI Files": import from
+  the browser or Create > Import MIDI File, insert-marker placement) defines the human DAW procedure. Existing S085
+  (SMF RP-001 page; document not in the repository) and S086 (General MIDI page) are context; the GM program-name
+  table is metadata only and independently maintained.
+- **Design (ours, not attributed to sources):** keyswitch-or-controller articulation maps written only at changes,
+  chords decided by their lowest note; lanes with step or exact rational linear interpolation; stems that repeat the
+  song's conductor track so every stem has the same tempo map and end; `mg.stems` v1 metadata; a per-export DAW
+  checklist generated from the metadata. Vendor articulation sets were not consulted (Steinberg and Apple help pages
+  returned navigation text only) and none are reproduced.
+- **Oracle:** `tests/oracles/smf_reader_independent.py` is written from the SMF chunk/VLQ/running-status structure,
+  does not import or copy any repository parser, and re-derives every metadata value, keyswitch and lane event.
+- **Limitations:** the real Ableton Live 12 import is human-only and pending; no DAW behaviour, listening result or
+  sample-library compatibility is claimed.
 
 - **MG-242 Spectral and acoustic mappings** (spec `specs/242-mg-242-spectral-and-acoustic-mappings/research.md`):
   - S112 Fletcher (1964), J. Acoust. Soc. Am. 36(1):203-209 - stiff-string partials f_n = n f0 sqrt(1 + B n^2).
@@ -440,3 +501,15 @@ article text was read; equations are mathematics and were implemented independen
   findings, proposals with footprints and decisions, run log, budgets, approve/reject through MG-202 with one undo step,
   cancel); offline by default, provider use only after MG-171 consent, mock providers labelled as protocol tests.
   No external source is needed (internal presentation, per the register map).
+
+## Feature notes: MG-297 offline release regression
+
+- No external source is needed (per the register map). The endpoint observer's only platform facts are the
+  IP Helper table classes and row layouts (`TCP_TABLE_OWNER_PID_ALL` = 5, `UDP_TABLE_OWNER_PID` = 1,
+  `MIB_TCPROW_OWNER_PID`, `MIB_TCP6ROW_OWNER_PID`, `MIB_UDPROW_OWNER_PID`, `MIB_UDP6ROW_OWNER_PID`), read offline
+  from the installed Windows SDK 10.0.26100.0 headers `iprtrmib.h`, `tcpmib.h`, `udpmib.h` and `iphlpapi.h`.
+- Independent oracle for classification: loopback is 127.0.0.0/8 (RFC 1122) and ::1 (RFC 4291), IPv4-mapped forms
+  included; the self-test's positive control is a child process connecting to itself on loopback, observed with
+  loopback disallowed, so detection is proven without any traffic leaving the machine.
+- Limitation stated with the result: a polling observer can miss a connection opened and closed between two
+  samples outside the proxy path (details in docs/release/offline-regression.md).

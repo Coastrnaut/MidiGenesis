@@ -20,7 +20,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-124 verified sources; 139 features mapped to sources and
+130 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -839,7 +839,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-211, MG-235, MG-246, MG-247, MG-265
 
 
-### Provider API documentation (living documents) (12)
+### Provider API documentation (living documents) (13)
 
 **S065** Anthropic (living document). *Messages API reference: Create a Message*. Claude Platform Docs (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/messages>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/api/messages (first 100k characters read)).
 
@@ -879,7 +879,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Same schema subset as S068; tool definitions cost tokens.
 - Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
 - Decision: All tools emitted strict with additionalProperties false and still validated in core; parallel tool use disabled initially; recorded tool_use->tool_result->end_turn round-trip fixture.
-- Informs: MG-168, MG-174, MG-183, MG-199, MG-218
+- Informs: MG-168, MG-174, MG-183, MG-199, MG-218, MG-298
 
 **S070** Anthropic (living document). *Streaming messages*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/build-with-claude/streaming>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/build-with-claude/streaming).
 
@@ -895,7 +895,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Tier limits change; do not hard-code limits.
 - Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
 - Decision: Retry policy: 429 only with retry-after (capped), never on spend-limit code; 529/500 bounded jittered backoff honouring x-should-retry; no 4xx retry; budget from actual usage; table-driven tests.
-- Informs: MG-168, MG-176, MG-177, MG-180, MG-220
+- Informs: MG-168, MG-176, MG-177, MG-180, MG-220, MG-298
 
 **S072** Anthropic (living document). *API and data retention*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/manage-claude/api-and-data-retention>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/manage-claude/api-and-data-retention).
 
@@ -919,7 +919,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Port shown in examples only; strict semantics undocumented; small models may fail structured output.
 - Provenance / licence: LM Studio documentation, proprietary.
 - Decision: Editable default endpoint http://127.0.0.1:1234/v1 restricted to loopback; always validate content in core; probe /v1/models; never label local output as Claude; smoke tests opt-in.
-- Informs: MG-139, MG-167, MG-170, MG-178, MG-181
+- Informs: MG-139, MG-167, MG-170, MG-178, MG-181, MG-298
 
 
 **S124** Anthropic (living document). *Connect Claude Code to tools via MCP*. Claude Code Docs (code.claude.com). No DOI; <https://code.claude.com/docs/en/mcp>. Accessed 2026-11-30; verification: official page (https://code.claude.com/docs/en/mcp (full page read in two parts)).
@@ -937,6 +937,15 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Provenance / licence: MCP documentation (Apache-2.0 / CC-BY-4.0 per repository); reference only, not copied.
 - Decision: --print-config claude-desktop prints a complete claude_desktop_config.json document with absolute paths and the restart and log notes; Desktop rows of the compatibility matrix are labelled documented only.
 - Informs: MG-198, MG-201
+
+**S152** Ableton AG (living document (Live 12)). *Live 12 Reference Manual, section 5.2 MIDI Files*. ableton.com. No DOI; <https://www.ableton.com/en/live-manual/12/managing-files-and-sets/>. Accessed 2026-11-30; verification: official page (https://www.ableton.com/en/live-manual/12/managing-files-and-sets/ (first 100k characters read)).
+
+- Claim (5.2 MIDI Files; 5.2.1 Exporting MIDI Files): MIDI files are imported from the browser or with Create > Import MIDI File; in the Arrangement View they land at the insert marker, in the Session View in the selected clip slot; imported data becomes part of the Set without a reference to the file; clips export with File > Export MIDI Clip.
+- Limitations / opposing findings: The page read does not state how multi-track files, file tempo or time signature are handled; no Live behaviour beyond the quoted procedure is claimed.
+- Provenance / licence: Ableton documentation; paraphrased, not copied.
+- Decision: The MG-295 DAW import checklist uses this procedure and makes multi-track, tempo and meter handling explicit human observations; the real import stays pending human validation.
+- Informs: MG-295
+
 
 ### Protocols (2)
 
@@ -957,7 +966,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-182, MG-184, MG-199
 
 
-### File-format specifications (3)
+### File-format specifications (5)
 
 **S079** W3C Music Notation Community Group; ed. Michael Good (2021). *MusicXML 4.0 (Final Community Group Report)*. W3C Community Group report (w3.org). No DOI; <https://www.w3.org/2021/06/musicxml40/>. Accessed 2026-11-30; verification: official page (https://www.w3.org/2021/06/musicxml40/).
 
@@ -992,6 +1001,24 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-145, MG-285, MG-287
 
 
+**S150** MIDI Association (living page). *MIDI 1.0 Control Change Messages (Data Bytes)*. midi.org. No DOI; <https://midi.org/midi-1-0-control-change-messages>. Accessed 2026-11-30; verification: official page (https://midi.org/midi-1-0-control-change-messages).
+
+- Claim (controller number table): Controller table: 0 bank select MSB and 32 its LSB; 6/38 data entry MSB/LSB; 96/97 data increment/decrement; 98/99 NRPN LSB/MSB; 100/101 RPN LSB/MSB; 120-127 channel mode messages; 20-31 undefined; 11 expression.
+- Limitations / opposing findings: Living page; only the controller assignments listed were read; no device behaviour is implied.
+- Provenance / licence: MIDI Association page; facts paraphrased, nothing copied or committed.
+- Decision: MG-295 refuses lanes and articulation controllers on 0, 32, 6, 38, 96-101 and 120-127; the cc-basic profile uses undefined controller 20.
+- Informs: MG-295
+
+
+**S151** MIDI Association (living page). *Summary of MIDI 1.0 Messages*. midi.org. No DOI; <https://midi.org/summary-of-midi-1-0-messages>. Accessed 2026-11-30; verification: official page (https://midi.org/summary-of-midi-1-0-messages).
+
+- Claim (Channel Voice Messages; Channel Mode Messages): Channel voice messages: note off/on (key, velocity), control change (controller 0-119, value 0-127), program change, channel pressure, pitch bend as two 7-bit bytes LSB first with centre 2000H; controllers 120-127 are reserved for channel mode messages.
+- Limitations / opposing findings: Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).
+- Provenance / licence: MIDI Association page; paraphrased, not committed.
+- Decision: Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.
+- Informs: MG-295
+
+
 ### Security and credential storage (5)
 
 **S076** Model Context Protocol project (2026). *MCP Security Best Practices (revision 2026-07-28)*. modelcontextprotocol.io. No DOI; <https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices>. Accessed 2026-11-30; verification: official page (https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices).
@@ -1000,7 +1027,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Much OAuth/HTTP content less relevant to stdio-only server.
 - Provenance / licence: Apache-2.0 spec content.
 - Decision: Stdio only, no listener; 128-bit random workspace handles bound to workspace; host docs show exact command; items added to threat model.
-- Informs: MG-144, MG-170, MG-184, MG-185, MG-196, MG-198
+- Informs: MG-144, MG-170, MG-184, MG-185, MG-196, MG-198, MG-298
 
 **S080** Microsoft (living document). *Windows Credential Manager API: CredWriteW, CredReadW, CREDENTIALW*. Microsoft Learn. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credwritew>. Accessed 2026-11-30; verification: official page (credwritew, credreadw and ns-wincred-credentialw pages).
 
@@ -1024,7 +1051,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Server-side oriented; adapted to a desktop client.
 - Provenance / licence: CC BY-SA 4.0.
 - Decision: Fixed HTTPS allowlist for api.anthropic.com; local endpoint must resolve to loopback after normalisation; redirects disabled; tests with hex/octal/mapped encodings.
-- Informs: MG-139, MG-144, MG-170, MG-171
+- Informs: MG-139, MG-144, MG-170, MG-171, MG-298
 
 **S084** R. Fielding; M. Nottingham; J. Reschke (eds.) (2022). *RFC 9110: HTTP Semantics*. RFC Editor / IETF (STD 97). DOI 10.17487/rfc9110; <https://doi.org/10.17487/rfc9110>. Accessed 2026-11-30; verification: official page (https://www.rfc-editor.org/rfc/rfc9110.html ; Crossref API record api.crossref.org/works/10.17487/RFC9110).
 
@@ -1032,7 +1059,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Client behaviour implementation-defined.
 - Provenance / licence: IETF Trust Legal Provisions.
 - Decision: Provider calls never follow redirects; if ever enabled strip auth headers cross-origin; test no auth leak on 307 to another host.
-- Informs: MG-139, MG-144, MG-169, MG-170
+- Informs: MG-139, MG-144, MG-169, MG-170, MG-298
 
 
 ### Legal and licence sources (3)
@@ -1077,6 +1104,30 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Provenance / licence: Modified BSD + MIT; binary placed by the user next to the user-installed libprojectM; not committed or distributed.
 - Decision: Record GLEW as an optional, user-installed runtime dependency of libprojectM on Windows in dependencies.json and third-party notices; MidiGenesis never links or ships it.
 - Informs: MG-296
+
+**S170** Microsoft Corporation (2026 (Visual Studio 18.11.3 installation)). *Distributable Code for Microsoft Visual Studio (Redist.txt, Visual Studio 18 Community installation)*. Visual Studio 18 Community, Licenses/1033/Redist.txt. No DOI; <https://aka.ms/vs/18/redistribution>. Accessed 2026-11-30; verification: full text (Local file C:/Program Files/Microsoft Visual Studio/18/Community/Licenses/1033/Redist.txt (3 lines, SHA-256 2d69e3b0ac782d5513b503bafdf269a93c4fec0f1f8efac82bfbfa4b6296aef5) read offline; the deployed CRT files come from VC/Redist/MSVC/14.51.36231/x64/Microsoft.VC145.CRT).
+
+- Claim (Redist.txt lines 1-3): The installed Redist.txt names the Visual Studio distributable-code list but contains no file list; it refers to https://aka.ms/vs/18/redistribution for the current version.
+- Limitations / opposing findings: The online distributable-code list was not read (offline pass), so whether it names vcruntime140*.dll, msvcp140*.dll and concrt140.dll for this edition is not verified here; license terms, not legal advice.
+- Provenance / licence: Microsoft license document, proprietary; cited, not copied.
+- Decision: Keep the VC++ runtime claim (DC-06) as open owner decision OD-2: confirm against the current list, or stop deploying the CRT and require vc_redist.x64.exe.
+- Informs: MG-299
+
+**S171** The Qt Company; Free Software Foundation (license texts) (2026 (Qt 6.11.1 installation)). *Qt 6.11.1 open-source installation license file (Licenses/LICENSE: GPLv3 and LGPLv3) and licenseInfo.txt*. Qt online installer, open-source installation C:/Qt. No DOI; <https://download.qt.io/official_releases/qt/>. Accessed 2026-11-30; verification: full text (Local files C:/Qt/Licenses/LICENSE (SHA-256 2004ee3ef8282a85f7dbd035dfacf63cf03d569537bc08655ffeb140ea3671c5) and C:/Qt/licenseInfo.txt ('License type [Opensource]', SHA-256 5400bda130de4fd84900a000b0659f3e71c8078cf37d9fce18f682da2c0e37e6) read offline).
+
+- Claim (LICENSE 'GENERAL' preamble; GPL-3.0 section 6 'User Product' and 'Installation Information'; LGPL-3.0 section 4 'Combined Works'): Most Qt functionality is available under LGPLv3 while some tools and add-ons are GPLv3 only; LGPL-3.0 section 4 permits conveying a Combined Work that uses the library through a suitable shared library mechanism (4(d)(1)), and section 4(e) asks for Installation Information only where GPL-3.0 section 6 would (object code conveyed in or with a User Product as part of its transfer).
+- Limitations / opposing findings: License text read, not legal advice; the LGPL-only status of each deployed module relies on Qt's module licensing and was not re-verified per module.
+- Provenance / licence: LGPL-3.0 and GPL-3.0 texts (verbatim copying permitted); shipped in the package as Qt-LICENSE-LGPL3-GPL3.txt.
+- Decision: Keep Qt and FFmpeg as separate unmodified DLLs, state relinking and source locations in the notices (checked by distribution_check.py), and leave the corresponding-source mechanism as open owner decision OD-1.
+- Informs: MG-299
+
+**S172** Qwen team (model); lmstudio-community (quantization) (2026). *Local Qwen3.8-27B GGUF file metadata (LM Studio model folder lmstudio-community/Qwen3.8-27B-GGUF)*. LM Studio local model store (user profile .lmstudio/models). No DOI; <https://huggingface.co/lmstudio-community/Qwen3.8-27B-GGUF>. Accessed 2026-11-30; verification: full text (GGUF v3 header key-value metadata of Qwen3.8-27B-Q4_K_M.gguf read offline with a standard-library parser (weights not loaded)).
+
+- Claim (GGUF header general.* keys): The general.* metadata gives architecture qwen35, name Qwen_Qwen3.8 27B, size label 27B and quantization fields but no general.license key, so the model license cannot be read from the file itself.
+- Limitations / opposing findings: The URL is derived from LM Studio's local folder naming and was not fetched; the model card and its Apache-2.0 statement (the owner's statement) were not read in this offline pass.
+- Provenance / licence: Model weights user-installed outside the repository; not committed, shipped or downloaded by MidiGenesis; only metadata keys were read.
+- Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.
+- Informs: MG-299
 
 
 ## Feature-to-evidence map (MG-137..MG-301)
@@ -1241,11 +1292,11 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-292 | S072, S074 |
 | MG-293 | No external source needed: composer workbench is internal UI integration of existing features. |
 | MG-294 | S037, S038, S086 |
-| MG-295 | S079, S085, S086 |
+| MG-295 | S079, S085, S086, S150, S151, S152 |
 | MG-296 | S122, S123 |
 | MG-297 | No external source needed: offline release regression reruns the project's own test suites. |
-| MG-298 | S066 |
-| MG-299 | S045, S064, S073, S075, S079, S082 |
+| MG-298 | S066, S069, S071, S076, S078, S083, S084 |
+| MG-299 | S045, S064, S073, S075, S079, S082, S170, S171, S172 |
 | MG-300 | No external source needed: documentation and samples are original project material (no copied songs). |
 | MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |
 

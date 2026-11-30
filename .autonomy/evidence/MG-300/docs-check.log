@@ -1,0 +1,4 @@
+﻿source_revision: bef59a5581cde54429cfd643f61b3e9ab68035d1
+command: python -I scripts/docs_check.py --midigenesis build/windows-msvc/Release/midigenesis.exe --mcp build/windows-msvc/Release/midigenesis_mcp.exe --metric-tool build/windows-msvc/Release/metric_tool.exe
+wall_seconds: 6.6
+docs check: 20 blocks/44 commands verified, 13 count markers, 3 generated pages, 4 samples, 829 links; 0 defects

@@ -1,0 +1,9 @@
+﻿MG-297 red phase at 5bf089c50a1bb9dea6fabd76406ac5443c85ead8 (tests written, scripts/offline_probe.py and scripts/evidence_map.py not yet implemented)
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a7c66f2a9f3c2a8f9\tests\scripts\test_offline_probe.py", line 16, in <module>
+    import offline_probe as op  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'offline_probe'
+exit=1
+test_evidence_map: FAILED (scripts/evidence_map.py missing)
+exit=1

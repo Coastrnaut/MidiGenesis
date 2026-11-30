@@ -18,6 +18,7 @@
 #include "evaluation.h"
 #include "generator_browser.h"
 
+#include "composer_workbench.h"
 #include "instrument_preview.h"
 #include "panels.h"
 #include "provider_studio.h"
@@ -66,6 +67,8 @@ public:
     qt::PreviewPlayer* player() { return player_; }
     InstrumentPreviewPanel* instrumentPreview() { return instrumentPreview_; }  // MG-294
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
+
+    ComposerWorkbench* composerWorkbench() { return workbench_; }  // MG-293 "Composer workbench" dock
     void togglePlayback();
     void stopPlayback();
 
@@ -86,6 +89,7 @@ public:
     // File actions without dialogs (the menu actions call these after asking for a location).
     Status saveProjectAs(const QString& path);  // saves and adds/updates the library entry
     Status exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo = {});
+    Status exportProductionMidiTo(const QString& parentDir, const QString& name);  // MG-295
     Status openLibraryEntry(const QString& path);  // .mgproj project or an exported bundle's composition.json
 
     // Generation actions (job-backed)
@@ -134,6 +138,8 @@ private:
     qt::PreviewPlayer* player_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
     ProviderStudio* providerStudio_ = nullptr;  // MG-292
+
+    ComposerWorkbench* workbench_ = nullptr;
     bool playerStale_ = true;
     QString theme_ = "light";
     bool reducedMotion_ = false;

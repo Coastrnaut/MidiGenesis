@@ -1,0 +1,6 @@
+﻿# MG-295 independent oracle over the user-local DAW samples (paths shown as <samples>)
+01-synthwave-default: production ok: files=7 notes=1040 keyswitches=0 lane_events=0 mismatches=0
+02-synthwave-keyswitch-lanes: production ok: files=7 notes=1040 keyswitches=5 lane_events=78 mismatches=0
+03-synthwave-cc-basic: production ok: files=7 notes=1040 keyswitches=0 lane_events=0 mismatches=0
+04-jazz-user-map: production ok: files=5 notes=1097 keyswitches=3 lane_events=0 mismatches=0
+05-articulation-fixture-keyswitch: production ok: files=4 notes=12 keyswitches=7 lane_events=78 mismatches=0
