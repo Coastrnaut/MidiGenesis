@@ -14,6 +14,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/mcp/permissions.h"
 #include "midigenesis/mcp/protocol.h"
+#include "midigenesis/mcp/quotas.h"
 #include "midigenesis/mcp/tool_registry.h"
 
 namespace mg::mcp {
@@ -33,6 +34,10 @@ struct ServerOptions {
     // candidate.write / export.render at launch (midigenesis_mcp --grant CAP); export tools run only with export.render.
     PermissionPolicy permissions;
     std::size_t auditCapacity = AuditLog::kDefaultCapacity;
+    // MG-199: tool-call quotas (argument size, server and per-session rate limits, per-session totals) and the monotonic clock
+    // they use (null = std::chrono::steady_clock::now; tests inject a controllable clock).
+    QuotaPolicy quotas;
+    std::function<std::chrono::steady_clock::time_point()> clock;
 };
 
 class McpServer {
@@ -48,6 +53,7 @@ public:
     std::size_t requestsHandled() const { return handled_; }
     const AuditLog& audit() const { return audit_; }                 // MG-196
     const PermissionPolicy& permissions() const { return options_.permissions; }
+    const QuotaTracker& quotas() const { return quotas_; }                // MG-199
 
 private:
     Json dispatch(const Message& m, const std::string& revision, bool modern, std::optional<ProtocolError>& error);
@@ -62,6 +68,7 @@ private:
     bool legacyReady_ = false;
     std::size_t handled_ = 0;
     AuditLog audit_;
+    QuotaTracker quotas_;
 };
 
 }  // namespace mg::mcp

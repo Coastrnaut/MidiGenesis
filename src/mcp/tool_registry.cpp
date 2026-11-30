@@ -9,6 +9,7 @@
 
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/permissions.h"
+#include "midigenesis/mcp/quotas.h"
 #include "midigenesis/mcp/resources.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/workspace.h"
@@ -231,23 +232,24 @@ Json ToolRegistry::exportDocument() const {
 std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json& args, ToolContext& ctx) const {
     const ToolSpec* spec = find(name);
     if (!spec) return std::nullopt;
-    if (auto issues = validate(spec->inputSchema, args); !issues.empty()) return issuesOutcome("invalid arguments for " + spec->name, issues);
+    if (auto issues = validate(spec->inputSchema, args); !issues.empty()) return issuesOutcome("mcp.tool.invalid_arguments: invalid arguments for " + spec->name, issues);
     ToolOutcome out;
     try {
         out = spec->handler(args, ctx);
     } catch (const std::exception&) {
-        return errorOutcome("internal tool error");
+        return errorOutcome("mcp.tool.internal_error: internal tool error");
     } catch (...) {
-        return errorOutcome("internal tool error");
+        return errorOutcome("mcp.tool.internal_error: internal tool error");
     }
-    if (ctx.expired()) return errorOutcome("tool exceeded its time budget; retry with a smaller request");
+    // MG-199: every error of the registry itself carries a typed code (mcp.tool.*), like the tools' own errors.
+    if (ctx.expired()) return errorOutcome("mcp.tool.timeout: tool exceeded its time budget; retry with a smaller request");
     if (out.isError) {
-        if (!out.structured.isObject() || !out.structured["errors"].isArray()) return errorOutcome(out.text.empty() ? std::string("tool error") : out.text);
+        if (!out.structured.isObject() || !out.structured["errors"].isArray()) return errorOutcome(out.text.empty() ? std::string("mcp.tool.internal_error: tool error") : out.text);
         if (out.text.empty()) out.text = out.structured.dump();
         return out;
     }
     if (auto issues = validate(spec->outputSchema, out.structured); !issues.empty())
-        return issuesOutcome("tool output failed its output schema", issues);
+        return issuesOutcome("mcp.tool.bad_output: tool output failed its output schema", issues);
     if (out.text.empty()) out.text = out.structured.dump();
     return out;
 }
@@ -274,6 +276,7 @@ ToolRegistry builtinRegistry() {
     registerExportTools(r);
     registerPermissionTools(r);
     registerGuideTools(r);
+    registerQuotaTools(r);  // MG-199
     return r;
 }
 
