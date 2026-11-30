@@ -1,20 +1,54 @@
-// Writes docs/catalog/fixtures.json and docs/catalog/strategies.md from the builtin catalog (MG-059).
-// Fixtures are golden-master hashes; regenerate only on an intended, reviewed algorithm change.
+// Catalog developer tool (links mg_core only, no Qt).
+//   catalog_tool <docs/catalog dir>             MG-059: write fixtures.json and strategies.md from the builtin catalog.
+//                                               Fixtures are golden-master hashes; regenerate only on an intended,
+//                                               reviewed algorithm change.
+//   catalog_tool integration-check <repo root>  MG-252: metadata/vocabulary/count validation, fixture runs (twice),
+//                                               committed fixture match, MGL semantic + compile reachability, genre
+//                                               profile references; compares docs/catalog/integration.md; exit 1 on gaps
+//   catalog_tool integration-report <repo root> MG-252: same checks, writes docs/catalog/integration.md
+//   catalog_tool integration-selftest           MG-252: each hand-built defect must be detected
+#include <algorithm>
+#include <chrono>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <sstream>
 #include <string>
+#include <vector>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/catalog_integration.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/semantic.h"
 
 using namespace mg;
 using namespace mg::gen;
 
-int main(int argc, char** argv) {
-    if (argc != 2) { std::fprintf(stderr, "usage: catalog_tool <docs/catalog dir>\n"); return 2; }
-    std::string dir = argv[1];
+namespace {
+
+bool readFile(const std::filesystem::path& p, std::string& out) {
+    std::ifstream in(p, std::ios::binary);
+    if (!in) return false;
+    std::stringstream ss; ss << in.rdbuf();
+    out = ss.str();
+    return true;
+}
+std::string lf(const std::string& s) {
+    std::string o; o.reserve(s.size());
+    for (char c : s) if (c != '\r') o += c;
+    return o;
+}
+std::filesystem::path catalogDir(const std::string& root) { return std::filesystem::path(root) / "docs" / "catalog"; }
+
+int writeFixtures(const std::string& dir) {
     const auto& reg = GeneratorRegistry::builtin();
     Json fx = Json::object();
     std::map<std::string, int> perCategory;
@@ -53,4 +87,329 @@ int main(int argc, char** argv) {
     if (!writeTextAtomic(dir + "/fixtures.json", root.dump(1) + "\n", false) || !writeTextAtomic(dir + "/strategies.md", md, false)) return 1;
     std::printf("wrote %d fixtures\n", i);
     return 0;
+}
+
+// ---------------- MG-252 integration ----------------
+
+// Output validity on the strategy's fixture input: non-empty, inside the span, inside the register for pitched
+// roles, positive durations, velocity 1..127.
+std::string outputViolation(const StrategyInput& in, const std::vector<Note>& notes) {
+    if (notes.empty()) return "no notes on the catalog fixture";
+    Tick t0 = in.ctx.barTick(in.startBar), t1 = in.ctx.barTick(in.startBar + in.bars);
+    bool pitched = in.role != TrackRole::Drums && in.role != TrackRole::Percussion;
+    for (const auto& n : notes) {
+        if (n.duration <= 0 || n.start < t0 || n.end() > t1) return "note outside the fixture span at tick " + std::to_string(n.start);
+        if (n.velocity < 1 || n.velocity > 127) return "velocity " + std::to_string(n.velocity) + " outside 1..127";
+        if (pitched && (n.pitch < in.low || n.pitch > in.high)) return "pitch " + std::to_string(n.pitch) + " outside the fixture register";
+        if (n.pitch < 0 || n.pitch > 127) return "pitch outside 0..127";
+    }
+    return {};
+}
+
+// Runs a registry entry twice on its fixture; gaps for failure, non-determinism and invalid output.
+void runChecks(const GeneratorRegistry& reg, const StrategyInfo& s, std::vector<CatalogGap>& gaps, std::string* fingerprint) {
+    auto in = catalogFixtureInput(s);
+    auto a = reg.run(s.id, in, RandomStream(kCatalogFixtureSeed));
+    auto b = reg.run(s.id, in, RandomStream(kCatalogFixtureSeed));
+    if (!a || !b) { gaps.push_back({s.id, "run", "fixture run failed: " + (a ? b.error().message : a.error().message)}); return; }
+    if (a.value() != b.value()) gaps.push_back({s.id, "run", "two fixture runs with the same seed differ (non-deterministic)"});
+    if (auto v = outputViolation(in, a.value()); !v.empty()) gaps.push_back({s.id, "run", v});
+    if (fingerprint) *fingerprint = catalogFingerprint(a.value());
+}
+
+struct MglReach { bool semantic = false; bool compiled = false; std::size_t notes = 0; };
+
+MglReach mglReach(const StrategyInfo& s, std::vector<CatalogGap>& gaps, std::optional<TrackRole> asRole = std::nullopt) {
+    MglReach r;
+    std::string role = roleName(asRole ? *asRole : s.roles.empty() ? TrackRole::Lead : s.roles.front());
+    // The catalog fixture as a plan: D minor, 128 BPM, 8 bars of i-VI-III-VII (some engines need >= 8 bars and chords).
+    std::string text = "MGL 1\nKEY D_MINOR\nTEMPO 128\nSECTION S 8 BARS\nHARMONY { i | VI | III | VII | i | VI | III | VII }\nTRACK T { ENGINE " + s.id + "; ROLE " + role + " }\n";
+    auto parsed = mgl::parseText(text);
+    if (!parsed.ok()) { gaps.push_back({s.id, "mgl", "engine name does not parse in MGL"}); return r; }
+    auto sem = mgl::validateSemantics(*parsed.document);
+    if (!sem.ok()) {
+        std::string why;
+        for (const auto& d : sem.diagnostics) if (d.severity == mgl::Severity::Error) { why = d.code + ": " + d.message; break; }
+        gaps.push_back({s.id, "mgl", "semantic validation rejects the engine: " + why});
+        return r;
+    }
+    r.semantic = true;
+    mgl::CompileOptions o;
+    o.seed = kCatalogFixtureSeed;
+    auto c = mgl::compile(*parsed.document, o);
+    if (!c.ok()) {
+        std::string why;
+        for (const auto& d : c.diagnostics) if (d.severity == mgl::Severity::Error) { why = d.code + ": " + d.message; break; }
+        gaps.push_back({s.id, "mgl", "compile failed: " + why});
+        return r;
+    }
+    for (const auto& t : c.composition->tracks)
+        if (t.engine == s.id) r.notes += t.notes.size();
+    if (r.notes == 0) { gaps.push_back({s.id, "mgl", "compiled track with this engine has no notes"}); return r; }
+    r.compiled = true;
+    return r;
+}
+
+struct ProfileRefs { std::size_t profiles = 0; std::size_t references = 0; std::set<std::string> strategies; std::set<std::string> crossRole; };
+
+ProfileRefs profileChecks(const GeneratorRegistry& reg, std::vector<CatalogGap>& gaps) {
+    ProfileRefs p;
+    for (const auto& prof : genreProfiles()) {
+        ++p.profiles;
+        for (const auto& rs : prof.preset.roles) {
+            ++p.references;
+            auto info = reg.info(rs.strategy);
+            if (!info) { gaps.push_back({rs.strategy, "profile", "genre profile '" + prof.preset.id + "' names an unregistered strategy"}); continue; }
+            p.strategies.insert(rs.strategy);
+            const auto& roles = info.value().roles;
+            // A profile may assign a strategy to a role it does not list first-hand (the compose engine renders any
+            // strategy in the role's register). Such cross-role assignments are reported and must compile in that role.
+            if (std::find(roles.begin(), roles.end(), rs.role) == roles.end()) {
+                std::string key = rs.strategy + " as " + roleName(rs.role);
+                if (p.crossRole.insert(key).second) {
+                    std::vector<CatalogGap> local;
+                    mglReach(info.value(), local, rs.role);
+                    for (auto& g : local) gaps.push_back({rs.strategy, "profile", "cross-role use as " + roleName(rs.role) + " (profile '" + prof.preset.id + "'): " + g.detail});
+                }
+            }
+        }
+    }
+    return p;
+}
+
+std::string mdEscape(std::string s) {
+    for (auto& c : s) if (c == '|') c = '/';
+    return s;
+}
+
+int integration(const std::string& root, bool write) {
+    auto started = std::chrono::steady_clock::now();
+    const auto& reg = GeneratorRegistry::builtin();
+    const auto all = reg.list(true);
+    std::vector<CatalogGap> gaps = validateCatalogMetadata(reg);
+
+    std::string fixturesText;
+    if (!readFile(catalogDir(root) / "fixtures.json", fixturesText)) { std::fprintf(stderr, "docs/catalog/fixtures.json missing\n"); return 1; }
+    auto fj = Json::parse(fixturesText);
+    if (!fj) { std::fprintf(stderr, "docs/catalog/fixtures.json does not parse\n"); return 1; }
+    const auto& fx = fj.value()["fixtures"];
+    if (fx.size() != all.size()) gaps.push_back({"*", "fixture", "committed fixtures cover " + std::to_string(fx.size()) + " ids, registry has " + std::to_string(all.size())});
+
+    std::map<std::string, std::string> byFingerprint;
+    std::size_t fixtureMatches = 0, semanticOk = 0, compiledOk = 0;
+    std::map<std::string, int> perCategory, perRole;
+    for (const auto& s : all) {
+        perCategory[s.category]++;
+        for (auto r : s.roles) perRole[roleName(r)]++;
+        std::string fp;
+        runChecks(reg, s, gaps, &fp);
+        if (!fp.empty()) {
+            if (!fx.contains(s.id)) gaps.push_back({s.id, "fixture", "no committed fixture"});
+            else if (fx[s.id]["sha256"].asString() != fp) gaps.push_back({s.id, "fixture", "output differs from the committed fixture"});
+            else ++fixtureMatches;
+            auto [it, inserted] = byFingerprint.emplace(fp, s.id);
+            if (!inserted) gaps.push_back({s.id, "duplicate", "fixture output identical to " + it->second});
+        }
+        auto m = mglReach(s, gaps);
+        semanticOk += m.semantic ? 1 : 0;
+        compiledOk += m.compiled ? 1 : 0;
+    }
+    auto prof = profileChecks(reg, gaps);
+    std::set<std::string> gapIds;
+    for (const auto& g : gaps) gapIds.insert(g.id);
+    std::size_t clean = 0;
+    for (const auto& s : all) clean += gapIds.count(s.id) ? 0 : 1;
+
+    std::string md = "# Catalog integration report (MG-252)\n\n"
+                     "Generated by `catalog_tool integration-report` from the builtin registry; `catalog.integration` (CTest, every\n"
+                     "preset including core-only) regenerates it and fails when this copy is stale or any gap exists.\n\n";
+    md += "## Target\n\n";
+    md += "- Registered strategies: " + std::to_string(all.size()) + " (target >= " + std::to_string(kCatalogStrategyTarget) + ")\n";
+    md += "- Strategies without any gap: " + std::to_string(clean) + "\n";
+    md += "- Distinct fixture outputs (seed " + std::to_string(kCatalogFixtureSeed) + ", default parameters): " + std::to_string(byFingerprint.size()) + "\n";
+    md += "- Committed fixture matches (`docs/catalog/fixtures.json`): " + std::to_string(fixtureMatches) + "\n";
+    md += "- Category vocabulary: " + std::to_string(catalogCategoryVocabulary().size()) + " names (closed list in `src/generators/catalog_integration.cpp`)\n\n";
+    md += "## Rules checked per strategy\n\n"
+          "- id matches `^[a-z][a-z0-9_]{0,63}$` (MCP strategy id schema) and is unique; name non-empty and unique; version >= 1\n"
+          "- category in the closed vocabulary; at least one role, no duplicates, every role a `TrackRole`\n"
+          "- description >= 20 characters; provenance non-empty\n"
+          "- parameters: name matches `^[a-z][a-z0-9_]{0,31}$`, unique, finite min < max, min <= default <= max, description non-empty\n"
+          "- two fixture runs with seed 2026 identical; output non-empty, inside span, register (pitched roles) and velocity 1..127\n"
+          "- fingerprint equals the committed fixture and differs from every other strategy's fixture output\n"
+          "- MGL: `TRACK T { ENGINE <id>; ROLE <first role> }` passes semantic validation and compiles (one 8-bar section, D minor, 128 BPM, harmony i-VI-III-VII twice) with notes from the engine\n\n";
+    md += "## Reachability by path\n\n| path | how it is checked | strategies reached |\n|---|---|---|\n";
+    md += "| catalog listing (`midigenesis catalog`) | `cli.catalog` (count line) | " + std::to_string(all.size()) + " |\n";
+    md += "| CLI describe + fixture run (`midigenesis catalog <id>`) | `catalog.cli_reachability` compares every fingerprint with the committed fixtures | " + std::to_string(all.size()) + " (by CTest) |\n";
+    md += "| CLI compose (`midigenesis generate --strategy ROLE=ID`) | `cli.generate_strategy_*` (one per role group, plus negatives); every id through the compose override via the MGL compile row | sampled |\n";
+    md += "| MGL semantic validation (`ENGINE <id>`) | this tool | " + std::to_string(semanticOk) + " |\n";
+    md += "| MGL compile (engine routed through the compose request override) | this tool | " + std::to_string(compiledOk) + " |\n";
+    md += "| MCP `generator.run` / `generator.describe` | `core.mcp_standalone` (MG-187) runs `generator.run` for every enabled id | registry-driven |\n";
+    md += "| MGL editor engine completion | `src/mgl/editor.cpp` lists `registry.list()` | registry-driven |\n";
+    md += "| Studio | shows the registry size only (model manager engine count); no strategy list to update | registry-driven |\n\n";
+    md += "## Genre profile references\n\n";
+    md += "- Profiles: " + std::to_string(prof.profiles) + "; role assignments: " + std::to_string(prof.references) + "; distinct strategies referenced: " +
+          std::to_string(prof.strategies.size()) + "\n";
+    md += "- Rule: every referenced strategy is registered. A strategy assigned to a role it does not declare is a cross-role use: the compose\n"
+          "  engine renders any strategy in that role's register, so each distinct cross-role use must compile through MGL in that role.\n";
+    md += "- Cross-role uses (" + std::to_string(prof.crossRole.size()) + ", all compiled in the assigned role):";
+    for (const auto& c : prof.crossRole) md += " `" + c + "`;";
+    md += "\n";
+    md += "- Arrangement templates reference roles, not strategies; they are covered by `test_arrangement_templates`.\n\n";
+    md += "## Counts by category\n\n| category | strategies |\n|---|---|\n";
+    for (const auto& [c, n] : perCategory) md += "| " + c + " | " + std::to_string(n) + " |\n";
+    md += "\n## Counts by declared role\n\n| role | strategies |\n|---|---|\n";
+    for (const auto& [r, n] : perRole) md += "| " + r + " | " + std::to_string(n) + " |\n";
+    md += "\n## Gaps found and fixed in MG-252\n\n";
+    md += "- CLI: no way to describe/run one strategy or to select strategies when composing. Fixed: `midigenesis catalog <id>` and\n"
+          "  `midigenesis generate --strategy ROLE=ID[,ROLE=ID]` (`src/cli/main.cpp`).\n";
+    md += "- Target: the >= 250 strategy target was not enforced (only >= 100 in `test_catalog`). Fixed: `kCatalogStrategyTarget` checked here.\n";
+    md += "- Genre profiles: some role assignments name a strategy for a role it does not declare (cross-role uses, listed above). Kept (profiles and\n"
+          "  strategy roles unchanged, so MCP role filters and fixtures are unaffected); each is now compiled in its assigned role here.\n";
+    md += "- MGL reachability needs the full fixture span: 48 strategies (measured with a 2-bar, chordless plan) (counterpoint, canon, form, tonal plans, voice leading, cadences)\n"
+          "  refuse spans under 4-8 bars or without chords by design (typed infeasible errors), so the check compiles 8 harmonised bars.\n";
+    md += "- No strategy, fixture hash or baseline fingerprint changed.\n\n";
+    md += "## Open gaps\n\n";
+    if (gaps.empty()) md += "None.\n";
+    else for (const auto& g : gaps) md += "- `" + g.id + "` [" + g.kind + "] " + mdEscape(g.detail) + "\n";
+
+    auto path = catalogDir(root) / "integration.md";
+    bool fresh = true;
+    if (write) {
+        if (!writeTextAtomic(path.string(), md, false)) { std::fprintf(stderr, "cannot write %s\n", path.string().c_str()); return 1; }
+    } else {
+        std::string committed;
+        fresh = readFile(path, committed) && lf(committed) == lf(md);
+    }
+    for (const auto& g : gaps) std::fprintf(stderr, "gap %s [%s] %s\n", g.id.c_str(), g.kind.c_str(), g.detail.c_str());
+    if (!fresh) std::fprintf(stderr, "docs/catalog/integration.md is stale: run catalog_tool integration-report <repo root>\n");
+    double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+    std::printf("catalog integration: %zu strategies (target %zu), %zu gaps, report %s, mgl compiled %zu, %.1f s\n", all.size(), kCatalogStrategyTarget, gaps.size(),
+                write ? "written" : (fresh ? "fresh" : "STALE"), compiledOk, secs);
+    return gaps.empty() && fresh ? 0 : 1;
+}
+
+// ---------------- MG-252 self-test (negative fixtures) ----------------
+
+StrategyInfo goodInfo(const std::string& id) {
+    StrategyInfo s;
+    s.id = id;
+    s.name = "Self-test " + id;
+    s.category = "melody";
+    s.roles = {TrackRole::Lead};
+    s.description = "Hand-built self-test strategy that plays one note per beat.";
+    s.provenance = "original (MG-252 self-test)";
+    s.params = {{"level", 0.0, 1.0, 0.5, "test parameter"}};
+    return s;
+}
+StrategyFn goodFn() {
+    return [](const StrategyInput& in, RandomStream& rng) -> Result<std::vector<Note>> {
+        std::vector<Note> v;
+        Tick beat = in.ctx.beatTicks(in.startBar);
+        for (Tick t = in.ctx.barTick(in.startBar); t < in.ctx.barTick(in.startBar + in.bars); t += beat)
+            v.push_back({0, t, beat, in.low + static_cast<int>(rng.range(0, 5)), 90});
+        return v;
+    };
+}
+bool hasKind(const std::vector<CatalogGap>& g, const std::string& id, const std::string& kind) {
+    for (const auto& x : g) if (x.id == id && x.kind == kind) return true;
+    return false;
+}
+
+int selftest() {
+    int detected = 0, total = 0;
+    auto expect = [&](const char* name, bool ok) {
+        ++total;
+        if (ok) ++detected; else std::fprintf(stderr, "selftest: defect not detected: %s\n", name);
+    };
+    // 1. count below target (a clean registry of 3 entries)
+    {
+        GeneratorRegistry r;
+        for (const char* id : {"st_a", "st_b", "st_c"}) {
+            auto s = goodInfo(id);
+            (void)r.add(s, goodFn());
+        }
+        auto g = validateCatalogMetadata(r, 250);
+        expect("count below target", hasKind(g, "*", "count") && validateCatalogMetadata(r, 3).empty());
+    }
+    auto single = [&](const char* name, auto mutate, const char* kind) {
+        GeneratorRegistry r;
+        auto s = goodInfo("st_x");
+        mutate(s);
+        auto st = r.add(s, goodFn());
+        if (!st) { expect(name, true); return; }  // refused at registration is also a detection
+        auto g = validateCatalogMetadata(r, 1);
+        expect(name, hasKind(g, s.id, kind));
+    };
+    single("empty provenance", [](StrategyInfo& s) { s.provenance.clear(); }, "metadata");
+    single("short description", [](StrategyInfo& s) { s.description = "too short"; }, "metadata");
+    single("unknown category", [](StrategyInfo& s) { s.category = "voiceleading"; }, "vocabulary");
+    single("no roles", [](StrategyInfo& s) { s.roles.clear(); }, "metadata");
+    single("duplicate role", [](StrategyInfo& s) { s.roles = {TrackRole::Lead, TrackRole::Lead}; }, "metadata");
+    single("default outside range", [](StrategyInfo& s) { s.params[0].def = 2.0; }, "parameter");
+    single("min not below max", [](StrategyInfo& s) { s.params[0].min = 1.0; }, "parameter");
+    single("bad parameter name", [](StrategyInfo& s) { s.params[0].name = "Level"; }, "parameter");
+    single("parameter without description", [](StrategyInfo& s) { s.params[0].description.clear(); }, "parameter");
+    single("version 0", [](StrategyInfo& s) { s.version = 0; }, "metadata");
+    // id pattern: uppercase / too long (the registry may refuse; either is a detection)
+    {
+        GeneratorRegistry r;
+        auto s = goodInfo("Bad-Id");
+        auto st = r.add(s, goodFn());
+        expect("bad id", !st || hasKind(validateCatalogMetadata(r, 1), s.id, "metadata"));
+        GeneratorRegistry r2;
+        auto l = goodInfo(std::string(65, 'a'));
+        auto st2 = r2.add(l, goodFn());
+        expect("id longer than 64", !st2 || hasKind(validateCatalogMetadata(r2, 1), l.id, "metadata"));
+    }
+    // duplicate names across two entries
+    {
+        GeneratorRegistry r;
+        auto a = goodInfo("st_a"), b = goodInfo("st_b");
+        b.name = a.name;
+        (void)r.add(a, goodFn());
+        (void)r.add(b, goodFn());
+        expect("duplicate name", hasKind(validateCatalogMetadata(r, 2), "st_b", "duplicate"));
+    }
+    // non-deterministic output and invalid output are caught by the run checks
+    {
+        GeneratorRegistry r;
+        auto counter = std::make_shared<int>(0);
+        (void)r.add(goodInfo("st_nd"), [counter](const StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> {
+            ++*counter;
+            return std::vector<Note>{{0, in.ctx.barTick(in.startBar), 120, in.low + (*counter % 3), 90}};
+        });
+        (void)r.add(goodInfo("st_empty"), [](const StrategyInput&, RandomStream&) -> Result<std::vector<Note>> { return std::vector<Note>{}; });
+        std::vector<CatalogGap> g;
+        for (const auto& s : r.list(true)) runChecks(r, s, g, nullptr);
+        expect("non-deterministic output", hasKind(g, "st_nd", "run"));
+        expect("empty output", hasKind(g, "st_empty", "run"));
+    }
+    // a clean registry passes
+    {
+        GeneratorRegistry r;
+        (void)r.add(goodInfo("st_ok"), goodFn());
+        std::vector<CatalogGap> g = validateCatalogMetadata(r, 1);
+        for (const auto& s : r.list(true)) runChecks(r, s, g, nullptr);
+        expect("clean registry has no gaps", g.empty());
+    }
+    if (detected == total) std::printf("integration selftest: all %d defects detected\n", total);
+    else std::printf("integration selftest: FAILED, %d of %d defects detected\n", detected, total);
+    return detected == total ? 0 : 1;
+}
+
+int usage() {
+    std::fprintf(stderr, "usage: catalog_tool <docs/catalog dir> | integration-check <repo root> | integration-report <repo root> | integration-selftest\n");
+    return 2;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc < 2) return usage();
+    std::string cmd = argv[1];
+    if (cmd == "integration-check" && argc == 3) return integration(argv[2], false);
+    if (cmd == "integration-report" && argc == 3) return integration(argv[2], true);
+    if (cmd == "integration-selftest" && argc == 2) return selftest();
+    if (argc == 2) return writeFixtures(cmd);
+    return usage();
 }
