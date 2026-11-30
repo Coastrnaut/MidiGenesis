@@ -57,3 +57,10 @@ MVP = US1 (semantic validation after schema validation). US2-US4 harden the path
 ## Phase 9: Convergence
 
 - [X] T016 Reject replies that are not valid UTF-8 in `parseStructuredReply` (`src/ai/structured.cpp`, code `structured.parse`/`structured.no_json`) and add `test_structured::hostileRepliesAreRejected` covering duplicate keys, invalid UTF-8 and out-of-range numbers per Spec Edge Cases (partial)
+
+## Phase 10: Amendment 2026-11-30 (engine catalogue, from the MG-128 real run)
+
+- [X] T017 `planEngineCatalog(prompt)` and `planSystemPrompt(prompt)` in `src/ai/ai.cpp`: allowed engine ids per role (bounded, deterministic, registry members only) listed in the plan prompt
+- [X] T018 `planOutputSchema(prompt)` constrains `tracks[].engine` with an enum of the catalogue union; provider subset check unchanged (8 optional, 0 unions)
+- [X] T019 Repair hint: `requestStructured(..., RepairHint)` and `engineRepairHint` name the rejected id and the valid ids for its role; `requestPlan` uses the same hint
+- [X] T020 Tests: `test_structured` (catalogue validity/determinism, schema enum within the subset, invented id repaired in one turn for constrained and unconstrained providers, always-invalid falls back offline, bounded hint) and `test_hybrid_run` (127.0.0.1 mock: repair succeeds; always-invalid falls back)

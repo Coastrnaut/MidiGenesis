@@ -1,0 +1,70 @@
+{
+  "genre": "ambient",
+  "key": {
+    "scale": "minor",
+    "tonic": 9
+  },
+  "meter": [
+    4,
+    4
+  ],
+  "mood": "melancholic",
+  "provenance": "algorithmic",
+  "sections": [
+    {
+      "bars": 16,
+      "energy": 0.2,
+      "label": "emerge",
+      "type": "emerge"
+    },
+    {
+      "bars": 32,
+      "energy": 0.35,
+      "label": "drift",
+      "type": "drift"
+    },
+    {
+      "bars": 24,
+      "energy": 0.6,
+      "label": "bloom",
+      "type": "bloom"
+    },
+    {
+      "bars": 16,
+      "energy": 0.2,
+      "label": "dissolve",
+      "type": "dissolve"
+    }
+  ],
+  "tempo": 70.0,
+  "themes": [
+    "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 128003)"
+  ],
+  "title": "Untitled",
+  "tracks": [
+    {
+      "engine": "ambient_texture",
+      "role": "pad"
+    },
+    {
+      "engine": "pad_voice_led",
+      "instrument": "strings",
+      "role": "strings"
+    },
+    {
+      "engine": "comp_broken",
+      "instrument": "acoustic_piano",
+      "role": "piano"
+    },
+    {
+      "engine": "pink_noise_melody",
+      "instrument": "flute",
+      "role": "lead"
+    },
+    {
+      "engine": "drone_fifths",
+      "instrument": "synth_bass",
+      "role": "bass"
+    }
+  ]
+}

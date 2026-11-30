@@ -70,11 +70,16 @@ struct StructuredResult {
     ProviderFailure failure;            // final failure when !ok
     StructuredResponse last;            // last provider response (usage, stop reason, request id)
 };
+// Optional repair guidance: given a parsed reply that failed schema or semantic validation, returns extra text for
+// the repair turn (e.g. the valid alternatives for a rejected value); "" adds nothing. Bounded by the caller.
+using RepairHint = std::function<std::string(const Json&)>;
 StructuredResult requestStructured(ModelProvider& provider, StructuredRequest req, const Json& schema, const SemanticValidator& semantic,
-                                   const StructuredOptions& opts = {});
+                                   const StructuredOptions& opts = {}, const RepairHint& repairHint = {});
 
 // Published song-plan schema (wire-safe subset; ranges and catalogue membership are checked by planFromJson).
-Json planOutputSchema();
+// tracks[].engine is an enum of planEngineCatalog(prompt).allIds() (all registry members, bounded per role); the
+// semantic check (planFromJson) still rejects any id outside the registry.
+Json planOutputSchema(const std::string& prompt = "");
 Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::string& prompt, const StructuredOptions& opts = {},
                                        StructuredResult* report = nullptr);
 // On any failure the offline planner is used (never another remote provider); the report note names the failure.

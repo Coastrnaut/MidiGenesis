@@ -1,0 +1,51 @@
+{
+  "genre": "piano_solo",
+  "key": {
+    "scale": "major",
+    "tonic": 2
+  },
+  "meter": [
+    4,
+    4
+  ],
+  "mood": "",
+  "provenance": "llm:openai-compatible@127.0.0.1:1234 (nondeterministic)",
+  "sections": [
+    {
+      "bars": 8,
+      "energy": 0.2,
+      "label": "Intro",
+      "type": "intro"
+    },
+    {
+      "bars": 16,
+      "energy": 0.35,
+      "label": "Theme",
+      "type": "main"
+    },
+    {
+      "bars": 8,
+      "energy": 0.4,
+      "label": "Bridge",
+      "type": "development"
+    },
+    {
+      "bars": 8,
+      "energy": 0.25,
+      "label": "Outro",
+      "type": "outro"
+    }
+  ],
+  "tempo": 80.0,
+  "themes": [
+    "gentle lyrical",
+    "breathing resonance"
+  ],
+  "title": "Stillness in D",
+  "tracks": [
+    {
+      "engine": "comp_broken",
+      "role": "piano"
+    }
+  ]
+}
