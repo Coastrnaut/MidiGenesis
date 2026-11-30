@@ -33,4 +33,3 @@
 
 - Strategy ids, fixture weights and rules, error codes and grid positions are user-visible catalog contracts, not implementation details.
 - Validation pass 1: all items pass.
-- The constrained first-order line (`sp_constrained_first_order`) and its successor-model helpers were withdrawn on 2026-11-30 by owner decision; the feature delivers four strategies.
