@@ -477,6 +477,19 @@ if(Python3_FOUND)
     set_tests_properties(governance.final_reconcile_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.final_reconcile COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/final_reconcile.py" verify)
     set_tests_properties(governance.final_reconcile PROPERTIES PASS_REGULAR_EXPRESSION "final reconciliation: (incomplete|complete)" TIMEOUT 300)
+
+    # MG-304..MG-308: Round 3 human-factors research notes (structure, sources, traceability, no observed-user claims)
+    add_test(NAME research.round3_mg304 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-304)
+    set_tests_properties(research.round3_mg304 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-304: OK \\(18/18 guidelines traced")
+    add_test(NAME research.round3_mg305 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-305)
+    set_tests_properties(research.round3_mg305 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-305: OK \\([0-9]+ findings, 18/18 heuristics assessed")
+    add_test(NAME research.round3_mg306 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-306)
+    set_tests_properties(research.round3_mg306 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-306: OK \\([0-9]+ conventions, [4-5] verified DAWs")
+    add_test(NAME research.round3_mg307 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-307)
+    set_tests_properties(research.round3_mg307 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-307: OK \\(([5-9]|[1-9][0-9]+) primary studies")
+    add_test(NAME research.round3_mg308 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-308)
+    set_tests_properties(research.round3_mg308 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-308: OK \\([0-9]+ checklist items, 17/17 required criteria")
+    add_test(NAME research.round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_research_check.py")
     # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
     # removed-model rule, internal links, sample compositions) and its negative self-test.
     add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"
