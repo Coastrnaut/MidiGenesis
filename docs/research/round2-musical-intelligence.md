@@ -352,3 +352,9 @@ article text was read; equations are mathematics and were implemented independen
   states that no audio was rendered. Independence by construction: the input holds only the score, the intent
   constraints and explicit context, which never changes the findings. Findings convert to the MG-281 critique schema.
   Sources: the metric families' own register entries as mapped for MG-216; no new measure.
+- **MG-217 Revision specialist**: independent-critic findings with a bar window become minimal patches (one
+  `regenerate_phrase` of one track over the finding's bars with the planned engine and a new seed), kept only when
+  nothing outside the window changes, the finding's deviation shrinks on re-localization, and no guarded objective
+  (default: registry advisory bands of the critic's metrics) drops beyond the user's tolerance; variants are ranked by
+  MG-274 Pareto fronts. Locked, protected and track-wide targets are skipped with reasons. No external source is
+  needed for the revision policy (register entry for MG-217); MG-274 cites S111.
