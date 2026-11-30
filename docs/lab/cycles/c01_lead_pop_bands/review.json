@@ -1,0 +1,13 @@
+{
+ "cycle": "c01_lead_pop_bands",
+ "decisions": [
+  {
+   "candidate": "c01_lead_pop_bands-024",
+   "decision": "reject",
+   "note": "Cycle not successful: the best candidate is inside the leap-ratio band but its single-line pitch range (0.4833) is below the pop_rock range band, which was calibrated on whole arrangements. Finding recorded; follow-up c06 tests the leap-ratio band alone."
+  }
+ ],
+ "reviewer": "implementing agent (autonomous run, not owner approval)",
+ "schema": "midigenesis.lab.review",
+ "version": 1
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "midigenesis.pipeline",
+  "version": 1,
+  "seed": 7,
+  "startBar": 0,
+  "bars": 8,
+  "stages": [
+    {"id": "lead", "op": "generate", "strategy": "contour_arch", "role": "lead", "low": 60, "high": 84},
+    {"id": "lead_dev", "op": "transform", "input": "lead", "transforms": [
+      {"name": "invert", "axis": 72},
+      {"name": "retrograde"},
+      {"name": "clamp_range", "low": 60, "high": 84},
+      {"name": "humanize", "amount": 0.3}
+    ]},
+    {"id": "bass", "op": "follow", "input": "lead", "role": "bass", "low": 28, "high": 55, "every": 2},
+    {"id": "drums", "op": "generate", "strategy": "drums_rock", "role": "drums"},
+    {"id": "both_leads", "op": "merge", "inputs": ["lead", "lead_dev"]}
+  ],
+  "outputs": [
+    {"layer": "lead_dev", "role": "lead"},
+    {"layer": "bass", "role": "bass"},
+    {"layer": "drums", "role": "drums"}
+  ]
+}

@@ -1,0 +1,529 @@
+// MG-256 studio Generators panel. See generator_browser.h.
+#include "generator_browser.h"
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QElapsedTimer>
+#include <QFileDialog>
+#include <QFormLayout>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QSaveFile>
+#include <QScrollArea>
+#include <QSettings>
+#include <QShortcut>
+#include <QSpinBox>
+#include <QSplitter>
+#include <QTableView>
+#include <QTextBrowser>
+#include <QVBoxLayout>
+#include <climits>
+#include <cmath>
+#include <memory>
+
+#include "editors.h"
+#include "midigenesis/analysis/calibration.h"
+#include "midigenesis/midi/smf.h"
+
+namespace mg::gui {
+
+namespace {
+QString qs(const std::string& s) { return QString::fromStdString(s); }
+QString rolesText(const gen::StrategyInfo& s) {
+    QStringList r;
+    for (auto role : s.roles) r << qs(roleName(role));
+    return r.join(", ");
+}
+QTableView* makeTable(QAbstractItemModel* m, const QString& objectName, const QString& name, QWidget* parent) {
+    auto* t = new QTableView(parent);
+    t->setObjectName(objectName);
+    t->setModel(m);
+    t->setAccessibleName(name);
+    t->horizontalHeader()->setStretchLastSection(true);
+    t->horizontalHeader()->setAccessibleName(name + QObject::tr(" column headers"));
+    t->verticalHeader()->setAccessibleName(name + QObject::tr(" row headers"));
+    t->verticalHeader()->setVisible(false);
+    nameTableCornerButton(t);
+    return t;
+}
+const char* kPinsKey = "generators/pins";
+std::unique_ptr<QSettings> openSettings(const QString& file) {
+    return file.isEmpty() ? std::make_unique<QSettings>() : std::make_unique<QSettings>(file, QSettings::IniFormat);
+}
+}  // namespace
+
+// ---------------- model ----------------
+void StrategyTableModel::setStrategies(std::vector<gen::StrategyInfo> s) { beginResetModel(); s_ = std::move(s); endResetModel(); }
+const gen::StrategyInfo* StrategyTableModel::at(int row) const { return row >= 0 && row < static_cast<int>(s_.size()) ? &s_[static_cast<std::size_t>(row)] : nullptr; }
+int StrategyTableModel::rowOf(const QString& id) const {
+    for (std::size_t i = 0; i < s_.size(); ++i) if (qs(s_[i].id) == id) return static_cast<int>(i);
+    return -1;
+}
+int StrategyTableModel::rowCount(const QModelIndex& parent) const { return parent.isValid() ? 0 : static_cast<int>(s_.size()); }
+int StrategyTableModel::columnCount(const QModelIndex& parent) const { return parent.isValid() ? 0 : 5; }
+QVariant StrategyTableModel::data(const QModelIndex& index, int role) const {
+    const gen::StrategyInfo* s = at(index.row());
+    if (!s || (role != Qt::DisplayRole && role != Qt::ToolTipRole && role != Qt::AccessibleTextRole)) return {};
+    if (role == Qt::ToolTipRole) return qs(s->description);
+    switch (index.column()) {
+        case 0: return qs(s->id);
+        case 1: return qs(s->name);
+        case 2: return qs(s->category);
+        case 3: return rolesText(*s);
+        case 4: return qs(gen::seedPolicyName(s->seedPolicy));
+        default: return {};
+    }
+}
+QVariant StrategyTableModel::headerData(int section, Qt::Orientation o, int role) const {
+    if (role != Qt::DisplayRole || o != Qt::Horizontal) return QAbstractTableModel::headerData(section, o, role);
+    static const char* names[] = {"Id", "Name", "Category", "Roles", "Seed policy"};
+    return section >= 0 && section < 5 ? tr(names[section]) : QVariant();
+}
+
+// ---------------- panel ----------------
+GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString& settingsFile, QWidget* parent)
+    : QWidget(parent), doc_(doc), settingsFile_(settingsFile) {
+    setObjectName("generatorBrowser");
+    setAccessibleName(tr("Generator browser"));
+    const auto& reg = gen::GeneratorRegistry::builtin();
+
+    // Filters.
+    search_ = new QLineEdit(this);
+    search_->setObjectName("generatorSearch");
+    search_->setAccessibleName(tr("Search strategies"));
+    search_->setPlaceholderText(tr("Search id, name, category, description (Ctrl+F)"));
+    search_->setClearButtonEnabled(true);
+    for (QAbstractButton* b : search_->findChildren<QAbstractButton*>()) b->setAccessibleName(tr("Clear search"));
+    category_ = new QComboBox(this);
+    category_->setObjectName("generatorCategory");
+    category_->setAccessibleName(tr("Filter by category"));
+    category_->addItem(tr("All categories"), QString());
+    for (const auto& c : gen::strategyCategories(reg)) category_->addItem(qs(c), qs(c));
+    role_ = new QComboBox(this);
+    role_->setObjectName("generatorRole");
+    role_->setAccessibleName(tr("Filter by role"));
+    role_->addItem(tr("All roles"), QString());
+    for (int r = 0; r <= static_cast<int>(TrackRole::Other); ++r) role_->addItem(qs(roleName(static_cast<TrackRole>(r))), qs(roleName(static_cast<TrackRole>(r))));
+    policy_ = new QComboBox(this);
+    policy_->setObjectName("generatorSeedPolicy");
+    policy_->setAccessibleName(tr("Filter by seed policy"));
+    policy_->addItem(tr("Any seed policy"), QString());
+    for (const char* p : {"open", "limited", "independent"}) policy_->addItem(p, QString(p));
+    includeDisabled_ = new QCheckBox(tr("Include &disabled"), this);
+    includeDisabled_->setObjectName("generatorIncludeDisabled");
+    includeDisabled_->setAccessibleName(tr("Include disabled strategies"));
+    auto* filters = new QHBoxLayout;
+    filters->addWidget(search_, 3);
+    filters->addWidget(category_, 1);
+    filters->addWidget(role_, 1);
+    filters->addWidget(policy_, 1);
+    filters->addWidget(includeDisabled_);
+
+    // Strategy table and details.
+    model_ = new StrategyTableModel(this);
+    table_ = makeTable(model_, "generatorTable", tr("Strategies"), this);
+    table_->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table_->setSelectionMode(QAbstractItemView::SingleSelection);
+    table_->setTabKeyNavigation(false);
+    table_->installEventFilter(this);
+    details_ = new QTextBrowser(this);
+    details_->setObjectName("generatorDetails");
+    details_->setAccessibleName(tr("Strategy details"));
+    details_->setOpenLinks(false);
+
+    // Parameters and run controls.
+    params_ = new QWidget(this);
+    params_->setObjectName("generatorParams");
+    params_->setAccessibleName(tr("Strategy parameters"));
+    paramForm_ = new QFormLayout(params_);
+    seed_ = new QSpinBox(this);
+    seed_->setObjectName("generatorSeed");
+    seed_->setAccessibleName(tr("Seed"));
+    seed_->setRange(0, INT_MAX);
+    seed_->setValue(1);
+    pin_ = new QCheckBox(tr("Pi&n seed"), this);
+    pin_->setObjectName("generatorPinSeed");
+    pin_->setAccessibleName(tr("Pin seed for this strategy"));
+    previewRole_ = new QComboBox(this);
+    previewRole_->setObjectName("generatorPreviewRole");
+    previewRole_->setAccessibleName(tr("Role to generate for"));
+    target_ = new QComboBox(this);
+    target_->setObjectName("generatorTarget");
+    target_->setAccessibleName(tr("Target track for apply"));
+    startBar_ = new QSpinBox(this);
+    startBar_->setObjectName("generatorStartBar");
+    startBar_->setAccessibleName(tr("Start bar"));
+    startBar_->setRange(0, gen::kPipelineMaxStartBar);
+    bars_ = new QSpinBox(this);
+    bars_->setObjectName("generatorBars");
+    bars_->setAccessibleName(tr("Number of bars"));
+    bars_->setRange(1, gen::kPipelineMaxBars);
+    bars_->setValue(8);
+    auto* run = new QFormLayout;
+    auto* seedRow = new QHBoxLayout;
+    seedRow->addWidget(seed_, 1);
+    seedRow->addWidget(pin_);
+    run->addRow(tr("Seed"), seedRow);
+    run->addRow(tr("Role"), previewRole_);
+    run->addRow(tr("Target"), target_);
+    auto* region = new QHBoxLayout;
+    region->addWidget(startBar_);
+    region->addWidget(bars_);
+    run->addRow(tr("Start bar / bars"), region);
+
+    auto button = [this](const QString& text, const char* name, const QString& access) {
+        auto* b = new QPushButton(text, this);
+        b->setObjectName(name);
+        b->setAccessibleName(access);
+        b->setFocusPolicy(Qt::StrongFocus);
+        return b;
+    };
+    previewBtn_ = button(tr("Preview (Alt+P)"), "generatorPreview", tr("Preview strategy without changing the document"));
+    keepA_ = button(tr("Keep as A (Alt+K)"), "generatorKeepA", tr("Keep preview as candidate A"));
+    keepB_ = button(tr("Keep as B (Alt+B)"), "generatorKeepB", tr("Keep preview as candidate B"));
+    applyBtn_ = button(tr("Apply (Alt+A)"), "generatorApply", tr("Apply preview to the target track (undoable)"));
+    exportBtn_ = button(tr("Export MIDI... (Alt+E)"), "generatorExport", tr("Export preview as MIDI"));
+    resetBtn_ = button(tr("Reset parameters (Alt+R)"), "generatorResetParams", tr("Reset parameters to defaults"));
+    // Explicit panel shortcuts (not mnemonics): they work on every platform plugin and never clash with a mnemonic.
+    const std::pair<QPushButton*, QKeySequence> keys[] = {{previewBtn_, QKeySequence(Qt::ALT | Qt::Key_P)}, {keepA_, QKeySequence(Qt::ALT | Qt::Key_K)},
+                                                          {keepB_, QKeySequence(Qt::ALT | Qt::Key_B)}, {applyBtn_, QKeySequence(Qt::ALT | Qt::Key_A)},
+                                                          {exportBtn_, QKeySequence(Qt::ALT | Qt::Key_E)}, {resetBtn_, QKeySequence(Qt::ALT | Qt::Key_R)}};
+    for (const auto& [b, k] : keys) {
+        auto* sc = new QShortcut(k, this);
+        sc->setContext(Qt::WidgetWithChildrenShortcut);
+        connect(sc, &QShortcut::activated, b, [b] { if (b->isEnabled()) b->click(); });
+        b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
+    }
+    auto* actions = new QHBoxLayout;
+    for (auto* b : {previewBtn_, keepA_, keepB_, applyBtn_, exportBtn_, resetBtn_}) actions->addWidget(b);
+
+    diff_ = new CandidateDiffModel(this);
+    compare_ = makeTable(diff_, "generatorCompare", tr("Candidate A/B metric comparison"), this);
+    status_ = new QLabel(this);
+    status_->setObjectName("generatorStatus");
+    status_->setAccessibleName(tr("Generator status"));
+    status_->setWordWrap(true);
+
+    auto* scroll = new QScrollArea(this);
+    scroll->setWidgetResizable(true);
+    scroll->setWidget(params_);
+    scroll->setAccessibleName(tr("Strategy parameters"));
+    auto* right = new QWidget(this);
+    auto* rl = new QVBoxLayout(right);
+    rl->setContentsMargins(0, 0, 0, 0);
+    rl->addWidget(details_, 2);
+    rl->addWidget(scroll, 1);
+    rl->addLayout(run);
+    rl->addLayout(actions);
+    rl->addWidget(compare_, 2);
+    auto* split = new QSplitter(Qt::Horizontal, this);
+    split->addWidget(table_);
+    split->addWidget(right);
+    split->setStretchFactor(0, 3);
+    split->setStretchFactor(1, 2);
+    auto* layout = new QVBoxLayout(this);
+    layout->addLayout(filters);
+    layout->addWidget(split, 1);
+    layout->addWidget(status_);
+
+    // Keyboard order: filters, table, parameters, run controls, actions, comparison.
+    setTabOrder(search_, category_);
+    setTabOrder(category_, role_);
+    setTabOrder(role_, policy_);
+    setTabOrder(policy_, includeDisabled_);
+    setTabOrder(includeDisabled_, table_);
+    setTabOrder(table_, details_);
+    auto* find = new QShortcut(QKeySequence::Find, this);
+    find->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(find, &QShortcut::activated, this, [this] { search_->setFocus(Qt::ShortcutFocusReason); search_->selectAll(); });
+
+    connect(search_, &QLineEdit::textChanged, this, &GeneratorBrowserPanel::refreshList);
+    for (auto* c : {category_, role_, policy_}) connect(c, &QComboBox::currentIndexChanged, this, &GeneratorBrowserPanel::refreshList);
+    connect(includeDisabled_, &QCheckBox::toggled, this, &GeneratorBrowserPanel::refreshList);
+    connect(table_->selectionModel(), &QItemSelectionModel::currentRowChanged, this, [this](const QModelIndex& cur) {
+        const gen::StrategyInfo* s = model_->at(cur.row());
+        showStrategy(s ? qs(s->id) : QString());
+    });
+    connect(pin_, &QCheckBox::toggled, this, &GeneratorBrowserPanel::setPinned);
+    connect(seed_, &QSpinBox::valueChanged, this, [this](int v) {
+        if (!selected_.isEmpty() && pin_->isChecked()) { pins_[selected_.toStdString()] = static_cast<std::uint64_t>(v); savePins(); }
+    });
+    connect(previewBtn_, &QPushButton::clicked, this, [this] { previewNow(); });
+    connect(keepA_, &QPushButton::clicked, this, [this] { keepCandidate(0); });
+    connect(keepB_, &QPushButton::clicked, this, [this] { keepCandidate(1); });
+    connect(applyBtn_, &QPushButton::clicked, this, [this] { applyNow(); });
+    connect(exportBtn_, &QPushButton::clicked, this, [this] {
+        const QString path = QFileDialog::getSaveFileName(this, tr("Export preview as MIDI"), QString(), tr("MIDI files (*.mid)"));
+        if (!path.isEmpty()) exportPreview(path);
+    });
+    connect(resetBtn_, &QPushButton::clicked, this, &GeneratorBrowserPanel::resetParams);
+    connect(doc_, &StudioDocument::changed, this, &GeneratorBrowserPanel::refreshTargets);
+    refreshTargets();
+    refreshList();
+    // Pins from settings (invalid content is ignored with a status message).
+    {
+        const QString text = openSettings(settingsFile_)->value(kPinsKey).toString();
+        if (!text.isEmpty()) {
+            auto p = gen::parsePinsText(text.toStdString());
+            if (p) pins_ = p.value();
+            else setStatus(tr("Pinned seeds ignored: [%1] %2").arg(qs(p.error().code), qs(p.error().message)));
+        }
+    }
+
+    updateActions();
+}
+
+QString GeneratorBrowserPanel::statusText() const { return status_->text(); }
+void GeneratorBrowserPanel::setStatus(const QString& s) { status_->setText(s); }
+
+void GeneratorBrowserPanel::refreshList() {
+    QElapsedTimer t;
+    t.start();
+    gen::StrategyQuery q;
+    q.text = search_->text().toStdString();
+    q.category = category_->currentData().toString().toStdString();
+    if (const QString r = role_->currentData().toString(); !r.isEmpty()) q.role = roleFromName(r.toStdString()).value();
+    if (const QString p = policy_->currentData().toString(); !p.isEmpty()) q.seedPolicy = gen::parseSeedPolicy(p.toStdString()).value();
+    q.includeDisabled = includeDisabled_->isChecked();
+    const QString keep = selected_;
+    model_->setStrategies(gen::findStrategies(gen::GeneratorRegistry::builtin(), q));
+    if (const int row = model_->rowOf(keep); row >= 0) table_->selectRow(row);
+    lastFilterMs_ = static_cast<double>(t.nsecsElapsed()) / 1e6;
+    if (model_->rowCount() == 0) setStatus(tr("No strategy matches the search and filters."));
+    else setStatus(tr("%n strategies listed.", nullptr, model_->rowCount()));
+}
+
+bool GeneratorBrowserPanel::selectStrategy(const QString& id) {
+    int row = model_->rowOf(id);
+    if (row < 0) {  // clear filters so the strategy becomes visible
+        search_->clear();
+        category_->setCurrentIndex(0);
+        role_->setCurrentIndex(0);
+        policy_->setCurrentIndex(0);
+        includeDisabled_->setChecked(true);
+        row = model_->rowOf(id);
+    }
+    if (row < 0) return false;
+    table_->setCurrentIndex(model_->index(row, 0));
+    table_->selectRow(row);
+    if (selected_ != id) showStrategy(id);
+    return selected_ == id;
+}
+
+void GeneratorBrowserPanel::showStrategy(const QString& id) {
+    selected_ = id;
+    preview_.reset();
+    auto info = gen::GeneratorRegistry::builtin().info(id.toStdString());
+    if (id.isEmpty() || !info) {
+        details_->clear();
+        rebuildParams(gen::StrategyInfo{});
+        previewRole_->clear();
+        updateActions();
+        return;
+    }
+    const auto& s = info.value();
+    QStringList lines;
+    lines << QString("%1 (%2), version %3").arg(qs(s.name), qs(s.id)).arg(s.version);
+    lines << tr("Category: %1").arg(qs(s.category));
+    lines << tr("Roles: %1").arg(rolesText(s));
+    lines << tr("Seed policy: %1").arg(qs(gen::seedPolicyName(s.seedPolicy)));
+    if (s.seedPolicy != gen::SeedPolicy::Open) lines << tr("Seed policy reason: %1").arg(qs(s.seedPolicyReason));
+    lines << tr("Enabled: %1").arg(gen::GeneratorRegistry::builtin().enabled(s.id) ? tr("yes") : tr("no"));
+    lines << QString() << qs(s.description) << QString() << tr("Provenance: %1").arg(qs(s.provenance));
+    if (!s.params.empty()) {
+        lines << QString() << tr("Parameters:");
+        for (const auto& p : s.params) lines << QString("  %1: %2 .. %3 (default %4) - %5").arg(qs(p.name)).arg(p.min).arg(p.max).arg(p.def).arg(qs(p.description));
+    }
+    details_->setPlainText(lines.join('\n'));
+    rebuildParams(s);
+    previewRole_->clear();
+    for (auto r : s.roles) previewRole_->addItem(qs(roleName(r)), qs(roleName(r)));
+    {
+        const QSignalBlocker b1(pin_), b2(seed_);
+        auto it = pins_.find(s.id);
+        pin_->setChecked(it != pins_.end());
+        if (it != pins_.end()) seed_->setValue(static_cast<int>(std::min<std::uint64_t>(it->second, INT_MAX)));
+    }
+    updateActions();
+}
+
+void GeneratorBrowserPanel::rebuildParams(const gen::StrategyInfo& s) {
+    while (paramForm_->rowCount() > 0) paramForm_->removeRow(0);
+    paramBoxes_.clear();
+    for (const auto& p : s.params) {
+        auto* box = new QDoubleSpinBox(params_);
+        box->setObjectName(qs("generatorParam_" + p.name));
+        box->setAccessibleName(tr("Parameter %1").arg(qs(p.name)));
+        box->setToolTip(qs(p.description));
+        const bool integral = p.min == std::floor(p.min) && p.max == std::floor(p.max) && p.def == std::floor(p.def);
+        box->setDecimals(integral ? 0 : 3);
+        box->setSingleStep(integral ? 1.0 : (p.max - p.min) / 20.0);
+        box->setRange(p.min, p.max);
+        box->setValue(p.def);
+        paramForm_->addRow(qs(p.name), box);
+        paramBoxes_[p.name] = box;
+    }
+}
+
+void GeneratorBrowserPanel::resetParams() {
+    auto info = gen::GeneratorRegistry::builtin().info(selected_.toStdString());
+    if (!info) return;
+    for (const auto& p : info.value().params)
+        if (auto it = paramBoxes_.find(p.name); it != paramBoxes_.end()) it->second->setValue(p.def);
+    setStatus(tr("Parameters reset to their declared defaults."));
+}
+
+void GeneratorBrowserPanel::refreshTargets() {
+    const QVariant keep = target_->currentData();
+    const QSignalBlocker b(target_);
+    target_->clear();
+    target_->addItem(tr("New track (or first track of the role)"), QVariant::fromValue<qulonglong>(0));
+    for (const auto& t : doc_->comp().tracks)
+        target_->addItem(QString("%1 (%2)%3").arg(qs(t.name), qs(roleName(t.role)), t.locked ? tr(" - locked") : QString()), QVariant::fromValue<qulonglong>(t.id));
+    const int idx = keep.isValid() ? target_->findData(keep) : 0;
+    target_->setCurrentIndex(idx >= 0 ? idx : 0);
+}
+
+void GeneratorBrowserPanel::setTargetTrack(StableId id) {
+    refreshTargets();
+    const int idx = target_->findData(QVariant::fromValue<qulonglong>(id));
+    target_->setCurrentIndex(idx >= 0 ? idx : 0);
+}
+
+gen::PreviewRequest GeneratorBrowserPanel::currentRequest() const {
+    gen::PreviewRequest r;
+    r.strategy = selected_.toStdString();
+    for (const auto& [name, box] : paramBoxes_) r.params[name] = box->value();
+    r.seed = static_cast<std::uint64_t>(seed_->value());
+    if (const QString role = previewRole_->currentData().toString(); !role.isEmpty()) {
+        auto parsed = roleFromName(role.toStdString());
+        if (parsed) r.role = parsed.value();
+    }
+    r.startBar = startBar_->value();
+    r.bars = bars_->value();
+    return r;
+}
+
+bool GeneratorBrowserPanel::previewNow() {
+    preview_.reset();
+    if (selected_.isEmpty()) { setStatus(tr("Select a strategy first.")); updateActions(); return false; }
+    auto p = gen::previewStrategy(currentRequest(), gen::contextFromComposition(doc_->comp()));
+    if (!p) {
+        setStatus(tr("Preview refused: [%1] %2").arg(qs(p.error().code), qs(p.error().message)));
+        updateActions();
+        return false;
+    }
+    preview_ = p.value();
+    setStatus(tr("Preview of %1 (seed %2): %3 notes, sha256 %4 - the document is unchanged.")
+                  .arg(selected_)
+                  .arg(static_cast<qulonglong>(preview_->request.seed))
+                  .arg(static_cast<qulonglong>(preview_->notes.size()))
+                  .arg(qs(preview_->fingerprint)));
+    updateActions();
+    return true;
+}
+
+bool GeneratorBrowserPanel::keepCandidate(int slot) {
+    if (!preview_ || slot < 0 || slot > 1) { setStatus(tr("Preview first, then keep it as a candidate.")); return false; }
+    candidates_[static_cast<std::size_t>(slot)] = Candidate{*preview_, analysis::computeSymbolicMetrics(gen::previewComposition(*preview_, doc_->comp()))};
+    if (candidates_[0] && candidates_[1]) {
+        diff_->setDifferences(analysis::candidateDifferences(candidates_[0]->metrics, candidates_[1]->metrics));
+        setStatus(tr("Comparing A (%1, seed %2) with B (%3, seed %4): measured metric values and differences, largest first.")
+                      .arg(qs(candidates_[0]->preview.request.strategy))
+                      .arg(static_cast<qulonglong>(candidates_[0]->preview.request.seed))
+                      .arg(qs(candidates_[1]->preview.request.strategy))
+                      .arg(static_cast<qulonglong>(candidates_[1]->preview.request.seed)));
+    } else {
+        setStatus(tr("Kept as candidate %1.").arg(slot == 0 ? "A" : "B"));
+    }
+    return true;
+}
+
+bool GeneratorBrowserPanel::applyNow(QString* error) {
+    if (!preview_) {
+        const QString e = tr("Preview first, then apply.");
+        setStatus(e);
+        if (error) *error = e;
+        return false;
+    }
+    gen::Pipeline pipe = preview_->pipeline;
+    const StableId target = static_cast<StableId>(target_->currentData().toULongLong());
+    if (target != 0) {
+        const Track* t = nullptr;
+        for (const auto& trk : doc_->comp().tracks) if (trk.id == target) t = &trk;
+        if (t) { pipe.outputs[0].track = target; pipe.outputs[0].role = t->role; }
+    }
+    const gen::PipelineResult result = preview_->result;
+    QString err;
+    const bool ok = doc_->apply(tr("Apply %1").arg(selected_), [&](Composition& c) -> Status {
+        auto r = gen::applyPipeline(c, pipe, result);
+        if (!r) return Status::fail(r.error().code, "[" + r.error().code + "] " + r.error().message);
+        return okStatus();
+    }, &err);
+    if (!ok) {
+        setStatus(tr("Apply refused: %1 (the document is unchanged)").arg(err));
+        if (error) *error = err;
+        return false;
+    }
+    setStatus(tr("Applied %1 (seed %2) to bars %3-%4 as one undoable step.")
+                  .arg(selected_)
+                  .arg(static_cast<qulonglong>(preview_->request.seed))
+                  .arg(preview_->request.startBar)
+                  .arg(preview_->request.startBar + preview_->request.bars - 1));
+    return true;
+}
+
+bool GeneratorBrowserPanel::exportPreview(const QString& path, QString* error) {
+    if (!preview_) { if (error) *error = tr("Preview first, then export."); setStatus(tr("Preview first, then export.")); return false; }
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(gen::previewComposition(*preview_, doc_->comp())));
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly) || f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size())) != static_cast<qint64>(bytes.size()) || !f.commit()) {
+        if (error) *error = f.errorString();
+        setStatus(tr("Export failed: %1").arg(f.errorString()));
+        return false;
+    }
+    setStatus(tr("Exported the preview to %1.").arg(path));
+    return true;
+}
+
+void GeneratorBrowserPanel::setPinned(bool on) {
+    if (selected_.isEmpty()) return;
+    if (on) pins_[selected_.toStdString()] = static_cast<std::uint64_t>(seed_->value());
+    else pins_.erase(selected_.toStdString());
+    savePins();
+    setStatus(on ? tr("Seed %1 pinned for %2.").arg(seed_->value()).arg(selected_) : tr("Seed unpinned for %1.").arg(selected_));
+}
+
+void GeneratorBrowserPanel::savePins() {
+    auto st = openSettings(settingsFile_);
+    st->setValue(kPinsKey, qs(gen::pinsJson(pins_).dump()));
+    st->sync();
+}
+
+void GeneratorBrowserPanel::updateActions() {
+    const bool has = !selected_.isEmpty();
+    previewBtn_->setEnabled(has);
+    resetBtn_->setEnabled(has);
+    pin_->setEnabled(has);
+    const bool pv = preview_.has_value();
+    keepA_->setEnabled(pv);
+    keepB_->setEnabled(pv);
+    applyBtn_->setEnabled(pv);
+    exportBtn_->setEnabled(pv);
+}
+
+bool GeneratorBrowserPanel::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == table_ && event->type() == QEvent::KeyPress) {
+        const auto* k = static_cast<QKeyEvent*>(event);
+        if (k->key() == Qt::Key_Return || k->key() == Qt::Key_Enter) { previewNow(); return true; }
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
+}  // namespace mg::gui

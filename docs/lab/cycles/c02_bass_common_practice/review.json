@@ -1,0 +1,13 @@
+{
+ "cycle": "c02_bass_common_practice",
+ "decisions": [
+  {
+   "candidate": "c02_bass_common_practice-006",
+   "decision": "reject",
+   "note": "Cycle not successful: bass lines alone have a chord-tone ratio of 1.0 (or about 0.75), outside the narrow whole-piece band. Finding recorded; follow-up c07 tests the interval band alone."
+  }
+ ],
+ "reviewer": "implementing agent (autonomous run, not owner approval)",
+ "schema": "midigenesis.lab.review",
+ "version": 1
+}

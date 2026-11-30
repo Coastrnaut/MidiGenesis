@@ -18,6 +18,8 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/pipeline.h"
+#include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
 
 using namespace mg;
@@ -59,6 +61,9 @@ int usage() {
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
                  "  midigenesis reproduce generation_settings.json\n"
                  "  midigenesis catalog [ID]\n"
+                 "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
+                 "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]\n"
+                 "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)\n";
     return 2;
 }
@@ -320,6 +325,136 @@ int cmdCatalog(const Args& a) {
     std::cout << "fixture_sha256=" << gen::catalogFingerprint(out.value()) << "\nnotes=" << out.value().size() << "\n";
     return 0;
 }
+
+// MG-256: pins file (`--pins FILE`, schema midigenesis.pins). Exit 3 I/O, 4 JSON, 5 validation.
+int loadPins(const Args& a, std::map<std::string, std::uint64_t>& pins) {
+    if (!a.has("pins")) return 0;
+    auto text = readText(a.get("pins"), 256 * 1024);
+    if (!text) return fail(3, text.error().message);
+    auto p = gen::parsePinsText(text.value());
+    if (!p) return fail(p.error().code == "pins.bad_json" ? 4 : 5, "[" + p.error().code + "] " + p.error().message);
+    pins = p.value();
+    return 0;
+}
+
+// MG-256: search and filter the catalog (same query rule as the studio Generators panel).
+int cmdStrategies(const Args& a) {
+    if (!a.positional.empty()) return usage();
+    gen::StrategyQuery q;
+    q.text = a.get("search");
+    q.category = a.get("category");
+    q.includeDisabled = a.has("include-disabled");
+    if (a.has("role")) {
+        auto r = roleFromName(a.get("role"));
+        if (!r) return fail(5, "unknown role '" + a.get("role") + "'");
+        q.role = r.value();
+    }
+    if (a.has("seed-policy")) {
+        auto p = gen::parseSeedPolicy(a.get("seed-policy"));
+        if (!p) return fail(5, "[" + p.error().code + "] " + p.error().message);
+        q.seedPolicy = p.value();
+    }
+    std::map<std::string, std::uint64_t> pins;
+    if (int rc = loadPins(a, pins)) return rc;
+    const auto found = gen::findStrategies(gen::GeneratorRegistry::builtin(), q);
+    for (const auto& s : found) {
+        std::string roles;
+        for (auto r : s.roles) roles += (roles.empty() ? "" : ",") + roleName(r);
+        std::cout << s.id << "\t" << roles << "\t" << s.category << "\t" << gen::seedPolicyName(s.seedPolicy) << "\t" << s.name;
+        if (auto it = pins.find(s.id); it != pins.end()) std::cout << "\tpinned=" << it->second;
+        std::cout << "\n";
+    }
+    std::cout << found.size() << " strategies\n";
+    return 0;
+}
+
+// MG-256: preview one strategy on the catalog fixture context (D minor, 128 BPM, 4/4, i-VI-III-VII) and export it.
+int cmdPreview(const Args& a) {
+    if (a.positional.size() != 1) return usage();
+    gen::PreviewRequest r;
+    r.strategy = a.positional[0];
+    std::map<std::string, std::uint64_t> pins;
+    if (int rc = loadPins(a, pins)) return rc;
+    if (a.has("seed")) r.seed = std::stoull(a.get("seed"));
+    else if (auto it = pins.find(r.strategy); it != pins.end()) r.seed = it->second;
+    if (a.has("role")) {
+        auto role = roleFromName(a.get("role"));
+        if (!role) return fail(5, "unknown role '" + a.get("role") + "'");
+        r.role = role.value();
+    }
+    if (a.has("start-bar")) r.startBar = std::stoi(a.get("start-bar"));
+    if (a.has("bars")) r.bars = std::stoi(a.get("bars"));
+    if (a.has("param")) {
+        std::stringstream ss(a.get("param"));
+        std::string item;
+        while (std::getline(ss, item, ',')) {
+            auto eq = item.find('=');
+            if (eq == std::string::npos || eq == 0 || eq + 1 == item.size()) return fail(2, "--param item '" + item + "' must be NAME=VALUE");
+            r.params[item.substr(0, eq)] = std::stod(item.substr(eq + 1));
+        }
+    }
+    const gen::Context fx = gen::catalogFixtureContext();
+    Composition base;
+    base.timeMap = fx.timeMap;
+    base.key = fx.key;
+    base.chords = fx.chords;
+    auto p = gen::previewStrategy(r, fx);
+    if (!p) return fail(p.error().code == "pipeline.stage_failed" ? 6 : 5, "[" + p.error().code + "] " + p.error().message);
+    const auto info = gen::GeneratorRegistry::builtin().info(r.strategy).value();
+    std::cout << "preview " << r.strategy << " v" << info.version << " role=" << roleName(p.value().role) << " seed=" << r.seed << " bars=" << r.startBar << "+" << r.bars
+              << " notes=" << p.value().notes.size() << " sha256=" << p.value().fingerprint << "\n";
+    if (a.has("out")) {
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base))));
+        if (!st) return fail(3, st.error().message);
+        std::cout << "wrote " << a.get("out") << "\n";
+    }
+    return 0;
+}
+
+// MG-254: run a declarative generator pipeline (offline). Without --project the catalog fixture context is used and
+// outputs become new tracks; with --project the outputs are applied to the project's tracks (locks honoured, the
+// project file itself is never overwritten). Exit 4 parse, 5 validation, 6 run/apply failure.
+int cmdPipeline(const Args& a) {
+    if (a.positional.size() != 1) return usage();
+    auto text = readText(a.positional[0], 1024 * 1024);
+    if (!text) return fail(3, text.error().message);
+    auto p = gen::parsePipelineText(text.value());
+    if (!p) return fail(4, "[" + p.error().code + "] " + p.error().message);
+    if (a.has("seed")) p.value().seed = std::stoull(a.get("seed"));
+    if (auto st = gen::validatePipeline(p.value()); !st) return fail(5, "[" + st.error().code + "] " + st.error().message);
+    Composition c;
+    if (a.has("project")) {
+        auto loaded = loadProject(a.get("project"));
+        if (!loaded) return fail(3, loaded.error().message);
+        c = loaded.value();
+    } else {
+        const gen::Context fx = gen::catalogFixtureContext();
+        c.title = "Pipeline";
+        c.timeMap = fx.timeMap;
+        c.key = fx.key;
+        c.chords = fx.chords;
+    }
+    auto res = gen::runPipeline(p.value(), gen::contextFromComposition(c));
+    if (!res) return fail(6, "[" + res.error().code + "] " + res.error().message);
+    if (a.has("json")) std::cout << gen::pipelineResultJson(res.value()).dump(1) << "\n";
+    else {
+        for (const auto& r : res.value().records)
+            std::cout << "stage " << r.stage << " op=" << r.op << (r.strategy.empty() ? "" : " strategy=" + r.strategy + " v" + std::to_string(r.strategyVersion))
+                      << " notes=" << r.notesOut << (r.skipped ? " skipped=" + std::to_string(r.skipped) : "") << " sha256=" << r.fingerprint << "\n";
+        std::cout << "pipeline sha256=" << res.value().fingerprint << " seed=" << p.value().seed << "\n";
+    }
+    auto rep = gen::applyPipeline(c, p.value(), res.value());
+    if (!rep) return fail(6, "[" + rep.error().code + "] " + rep.error().message);
+    for (const auto& o : rep.value().outputs)
+        std::cout << "output " << o.layer << " track=" << o.track << (o.created ? " created" : "") << " removed=" << o.removed << " added=" << o.added
+                  << " dropped=" << o.dropped << " clipped=" << o.clipped << "\n";
+    if (a.has("out")) {
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));
+        if (!st) return fail(3, st.error().message);
+        std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << "\n";
+    }
+    return 0;
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -344,6 +479,9 @@ int main(int argc, char** argv) {
         if (cmd == "campaign") return cmdCampaign(a);
         if (cmd == "reproduce") return cmdReproduce(a);
         if (cmd == "catalog") return cmdCatalog(a);
+        if (cmd == "pipeline") return cmdPipeline(a);
+        if (cmd == "strategies") return cmdStrategies(a);
+        if (cmd == "preview") return cmdPreview(a);
     } catch (const std::exception& e) {
         return fail(2, std::string("invalid argument: ") + e.what());
     }

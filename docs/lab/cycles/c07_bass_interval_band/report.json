@@ -1,0 +1,562 @@
+{
+ "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+ "bars": 8,
+ "brief": "c07_bass_interval_band",
+ "budget": 52,
+ "candidates": [
+  {
+   "fingerprint": "5e4f06396bec35a96861251f238c603c2e5696654ddc9c67a845abcf2cfcb368",
+   "front": 6,
+   "id": "c07_bass_interval_band-000",
+   "insideAll": false,
+   "notes": 64,
+   "objectives": [
+    0.3031302179105112
+   ],
+   "params": {},
+   "rank": 19,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bass_arpeggiated",
+   "values": [
+    0.3994708994708995
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "5e4f06396bec35a96861251f238c603c2e5696654ddc9c67a845abcf2cfcb368",
+   "front": 6,
+   "id": "c07_bass_interval_band-001",
+   "insideAll": false,
+   "notes": 64,
+   "objectives": [
+    0.3031302179105112
+   ],
+   "params": {},
+   "rank": 20,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bass_arpeggiated",
+   "values": [
+    0.3994708994708995
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "ad5f0d72b232f50d282bd6e70481d3714b7ac53a032e6ee3e64c047215a436be",
+   "front": 7,
+   "id": "c07_bass_interval_band-002",
+   "insideAll": false,
+   "notes": 64,
+   "objectives": [
+    0.0
+   ],
+   "params": {},
+   "rank": 21,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bass_octave",
+   "values": [
+    0.8915343915343915
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "ad5f0d72b232f50d282bd6e70481d3714b7ac53a032e6ee3e64c047215a436be",
+   "front": 7,
+   "id": "c07_bass_interval_band-003",
+   "insideAll": false,
+   "notes": 64,
+   "objectives": [
+    0.0
+   ],
+   "params": {},
+   "rank": 23,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bass_octave",
+   "values": [
+    0.8915343915343915
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "145e13b47b68eca0ef6d89f0c55b1686201d90593ed775293c21b303d8e190bb",
+   "front": 7,
+   "id": "c07_bass_interval_band-004",
+   "insideAll": false,
+   "notes": 64,
+   "objectives": [
+    0.0
+   ],
+   "params": {},
+   "rank": 24,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bass_pedal",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "5b5260b4f08ad374567000e891dc0de300753b851e3ce5fcb28424a1f7ef2d1c",
+   "front": 7,
+   "id": "c07_bass_interval_band-005",
+   "insideAll": false,
+   "notes": 64,
+   "objectives": [
+    0.0
+   ],
+   "params": {},
+   "rank": 25,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bass_pedal",
+   "values": [
+    0.0
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "07954042aef308a5fbf078218c5c8dbdeabe83599c69c18975a42b2c80f98963",
+   "front": 0,
+   "id": "c07_bass_interval_band-006",
+   "insideAll": true,
+   "notes": 16,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 1,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bass_root_fifth",
+   "values": [
+    0.31666666666666665
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "07954042aef308a5fbf078218c5c8dbdeabe83599c69c18975a42b2c80f98963",
+   "front": 0,
+   "id": "c07_bass_interval_band-007",
+   "insideAll": true,
+   "notes": 16,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 3,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bass_root_fifth",
+   "values": [
+    0.31666666666666665
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c36521cb5d71158ca14760a619912e97342a2899392c14d08e0624d5e1d2b22f",
+   "front": 2,
+   "id": "c07_bass_interval_band-008",
+   "insideAll": false,
+   "notes": 48,
+   "objectives": [
+    0.7967532651500133
+   ],
+   "params": {},
+   "rank": 11,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bass_syncopated",
+   "values": [
+    0.3457446808510638
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c36521cb5d71158ca14760a619912e97342a2899392c14d08e0624d5e1d2b22f",
+   "front": 2,
+   "id": "c07_bass_interval_band-009",
+   "insideAll": false,
+   "notes": 48,
+   "objectives": [
+    0.7967532651500133
+   ],
+   "params": {},
+   "rank": 12,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bass_syncopated",
+   "values": [
+    0.3457446808510638
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "ab5dce3ad6659273c23688c04cbae11f33ce891016320a77b59b88798a0ed934",
+   "front": 0,
+   "id": "c07_bass_interval_band-010",
+   "insideAll": true,
+   "notes": 32,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 4,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bass_walking",
+   "values": [
+    0.28763440860215056
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "6753203cece6abf541763744bb5edd69c13ec740a0f9f5ef1cc3c122714238f4",
+   "front": 0,
+   "id": "c07_bass_interval_band-011",
+   "insideAll": true,
+   "notes": 32,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 5,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bass_walking",
+   "values": [
+    0.28763440860215056
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "b636a54c428122fc2204ea2883a632172817afb5bf3924744e7dcebc312a5eb6",
+   "front": 0,
+   "id": "c07_bass_interval_band-012",
+   "insideAll": true,
+   "notes": 16,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 6,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bi_call_response",
+   "values": [
+    0.2222222222222222
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "fdd81617cb86cef3b13d776a9a69560d0993625b4e99e55681be324e52de0e83",
+   "front": 1,
+   "id": "c07_bass_interval_band-013",
+   "insideAll": false,
+   "notes": 24,
+   "objectives": [
+    0.8242343541944077
+   ],
+   "params": {},
+   "rank": 10,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bi_call_response",
+   "values": [
+    0.1956521739130435
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "5d20b30d5fd8fea340e817180465c2177ff101a5ef1884bf71e83f2e45cdf472",
+   "front": 0,
+   "id": "c07_bass_interval_band-014",
+   "insideAll": true,
+   "notes": 32,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 7,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bi_chromatic_walk",
+   "values": [
+    0.30376344086021506
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "f0649f40984fac18e61f7f52ae5ac2b0b22b4f0815ccf447b2a182e27120a977",
+   "front": 4,
+   "id": "c07_bass_interval_band-015",
+   "insideAll": false,
+   "notes": 32,
+   "objectives": [
+    0.6391048494480485
+   ],
+   "params": {},
+   "rank": 15,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bi_chromatic_walk",
+   "values": [
+    0.36290322580645157
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "6546bef218061f5122f5ba84b699d3c693a4bc4f50b256744c25ed825c8fb1eb",
+   "front": 0,
+   "id": "c07_bass_interval_band-016",
+   "insideAll": true,
+   "notes": 32,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 8,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bi_contrary_to_lead",
+   "values": [
+    0.3172043010752688
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3a8ff712d94c2823c1e0ba271a8db65f0440ff15224d773961e88dd602f7f6ba",
+   "front": 4,
+   "id": "c07_bass_interval_band-017",
+   "insideAll": false,
+   "notes": 32,
+   "objectives": [
+    0.6391048494480485
+   ],
+   "params": {},
+   "rank": 16,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bi_contrary_to_lead",
+   "values": [
+    0.36290322580645157
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "3a0e908213068f86d69849471d391c8b75815ab60cc31d114ba68f477b7f7ffd",
+   "front": 3,
+   "id": "c07_bass_interval_band-018",
+   "insideAll": false,
+   "notes": 16,
+   "objectives": [
+    0.7576564580559254
+   ],
+   "params": {},
+   "rank": 13,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bi_delayed_root",
+   "values": [
+    0.35000000000000003
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "011a92bf1dfbba387dda9752264c9c382a503a9481dcb97f09ea18afbeecf7c0",
+   "front": 3,
+   "id": "c07_bass_interval_band-019",
+   "insideAll": false,
+   "notes": 16,
+   "objectives": [
+    0.7576564580559254
+   ],
+   "params": {},
+   "rank": 14,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bi_delayed_root",
+   "values": [
+    0.35000000000000003
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c824299523729657a29a87739cf6fff9fb073c9f0581bc3b198c59c43f1f447a",
+   "front": 5,
+   "id": "c07_bass_interval_band-020",
+   "insideAll": false,
+   "notes": 32,
+   "objectives": [
+    0.45912976246724824
+   ],
+   "params": {},
+   "rank": 17,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bi_pedal_to_walking",
+   "values": [
+    0.15591397849462366
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "b1ff6a45b2642f922eb17530d848e07f17a07e7a5c9b39aad8ca5ce936882f2b",
+   "front": 5,
+   "id": "c07_bass_interval_band-021",
+   "insideAll": false,
+   "notes": 32,
+   "objectives": [
+    0.45912976246724824
+   ],
+   "params": {},
+   "rank": 18,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bi_pedal_to_walking",
+   "values": [
+    0.15591397849462366
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "c214f6810233420301cf6f4f5bc8c2111bc43dba73a2d0bb57a7dfaf9474d2ce",
+   "front": 0,
+   "id": "c07_bass_interval_band-022",
+   "insideAll": true,
+   "notes": 19,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 9,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "bi_syncopated_anticipation",
+   "values": [
+    0.26851851851851855
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "e9ae76413dd8380e1066ec5cae58497058f9681909a3369f6beda22a3da3ffe2",
+   "front": 0,
+   "id": "c07_bass_interval_band-023",
+   "insideAll": true,
+   "notes": 20,
+   "objectives": [
+    1.0
+   ],
+   "params": {},
+   "rank": 2,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "bi_syncopated_anticipation",
+   "values": [
+    0.2719298245614035
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "a6941637c349c8c0e8a89c9acf50ebba5d8a86350c1b6dce960e8b4665992fa2",
+   "front": 7,
+   "id": "c07_bass_interval_band-024",
+   "insideAll": false,
+   "notes": 24,
+   "objectives": [
+    0.0
+   ],
+   "params": {},
+   "rank": 26,
+   "role": "bass",
+   "seed": 1,
+   "status": "valid",
+   "strategy": "tresillo_bass",
+   "values": [
+    0.6594202898550724
+   ],
+   "version": 1
+  },
+  {
+   "fingerprint": "a6941637c349c8c0e8a89c9acf50ebba5d8a86350c1b6dce960e8b4665992fa2",
+   "front": 7,
+   "id": "c07_bass_interval_band-025",
+   "insideAll": false,
+   "notes": 24,
+   "objectives": [
+    0.0
+   ],
+   "params": {},
+   "rank": 22,
+   "role": "bass",
+   "seed": 2,
+   "status": "valid",
+   "strategy": "tresillo_bass",
+   "values": [
+    0.6594202898550724
+   ],
+   "version": 1
+  }
+ ],
+ "context": "catalog fixture context: D minor, 128 BPM, 4/4, i-VI-III-VII; one track of the candidate's role",
+ "counts": {
+  "combinations": 26,
+  "evaluated": 26,
+  "invalid": 0,
+  "notEvaluated": 0,
+  "refused": 0,
+  "strategies": 13,
+  "unstable": 0,
+  "valid": 26
+ },
+ "disclaimer": "Values are measurements of generated note data against the stated bands; they are not quality judgements, and no listening was performed.",
+ "hypothesis": "Root-oriented and walking bass idioms move by intervals inside the common_practice mean-interval band.",
+ "question": "Follow-up to c02: bass lines alone have a chord-tone ratio of 1.0 or about 0.75, outside the narrow common_practice band calibrated on whole pieces (where melody non-chord tones lower the ratio). Does the common_practice mean-interval band alone hold for bass strategies?",
+ "schema": "midigenesis.lab.report",
+ "seed": 255,
+ "shortlist": [
+  "c07_bass_interval_band-006",
+  "c07_bass_interval_band-023",
+  "c07_bass_interval_band-010",
+  "c07_bass_interval_band-012",
+  "c07_bass_interval_band-014"
+ ],
+ "successful": true,
+ "targets": [
+  {
+   "high": 0.3236231884057971,
+   "low": 0.21478260869565216,
+   "metric": "interval.mean_abs",
+   "origin": "calibrated:common_practice",
+   "weight": 1.0
+  }
+ ],
+ "version": 1
+}

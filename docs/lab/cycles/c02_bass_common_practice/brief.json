@@ -1,0 +1,15 @@
+{
+  "schema": "midigenesis.lab.brief",
+  "version": 1,
+  "id": "c02_bass_common_practice",
+  "question": "Which bass strategies keep their mean interval size and chord-tone ratio inside the common_practice calibrated bands?",
+  "hypothesis": "Root-oriented bass idioms stay inside both bands; walking or syncopated idioms move more and may leave the interval band.",
+  "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+  "seed": 255,
+  "bars": 8,
+  "targets": [
+    {"calibratedStyle": "common_practice", "metrics": ["interval.mean_abs", "harmony.chord_tone_ratio"]}
+  ],
+  "space": {"category": "bass", "role": "bass", "maxStrategies": 13, "samples": 2, "seeds": [1, 2]},
+  "budget": 52
+}

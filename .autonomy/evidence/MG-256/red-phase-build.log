@@ -1,0 +1,6 @@
+# MG-256 red phase: strategy_browser_check and test_generator_browser written before strategy_browser.h / generator_browser.h exist
+# revision: 3d1776c9bef7bf4fa991156fb9c473f9dc137cde
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-release --target strategy_browser_check test_generator_browser
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a4396ff705c70cfd1/build/windows-msvc
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a4396ff705c70cfd1\tests\core_standalone\strategy_browser_check.cpp(13,1): error C1083: Cannot open include file: 'midigenesis/generators/strategy_browser.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4396ff705c70cfd1\build\windows-msvc\tests\strategy_browser_check.vcxproj]
+exit=1

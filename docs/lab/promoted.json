@@ -1,0 +1,79 @@
+{
+ "note": "Lab presets promoted after review (MG-255). Data only: nothing in the product loads this file implicitly; the catalog, registry, defaults and fixtures are unchanged.",
+ "presets": [
+  {
+   "bars": 8,
+   "candidate": "c04_sequence_stepwise-012",
+   "cycle": "c04_sequence_stepwise",
+   "fingerprint": "1473fa8e20a80a25e5df12dee93c754c373d3d472b806ccdcc1dac52026edca5",
+   "note": "Rank 1, inside both explicit bands; kept as a data-only preset of a stepwise sequence mapping.",
+   "params": {},
+   "reviewer": "implementing agent (autonomous run, not owner approval)",
+   "role": "lead",
+   "seed": 1,
+   "strategy": "is_golomb_staircase",
+   "version": 1
+  },
+  {
+   "bars": 8,
+   "candidate": "c05_arpeggio_register-000",
+   "cycle": "c05_arpeggio_register",
+   "fingerprint": "fd853d11f16c33d6f5e1eb493f7a21bf195a16244524956d848ea2f3287d384e",
+   "note": "Rank 1, inside both explicit bands with default parameters.",
+   "params": {
+    "gate": 0.7
+   },
+   "reviewer": "implementing agent (autonomous run, not owner approval)",
+   "role": "arpeggio",
+   "seed": 1,
+   "strategy": "arp_converge",
+   "version": 1
+  },
+  {
+   "bars": 8,
+   "candidate": "c06_lead_leap_band-022",
+   "cycle": "c06_lead_leap_band",
+   "fingerprint": "83d68bccf4dc22cb94f045f362068fa51a8d095e7e900482b65e056fea8ce088",
+   "note": "Rank 1, inside the pop_rock leap-ratio band with sampled (non-default) density and rest probability.",
+   "params": {
+    "density": 3.0,
+    "rest": 0.22204710983564507
+   },
+   "reviewer": "implementing agent (autonomous run, not owner approval)",
+   "role": "lead",
+   "seed": 2,
+   "strategy": "contour_descending",
+   "version": 1
+  },
+  {
+   "bars": 8,
+   "candidate": "c07_bass_interval_band-006",
+   "cycle": "c07_bass_interval_band",
+   "fingerprint": "07954042aef308a5fbf078218c5c8dbdeabe83599c69c18975a42b2c80f98963",
+   "note": "Rank 1, inside the common_practice mean-interval band with default parameters.",
+   "params": {},
+   "reviewer": "implementing agent (autonomous run, not owner approval)",
+   "role": "bass",
+   "seed": 1,
+   "strategy": "bass_root_fifth",
+   "version": 1
+  },
+  {
+   "bars": 8,
+   "candidate": "c08_drums_syncopation_band-012",
+   "cycle": "c08_drums_syncopation_band",
+   "fingerprint": "a8a7f9afaec0afc2fe038710b53cf33e4433223b5b1c714a144a900b17b770ec",
+   "note": "Rank 1, inside the electronic syncopation band with default energy.",
+   "params": {
+    "energy": 0.7
+   },
+   "reviewer": "implementing agent (autonomous run, not owner approval)",
+   "role": "drums",
+   "seed": 1,
+   "strategy": "drums_four_on_floor",
+   "version": 1
+  }
+ ],
+ "schema": "midigenesis.lab.promoted",
+ "version": 1
+}
