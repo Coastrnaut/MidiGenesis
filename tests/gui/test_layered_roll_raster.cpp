@@ -7,6 +7,7 @@
 #include <QPicture>
 #include <QtTest>
 
+#include "midigenesis/pianoroll/palette.h"
 #include "pianoroll_raster.h"
 
 using namespace mg;
@@ -61,6 +62,7 @@ private slots:
     void imageAndPictureIdentical();
     void pixelsMatchDrawList();
     void widgetPaintsSameList();
+    void tokenThemedRender();  // MG-410
 };
 
 void TestLayeredRollRaster::sameCommandStream() {
@@ -157,6 +159,45 @@ void TestLayeredRollRaster::widgetPaintsSameList() {
     QImage direct = render(dl);
     QCOMPARE(grabbed.size(), direct.size());
     QCOMPARE(grabbed, direct);
+}
+
+// MG-410: the token theme draws track patterns, a dashed outline for a locked note and labels in label ink; the
+// QPainter backend still executes exactly the recorded command stream.
+void TestLayeredRollRaster::tokenThemedRender() {
+    Composition c = fixture();
+    c.tracks[1].locked = true;
+    auto s = Scene::build(c);
+    QVERIFY(s.ok());
+    auto layers = TrackLayerModel::fromSong(c).value();
+    Viewport vp;
+    vp.width = 400;
+    vp.height = 200;
+    vp.rowHeight = 14;
+    vp.zoom = {1, 2};
+    vp.scrollY = (127 - 70) * 14 - 10;
+    const TrackPalette& pal = TrackPalette::builtin();
+    const RenderTheme th = makeRenderTheme(pal, Theme::Light, &layers);
+    DrawList dl = buildDrawList(s.value(), layers.renderOrder(), vp, th);
+    int labels = 0, dashed = 0;
+    Rgba ink{};
+    for (const auto& b : dl.batches) {
+        if (b.kind == CmdKind::Texts) { labels += int(b.texts.size()); ink = dl.styles[b.style].fill; }
+        if (dl.styles[b.style].outline == Outline::Dashed) dashed += int(b.rects.size());
+    }
+    QVERIFY(labels > 0);
+    QVERIFY(dashed > 0);
+    RecordingBackend direct;
+    execute(dl, direct);
+    RecordingBackend teed;
+    QImage img = render(dl, &teed);
+    QCOMPARE(QString::fromStdString(teed.log()), QString::fromStdString(direct.log()));
+    // Label ink pixels are present (text actually painted).
+    const QColor inkColor(ink.r, ink.g, ink.b);
+    int inkPixels = 0;
+    for (int y = 0; y < img.height(); ++y)
+        for (int x = 0; x < img.width(); ++x)
+            if (img.pixelColor(x, y) == inkColor) ++inkPixels;
+    QVERIFY(inkPixels > 0);
 }
 
 QTEST_MAIN(TestLayeredRollRaster)

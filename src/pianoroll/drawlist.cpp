@@ -53,6 +53,8 @@ public:
         return true;
     }
 
+    void text(DrawLayer layer, const DrawStyle& s, TextCmd t) { batch(layer, CmdKind::Texts, s).texts.push_back(std::move(t)); }
+
     void vline(DrawLayer layer, const DrawStyle& s, std::int64_t x) {
         if (x < 0 || x >= dl_.width) return;
         batch(layer, CmdKind::Lines, s).lines.push_back({std::int32_t(x), 0, std::int32_t(x), std::int32_t(dl_.height)});
@@ -122,6 +124,8 @@ DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewpo
     std::vector<StableId> sel = selectedNotes;
     std::sort(sel.begin(), sel.end());
     std::vector<std::pair<PixelRect, StableId>> selRects;
+    struct Label { Rgba ink; TextCmd cmd; };
+    std::vector<Label> labels;
     const TickRange ticks = vp.visibleTicks();
     std::vector<std::uint32_t> idx;
     auto drawLayer = [&](const LayerView& lv, bool active) {
@@ -137,8 +141,18 @@ DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewpo
             const NoteItem& n = t->items[i];
             const PixelRect r = vp.noteRect(n);
             const DrawStyle s = theme.noteStyle ? theme.noteStyle(n, active, st) : st;
-            if (b.rect(layer, s, r, n.noteId) && std::binary_search(sel.begin(), sel.end(), n.noteId))
-                selRects.push_back({r, n.noteId});
+            if (!b.rect(layer, s, r, n.noteId)) continue;
+            if (std::binary_search(sel.begin(), sel.end(), n.noteId)) selRects.push_back({r, n.noteId});
+            // MG-410: label (track number and state badges) when the visible part of the note is large enough.
+            const std::int64_t vx0 = std::max<std::int64_t>(r.x, 0), vx1 = std::min<std::int64_t>(r.x + r.w, dl.width);
+            if (theme.noteLabel && vx1 - vx0 >= theme.labelMinWidth && vp.rowHeight >= theme.labelMinRowHeight) {
+                std::string text = theme.noteLabel(n, active);
+                if (!text.empty()) {
+                    const Rgba shown = blendOver(s.fill, theme.background);
+                    const Rgba ink = theme.labelInk ? theme.labelInk(shown) : theme.text;
+                    labels.push_back({ink, {std::int32_t(vx0 + 2), std::int32_t(r.y), std::move(text)}});
+                }
+            }
         }
     };
     for (const auto& lv : order.layers)
@@ -146,6 +160,7 @@ DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewpo
     if (const LayerView* a = order.active ? order.find(order.active) : nullptr) drawLayer(*a, true);
     const DrawStyle selStyle{{0, 0, 0, 0}, theme.selection, FillPattern::Solid, Outline::Thick};
     for (const auto& [r, id] : selRects) b.rect(DrawLayer::Selection, selStyle, r, id);
+    for (auto& l : labels) b.text(DrawLayer::Label, {l.ink, l.ink, FillPattern::Solid, Outline::None}, std::move(l.cmd));
     return dl;
 }
 
