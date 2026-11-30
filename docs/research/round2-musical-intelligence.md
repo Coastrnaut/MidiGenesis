@@ -376,3 +376,7 @@ article text was read; equations are mathematics and were implemented independen
   kept or the summary is refused; role-needed classes are kept and only unneeded optional classes are dropped; exact
   notes are retrieved on demand. Token budgets use a labelled four-bytes-per-token estimate while accounting relies on
   reported usage (S071) and no price constants are shipped (S074).
+- **MG-221 Composer session UI**: studio dock over the MG-218 coordinator (session from a brief or the MGL plan, plan,
+  findings, proposals with footprints and decisions, run log, budgets, approve/reject through MG-202 with one undo step,
+  cancel); offline by default, provider use only after MG-171 consent, mock providers labelled as protocol tests.
+  No external source is needed (internal presentation, per the register map).

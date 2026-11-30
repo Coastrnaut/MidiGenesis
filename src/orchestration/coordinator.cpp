@@ -653,6 +653,8 @@ SessionStatus Coordinator::run() {
         status_ == SessionStatus::Failed)
         return status_;
     if (!error_.empty()) return finish(SessionStatus::Failed);
+    // MG-221: cancellation also ends a session that awaits the plan decision (the staged plan stays decidable)
+    if (status_ == SessionStatus::AwaitingApproval && cancelled(kCoordinatorRole, SessionStage::Plan)) return finish(SessionStatus::Cancelled);
     if (status_ == SessionStatus::AwaitingApproval) {
         std::optional<PendingInfo> info;
         for (const auto& p : state_.pending())

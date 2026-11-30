@@ -99,7 +99,7 @@ The coordinator handles exhausted budgets as follows:
 - **provider budget**: once it is spent, later roles run offline (logged once);
 - **proposal and finding budgets**: entries over the limit are marked `over_budget` or dropped, and logged.
 
-Cancellation (`cancel()`, safe from another thread) is honoured before every role step.
+Cancellation (`cancel()`, safe from another thread) is honoured before every role step and while the session awaits the plan decision (MG-221); the staged plan stays decidable.
 
 ## Parallel analysis
 
