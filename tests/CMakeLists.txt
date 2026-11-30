@@ -121,6 +121,13 @@ mg_apply_flags(composer_workbench_core_check)
 add_test(NAME core.composer_workbench_standalone COMMAND composer_workbench_core_check)
 set_tests_properties(core.composer_workbench_standalone PROPERTIES PASS_REGULAR_EXPRESSION "composer_workbench_check: OK")
 
+# MG-318: Qt-free workspace identity check (typed v7 IDs, monotonic concurrent minting, UTC time, export/import), every preset.
+add_executable(workspace_identity_core_check core_standalone/workspace_identity_check.cpp)
+target_link_libraries(workspace_identity_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_identity_core_check)
+add_test(NAME core.workspace_identity_standalone COMMAND workspace_identity_core_check)
+set_tests_properties(core.workspace_identity_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_identity_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
