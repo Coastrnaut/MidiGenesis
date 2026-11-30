@@ -1,4 +1,4 @@
-﻿python : test_attribution_trailer_rejected (__main__.FinalReconcileTest.test_attribution_trailer_rejected) ... FAIL
+python : test_attribution_trailer_rejected (__main__.FinalReconcileTest.test_attribution_trailer_rejected) ... FAIL
 At line:1 char:381
 + ... -Null; $o = python -I tests/scripts/test_final_reconcile.py 2>&1 | Ou ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -67,10 +67,10 @@ Traceback (most recent call last):
 in test_report_makes_no_quality_claim
     md = (self.repo / "docs" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
     with self.open(mode='r', encoding=encoding, errors=errors) as f:
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
     return io.open(self, mode, buffering, encoding, errors, newline)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 FileNotFoundError: [Errno 2] No such file or directory: 
@@ -84,10 +84,10 @@ Traceback (most recent call last):
 in test_tool_is_offline_and_never_publishes
     src = TOOL.read_text(encoding="utf-8")
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
     with self.open(mode='r', encoding=encoding, errors=errors) as f:
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
     return io.open(self, mode, buffering, encoding, errors, newline)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 FileNotFoundError: [Errno 2] No such file or directory: 
@@ -103,7 +103,7 @@ in test_attribution_trailer_rejected
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -118,7 +118,7 @@ in test_blocked_subgate_needs_note
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -133,7 +133,7 @@ in test_blocked_without_blocker_text
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -148,7 +148,7 @@ in test_changed_log
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -179,7 +179,7 @@ Traceback (most recent call last):
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 148, 
 in test_clean_fixture_is_incomplete_and_lists_pending
     self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 0 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -194,7 +194,7 @@ in test_duplicated_table_row
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -209,7 +209,7 @@ in test_forbidden_wording_rejected
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -233,7 +233,7 @@ in test_ledger_duplicate_id
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -248,7 +248,7 @@ in test_ledger_missing_id
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -263,7 +263,7 @@ in test_ledger_name_mismatch
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -278,7 +278,7 @@ in test_ledger_out_of_order
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -293,7 +293,7 @@ in test_mg135_pass_rejected
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -308,7 +308,7 @@ in test_missing_log
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -335,7 +335,7 @@ in test_missing_plan_heading
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -350,7 +350,7 @@ in test_missing_round1_heading
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -366,7 +366,7 @@ in test_mock_labelled_real_on_pending_subgate
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -378,7 +378,7 @@ Traceback (most recent call last):
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 329, 
 in test_next_actions_cover_pending_features
     self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 0 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -393,7 +393,7 @@ in test_nonzero_exit
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -408,7 +408,7 @@ in test_not_applicable_without_reason
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -423,7 +423,7 @@ in test_pass_without_checks
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -438,7 +438,7 @@ in test_pass_without_native_check
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -453,7 +453,7 @@ in test_pass_without_revision
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -466,7 +466,7 @@ Traceback (most recent call last):
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 282, 
 in test_pending_subgate_is_owner_action_not_error
     self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 0 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -481,7 +481,7 @@ in test_real_evidence_digest_mismatch
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -496,7 +496,7 @@ in test_real_evidence_missing_file
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -511,7 +511,7 @@ in test_real_kind_with_fake_provider
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -526,7 +526,7 @@ in test_real_kind_with_mock_json_flag
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -541,7 +541,7 @@ in test_real_kind_with_mock_path
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -556,7 +556,7 @@ in test_real_pass_with_build_kind_only
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -571,7 +571,7 @@ in test_real_pass_with_mock_kind
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -586,7 +586,7 @@ in test_real_pass_without_evidence
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -617,7 +617,7 @@ Traceback (most recent call last):
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 323, 
 in test_require_complete_passes_when_everything_landed
     self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 0 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -632,7 +632,7 @@ in test_round2_spec_dir_duplicated
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -647,7 +647,7 @@ in test_round2_spec_dir_missing
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -662,7 +662,7 @@ in test_tag_present_rejected
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -677,7 +677,7 @@ in test_unknown_revision_round1
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
@@ -692,7 +692,7 @@ in test_unknown_revision_round2
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
 in assertRejected
     self.assertEqual(r.returncode, 1, out)
-AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
 file or directory
 
