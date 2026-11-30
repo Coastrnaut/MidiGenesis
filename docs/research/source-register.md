@@ -1129,7 +1129,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.
 - Informs: MG-299
 
-### Round 3 human factors and DAW research (MG-304..MG-308) (8)
+### Round 3 human factors and DAW research (MG-304..MG-308) (14)
 
 Round 3 entries carry the extra fields method, alternatives and test; they inform Round 3 features only and are validated per feature by `python -I scripts/round3_research_check.py`.
 
@@ -1220,6 +1220,72 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Alternatives: Wait for a multi-evaluator review (no human evaluators in scope; owner decision excludes participant studies).
 - Test: Checker requires the evaluator-count and inspection-mode disclosure in the Method section and the evidence-status marker.
 - Informs: MG-305
+
+**S320** Ableton AG (2026 (Live 12 manual; no page date shown)). *Live 12 Reference Manual, chapter 10 Editing MIDI (10.8 Multi-Clip Editing, 10.8.1 Focus Mode)*. Ableton Live 12 Reference Manual (online). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Fetched the chapter page (first ~100k of ~158k characters, covering 10.1, 10.4.2, 10.5.5-10.5.9 and 10.8-10.8.3); the remainder (later sections) was not read.).
+
+- Claim (10.8 Multi-Clip Editing; 10.8.1 Focus Mode; 10.8.2/10.8.3 Session and Arrangement View; 10.4.2 Previewing Notes): Selecting several MIDI clips shows their notes together in one note editor with one coloured loop bar per clip; clicking a clip's notes or loop bar makes it the clip being edited. With Focus Mode on (button or N key, hold N to toggle for one edit) only the active clip is editable and other clips' notes are drawn grey; with it off all shown clips are editable in their own colours. Up to eight clips can be shown. A Preview switch plays a note's pitch when it is clicked, added or moved.
+- Method: Vendor reference documentation of intended behaviour; no usability evidence.
+- Limitations / opposing findings: Describes one product's intent, not effectiveness; the eight-clip limit is a product choice; the last part of the page and undo behaviour were not read.
+- Provenance / licence: Ableton manual cited and paraphrased; no screenshots, icons, text or code copied.
+- Decision (design hypothesis): Adopt an explicit two-state edit scope (active track only by default; explicit multitrack edit) with a temporary hold-to-toggle modifier, coloured active layer and greyed context layers, for MG-412..MG-414.
+- Alternatives: Always-editable layered view without a focus concept (Bitwig layered editing with locks); per-layer lock toggles only.
+- Test: Active-track vs explicit multi-edit hit-testing tests in MG-413/MG-414; MG-306 checker verifies the convention table cites S320.
+- Informs: MG-306
+
+**S321** Steinberg Media Technologies GmbH (2026 (Cubase Pro 16.0 documentation; no page date shown)). *Cubase Pro 16 Operation Manual: Handling Several MIDI Parts (Multiple Part Controls)*. steinberg.help Cubase Pro 16.0 documentation. No DOI; <https://www.steinberg.help/r/cubase-pro/16.0/en/cubase_nuendo/topics/midi_editors/midi_editors_parts_handling_c.html>. Accessed 2026-11-30; verification: official page (Fetched the page at several offsets (navigation-heavy, ~448k characters); the Multiple Part Controls text (Show Part Borders, Part Editing Mode, Activate Part for Editing) was read; one block (200k-300k) was not read, and the read text did not itself show the article title.).
+
+- Claim (Multiple Part Controls: Show Part Borders; Part Editing Mode; Activate Part for Editing): With several parts open in a MIDI editor one part is the active part. Showing part borders outlines the active part with its name and greys the others; the editing mode limits edits to the active part or to all parts on the active track; a pop-up lists the opened parts grouped by track in timeline order, with search, and choosing one makes it active. Edits to a shared copy change every copy.
+- Method: Vendor reference documentation of intended behaviour; no usability evidence.
+- Limitations / opposing findings: Menu names differ between Cubase versions; not every block of the page was read; a third-party forum report suggests clicking a note in another part can change the active part, which the manual does not settle.
+- Provenance / licence: Steinberg manual cited and paraphrased; nothing copied.
+- Decision (design hypothesis): Expose the active track explicitly (header, outline and a searchable track chooser) and make the edit scope a visible, named setting rather than an implicit side effect of clicking.
+- Alternatives: Click-to-activate only (risk of accidental scope changes); a track list without search.
+- Test: MG-413 test: clicking a ghost note does not change the active track unless the documented activation gesture is used; MG-306 checker verifies S321 in the convention table.
+- Informs: MG-306
+
+**S322** Apple Inc. (2026 (living guide)). *Logic Pro User Guide for Mac: Project alternatives and backups*. Apple Support, Logic Pro User Guide. No DOI; <https://support.apple.com/guide/logicpro/project-alternatives-and-backups-lgcpa158ef77/mac>. Accessed 2026-11-30; verification: bibliographic record (The page title and URL were confirmed, but four automated fetches (en, en-gb, en-lamr 10.7 URLs) returned only navigation without the article body; no instruction text was read.).
+
+- Claim (Article lgcpa158ef77 (title only)): Bibliographic only: Apple documents a Logic Pro feature named project alternatives and backups; no content claim is made from this source because the body could not be read.
+- Method: Vendor documentation; body not retrieved.
+- Limitations / opposing findings: Body unread: details such as how alternatives are created, how many backups are kept or how revert works are NOT verified and are not used for design decisions.
+- Provenance / licence: Cited by title and URL only.
+- Decision (design hypothesis): Record named alternatives with restore as a design option to be justified by MidiGenesis's own revision model (MG-377..MG-391), not by unverified Logic behaviour; re-verify in a browser if the lead needs Logic specifics.
+- Alternatives: Use Bitwig's verified editor history (S324) and Ableton/Cubase documentation as the verified DAW reference for versions; leave Logic as an unverified lead.
+- Test: MG-306 checker requires that a bibliographic-record source is marked unverified wherever the note mentions it.
+- Informs: MG-306
+
+**S323** Bitwig GmbH (2026 (latest guide; images tagged v2.4)). *Bitwig Studio User Guide, chapter 11 Working with Note Events: Layered Editing Mode*. Bitwig Studio User Guide (online, latest). No DOI; <https://www.bitwig.com/userguide/latest/working_with_note_events/>. Accessed 2026-11-30; verification: official page (Fetched the chapter page and read the Layered Editing Mode subsection; also fetched the Edit View page, which mentions layered editing only in passing.).
+
+- Claim (Chapter 11, Detail Editor Panel, Layered Editing Mode): After choosing clip or track mode, layered editing shows several clips or tracks together. Each layer has a header with colour stripe, a target button for where new or pasted notes go, a name, a visibility toggle and a lock. All unlocked visible layers are editable together and snapping works across layers; locked layers stay visible but heavily dimmed and cannot be selected or changed.
+- Method: Vendor reference documentation; no usability evidence.
+- Limitations / opposing findings: Guide predates Bitwig 6.0 (whose release notes describe a changed workflow, S324); behaviour is intent, not effectiveness.
+- Provenance / licence: Bitwig documentation cited and paraphrased; no icons or text copied.
+- Decision (design hypothesis): Separate four per-track states that DAWs combine differently: visible, target (receives new notes), editable and locked; locks use dimming plus a lock icon, not colour alone.
+- Alternatives: Single active-track concept without a separate insertion target (Ableton/Cubase).
+- Test: MG-409/MG-412 tests: a locked visible layer is drawn and hit-tests as non-editable; new notes go only to the target track.
+- Informs: MG-306
+
+**S324** Bitwig GmbH (2026 (released 2026-03-11)). *Bitwig Studio 6.0 Release Notes (Detail Editor layered editing and editor history)*. Bitwig release notes (downloads.bitwig.com). No DOI; <https://downloads.bitwig.com/6.0/Release-Notes-6.0.html>. Accessed 2026-11-30; verification: official page (Fetched the 6.0 release-notes page and read the Detail Editor sections.).
+
+- Claim (Release notes 6.0: Detail Editor, layer headers, Edit only selected layers, Layer List, editor history): Selecting several clips or tracks loads them all into the Detail Editor with headers across the top; one target layer receives new notes and is backed in its clip colour while other headers are dimmed; clicking a dimmed header or editing notes in another clip changes the target; a filter toggles editing of selected layers only and shows a layer list. The editor keeps its last ten states with back/forward navigation, each selection or context change being a step.
+- Method: Vendor release notes; brief feature descriptions, no usability evidence.
+- Limitations / opposing findings: Release notes are terse; keyboard navigation between layers was not described on the page.
+- Provenance / licence: Bitwig release notes cited and paraphrased; nothing copied.
+- Decision (design hypothesis): Keep view navigation history (which tracks/region were shown) separate from score undo history, and make the active layer visually backed plus labelled.
+- Alternatives: Merge view changes into the score undo stack (pollutes undo with non-edits).
+- Test: MG-404/MG-413 tests: switching the active track does not create a score revision; undo after a view change undoes the last edit only.
+- Informs: MG-306
+
+**S325** Image-Line Software (2026 (online manual; no version stated)). *FL Studio Online Manual: Piano roll (ghost notes, ghost channels, editable ghosts)*. FL Studio Online Manual. No DOI; <https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/pianoroll.htm>. Accessed 2026-11-30; verification: official page (Fetched the Piano roll manual page and read the ghost-note and ghost-channel passages and related menu options.).
+
+- Claim (Piano roll: Ghost notes / Ghost channels; options menu (Editable ghosts, ghost selector)): Ghost notes show other channels' notes in the piano roll as an editing reference: notes from other channels in the same pattern are drawn solid, notes from overlapping patterns are drawn as outlines at the correct timing. Double-right-clicking a solid ghost note switches to its channel; an option makes ghost notes editable, and a selector chooses which channels are ghosted.
+- Method: Vendor reference documentation; no usability evidence.
+- Limitations / opposing findings: No version or date on the page; ghost distinction is by shape (solid vs outline), colour rules not stated.
+- Provenance / licence: Image-Line manual cited and paraphrased; nothing copied.
+- Decision (design hypothesis): Ghost layers are read-only by default with a per-track ghost selector; distinguish ghost categories by shape/outline as well as colour (noncolour cue).
+- Alternatives: Editable ghosts by default (higher risk of accidental edits to context tracks).
+- Test: MG-412 tests: ghost notes are not hit-testable unless explicit multitrack editing is on; ghost rendering includes a noncolour (outline) cue.
+- Informs: MG-306
 
 
 ## Feature-to-evidence map (MG-137..MG-301)

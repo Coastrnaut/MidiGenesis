@@ -19,6 +19,7 @@ REGISTER = Path("docs/research/sources.json")
 DOCS = {
     "MG-304": "human-ai-guidelines.md",
     "MG-305": "usability-heuristics.md",
+    "MG-306": "daw-editing.md",
 }
 
 
@@ -239,6 +240,45 @@ class Round3ResearchCheckTest(unittest.TestCase):
         self.edit_note(root, "MG-305", lambda t: re.sub(r"^(\| F01 \|) \d \|", r"\1 5 |", t, flags=re.M))
         self.assertFails(root, "MG-305", "F01: severity")
 
+
+    # ------------------------------------------------------------------ MG-306 profile
+    def test_mg306_no_copy_statement_missing(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-306", lambda t: t.replace("No vendor screenshots, icons, artwork, manual text or code are reproduced in this note.", "Assets were handled carefully."))
+        self.assertFails(root, "MG-306", "no-copy statement")
+
+    def test_mg306_unverified_not_marked(self):
+        root = self.make_root()
+        def strip(t):
+            return "".join(ln.replace("unverified", "verified") if ln.startswith("| ") and "S322" in ln else ln
+                           for ln in t.splitlines(keepends=True))
+        self.edit_note(root, "MG-306", strip)
+        self.assertFails(root, "MG-306", "S322 is a bibliographic-record source")
+
+    def test_mg306_too_few_conventions(self):
+        root = self.make_root()
+        def cut(t):
+            a = t.index("## Convention comparison")
+            b = t.index("\n## ", a + 5)
+            sec = t[a:b].splitlines(keepends=True)
+            rows = [i for i, ln in enumerate(sec) if ln.startswith("| ") and not ln.startswith("| Convention")]
+            drop = set(rows[7:])
+            return t[:a] + "".join(ln for i, ln in enumerate(sec) if i not in drop) + t[b:]
+        self.edit_note(root, "MG-306", cut)
+        self.assertFails(root, "MG-306", "at least 8 conventions")
+
+    def test_mg306_empty_decision(self):
+        root = self.make_root()
+        def blank(t):
+            m = re.search(r"^(\| Edit scope control \|(?:[^|]*\|){5})[^|]*\|", t, flags=re.M)
+            return t[:m.start()] + m.group(1) + "  |" + t[m.end():]
+        self.edit_note(root, "MG-306", blank)
+        self.assertFails(root, "MG-306", "column 'MidiGenesis decision' empty")
+
+    def test_mg306_bad_alternative_decision(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-306", lambda t: re.sub(r"^(\| A1 \|(?:[^|]*\|){4}) [^|]*\|", r"\1 maybe |", t, count=1, flags=re.M))
+        self.assertFails(root, "MG-306", "A1: decision")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
