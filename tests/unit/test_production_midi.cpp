@@ -376,6 +376,40 @@ private slots:
         auto r = exportProductionMidi(c, pathToUtf8(ref), o);
         QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
     }
+    void controllerArticulationConflict() {
+        auto c = fixture();
+        c.tracks[0].controls.push_back({0, ControlType::ControlChange, 20, 5});  // the lead already uses controller 20
+        auto p = buildProductionSmf(c, withMap("cc-basic"));
+        QVERIFY(!p.ok());
+        QCOMPARE(p.error().code, std::string("articulation.controller_conflict"));
+        QVERIFY(p.error().message.find("Lead") != std::string::npos);
+    }
+    void stemNamesUniqueAndSafe() {
+        QTemporaryDir tmp;
+        auto c = fixture();
+        c.tracks[0].name = "Dup";
+        c.tracks[1].name = "Dup";
+        c.tracks[2].name = "";               // falls back to the role name
+        c.tracks[4].name = "..\\evil/../x:*";  // unsafe characters and traversal
+        c.tracks[4].muted = false;
+        auto r = exportProductionMidi(c, tmp.path().toStdString(), {});
+        QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
+        std::set<std::string> names;
+        for (const auto& f : r.value().files) {
+            QVERIFY(names.insert(f).second);
+            QVERIFY(f.find("..") == std::string::npos);
+            if (f.rfind("stems/", 0) == 0) {
+                const auto leaf = f.substr(6);
+                QVERIFY(leaf.find_first_of("\\/:*?\"<>|") == std::string::npos);
+                QVERIFY(fs::exists(pathFromUtf8(r.value().directory) / "stems" / pathFromUtf8(leaf)));
+            }
+        }
+        QVERIFY(names.count("stems/01-Dup.mid") && names.count("stems/02-Dup.mid"));
+        QVERIFY(names.count("stems/03-drums.mid"));
+        int stemFiles = 0;
+        for ([[maybe_unused]] const auto& e : fs::directory_iterator(pathFromUtf8(r.value().directory) / "stems")) ++stemFiles;
+        QCOMPARE(stemFiles, 4);
+    }
     void namesTables() {
         QCOMPARE(gmProgramName(0), std::string("Acoustic Grand Piano"));
         QCOMPARE(gmProgramName(33), std::string("Electric Bass (finger)"));

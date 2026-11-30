@@ -59,8 +59,9 @@ User map (`mg.articulation_map` v1):
 
 ## stems.json
 
-Song: title, ppq, bars, end tick, duration, tempo and meter changes, options used, song file fingerprint. Per track:
-file (or `excluded`: `empty` / `muted`), name, role, channel (1..16), program and General MIDI name, note count
+Song: title, ppq, bars, end tick, duration, tempo and meter changes, options used (full articulation map; per lane
+track, target, interpolation, event count and `replace`), song file fingerprint. Per track:
+file (or `excluded`: `empty` / `muted`), name, role, `muted` flag, channel (1..16), program and General MIDI name, note count
 (keyswitches excluded), keyswitch count and clamps, mixed chords, articulation controller events, pitch range, first
 and last event tick, duration, SHA-256 and size, lanes applied.
 
