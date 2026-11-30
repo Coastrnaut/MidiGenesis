@@ -1329,6 +1329,14 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Decision: Hypothesis: storing PortableText keeps the committed inventory stable while NativeText documents what a Windows user sees. Alternative: hard-coding shortcut strings from source (misses StandardKey mapping). Test: drift test over the generated shortcut list and duplicate-shortcut gap detection.
 - Informs: MG-302
 
+**S303** Maria Rosala (Nielsen Norman Group) (2020). *Task Analysis: Support Users in Achieving Their Goals*. Nielsen Norman Group articles (published 2020-09-20). No DOI; <https://www.nngroup.com/articles/task-analysis/>. Accessed 2026-11-30; verification: official page (live retrieval of the published article).
+
+- Claim (Sections 'Stage 1: Gather Information' and 'Stage 2: Analyze Tasks'): Task analysis studies how users carry out tasks toward a goal; information is gathered by observation, interviews, records, activity sampling or analyst simulation, and is usually documented as a hierarchical task analysis whose plans capture variation such as novices taking more steps than experts; the diagram is then evaluated for number of steps, frequency, cognitive and physical demand and time.
+- Limitations / opposing findings: Practitioner article, not a peer-reviewed study; it warns that analyst simulations and self-reports miss details that observing real users would reveal ('you are not the user'). MidiGenesis has no participant study, so its task analysis is an analyst simulation over the actual UI inventory only.
+- Provenance / licence: Read only; paraphrased, no text copied.
+- Decision: Hypothesis: a hierarchical, step-counted flow per journey with separate novice and experienced plans, grounded in real inventory ids, exposes failure points before redesign. Alternative: GOMS/keystroke-level timing (rejected for now: needs measured operator times; step counts are recorded instead). Test: MG-303 checker resolves every step to an inventory id and recomputes step counts; MG-314/MG-552 later measure clicks and success.
+- Informs: MG-303
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -1504,6 +1512,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 | Feature | Sources or rationale |
 |---|---|
 | MG-302 | S300, S301, S302 |
+| MG-303 | S303 |
 | MG-309 | S380, S381, S382, S383 |
 | MG-310 | S380, S384, S385, S386 |
 | MG-311 | S387, S388, S382 |
