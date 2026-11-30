@@ -7,22 +7,10 @@
   },
   "blocked": [
     {
-      "blocker": "Real CI execution requires pushing to GitHub; push/publication not authorized by owner. Workflow .github/workflows/windows-ci.yml committed but never run; install-qt-action pinned by tag (SHA pin unverified offline).",
-      "id": "MG-008",
-      "name": "Continuous integration",
-      "next_action": "Owner: authorize 'git push origin main', then observe Actions run and record evidence"
-    },
-    {
       "blocker": "Withdrawn by owner decision.",
       "id": "MG-010",
       "name": "Withdrawn feature",
       "next_action": "done"
-    },
-    {
-      "blocker": "Formal MusicXML XSD validation not performed: the official MusicXML 4.0 XSD is not available offline. Implemented and passing: well-formedness, structural partwise checks, known fixtures, unsupported-feature report.",
-      "id": "MG-102",
-      "name": "MusicXML export",
-      "next_action": "Owner: approve obtaining the W3C MusicXML 4.0 XSD (W3C Community Final Specification License); then add an XSD validation test (e.g. via a vetted validator) and re-gate"
     },
     {
       "blocker": "No language or neural model is approved, installed or configured: all models/manifests/candidates.json entries are blocked pending owner license review, and no loopback LLM endpoint was configured by the owner. Actual model identity and runtime therefore cannot be recorded. The offline fallback is validated (test_llm_client offlineFallback, test_ai planWithFallback, cli.prompt).",
@@ -34,17 +22,17 @@
       "blocker": "Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation).",
       "id": "MG-135",
       "name": "Release candidate",
-      "next_action": "Owner: copy build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip to a clean Windows 11 machine/VM, unzip, run bin/midigenesis.exe --version and bin/midigenesis_studio.exe; resolve the license-hold actions in docs/licenses/review-register.md; then authorize tagging v0.1.0."
+      "next_action": "Deferred by owner decision to the end of round 2: rebuild the package after MG-297..301, then a Windows Sandbox clean-install smoke, the licensing decisions and tag authorization."
     }
   ],
   "historical": {
     "archived_plan": "docs/archive/autocreator-round1.md",
     "by_state": {
-      "blocked": 5,
-      "pass": 131
+      "blocked": 3,
+      "pass": 133
     },
     "count": 136,
-    "snapshot": "f6dbed8371eed082ac27ae05b17b8a7e5f965507"
+    "snapshot": "4a06c3ea1ebc3e839ff9bc911fdc8a51fc3f82eb"
   },
   "real_validation": [
     {
