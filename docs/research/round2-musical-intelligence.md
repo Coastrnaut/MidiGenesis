@@ -330,3 +330,12 @@ article text was read; equations are mathematics and were implemented independen
   and restore the planned engine in the same transaction; candidates are kept only with zero out-of-range events, no
   change outside the window and the requested device confirmed. Sources: S017 (formal functions at boundaries), S060
   (grouping across boundaries, as cited by the catalog strategies). Detectors and thresholds are original defaults.
+- **MG-214 Form specialist**: transposition-invariant symbolic self-similarity of the pitched material of every pair
+  of sections classifies each section as theme, return (>= 0.8), development (between), contrast (<= 0.3) or empty and
+  yields a letter scheme; the climax is the single highest declared energy. Form-aware checks (no return, no contrast,
+  no climax, early climax) and recurrence constraints from a `form` scheme or the request are reported as met,
+  violated or unknown. Devices: an exact theme return through the MGL theme mechanism built from the piece's own
+  notes, contrast with a registered strategy of the track role, development with the MG-244 algorithmic-form
+  strategies, and a minimal energy revision for the climax; each is dry-run and confirmed by the same measurement.
+  Sources: S017 (formal functions), S028 (novelty from self-similarity, applied here to notes, not audio), S062
+  (narrative tension arc). Thresholds are original, uncalibrated defaults; no listening claim.
