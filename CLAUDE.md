@@ -19,14 +19,20 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   `/speckit-clarify` questions) with documented defaults; stop only for real blockers (rights, credentials,
   spend, tags/releases/publication, destructive operations, human-only validation).
 - No force pushes or destructive git operations; commit per feature with evidence.
-- **Push to GitHub regularly** (`git push origin main` after each feature or batch of commits); owner-authorized.
-  Never force-push; no tags or releases without separate authorization.
+- **Push to GitHub regularly** (`git push origin main` right after every merge commit and every ledger/record
+  commit, not batched); owner-authorized. Pushing does not disturb a running gate, so never hold commits back for
+  one; check `git log origin/main..main` at every agent notification. Never force-push; no tags or releases
+  without separate authorization.
 - **Use multiple agents in parallel to go faster**: fan out independent work (disjoint files) to
   subagents; keep native builds, gate runs, ledger updates and commits serialized in the main thread.
   Tune for throughput: run about 6 worktree agents at once on disjoint subsystems and start the next batch
   as soon as one is merged. Agents check each feature with a build plus the feature's own tests
   (`ctest -R ...`) and the core-only build; the lead merges a batch and runs ONE full gate on clean main
   for the whole batch, recording every ID of the batch from that manifest.
+  **Keep all ~6 slots full at all times**: when an agent finishes, launch its replacement in the same turn
+  BEFORE merging or gating its work; keep a ready queue of next features with briefs; an unrecorded predecessor
+  is not a blocker (disjoint files plus a divergence note); gates and CI never hold a slot empty. Check the
+  running agent count at every notification.
 - **Gates skip the Debug tests**: always use
   `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build,core-test"`
   (Debug is still built). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
