@@ -16,7 +16,7 @@ evidence apart:
    (MG-128 required, MG-181 optional until merged), MCP refusals (unknown tool, missing grant), the core decorator
    chain over scripted providers (budget accounting, failover policy, consent-free local path).
 3. **Qt regression suite** `tests/qt/test_cloud_regression.cpp` (CTest `test_cloud_regression`): the studio chain
-   (Privacy → Recording → ConsentGated → Budgeted → AccountFailover → Claude adapter / compatible adapter →
+   (Privacy → Recording → ConsentGated → AccountFailover → Budgeted → Claude adapter / compatible adapter →
    guarded transport) against `MockHttpServer` on 127.0.0.1; one slot per scope area; writes a mock evidence
    record to the build tree and classifies it (must be mock).
 4. **Docs**: research notes section in `docs/research/round2-musical-intelligence.md`; MG-298 feature map in

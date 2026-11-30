@@ -1,0 +1,24 @@
+{
+    "feature": "MG-298",
+    "format_version": 1,
+    "smoke_kind": "mock",
+    "harness": "loopback-fake-server",
+    "revision": "0000000000000000000000000000000000000298",
+    "timestamp_utc": "2026-11-30T00:00:00Z",
+    "status": "completed",
+    "endpoint": "http://127.0.0.1:41234/v1",
+    "network_mode": "local",
+    "provider": "local",
+    "model": "fake-local-model",
+    "sends": [
+        {
+            "index": 1,
+            "ok": true,
+            "usage_reported": true,
+            "response_model": "fake-local-model",
+            "request_id": "chatcmpl-fake-1",
+            "input_tokens": 12,
+            "output_tokens": 3
+        }
+    ]
+}

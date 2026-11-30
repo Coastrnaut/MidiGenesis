@@ -97,6 +97,15 @@ mg_apply_flags(provider_ops_check)
 add_test(NAME core.provider_ops COMMAND provider_ops_check)
 set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
 
+# MG-298: Qt-free cloud integration regression check (smoke evidence classifier over the committed manifest and the
+# real MG-128/MG-181 evidence, MCP refusals, scripted decorator chain), every preset incl. core-only. Reads files only.
+add_executable(cloud_regression_check core_standalone/cloud_regression_check.cpp)
+target_link_libraries(cloud_regression_check PRIVATE mg_mcp mg_core)
+target_compile_definitions(cloud_regression_check PRIVATE MG_REPO_DIR="${PROJECT_SOURCE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(cloud_regression_check)
+add_test(NAME core.cloud_regression COMMAND cloud_regression_check)
+set_tests_properties(core.cloud_regression PROPERTIES PASS_REGULAR_EXPRESSION "cloud_regression_check: OK")
+
 # MG-285+: Qt-free evaluation check (paired statistics, human-study analysis on synthetic data), every preset.
 add_executable(evaluation_core_check core_standalone/evaluation_check.cpp)
 target_link_libraries(evaluation_core_check PRIVATE mg_core)
