@@ -88,6 +88,11 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-173 (Structured outputs): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-174 (Strict tool use): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-175 (Streaming and cancellation): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-176 (Cost and rate budget): divergence: Developed in a parallel agent worktree and integrated with MG-172..175; recorded from one clean batch gate on main.
+- MG-177 (Provider resilience): divergence: Developed in a parallel agent worktree and integrated with MG-172..175; recorded from one clean batch gate on main.
+- MG-178 (Local Qwen / LM Studio): divergence: Developed in a parallel agent worktree and integrated with MG-172..175; recorded from one clean batch gate on main.
+- MG-179 (Privacy and retention): divergence: Developed in a parallel agent worktree and integrated with MG-172..175; recorded from one clean batch gate on main.
+- MG-180 (Session audit and replay): divergence: Developed in a parallel agent worktree and integrated with MG-172..175; recorded from one clean batch gate on main.
 - MG-182 (MCP protocol research): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-183 (Tool registry): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-184 (MCP stdio transport): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
@@ -163,4 +168,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-288 (Musical regression library): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-289 (Performance profiling): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 
-Totals: 5 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 110 recorded decision(s).
+Totals: 5 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 115 recorded decision(s).
