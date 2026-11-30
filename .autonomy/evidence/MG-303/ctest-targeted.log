@@ -1,0 +1,47 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a412c00394fbe84b7/build/windows-msvc
+      Start 254: policy.repo_hygiene
+      Start 280: docs.check
+      Start 289: ux.capability_map_negative
+      Start 293: ux.wireframes_negative
+      Start 273: governance.research_register
+      Start 297: ux.trust_language_negative
+      Start 281: docs.check_negative
+      Start 277: governance.research_backlog_negative
+      Start 291: ux.glossary_negative
+      Start 275: ux.task_analysis_negative
+      Start 251: ux.inventory_drift
+      Start 252: studio.startup
+      Start 276: governance.research_backlog
+      Start 250: ux.inventory_negative
+      Start 288: ux.capability_map
+      Start 292: ux.wireframes
+ 1/21 Test #288: ux.capability_map ......................   Passed    0.35 sec
+      Start 255: policy.secret_scan_negative
+ 2/21 Test #292: ux.wireframes ..........................   Passed    0.39 sec
+      Start 296: ux.trust_language
+ 3/21 Test #250: ux.inventory_negative ..................   Passed    0.49 sec
+ 4/21 Test #252: studio.startup .........................   Passed    0.52 sec
+      Start 290: ux.glossary
+      Start 274: ux.task_analysis
+ 5/21 Test #276: governance.research_backlog ............   Passed    0.56 sec
+      Start 253: policy.qt_abi
+ 6/21 Test #253: policy.qt_abi ..........................   Passed    0.07 sec
+ 7/21 Test #296: ux.trust_language ......................   Passed    0.22 sec
+ 8/21 Test #274: ux.task_analysis .......................   Passed    0.22 sec
+ 9/21 Test #290: ux.glossary ............................   Passed    0.29 sec
+10/21 Test #255: policy.secret_scan_negative ............   Passed    0.44 sec
+11/21 Test #251: ux.inventory_drift .....................   Passed    1.19 sec
+12/21 Test #275: ux.task_analysis_negative ..............   Passed    2.60 sec
+13/21 Test #297: ux.trust_language_negative .............   Passed    3.98 sec
+14/21 Test #291: ux.glossary_negative ...................   Passed    4.06 sec
+15/21 Test #277: governance.research_backlog_negative ...   Passed    4.23 sec
+16/21 Test #281: docs.check_negative ....................   Passed    4.77 sec
+17/21 Test #293: ux.wireframes_negative .................   Passed    5.19 sec
+18/21 Test #254: policy.repo_hygiene ....................   Passed    5.99 sec
+19/21 Test #273: governance.research_register ...........   Passed    6.11 sec
+20/21 Test #289: ux.capability_map_negative .............   Passed    6.19 sec
+21/21 Test #280: docs.check .............................   Passed   12.14 sec
+
+100% tests passed out of 21
+
+Total Test time (real) =  12.22 sec

@@ -1,0 +1,159 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a83e7789af020ed29/build/windows-msvc
+      Start 282: governance.final_reconcile_negative
+      Start 434: governance.quality_gate_negative
+      Start 263: governance.baseline_negative
+      Start 262: governance.distribution
+      Start 433: governance.quality_gate
+      Start 173: test_orch_iteration
+      Start 224: test_local_compatible
+      Start 261: governance.sbom
+      Start 270: governance.threat_model_negative
+      Start 284: docs.check
+      Start 272: governance.protocol_negative
+      Start 251: test_provider_studio
+      Start 230: test_provider_local
+      Start 269: governance.architecture
+      Start 233: test_provider_smoke
+      Start 436: governance.offline_probe_negative
+ 1/77 Test #436: governance.offline_probe_negative ......   Passed    4.48 sec
+      Start 223: test_llm_client
+ 2/77 Test #233: test_provider_smoke ....................   Passed    4.70 sec
+      Start 279: governance.research_register
+ 3/77 Test #269: governance.architecture ................   Passed    5.05 sec
+      Start 178: test_orch_revision
+ 4/77 Test #230: test_provider_local ....................   Passed    5.14 sec
+      Start 268: governance.architecture_negative
+ 5/77 Test #251: test_provider_studio ...................   Passed    6.56 sec
+      Start 253: test_studio
+ 6/77 Test #272: governance.protocol_negative ...........   Passed    6.92 sec
+      Start 170: test_orch_form
+ 7/77 Test #261: governance.sbom ........................   Passed    7.16 sec
+      Start 285: docs.check_negative
+ 8/77 Test #270: governance.threat_model_negative .......   Passed    7.57 sec
+      Start 281: governance.research_backlog_negative
+ 9/77 Test #178: test_orch_revision .....................   Passed    3.08 sec
+      Start 176: test_orch_orchestrator
+10/77 Test #224: test_local_compatible ..................   Passed    8.46 sec
+      Start 167: test_orch_counterpoint
+11/77 Test #223: test_llm_client ........................   Passed    3.79 sec
+      Start 271: governance.threat_model
+12/77 Test #268: governance.architecture_negative .......   Passed    3.47 sec
+      Start 283: governance.final_reconcile
+13/77 Test #279: governance.research_register ...........   Passed    4.08 sec
+      Start 182: test_orch_transition
+14/77 Test #284: docs.check .............................   Passed    8.92 sec
+      Start 250: test_provider_panel
+15/77 Test #253: test_studio ............................   Passed    2.92 sec
+      Start 437: governance.evidence_map_negative
+16/77 Test #170: test_orch_form .........................   Passed    2.68 sec
+      Start 165: test_orch_context
+17/77 Test #285: docs.check_negative ....................   Passed    2.95 sec
+      Start 166: test_orch_coordination
+18/77 Test #281: governance.research_backlog_negative ...   Passed    2.86 sec
+      Start 171: test_orch_genre
+19/77 Test #167: test_orch_counterpoint .................   Passed    2.31 sec
+      Start 266: governance.active_scope
+20/77 Test #176: test_orch_orchestrator .................   Passed    2.50 sec
+      Start 435: governance.offline_probe_selftest
+21/77 Test #283: governance.final_reconcile .............   Passed    2.05 sec
+      Start 252: test_streaming_studio
+22/77 Test #250: test_provider_panel ....................   Passed    1.85 sec
+      Start 241: test_composer_session
+23/77 Test #271: governance.threat_model ................   Passed    2.56 sec
+      Start 214: test_claude_messages
+24/77 Test #182: test_orch_transition ...................   Passed    2.30 sec
+      Start 247: test_key_file_panel
+25/77 Test #165: test_orch_context ......................   Passed    1.65 sec
+      Start 236: test_streaming_claude
+26/77 Test #437: governance.evidence_map_negative .......   Passed    1.94 sec
+      Start 216: test_consent
+27/77 Test #166: test_orch_coordination .................   Passed    1.43 sec
+      Start 249: test_provider_entrypoints
+28/77 Test #171: test_orch_genre ........................   Passed    1.36 sec
+      Start 265: governance.active_scope_negative
+29/77 Test #266: governance.active_scope ................   Passed    1.06 sec
+      Start 267: governance.ci_evidence
+30/77 Test #241: test_composer_session ..................   Passed    1.19 sec
+      Start 221: test_hybrid_run
+31/77 Test #435: governance.offline_probe_selftest ......   Passed    1.36 sec
+      Start 273: governance.protocol
+32/77 Test #214: test_claude_messages ...................   Passed    0.94 sec
+      Start 222: test_key_file
+33/77 Test #247: test_key_file_panel ....................   Passed    1.01 sec
+      Start 213: test_budget_http
+34/77 Test #216: test_consent ...........................   Passed    0.78 sec
+      Start 172: test_orch_harmony
+35/77 Test #222: test_key_file ..........................   Passed    0.24 sec
+      Start 264: governance.baseline_integrity
+36/77 Test #221: test_hybrid_run ........................   Passed    0.34 sec
+      Start 192: test_provider_profile
+37/77 Test #192: test_provider_profile ..................   Passed    0.04 sec
+      Start 232: test_provider_settings
+38/77 Test #252: test_streaming_studio ..................   Passed    1.71 sec
+39/77 Test #236: test_streaming_claude ..................   Passed    1.20 sec
+      Start  70: test_budget
+      Start 438: governance.evidence_map
+40/77 Test  #70: test_budget ............................   Passed    0.10 sec
+      Start 164: test_orch_bass
+41/77 Test #249: test_provider_entrypoints ..............   Passed    1.05 sec
+      Start 280: governance.research_backlog
+42/77 Test #273: governance.protocol ....................   Passed    0.57 sec
+      Start 168: test_orch_critic
+43/77 Test #264: governance.baseline_integrity ..........   Passed    0.32 sec
+      Start 243: test_consent_dialog
+44/77 Test #267: governance.ci_evidence .................   Passed    1.48 sec
+45/77 Test #172: test_orch_harmony ......................   Passed    0.98 sec
+46/77 Test #213: test_budget_http .......................   Passed    1.01 sec
+47/77 Test #168: test_orch_critic .......................   Passed    0.60 sec
+48/77 Test #164: test_orch_bass .........................   Passed    0.66 sec
+49/77 Test #232: test_provider_settings .................   Passed    0.81 sec
+50/77 Test #173: test_orch_iteration ....................   Passed   13.34 sec
+      Start 174: test_orch_lead_composer
+      Start 177: test_orch_percussion
+      Start 180: test_orch_state
+      Start 169: test_orch_expression
+      Start   3: core.provider_routing
+      Start 179: test_orch_rhythm
+      Start 229: test_provider_factory
+51/77 Test #265: governance.active_scope_negative .......   Passed    1.53 sec
+52/77 Test #438: governance.evidence_map ................   Passed    0.78 sec
+53/77 Test #280: governance.research_backlog ............   Passed    0.69 sec
+      Start 183: test_orchestration_textures
+      Start 276: governance.baseline_report
+      Start 231: test_provider_profiles_store
+54/77 Test   #3: core.provider_routing ..................   Passed    0.04 sec
+55/77 Test #243: test_consent_dialog ....................   Passed    0.11 sec
+      Start 275: governance.owner_review
+      Start 191: test_provider_contract
+56/77 Test #229: test_provider_factory ..................   Passed    0.10 sec
+      Start 181: test_orch_theorist
+57/77 Test #231: test_provider_profiles_store ...........   Passed    0.09 sec
+      Start 175: test_orch_melody
+58/77 Test #191: test_provider_contract .................   Passed    0.06 sec
+      Start 197: test_role_routing
+59/77 Test #169: test_orch_expression ...................   Passed    0.16 sec
+      Start 277: governance.round3_migration
+60/77 Test #175: test_orch_melody .......................   Passed    0.04 sec
+      Start 278: governance.round3_migration_negative
+61/77 Test #197: test_role_routing ......................   Passed    0.03 sec
+62/77 Test #276: governance.baseline_report .............   Passed    0.15 sec
+63/77 Test #180: test_orch_state ........................   Passed    0.19 sec
+64/77 Test #181: test_orch_theorist .....................   Passed    0.07 sec
+65/77 Test #183: test_orchestration_textures ............   Passed    0.17 sec
+66/77 Test #275: governance.owner_review ................   Passed    0.15 sec
+67/77 Test #179: test_orch_rhythm .......................   Passed    0.20 sec
+68/77 Test #174: test_orch_lead_composer ................   Passed    0.26 sec
+69/77 Test #177: test_orch_percussion ...................   Passed    0.26 sec
+70/77 Test #262: governance.distribution ................   Passed   14.32 sec
+71/77 Test #277: governance.round3_migration ............   Passed    4.12 sec
+72/77 Test #433: governance.quality_gate ................   Passed   17.73 sec
+73/77 Test #278: governance.round3_migration_negative ...   Passed    5.79 sec
+74/77 Test #263: governance.baseline_negative ...........   Passed   23.50 sec
+75/77 Test #434: governance.quality_gate_negative .......   Passed   50.76 sec
+76/77 Test #282: governance.final_reconcile_negative ....   Passed   58.09 sec
+      Start 260: governance.ledger_validator
+77/77 Test #260: governance.ledger_validator ............   Passed    8.11 sec
+
+100% tests passed out of 77
+
+Total Test time (real) =  66.26 sec

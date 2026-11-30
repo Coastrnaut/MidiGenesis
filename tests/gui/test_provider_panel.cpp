@@ -18,6 +18,7 @@
 #include "../support/mock_http_server.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/providersettings.h"
 
 using namespace mg;
@@ -81,6 +82,7 @@ private slots:
     void migrationRunsAtStartup();
     void everyButtonHasAnAccessibleName();
     void localProviderNeedsModel();
+    void providerProfilesPersistWithoutSecrets();  // MG-483
 };
 
 void TestProviderPanel::defaultIsOfflineAndRestored() {
@@ -335,6 +337,34 @@ void TestProviderPanel::localProviderNeedsModel() {
     QCOMPARE(w.composeWithProvider("x", 1), -1);  // no model id: no job, no connection
     QTest::qWait(50);
     QCOMPARE(srv.connections, 0);
+}
+
+void TestProviderPanel::providerProfilesPersistWithoutSecrets() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    QString id;
+    {
+        MainWindow w(opts(d, store));
+        auto* m = w.models();
+        m->setProvider(qt::ProviderChoice::Claude);
+        QVERIFY(m->setProviderModel("user-model-1"));
+        QVERIFY(m->saveApiKey(kFakeKey));
+        qt::ProviderSettings ps;
+        ps.provider = qt::ProviderChoice::Claude;
+        ps.claudeModel = "user-model-1";
+        auto expected = qt::profileFromSettings(ps);
+        QVERIFY(expected.ok());
+        id = QString::fromStdString(expected.value().id);
+    }
+    MainWindow w(opts(d, store));
+    const auto reg = w.models()->providerProfiles();
+    const auto* p = reg.find(id.toStdString());
+    QVERIFY2(p != nullptr, qPrintable(id));
+    QCOMPARE(QString::fromStdString(p->model), QString("user-model-1"));
+    QCOMPARE(QString::fromStdString(p->origin), QString("https://api.anthropic.com"));
+    const QByteArray bytes = fileBytes(d.filePath("settings.ini"));
+    QVERIFY(bytes.contains(id.toUtf8()));
+    QVERIFY(!bytes.contains(kFakeKey));
 }
 
 QTEST_MAIN(TestProviderPanel)

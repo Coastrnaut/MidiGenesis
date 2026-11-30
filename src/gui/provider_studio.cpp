@@ -555,9 +555,15 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     const qt::ConsentRequest consentReq = qt::consentRequestFor(ps);
     qt::ConsentCheck check = qt::consentCheckFor(*consent_, consentReq);
 
-    mg::ai::StructuredResponse r;
-    std::string providerName;
-    mg::ai::BudgetTotals totals;
+    // MG-482: one shared pipeline (validation -> audit -> privacy -> budget -> [Claude: account failover] -> adapter).
+    // Consent stays the embedded check for this exact destination and model (asked for above, stricter than the
+    // adapter minimum).
+    qt::ProviderChainOptions o;
+    o.entry = qt::ProviderEntryPoint::ProviderStudioCheck;
+    o.privacy = policy;
+    o.budget = call;
+    o.prices = qt::priceTableFor(prefs_);
+    o.approver = approver_;
     if (m == Mode::Claude) {
         auto cfg = models_->claudeConfig(check);
         if (!cfg) {
@@ -565,29 +571,27 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
             return Outcome::Gated;
         }
         auto pool = models_->accountPool();
-        qt::ClaudeMessagesProvider claude(*cfg);
-        mg::ai::AccountFailoverProvider failover(claude, *pool, [this](const mg::ai::AccountNotice& n) {
+        o.claude = *cfg;
+        o.accounts = pool;
+        o.accountNotices = [this](const mg::ai::AccountNotice& n) {
             lastNotice_ = n;
             models_->showAccountNotice(n);
-        });
-        mg::ai::BudgetedProvider budgeted(failover, call, qt::priceTableFor(prefs_), approver_);
-        budgeted.setDefaultModel(req.model);
-        budgeted.setAccountLabel([pool] { return pool->activeEmail(); });
-        mg::ai::PrivacyFilteredProvider privacy(budgeted, policy);
-        r = privacy.send(req);
-        providerName = claude.name();
-        totals = budgeted.ledger().totals();
+        };
+        o.accountLabel = [pool] { return pool->activeEmail(); };
     } else {
         qt::LlmEndpointConfig cfg = qt::localConfigFrom(ps, models_->networkSettings(), check);
         cfg.maxTokens = kCheckMaxTokens;
-        qt::OpenAiCompatibleProvider local(cfg);
-        mg::ai::BudgetedProvider budgeted(local, call, qt::priceTableFor(prefs_), approver_);
-        budgeted.setDefaultModel(req.model);
-        mg::ai::PrivacyFilteredProvider privacy(budgeted, policy);
-        r = privacy.send(req);
-        providerName = local.name();
-        totals = budgeted.ledger().totals();
+        o.local = cfg;
     }
+    auto built = factory_->build(std::move(o));
+    if (!built) {
+        setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(built.error().message)));
+        return Outcome::Gated;
+    }
+    qt::ProviderChain& chain = *built.value();
+    const mg::ai::StructuredResponse r = chain.send(req);
+    const std::string providerName = chain.name();
+    const mg::ai::BudgetTotals totals = chain.budgetLedger().totals();
     usedRequests_ += totals.requestsSent;
     usedTokens_ += totals.inputTokens + totals.outputTokens;
     usedCost_ += totals.knownCost;

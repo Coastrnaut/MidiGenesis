@@ -10,6 +10,8 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/extensions.h"
 #include "midigenesis/qt/playback.h"
+#include "midigenesis/orchestration/routing.h"
+#include "midigenesis/qt/provider_factory.h"
 
 #include "composer_session.h"
 #include "document.h"
@@ -67,6 +69,13 @@ public:
     qt::PreviewPlayer* player() { return player_; }
     InstrumentPreviewPanel* instrumentPreview() { return instrumentPreview_; }  // MG-294
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
+    // MG-482: the single provider factory every model request of this window goes through (tests install mocks here).
+    qt::ProviderFactory& providerFactory() { return *providerFactory_; }
+    // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
+    // per-user settings at startup. Editing UI and coordinator dispatch arrive with the task DAG (MG-357+, MG-485+).
+    const orch::RoutingTable& routingTable() const { return routing_; }
+    // MG-483: the provider profiles registered on this computer (resolves the profile ids the routing table names).
+    mg::ai::ProviderProfileRegistry providerProfiles() const { return models_->providerProfiles(); }
 
     ComposerWorkbench* composerWorkbench() { return workbench_; }  // MG-293 "Composer workbench" dock
     void togglePlayback();
@@ -148,6 +157,8 @@ private:
     qt::ExtensionHost extHost_;
     ExtensionsDialog* extDialog_ = nullptr;
     std::unique_ptr<qt::ConsentStore> consent_;
+    std::shared_ptr<qt::ProviderFactory> providerFactory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
+    orch::RoutingTable routing_;  // MG-484
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);

@@ -1,0 +1,35 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a83e7789af020ed29/build/windows-msvc
+      Start 192: test_provider_profile
+      Start 268: governance.architecture
+      Start 276: governance.research_register
+      Start 267: governance.architecture_negative
+      Start 252: test_studio
+      Start 278: governance.research_backlog_negative
+      Start 249: test_provider_panel
+      Start 246: test_key_file_panel
+      Start 240: test_composer_session
+      Start 248: test_provider_entrypoints
+      Start 231: test_provider_settings
+      Start 277: governance.research_backlog
+      Start 228: test_provider_factory
+      Start   3: core.provider_routing
+      Start 230: test_provider_profiles_store
+ 1/15 Test #192: test_provider_profile ..................   Passed    0.57 sec
+ 2/15 Test #228: test_provider_factory ..................   Passed    0.13 sec
+ 3/15 Test   #3: core.provider_routing ..................   Passed    0.09 sec
+ 4/15 Test #277: governance.research_backlog ............   Passed    0.19 sec
+ 5/15 Test #230: test_provider_profiles_store ...........   Passed    0.09 sec
+ 6/15 Test #231: test_provider_settings .................   Passed    0.37 sec
+ 7/15 Test #246: test_key_file_panel ....................   Passed    0.97 sec
+ 8/15 Test #248: test_provider_entrypoints ..............   Passed    0.99 sec
+ 9/15 Test #240: test_composer_session ..................   Passed    1.13 sec
+10/15 Test #249: test_provider_panel ....................   Passed    1.67 sec
+11/15 Test #278: governance.research_backlog_negative ...   Passed    1.89 sec
+12/15 Test #267: governance.architecture_negative .......   Passed    2.19 sec
+13/15 Test #252: test_studio ............................   Passed    2.33 sec
+14/15 Test #276: governance.research_register ...........   Passed    2.73 sec
+15/15 Test #268: governance.architecture ................   Passed    3.69 sec
+
+100% tests passed out of 15
+
+Total Test time (real) =   3.77 sec

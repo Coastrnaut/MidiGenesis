@@ -1,0 +1,25 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a412c00394fbe84b7/build/windows-msvc
+      Start  75: test_composer_workbench_core
+      Start 233: test_studio_prefs
+      Start 237: test_composer_workbench
+      Start 247: test_studio
+      Start 250: ux.inventory_negative
+      Start 251: ux.inventory_drift
+      Start 252: studio.startup
+      Start 273: governance.research_register
+ 1/10 Test  #75: test_composer_workbench_core ...........   Passed    0.33 sec
+ 2/10 Test #233: test_studio_prefs ......................   Passed    0.28 sec
+      Start 274: governance.research_backlog
+      Start 275: governance.research_backlog_negative
+ 3/10 Test #250: ux.inventory_negative ..................   Passed    0.25 sec
+ 4/10 Test #274: governance.research_backlog ............   Passed    0.29 sec
+ 5/10 Test #252: studio.startup .........................   Passed    0.34 sec
+ 6/10 Test #237: test_composer_workbench ................   Passed    0.92 sec
+ 7/10 Test #251: ux.inventory_drift .....................   Passed    1.35 sec
+ 8/10 Test #275: governance.research_backlog_negative ...   Passed    2.29 sec
+ 9/10 Test #247: test_studio ............................   Passed    2.75 sec
+10/10 Test #273: governance.research_register ...........   Passed    3.18 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =   3.60 sec

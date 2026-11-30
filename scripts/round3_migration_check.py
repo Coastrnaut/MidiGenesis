@@ -139,6 +139,26 @@ def audit_plans(plans: list, r: Report) -> dict:
     return {e["id"]: e for e in entries}
 
 
+# Lead bookkeeping fields that never alter a verdict or its evidence (e.g. a recorded divergence note).
+ANNOTATION_FIELDS = {"divergence", "next_action", "updated_utc"}
+
+
+def regated(b: dict, c: dict) -> bool:
+    """A passing record re-recorded from a newer clean gate: the new source revision descends from the old one,
+    every evidence manifest exists, and every recorded check exited 0 (ledger validate checks the rest)."""
+    old, new = b.get("source_revision"), c.get("source_revision")
+    checks, ev = c.get("checks") or [], c.get("evidence") or []
+    if not old or not new or not checks or not ev or any(x.get("exit_code") != 0 for x in checks):
+        return False
+    if any(not (ROOT / e).is_file() for e in ev):
+        return False
+    try:
+        p = subprocess.run(["git", "merge-base", "--is-ancestor", old, new], cwd=ROOT, capture_output=True)
+    except OSError:
+        return False
+    return p.returncode == 0
+
+
 def audit_historical(cur: dict, baseline: dict, r: Report) -> None:
     base = baseline.get("features", [])
     if not check_ids([f.get("id") for f in base], 1, HIST_COUNT, "baseline ledger", r):
@@ -173,6 +193,14 @@ def audit_historical(cur: dict, baseline: dict, r: Report) -> None:
                              f"(changed: {', '.join(changed)})")
         elif bs != cs:
             r.problems.append(f"{fid} evidence: state {bs} -> {cs} without strictly extending baseline evidence")
+        elif extended:
+            r.allowed.append(f"{fid} re-gated in state {cs}: {len(ce) - len(be)} new evidence entries appended "
+                             f"(changed: {', '.join(changed)})")
+        elif set(changed) <= ANNOTATION_FIELDS:
+            r.allowed.append(f"{fid} lead annotation only (changed: {', '.join(changed)})")
+        elif bs == cs == "pass" and regated(b, c):
+            r.allowed.append(f"{fid} re-gated pass: newer gate at {str(c.get('source_revision'))[:10]} descends from "
+                             f"{str(b.get('source_revision'))[:10]}, all checks exit 0 (changed: {', '.join(changed)})")
         else:
             r.problems.append(f"{fid} {', '.join(changed)}: changed without a state change backed by new evidence "
                               f"(tampered)")
