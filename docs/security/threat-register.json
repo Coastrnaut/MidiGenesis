@@ -76,7 +76,12 @@
      "likelihood": "medium", "impact": "high",
      "mitigations": [
        {"description": "Request timeouts and cancellation in the LLM client", "status": "implemented", "tests": ["test_llm_client::timeoutAndCancellation"]},
-       {"description": "Token, cost and rate budgets", "status": "planned", "feature": "MG-176"}]},
+       {"description": "Token, cost and rate budgets: worst-case preflight before every attempt (requests, input/output/total tokens, user-priced cost, session time, pace) failing closed without explicit per-attempt approval; ledger of every attempt with unknown prices labeled; bounded, budget-checked 429 retries that honour retry-after, x-should-retry and spend limits; cancellable waits",
+        "status": "implemented",
+        "tests": ["test_budget::requestLimitFailsClosed", "test_budget::worstCaseOutputIsCheckedBeforeSending", "test_budget::approvalCoversOneAttempt",
+                  "test_budget::costLimitWithUnknownPriceNeedsApproval", "test_budget::unknownPriceIsLabeledNeverZero", "test_budget::retryNeedsBudget",
+                  "test_budget_http::alwaysRateLimitedIsBoundedAndVisible", "test_budget_http::spendLimitIsNotRetried",
+                  "test_budget_http::shouldRetryFalseIsNotRetried", "test_budget_http::cancelDuringRetryWait", "core.provider_ops"]}]},
     {"id": "T13", "category": "T", "area": "filesystem", "asset": "user projects", "entry_point": "save/export while interrupted",
      "threat": "A crash or interruption leaves a truncated project file",
      "likelihood": "medium", "impact": "medium",

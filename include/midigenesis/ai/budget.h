@@ -1,0 +1,176 @@
+#pragma once
+// Cost and rate budget (MG-176). Pure C++20 in the composition core: no Qt, no network, no I/O. A decorator over
+// any MG-167 ModelProvider that checks every attempt against per-session limits *before* it is sent (worst case:
+// one more request, an upper estimate of the input, the request's maximum output, their user-priced cost and the
+// elapsed time), asks an explicit approver for anything over a cap (fail closed without one), records every
+// attempt in a ledger and retries a retryable rate limit a bounded number of times, each retry being a full,
+// budget-checked and recorded attempt. Prices are entered by the user; no prices or model ids are shipped and a
+// missing price is labeled "unknown", never zero.
+#include <atomic>
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::ai {
+
+// ---------------- prices and cost estimates ----------------
+struct ModelPrice {
+    std::string model;                         // exact model id as entered by the user
+    std::optional<double> inputPerMTok;        // per million tokens, finite and >= 0
+    std::optional<double> outputPerMTok;
+    std::optional<double> cacheWritePerMTok;   // needed only when the usage has cache-creation tokens
+    std::optional<double> cacheReadPerMTok;    // needed only when the usage has cache-read tokens
+    std::string currency = "USD";              // label only; no conversion
+};
+
+class PriceTable {
+public:
+    Result<bool> set(ModelPrice p);  // budget.price_invalid on an empty model id or a negative/non-finite price
+    std::optional<ModelPrice> find(const std::string& model) const;  // exact match
+    bool empty() const { return prices_.empty(); }
+
+private:
+    std::map<std::string, ModelPrice> prices_;
+};
+
+struct CostEstimate {
+    bool known = false;
+    double amount = 0;
+    std::string currency;
+    std::string reason;  // why unknown, or how the estimate was made
+};
+CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model);
+std::string formatCost(const CostEstimate& c);  // "0.033000 USD (estimate from user prices)" | "unknown (<reason>)"
+
+// Pessimistic input-token bound before sending: ceil(chars / 2) + 16 per turn, system prompt, tool definitions and
+// output schema included. A labeled estimate, not a provider count.
+std::int64_t estimateInputTokensUpperBound(const StructuredRequest& req);
+
+// ---------------- limits ----------------
+struct BudgetLimits {
+    int maxRequests = 0;               // 0 = unlimited (applies to every dimension below except the retry fields)
+    std::int64_t maxInputTokens = 0;   // input + cache creation + cache read
+    std::int64_t maxOutputTokens = 0;
+    std::int64_t maxTotalTokens = 0;   // input side + output
+    double maxCost = 0;                // in the price currency; needs known prices
+    std::int64_t maxDurationMs = 0;    // from construction of the budgeted provider
+    int maxRateLimitRetries = 2;       // 0..5
+    int maxRetryWaitMs = 60000;        // 0..3 600 000; a longer retry-after is not waited for
+    int requestsPerMinute = 0;         // local pace; 0 = off
+};
+Result<bool> validateLimits(const BudgetLimits& l);  // budget.invalid_limits
+
+enum class BudgetDimension { Requests, InputTokens, OutputTokens, TotalTokens, Cost, Duration, Pace };
+std::string budgetDimensionName(BudgetDimension d);  // requests | input_tokens | output_tokens | total_tokens | cost | duration | pace
+
+// What the approver is shown for one crossed dimension of one attempt.
+struct OverCapRequest {
+    BudgetDimension dimension = BudgetDimension::Requests;
+    double limit = 0;
+    double used = 0;
+    double worstCase = 0;  // this attempt's worst-case contribution
+    int retryIndex = 0;
+    std::string reason;
+};
+// Returns true to allow this one attempt. An empty approver means "never" (fail closed).
+using OverCapApprover = std::function<bool(const OverCapRequest&)>;
+
+// ---------------- clock ----------------
+class BudgetClock {
+public:
+    virtual ~BudgetClock() = default;
+    virtual std::int64_t nowMs() = 0;
+    // Waits up to ms; returns false (promptly) once `cancel` becomes true.
+    virtual bool sleepMs(std::int64_t ms, const std::atomic<bool>& cancel) = 0;
+};
+BudgetClock& steadyBudgetClock();  // std::chrono::steady_clock, 10 ms cancellation slices
+
+// ---------------- ledger ----------------
+struct AttemptRecord {
+    int sequence = 0;        // 1-based over the session
+    int retryIndex = 0;      // 0 = first try of a call
+    bool sent = false;       // handed to the provider (counts as a request)
+    std::string model;
+    TokenUsage usage;        // as reported
+    bool usageReported = false;
+    std::int64_t chargedInput = 0;   // added to the totals (reported, worst case, or 0)
+    std::int64_t chargedOutput = 0;
+    CostEstimate cost;
+    bool approvedOverCap = false;
+    std::string failureCode;  // empty on success
+    std::int64_t waitBeforeMs = 0;  // pace or retry wait before this attempt
+};
+
+struct BudgetTotals {
+    int attempts = 0;
+    int requestsSent = 0;
+    std::int64_t inputTokens = 0;  // input + cache creation + cache read, as charged
+    std::int64_t outputTokens = 0;
+    std::int64_t cacheCreationTokens = 0;
+    std::int64_t cacheReadTokens = 0;
+    double knownCost = 0;
+    int unknownCostAttempts = 0;  // attempts whose cost could not be estimated (the total is then a lower bound)
+    std::string currency;
+};
+
+class BudgetLedger {
+public:
+    const BudgetTotals& totals() const { return totals_; }
+    const std::vector<AttemptRecord>& attempts() const { return attempts_; }
+    std::string summary() const;  // counts and codes only; never prompt text or secrets
+    void record(AttemptRecord a);
+
+private:
+    BudgetTotals totals_;
+    std::vector<AttemptRecord> attempts_;
+};
+
+// ---------------- the decorator ----------------
+class BudgetedProvider : public ModelProvider {
+public:
+    BudgetedProvider(ModelProvider& inner, BudgetLimits limits, PriceTable prices, OverCapApprover approver = {}, BudgetClock* clock = nullptr);
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    StructuredResponse send(const StructuredRequest& req) override;  // never throws
+    void cancel() override;  // thread-safe; also cancels the inner provider
+    const BudgetLedger& ledger() const { return ledger_; }
+    const BudgetLimits& limits() const { return limits_; }
+    const PriceTable& prices() const { return prices_; }
+    // The model id used to price attempts whose request carries none (adapters such as Claude take the model
+    // from their configuration). Fallback order: request model, this default, the last model the provider
+    // reported in this session.
+    void setDefaultModel(std::string model) { defaultModel_ = std::move(model); }
+
+private:
+    std::string defaultModel_;
+    std::string learnedModel_;
+    std::string pricingModel(const StructuredRequest& req, const StructuredResponse* r) const;
+    ModelProvider& inner_;
+    BudgetLimits limits_;
+    PriceTable prices_;
+    OverCapApprover approver_;
+    BudgetClock& clock_;
+    std::int64_t startMs_ = 0;
+    std::atomic<bool> cancelled_{false};
+    std::deque<std::int64_t> sendTimes_;
+    BudgetLedger ledger_;
+
+    std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved);
+    std::optional<ProviderFailure> pace(std::int64_t* waited);
+    void recordResult(const StructuredRequest& req, const std::string& model, int retryIndex, bool approved, std::int64_t waited,
+                      const StructuredResponse& r);
+};
+
+// True when a failure happened before the provider could have transmitted anything (policy, consent, credential,
+// validation, budget, cancellation before sending). Conservative: anything else counts as sent.
+bool failedBeforeSending(const ProviderFailure& f);
+
+}  // namespace mg::ai

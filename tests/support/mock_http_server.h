@@ -15,6 +15,15 @@ namespace mgtest {
 
 class MockHttpServer : public QObject {
 public:
+    // MG-176: optional scripted replies, consumed one per complete request; when empty the fixed reply below
+    // (status/reason/body/extraHeaders) is used, so existing tests are unaffected.
+    struct Reply {
+        int status = 200;
+        QByteArray reason = "OK";
+        QByteArray body;
+        QByteArray extraHeaders;
+    };
+    QList<Reply> script;
     QByteArray body;
     int status = 200;
     QByteArray reason = "OK";
@@ -45,9 +54,11 @@ public:
                     lastRequest = *buf;
                     requests.append(*buf);
                     if (silent) return;
-                    const QByteArray resp = "HTTP/1.1 " + QByteArray::number(status) + " " + reason + "\r\nContent-Type: " + contentType +
-                                            "\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n" + extraHeaders +
-                                            "Connection: close\r\n\r\n" + body;
+                    Reply r{status, reason, body, extraHeaders};
+                    if (!script.isEmpty()) r = script.takeFirst();
+                    const QByteArray resp = "HTTP/1.1 " + QByteArray::number(r.status) + " " + r.reason + "\r\nContent-Type: " + contentType +
+                                            "\r\nContent-Length: " + QByteArray::number(r.body.size()) + "\r\n" + r.extraHeaders +
+                                            "Connection: close\r\n\r\n" + r.body;
                     s->write(resp);
                     s->disconnectFromHost();
                 });

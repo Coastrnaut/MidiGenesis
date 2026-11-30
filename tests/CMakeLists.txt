@@ -13,6 +13,13 @@ mg_apply_flags(mgl_core_check)
 add_test(NAME core.mgl_standalone COMMAND mgl_core_check)
 set_tests_properties(core.mgl_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_check: OK")
 
+# MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
+add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
+target_link_libraries(provider_ops_check PRIVATE mg_core)
+mg_apply_flags(provider_ops_check)
+add_test(NAME core.provider_ops COMMAND provider_ops_check)
+set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
