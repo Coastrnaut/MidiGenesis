@@ -31,6 +31,19 @@ struct ProviderLimits {
     int maxRequestsPerSession = 0;  // 0..10000, 0 = no limit
 };
 
+// MG-178 settings for large local models (LM Studio / Qwen), persisted under providers/local/. The optional
+// bearer token is never stored here: it lives in the Credential Manager (compatibleTokenTarget, MG-178).
+inline constexpr int kMaxLocalContextTokens = 4 * 1024 * 1024;
+inline constexpr int kMaxLocalTimeoutSeconds = 900;  // = kMaxCompatibleTimeoutMs / 1000
+struct LocalModelSettings {
+    int contextTokens = 0;               // 0..kMaxLocalContextTokens; 0 = unknown (no pre-send context check)
+    int timeoutSeconds = 0;              // 0 = use limits.timeoutSeconds; otherwise 1..kMaxLocalTimeoutSeconds
+    bool supportsTools = true;           // false: requests with tools are refused before sending
+    bool supportsStructuredOutput = true;// false: requests with an output schema are refused before sending
+};
+// Codes: local.context, local.timeout (context must exceed the output limit when set).
+Result<LocalModelSettings> validateLocalModelSettings(const LocalModelSettings& l, int maxOutputTokens);
+
 struct ProviderSettings {
     int version = kProviderSettingsVersion;
     ProviderChoice provider = ProviderChoice::Offline;
@@ -41,6 +54,7 @@ struct ProviderSettings {
     QString localEndpoint;
     ProviderLimits limits;
     bool streaming = false;  // MG-175: Claude server-sent-event streaming (off by default)
+    LocalModelSettings local;  // MG-178
 };
 
 // 1..128 chars, first [A-Za-z0-9], rest [A-Za-z0-9._:/@-]; returns the trimmed id. Codes: model.empty,
@@ -70,7 +84,9 @@ mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p);
 QString describeCapabilities(const mg::ai::ProviderCapabilities& c);  // human-readable summary
 
 ClaudeConfig claudeConfigFrom(const ProviderSettings& p, const NetworkSettings& net, CredentialSource credential, ConsentCheck consent);
-LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettings& net, ConsentCheck consent);
+// MG-178: context length, timeout (local override up to 15 min) and capability flags from `p.local`; the optional
+// bearer token source (e.g. makeCompatibleTokenSource) is read on demand by the adapter, never stored.
+LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettings& net, ConsentCheck consent, SecretSource apiToken = {});
 // Consent request for the selected remote provider (destination, model and the configured limits).
 ConsentRequest consentRequestFor(const ProviderSettings& p);
 

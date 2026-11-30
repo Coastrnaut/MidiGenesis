@@ -1,0 +1,222 @@
+// MG-179 privacy: redaction, minimal score context, request sanitising, redaction wrapper and retention
+// disclosures. Core module: no Qt, no network, no I/O.
+#include "midigenesis/ai/privacy.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <map>
+#include <regex>
+#include <sstream>
+
+#include "midigenesis/theory/theory.h"
+
+namespace mg::ai {
+
+RedactionReport& RedactionReport::operator+=(const RedactionReport& o) {
+    paths += o.paths;
+    emails += o.emails;
+    secrets += o.secrets;
+    personal += o.personal;
+    charsBefore += o.charsBefore;
+    charsAfter += o.charsAfter;
+    truncated = truncated || o.truncated;
+    return *this;
+}
+
+namespace {
+using std::regex;
+const auto kIcase = std::regex::ECMAScript | std::regex::icase;
+
+// Replaces every match of `re`, keeping capture group `keep` (a leading boundary character) when it is > 0.
+std::string replaceAll(const std::string& in, const regex& re, const char* placeholder, int* count, int keep = 0) {
+    std::string out;
+    out.reserve(in.size());
+    auto begin = std::sregex_iterator(in.begin(), in.end(), re);
+    std::size_t last = 0;
+    for (auto it = begin; it != std::sregex_iterator(); ++it) {
+        const auto& m = *it;
+        out.append(in, last, static_cast<std::size_t>(m.position(0)) - last);
+        if (keep > 0) out += m.str(keep);
+        out += placeholder;
+        last = static_cast<std::size_t>(m.position(0) + m.length(0));
+        ++*count;
+    }
+    out.append(in, last, std::string::npos);
+    return out;
+}
+
+bool wordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
+
+std::string replaceTerm(const std::string& in, const std::string& term, int* count) {
+    if (term.size() < 3) return in;
+    std::string lowerIn(in), lowerTerm(term);
+    std::transform(lowerIn.begin(), lowerIn.end(), lowerIn.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    std::transform(lowerTerm.begin(), lowerTerm.end(), lowerTerm.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    std::string out;
+    std::size_t pos = 0, last = 0;
+    while ((pos = lowerIn.find(lowerTerm, pos)) != std::string::npos) {
+        const bool startOk = pos == 0 || !wordChar(in[pos - 1]);
+        const bool endOk = pos + term.size() >= in.size() || !wordChar(in[pos + term.size()]);
+        if (startOk && endOk) {
+            out.append(in, last, pos - last);
+            out += "[personal]";
+            last = pos + term.size();
+            ++*count;
+        }
+        pos += term.size();
+    }
+    out.append(in, last, std::string::npos);
+    return out;
+}
+
+std::string capText(std::string s, std::size_t cap, RedactionReport* r) {
+    static const std::string marker = " [truncated]";
+    if (s.size() <= cap) return s;
+    if (r) r->truncated = true;
+    if (cap <= marker.size()) return s.substr(0, cap);
+    s.resize(cap - marker.size());
+    return s + marker;
+}
+
+std::string fmt(double v, const char* f) {
+    char buf[32];
+    std::snprintf(buf, sizeof buf, f, v);
+    return buf;
+}
+}  // namespace
+
+std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report) {
+    RedactionReport r;
+    r.charsBefore = text.size();
+    std::string s(text);
+    // 1. secrets: listed values first, then key-like tokens and auth forms.
+    for (const auto& secret : p.secrets) {
+        if (secret.size() < 4) continue;
+        std::size_t pos = 0;
+        while ((pos = s.find(secret, pos)) != std::string::npos) {
+            s.replace(pos, secret.size(), "[secret]");
+            ++r.secrets;
+            pos += 8;
+        }
+    }
+    static const regex skAnt(R"(sk-ant-[A-Za-z0-9_\-]{8,})");
+    static const regex bearer(R"(Bearer\s+[A-Za-z0-9._~+/=\-]{8,})", kIcase);
+    static const regex apiKey(R"((x-)?api[_\-]?key\s*[=:]\s*[^\s,;"']+)", kIcase);
+    s = replaceAll(s, skAnt, "[secret]", &r.secrets);
+    s = replaceAll(s, bearer, "[secret]", &r.secrets);
+    s = replaceAll(s, apiKey, "[secret]", &r.secrets);
+    // 2. e-mail addresses.
+    static const regex email(R"([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})");
+    s = replaceAll(s, email, "[email]", &r.emails);
+    // 3. paths: file URLs, UNC, drive letters, then home/system and other multi-segment absolute Unix paths.
+    static const regex fileUrl(R"(file:/{2,3}[^\s"'<>|]*)", kIcase);
+    static const regex unc(R"(\\\\[A-Za-z0-9._$\-]+\\[^\s"'<>|]*)");
+    static const regex drive(R"((^|[^A-Za-z0-9_])[A-Za-z]:[\\/][^\s"'<>|]*)");
+    static const regex home(R"((^|[\s(\[{"'=,:;])(~/[^\s"'<>|]*|/(home|Users|root|tmp|var|mnt|opt|etc|srv|media)(/[^\s"'<>|]*)?))");
+    static const regex absUnix(R"((^|[\s(\[{"'=,:;])/[A-Za-z0-9._\-]+/[A-Za-z0-9._\-]+[^\s"'<>|]*)");
+    s = replaceAll(s, fileUrl, "[path]", &r.paths);
+    s = replaceAll(s, unc, "[path]", &r.paths);
+    s = replaceAll(s, drive, "[path]", &r.paths, 1);
+    s = replaceAll(s, home, "[path]", &r.paths, 1);
+    s = replaceAll(s, absUnix, "[path]", &r.paths, 1);
+    // 4. personal terms (whole word, case-insensitive, length >= 3).
+    for (const auto& term : p.personalTerms) s = replaceTerm(s, term, &r.personal);
+    r.charsAfter = s.size();
+    if (report) *report += r;
+    return s;
+}
+
+std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, RedactionReport* report) {
+    RedactionReport r;
+    std::ostringstream os;
+    const auto meter = c.timeMap.meterAtBar(0);
+    os << "tempo: " << fmt(c.timeMap.bpmAt(0), "%g") << " BPM\nmeter: " << meter.numerator << "/" << meter.denominator
+       << "\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << c.key.scale << "\n";
+    os << "title: " << (p.shareTitle ? redactText(c.title, p, &r) : std::string("(title withheld)")) << "\n";
+    os << "sections:\n";
+    for (const auto& s : c.sections) {
+        os << "- " << redactText(s.label, p, &r) << " (" << redactText(s.type, p, &r) << ") bars " << s.startBar << "-" << s.startBar + s.bars
+           << " energy " << fmt(s.energy, "%.2f") << " chords:";
+        const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+        int n = 0;
+        for (const auto& ch : c.chords)
+            if (ch.start >= a && ch.start < b && n++ < 16) os << " " << redactText(ch.roman, p, &r);
+        os << "\n";
+    }
+    os << "tracks:\n";
+    std::map<TrackRole, int> perRole;
+    for (const auto& t : c.tracks) {
+        int lo = 127, hi = 0;
+        for (const auto& n : t.notes) {
+            lo = std::min(lo, n.pitch);
+            hi = std::max(hi, n.pitch);
+        }
+        const std::string name = p.shareTrackNames ? redactText(t.name, p, &r) : roleName(t.role) + " " + std::to_string(++perRole[t.role]);
+        os << "- " << name << " [" << roleName(t.role) << "] notes " << t.notes.size();
+        if (!t.notes.empty()) os << " range " << lo << "-" << hi;
+        os << "\n";
+    }
+    // Metadata (author, comments, file locations) is never part of the context.
+    const std::string full = os.str();
+    const std::size_t cap = std::clamp<std::size_t>(p.maxContextChars, 500, 100000);
+    std::string out = capText(full, cap, &r);
+    r.charsBefore = full.size();
+    r.charsAfter = out.size();
+    if (report) *report += r;
+    return out;
+}
+
+StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p, RedactionReport* report) {
+    RedactionReport r;
+    const std::size_t cap = std::max<std::size_t>(p.maxTurnChars, 16);
+    req.system = capText(redactText(req.system, p, &r), cap, &r);
+    for (auto& t : req.turns) t.text = capText(redactText(t.text, p, &r), cap, &r);
+    for (auto& t : req.tools) t.description = redactText(t.description, p, &r);
+    if (report) *report += r;
+    return req;
+}
+
+StructuredResponse PrivacyFilteredProvider::send(const StructuredRequest& req) {
+    last_ = {};
+    return inner_.send(sanitizeRequest(req, policy_, &last_));
+}
+
+RetentionDisclosure retentionDisclosure(ProviderKind kind, bool remote) {
+    RetentionDisclosure d;
+    d.provider = providerKindName(kind);
+    switch (kind) {
+        case ProviderKind::Claude:
+            d.leavesComputer = true;
+            d.summary = "Requests go to Anthropic's Claude API under your own account and agreement. What Anthropic keeps is "
+                        "set by its documentation and your arrangement; the facts below were read on the date shown and may change.";
+            d.facts = {
+                "Retained data is not used for model training without your express permission.",
+                "Prompts and outputs are not retained by default, except for models Anthropic designates as Covered Models, which require 30-day retention.",
+                "Zero data retention arrangements exist for eligible organizations on request.",
+                "Regardless of arrangement, data may be kept where required by law or when flagged by trust and safety systems, inputs and outputs for up to 2 years.",
+                "With structured outputs or strict tools, the JSON schema (not your prompt) is cached for up to 24 hours since last use.",
+            };
+            d.sourceUrl = "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention";
+            d.checkedOn = "2026-11-30";
+            break;
+        case ProviderKind::LocalCompatible:
+            d.leavesComputer = remote;
+            if (remote) {
+                d.summary = "Requests go to a server you approved on another computer or host. MidiGenesis cannot know what that server keeps; "
+                            "check its operator's terms.";
+            } else {
+                d.summary = "Requests stay on this computer. The local server (for example LM Studio) keeps data according to its own settings.";
+            }
+            break;
+        case ProviderKind::Mock:
+            d.summary = "Test provider: nothing leaves this computer.";
+            break;
+        default:
+            d.summary = "Offline: nothing leaves this computer.";
+            break;
+    }
+    return d;
+}
+
+}  // namespace mg::ai

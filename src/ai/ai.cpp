@@ -449,7 +449,7 @@ Result<CriticReport> parseCriticJson(const std::string& text, const Composition&
 
 std::string summarizeForCritic(const Composition& c) {
     std::ostringstream os;
-    os << "title: " << c.title << "\ntempo: " << c.timeMap.bpmAt(0) << " BPM\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << c.key.scale << "\nsections:\n";
+    os << "title: (title withheld)\ntempo: " << c.timeMap.bpmAt(0) << " BPM\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << c.key.scale << "\nsections:\n";
     for (const auto& s : c.sections) {
         os << "- " << s.label << " (" << s.type << ") bars " << s.startBar << "-" << s.startBar + s.bars << " energy " << s.energy << " chords:";
         Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
@@ -458,10 +458,11 @@ std::string summarizeForCritic(const Composition& c) {
         os << "\n";
     }
     os << "tracks:\n";
+    std::map<TrackRole, int> perRole;  // MG-179: tracks are labeled "<role> <n>", never by their (user-chosen) names
     for (const auto& t : c.tracks) {
         int lo = 127, hi = 0;
         for (const auto& n : t.notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
-        os << "- " << t.name << " [" << roleName(t.role) << "] notes " << t.notes.size() << " range " << lo << "-" << hi << " density/section:";
+        os << "- " << roleName(t.role) << " " << ++perRole[t.role] << " [" << roleName(t.role) << "] notes " << t.notes.size() << " range " << lo << "-" << hi << " density/section:";
         for (const auto& s : c.sections) os << " " << static_cast<int>(gen::sectionDensity(c, t, s) * 10) / 10.0;
         os << "\n";
     }

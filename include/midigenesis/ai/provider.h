@@ -75,12 +75,16 @@ struct TokenUsage {
     std::int64_t cacheCreationInputTokens = 0;
     std::int64_t cacheReadInputTokens = 0;
     bool reported = false;  // false: the provider did not report usage (never read as "zero tokens")
+    // MG-178: hidden reasoning tokens of a reasoning model, when reported; already included in outputTokens
+    // (informational). The reasoning text itself is never parsed, returned, logged or stored.
+    std::int64_t reasoningTokens = 0;
 };
 
 enum class FailureKind {
     None, Offline, PolicyRefused, ConsentRequired, CredentialMissing, InvalidRequest, Authentication, Permission,
     NotFound, RateLimited, SpendLimit, Overloaded, ServerError, Timeout, Cancelled, Network, MalformedResponse,
-    Refusal, Unsupported, RemoteFallbackRefused, LimitExceeded
+    Refusal, Unsupported, RemoteFallbackRefused, LimitExceeded,
+    ContextExhausted  // MG-177: the conversation does not fit the model's context window (never retried automatically)
 };
 std::string failureKindName(FailureKind k);  // snake_case, e.g. rate_limited
 bool isRetryable(FailureKind k);              // rate_limited, overloaded, server_error, timeout, network

@@ -8,6 +8,7 @@
 #include <QRegularExpression>
 #include <QUrl>
 
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/stream.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
@@ -150,6 +151,13 @@ mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, c
         else if (type == "billing_error") kind = FailureKind::SpendLimit;
         else if (type == "rate_limit_error") kind = FailureKind::RateLimited;
         if (detail.contains("spend_limit")) kind = FailureKind::SpendLimit;  // e.g. enforced_spend_limit_reached
+        // MG-177: a user-set spend limit answers 400 "You have reached your specified ... API usage limits"; a request
+        // too long for the context window is a typed context_exhausted failure (keyword heuristic, see research R1).
+        const QString errMessage = err["message"].toString();
+        if (status == 400 || status == 413) {
+            if (errMessage.trimmed().startsWith("You have reached your specified", Qt::CaseInsensitive)) kind = FailureKind::SpendLimit;
+            else if (mg::ai::looksLikeContextExhaustion(errMessage.toStdString())) kind = FailureKind::ContextExhausted;
+        }
         if (!type.isEmpty()) {
             code = "claude." + type.toStdString();
             message = "HTTP " + std::to_string(status) + " " + clip(type, 64) + ": " + clip(err["message"].toString());
@@ -163,7 +171,7 @@ mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, c
     if (ok && secs >= 0 && secs <= 3600) retryMs = secs * 1000;
     auto f = makeFailure(kind, code, message, status, kind == FailureKind::SpendLimit ? -1 : retryMs);
     const QByteArray sr = shouldRetry.trimmed().toLower();
-    if (kind != FailureKind::SpendLimit) {
+    if (kind != FailureKind::SpendLimit && kind != FailureKind::ContextExhausted) {
         if (sr == "false") f.retryable = false;
         else if (sr == "true") f.retryable = true;
     }
@@ -251,6 +259,10 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         auto out = accumulator.result();
         if (streamBroken && decoder.failed()) out.failure = makeFailure(FailureKind::MalformedResponse, "stream.too_large", decoder.error());
         out.ok = out.failure.kind == FailureKind::None;
+        out = normalizeResponse(std::move(out));  // MG-177/178: context-window stop or empty truncation -> typed failure
+        // MG-176: the cumulative usage of an unfinished stream is a lower bound, never a final count; the budget
+        // charges the worst case for it instead (a completed stream's final cumulative usage is charged as reported).
+        if (!accumulator.complete()) out.usage.reported = false;
         out.requestId = headerRequestId;
         out.providerName = name();
         out.providerKind = ProviderKind::Claude;
@@ -269,7 +281,9 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         r.requestId = headerRequestId.empty() ? bodyRequestId : headerRequestId;
         return scrub(std::move(r));
     }
-    auto out = cfg_.stream ? accumulator.result() : parseMessagesResponse(res.body);  // stream: incomplete -> failure
+    // MG-175 stream (incomplete -> failure) or MG-177 normalization: context-window stop / empty truncation -> typed failure.
+    auto out = mg::ai::normalizeResponse(cfg_.stream ? accumulator.result() : parseMessagesResponse(res.body));
+    if (cfg_.stream && !accumulator.complete()) out.usage.reported = false;  // MG-176: partial stream usage is not final
     if (!headerRequestId.empty()) out.requestId = headerRequestId;
     out.providerName = name();
     out.providerKind = ProviderKind::Claude;
