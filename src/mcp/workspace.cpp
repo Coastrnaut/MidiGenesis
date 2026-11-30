@@ -10,6 +10,7 @@
 #include <sstream>
 #include <system_error>
 
+#include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 
@@ -237,6 +238,19 @@ Status WorkspaceSessions::discardCandidate(const std::string& sessionId, const s
     Session* s = session(sessionId);
     if (!s) return Status::fail("mcp.workspace.unknown_session", "unknown or closed session");
     if (!s->candidates.erase(candidateId)) return Status::fail("mcp.workspace.unknown_candidate", "unknown candidate id in this session");
+    return okStatus();
+}
+
+Status WorkspaceSessions::restrictSession(const std::string& sessionId, const std::vector<std::string>& capabilities) {
+    Session* s = session(sessionId);
+    if (!s) return Status::fail("mcp.workspace.unknown_session", "unknown or closed session");
+    std::set<std::string, std::less<>> r{"audit.read", "workspace.session"};
+    for (const auto& c : capabilities) {
+        if (std::find(capabilitySet().begin(), capabilitySet().end(), c) == capabilitySet().end())
+            return Status::fail("mcp.permission.unknown_capability", "unknown capability");
+        r.insert(c);
+    }
+    s->restriction = std::move(r);
     return okStatus();
 }
 

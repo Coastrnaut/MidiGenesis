@@ -82,7 +82,7 @@ captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixture
 
 ## Running the server (MG-184)
 
-`midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant export.render]` — stdio only. stdout carries only JSON-RPC responses (one per line,
+`midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]` — stdio only. stdout carries only JSON-RPC responses (one per line,
 flushed); stderr carries `midigenesis_mcp <level>: <text>` log lines (`--verbose` adds one debug line per message). The server
 exits 0 when stdin reaches end of file (or stdout is closed by the client — not covered by an automated test) and 2 on an
 unknown argument (usage on stderr, nothing on stdout). `--version` and `--help` print and exit without serving. Tool calls have
@@ -97,9 +97,10 @@ Every tool is registered in `mg::mcp::ToolRegistry` (`include/midigenesis/mcp/to
 - **Names**: 1..64 characters, `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$` (a strict subset of the P6 recommendation), unique
   also when letter case is ignored; duplicates are refused (`mcp.registry.duplicate_name`) and the registry stays unchanged.
 - **Capabilities** (closed set): `mgl.read`, `score.read`, `catalog.read`, `workspace.session`, `candidate.write`,
-  `project.mutate`, `export.render` (MG-195). There is no shell, process, file-system, path or network capability; names or capabilities containing
-  the segments `shell`, `exec`, `process`, `spawn`, `cmd`, `file`, `path`, `fs`, `dir`, `net`, `http`, `url`, `socket` or
-  `download` are refused.
+  `project.mutate`, `export.render` (MG-195), `audit.read` (MG-196). There is no shell, process, file-system, path or network capability; names or capabilities containing
+  the segments `shell`, `exec`, `process`, `spawn`, `cmd`, `file`, `path`, `fs`, `dir`, `net`, `http`, `url`, `socket`,
+  `download` and (MG-196) `credential`, `credentials`, `secret`, `secrets`, `password`, `passwd`, `token`, `tokens`, `apikey`,
+  `keychain`, `keyring`, `vault`, `network`, `web`, `fetch`, `upload`, `curl`, `wget`, `browser` are refused.
 - **Side-effect class** → advertised annotations: `read_only` (readOnly, idempotent), `candidate_write` (not read-only, not
   destructive), `project_mutation` (destructive), `export` (MG-195: readOnly, idempotent; requires `export.render`, which no other
   class may declare); `openWorldHint` is always false. The class, capabilities and version are
@@ -321,6 +322,7 @@ Contract: `specs/194-mg-194-transactional-edit-tools/contracts/edit-tools.md`. A
 - `edit.compare` (read_only; `score.read`): `from_revision`, `to_revision`, `identical` and the same `summary` for any two states
   of one opened project (absent candidate id = the project).
 - Tests: `test_mcp_edit` (session snapshots before and after every refusal), `core.mcp_standalone` (MG-194 step).
+
 ## Audio and export tools (MG-195)
 
 Contract: `specs/195-mg-195-audio-and-export-tools/contracts/export-tools.md`. Class `export`; capabilities `export.render` and
@@ -342,6 +344,29 @@ destination argument exists).
 - Tests: `test_mcp_export` (confirmation, folder snapshot, source scan for file-writing APIs, equality with the library),
   `mcp.export_musicxml_xsd`, `core.mcp_standalone` (MG-195 step).
 
+## Permissions (MG-196)
+
+Contract: `specs/196-mg-196-mcp-permissions/contracts/permissions.md`. Every tool is classified by the capabilities it declares:
+read only, candidate write, project mutation, export. A `tools/call` runs only when every declared capability is granted.
+
+- Defaults (no user action): `mgl.read`, `score.read`, `catalog.read`, `workspace.session`, `audit.read`. Reading,
+  previews, inspection and opening/closing sessions work; nothing is written.
+- User grants at launch (in the host's server configuration): `--grant candidate.write` (temporary candidates: `candidate.*`
+  writes, `edit.apply`/`edit.undo`, `*.apply`, `evolve.search`) and `--grant export.render` (MG-195 export tools). Any
+  other value, including `project.mutate` and any shell, file, network or credential name, exits 2 (`mcp.stdio_bad_grant`,
+  `mcp.stdio_grant_project_mutate`). `project.mutate` can only be granted by an embedding application; no built-in tool uses it.
+- Denial: checked before argument validation; the result is `isError: true` with `mcp.permission.denied: <tool> needs <caps>
+  (class <class>) ...`; nothing runs; stderr gets an info line. Unknown tools stay `-32602`. `tools/list` is unchanged by grants
+  (stable list); each tool's `_meta` names its capabilities.
+- Per-session restriction (embedding API `WorkspaceSessions::restrictSession`): calls naming that session get the server grants
+  intersected with the restriction (`workspace.session` and `audit.read` always kept); narrowing only.
+- Audit: the server records every call (tool, class, capabilities, decision `allowed`/`denied`/`unknown_tool`, outcome
+  `ok`/`error`/`not_run`, duration) in a 256-entry ring with a running total; arguments, results and session ids are never
+  recorded. `permissions.status` (read only, `audit.read`; optional `session_id`, `audit_limit` 0..100) returns
+  `granted`, `not_granted`, `launch_grantable`, `session_restriction` and the latest audit entries.
+- Tests: `test_mcp_permissions` (denials by class with a synthetic project-mutation tool whose handler must never run, grants,
+  session narrowing, forbidden words, audit without arguments), `core.mcp_standalone` (MG-196 step).
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its
@@ -355,7 +380,7 @@ Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`, then fully restar
   "mcpServers": {
     "midigenesis": {
       "command": "C:\\Program Files\\MidiGenesis\\bin\\midigenesis_mcp.exe",
-      "args": ["--root", "C:\\Users\\you\\Music\\MidiGenesis"]
+      "args": ["--root", "C:\\Users\\you\\Music\\MidiGenesis", "--grant", "candidate.write"]
     }
   }
 }
@@ -364,7 +389,7 @@ Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`, then fully restar
 Claude Code (local scope; `--scope project` writes the same entry to `.mcp.json`):
 
 ```text
-claude mcp add --transport stdio midigenesis -- "C:\Program Files\MidiGenesis\bin\midigenesis_mcp.exe" --root "C:\Users\you\Music\MidiGenesis"
+claude mcp add --transport stdio midigenesis -- "C:\Program Files\MidiGenesis\bin\midigenesis_mcp.exe" --root "C:\Users\you\Music\MidiGenesis" --grant candidate.write
 ```
 
 Claude Code shows a warning above 10,000 output tokens and saves text results over 50,000 characters to a file, so tools page
