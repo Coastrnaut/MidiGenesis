@@ -1,0 +1,20 @@
+MG-169/MG-172 key-file amendment (owner decision 2026-11-30) - verification summary
+Date: 2026-11-30. Commits 0aa81b0, 3f4ea90, 734a2d3, 3c1cc22, edccd03 (on top of main 2750627).
+No real key, no real network call; tests use fake keys containing FAKE and 127.0.0.1 mock servers.
+The owner's claude-api.txt was never opened, read, copied or staged.
+
+cmake --preset windows-msvc                         : ok
+cmake --build --preset windows-msvc-debug -j 16    : ok, no warnings (/W4 /WX)
+cmake --build --preset windows-msvc-release -j 16  : ok, no warnings (/W4 /WX)
+ctest --preset windows-msvc-release (full)          : 282/283 passed; failed: governance.round2_audit
+  cause (expected, lead action): ledger validation reports MG-169/MG-172 "unchecked item" (new checklist items
+  appended unchecked for lead review as instructed) and "stale evidence: spec/plan changed after gated revision"
+  (the spec amendment itself). Clears once the lead reviews the checklists and re-gates/records the amendment.
+cmake --preset windows-msvc-core / build windows-msvc-core-debug -j 16 : ok
+ctest --preset windows-msvc-core-debug              : 131/131 passed excluding governance.round2_audit;
+  governance.round2_audit fails for the same ledger reason as above.
+New tests (Release): test_key_accounts 16 functions, test_key_file 10, test_key_file_panel 7 - all pass;
+  core.key_accounts, policy.secret_scan_negative, policy.repo_hygiene (3098 tracked files scanned) pass.
+python scripts/threat_check.py                      : clean (25 threats; T25 added)
+python scripts/ledger.py validate                   : 4 violations (the two causes above; ledger not edited)
+cmdkey /list                                        : 0 MidiGenesis entries
