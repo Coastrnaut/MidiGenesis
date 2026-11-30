@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" data-collapsed="">
+<title>Conceptual wireframe — not built UI: History workspace (1280x720)</title>
+<desc>History workspace at 1280x720: Undo steps, versions, branches and the song library; restore always creates a new revision.</desc>
+<rect x="0" y="0" width="1280" height="720" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="0" y="0" width="1280" height="56" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<g class="header-item" data-item="song">
+<rect x="8" y="10" width="295" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Untitled song · Version: Unnamed version</text>
+</g>
+<g class="header-item" data-item="revision">
+<rect x="311" y="10" width="131" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="321" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Revision 42 · 10:14</text>
+</g>
+<g class="header-item" data-item="save">
+<rect x="450" y="10" width="105" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<path d="M460 28 l5 6 l10 -12" fill="none" stroke="#1F1F1F" stroke-width="2"/>
+<text x="482" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Saved</text>
+</g>
+<g class="header-item" data-item="state">
+<rect x="563" y="10" width="105" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="573" y="21" width="12" height="12" rx="0" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="593" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Accepted</text>
+</g>
+<g class="header-item" data-item="tasks">
+<rect x="676" y="10" width="206" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="686" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Tasks: 0 queued · 0 running</text>
+</g>
+<g class="header-item" data-item="transport">
+<rect x="890" y="10" width="168" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="900" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Play  Stop  Loop  17:1</text>
+</g>
+<g class="header-item" data-item="tempo">
+<rect x="1066" y="10" width="194" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1076" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">96 BPM · A minor · 4/4</text>
+</g>
+<rect x="0" y="56" width="1280" height="36" rx="0" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="8" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="68" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Compose Ctrl+1</text>
+<rect x="136" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="196" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Edit Ctrl+2</text>
+<rect x="264" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="324" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Arrange Ctrl+3</text>
+<rect x="392" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="452" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Analyze Ctrl+4</text>
+<rect x="520" y="60" width="120" height="28" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="580" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="middle">History Ctrl+5</text>
+<rect x="860" y="60" width="200" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="870" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#4D4D4D" text-anchor="start">Search commands (Ctrl+K)</text>
+<rect x="1068" y="60" width="204" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1078" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Level: AI-first (Ctrl+Shift+L)</text>
+<rect x="960" y="92" width="320" height="600" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="968" y="100" width="304" height="584" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="978" y="120" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Song library</text>
+<rect x="978" y="130" width="284" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="984" y="144" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Untitled song</text>
+<rect x="978" y="152" width="284" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="984" y="166" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Night study</text>
+<rect x="8" y="100" width="944" height="544" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="120" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Revisions and branches</text>
+<rect x="18" y="130" width="924" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="144" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Revision 42 · Accepted proposal: chorus bass</text>
+<rect x="18" y="152" width="924" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="166" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Revision 41 · Edit: bar 17 notes</text>
+<rect x="18" y="174" width="924" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="188" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Version 'Verse rewrite' · Revision 35</text>
+<rect x="18" y="196" width="924" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="210" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Draft branch 'Full arrangement' · 6 revisions</text>
+<rect x="8" y="652" width="312" height="32" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="16" y="673" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Compare</text>
+<rect x="324" y="652" width="312" height="32" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="332" y="673" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Restore as new revision</text>
+<rect x="640" y="652" width="312" height="32" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="648" y="673" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Name version</text>
+<rect x="0" y="692" width="1280" height="28" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="10" y="711" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start" id="conceptual-label">Conceptual wireframe — not built UI · History workspace · 1280x720 · MG-311</text>
+<g class="callout" data-n="1" data-target="graph">
+<circle cx="22" cy="102" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="106" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+</g>
+<g class="callout" data-n="2" data-target="restore">
+<circle cx="22" cy="654" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="658" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+</g>
+<g class="callout" data-n="3" data-target="restore">
+<circle cx="22" cy="654" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="658" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+</g>
+<g class="callout" data-n="4" data-target="library">
+<circle cx="982" cy="102" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="982" y="106" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+</g>
+<g class="callout" data-n="5" data-target="hdr-save">
+<circle cx="464" cy="12" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="464" y="16" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+</g>
+<g class="callout" data-n="6" data-target="hdr-transport">
+<circle cx="904" cy="12" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="904" y="16" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+</g>
+<g id="annotations">
+<rect x="371" y="100" width="537" height="238" rx="2" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1" fill-opacity="0.96"/>
+<text x="383" y="120" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1F1F1F" text-anchor="start">Annotations (interactions)</text>
+<text class="annotation" data-n="1" data-target="graph" data-capability="new:revision-graph" x="383" y="140" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="383" dy="0">1. Select a revision or version → Read-only preview; the current song is</tspan>
+<tspan x="383" dy="18">unchanged [new:revision-graph]</tspan>
+</text>
+<text class="annotation" data-n="2" data-target="restore" data-capability="new:restore" x="383" y="176" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="383" dy="0">2. Restore as new revision → History is never rewritten; undo returns to the</tspan>
+<tspan x="383" dy="18">previous revision [new:restore]</tspan>
+</text>
+<text class="annotation" data-n="3" data-target="restore" data-capability="actionUndo" x="383" y="212" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="383" dy="0">3. Ctrl+Z and Ctrl+Y step through undo → Same undo stack in every workspace</tspan>
+<tspan x="383" dy="18">[actionUndo]</tspan>
+</text>
+<text class="annotation" data-n="4" data-target="library" data-capability="libraryOpen" x="383" y="248" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="383" dy="0">4. Open another song → The current song is saved first or you are asked</tspan>
+<tspan x="383" dy="18">[libraryOpen]</tspan>
+</text>
+<text class="annotation" data-n="5" data-target="hdr-save" data-capability="actionSave" x="383" y="284" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="383" dy="0">5. Check the save state → Restoring shows Saving, then Saved [actionSave]</tspan>
+</text>
+<text class="annotation" data-n="6" data-target="hdr-transport" data-capability="actionPlay" x="383" y="302" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="383" dy="0">6. Listen to a selected revision → Plays the preview, not the current song</tspan>
+<tspan x="383" dy="18">[actionPlay]</tspan>
+</text>
+</g>
+</svg>

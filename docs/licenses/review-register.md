@@ -90,3 +90,8 @@ This register is preserved as the MG-133 history. The current distribution state
 action 5 is OD-2 (VC++ runtime terms), action 4 is OD-3 (attribution completeness); publication is OD-4 and the
 local-model license wording OD-5. The clean Windows install is pending human validation (procedure in the review).
 Distribution remains on hold until those decisions are taken.
+
+Owner decisions 2026-11-30 (see packaging-review.md, "Decided owner decisions"): OD-1 written offer (in the
+notices; counsel review still advised), OD-2 verify then ship (verified against the Visual Studio 2026
+distributable-code list), OD-4 hold (no tag, release or publication), OD-5 name the tested local model. OD-3 stays
+open (Qt component notices and license texts not shipped). Distribution remains on hold.

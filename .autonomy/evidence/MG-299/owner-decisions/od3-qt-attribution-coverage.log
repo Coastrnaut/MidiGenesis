@@ -1,0 +1,75 @@
+OD-3 Qt third-party attribution coverage (offline, 2026-11-30).
+Overview: C:/Qt/Docs/Qt-6.11.1/qtdoc/licenses-used-in-qt.html
+Packaged copy share/midigenesis/licenses/Qt-third-party-attributions.html identical to the overview (sha256): True
+Deployed Qt modules and plugins (staged package manifest): bin/Qt6Core.dll, bin/Qt6Gui.dll, bin/Qt6Multimedia.dll, bin/Qt6Network.dll, bin/Qt6Sql.dll, bin/Qt6Svg.dll, bin/Qt6Widgets.dll, plugins/generic/qtuiotouchplugin.dll, plugins/iconengines/qsvgicon.dll, plugins/imageformats/qgif.dll, plugins/imageformats/qico.dll, plugins/imageformats/qjpeg.dll, plugins/imageformats/qsvg.dll, plugins/multimedia/ffmpegmediaplugin.dll, plugins/multimedia/windowsmediaplugin.dll, plugins/networkinformation/qnetworklistmanager.dll, plugins/platforms/qwindows.dll, plugins/sqldrivers/qsqlite.dll, plugins/styles/qmodernwindowsstyle.dll, plugins/tls/qcertonlybackend.dll, plugins/tls/qschannelbackend.dll
+Module documentation sets checked: qtcore, qtgui, qtwidgets, qtnetwork, qtmultimedia, qtsql, qtsvg (qtbase plugins - platforms, styles, generic, imageformats
+qgif/qico/qjpeg, tls, networkinformation, sqldrivers - fall under qtcore/qtgui/qtnetwork/qtsql; qsvg/qsvgicon under
+qtsvg; ffmpeg/windows media plugins under qtmultimedia; qtwidgets has no attribution page)
+  NOT LISTED qtcore/qtcore-attribution-android-gradle-wrapper.html - Gradle wrapper, version 9.3.1
+  listed     qtcore/qtcore-attribution-blake2.html - BLAKE2 (reference implementation), version ed1974ea83433eba7b2d95c5dcd9ac33cb847913
+  listed     qtcore/qtcore-attribution-doubleconversion.html - Efficient Binary-Decimal and Decimal-Binary Conversion Routines for IEEE Doubles, version 3.4.0
+  listed     qtcore/qtcore-attribution-easing.html - Easing Equations by Robert Penner
+  NOT LISTED qtcore/qtcore-attribution-extra-cmake-modules.html - extra-cmake-modules, version 5.84.0
+  listed     qtcore/qtcore-attribution-forkfd.html - forkfd
+  NOT LISTED qtcore/qtcore-attribution-kwin.html - KWin, version 5.13.4
+  listed     qtcore/qtcore-attribution-md4.html - MD4
+  listed     qtcore/qtcore-attribution-md5.html - MD5
+  listed     qtcore/qtcore-attribution-pcre2-sljit.html - PCRE2 - Stack-less Just-In-Time Compiler, version 10.47
+  listed     qtcore/qtcore-attribution-pcre2.html - PCRE2, version 10.47
+  listed     qtcore/qtcore-attribution-qeventdispatcher-cf.html - QEventDispatcher on macOS
+  listed     qtcore/qtcore-attribution-rfc6234.html - Secure Hash Algorithms SHA-384 and SHA-512
+  listed     qtcore/qtcore-attribution-sha1.html - Secure Hash Algorithm SHA-1
+  listed     qtcore/qtcore-attribution-sha3-endian.html - Secure Hash Algorithm SHA-3 - brg_endian, version 1.0.0
+  listed     qtcore/qtcore-attribution-sha3-keccak.html - Secure Hash Algorithm SHA-3 - Keccak, version 3.2
+  listed     qtcore/qtcore-attribution-siphash.html - SipHash Algorithm
+  listed     qtcore/qtcore-attribution-tika-mimetypes.html - Apache Tika MimeType Definitions, version 408c26e1e03e018a623e732dff6fb047a2fb8e19
+  listed     qtcore/qtcore-attribution-tinycbor.html - TinyCBOR, version 7.0
+  listed     qtcore/qtcore-attribution-tlexpected.html - tl::expected, version 41d3e1f48d682992a2230b2a715bca38b848b269
+  listed     qtcore/qtcore-attribution-unicode-character-database.html - Unicode Character Database (UCD), version 36
+  listed     qtcore/qtcore-attribution-unicode-cldr.html - Unicode Common Locale Data Repository (CLDR), version v48.1
+  listed     qtcore/qtcore-attribution-zlib.html - Data Compression Library (zlib), version 1.3.2
+  listed     qtgui/qtgui-attribution-aglfn.html - Adobe Glyph List For New Fonts, version 1.7
+  listed     qtgui/qtgui-attribution-android-native-style.html - Native Style for Android
+  listed     qtgui/qtgui-attribution-cocoa-platform-plugin.html - Cocoa Platform Plugin
+  listed     qtgui/qtgui-attribution-d3d12memoryallocator.html - D3D12 Memory Allocator, version f128d39b7a95b4235bd228d231646278dc6c24b2
+  listed     qtgui/qtgui-attribution-dejayvu.html - DejaVu Fonts, version 2.37
+  listed     qtgui/qtgui-attribution-emoji-segmenter.html - Emoji Segmenter, version 0.4.0
+  listed     qtgui/qtgui-attribution-freetype-bdf.html - Freetype 2 - Bitmap Distribution Format (BDF) support
+  listed     qtgui/qtgui-attribution-freetype-pcf.html - Freetype 2 - Portable Compiled Format (PCF) support
+  listed     qtgui/qtgui-attribution-freetype-zlib.html - Freetype 2 - zlib
+  listed     qtgui/qtgui-attribution-freetype.html - Freetype 2, version 2.14.3
+  listed     qtgui/qtgui-attribution-grayraster.html - Anti-aliasing rasterizer from FreeType 2
+  listed     qtgui/qtgui-attribution-harfbuzz-ng.html - HarfBuzz-NG, version 14.2.0
+  listed     qtgui/qtgui-attribution-icc-srgb-color-profile.html - sRGB color profile icc file
+  listed     qtgui/qtgui-attribution-libjpeg.html - LibJPEG-turbo, version 3.1.4
+  listed     qtgui/qtgui-attribution-libpng.html - LibPNG, version 1.6.58
+  listed     qtgui/qtgui-attribution-md4c.html - MD4C, version 0.5.2
+  listed     qtgui/qtgui-attribution-opengl-es2-headers.html - OpenGL ES 2 Headers, version Revision 27673
+  listed     qtgui/qtgui-attribution-opengl-headers.html - OpenGL Headers, version Revision 27684
+  listed     qtgui/qtgui-attribution-pixman.html - Pixman, version 0.17.12
+  listed     qtgui/qtgui-attribution-rhi-miniengine-d3d12-mipmap.html - Mipmap generator for D3D12, version 0aa79bad78992da0b6a8279ddb9002c1753cb849
+  listed     qtgui/qtgui-attribution-smooth-scaling-algorithm.html - Smooth Scaling Algorithm
+  listed     qtgui/qtgui-attribution-vulkan-xml-spec.html - Vulkan API Registry, version 1.4.308
+  listed     qtgui/qtgui-attribution-vulkanmemoryallocator.html - Vulkan Memory Allocator, version 3.2.1
+  listed     qtgui/qtgui-attribution-webgradients.html - WebGradients
+  listed     qtgui/qtgui-attribution-wintab.html - Wintab API
+  listed     qtgui/qtgui-attribution-xcb-xinput.html - XCB-XInput
+  listed     qtgui/qtgui-attribution-xserverhelper.html - X Server helper
+  listed     qtnetwork/qtnetwork-attribution-libpsl.html - libpsl - C library to handle the Public Suffix List, version 664f3dc85259ec65e30248a61fa1c45b7b0e4c3f
+  listed     qtnetwork/qtnetwork-attribution-psl-data.html - The Public Suffix List, version 2026-01-16_13-11-47_UTC
+  listed     qtmultimedia/qtmultimedia-attribution-dr-libs.html - DR Libs, version 0.14.5
+  listed     qtmultimedia/qtmultimedia-attribution-ffmpeg-boost.html - boost
+  listed     qtmultimedia/qtmultimedia-attribution-ffmpeg-libjpeg.html - libjpeg
+  listed     qtmultimedia/qtmultimedia-attribution-ffmpeg-zlib.html - zlib
+  listed     qtmultimedia/qtmultimedia-attribution-ffmpeg.html - FFmpeg, version 7.1.3
+  listed     qtmultimedia/qtmultimedia-attribution-signalsmith-stretch.html - Signalsmith Stretch, version 1.0.0
+  listed     qtmultimedia/qtmultimedia-attribution-tlfs.html - Two-Level Segregated Fit, version v3.1
+  listed     qtsql/qtsql-attribution-sqlite.html - SQLite, version 3.53.0
+  listed     qtsvg/qtsvg-attribution-xsvg.html - XSVG
+Attribution pages: 61; listed in the overview: 58; not listed: 3
+Not listed are build or non-Windows items (Gradle wrapper for Android, extra-cmake-modules, KWin) with no code in
+the Windows DLLs.
+Overview content: one row per component with name, version and license name only; 'Copyright' occurrences: 0.
+Component copyright notices and full license texts are only in the linked per-module pages
+(../<module>/<module>-attribution-*.html); none of them is in the package, so those links resolve to nothing.
+RESULT: component listing complete; GAP: per-component copyright notices and license texts are not shipped

@@ -181,5 +181,6 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-289 (Performance profiling): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-294 (Instrument preview): divergence: Built and gated independently of MG-293 (composer workbench, in progress): the sampled FluidSynth backend touches playback/export and its own preview dock, not the workbench.
 - MG-296 (VisualCore/projectM interchange): divergence: Built and gated independently of MG-295 (MIDI production, in progress): the visual feed and projectM host do not depend on articulation/controller-lane export.
+- MG-300 (Documentation and sample compositions): divergence: MG-299 was reopened only to re-gate its 2026-11-30 owner-decision amendment (licence docs); MG-300 documentation does not depend on that amendment.
 
-Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 134 recorded decision(s).
+Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 135 recorded decision(s).

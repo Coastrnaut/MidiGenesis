@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""MG-309: static inventory of the studio's named Qt objects (actions, docks, controls) in src/gui.
+
+Usage: python -I scripts/ux_gui_inventory.py [--root DIR] [--json]
+Extraction rules: literal setObjectName("x") / setObjectName(QStringLiteral("x")) and the literal name argument of
+the known naming helpers below. Any setObjectName call with a non-literal argument that is not one of the known
+helper bodies fails (exit 1) so that a new naming helper can never silently hide controls from the capability map.
+Never touches the network; reads source text only.
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# (file, helper name, zero-based index of the literal objectName argument, kind)
+HELPERS = [
+    ("mainwindow.cpp", "dock", 2, "dock"),
+    ("mainwindow.cpp", "act", 2, "action"),
+    ("composer_session.cpp", "makeTable", 2, "control"),
+    ("composer_session.cpp", "button", 1, "control"),
+    ("generator_browser.cpp", "makeTable", 1, "control"),
+    ("generator_browser.cpp", "button", 1, "control"),
+    ("composer_workbench.cpp", "named", 1, "control"),
+    ("instrument_preview.cpp", "named", 1, "control"),
+    ("provider_studio.cpp", "named", 1, "control"),
+    ("mgl_editor.cpp", "button", 1, "control"),
+    ("panels.cpp", "spin", 0, "control"),
+]
+# Non-literal setObjectName sites that are helper bodies (or a documented dynamic family).
+KNOWN_DYNAMIC = {
+    ("composer_session.cpp", "t->setObjectName(name);"),
+    ("composer_session.cpp", "b->setObjectName(name);"),
+    ("composer_workbench.cpp", "w->setObjectName(QString::fromLatin1(objectName));"),
+    ("generator_browser.cpp", "t->setObjectName(objectName);"),
+    ("generator_browser.cpp", "b->setObjectName(name);"),
+    ("generator_browser.cpp", 'box->setObjectName(qs("generatorParam_" + p.name));'),
+    ("instrument_preview.cpp", "w->setObjectName(objectName);"),
+    ("mainwindow.cpp", "d->setObjectName(name);"),
+    ("mainwindow.cpp", "a->setObjectName(name);"),
+    ("mgl_editor.cpp", "b->setObjectName(name);"),
+    ("panels.cpp", "sb->setObjectName(name);"),
+    ("provider_studio.cpp", "w->setObjectName(objectName);"),
+}
+# Dynamic families: one map row with a trailing '*' covers every generated name.
+DYNAMIC_FAMILIES = {"generatorParam_*": "generator_browser.cpp"}
+
+LIT = re.compile(r'^\s*(?:QStringLiteral\()?"([A-Za-z_][A-Za-z0-9_]*)"\)?\s*$')
+SET_LIT = re.compile(r'setObjectName\(\s*(?:QStringLiteral\(\s*)?"([A-Za-z_][A-Za-z0-9_]*)"')
+
+
+def strip_comments(text):
+    """Remove // and /* */ comments while keeping string and character literals intact."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c in "\"'":
+            j = i + 1
+            while j < n and text[j] != c:
+                j += 2 if text[j] == "\\" else 1
+            out.append(text[i:j + 1])
+            i = j + 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def call_args(text, open_idx):
+    """Split the top-level arguments of the call whose '(' is at open_idx; None if unbalanced."""
+    depth, i, start, args = 0, open_idx, open_idx + 1, []
+    while i < len(text):
+        c = text[i]
+        if c in "\"'":
+            j = i + 1
+            while j < len(text) and text[j] != c:
+                j += 2 if text[j] == "\\" else 1
+            i = j
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+            if depth == 0:
+                args.append(text[start:i])
+                return args
+        elif c == "," and depth == 1:
+            args.append(text[start:i])
+            start = i + 1
+        i += 1
+    return None
+
+
+def inventory(root):
+    gui = Path(root) / "src" / "gui"
+    items, errors = {}, []
+    if not gui.is_dir():
+        return [], [f"ERROR {gui}: not a directory"]
+    for path in sorted(gui.glob("*.cpp")):
+        text = strip_comments(path.read_text(encoding="utf-8"))
+        fname = path.name
+
+        def add(name, kind):
+            entry = items.setdefault(name, {"objectName": name, "kind": kind, "files": []})
+            if fname not in entry["files"]:
+                entry["files"].append(fname)
+
+        for m in SET_LIT.finditer(text):
+            add(m.group(1), "window" if m.group(1) == "MidiGenesisMainWindow" else "control")
+        for m in re.finditer(r"setObjectName\s*\(", text):
+            args = call_args(text, m.end() - 1)
+            if args and len(args) == 1 and LIT.match(args[0]):
+                continue
+            ls = text.rfind("\n", 0, m.start()) + 1
+            le = text.find("\n", m.start())
+            s = text[ls:le if le >= 0 else len(text)].strip()
+            if (fname, s) not in KNOWN_DYNAMIC:
+                errors.append(f"ERROR {fname}: unrecognized non-literal naming site '{s}' (extend ux_gui_inventory.py)")
+        for hfile, helper, idx, kind in HELPERS:
+            if hfile != fname:
+                continue
+            found = 0
+            for m in re.finditer(r"(?<![A-Za-z0-9_>.:])" + re.escape(helper) + r"\s*\(", text):
+                args = call_args(text, m.end() - 1)
+                if not args or len(args) <= idx:
+                    continue
+                lm = LIT.match(args[idx])
+                if lm:
+                    add(lm.group(1), kind)
+                    found += 1
+            if found == 0:
+                errors.append(f"ERROR {fname}: helper '{helper}' produced no names (renamed? extend ux_gui_inventory.py)")
+    for fam, fname in DYNAMIC_FAMILIES.items():
+        if (gui / fname).exists():
+            items[fam] = {"objectName": fam, "kind": "control-family", "files": [fname]}
+    return [items[k] for k in sorted(items)], errors
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", type=Path, default=ROOT)
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args(argv)
+    items, errors = inventory(a.root)
+    if a.json:
+        print(json.dumps({"items": items, "errors": errors}, indent=1))
+    else:
+        for it in items:
+            print(f"{it['kind']:15} {it['objectName']:40} {','.join(it['files'])}")
+        for e in errors:
+            print(e)
+        print(f"inventory: {len(items)} named objects, {len(errors)} errors")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,13 @@
+﻿# MG-309 verification 2026-11-30T17:50:15; base revision e6372543a118af25b01db88145dc710e148ffac8 plus this feature's uncommitted work; Python 3.12 checkers; ctest --preset windows-msvc-release -R "^(ux\.capability|governance\.research_register)" (no native build: design/doc-only feature per lead speed rule 2026-11-30)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac0778c3a71955abc/build/windows-msvc
+    Start 271: governance.research_register
+    Start 283: ux.capability_map_negative
+    Start 282: ux.capability_map
+1/3 Test #282: ux.capability_map ................   Passed    0.10 sec
+2/3 Test #271: governance.research_register .....   Passed    2.38 sec
+3/3 Test #283: ux.capability_map_negative .......   Passed    2.89 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   2.93 sec
+ctest exit 0

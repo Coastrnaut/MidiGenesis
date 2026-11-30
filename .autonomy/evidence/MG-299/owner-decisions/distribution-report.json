@@ -1,0 +1,35 @@
+{
+  "schema": "midigenesis.distribution-report",
+  "version": 1,
+  "status_counts": {
+    "verified": 9,
+    "not-shipped": 7,
+    "open-owner-decision": 1,
+    "pending-human-validation": 1,
+    "on-hold": 1
+  },
+  "open_owner_decisions": [
+    {
+      "id": "OD-3",
+      "claim": "DC-15",
+      "component": "Qt third-party attributions"
+    }
+  ],
+  "owner_holds": [
+    {
+      "id": "OD-4",
+      "claim": "DC-18",
+      "component": "Publication of a binary package",
+      "decided": "2026-11-30",
+      "revisit": "after MG-301, the clean Windows Sandbox install test (DC-17) and OD-1/OD-2; OD-3 (still open) must also be closed"
+    }
+  ],
+  "pending_human_validation": [
+    {
+      "claim": "DC-17",
+      "component": "Clean Windows install"
+    }
+  ],
+  "package_files": 81,
+  "problems": []
+}

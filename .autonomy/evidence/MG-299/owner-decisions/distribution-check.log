@@ -1,0 +1,7 @@
+﻿claims: 19 (verified 9, not-shipped 7, open-owner-decision 1, pending-human-validation 1, on-hold 1); package files: 81; problems: 0
+OPEN OWNER DECISIONS (distribution stays on hold until decided):
+  OD-3 (DC-15): Qt third-party attributions
+OWNER HOLDS (decided: nothing is published until revisited):
+  OD-4 (DC-18, decided 2026-11-30): Publication of a binary package; revisit: after MG-301, the clean Windows Sandbox install test (DC-17) and OD-1/OD-2; OD-3 (still open) must also be closed
+PENDING HUMAN VALIDATION (never reported as passed without evidence):
+  DC-17: Clean Windows install

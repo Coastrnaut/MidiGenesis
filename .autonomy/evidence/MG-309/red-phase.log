@@ -1,0 +1,12 @@
+﻿# MG-309 red phase (before capability map and IA document exist); source revision e6372543a118af25b01db88145dc710e148ffac8; 2026-11-30T17:14:55
+
+$ python -I scripts/ux_capability_check.py
+ERROR cannot read input: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ac0778c3a71955abc\\docs\\round3\\ux\\capability-map.md'
+exit 2
+
+$ python -I tests/scripts/test_ux_capability_check.py
+----------------------------------------------------------------------
+Ran 19 tests in 0.233s
+
+FAILED (errors=19)
+exit 1
