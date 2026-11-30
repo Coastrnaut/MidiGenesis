@@ -18,6 +18,10 @@
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/theorist.h"
 #include "midigenesis/orchestration/transition_specialist.h"
+#include "midigenesis/orchestration/form_specialist.h"
+#include "midigenesis/orchestration/genre_specialist.h"
+#include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/revision_specialist.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -305,6 +309,108 @@ int main() {
         CHECK(res.ok() && !res.candidates.empty() && res.candidates.front().outOfRange == 0);
         auto staged = fresh.state->stage(orch::transitionProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
+    }
+
+    // MG-214: form devices; a three-section plan has a review and a contrast candidate stages
+    {
+        CHECK(orch::formDeviceName(orch::FormDevice::Development) == "development");
+        auto fmPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS { ENERGY 0.3 }\nSECTION B 4 BARS { ENERGY 0.8 }\n"
+                                         "SECTION A2 4 BARS { ENERGY 0.5 }\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n");
+        CHECK(fmPlan.ok());
+        mg::mgl::Project fp;
+        fp.plan = *fmPlan.document;
+        auto fc = mg::mgl::compile(fp.plan);
+        CHECK(fc.ok());
+        fp.score = *fc.composition;
+        auto fresh = orch::CompositionState::create(fp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        const auto review = orch::analyseForm(*snap);
+        CHECK(review.error.empty() && review.sections.size() == 3 && review.climax == "B");
+        orch::FormRequest req;
+        req.device = "contrast";
+        req.section = "B";
+        req.reference = "A";
+        req.track = "LEAD";
+        req.candidates = 1;
+        auto res = orch::proposeForm(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty() && res.candidates.front().confirmed);
+        auto staged = fresh.state->stage(orch::formProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-215: artist references refused; a house review lists the tempo target and a tempo candidate stages
+    {
+        CHECK(orch::artistReference("in the style of someone").has_value());
+        auto gnPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n");
+        CHECK(gnPlan.ok());
+        mg::mgl::Project gp;
+        gp.plan = *gnPlan.document;
+        auto gc = mg::mgl::compile(gp.plan);
+        CHECK(gc.ok());
+        gp.score = *gc.composition;
+        auto fresh = orch::CompositionState::create(gp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        orch::GenreOptions go;
+        go.profile = "house";
+        const auto review = orch::analyseGenre(*snap, go);
+        CHECK(review.error.empty() && !review.targets.empty() && review.targets.front().id == "tempo" && review.targets.front().status == "missed");
+        orch::GenreRequest req;
+        req.profile = "house";
+        req.targets = {"tempo"};
+        auto res = orch::proposeGenre(*snap, req);
+        CHECK(res.ok() && res.candidates.size() == 1);
+        auto staged = fresh.state->stage(orch::genreProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-216: an independent critique of a compiled plan is bounded, honest and converts to a valid MG-281 critique
+    {
+        auto crPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n");
+        CHECK(crPlan.ok());
+        mg::mgl::Project cp;
+        cp.plan = *crPlan.document;
+        auto cc = mg::mgl::compile(cp.plan);
+        CHECK(cc.ok());
+        cp.score = *cc.composition;
+        const auto snap = orch::buildSnapshot(cp, {}, 1, 0);
+        orch::CriticOptions co;
+        co.flagThreshold = 0.05;
+        const auto report = orch::critique(orch::criticInputFrom(snap), co);
+        CHECK(report.error.empty() && report.findings.size() <= orch::kMaxCriticFindings);
+        for (const auto& f : report.findings) CHECK(!orch::claimsListening(f.text) && f.bar >= 1);
+        CHECK(mg::evo::critiqueFromJson(mg::evo::critiqueToJson(orch::toCritique(report))).ok());
+    }
+
+    // MG-217: critic findings of a compiled plan produce a bounded revision result whose first patch stages
+    {
+        auto rvPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n");
+        CHECK(rvPlan.ok());
+        mg::mgl::Project rp;
+        rp.plan = *rvPlan.document;
+        auto rc = mg::mgl::compile(rp.plan);
+        CHECK(rc.ok());
+        rp.score = *rc.composition;
+        auto fresh = orch::CompositionState::create(rp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        orch::CriticOptions co;
+        co.flagThreshold = 0.05;
+        const auto report = orch::critique(orch::criticInputFrom(*snap), co);
+        CHECK(report.error.empty());
+        const auto res = orch::proposeRevisions(*snap, report);
+        CHECK(res.candidates.size() <= 4 * 2);
+        if (res.ok()) {
+            auto staged = fresh.state->stage(orch::revisionProposal(*snap, res.candidates.front()));
+            CHECK(staged.ok());
+        } else {
+            CHECK(res.error.code == "orch.revision.infeasible" || res.error.code == "orch.revision.no_findings");
+        }
     }
 
     std::printf("orchestration_check: OK\n");

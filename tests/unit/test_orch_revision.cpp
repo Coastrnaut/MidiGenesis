@@ -1,0 +1,348 @@
+// MG-217 revision specialist: minimal bar-window patches for independent-critic findings (regenerate_phrase with the
+// planned engine and a new seed), private dry runs with the MG-202 lock invariant, reduced finding deviation,
+// rejection of guarded-objective regressions, Pareto comparison of variants, exact change reports, locked and
+// user-protected material untouched, proposals through the MG-202 state. Fixtures are original inline MGL plans
+// (PPQ 96, 4/4 = 384 ticks per bar). The oracle in this file re-localizes the finding's metric and recounts unchanged
+// notes and objective values independently.
+#include <QtTest>
+
+#include <algorithm>
+#include <cmath>
+#include <map>
+#include <set>
+#include <string>
+#include <tuple>
+#include <vector>
+
+#include "midigenesis/analysis/localization.h"
+#include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/ranking.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/revision_specialist.h"
+#include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/state.h"
+
+using namespace mg;
+namespace mgl = mg::mgl;
+namespace orch = mg::orch;
+
+namespace {
+std::string describe(const std::vector<mgl::Diagnostic>& ds) {
+    std::string s;
+    for (const auto& d : ds) s += mgl::formatDiagnostic(d) + " [" + d.path + "]\n";
+    return s;
+}
+mgl::Project projectFrom(const std::string& text) {
+    auto r = mgl::parseText(text);
+    if (!r.ok()) qFatal("parse: %s", describe(r.diagnostics).c_str());
+    mgl::Project p;
+    p.plan = *r.document;
+    auto c = mgl::compile(p.plan);
+    if (!c.ok()) qFatal("compile: %s", describe(c.diagnostics).c_str());
+    p.score = *c.composition;
+    return p;
+}
+const char* kFixture =
+    "MGL 1\nCOMPOSITION \"Revision fixture\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { C | Am | F | G }\n"
+    "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n";
+std::unique_ptr<orch::CompositionState> makeState(mgl::Project p) {
+    auto r = orch::CompositionState::create(std::move(p));
+    if (!r.ok()) qFatal("create: %s", r.error.message.c_str());
+    return std::move(r.state);
+}
+void approveLock(orch::CompositionState& st, const orch::LockEdit& e) {
+    auto req = orch::requestOn(*st.current(), "user", orch::ChangeKind::LockUpdate);
+    req.lockEdits = {e};
+    auto s = st.stage(req);
+    if (!s.ok()) qFatal("lock: %s", s.error.message.c_str());
+    if (!st.approve({s.pending->id, s.pending->baseRevision, "user"}).ok()) qFatal("lock approve");
+}
+const Track* track(const Composition& c, const std::string& name) {
+    for (const auto& t : c.tracks)
+        if (t.name == name) return &t;
+    return nullptr;
+}
+orch::CriticReport criticOf(const orch::Snapshot& s) {
+    orch::CriticOptions o;
+    o.flagThreshold = 0.05;
+    return orch::critique(orch::criticInputFrom(s), o);
+}
+std::string why(const orch::RevisionResult& r) {
+    std::string s = r.error.code + " " + r.error.message;
+    for (const auto& d : r.skipped) s += "\n  skip " + d.findingId + ": " + d.reason;
+    for (const auto& d : r.rejected) s += "\n  reject " + d.findingId + " " + d.candidate + ": " + d.reason;
+    return s;
+}
+using Key = std::tuple<Tick, int, Tick, int>;
+// Oracle: notes outside (track, [ws, we)) unchanged.
+bool outsideUnchanged(const Composition& a, const Composition& b, const std::string& trk, Tick ws, Tick we) {
+    for (std::size_t i = 0; i < a.tracks.size(); ++i) {
+        std::vector<Key> x, y;
+        for (const auto& n : a.tracks[i].notes)
+            if (a.tracks[i].name != trk || n.start < ws || n.start >= we) x.push_back({n.start, n.pitch, n.duration, n.velocity});
+        for (const auto& n : b.tracks[i].notes)
+            if (b.tracks[i].name != trk || n.start < ws || n.start >= we) y.push_back({n.start, n.pitch, n.duration, n.velocity});
+        std::sort(x.begin(), x.end());
+        std::sort(y.begin(), y.end());
+        if (x != y) return false;
+    }
+    return true;
+}
+std::optional<double> sliceDeviation(const Composition& c, const std::string& metric, int bar0, int bars) {
+    analysis::LocalizationOptions lo;
+    lo.kinds = {analysis::SliceKind::Bar};
+    auto loc = analysis::localizeMetric(c, metric, lo);
+    if (!loc) return std::nullopt;
+    for (const auto& s : loc->slices)
+        if (s.startBar == bar0 && s.endBar == bar0 + bars && !s.unknown) return s.deviation;
+    return std::nullopt;
+}
+std::optional<double> metricValue(const Composition& c, const std::string& id) {
+    for (const auto& v : analysis::computeAllMetrics(c))
+        if (v.id == id && !v.unknown) return v.value;
+    return std::nullopt;
+}
+}  // namespace
+
+class TestOrchRevision : public QObject {
+    Q_OBJECT
+private slots:
+    void roleProfile();
+    void minimalPatches();
+    void reportsChanges();
+    void rejectsRegressions();
+    void lockedUntouched();
+    void protectedAndTrackWide();
+    void deterministic();
+    void badRequests();
+    void proposalThroughState();
+};
+
+void TestOrchRevision::roleProfile() {
+    const auto* p = orch::findRoleProfile("revision_specialist");
+    QVERIFY(p && p->proposesChanges);
+}
+
+void TestOrchRevision::minimalPatches() {
+    auto st = makeState(projectFrom(kFixture));
+    const auto s = st->current();
+    const auto crit = criticOf(*s);
+    QVERIFY2(!crit.findings.empty(), crit.summary.c_str());
+    const auto res = orch::proposeRevisions(*s, crit);
+    QVERIFY2(res.ok() && !res.candidates.empty(), why(res).c_str());
+    for (const auto& cand : res.candidates) {
+        QCOMPARE(cand.transaction.ops.size(), std::size_t(1));
+        QCOMPARE(cand.transaction.ops.front().kind, mgl::TxOpKind::RegeneratePhrase);
+        QCOMPARE(cand.transaction.ops.front().track, cand.track);
+        mgl::Project copy = s->project;
+        auto rec = mgl::applyTransaction(copy, cand.transaction);
+        QVERIFY2(rec.ok, describe(rec.diagnostics).c_str());
+        const Tick ws = (cand.bar - 1) * 384, we = (cand.bar - 1 + cand.bars) * 384;
+        QVERIFY(outsideUnchanged(s->project.score, copy.score, cand.track, ws, we));
+        const auto dev = sliceDeviation(copy.score, cand.metric, cand.bar - 1, cand.bars);
+        QVERIFY(dev.has_value());
+        QVERIFY(std::abs(*dev - cand.deviationAfter) < 1e-3);
+        QVERIFY(std::abs(*dev) < std::abs(cand.deviationBefore));
+        for (const auto& t : copy.plan.tracks) {  // the plan's engines are unchanged by a regeneration
+            const auto* o = [&]() -> const mgl::TrackStmt* {
+                for (const auto& x : s->project.plan.tracks)
+                    if (x.name == t.name) return &x;
+                return nullptr;
+            }();
+            QVERIFY(o && o->engine == t.engine);
+        }
+    }
+    for (std::size_t i = 1; i < res.candidates.size(); ++i) QVERIFY(res.candidates[i - 1].front <= res.candidates[i].front);
+}
+
+void TestOrchRevision::reportsChanges() {
+    auto st = makeState(projectFrom(kFixture));
+    const auto s = st->current();
+    const auto res = orch::proposeRevisions(*s, criticOf(*s));
+    QVERIFY2(res.ok(), why(res).c_str());
+    for (const auto& cand : res.candidates) {
+        mgl::Project copy = s->project;
+        QVERIFY(mgl::applyTransaction(copy, cand.transaction).ok);
+        const auto d = mgl::diffProjects(s->project, copy);
+        QCOMPARE(cand.notesAdded, static_cast<int>(d.notesAdded.size()));
+        QCOMPARE(cand.notesRemoved, static_cast<int>(d.notesRemoved.size()));
+        QCOMPARE(cand.notesModified, static_cast<int>(d.notesModified.size()));
+        QVERIFY(cand.notesAdded + cand.notesRemoved + cand.notesModified > 0);
+        QVERIFY(cand.rationale.find(cand.findingId) != std::string::npos);
+    }
+}
+
+void TestOrchRevision::rejectsRegressions() {
+    auto st = makeState(projectFrom(kFixture));
+    const auto s = st->current();
+    const auto crit = criticOf(*s);
+    const auto free = orch::proposeRevisions(*s, crit);
+    QVERIFY2(free.ok(), why(free).c_str());
+    // find a metric that the first accepted variant changes, then pin it to its current value with zero tolerance
+    const auto& cand = free.candidates.front();
+    mgl::Project copy = s->project;
+    QVERIFY(mgl::applyTransaction(copy, cand.transaction).ok);
+    std::string pinned;
+    double v0 = 0;
+    for (const char* id : {"pitch.range_semitones", "melody.stepwise_ratio", "rhythm.syncopation", "texture.polyphony_mean", "melody.leap_recovery",
+                           "interval.gap_fill", "harmony.chord_tone_ratio", "rhythm.accent_alignment"}) {
+        const auto a = metricValue(s->project.score, id), b = metricValue(copy.score, id);
+        if (a && b && std::abs(*a - *b) > 0.01) {
+            pinned = id;
+            v0 = *a;
+            break;
+        }
+    }
+    QVERIFY2(!pinned.empty(), "no metric changed");
+    orch::RevisionRequest req;
+    req.findings = {cand.findingId};
+    analysis::Objective o;
+    o.metricId = pinned;
+    o.sense = analysis::ObjectiveSense::Target;
+    o.low = v0;
+    o.high = v0;
+    req.constraints.objectives = {o};
+    req.constraints.maxRegression = 0.0;
+    const auto guarded = orch::proposeRevisions(*s, crit, req);
+    // the same seed is tried and rejected for the regression; every accepted variant keeps the pinned metric
+    bool sawRegression = std::any_of(guarded.rejected.begin(), guarded.rejected.end(), [&](const orch::RevisionRejection& r) {
+        return r.candidate == "seed " + std::to_string(cand.seed) && r.reason.find("regresses " + pinned) != std::string::npos;
+    });
+    QVERIFY2(sawRegression, why(guarded).c_str());
+    for (const auto& c : guarded.candidates) {
+        mgl::Project g = s->project;
+        QVERIFY(mgl::applyTransaction(g, c.transaction).ok);
+        QVERIFY(std::abs(*metricValue(g.score, pinned) - v0) < 1e-6);
+    }
+}
+
+void TestOrchRevision::lockedUntouched() {
+    auto st = makeState(projectFrom(kFixture));
+    const auto s0 = st->current();
+    const auto free = orch::proposeRevisions(*s0, criticOf(*s0));
+    QVERIFY2(free.ok(), why(free).c_str());
+    const auto& first = free.candidates.front();
+    // lock one note inside the first variant's window
+    StableId id = 0;
+    for (const auto& n : track(s0->project.score, first.track)->notes)
+        if (id == 0 && n.start >= (first.bar - 1) * 384 && n.start < (first.bar - 1 + first.bars) * 384) id = n.id;
+    QVERIFY(id != 0);
+    orch::LockEdit e;
+    e.target = orch::LockTarget::Note;
+    e.noteId = id;
+    approveLock(*st, e);
+    const auto s = st->current();
+    const Note lockedNote = *std::find_if(track(s->project.score, first.track)->notes.begin(), track(s->project.score, first.track)->notes.end(),
+                                          [&](const Note& n) { return n.id == id; });
+    const auto res = orch::proposeRevisions(*s, criticOf(*s));
+    for (const auto& cand : res.candidates) {
+        mgl::Project copy = s->project;
+        QVERIFY(mgl::applyTransaction(copy, cand.transaction).ok);
+        QVERIFY(orch::lockViolations(s->project.score, copy.score).empty());
+        const auto& notes = track(copy.score, first.track)->notes;
+        QVERIFY(std::find(notes.begin(), notes.end(), lockedNote) != notes.end());
+    }
+    if (!res.candidates.empty()) {
+        auto staged = st->stage(orch::revisionProposal(*s, res.candidates.front()));
+        QVERIFY(staged.ok());
+        auto c = st->approve({staged.pending->id, staged.pending->baseRevision, "user"});
+        QVERIFY(c.ok());
+        const auto& notes = track(c.snapshot->project.score, first.track)->notes;
+        QVERIFY(std::find(notes.begin(), notes.end(), lockedNote) != notes.end());
+    }
+    // a locked track is never revised
+    auto st2 = makeState(projectFrom(kFixture));
+    orch::LockEdit t;
+    t.target = orch::LockTarget::Track;
+    t.name = first.track;
+    approveLock(*st2, t);
+    const auto r2 = orch::proposeRevisions(*st2->current(), criticOf(*st2->current()));
+    for (const auto& cand : r2.candidates) QVERIFY(cand.track != first.track);
+}
+
+void TestOrchRevision::protectedAndTrackWide() {
+    auto st = makeState(projectFrom(kFixture));
+    const auto s = st->current();
+    const auto crit = criticOf(*s);
+    orch::RevisionRequest req;
+    req.maxFindings = 16;
+    req.constraints.protectTracks = {"LEAD", "BASS"};
+    const auto res = orch::proposeRevisions(*s, crit, req);
+    QCOMPARE(res.error.code, std::string("orch.revision.infeasible"));
+    QVERIFY(res.candidates.empty());
+    QVERIFY(std::any_of(res.skipped.begin(), res.skipped.end(), [](const orch::RevisionRejection& r) { return r.reason.find("protected") != std::string::npos; }));
+    for (const auto& f : crit.findings)
+        if (f.kind == "track") {
+            orch::RevisionRequest one;
+            one.findings = {f.id};
+            const auto r = orch::proposeRevisions(*s, crit, one);
+            QVERIFY(!r.skipped.empty() && r.skipped.front().reason.find("track-wide") != std::string::npos);
+            break;
+        }
+}
+
+void TestOrchRevision::deterministic() {
+    auto st = makeState(projectFrom(kFixture));
+    const auto s = st->current();
+    const auto crit = criticOf(*s);
+    const auto a = orch::proposeRevisions(*s, crit), b = orch::proposeRevisions(*s, crit);
+    QCOMPARE(a.candidates.size(), b.candidates.size());
+    for (std::size_t i = 0; i < a.candidates.size(); ++i) {
+        QCOMPARE(a.candidates[i].id, b.candidates[i].id);
+        QCOMPARE(mgl::transactionToJson(a.candidates[i].transaction).dump(), mgl::transactionToJson(b.candidates[i].transaction).dump());
+    }
+    QVERIFY(a.candidates.size() <= 4 * 2);
+}
+
+void TestOrchRevision::badRequests() {
+    auto st = makeState(projectFrom(kFixture));
+    const auto s = st->current();
+    const auto crit = criticOf(*s);
+    auto code = [&](orch::RevisionRequest r) { return orch::proposeRevisions(*s, crit, r).error.code; };
+    orch::RevisionRequest r;
+    r.maxFindings = 0;
+    QCOMPARE(code(r), std::string("orch.revision.bad_request"));
+    r = {};
+    r.candidatesPerFinding = 9;
+    QCOMPARE(code(r), std::string("orch.revision.bad_request"));
+    r = {};
+    r.findings = {"no-such-finding"};
+    QCOMPARE(code(r), std::string("orch.revision.bad_request"));
+    r = {};
+    r.constraints.maxRegression = -0.1;
+    QCOMPARE(code(r), std::string("orch.revision.bad_request"));
+    r = {};
+    analysis::Objective o;
+    o.metricId = "no.such_metric";
+    r.constraints.objectives = {o};
+    QCOMPARE(code(r), std::string("orch.revision.bad_request"));
+    orch::CriticReport empty = crit;
+    empty.findings.clear();
+    QCOMPARE(orch::proposeRevisions(*s, empty).error.code, std::string("orch.revision.no_findings"));
+    orch::CriticReport failed;
+    failed.error = "orch.critic.bad_options";
+    QCOMPARE(orch::proposeRevisions(*s, failed).error.code, std::string("orch.revision.bad_request"));
+}
+
+void TestOrchRevision::proposalThroughState() {
+    auto st = makeState(projectFrom(kFixture));
+    const auto before = st->current();
+    const auto res = orch::proposeRevisions(*before, criticOf(*before));
+    QVERIFY2(res.ok(), why(res).c_str());
+    const auto prop = orch::revisionProposal(*before, res.candidates.front());
+    QCOMPARE(prop.author, std::string("revision_specialist"));
+    QVERIFY(!prop.rationale.empty());
+    auto s = st->stage(prop);
+    QVERIFY(s.ok());
+    QCOMPARE(st->current().get(), before.get());
+    auto c = st->approve({s.pending->id, s.pending->baseRevision, "user"});
+    QVERIFY(c.ok());
+    mgl::Project copy = before->project;
+    QVERIFY(mgl::applyTransaction(copy, res.candidates.front().transaction).ok);
+    QCOMPARE(mgl::revisionOf(copy), c.snapshot->contentRevision);
+}
+
+QTEST_GUILESS_MAIN(TestOrchRevision)
+#include "test_orch_revision.moc"
