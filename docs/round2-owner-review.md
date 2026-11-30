@@ -85,6 +85,14 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-169 (Secure API credentials): divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).
 - MG-170 (Endpoint policy): divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).
 - MG-171 (Network consent): divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).
+- MG-172 (Provider settings): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-173 (Structured outputs): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-174 (Strict tool use): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-175 (Streaming and cancellation): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-182 (MCP protocol research): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-183 (Tool registry): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-184 (MCP stdio transport): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-185 (Workspace sessions): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-222 (Constrained melody search): divergence: MG-145..221 pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
 - MG-223 (Motivic transformation library): divergence: MG-145..221 pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
 - MG-224 (Phrase architecture): divergence: MG-145..221 pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
@@ -104,6 +112,8 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-238 (Dynamical systems research): divergence: Developed in a parallel agent worktree; one clean merged-main gate (MG-240) records MG-238..240.
 - MG-239 (Reaction-diffusion and automata): divergence: Developed in a parallel agent worktree; one clean merged-main gate (MG-240) records MG-238..240.
 - MG-240 (Graph-based composition): divergence: Developed in a parallel agent worktree; one clean merged-main gate (MG-240) records MG-238..240.
+- MG-250 (Genre profiles): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-251 (Arrangement template catalog): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 - MG-257 (Metric baseline audit): divergence: Independent of pending MG-142..MG-256: analysis-only additions in mg_core (metric registry and families); baseline 39 metrics frozen and unchanged (core.metric_baseline, benchmark.round1_baseline).
 - MG-258 (Pitch statistics): divergence: Independent of pending MG-142..MG-256: analysis-only additions in mg_core (metric registry and families); baseline 39 metrics frozen and unchanged (core.metric_baseline, benchmark.round1_baseline).
 - MG-259 (Interval descriptors): divergence: Independent of pending MG-142..MG-256: analysis-only additions in mg_core (metric registry and families); baseline 39 metrics frozen and unchanged (core.metric_baseline, benchmark.round1_baseline).
@@ -122,5 +132,7 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-270 (Originality and diversity): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
 - MG-271 (Prompt and structure adherence): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
 - MG-272 (Metric localization): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-288 (Musical regression library): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
+- MG-289 (Performance profiling): divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main.
 
-Totals: 6 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 69 recorded decision(s).
+Totals: 6 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 81 recorded decision(s).
