@@ -91,6 +91,8 @@ public:
         s.cacheCreationTokens = r.usage.cacheCreationInputTokens;
         s.cacheReadTokens = r.usage.cacheReadInputTokens;
         s.reasoningTokens = r.usage.reasoningTokens;
+        // A zero cannot be told apart from an absent count (the Claude Messages API reports no separate reasoning count).
+        s.reasoningReported = r.usage.reasoningTokens > 0;
         if (!r.ok) {
             s.failureKind = q(mg::ai::failureKindName(r.failure.kind));
             s.failureCode = redact_(q(r.failure.code));
@@ -346,6 +348,7 @@ void runLocalSection(const SmokeConfig& cfg, const QString& runDir, ProviderSect
     std::atomic<bool> cancel{false};
     const auto listing = mg::qt::listCompatibleModels(listCfg, cancel);
     sec.listingAttempted = true;
+    sec.listingsSent = 1;
     sec.listingOk = listing.ok;
     sec.listingMs = listing.elapsedMs;
     for (const auto& m : listing.models) sec.listedIds << m;
@@ -410,6 +413,7 @@ QJsonObject sendJson(const SendRecord& s) {
                        {"cache_creation_input_tokens", s.cacheCreationTokens},
                        {"cache_read_input_tokens", s.cacheReadTokens},
                        {"reasoning_tokens", s.reasoningTokens},
+                       {"reasoning_tokens_reported", s.reasoningReported},
                        {"failure_kind", s.failureKind},
                        {"failure_code", s.failureCode},
                        {"failure_status", s.failureStatus},
@@ -521,7 +525,7 @@ void sectionMarkdown(QStringList& md, const QString& title, const ProviderSectio
                       .arg(s.outputTokens)
                       .arg(s.cacheCreationTokens)
                       .arg(s.cacheReadTokens)
-                      .arg(s.reasoningTokens)
+                      .arg(s.reasoningReported ? QString::number(s.reasoningTokens) : QString("not reported"))
                       .arg(s.failure.isEmpty() ? "-" : s.failure, s.cost);
         md << "";
     }

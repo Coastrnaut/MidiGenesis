@@ -110,6 +110,7 @@ struct SendRecord {
     QString stopReason;
     bool usageReported = false;
     qint64 inputTokens = 0, outputTokens = 0, cacheCreationTokens = 0, cacheReadTokens = 0, reasoningTokens = 0;
+    bool reasoningReported = false;  // false: no separate reasoning count was reported (not "zero reasoning")
     QString failureKind, failureCode, failure;
     int failureStatus = 0;
     QString contentSha256;
