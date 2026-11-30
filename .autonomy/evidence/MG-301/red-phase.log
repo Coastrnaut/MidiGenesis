@@ -74,7 +74,7 @@ in test_report_makes_no_quality_claim
     return io.open(self, mode, buffering, encoding, errors, newline)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 FileNotFoundError: [Errno 2] No such file or directory: 
-'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg_final_rec_7vhh2z0c\\repo\\docs\\release\\final-reconciliation.md'
+'%USERPROFILE%\\AppData\\Local\\Temp\\mg_final_rec_7vhh2z0c\\repo\\docs\\release\\final-reconciliation.md'
 
 ======================================================================
 ERROR: test_tool_is_offline_and_never_publishes (__main__.FinalReconcileTest.test_tool_is_offline_and_never_publishes)
@@ -321,7 +321,7 @@ Traceback (most recent call last):
 in test_missing_plan
     self.assertIn("autocreator.md", r.stdout + r.stderr)
 AssertionError: 'autocreator.md' not found in 
-"C:\\Users\\rpanc\\AppData\\Local\\Programs\\Python\\Python312\\python.exe: can't open file 
+"%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python312\\python.exe: can't open file 
 'C:\\\\GIT\\\\MidiGenesis\\\\.claude\\\\worktrees\\\\agent-a075d02b55462b8f2\\\\scripts\\\\final_reconcile.py': [Errno 
 2] No such file or directory\n"
 
@@ -704,7 +704,7 @@ Traceback (most recent call last):
   File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 404, 
 in test_unreadable_ledger
     self.assertIn("ledger", (r.stdout + r.stderr).lower())
-AssertionError: 'ledger' not found in "c:\\users\\rpanc\\appdata\\local\\programs\\python\\python312\\python.exe: 
+AssertionError: 'ledger' not found in "%USERPROFILE%\\appdata\\local\\programs\\python\\python312\\python.exe: 
 can't open file 
 'c:\\\\git\\\\midigenesis\\\\.claude\\\\worktrees\\\\agent-a075d02b55462b8f2\\\\scripts\\\\final_reconcile.py': [errno 
 2] no such file or directory\n"
