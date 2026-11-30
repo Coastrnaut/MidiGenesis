@@ -14,6 +14,7 @@
 #include "document.h"
 #include "midigenesis/orchestration/workbench.h"
 
+class QComboBox;
 class QLabel;
 class QLineEdit;
 class QListWidget;
@@ -63,6 +64,7 @@ public:
     QSpinBox* reviseTransposeBox() const { return reviseTranspose_; }
     QSpinBox* reviseProgramBox() const { return reviseProgram_; }
     QSpinBox* reviseSeedBox() const { return reviseSeed_; }
+    QComboBox* reviseMuteBox() const { return reviseMute_; }  // 0 unchanged, 1 on, 2 off
 
     // Tools and roles tabs
     QTableWidget* toolTable() const { return toolTable_; }
@@ -87,6 +89,7 @@ private:
     QPushButton *loadBtn_, *generateBtn_, *compareBtn_, *approveBtn_, *auditionCandBtn_, *auditionCurBtn_, *reviseBtn_, *removeOpBtn_;
     QSpinBox *seed_, *reviseOp_, *reviseBar_, *reviseVelocity_, *reviseTranspose_, *reviseProgram_, *reviseSeed_;
     QLineEdit *reviseChords_, *toolFilter_;
+    QComboBox* reviseMute_;
     QListWidget *proposalList_, *roleList_;
     QPlainTextEdit* opsView_;
     QTableWidget* toolTable_;

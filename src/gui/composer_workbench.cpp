@@ -1,6 +1,7 @@
 // Composer workbench panel (MG-293). See composer_workbench.h.
 #include "composer_workbench.h"
 
+#include <QComboBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -159,7 +160,10 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::PreviewPlayer* pla
     form->addRow(tr("Velocity offset"), reviseVelocity_);
     form->addRow(tr("Transpose"), reviseTranspose_);
     form->addRow(tr("Program"), reviseProgram_);
+    reviseMute_ = named(new QComboBox(props), "wbReviseMute", tr("Revised mute"));
+    reviseMute_->addItems({tr("unchanged"), tr("mute"), tr("unmute")});
     form->addRow(tr("Seed"), reviseSeed_);
+    form->addRow(tr("Mute"), reviseMute_);
     prl->addLayout(form);
     auto* revRow = new QHBoxLayout;
     reviseBtn_ = named(new QPushButton(tr("Apply revision"), props), "wbRevise", tr("Apply revision to the selected proposal"));
@@ -438,6 +442,7 @@ void ComposerWorkbench::reviseFromForm() {
     if (reviseTranspose_->value() != reviseTranspose_->minimum()) r.transpose = reviseTranspose_->value();
     if (reviseProgram_->value() != reviseProgram_->minimum()) r.program = reviseProgram_->value();
     if (reviseSeed_->value() > 0) r.seed = static_cast<std::uint64_t>(reviseSeed_->value());
+    if (reviseMute_->currentIndex() > 0) r.mute = reviseMute_->currentIndex() == 1;
     reviseSelected(r);
 }
 

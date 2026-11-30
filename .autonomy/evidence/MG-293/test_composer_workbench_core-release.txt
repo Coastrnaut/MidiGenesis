@@ -1,0 +1,16 @@
+********* Start testing of TestComposerWorkbenchCore *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestComposerWorkbenchCore::initTestCase()
+PASS   : TestComposerWorkbenchCore::loadStoresPlanAndMatchesCompiler()
+PASS   : TestComposerWorkbenchCore::invalidPlanRefused()
+PASS   : TestComposerWorkbenchCore::fingerprintIsRevision()
+PASS   : TestComposerWorkbenchCore::lockDigestTracksLocks()
+PASS   : TestComposerWorkbenchCore::proposalsOfflineDeterministicAndLockFree()
+PASS   : TestComposerWorkbenchCore::previewDoesNotMutateAndMatchesOracle()
+PASS   : TestComposerWorkbenchCore::reviseRules()
+PASS   : TestComposerWorkbenchCore::revisedOntoLockedChordRefused()
+PASS   : TestComposerWorkbenchCore::approvalGate()
+PASS   : TestComposerWorkbenchCore::noPlan()
+PASS   : TestComposerWorkbenchCore::cleanupTestCase()
+Totals: 12 passed, 0 failed, 0 skipped, 0 blacklisted, 75ms
+********* Finished testing of TestComposerWorkbenchCore *********

@@ -6,6 +6,7 @@
 // fingerprints recorded before each step. Plans are original (tests/fixtures/mgl/workbench/plan.mgl).
 #include <QAbstractButton>
 #include <QAction>
+#include <QComboBox>
 #include <QDockWidget>
 #include <QElapsedTimer>
 #include <QFile>
@@ -42,7 +43,7 @@ namespace {
 QString fixtureText() {
     QFile f(QStringLiteral(MG_FIXTURE_DIR) + "/mgl/workbench/plan.mgl");
     if (!f.open(QIODevice::ReadOnly)) qFatal("fixture missing");
-    return QString::fromUtf8(f.readAll());
+    return QString::fromUtf8(f.readAll()).remove(QLatin1Char('\r'));  // checkout may use CRLF
 }
 MainWindow::Options opts(QTemporaryDir& d) {
     MainWindow::Options o;
@@ -95,12 +96,12 @@ void TestComposerWorkbench::dockAndAccessibility() {
     for (auto* c : w.composerWorkbench()->findChildren<QWidget*>()) {
         const bool interactive = qobject_cast<QAbstractButton*>(c) || qobject_cast<QLineEdit*>(c) || qobject_cast<QSpinBox*>(c) ||
                                  qobject_cast<QListWidget*>(c) || qobject_cast<QTableWidget*>(c) || qobject_cast<QTreeWidget*>(c) ||
-                                 qobject_cast<QPlainTextEdit*>(c) || qobject_cast<QTabWidget*>(c);
+                                 qobject_cast<QPlainTextEdit*>(c) || qobject_cast<QTabWidget*>(c) || qobject_cast<QComboBox*>(c);
         if (!interactive || c->objectName().startsWith("qt_")) continue;
         auto* p = c->parentWidget();
         bool internal = false;  // part of a composite Qt widget (e.g. the table corner button)
         for (; p && p != w.composerWorkbench(); p = p->parentWidget())
-            if (qobject_cast<QTableWidget*>(p) || qobject_cast<QTreeWidget*>(p) || qobject_cast<QListWidget*>(p) || qobject_cast<QSpinBox*>(p) || qobject_cast<QTabBar*>(p)) internal = true;
+            if (qobject_cast<QTableWidget*>(p) || qobject_cast<QTreeWidget*>(p) || qobject_cast<QListWidget*>(p) || qobject_cast<QSpinBox*>(p) || qobject_cast<QTabBar*>(p) || qobject_cast<QComboBox*>(p)) internal = true;
         if (internal) continue;
         ++controls;
         QVERIFY2(c->objectName().startsWith("wb"), qPrintable(c->metaObject()->className() + QString(" '") + c->objectName() + "'"));
@@ -339,6 +340,22 @@ void TestComposerWorkbench::reviseFormDiscardsPreview() {
     QTest::mouseClick(wbp.reviseButton(), Qt::LeftButton);
     QCOMPARE(wbp.lastError(), QStringLiteral("workbench.revise.not_applicable"));
     wbp.reviseSeedBox()->setValue(0);
+    // mute through the form: refused on a revise_chord op, accepted on the expression proposal's adjust_track op
+    wbp.reviseMuteBox()->setCurrentIndex(1);
+    QTest::mouseClick(wbp.reviseButton(), Qt::LeftButton);
+    QCOMPARE(wbp.lastError(), QStringLiteral("workbench.revise.not_applicable"));
+    {
+        const int expr = rowOfRole(wbp, "expression_specialist");
+        QVERIFY(expr >= 0);
+        wbp.selectProposal(expr);
+        wbp.reviseOpBox()->setValue(0);
+        QTest::mouseClick(wbp.reviseButton(), Qt::LeftButton);
+        QVERIFY(wbp.lastError().isEmpty());
+        QVERIFY(wbp.proposals()[static_cast<std::size_t>(expr)].transaction.ops[0].mute.value_or(false));
+        QCOMPARE(dump(doc->comp()), before);
+        wbp.reviseMuteBox()->setCurrentIndex(0);
+        wbp.selectProposal(row);
+    }
     QVERIFY(wbp.compareSelected());
     QVERIFY(wbp.approveSelected());
     QVERIFY(doc->comp().metadata.at(wb::kPlanMetadataKey).find("Em") != std::string::npos);
