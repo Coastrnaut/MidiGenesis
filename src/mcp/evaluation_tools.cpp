@@ -1,0 +1,562 @@
+// MG-192 evaluation tools (contract: specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md).
+// Read-only evaluation of an opened project or candidate: the hard gate, the symbolic metric vector (registry descriptors,
+// confidence, unknown flags, style interpretation against the MG-273 calibrated band or the MG-261 advisory table), localized
+// diagnoses (MG-272), metric-by-metric comparison with an optional dominance relation on stated objectives (MG-276, MG-274), and
+// sensitivity sweeps (MG-273). Measuring tools first validate the score and refuse a structurally invalid one; every measuring
+// result carries a fixed assessment record stating that no aesthetic judgement is made. Unknown metric values are reported
+// without a value (never as zero). Nothing in the session changes. Toolservice layer: no Qt, no I/O.
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/evaluation_view.h"
+#include "midigenesis/analysis/localization.h"
+#include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/ranking.h"
+#include "midigenesis/core/validate.h"
+#include "midigenesis/mcp/music_tools.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mcp/workspace.h"
+#include "music_context.h"
+#include "tool_support.h"
+
+namespace mg::mcp {
+
+namespace {
+
+using namespace support;
+
+constexpr const char* kStatement =
+    "Metric values are estimates of measurable properties with stated confidence; they are not judgements of musical quality.";
+constexpr std::size_t kMaxDiagnostics = 200;
+constexpr std::size_t kMaxRows = 200;
+constexpr std::size_t kMaxNoteIds = 64;
+
+Json assessment() {
+    Json a = Json::object();
+    a["aesthetic_judgement"] = Json(false);
+    a["statement"] = Json(kStatement);
+    return a;
+}
+
+Json assessmentSchema() {
+    return parse(R"({"type":"object","required":["aesthetic_judgement","statement"],"properties":{
+      "aesthetic_judgement":{"type":"boolean","enum":[false]},"statement":{"type":"string"}}})");
+}
+
+Json finite(double v) { return Json(std::isfinite(v) ? v : 0.0); }
+
+// FR-006: a score with structural validation errors is refused before any figure is computed.
+std::optional<ToolOutcome> invalidScore(const Composition& c) {
+    const auto d = validateComposition(c);
+    if (!hasErrors(d)) return std::nullopt;
+    std::string msg;
+    int shown = 0;
+    for (const auto& x : d) {
+        if (x.severity != Severity::Error) continue;
+        if (shown++ == 3) break;
+        msg += (msg.empty() ? "" : "; ") + x.code + " (" + x.message + ")";
+    }
+    return fail("mcp.evaluate.invalid_score", clip("the score is structurally invalid and is not measured: " + msg));
+}
+
+// Resolves the target; `candidateKey` names the argument holding the candidate id (default candidate_id).
+Result<Target> targetOf(const Json& a, ToolContext& ctx, const char* candidateKey = "candidate_id") {
+    Json t = Json::object();
+    t["session_id"] = a["session_id"];
+    t["project_id"] = a["project_id"];
+    if (a.contains(candidateKey)) t["candidate_id"] = a[candidateKey];
+    return resolveTarget(t, ctx);
+}
+
+bool symbolic(const analysis::MetricSpec* s) { return s && s->family != "audio"; }
+
+const analysis::CalibrationProfile* calibration() {
+    static const std::optional<analysis::CalibrationProfile> p = [] () -> std::optional<analysis::CalibrationProfile> {
+        auto r = analysis::calibrateMetrics(analysis::syntheticCalibrationSet());
+        if (!r.ok()) return std::nullopt;
+        return r.value();
+    }();
+    return p ? &*p : nullptr;
+}
+
+bool knownStyle(const std::string& style) {
+    const auto names = analysis::styleNames();
+    if (std::find(names.begin(), names.end(), style) != names.end()) return true;
+    const auto* p = calibration();
+    return p && std::find(p->styles.begin(), p->styles.end(), style) != p->styles.end();
+}
+
+Json targetSchema(bool withCandidate = true) {
+    Json s = objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)}}, {"session_id", "project_id"});
+    if (withCandidate) s["properties"]["candidate_id"] = parse(kCandidateIdSchema);
+    return s;
+}
+
+Json idsSchema() {
+    Json s = Json::object();
+    s["type"] = Json("array");
+    s["minItems"] = Json(1);
+    s["maxItems"] = Json(64);
+    s["items"] = stringSchema(1, 64, "registered metric id (see metrics.catalog)", "^[a-z][a-z0-9_.]{0,63}$");
+    return s;
+}
+
+std::optional<ToolOutcome> checkIds(const Json& a) {
+    if (!a.contains("ids")) return std::nullopt;
+    const auto& ids = a["ids"].asArray();
+    for (std::size_t i = 0; i < ids.size(); ++i)
+        if (!symbolic(analysis::findMetricSpec(ids[i].asString())))
+            return fail("mcp.evaluate.unknown_metric", "'" + ids[i].asString() + "' is not a registered symbolic metric", "/ids/" + std::to_string(i));
+    return std::nullopt;
+}
+
+bool selected(const Json& a, const std::string& id) {
+    if (!a.contains("ids")) return true;
+    for (const auto& x : a["ids"].asArray())
+        if (x.asString() == id) return true;
+    return false;
+}
+
+std::string severityName(Severity s) { return s == Severity::Error ? "error" : s == Severity::Warning ? "warning" : "info"; }
+
+// ---------------- evaluate.gate ----------------
+
+ToolOutcome gate(const Json& a, ToolContext& ctx) {
+    auto t = targetOf(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    analysis::GateConfig cfg;
+    for (const auto& r : a["required_roles"].isArray() ? a["required_roles"].asArray() : JsonArray{}) cfg.requiredRoles.push_back(roleFromName(r.asString()).value());
+    if (a.contains("exact_bars")) cfg.exactBars = static_cast<int>(a["exact_bars"].asInt());
+    cfg.enforceInstrumentRanges = a["enforce_ranges"].asBool(true);
+    const Composition* reference = nullptr;
+    if (t.value().candidate) {
+        Session* s = ctx.workspace->session(a["session_id"].asString());
+        reference = &s->open.at(a["project_id"].asString()).project.score;
+        cfg.lockReference = reference;
+    }
+    const auto g = analysis::hardGate(t.value().project->score, cfg);
+    std::int64_t errors = 0, warnings = 0;
+    JsonArray d;
+    for (const auto& x : g.diagnostics) {
+        errors += x.severity == Severity::Error ? 1 : 0;
+        warnings += x.severity == Severity::Warning ? 1 : 0;
+        if (d.size() >= kMaxDiagnostics) continue;
+        Json e = Json::object();
+        e["severity"] = Json(severityName(x.severity));
+        e["code"] = Json(x.code);
+        e["message"] = Json(clip(x.message));
+        e["track_id"] = Json(static_cast<std::int64_t>(x.trackId));
+        e["note_id"] = Json(static_cast<std::int64_t>(x.noteId));
+        e["tick"] = Json(static_cast<std::int64_t>(x.tick));
+        d.push_back(std::move(e));
+    }
+    Json r = Json::object();
+    r["revision"] = Json(t.value().revision);
+    r["passed"] = Json(g.passed);
+    r["errors"] = Json(errors);
+    r["warnings"] = Json(warnings);
+    r["truncated"] = Json(g.diagnostics.size() > kMaxDiagnostics);
+    r["diagnostics"] = Json(std::move(d));
+    r["lock_reference"] = Json(reference ? "project" : "none");
+    return ok(std::move(r));
+}
+
+// ---------------- evaluate.metrics ----------------
+
+ToolOutcome metrics(const Json& a, ToolContext& ctx) {
+    auto t = targetOf(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    if (auto e = checkIds(a)) return *e;
+    const std::string style = a["style"].asString("");
+    if (!style.empty() && !knownStyle(style)) return fail("mcp.evaluate.unknown_style", "unknown style '" + style + "'", "/style");
+    const Composition& c = t.value().project->score;
+    if (auto e = invalidScore(c)) return *e;
+    const std::string family = a["family"].asString("");
+    std::vector<analysis::MetricValue> sel;
+    for (auto& v : analysis::computeSymbolicMetrics(c)) {
+        const auto* spec = analysis::findMetricSpec(v.id);
+        if (!family.empty() && (!spec || spec->family != family)) continue;
+        if (!selected(a, v.id)) continue;
+        sel.push_back(std::move(v));
+    }
+    std::int64_t known = 0;
+    double conf = 0.0;
+    for (const auto& v : sel)
+        if (!v.unknown) { ++known; conf += v.confidence; }
+    const Page pg = pageOf(a, 50);
+    const auto [first, last] = pageRange(pg, sel.size());
+    const auto* profile = style.empty() ? nullptr : calibration();
+    JsonArray items;
+    for (std::size_t i = first; i < last; ++i) {
+        const auto& v = sel[i];
+        const auto* spec = analysis::findMetricSpec(v.id);
+        Json e = Json::object();
+        e["id"] = Json(v.id);
+        e["family"] = Json(spec ? spec->family : std::string());
+        e["kind"] = Json(spec ? analysis::kindName(spec->kind) : std::string());
+        e["version"] = Json(spec ? spec->version : 1);
+        if (!v.unknown && std::isfinite(v.value)) e["value"] = Json(v.value);
+        if (std::isfinite(v.raw)) e["raw"] = Json(v.raw);
+        e["units"] = Json(clip(v.units, 64));
+        e["confidence"] = finite(v.confidence);
+        e["unknown"] = Json(v.unknown);
+        e["explanation"] = Json(clip(v.explanation));
+        e["direction"] = Json(spec ? clip(spec->direction) : std::string());
+        e["advisory_low"] = Json(spec ? spec->targetLow : 0.0);
+        e["advisory_high"] = Json(spec ? spec->targetHigh : 1.0);
+        if (!style.empty()) {
+            const analysis::TargetDistribution* td = profile ? analysis::findTarget(*profile, style, v.id) : nullptr;
+            if (td && td->sufficient) {
+                e["fit"] = Json(analysis::targetFitName(analysis::interpretCalibrated(v, *profile, style)));
+                e["fit_source"] = Json("calibrated");
+                e["band_low"] = Json(td->low);
+                e["band_high"] = Json(td->high);
+            } else {
+                e["fit"] = Json(analysis::targetFitName(analysis::interpretMetric(v, style)));
+                e["fit_source"] = Json("advisory");
+            }
+        }
+        items.push_back(std::move(e));
+    }
+    Json r = pageResult(pg, sel.size(), std::move(items));
+    r["revision"] = Json(t.value().revision);
+    Json s = Json::object();
+    s["known"] = Json(known);
+    s["unknown"] = Json(static_cast<std::int64_t>(sel.size()) - known);
+    s["mean_confidence"] = Json(known > 0 ? conf / static_cast<double>(known) : 0.0);
+    r["summary"] = std::move(s);
+    r["assessment"] = assessment();
+    return ok(std::move(r));
+}
+
+// ---------------- evaluate.diagnose ----------------
+
+ToolOutcome diagnose(const Json& a, ToolContext& ctx) {
+    auto t = targetOf(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    const Composition& c = t.value().project->score;
+    if (auto e = invalidScore(c)) return *e;
+    analysis::LocalizationOptions opt;
+    if (a.contains("kinds")) {
+        opt.kinds.clear();
+        for (const auto& k : a["kinds"].asArray()) {
+            const std::string s = k.asString();
+            opt.kinds.push_back(s == "bar" ? analysis::SliceKind::Bar : s == "track" ? analysis::SliceKind::Track : analysis::SliceKind::Phrase);
+        }
+    }
+    opt.flagThreshold = a["threshold"].asDouble(opt.flagThreshold);
+    auto loc = analysis::localizeMetric(c, a["metric"].asString(), opt);
+    if (!loc.ok()) return errorOutcome(loc.error().code + ": " + loc.error().message, "/metric");
+    const auto& L = loc.value();
+    const std::size_t maxFlagged = static_cast<std::size_t>(a["max_flagged"].asInt(10));
+    JsonArray fl;
+    for (std::size_t i = 0; i < L.flagged.size() && i < maxFlagged; ++i) {
+        const auto& f = L.flagged[i];
+        const auto& s = L.slices[f.slice];
+        Json e = Json::object();
+        e["kind"] = Json(analysis::sliceKindName(s.kind));
+        e["label"] = Json(clip(s.label, 128));
+        e["start_bar"] = Json(s.startBar + 1);
+        e["end_bar"] = Json(s.endBar);
+        e["track"] = Json(s.track);
+        if (!s.unknown && std::isfinite(s.value)) e["value"] = Json(s.value);
+        e["deviation"] = finite(s.deviation);
+        e["confidence"] = finite(f.confidence);
+        e["suggestion"] = Json(clip(f.suggestion));
+        JsonArray ids;
+        for (std::size_t k = 0; k < s.noteIds.size() && k < kMaxNoteIds; ++k) ids.emplace_back(static_cast<std::int64_t>(s.noteIds[k]));
+        e["note_ids"] = Json(std::move(ids));
+        e["note_count"] = Json(static_cast<std::int64_t>(s.noteIds.size()));
+        fl.push_back(std::move(e));
+    }
+    Json g = Json::object();
+    if (!L.global.unknown && std::isfinite(L.global.value)) g["value"] = Json(L.global.value);
+    g["confidence"] = finite(L.global.confidence);
+    g["unknown"] = Json(L.global.unknown);
+    Json typ = Json::object();
+    if (L.typicalBar) typ["bar"] = Json(*L.typicalBar);
+    if (L.typicalTrack) typ["track"] = Json(*L.typicalTrack);
+    if (L.typicalPhrase) typ["phrase"] = Json(*L.typicalPhrase);
+    Json r = Json::object();
+    r["revision"] = Json(t.value().revision);
+    r["metric"] = Json(L.metricId);
+    r["global"] = std::move(g);
+    r["typical"] = std::move(typ);
+    r["slices"] = Json(static_cast<std::int64_t>(L.slices.size()));
+    r["flagged_total"] = Json(static_cast<std::int64_t>(L.flagged.size()));
+    r["flagged"] = Json(std::move(fl));
+    r["note"] = Json("suggestions are advisory and never applied");
+    r["assessment"] = assessment();
+    return ok(std::move(r));
+}
+
+// ---------------- evaluate.compare ----------------
+
+const analysis::MetricValue* findValue(const std::vector<analysis::MetricValue>& v, const std::string& id) {
+    for (const auto& m : v)
+        if (m.id == id) return &m;
+    return nullptr;
+}
+
+ToolOutcome compare(const Json& a, ToolContext& ctx) {
+    auto ta = targetOf(a, ctx, "candidate_a");
+    if (!ta.ok()) return fail(ta.error());
+    auto tb = targetOf(a, ctx, "candidate_b");
+    if (!tb.ok()) return fail(tb.error());
+    if (auto e = checkIds(a)) return *e;
+    std::vector<analysis::Objective> objectives;
+    const JsonArray objs = a["objectives"].isArray() ? a["objectives"].asArray() : JsonArray{};
+    for (std::size_t i = 0; i < objs.size(); ++i) {
+        const Json& o = objs[i];
+        const std::string path = "/objectives/" + std::to_string(i);
+        analysis::Objective ob;
+        ob.metricId = o["metric"].asString();
+        if (!symbolic(analysis::findMetricSpec(ob.metricId)))
+            return fail("mcp.evaluate.unknown_metric", "'" + ob.metricId + "' is not a registered symbolic metric", path + "/metric");
+        const std::string sense = o["sense"].asString();
+        ob.sense = sense == "more" ? analysis::ObjectiveSense::More : sense == "less" ? analysis::ObjectiveSense::Less : analysis::ObjectiveSense::Target;
+        ob.weight = o["weight"].asDouble(1.0);
+        ob.low = o["low"].asDouble(0.0);
+        ob.high = o["high"].asDouble(1.0);
+        if (ob.low > ob.high) return fail("mcp.evaluate.bad_objective", "low must not exceed high", path);
+        objectives.push_back(ob);
+    }
+    if (auto e = invalidScore(ta.value().project->score)) return *e;
+    if (auto e = invalidScore(tb.value().project->score)) return *e;
+    const auto ma = analysis::computeSymbolicMetrics(ta.value().project->score);
+    const auto mb = analysis::computeSymbolicMetrics(tb.value().project->score);
+    JsonArray rows;
+    std::size_t total = 0;
+    for (const auto& d : analysis::candidateDifferences(ma, mb)) {
+        if (!selected(a, d.metricId)) continue;
+        ++total;
+        if (rows.size() >= kMaxRows) continue;
+        Json e = Json::object();
+        e["metric"] = Json(d.metricId);
+        if (d.a && std::isfinite(*d.a)) e["a"] = Json(*d.a);
+        if (d.b && std::isfinite(*d.b)) e["b"] = Json(*d.b);
+        if (d.delta && std::isfinite(*d.delta)) e["delta"] = Json(*d.delta);
+        rows.push_back(std::move(e));
+    }
+    std::string relation = "none";
+    JsonArray oj;
+    if (!objectives.empty()) {
+        std::vector<std::optional<double>> va, vb;
+        for (const auto& ob : objectives) {
+            va.push_back(analysis::objectiveValue(ob, findValue(ma, ob.metricId)));
+            vb.push_back(analysis::objectiveValue(ob, findValue(mb, ob.metricId)));
+            Json e = Json::object();
+            e["metric"] = Json(ob.metricId);
+            e["sense"] = Json(analysis::senseName(ob.sense));
+            if (va.back()) e["a"] = Json(*va.back());
+            if (vb.back()) e["b"] = Json(*vb.back());
+            oj.push_back(std::move(e));
+        }
+        const auto pol = analysis::UnknownPolicy::Incomparable;
+        const bool allKnown = std::all_of(va.begin(), va.end(), [](const auto& x) { return x.has_value(); }) &&
+                              std::all_of(vb.begin(), vb.end(), [](const auto& x) { return x.has_value(); });
+        relation = analysis::objectiveDominates(va, vb, pol)   ? "a_dominates"
+                   : analysis::objectiveDominates(vb, va, pol) ? "b_dominates"
+                   : (allKnown && va == vb)                    ? "equal"
+                                                               : "incomparable";
+    }
+    Json r = Json::object();
+    r["revision_a"] = Json(ta.value().revision);
+    r["revision_b"] = Json(tb.value().revision);
+    r["rows_total"] = Json(static_cast<std::int64_t>(total));
+    r["rows"] = Json(std::move(rows));
+    r["objectives"] = Json(std::move(oj));
+    r["relation"] = Json(relation);
+    r["note"] = Json("a dominance relation holds only for the stated objectives; it is not an overall ranking of the music");
+    r["assessment"] = assessment();
+    return ok(std::move(r));
+}
+
+// ---------------- evaluate.uncertainty ----------------
+
+ToolOutcome uncertainty(const Json& a, ToolContext& ctx) {
+    auto t = targetOf(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    if (auto e = checkIds(a)) return *e;
+    const Composition& c = t.value().project->score;
+    if (auto e = invalidScore(c)) return *e;
+    const std::string p = a["perturbation"].asString();
+    const auto kind = p == "transpose" ? analysis::Perturbation::Transpose
+                      : p == "tempo"   ? analysis::Perturbation::Tempo
+                      : p == "velocity" ? analysis::Perturbation::Velocity
+                                        : analysis::Perturbation::Thin;
+    auto sweep = analysis::sensitivitySweep(c, kind, static_cast<int>(a["steps"].asInt(3)));
+    if (!sweep.ok()) return fail(sweep.error());
+    JsonArray rows;
+    for (const auto& row : sweep.value().rows) {
+        if (!selected(a, row.metricId)) continue;
+        Json e = Json::object();
+        e["metric"] = Json(row.metricId);
+        JsonArray vals;
+        for (std::size_t k = 0; k < row.values.size(); ++k) {
+            Json sv = Json::object();
+            sv["step"] = Json(static_cast<std::int64_t>(k));
+            if (row.values[k] && std::isfinite(*row.values[k])) sv["value"] = Json(*row.values[k]);
+            vals.push_back(std::move(sv));
+        }
+        e["values"] = Json(std::move(vals));
+        e["max_abs_change"] = finite(row.maxAbsChange);
+        e["classification"] = Json(row.classification);
+        rows.push_back(std::move(e));
+    }
+    std::int64_t known = 0, unknown = 0;
+    double sum = 0.0, mn = 1.0;
+    for (const auto& v : analysis::computeSymbolicMetrics(c)) {
+        if (!selected(a, v.id)) continue;
+        if (v.unknown) { ++unknown; continue; }
+        ++known;
+        sum += v.confidence;
+        mn = std::min(mn, v.confidence);
+    }
+    Json cf = Json::object();
+    cf["known"] = Json(known);
+    cf["unknown"] = Json(unknown);
+    cf["mean_confidence"] = Json(known > 0 ? sum / static_cast<double>(known) : 0.0);
+    cf["min_confidence"] = Json(known > 0 ? mn : 0.0);
+    Json r = Json::object();
+    r["revision"] = Json(t.value().revision);
+    r["perturbation"] = Json(analysis::perturbationName(kind));
+    r["steps"] = Json(sweep.value().steps);
+    r["rows"] = Json(std::move(rows));
+    r["confidence"] = std::move(cf);
+    r["assessment"] = assessment();
+    return ok(std::move(r));
+}
+
+}  // namespace
+
+void registerEvaluationTools(ToolRegistry& r) {
+    const char* measuring = " Refuses a structurally invalid score. Values are estimates of measurable properties with confidence, "
+                            "not judgements of musical quality; nothing is changed.";
+    Json gin = targetSchema();
+    Json roles = Json::object();
+    roles["type"] = Json("array");
+    roles["maxItems"] = Json(13);
+    roles["items"] = music::roleSchema();
+    gin["properties"]["required_roles"] = std::move(roles);
+    gin["properties"]["exact_bars"] = intSchema(1, 100000, "required length in bars");
+    gin["properties"]["enforce_ranges"] = parse(R"J({"type":"boolean","description":"check playable ranges of the default instruments (default true)"})J");
+    addTool(r, "evaluate.gate", "Run the hard validation gate",
+            "Runs the hard validation gate on an opened project or candidate: structural validity, optional required roles and exact "
+            "length, playable ranges (optional), and for a candidate that its project's locked material is untouched. Reports pass or "
+            "fail and every diagnostic with severity and location (at most 200). Read only; never refuses an invalid score.",
+            std::move(gin),
+            parse(R"({"type":"object","required":["revision","passed","errors","warnings","truncated","diagnostics","lock_reference"],"properties":{
+              "revision":{"type":"string"},"passed":{"type":"boolean"},"errors":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
+              "truncated":{"type":"boolean"},"lock_reference":{"type":"string","enum":["project","none"]},
+              "diagnostics":{"type":"array","items":{"type":"object","required":["severity","code","message","track_id","note_id","tick"],"properties":{
+                "severity":{"type":"string","enum":["info","warning","error"]},"code":{"type":"string"},"message":{"type":"string"},
+                "track_id":{"type":"integer"},"note_id":{"type":"integer"},"tick":{"type":"integer"}}}}}})"),
+            {"score.read"}, SideEffect::ReadOnly, gate);
+
+    Json mschema = targetSchema();
+    mschema["properties"]["family"] = stringSchema(1, 64, "metric family, e.g. pitch (see metrics.catalog)", "^[a-z][a-z0-9_.]{0,63}$");
+    mschema["properties"]["ids"] = idsSchema();
+    mschema["properties"]["style"] = stringSchema(1, 64, "style for interpretation (calibrated band when available, else advisory range)", "^[a-z][a-z0-9_]{0,63}$");
+    mschema["properties"]["offset"] = offsetSchema();
+    mschema["properties"]["limit"] = limitSchema(200, 50);
+    addTool(r, "evaluate.metrics", "Measure the metric vector",
+            std::string("Returns the symbolic registered metrics of an opened project or candidate in registry order (paged; filter by "
+                        "family or ids): value (omitted when unknown, never zero), raw value, units, confidence, explanation, what a higher "
+                        "value means and the advisory range; with a style, whether the value lies below, within or above the calibrated "
+                        "or advisory band.") + measuring,
+            std::move(mschema),
+            pageOutputSchema(parse(R"({"type":"object","required":["id","family","kind","version","units","confidence","unknown","explanation","direction","advisory_low","advisory_high"],"properties":{
+              "id":{"type":"string"},"family":{"type":"string"},"kind":{"type":"string"},"version":{"type":"integer"},"value":{"type":"number"},"raw":{"type":"number"},
+              "units":{"type":"string"},"confidence":{"type":"number"},"unknown":{"type":"boolean"},"explanation":{"type":"string"},"direction":{"type":"string"},
+              "advisory_low":{"type":"number"},"advisory_high":{"type":"number"},"fit":{"type":"string","enum":["unknown","below","within","above"]},
+              "fit_source":{"type":"string","enum":["calibrated","advisory"]},"band_low":{"type":"number"},"band_high":{"type":"number"}}})"),
+                             {{"revision", parse(R"({"type":"string"})")},
+                              {"summary", parse(R"({"type":"object","required":["known","unknown","mean_confidence"],"properties":{"known":{"type":"integer"},"unknown":{"type":"integer"},"mean_confidence":{"type":"number"}}})")},
+                              {"assessment", assessmentSchema()}}),
+            {"score.read"}, SideEffect::ReadOnly, metrics);
+
+    Json din = targetSchema();
+    din["properties"]["metric"] = stringSchema(1, 64, "symbolic metric id to localize", "^[a-z][a-z0-9_.]{0,63}$");
+    Json kinds = Json::object();
+    kinds["type"] = Json("array");
+    kinds["minItems"] = Json(1);
+    kinds["maxItems"] = Json(3);
+    kinds["items"] = enumSchema({"bar", "track", "phrase"}, "slice kind");
+    din["properties"]["kinds"] = std::move(kinds);
+    din["properties"]["threshold"] = numberSchema(0.01, 1, "flag slices whose |deviation| from the typical value reaches this (default 0.15)");
+    din["properties"]["max_flagged"] = intSchema(1, 50, "flagged slices returned (default 10)");
+    din["required"].push(Json("metric"));
+    addTool(r, "evaluate.diagnose", "Localize a metric",
+            std::string("Recomputes one symbolic metric on bar, part and phrase slices and returns the slices that deviate from the typical "
+                        "value of their kind, ranked, with note ids (at most 64 per slice), confidence and an advisory suggestion that is "
+                        "never applied.") + measuring,
+            std::move(din),
+            parse(R"({"type":"object","required":["revision","metric","global","typical","slices","flagged_total","flagged","assessment"],"properties":{
+              "revision":{"type":"string"},"metric":{"type":"string"},"global":{"type":"object"},"typical":{"type":"object"},
+              "slices":{"type":"integer"},"flagged_total":{"type":"integer"},
+              "flagged":{"type":"array","items":{"type":"object","required":["kind","label","start_bar","end_bar","track","deviation","confidence","suggestion","note_ids","note_count"],"properties":{
+                "kind":{"type":"string"},"label":{"type":"string"},"start_bar":{"type":"integer"},"end_bar":{"type":"integer"},"track":{"type":"integer"},
+                "value":{"type":"number"},"deviation":{"type":"number"},"confidence":{"type":"number"},"suggestion":{"type":"string"},
+                "note_ids":{"type":"array","items":{"type":"integer"}},"note_count":{"type":"integer"}}}},
+              "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
+            {"score.read"}, SideEffect::ReadOnly, diagnose);
+
+    Json objective = objectSchema({{"metric", stringSchema(1, 64, "symbolic metric id", "^[a-z][a-z0-9_.]{0,63}$")},
+                                   {"sense", enumSchema({"more", "less", "target"}, "preference on the 0..1 scale")},
+                                   {"low", numberSchema(0, 1, "target band low (target only, default 0)")},
+                                   {"high", numberSchema(0, 1, "target band high (target only, default 1)")},
+                                   {"weight", numberSchema(0, 100, "weight (default 1)")}},
+                                  {"metric", "sense"});
+    Json objectives = Json::object();
+    objectives["type"] = Json("array");
+    objectives["minItems"] = Json(1);
+    objectives["maxItems"] = Json(16);
+    objectives["items"] = std::move(objective);
+    Json cin = targetSchema(false);
+    cin["properties"]["candidate_a"] = parse(kCandidateIdSchema);
+    cin["properties"]["candidate_b"] = parse(kCandidateIdSchema);
+    cin["properties"]["ids"] = idsSchema();
+    cin["properties"]["objectives"] = std::move(objectives);
+    cin["required"].push(Json("candidate_b"));
+    addTool(r, "evaluate.compare", "Compare two versions",
+            std::string("Compares the symbolic metrics of version a (the project, or candidate_a) and candidate_b metric by metric (values, "
+                        "delta, unknowns; sorted by size of difference; at most 200 rows) and, with objectives (more, less or a target "
+                        "band), reports whether one version dominates the other on those objectives only.") + measuring,
+            std::move(cin),
+            parse(R"({"type":"object","required":["revision_a","revision_b","rows_total","rows","objectives","relation","assessment"],"properties":{
+              "revision_a":{"type":"string"},"revision_b":{"type":"string"},"rows_total":{"type":"integer"},
+              "rows":{"type":"array","items":{"type":"object","required":["metric"],"properties":{"metric":{"type":"string"},"a":{"type":"number"},"b":{"type":"number"},"delta":{"type":"number"}}}},
+              "objectives":{"type":"array","items":{"type":"object","required":["metric","sense"],"properties":{"metric":{"type":"string"},"sense":{"type":"string"},"a":{"type":"number"},"b":{"type":"number"}}}},
+              "relation":{"type":"string","enum":["none","a_dominates","b_dominates","equal","incomparable"]},
+              "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
+            {"score.read"}, SideEffect::ReadOnly, compare);
+
+    Json uin = targetSchema();
+    uin["properties"]["perturbation"] = enumSchema({"transpose", "tempo", "velocity", "thin"}, "perturbation applied to copies");
+    uin["properties"]["steps"] = intSchema(1, 6, "perturbation steps (default 3)");
+    uin["properties"]["ids"] = idsSchema();
+    uin["required"].push(Json("perturbation"));
+    addTool(r, "evaluate.uncertainty", "Measure metric sensitivity",
+            std::string("Applies a perturbation (transposition, tempo, velocity or thinning) in 1..6 steps to copies and reports per "
+                        "symbolic metric the value per step, the largest change and whether it is invariant, sensitive or unknown, with a "
+                        "confidence summary.") + measuring,
+            std::move(uin),
+            parse(R"({"type":"object","required":["revision","perturbation","steps","rows","confidence","assessment"],"properties":{
+              "revision":{"type":"string"},"perturbation":{"type":"string"},"steps":{"type":"integer"},
+              "rows":{"type":"array","items":{"type":"object","required":["metric","values","max_abs_change","classification"],"properties":{
+                "metric":{"type":"string"},"values":{"type":"array","items":{"type":"object","required":["step"],"properties":{"step":{"type":"integer"},"value":{"type":"number"}}}},
+                "max_abs_change":{"type":"number"},"classification":{"type":"string","enum":["invariant","sensitive","unknown"]}}}},
+              "confidence":{"type":"object","required":["known","unknown","mean_confidence","min_confidence"],"properties":{"known":{"type":"integer"},"unknown":{"type":"integer"},
+                "mean_confidence":{"type":"number"},"min_confidence":{"type":"number"}}},
+              "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
+            {"score.read"}, SideEffect::ReadOnly, uncertainty);
+}
+
+}  // namespace mg::mcp

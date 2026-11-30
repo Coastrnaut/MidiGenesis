@@ -256,6 +256,22 @@ int stepMg191() {
     return 0;
 }
 
+int stepMg192() {
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto o = f.open("a.mgl");
+    const mg::Json t = args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}});
+    auto m = f.call("evaluate.metrics", t);
+    CHECK(!m.isError && !m.structured["assessment"]["aesthetic_judgement"].asBool(true) && m.structured["total"].asInt() >= 100);
+    auto& proj = f.ws()->session(o.session)->open.at(o.project);
+    proj.project.score.tracks[0].notes.front().pitch = 200;
+    auto bad = f.call("evaluate.metrics", t);
+    CHECK(bad.isError && bad.text.find("mcp.evaluate.invalid_score") != std::string::npos);
+    std::printf("MG-192 evaluation: %lld metrics with confidence, no aesthetic judgement, invalid score refused\n",
+                static_cast<long long>(m.structured["total"].asInt()));
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -270,6 +286,7 @@ int main() {
         if (int rc = stepMg189()) return rc;
         if (int rc = stepMg190()) return rc;
         if (int rc = stepMg191()) return rc;
+        if (int rc = stepMg192()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;
