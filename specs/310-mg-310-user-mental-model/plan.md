@@ -40,7 +40,7 @@ words; a negative self-test seeds each defect class.
 | I/II/III | Pass: no build or core changes; text checker only. |
 | V Test-first | Pass: red-phase log before glossary exists; negative self-test. |
 | VI Honest claims | Pass: definitions distinguish "today" from "Studio 2.0"; save labels never imply durability before commit. |
-| VII Provenance | Pass: S380, S384, S385, S386 registered. |
+| VII Provenance | Pass: S380, S384, S327, S310 registered. |
 | Studio 2.0 | Pass: terms follow AutoCreator sections 4-6 (draft vs accepted, revisions, branches, roles, providers, tasks). |
 
 Post-design re-check: pass.

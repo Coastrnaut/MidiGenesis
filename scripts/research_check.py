@@ -28,7 +28,7 @@ REQUIRED = ("id", "category", "title", "authors", "year", "venue", "doi", "url",
             "provenance_license", "decision")
 CATEGORIES = {"theory", "cognition", "rhythm", "mir-features", "evaluation", "algorithmic",
               "math-stochastic", "orchestration", "api-spec", "protocol", "format-spec",
-              "legal-license", "security", "hci", "accessibility", "design-system"}
+              "legal-license", "security", "hci", "accessibility", "design-system", "daw-practice"}
 LEVELS = {"full text", "abstract", "official page", "publisher page", "bibliographic record"}
 FORBIDDEN = ("cleared for use", "does not infringe", "non-infringing")
 RATIONALE_PREFIX = "No external source needed:"

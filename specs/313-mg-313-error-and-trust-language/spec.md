@@ -91,7 +91,7 @@ the checker verifies every task state from the MG-310 glossary has a label row.
 - **FR-009**: The catalog MUST include reopening a song with pending tasks: nothing is sent until the user chooses Resume.
 - **FR-010**: The catalog MUST include a late result arriving after cancel: it is kept as a candidate only after checks and never applied automatically.
 - **FR-011**: Message text MUST NOT contain API keys, e-mail addresses or user-profile paths; the checker refuses key-shaped text, e-mail addresses and drive-letter user paths.
-- **FR-008**: Each rule MUST cite S396, S397, S398, S386, S385 or S380, or an approved Round 3 decision.
+- **FR-008**: Each rule MUST cite S396, S397, S398, S310, S327 or S380, or an approved Round 3 decision.
 
 ### Key Entities
 
