@@ -184,6 +184,16 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(hybrid_run)
     target_link_libraries(test_hybrid_run PRIVATE mg_hybrid_run)
 
+    # MG-181: real provider smoke (owner-approved Claude request + local model). provider_smoke contacts real
+    # providers, so it is never run by CTest; its guard rails are covered by test_provider_smoke on loopback mocks.
+    add_library(mg_provider_smoke STATIC tools/provider_smoke_lib.cpp tools/provider_smoke_lib.h)
+    target_link_libraries(mg_provider_smoke PUBLIC mg_hybrid_run mg_qtsupport mg_core Qt6::Core Qt6::Network)
+    mg_apply_flags(mg_provider_smoke)
+    add_executable(provider_smoke tools/provider_smoke.cpp)
+    target_link_libraries(provider_smoke PRIVATE mg_provider_smoke)
+    mg_apply_flags(provider_smoke)
+    target_link_libraries(test_provider_smoke PRIVATE mg_provider_smoke)
+
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
         get_filename_component(n ${src} NAME_WE)

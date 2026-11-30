@@ -1,0 +1,83 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\sample_extension.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\adversarial_worker.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  1>
+  mg_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\Debug\mg_hybrid_run.lib
+  1>
+  mg_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\Debug\mg_provider_smoke.lib
+  1>Automatic MOC and UIC for target test_provider_smoke
+  test_provider_smoke.cpp
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "struct mghybrid::Brief __cdecl mgsmoke::smokeBrief(void)" (?smokeBrief@mgsmoke@@YA?AUBrief@mghybrid@@XZ) referenced in function "class QString __cdecl `anonymous namespace'::validPlanText(void)" (?validPlanText@?A0xa4265cc9@@YA?AVQString@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "bool __cdecl mgsmoke::isApprovedClaudeModelId(class QString const &)" (?isApprovedClaudeModelId@mgsmoke@@YA_NAEBVQString@@@Z) referenced in function "private: void __cdecl TestProviderSmoke::approvedModelIds(void)" (?approvedModelIds@TestProviderSmoke@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "class mg::Result<class QUrl> __cdecl mgsmoke::validateClaudeBase(class QString const &,bool)" (?validateClaudeBase@mgsmoke@@YA?AV?$Result@VQUrl@@@mg@@AEBVQString@@_N@Z) referenced in function "private: void __cdecl TestProviderSmoke::endpointGateRefusesBeforeAnyRequest(void)" (?endpointGateRefusesBeforeAnyRequest@TestProviderSmoke@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "struct mg::qt::NetworkSettings __cdecl mgsmoke::claudeNetworkSettings(void)" (?claudeNetworkSettings@mgsmoke@@YA?AUNetworkSettings@qt@mg@@XZ) referenced in function "private: void __cdecl TestProviderSmoke::endpointGateRefusesBeforeAnyRequest(void)" (?endpointGateRefusesBeforeAnyRequest@TestProviderSmoke@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "public: bool __cdecl mgsmoke::ScopeGuard::takeListing(void)" (?takeListing@ScopeGuard@mgsmoke@@QEAA_NXZ) referenced in function "private: void __cdecl TestProviderSmoke::scopeGuardRefusesExtraRequests(void)" (?scopeGuardRefusesExtraRequests@TestProviderSmoke@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "public: bool __cdecl mgsmoke::ScopeGuard::takePlanRequest(void)" (?takePlanRequest@ScopeGuard@mgsmoke@@QEAA_NXZ) referenced in function "private: void __cdecl TestProviderSmoke::scopeGuardRefusesExtraRequests(void)" (?scopeGuardRefusesExtraRequests@TestProviderSmoke@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "public: virtual struct mg::ai::StructuredResponse __cdecl mgsmoke::ScopedProvider::send(struct mg::ai::StructuredRequest const &)" (?send@ScopedProvider@mgsmoke@@UEAA?AUStructuredResponse@ai@mg@@AEBUStructuredRequest@45@@Z) referenced in function "private: void __cdecl TestProviderSmoke::scopeGuardRefusesExtraRequests(void)" (?scopeGuardRefusesExtraRequests@TestProviderSmoke@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "struct mgsmoke::ModelListing __cdecl mgsmoke::listClaudeModels(class QString const &,struct mg::qt::NetworkSettings const &,class QString const &,class mgsmoke::ScopeGuard &,struct std::atomic<bool> const &)" (?listClaudeModels@mgsmoke@@YA?AUModelListing@1@AEBVQString@@AEBUNetworkSettings@qt@mg@@0AEAVScopeGuard@1@AEBU?$atomic@_N@std@@@Z) referenced in function "private: void __cdecl TestProviderSmoke::scopeGuardRefusesExtraRequests(void)" (?scopeGuardRefusesExtraRequests@TestProviderSmoke@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mgsmoke::SmokeOutput> __cdecl mgsmoke::runSmoke(struct mgsmoke::SmokeConfig const &,class QString const &)" (?runSmoke@mgsmoke@@YA?AV?$Result@USmokeOutput@mgsmoke@@@mg@@AEBUSmokeConfig@1@AEBVQString@@@Z) referenced in function "private: void __cdecl TestProviderSmoke::endpointGateRefusesBeforeAnyRequest(void)" (?endpointGateRefusesBeforeAnyRequest@TestProviderSmoke@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::Unit> __cdecl mgsmoke::writeEvidence(struct mgsmoke::SmokeEvidence const &,class QString const &,class QList<class QString> const &)" (?writeEvidence@mgsmoke@@YA?AV?$Result@UUnit@mg@@@mg@@AEBUSmokeEvidence@1@AEBVQString@@AEBV?$QList@VQString@@@@@Z) referenced in function "private: void __cdecl TestProviderSmoke::evidenceWriterRefusesSecrets(void)" (?evidenceWriterRefusesSecrets@TestProviderSmoke@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+test_provider_smoke.obj : error LNK2019: unresolved external symbol "class QList<class QString> __cdecl mgsmoke::scanForSecrets(class QString const &,class QList<class QString> const &)" (?scanForSecrets@mgsmoke@@YA?AV?$QList@VQString@@@@AEBVQString@@AEBV2@@Z) referenced in function "private: void __cdecl TestProviderSmoke::acceptedRunIsWithinScopeAndKeyFree(void)" (?acceptedRunIsWithinScopeAndKeyFree@TestProviderSmoke@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\test_provider_smoke.exe : fatal error LNK1120: 11 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_provider_smoke.vcxproj]
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\sample_extension.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\adversarial_worker.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a41cc0efed10b9eb2/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_claude_messages
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a41cc0efed10b9eb2/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a41cc0efed10b9eb2/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_claude_messages.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(88,5): error C2660: 'mg::qt::buildMessagesBody': function does not take 4 arguments [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\include\midigenesis\qt\claude.h(64,12):
+      see declaration of 'mg::qt::buildMessagesBody'
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(88,5):
+      while trying to match the argument list '(mg::ai::StructuredRequest, const char [2], bool, QString)'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(89,53): error C2660: 'mg::qt::buildMessagesBody': function does not take 4 arguments [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\include\midigenesis\qt\claude.h(64,12):
+      see declaration of 'mg::qt::buildMessagesBody'
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(89,53):
+      while trying to match the argument list '(mg::ai::StructuredRequest, const char [2], bool, const char [4])'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(89,16): error C2737: 'withEffort': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(90,5): error C3536: 'withEffort': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(93,53): error C2660: 'mg::qt::buildMessagesBody': function does not take 4 arguments [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\include\midigenesis\qt\claude.h(64,12):
+      see declaration of 'mg::qt::buildMessagesBody'
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(93,53):
+      while trying to match the argument list '(mg::ai::StructuredRequest, const char [2], bool, const char [5])'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(93,16): error C2737: 'effortOnly': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(94,5): error C3536: 'effortOnly': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(95,70): error C3861: 'validateEffort': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(96,74): error C3861: 'validateEffort': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(101,9): error C2039: 'effort': is not a member of 'mg::qt::ClaudeConfig' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\include\midigenesis\qt\claude.h(26,8):
+      see declaration of 'mg::qt::ClaudeConfig'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\tests\qt\test_claude_messages.cpp(107,9): error C2039: 'effort': is not a member of 'mg::qt::ClaudeConfig' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\test_claude_messages.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\include\midigenesis\qt\claude.h(26,8):
+      see declaration of 'mg::qt::ClaudeConfig'
+  
+  Generating Code...

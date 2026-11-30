@@ -73,7 +73,46 @@ private slots:
     void redirectTimeoutCancel();
     void capabilities();
     void keyNeverInFailureText();
+    void effortIsOptional();
 };
+
+// MG-181: optional reasoning effort (output_config.effort). Absent by default (bodies unchanged), merged with the
+// structured-output format when set, validated before anything is sent, and identical in the payload preview.
+void TestClaudeMessages::effortIsOptional() {
+    auto r = req();
+    JsonObject schema;
+    schema["type"] = Json("object");
+    r.outputSchema = Json(schema);
+    const QByteArray plain = buildMessagesBody(r, "m");
+    QVERIFY(!QJsonDocument::fromJson(plain).object()["output_config"].toObject().contains("effort"));
+    QCOMPARE(buildMessagesBody(r, "m", false, QString()), plain);
+    const auto withEffort = QJsonDocument::fromJson(buildMessagesBody(r, "m", false, "low")).object();
+    QCOMPARE(withEffort["output_config"].toObject()["effort"].toString(), QString("low"));
+    QCOMPARE(withEffort["output_config"].toObject()["format"].toObject()["type"].toString(), QString("json_schema"));
+    auto noSchema = req();
+    const auto effortOnly = QJsonDocument::fromJson(buildMessagesBody(noSchema, "m", false, "high")).object();
+    QCOMPARE(effortOnly["output_config"].toObject().keys(), QStringList({"effort"}));
+    for (const char* ok : {"low", "medium", "high", "xhigh", "max"}) QVERIFY2(validateEffort(ok).ok(), ok);
+    for (const char* bad : {"LOW ", "extreme", "low\r\nx-evil: 1", " "}) QVERIFY2(!validateEffort(bad).ok(), bad);
+
+    MockHttpServer srv;
+    srv.body = message(QJsonArray{textBlock("{}")}, "end_turn");
+    auto cfg = cfgFor(baseOf(srv));
+    cfg.effort = "low";
+    ClaudeMessagesProvider p(cfg);
+    auto resp = p.send(r);
+    remember(resp);
+    QVERIFY2(resp.ok, describeFailure(resp.failure).c_str());
+    QCOMPARE(QJsonDocument::fromJson(srv.lastBody()).object()["output_config"].toObject()["effort"].toString(), QString("low"));
+    cfg.effort = "extreme";
+    ClaudeMessagesProvider bad(cfg);
+    const int before = srv.requests.size();
+    auto refused = bad.send(r);
+    remember(refused);
+    QVERIFY(!refused.ok);
+    QCOMPARE(QString::fromStdString(refused.failure.code), QString("claude.effort_invalid"));
+    QCOMPARE(srv.requests.size(), before);
+}
 
 void TestClaudeMessages::requestContract() {
     MockHttpServer srv;
