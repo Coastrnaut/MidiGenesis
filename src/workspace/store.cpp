@@ -1,0 +1,269 @@
+// Workspace storage port helpers and the in-memory reference store (MG-322). See include/midigenesis/workspace/store.h.
+#include "midigenesis/workspace/store.h"
+
+#include <algorithm>
+#include <map>
+
+namespace mg::ws {
+
+std::string_view branchKindName(BranchKind k) {
+    switch (k) {
+        case BranchKind::Main: return "main";
+        case BranchKind::Draft: return "draft";
+        case BranchKind::Alternative: return "alternative";
+    }
+    return "main";
+}
+std::optional<BranchKind> branchKindFromName(std::string_view name) {
+    for (BranchKind k : {BranchKind::Main, BranchKind::Draft, BranchKind::Alternative})
+        if (branchKindName(k) == name) return k;
+    return std::nullopt;
+}
+std::string_view checkpointReasonName(CheckpointReason r) {
+    switch (r) {
+        case CheckpointReason::Timer: return "timer";
+        case CheckpointReason::Stage: return "stage";
+        case CheckpointReason::Close: return "close";
+        case CheckpointReason::Manual: return "manual";
+    }
+    return "manual";
+}
+std::optional<CheckpointReason> checkpointReasonFromName(std::string_view name) {
+    for (CheckpointReason r : {CheckpointReason::Timer, CheckpointReason::Stage, CheckpointReason::Close, CheckpointReason::Manual})
+        if (checkpointReasonName(r) == name) return r;
+    return std::nullopt;
+}
+
+// ---------------- in-memory reference store ----------------
+
+struct StoredBlob {
+    BlobKind kind;
+    std::shared_ptr<const std::string> bytes;
+};
+using BlobMap = std::map<std::string, StoredBlob, std::less<>>;
+
+struct MemoryWorkspaceStore::State {
+    std::optional<WorkspaceRecord> workspace;
+    std::vector<BranchRecord> branches;
+    std::map<RevisionId, RevisionRecord> revisions;
+    std::vector<CheckpointRecord> checkpoints;
+    std::vector<EventRecord> events;
+    BlobMap blobs;
+    std::uint64_t maxSequence = 0;
+};
+
+namespace {
+
+using State = MemoryWorkspaceStore::State;
+
+// Verified BlobStore view over a blob map (read-only when `writable` is null).
+class MapBlobStore final : public BlobStore {
+public:
+    MapBlobStore(const BlobMap* readMap, BlobMap* writable) : read_(readMap), write_(writable) {}
+    Result<PutResult> put(BlobKind kind, std::string_view bytes) override {
+        if (!write_) return Result<PutResult>::fail("ws.store.read_only", "blob writes need a write transaction");
+        if (bytes.size() > kMaxBlobBytes) return Result<PutResult>::fail("ws.blob.too_large", "blob exceeds 64 MiB");
+        const std::string h = contentHash(kind, bytes);
+        BlobRef ref{h, kind, bytes.size()};
+        if (auto it = write_->find(h); it != write_->end()) {
+            if (contentHash(it->second.kind, *it->second.bytes) != h)
+                return Result<PutResult>::fail("ws.blob.corrupt", "stored copy of " + h + " no longer matches its hash");
+            if (it->second.kind != kind || *it->second.bytes != bytes)
+                return Result<PutResult>::fail("ws.blob.collision", "different content under " + h);
+            return PutResult{ref, false};
+        }
+        (*write_)[h] = StoredBlob{kind, std::make_shared<const std::string>(bytes)};
+        return PutResult{ref, true};
+    }
+    Result<std::string> get(std::string_view hash, std::optional<BlobKind> expected) const override {
+        if (!isContentHash(hash)) return Result<std::string>::fail("ws.blob.bad_hash", "not a content hash");
+        const BlobMap& m = write_ ? *write_ : *read_;
+        auto it = m.find(hash);
+        if (it == m.end()) return Result<std::string>::fail("ws.blob.not_found", "no blob " + std::string(hash));
+        if (contentHash(it->second.kind, *it->second.bytes) != hash)
+            return Result<std::string>::fail("ws.blob.corrupt", "blob " + std::string(hash) + " does not match its hash");
+        if (expected && *expected != it->second.kind)
+            return Result<std::string>::fail("ws.blob.kind", "blob " + std::string(hash) + " has kind " + std::string(blobKindName(it->second.kind)));
+        return *it->second.bytes;
+    }
+    bool contains(std::string_view hash) const override {
+        const BlobMap& m = write_ ? *write_ : *read_;
+        return m.find(hash) != m.end();
+    }
+    BlobStats stats() const override {
+        const BlobMap& m = write_ ? *write_ : *read_;
+        BlobStats s;
+        for (const auto& [h, b] : m) {
+            ++s.blobs;
+            s.bytes += b.bytes->size();
+        }
+        return s;
+    }
+    std::vector<BlobProblem> verifyAll() const override {
+        const BlobMap& m = write_ ? *write_ : *read_;
+        std::vector<BlobProblem> out;
+        for (const auto& [h, b] : m)
+            if (contentHash(b.kind, *b.bytes) != h) out.push_back({h, "ws.blob.corrupt"});
+        return out;
+    }
+
+private:
+    const BlobMap* read_;
+    BlobMap* write_;
+};
+
+Status fail(const char* code, std::string message) { return Status::fail(code, std::move(message)); }
+
+// Read queries shared by readers and transactions (no virtual inheritance: MSVC C4250 under /WX).
+#define MG_MEMORY_READ_METHODS                                                                                                Result<std::optional<WorkspaceRecord>> workspace() override { return st().workspace; }                                  Result<std::vector<BranchRecord>> branches() override { return st().branches; }                                         Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return findRevision(st(), id); }        Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override {                                 return findCheckpoint(st(), branch);                                                                                }                                                                                                                       Result<std::uint64_t> maxSequence() override { return st().maxSequence; }                                               Result<std::vector<EventRecord>> events(std::size_t limit) override { return newestEvents(st(), limit); }
+
+std::optional<RevisionRecord> findRevision(const State& s, const RevisionId& id) {
+    auto it = s.revisions.find(id);
+    if (it == s.revisions.end()) return std::nullopt;
+    return it->second;
+}
+std::optional<CheckpointRecord> findCheckpoint(const State& s, const BranchId& branch) {
+    for (auto it = s.checkpoints.rbegin(); it != s.checkpoints.rend(); ++it)
+        if (it->branch == branch) return *it;
+    return std::nullopt;
+}
+std::vector<EventRecord> newestEvents(const State& s, std::size_t limit) {
+    std::vector<EventRecord> out;
+    for (auto it = s.events.rbegin(); it != s.events.rend() && out.size() < limit; ++it) out.push_back(*it);
+    return out;
+}
+
+class MemoryReader final : public StoreReader {
+public:
+    MG_MEMORY_READ_METHODS
+    explicit MemoryReader(std::shared_ptr<const State> s) : s_(std::move(s)), blobs_(&s_->blobs, nullptr) {}
+    const BlobStore& blobs() override { return blobs_; }
+
+private:
+    const State& st() const { return *s_; }
+    std::shared_ptr<const State> s_;
+    MapBlobStore blobs_;
+};
+
+}  // namespace
+
+class MemoryTransaction final : public StoreTransaction {
+public:
+    MG_MEMORY_READ_METHODS
+    MemoryTransaction(MemoryWorkspaceStore& owner, std::unique_lock<std::timed_mutex> lock, const State& base)
+        : owner_(owner), lock_(std::move(lock)), s_(base), blobs_(nullptr, &s_.blobs) {}
+    const BlobStore& blobs() override { return blobs_; }
+    BlobStore& writeBlobs() override { return blobs_; }
+
+    Status insertWorkspace(const WorkspaceRecord& w) override {
+        if (done_) return closed();
+        if (s_.workspace) return fail("ws.store.constraint", "workspace record already exists");
+        s_.workspace = w;
+        return okStatus();
+    }
+    Status insertBranch(const BranchRecord& b) override {
+        if (done_) return closed();
+        for (const auto& x : s_.branches)
+            if (x.id == b.id || x.name == b.name) return fail("ws.store.constraint", "branch id or name already exists");
+        if (b.head && !s_.revisions.count(*b.head)) return fail("ws.store.constraint", "branch head does not exist");
+        s_.branches.push_back(b);
+        return okStatus();
+    }
+    Status setBranchHead(const BranchId& branch, const RevisionId& head) override {
+        if (done_) return closed();
+        if (!s_.revisions.count(head)) return fail("ws.store.constraint", "head revision does not exist");
+        for (auto& b : s_.branches)
+            if (b.id == branch) {
+                b.head = head;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown branch");
+    }
+    Status insertRevision(const RevisionRecord& r) override {
+        if (done_) return closed();
+        if (s_.revisions.count(r.id)) return fail("ws.store.constraint", "revision id exists");
+        if (r.sequence <= s_.maxSequence) return fail("ws.store.constraint", "revision sequence must increase");
+        if (r.parents.size() > 8) return fail("ws.store.constraint", "too many parents");
+        for (const auto& p : r.parents)
+            if (!s_.revisions.count(p)) return fail("ws.store.constraint", "parent revision does not exist");
+        for (const auto* h : {&r.envelopeHash, &r.scoreHash, &r.constraintHash, &r.lockHash})
+            if (!s_.blobs.count(*h)) return fail("ws.store.constraint", "revision references a missing blob");
+        if (r.planHash && !s_.blobs.count(*r.planHash)) return fail("ws.store.constraint", "revision references a missing plan blob");
+        s_.revisions.emplace(r.id, r);
+        s_.maxSequence = r.sequence;
+        return okStatus();
+    }
+    Status insertCheckpoint(const CheckpointRecord& c) override {
+        if (done_) return closed();
+        if (!s_.revisions.count(c.revision)) return fail("ws.store.constraint", "checkpoint revision does not exist");
+        if (c.draftHash && !s_.blobs.count(*c.draftHash)) return fail("ws.store.constraint", "checkpoint draft blob missing");
+        s_.checkpoints.push_back(c);
+        return okStatus();
+    }
+    Status appendEvent(const EventRecord& e) override {
+        if (done_) return closed();
+        if (e.kind.empty() || e.kind.size() > 64 || e.payload.size() > 16384) return fail("ws.store.constraint", "event out of bounds");
+        s_.events.push_back(e);
+        return okStatus();
+    }
+    Status commit() override {
+        if (done_) return closed();
+        done_ = true;
+        if (owner_.failNextCommit_.exchange(false)) return fail("ws.store.io", "simulated commit failure (test hook)");
+        auto next = std::make_shared<const State>(std::move(s_));
+        {
+            std::lock_guard g(owner_.stateMutex_);
+            owner_.state_ = std::move(next);
+        }
+        lock_.unlock();
+        return okStatus();
+    }
+
+private:
+    const State& st() const { return s_; }
+    static Status closed() { return fail("ws.store.closed", "transaction already finished"); }
+    MemoryWorkspaceStore& owner_;
+    std::unique_lock<std::timed_mutex> lock_;
+    State s_;
+    MapBlobStore blobs_;
+    bool done_ = false;
+};
+
+MemoryWorkspaceStore::MemoryWorkspaceStore(bool readOnly, std::chrono::milliseconds busyTimeout)
+    : state_(std::make_shared<const State>()), busyTimeout_(busyTimeout), readOnly_(readOnly) {}
+MemoryWorkspaceStore::~MemoryWorkspaceStore() = default;
+
+std::shared_ptr<const MemoryWorkspaceStore::State> MemoryWorkspaceStore::current() const {
+    std::lock_guard g(stateMutex_);
+    return state_;
+}
+
+Result<std::unique_ptr<StoreReader>> MemoryWorkspaceStore::read() {
+    return std::unique_ptr<StoreReader>(std::make_unique<MemoryReader>(current()));
+}
+
+Result<std::unique_ptr<StoreTransaction>> MemoryWorkspaceStore::write() {
+    if (readOnly_) return Result<std::unique_ptr<StoreTransaction>>::fail("ws.store.read_only", "workspace storage is read-only");
+    std::unique_lock<std::timed_mutex> lock(writer_, std::defer_lock);
+    if (!lock.try_lock_for(busyTimeout_))
+        return Result<std::unique_ptr<StoreTransaction>>::fail("ws.store.busy", "another writer holds the workspace");
+    auto base = current();  // taken after the writer lock: the transaction sees the latest committed state
+    return std::unique_ptr<StoreTransaction>(std::make_unique<MemoryTransaction>(*this, std::move(lock), *base));
+}
+
+bool MemoryWorkspaceStore::readOnly() const { return readOnly_; }
+void MemoryWorkspaceStore::setReadOnly(bool readOnly) { readOnly_ = readOnly; }
+void MemoryWorkspaceStore::failNextCommitForTest() { failNextCommit_ = true; }
+
+bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string bytes) {
+    std::lock_guard w(writer_);
+    std::lock_guard g(stateMutex_);
+    auto next = std::make_shared<State>(*state_);
+    auto it = next->blobs.find(hash);
+    if (it == next->blobs.end()) return false;
+    it->second.bytes = std::make_shared<const std::string>(std::move(bytes));
+    state_ = std::move(next);
+    return true;
+}
+
+}  // namespace mg::ws

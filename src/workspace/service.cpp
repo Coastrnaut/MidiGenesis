@@ -1,0 +1,490 @@
+// Workspace service (MG-322). See include/midigenesis/workspace/service.h and
+// specs/322-mg-322-workspace-service-api/contracts/service-api.md.
+#include "midigenesis/workspace/service.h"
+
+#include <algorithm>
+#include <set>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/workspace/schema.h"
+
+#ifndef MIDIGENESIS_VERSION
+#define MIDIGENESIS_VERSION "0.0.0"
+#endif
+
+namespace mg::ws {
+
+namespace {
+
+template <class T>
+Result<T> fail(const char* code, std::string message) {
+    return Result<T>::fail(code, std::move(message));
+}
+
+bool hasControl(std::string_view s) {
+    return std::any_of(s.begin(), s.end(), [](char c) { return static_cast<unsigned char>(c) < 0x20 || c == 0x7f; });
+}
+
+Status checkActor(const Actor& a) {
+    if (a.kind == ActorKind::Agent) {
+        if (a.role.empty() || a.role.size() > 24 ||
+            !std::all_of(a.role.begin(), a.role.end(), [](char c) {
+                return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+            }))
+            return Status::fail("ws.service.text", "agent role must be 1..24 characters [a-z0-9_-]");
+    }
+    return okStatus();
+}
+
+bool isRestoreKind(ChangeKind k) { return k == ChangeKind::Restore || k == ChangeKind::Undo || k == ChangeKind::Redo; }
+
+RevisionToken tokenOf(const RevisionRecord& r) { return RevisionToken{r.sequence, r.envelopeHash}; }
+
+Result<BranchRecord> findBranch(StoreReader& rd, std::string_view nameOrId) {
+    auto all = rd.branches();
+    if (!all.ok()) return all.error();
+    for (const auto& b : all.value())
+        if (b.name == nameOrId || b.id.str() == nameOrId) return b;
+    return fail<BranchRecord>("ws.service.branch", "no branch named '" + std::string(nameOrId) + "'");
+}
+
+Result<RevisionRecord> findRevision(StoreReader& rd, const RevisionId& id) {
+    auto r = rd.revision(id);
+    if (!r.ok()) return r.error();
+    if (!r.value()) return fail<RevisionRecord>("ws.service.revision", "no revision " + id.str());
+    return *r.value();
+}
+
+Result<RevisionRecord> headOf(StoreReader& rd, const BranchRecord& b) {
+    if (!b.head) return fail<RevisionRecord>("ws.service.revision", "branch '" + b.name + "' has no head");
+    return findRevision(rd, *b.head);
+}
+
+// Verified decode of a stored version; a damaged component is reported as the blob error that found it.
+Result<RevisionEnvelope> loadEnvelope(StoreReader& rd, const RevisionRecord& r) {
+    const BlobStore& blobs = rd.blobs();
+    std::optional<Error> blobError;
+    auto bytes = blobs.get(r.envelopeHash, BlobKind::Envelope);
+    if (!bytes.ok()) return bytes.error();
+    auto env = decodeEnvelope(bytes.value(), [&](const std::string& h) -> std::optional<std::string> {
+        auto g = blobs.get(h);
+        if (g.ok()) return g.value();
+        if (!blobError) blobError = g.error();
+        return std::nullopt;
+    });
+    if (!env.ok() && blobError) return *blobError;
+    return env;
+}
+
+std::string eventPayload(const Actor& a, std::initializer_list<std::pair<const char*, Json>> fields) {
+    Json j = Json::object();
+    j["actor"] = a.label();
+    for (const auto& [k, v] : fields) j[k] = v;
+    return j.dump();
+}
+
+// Lock-item keys ("track:X", "note:N", "chord:I", "section:L") of a summary, in orch::lockViolations notation.
+std::set<std::string> lockKeys(const orch::LockSummary& l) {
+    std::set<std::string> out;
+    for (const auto& t : l.tracks) out.insert("track:" + t);
+    for (auto n : l.notes) out.insert("note:" + std::to_string(n));
+    for (auto c : l.chords) out.insert("chord:" + std::to_string(c));
+    for (const auto& s : l.sections) out.insert("section:" + s);
+    return out;
+}
+
+Result<RevisionId> parseRevision(std::string_view text) { return RevisionId::parse(text); }
+
+}  // namespace
+
+std::string Actor::label() const {
+    switch (kind) {
+        case ActorKind::User: return "user";
+        case ActorKind::Agent: return "agent:" + role;
+        case ActorKind::System: return "system";
+    }
+    return "user";
+}
+
+std::string_view changeKindName(ChangeKind k) {
+    switch (k) {
+        case ChangeKind::ManualEdit: return "manual_edit";
+        case ChangeKind::LockChange: return "lock_change";
+        case ChangeKind::MglCompile: return "mgl_compile";
+        case ChangeKind::Undo: return "undo";
+        case ChangeKind::Redo: return "redo";
+        case ChangeKind::Restore: return "restore";
+        case ChangeKind::AgentPatch: return "agent_patch";
+        case ChangeKind::Merge: return "merge";
+        case ChangeKind::Approval: return "approval";
+        case ChangeKind::Constraints: return "constraints";
+    }
+    return "manual_edit";
+}
+
+std::optional<ChangeKind> changeKindFromName(std::string_view name) {
+    for (ChangeKind k : {ChangeKind::ManualEdit, ChangeKind::LockChange, ChangeKind::MglCompile, ChangeKind::Undo, ChangeKind::Redo,
+                         ChangeKind::Restore, ChangeKind::AgentPatch, ChangeKind::Merge, ChangeKind::Approval, ChangeKind::Constraints})
+        if (changeKindName(k) == name) return k;
+    return std::nullopt;
+}
+
+struct WorkspaceService::Prepared {
+    BranchRecord branch;
+    RevisionRecord head;
+    EncodedEnvelope encoded;
+    bool noop = false;
+};
+
+UtcTime WorkspaceService::now() const { return clock_ ? clock_() : utcNow(); }
+
+Result<WorkspaceService> WorkspaceService::create(WorkspaceStore& store, std::string title, IdGenerator& ids, Clock clock) {
+    if (store.readOnly()) return fail<WorkspaceService>("ws.service.read_only", "workspace storage is read-only");
+    auto identity = newProjectIdentity(ids, std::move(title));
+    if (!identity.ok()) return identity.error();
+    const UtcTime t = clock ? clock() : utcNow();
+    WorkspaceRecord info{identity->id, identity->title, t, kSchemaVersion, MIDIGENESIS_VERSION};
+    auto initial = envelopeFromScore(Composition{});
+    if (!initial.ok()) return initial.error();
+    auto enc = encodeEnvelope(initial.value());
+    if (!enc.ok()) return enc.error();
+    auto branchId = ids.next<IdKind::Branch>();
+    auto revId = ids.next<IdKind::Revision>();
+    auto evtId = ids.next<IdKind::Event>();
+    if (!branchId.ok()) return branchId.error();
+    if (!revId.ok()) return revId.error();
+    if (!evtId.ok()) return evtId.error();
+
+    auto tx = store.write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto existing = w.workspace();
+    if (!existing.ok()) return existing.error();
+    if (existing.value()) return fail<WorkspaceService>("ws.service.exists", "storage already holds workspace " + existing.value()->id.str());
+    if (auto s = w.insertWorkspace(info); !s.ok()) return s.error();
+    for (const auto& b : enc->all())
+        if (auto p = w.writeBlobs().put(b.kind, b.bytes); !p.ok()) return p.error();
+    BranchRecord main{branchId.value(), "main", BranchKind::Main, std::nullopt, std::nullopt, false, t};
+    if (auto s = w.insertBranch(main); !s.ok()) return s.error();
+    RevisionRecord root;
+    root.id = revId.value();
+    root.sequence = 1;
+    root.branch = main.id;
+    root.envelopeHash = enc->envelope.hash;
+    root.scoreHash = enc->score.hash;
+    root.planState = PlanState::None;
+    root.constraintHash = enc->constraints.hash;
+    root.lockHash = enc->locks.hash;
+    root.author = Actor::system().label();
+    root.reason = "workspace created";
+    root.createdAt = t;
+    if (auto s = w.insertRevision(root); !s.ok()) return s.error();
+    if (auto s = w.setBranchHead(main.id, root.id); !s.ok()) return s.error();
+    EventRecord ev{evtId.value(), "workspace.created", info.id.str(),
+                   eventPayload(Actor::system(), {{"revision", Json(root.id.str())}, {"branch", Json(main.id.str())}}), t};
+    if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return WorkspaceService(store, ids, std::move(clock), std::move(info));
+}
+
+Result<WorkspaceService> WorkspaceService::open(WorkspaceStore& store, IdGenerator& ids, Clock clock) {
+    auto rd = store.read();
+    if (!rd.ok()) return rd.error();
+    auto w = rd.value()->workspace();
+    if (!w.ok()) return w.error();
+    if (!w.value()) return fail<WorkspaceService>("ws.service.no_workspace", "storage holds no workspace");
+    if (w.value()->schemaVersion > kSchemaVersion)
+        return fail<WorkspaceService>("ws.schema.newer", "workspace was written by a newer MidiGenesis (schema " +
+                                                             std::to_string(w.value()->schemaVersion) + ")");
+    return WorkspaceService(store, ids, std::move(clock), *w.value());
+}
+
+Result<std::vector<BranchRecord>> WorkspaceService::branches() {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return rd.value()->branches();
+}
+
+Result<Snapshot> WorkspaceService::snapshot(std::string_view branch) {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto b = findBranch(*rd.value(), branch);
+    if (!b.ok()) return b.error();
+    auto head = headOf(*rd.value(), b.value());
+    if (!head.ok()) return head.error();
+    auto env = loadEnvelope(*rd.value(), head.value());
+    if (!env.ok()) return env.error();
+    return Snapshot{info_.id, b.value(), head.value(), tokenOf(head.value()), std::move(env).take()};
+}
+
+Result<Snapshot> WorkspaceService::snapshotAt(std::string_view revision) {
+    auto id = parseRevision(revision);
+    if (!id.ok()) return id.error();
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto r = findRevision(*rd.value(), id.value());
+    if (!r.ok()) return r.error();
+    auto all = rd.value()->branches();
+    if (!all.ok()) return all.error();
+    BranchRecord owner;
+    for (const auto& b : all.value())
+        if (b.id == r->branch) owner = b;
+    auto env = loadEnvelope(*rd.value(), r.value());
+    if (!env.ok()) return env.error();
+    return Snapshot{info_.id, owner, r.value(), tokenOf(r.value()), std::move(env).take()};
+}
+
+Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, const ChangeRequest& req, const Actor& caller) {
+    using R = Result<Prepared>;
+    if (auto s = checkActor(caller); !s.ok()) return s.error();
+    if (req.reason.size() > kMaxReasonBytes || req.scope.size() > kMaxScopeBytes)
+        return R::fail("ws.service.text", "reason and scope are limited to 2000 bytes");
+    const bool agent = caller.kind == ActorKind::Agent;
+    if (agent != (req.kind == ChangeKind::AgentPatch))
+        return R::fail("ws.service.not_permitted", agent ? "an agent may only submit agent_patch changes"
+                                                         : "agent_patch changes come only from agents");
+    if (req.kind == ChangeKind::Approval && caller.kind != ActorKind::User)
+        return R::fail("ws.service.not_permitted", "only the person can approve");
+    if (req.kind == ChangeKind::Merge) {
+        if (req.mergeParents.empty() || req.mergeParents.size() > kMaxMergeParents)
+            return R::fail("ws.service.merge", "a merge names 1..7 additional parents");
+        std::set<RevisionId> seen(req.mergeParents.begin(), req.mergeParents.end());
+        if (seen.size() != req.mergeParents.size()) return R::fail("ws.service.merge", "merge parents must be distinct");
+    } else if (!req.mergeParents.empty()) {
+        return R::fail("ws.service.merge", "additional parents are only allowed for kind merge");
+    }
+    auto encoded = encodeEnvelope(req.proposed);  // validates the envelope invariants
+    if (!encoded.ok()) return encoded.error();
+
+    auto branch = findBranch(rd, req.branch);
+    if (!branch.ok()) return branch.error();
+    if (agent && branch->kind == BranchKind::Main)
+        return R::fail("ws.service.not_permitted", "an agent may not change the main branch; propose on a draft branch");
+    auto head = headOf(rd, branch.value());
+    if (!head.ok()) return head.error();
+    const std::string current = tokenOf(head.value()).str();
+    if (req.baseToken != current)
+        return R::fail("ws.service.stale", "change was prepared against " + req.baseToken + " but branch '" + branch->name +
+                                               "' is at " + current + "; prepare it again");
+    auto base = loadEnvelope(rd, head.value());
+    if (!base.ok()) return base.error();
+
+    // Locks: only a person's explicit lock change (or undo/redo/restore of one) may change the lock summary; locked
+    // material that stays locked must be unchanged.
+    const auto before = lockKeys(base->locks);
+    const auto after = lockKeys(req.proposed.locks);
+    std::vector<std::string> exempt;
+    if (before != after) {
+        if (caller.kind != ActorKind::User)
+            return R::fail("ws.service.not_permitted", "only the person can lock or unlock material");
+        if (req.kind != ChangeKind::LockChange && !isRestoreKind(req.kind))
+            return R::fail("ws.service.locked", "lock changes need kind lock_change");
+        for (const auto& k : before)
+            if (!after.count(k)) exempt.push_back(k);
+    }
+    if (auto v = orch::lockViolations(base->score, req.proposed.score, exempt); !v.empty()) {
+        std::string list;
+        for (const auto& x : v) list += (list.empty() ? "" : ", ") + x;
+        return R::fail("ws.service.locked", "change alters locked material: " + list);
+    }
+    for (const auto& p : req.mergeParents) {
+        if (p == head->id) return R::fail("ws.service.merge", "the branch head is already the first parent");
+        auto r = rd.revision(p);
+        if (!r.ok()) return r.error();
+        if (!r.value()) return R::fail("ws.service.merge", "merge parent " + p.str() + " does not exist");
+    }
+    Prepared out{branch.value(), head.value(), std::move(encoded).take(), false};
+    out.noop = out.encoded.envelope.hash == out.head.envelopeHash;
+    return out;
+}
+
+Result<StagedChange> WorkspaceService::stage(const ChangeRequest& request, const Actor& caller) {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto p = prepare(*rd.value(), request, caller);
+    if (!p.ok()) return p.error();
+    return StagedChange{p->branch, p->head.id, tokenOf(p->head), p->encoded.envelope.hash, p->noop, request.kind};
+}
+
+Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, const Actor& caller) {
+    using R = Result<CommitResult>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto revId = ids_->next<IdKind::Revision>();
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!revId.ok()) return revId.error();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    // Compare-and-commit: the head is re-read inside the single write transaction.
+    auto p = prepare(w, request, caller);
+    if (!p.ok()) return p.error();
+    if (p->noop && !isRestoreKind(request.kind) && request.kind != ChangeKind::Merge)
+        return R::fail("ws.service.noop", "the change does not alter the version");
+    for (const auto& b : p->encoded.all())
+        if (auto put = w.writeBlobs().put(b.kind, b.bytes); !put.ok()) return put.error();
+    auto seq = w.maxSequence();
+    if (!seq.ok()) return seq.error();
+    const UtcTime t = now();
+    RevisionRecord r;
+    r.id = revId.value();
+    r.sequence = seq.value() + 1;
+    r.branch = p->branch.id;
+    r.envelopeHash = p->encoded.envelope.hash;
+    r.scoreHash = p->encoded.score.hash;
+    r.planState = request.proposed.planState;
+    if (p->encoded.plan) r.planHash = p->encoded.plan->hash;
+    r.constraintHash = p->encoded.constraints.hash;
+    r.lockHash = p->encoded.locks.hash;
+    r.author = caller.label();
+    r.reason = request.reason;
+    r.scope = request.scope;
+    r.createdAt = t;
+    r.parents.push_back(p->head.id);
+    for (const auto& m : request.mergeParents) r.parents.push_back(m);
+    if (auto s = w.insertRevision(r); !s.ok()) return s.error();
+    if (auto s = w.setBranchHead(p->branch.id, r.id); !s.ok()) return s.error();
+    EventRecord ev{evtId.value(), "revision.committed", r.id.str(),
+                   eventPayload(caller, {{"branch", Json(p->branch.id.str())},
+                                         {"kind", Json(std::string(changeKindName(request.kind)))},
+                                         {"revision", Json(r.id.str())},
+                                         {"sequence", Json(r.sequence)}}),
+                   t};
+    if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return CommitResult{r.id, r.sequence, tokenOf(r), ev.id};
+}
+
+Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,
+                                               std::string reason, const Actor& caller) {
+    using R = Result<CommitResult>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    if (!isRestoreKind(kind)) return R::fail("ws.service.kind", "restore needs kind restore, undo or redo");
+    auto t = snapshotAt(target);
+    if (!t.ok()) return t.error();
+    ChangeRequest req;
+    req.branch = std::string(branch);
+    req.baseToken = std::string(baseToken);
+    req.proposed = t->envelope;
+    req.kind = kind;
+    req.reason = std::move(reason);
+    req.scope = "restore " + t->revision.id.str();
+    return commit(req, caller);
+}
+
+Result<BranchRecord> WorkspaceService::createBranch(std::string name, BranchKind kind, std::string_view from, const Actor& caller) {
+    using R = Result<BranchRecord>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    if (auto s = checkActor(caller); !s.ok()) return s.error();
+    if (kind == BranchKind::Main) return R::fail("ws.service.kind", "a workspace has exactly one main branch");
+    if (name.empty() || name.size() > kMaxBranchNameBytes || hasControl(name))
+        return R::fail("ws.service.name", "branch names are 1..128 bytes without control characters");
+    auto id = ids_->next<IdKind::Branch>();
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!id.ok()) return id.error();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto all = w.branches();
+    if (!all.ok()) return all.error();
+    for (const auto& b : all.value())
+        if (b.name == name) return R::fail("ws.service.name", "a branch named '" + name + "' already exists");
+    RevisionId start;
+    if (from.substr(0, 4) == "rev_") {
+        auto rid = parseRevision(from);
+        if (!rid.ok()) return rid.error();
+        auto r = findRevision(w, rid.value());
+        if (!r.ok()) return r.error();
+        start = r->id;
+    } else {
+        auto b = findBranch(w, from);
+        if (!b.ok()) return b.error();
+        auto h = headOf(w, b.value());
+        if (!h.ok()) return h.error();
+        start = h->id;
+    }
+    const UtcTime t = now();
+    BranchRecord rec{id.value(), std::move(name), kind, start, start, false, t};
+    if (auto s = w.insertBranch(rec); !s.ok()) return s.error();
+    EventRecord ev{evtId.value(), "branch.created", rec.id.str(),
+                   eventPayload(caller, {{"branch", Json(rec.id.str())}, {"from", Json(start.str())},
+                                         {"kind", Json(std::string(branchKindName(kind)))}}),
+                   t};
+    if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return rec;
+}
+
+Result<std::vector<RevisionSummary>> WorkspaceService::history(std::string_view branch, std::size_t limit) {
+    using R = Result<std::vector<RevisionSummary>>;
+    if (limit < 1 || limit > kMaxHistoryLimit) return R::fail("ws.service.limit", "history limit must be 1..1000");
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto b = findBranch(*rd.value(), branch);
+    if (!b.ok()) return b.error();
+    std::vector<RevisionSummary> out;
+    std::optional<RevisionId> cur = b->head;
+    while (cur && out.size() < limit) {
+        auto r = findRevision(*rd.value(), *cur);
+        if (!r.ok()) return r.error();
+        out.push_back({r.value(), tokenOf(r.value())});
+        cur = r->parents.empty() ? std::nullopt : std::optional<RevisionId>(r->parents.front());
+    }
+    return out;
+}
+
+Result<CheckpointRecord> WorkspaceService::checkpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft,
+                                                      const Actor& caller) {
+    using R = Result<CheckpointRecord>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    if (caller.kind == ActorKind::Agent) return R::fail("ws.service.not_permitted", "agents do not checkpoint the person's drafts");
+    auto id = ids_->next<IdKind::Checkpoint>();
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!id.ok()) return id.error();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto b = findBranch(w, branch);
+    if (!b.ok()) return b.error();
+    auto h = headOf(w, b.value());
+    if (!h.ok()) return h.error();
+    CheckpointRecord rec{id.value(), b->id, h->id, std::nullopt, std::nullopt, reason, now()};
+    if (draft) {
+        auto put = w.writeBlobs().put(BlobKind::Draft, *draft);
+        if (!put.ok()) return put.error();
+        rec.draftHash = put->ref.hash;
+    }
+    if (auto s = w.insertCheckpoint(rec); !s.ok()) return s.error();
+    EventRecord ev{evtId.value(), "checkpoint.created", rec.id.str(),
+                   eventPayload(caller, {{"branch", Json(b->id.str())}, {"reason", Json(std::string(checkpointReasonName(reason)))},
+                                         {"revision", Json(h->id.str())}}),
+                   rec.createdAt};
+    if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return rec;
+}
+
+Result<std::optional<CheckpointInfo>> WorkspaceService::latestCheckpoint(std::string_view branch) {
+    using R = Result<std::optional<CheckpointInfo>>;
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto b = findBranch(*rd.value(), branch);
+    if (!b.ok()) return b.error();
+    auto c = rd.value()->latestCheckpoint(b->id);
+    if (!c.ok()) return c.error();
+    if (!c.value()) return R(std::optional<CheckpointInfo>{});
+    CheckpointInfo info{*c.value(), std::nullopt};
+    if (info.record.draftHash) {
+        auto d = rd.value()->blobs().get(*info.record.draftHash, BlobKind::Draft);
+        if (!d.ok()) return d.error();
+        info.draft = d.value();
+    }
+    return R(std::optional<CheckpointInfo>(std::move(info)));
+}
+
+}  // namespace mg::ws
