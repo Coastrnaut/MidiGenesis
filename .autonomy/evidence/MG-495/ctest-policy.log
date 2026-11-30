@@ -1,0 +1,16 @@
+# MG-315 + MG-495: ctest -R ^policy\. (repo hygiene, secret scan) at fd90394
+# utc 2026-11-30T23:25:30Z
+$ ctest --preset windows-msvc-release -R ^policy\.
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a69037e1006673913/build/windows-msvc
+    Start 251: policy.qt_abi
+    Start 252: policy.repo_hygiene
+    Start 253: policy.secret_scan_negative
+1/3 Test #251: policy.qt_abi ....................   Passed    0.04 sec
+2/3 Test #253: policy.secret_scan_negative ......   Passed    0.18 sec
+3/3 Test #252: policy.repo_hygiene ..............   Passed    2.39 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   2.46 sec
+
+exit=0

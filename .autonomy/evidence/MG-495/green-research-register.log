@@ -1,0 +1,9 @@
+# MG-495 green: research register
+# utc 2026-11-30T23:00:39Z
+$ python -I scripts/research_check.py
+categories: accessibility=3, algorithmic=20, api-spec=18, cognition=10, evaluation=21, format-spec=5, legal-license=11, math-stochastic=24, mir-features=5, orchestration=2, protocol=2, rhythm=9, security=5, theory=7
+verification: abstract=30, bibliographic record=58, full text=9, official page=43, publisher page=2
+excluded candidates: 15
+OK: 142 sources, 165/165 features covered (140 by source, 25 by rationale)
+
+exit=0

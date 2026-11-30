@@ -1,0 +1,18 @@
+# MG-495 red phase: self-test before checker, notice and review exist (base a52d4c0)
+# utc 2026-11-30T22:57:26Z
+$ python -I tests/scripts/test_provider_privacy_check.py
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a69037e1006673913\tests\scripts\test_provider_privacy_check.py", line 116, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a69037e1006673913\tests\scripts\test_provider_privacy_check.py", line 86, in main
+    rc, out = run(make_root(tmp, "clean"))
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a69037e1006673913\tests\scripts\test_provider_privacy_check.py", line 30, in make_root
+    shutil.copyfile(ROOT / rel, root / rel)
+  File "<USERPROFILE>\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a69037e1006673913\\docs\\guides\\provider-privacy-notice.md'
+
+exit=1
