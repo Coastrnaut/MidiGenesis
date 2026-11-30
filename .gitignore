@@ -78,3 +78,4 @@ __pycache__/
 
 # agent worktrees
 .claude/worktrees/
+claude-api.txt
