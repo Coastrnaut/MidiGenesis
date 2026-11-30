@@ -12,7 +12,7 @@ Release build.
 | 2 | usage | `midigenesis` with no arguments; `generate --preset jazz` without `--out` (`--out is required`); non-numeric `--seed` (`invalid argument`) | run `midigenesis` to see the usage text |
 | 3 | I/O | `analyze missing.mgproj` (`cannot read '...'`); output folder not writable | check the path and permissions; quote paths with spaces |
 | 4 | parse | `validate song.wav` (`[midi.bad_header] missing MThd chunk`); `batch` on a file without `"schema": "midigenesis.batch"` | pass a Standard MIDI File or `.mgproj`; check the JSON of the batch config |
-| 5 | validation | `generate --preset nope` (`unknown preset 'nope'`); `validate` found errors; `reproduce` printed `not reproduced` | run `midigenesis catalog` or see [engines](engines.md#genre-presets) for valid presets. A failed `reproduce` means a different engine version or edited files |
+| 5 | validation | `generate --preset nope` (`unknown preset 'nope'`); `validate` found errors; `reproduce` printed `not reproduced` | run `midigenesis catalog` or see [engines](engines.md#genre-presets-and-profiles) for valid presets. A failed `reproduce` means a different engine version or edited files |
 | 6 | generation/export | composing or rendering failed; `export` could not write a bundle; any `batch` item failed (`batch done=N failed=M`) | read the `item '...' failed:` lines; try another `--form` or seed |
 
 Warnings such as `warning [score.overlap] same-pitch overlap` come from `validate`. They describe the
