@@ -17,6 +17,9 @@
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/generators/genre_profiles.h"
+
+#include "midigenesis/export/visual.h"
+#include "midigenesis/export/visual_feed.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
@@ -56,6 +59,7 @@ int usage() {
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE]\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]\n"
+                 "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N]\n"
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
@@ -230,6 +234,34 @@ int cmdExport(const Args& a) {
         }
     }
     return exportOne(c.value(), nullptr, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"));
+}
+
+// MG-296: MG-131 audiovisual package plus the versioned visual feed (visual_feed.json) for an external visualiser.
+int cmdAv(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("dir")) return usage();
+    int fps = 30;
+    if (a.has("fps")) {
+        const std::string v = a.get("fps");
+        if (v.empty() || v.size() > 3 || v.find_first_not_of("0123456789") != std::string::npos) return fail(2, "--fps must be an integer in 1..240");
+        fps = std::stoi(v);
+        if (fps < exporter::kFeedMinFps || fps > exporter::kFeedMaxFps) return fail(2, "--fps must be an integer in 1..240");
+    }
+    auto c = loadAny(a.positional[0]);
+    if (!c) return fail(4, c.error().message);
+    std::error_code ec;
+    std::filesystem::create_directories(pathFromUtf8(a.get("dir")), ec);
+    auto av = exporter::exportAudiovisual(c.value(), a.get("dir"), a.get("name", exporter::safeFileName(c.value().title)));
+    if (!av) return fail(6, "[" + av.error().code + "] " + av.error().message);
+    auto feed = exporter::exportVisualFeed(av.value().directory, fps);
+    if (!feed) return fail(6, "[" + feed.error().code + "] " + feed.error().message);
+    auto text = readText(feed.value());
+    auto doc = text ? Json::parse(text.value()) : Result<Json>(text.error());
+    if (!doc) return fail(6, doc.error().message);
+    auto sum = exporter::validateVisualFeed(doc.value());
+    if (!sum) return fail(6, sum.error().message);
+    std::cout << "av " << av.value().directory << " feed_frames=" << sum.value().frames << " section_cues=" << sum.value().sectionCues
+              << " beat_cues=" << sum.value().beatCues << " fps=" << sum.value().fps << "\n";
+    return 0;
 }
 
 int cmdBatch(const Args& a) {
@@ -475,6 +507,7 @@ int main(int argc, char** argv) {
         if (cmd == "analyze") return cmdAnalyze(a);
         if (cmd == "render") return cmdRender(a);
         if (cmd == "export") return cmdExport(a);
+        if (cmd == "av") return cmdAv(a);
         if (cmd == "batch") return cmdBatch(a);
         if (cmd == "campaign") return cmdCampaign(a);
         if (cmd == "reproduce") return cmdReproduce(a);

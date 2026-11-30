@@ -178,6 +178,26 @@ set_tests_properties(cli.preview_reject PROPERTIES PASS_REGULAR_EXPRESSION "\\[p
 add_test(NAME cli.preview_pins_bad COMMAND midigenesis preview contour_arch --pins "${MG_FIXTURE_DIR}/pipeline/pins_bad.json")
 set_tests_properties(cli.preview_pins_bad PROPERTIES PASS_REGULAR_EXPRESSION "\\[pins\\.unknown_strategy\\]")
 
+# MG-296: visual feed and projectM driver (Qt-free, every preset). The driver runs against an in-process stub of
+# the libprojectM entry points: a stub result, never a real-integration result.
+add_executable(visual_feed_check core_standalone/visual_feed_check.cpp)
+target_link_libraries(visual_feed_check PRIVATE mg_core)
+mg_apply_flags(visual_feed_check)
+add_test(NAME core.visual_feed COMMAND visual_feed_check)
+set_tests_properties(core.visual_feed PROPERTIES PASS_REGULAR_EXPRESSION "visual_feed_check: OK")
+# MG-296 timestamp alignment test: the CLI writes the package + feed of a generated piece; an independent
+# standard-library oracle re-derives every frame range and cue (zero tolerance). Separate from the opt-in
+# observed projectM integration (label real-projectm, below).
+set(MG_FEED_WORK "${CMAKE_CURRENT_BINARY_DIR}/visual_feed_pkg")
+add_test(NAME cli.av_package COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_FEED_WORK}"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/av_package_test.cmake")
+set_tests_properties(cli.av_package PROPERTIES FIXTURES_SETUP visual_feed_pkg PASS_REGULAR_EXPRESSION "av .* feed_frames=[0-9]+")
+if(Python3_EXECUTABLE)
+    add_test(NAME oracle.visual_feed_alignment COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/visual_feed_oracle.py" "${MG_FEED_WORK}/pkg")
+    set_tests_properties(oracle.visual_feed_alignment PROPERTIES FIXTURES_REQUIRED visual_feed_pkg
+        PASS_REGULAR_EXPRESSION "alignment ok: frames=[0-9]+ section_cues=[0-9]+ beat_cues=[0-9]+ mismatches=0")
+endif()
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -237,6 +257,48 @@ if(MIDIGENESIS_BUILD_QT)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
         add_dependencies(${n} sample_extension)
     endforeach()
+
+    # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
+    if(WIN32)
+        add_library(projectm_stub SHARED stubs/projectm_stub.cpp)
+        add_library(projectm_stub_incomplete SHARED stubs/projectm_stub.cpp)
+        target_compile_definitions(projectm_stub_incomplete PRIVATE MG_STUB_INCOMPLETE)
+        mg_apply_flags(projectm_stub)
+        mg_apply_flags(projectm_stub_incomplete)
+        target_compile_definitions(test_projectm_loader PRIVATE MG_PROJECTM_STUB="$<TARGET_FILE:projectm_stub>"
+            MG_PROJECTM_STUB_INCOMPLETE="$<TARGET_FILE:projectm_stub_incomplete>")
+        add_dependencies(test_projectm_loader projectm_stub projectm_stub_incomplete)
+        # Must never block on UI: the loader validates files and suppresses system error dialogs.
+        set_tests_properties(test_projectm_loader PROPERTIES TIMEOUT 60)
+    endif()
+    set(_mg_qt_env "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    add_test(NAME visualhost.probe_refuses_relative COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis_visualhost>"
+             "-DARGS=probe|--projectm|projectM-4.dll" "-DEXPECT=2" "-DREGEX=absolute" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
+    set_tests_properties(visualhost.probe_refuses_relative PROPERTIES ENVIRONMENT "${_mg_qt_env}")
+    add_test(NAME visualhost.render_missing_package COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis_visualhost>"
+             "-DARGS=render|--projectm|$<TARGET_FILE:projectm_stub>|--package|${CMAKE_CURRENT_BINARY_DIR}/no-such-package|--report|${CMAKE_CURRENT_BINARY_DIR}/never-report.json"
+             "-DEXPECT=4" "-DABSENT=${CMAKE_CURRENT_BINARY_DIR}/never-report.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
+    set_tests_properties(visualhost.render_missing_package PROPERTIES ENVIRONMENT "${_mg_qt_env}")
+
+    # MG-296 / MG-130 observed real projectM integration: opt-in only. Registered when the owner points
+    # MIDIGENESIS_PROJECTM_LIBRARY at a locally installed libprojectM (never downloaded or shipped by MidiGenesis).
+    set(MIDIGENESIS_PROJECTM_LIBRARY "" CACHE FILEPATH "Absolute path of a user-installed libprojectM 4.x (opt-in real-projectm tests)")
+    set(MIDIGENESIS_PROJECTM_PRESETS "" CACHE PATH "Optional directory of .milk presets for the real-projectm test")
+    if(MIDIGENESIS_PROJECTM_LIBRARY)
+        set(_mg_real_work "${CMAKE_CURRENT_BINARY_DIR}/real_projectm")
+        add_test(NAME real_projectm.package COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${_mg_real_work}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/av_package_test.cmake")
+        set_tests_properties(real_projectm.package PROPERTIES LABELS real-projectm FIXTURES_SETUP real_projectm_pkg)
+        set(_mg_real_args render --projectm "${MIDIGENESIS_PROJECTM_LIBRARY}" --package "${_mg_real_work}/pkg"
+            --frames 100000 --sample-every 30 --report "${_mg_real_work}/projectm_run_report.json")
+        if(MIDIGENESIS_PROJECTM_PRESETS)
+            list(APPEND _mg_real_args --preset-dir "${MIDIGENESIS_PROJECTM_PRESETS}")
+        endif()
+        add_test(NAME real_projectm.render COMMAND midigenesis_visualhost ${_mg_real_args})
+        set_tests_properties(real_projectm.render PROPERTIES LABELS real-projectm FIXTURES_REQUIRED real_projectm_pkg
+            TIMEOUT 600 RUN_SERIAL TRUE ENVIRONMENT "${_mg_qt_env}"
+            PASS_REGULAR_EXPRESSION "render ok: frames=[0-9]+ ")
+    endif()
 
     add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test)
     set_tests_properties(studio.startup PROPERTIES TIMEOUT 60 ENVIRONMENT

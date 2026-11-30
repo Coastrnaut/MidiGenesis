@@ -20,3 +20,10 @@ linked above; how corresponding source is offered for a public release is an ope
 
 Not included: no SoundFonts, samples, model weights or datasets are shipped. Optional components
 need explicit owner approval.
+
+Optional, user-installed, not distributed (MG-296): the optional `midigenesis_visualhost` developer tool can
+load a libprojectM 4.x library (LGPL-2.1-only, https://github.com/projectM-visualizer/projectm) that the user
+installed separately, from an absolute path the user supplies, at runtime. MidiGenesis does not link, bundle,
+download or redistribute projectM, its presets, or its Windows runtime dependency GLEW (Modified BSD + MIT,
+https://github.com/nigels-com/glew); the user can replace or remove them at any time. Versions verified on the
+development host: libprojectM 4.1.8, GLEW 2.3.1 (see `dependencies.json`).

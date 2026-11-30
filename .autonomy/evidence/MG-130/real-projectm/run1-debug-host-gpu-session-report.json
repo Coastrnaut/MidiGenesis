@@ -1,0 +1,101 @@
+{
+  "distinctSampleHashes": 9,
+  "fps": 30,
+  "frameMs": {
+    "definition": "wall time per frame: PCM submission + render + glFinish (+ readback on sampled frames); nearest-rank percentiles",
+    "max": 191.3244,
+    "median": 0.2688,
+    "min": 0.1959,
+    "p95": 0.4319
+  },
+  "framesRendered": 240,
+  "framesRequested": 240,
+  "gl": {
+    "profile": "core",
+    "renderer": "",
+    "surface": "hidden QWindow default framebuffer (back buffer, never shown)",
+    "vendor": "",
+    "version": ""
+  },
+  "glew": {
+    "result": "ok"
+  },
+  "height": 360,
+  "library": {
+    "path": "%LOCALAPPDATA%\\MidiGenesis\\third_party\\projectm\\4.1.8\\install\\bin\\projectM-4.dll",
+    "sha256": "e3331b8d18133255a54b12c8691e2679b31b0c405cbb80a6908d86eb8b2b73d3",
+    "version": "4.1.8"
+  },
+  "nonBlankSamples": 9,
+  "note": "Observed integration facts only (counts, timings, checksums); no statement about visual quality.",
+  "package": {
+    "audioSha256": "adb65bbba6990ee3905f43c0cf065404126dfa2749eef05a1035ab94d13f801a",
+    "dir": "C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ae2b2a78c18120107\\build\\windows-msvc\\tests\\visual_feed_pkg\\pkg",
+    "feedFrames": 1758,
+    "feedSha256": "e7c870d9d6b9e5ea510c26e35f86f0d9a2b1e900a6510ec63d321d424b00eaa4",
+    "sampleRate": 44100
+  },
+  "pass": true,
+  "passRule": "all requested frames rendered, at least one non-blank sampled frame, at least two distinct sampled-frame hashes",
+  "presetLoads": [
+    {
+      "frame": 0,
+      "preset": "000-empty.milk",
+      "section": 0
+    }
+  ],
+  "presetsAvailable": 37,
+  "sampleRule": "RGBA8 readback of every Kth frame and the last; nonBlankPixels = pixels whose RGB differs from pixel (0,0)",
+  "samples": [
+    {
+      "frame": 0,
+      "nonBlankPixels": 1284,
+      "sha256": "15ab218910eda863af79dfd49209d390b8ed655c3cd0816b1b5bd2b17cfebc92"
+    },
+    {
+      "frame": 30,
+      "nonBlankPixels": 22244,
+      "sha256": "4bb9f13ac228e17cca431da23c8886d510422cf868bfc4b4e8963e57cdb79bf7"
+    },
+    {
+      "frame": 60,
+      "nonBlankPixels": 27088,
+      "sha256": "0026aa3de9f22925e15068af7aa4dd05d22da21f6d708a31c3312903e34fcf6a"
+    },
+    {
+      "frame": 90,
+      "nonBlankPixels": 29060,
+      "sha256": "367271e1012dc1bf76c076dd01364a7647925e37feab0633a0853ad89bb7450e"
+    },
+    {
+      "frame": 120,
+      "nonBlankPixels": 30685,
+      "sha256": "b0909a56bce09d2ab27175eea8d9921de96b79d8351e467bc7aa788a8717f280"
+    },
+    {
+      "frame": 150,
+      "nonBlankPixels": 32871,
+      "sha256": "2dacb8c8cc66145f3ffe27d1beeb1e2e0b1ec65741bb967407d61c2c6ed465e7"
+    },
+    {
+      "frame": 180,
+      "nonBlankPixels": 34524,
+      "sha256": "4c2674db7bb48d52ba3697fd8aed58b4dc41a23d238b02064e5df2ce7c4c51fe"
+    },
+    {
+      "frame": 210,
+      "nonBlankPixels": 35943,
+      "sha256": "6d9dd9894d47ac16936735f64d8db20b96544088154ad9e119dcabefe4e42798"
+    },
+    {
+      "frame": 239,
+      "nonBlankPixels": 36088,
+      "sha256": "7d231593fb876d6e28b59a460aa00b445faad47bcda347e61cc7d5b697f9d318"
+    }
+  ],
+  "samplesSubmitted": 352800,
+  "schema": "midigenesis.projectm-run",
+  "totalMs": 399.8475,
+  "version": 1,
+  "width": 640
+}
