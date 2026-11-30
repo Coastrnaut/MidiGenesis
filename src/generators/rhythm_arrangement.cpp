@@ -556,6 +556,9 @@ Result<std::vector<FormSection>> formTemplate(const std::string& name) {
         {"jazz_aaba", "a1:8,a2:8,b:8,a3:8"},
         {"rock", "intro:8,verse1:16,chorus1:16,verse2:16,chorus2:16,solo:16,chorus3:16,outro:8"},
         {"cinematic", "opening:16,rise:24,climax:16,resolution:16"}};
+    // MG-290: an inline "label:bars,..." list (as declared by MG-250 genre profiles) resolves like the song engine
+    // resolves it; template names never contain ':' so named lookups are unchanged.
+    if (name.find(':') != std::string::npos) return parseForm(name);
     auto it = t.find(name);
     if (it == t.end()) return Result<std::vector<FormSection>>::fail("gen.unknown_form", "unknown form template '" + name + "'");
     return parseForm(it->second);

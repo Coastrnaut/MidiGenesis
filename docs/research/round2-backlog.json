@@ -1,0 +1,1126 @@
+{
+ "schema": "midigenesis.research_backlog",
+ "schema_version": 1,
+ "statement": "Research backlog derived from recorded evidence only (MG-286 tuning-set benchmark, MG-287 no-human validity study). Every item is a hypothesis to test, not a finding about musical quality. Tuning set only: the sealed holdout and human evidence are owner-run and untouched. Checked by scripts/research_backlog.py (CTest governance.research_backlog).",
+ "items": [
+  {
+   "id": "RB-001",
+   "title": "Planner fails on presets with inline form strings",
+   "origin": "MG-286",
+   "priority": "P1",
+   "finding": "For P005, P008, P010 and P016 (all three seeds) the round-1 planner threw gen.unknown_form because the preset's form is an inline label:bars list; 36 A0/A1/A2 cells failed and 12 prompt-seed pairs were excluded from every comparison.",
+   "hypothesis": "The failure is a resolver defect (gen::formTemplate accepted only template names while the song engine and genre profiles already accept inline lists); resolving inline lists removes every form-lookup failure without changing any named-template result.",
+   "evidence": [
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.md",
+     "locator": "Findings to act on, item 1"
+    },
+    {
+     "path": "src/generators/rhythm_arrangement.cpp",
+     "locator": "formTemplate"
+    },
+    {
+     "path": "tests/tools/planner_forms_check.cpp",
+     "locator": "CTest core.planner_inline_forms"
+    }
+   ],
+   "counterevidence": "Removing failures adds prompts whose presets (techno-like grooves, phrase-chain forms) differ from the rest; pooled effects can move because the sample changes, not because any arm changed. The fix also widens a public resolver: a caller that relied on inline strings failing would now get a plan.",
+   "planned_change": "gen::formTemplate resolves a string containing ':' through gen::parseForm (done in MG-290); regenerate the tuning-set benchmark and validity report.",
+   "module": "src/generators/rhythm_arrangement.cpp",
+   "scope": "in-scope",
+   "status": "fixed",
+   "iteration": "IT-1",
+   "next_experiment": "Keep core.planner_inline_forms in the gate; when the planner itself is next changed (src/ai), call a single shared resolver instead of relying on formTemplate's widening.",
+   "sources": []
+  },
+  {
+   "id": "RB-002",
+   "title": "No chord map on the MGL path (O1/O2 unknown for A1/A2)",
+   "origin": "MG-286",
+   "priority": "P1",
+   "finding": "Pieces compiled from migrated round-1 plans have no chord events, so harmony.cadence_coverage (O1, primary) and longform.final_resolution (O2) are unknown for every A1 and A2 piece; the O1 comparisons are not run (p = 1 in the Holm family).",
+   "hypothesis": "The algorithmic planner never fills PlanSection::harmony, and the legacy migration converts only harmony strings that exist, so the MGL document has no HARMONY block; supplying the preset progression per section would make O1/O2 computable for A1/A2.",
+   "evidence": [
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "locator": "/comparisons/0/note"
+    },
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.md",
+     "locator": "Findings to act on, item 2"
+    },
+    {
+     "path": "src/ai/ai.cpp",
+     "locator": "planFromConstraints: sections pushed with an empty harmony string"
+    },
+    {
+     "path": "src/mgl/format.cpp",
+     "locator": "legacyToMgl1: harmony converted only when present"
+    }
+   ],
+   "counterevidence": "Adding harmony on the MGL path changes the arm, not only a defect: the MGL compiler realises harmony itself, so O1/O2 for A1 would then measure the preset progression rather than anything the round-2 path planned. A benchmark-side injection would bias A1/A2 towards A0 by construction and was rejected.",
+   "planned_change": "Planner (src/ai) emits the preset's roman-numeral progression per section, or the MGL legacy migration/compiler synthesises a harmony block from the key and preset (src/mgl). Both modules are off limits for MG-290; reported for the lead.",
+   "module": "src/ai/ai.cpp or src/mgl/format.cpp",
+   "scope": "needs-off-limits-module",
+   "status": "reported",
+   "next_experiment": "After the change, re-run the tuning benchmark: O1/O2 must be known for all A1/A2 cells and the O1 Holm cells must run; compare A1 vs A0 on O1 only on the tuning set (exploratory).",
+   "sources": [
+    "S087"
+   ]
+  },
+  {
+   "id": "RB-003",
+   "title": "A1 vs A0 on O3 runs opposite to preregistered H2",
+   "origin": "MG-286",
+   "priority": "P1",
+   "finding": "On the tuning set A1 scores lower than A0 on longform.energy_arc_fit (mean difference about -0.15, nearly every pair negative); H2 predicts the opposite. After IT-1 (87 pairs instead of 78) the direction and size are unchanged (mean difference -0.152, r -0.92).",
+   "hypothesis": "The gap comes from how the MGL compiler realises section energy (density/velocity per section) relative to the planned arc, not from critique refinement: A2 (no critique) is indistinguishable from A1 on O3 while A3 (no MGL planning) is higher.",
+   "evidence": [
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "locator": "/comparisons/2/mean_difference"
+    },
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "locator": "/comparisons/7/p"
+    },
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "locator": "/comparisons/12/mean_difference"
+    },
+    {
+     "path": "docs/protocol/preregistration-v1.json",
+     "locator": "/hypotheses/1/statement"
+    }
+   ],
+   "counterevidence": "Tuning-set results are exploratory (S087) and the confirmatory test runs only on the sealed holdout; O3 is unknown on the MG-273 reference pieces (RB-004), so it is not shown to track the planned arc at all; A0's energy realisation is the round-1 engine that O3 was partly designed around, which may favour it.",
+   "planned_change": "No change to the frozen hypothesis. Investigate the MGL energy realisation per section (diagnostic: planned vs realised energy per section for A0 and A2 on the tuning set).",
+   "module": "src/mgl (compiler energy realisation), diagnostics only",
+   "scope": "needs-off-limits-module",
+   "status": "open",
+   "next_experiment": "Per-section planned-versus-realised energy table for A0 and A2 on the tuning prompts; if A2's realised energy is flat where the plan rises, the direction is a realisation defect, otherwise H2 is simply unsupported on tuning data.",
+   "sources": [
+    "S087",
+    "S033"
+   ]
+  },
+  {
+   "id": "RB-004",
+   "title": "Energy arc fit (O3) unknown on all reference pieces",
+   "origin": "MG-287",
+   "priority": "P1",
+   "finding": "longform.energy_arc_fit is unknown on all 36 MG-273 reference pieces, so neither invariance nor known-groups validity can be assessed for a primary outcome.",
+   "hypothesis": "The metric needs a planned arc (section energies) that the constructed reference pieces do not carry; pieces with sections and energy targets would make it computable.",
+   "evidence": [
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/known_groups/2/verdict"
+    },
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/invariance/2/unknown"
+    }
+   ],
+   "counterevidence": "If the metric reads section energy that the generator itself wrote, a high value may only show that the engine obeyed its own plan, not that the music follows an audible arc; a validity check on generator-annotated pieces could be circular.",
+   "planned_change": "Add reference pieces with explicit section energy targets that are realised by independent note-level means, and a degradation that permutes sections (expect O3 lower).",
+   "module": "tests/fixtures (MG-273 reference set), src/analysis",
+   "scope": "in-scope",
+   "status": "open",
+   "next_experiment": "Known-groups test for O3: original section order versus a seeded section permutation on annotated reference pieces; expectation stated before the run: O3 lower in at least 70% of pieces.",
+   "sources": [
+    "S119"
+   ]
+  },
+  {
+   "id": "RB-005",
+   "title": "Gap fill rises under pitch shuffling",
+   "origin": "MG-287",
+   "priority": "P2",
+   "finding": "interval.gap_fill (O5) is higher for seeded pitch-shuffled pieces than for the originals in most pieces (known-groups fail, effect in the wrong direction).",
+   "hypothesis": "Gap fill and post-skip reversal are largely a register (regression-to-the-mean) effect: inside a fixed range any random pitch order after a large leap tends to move back, so the metric does not separate shaped from unshaped melody.",
+   "evidence": [
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/known_groups/4/verdict"
+    },
+    {
+     "path": "docs/metrics/validity-study.md",
+     "locator": "section 3, row O5 gap fill"
+    }
+   ],
+   "counterevidence": "The constructed reference melodies may simply contain few large leaps (low base rate), which also makes shuffling look better; the implication-realization literature (S004, S005) does report reversal after large intervals as a listener expectation, so the principle may be valid while this operationalisation is not.",
+   "planned_change": "Score gap fill against a register-matched null (the same pitches randomly reordered, many draws): report the excess over the null instead of the raw rate.",
+   "module": "src/analysis (interval.gap_fill)",
+   "scope": "in-scope",
+   "status": "open",
+   "next_experiment": "Compute the null-corrected gap fill on the reference set and re-run the known-groups test; expectation stated before the run: originals higher than shuffles in at least 70% of pieces.",
+   "sources": [
+    "S120",
+    "S004",
+    "S005"
+   ]
+  },
+  {
+   "id": "RB-006",
+   "title": "Leap recovery fails known-groups and is gameable",
+   "origin": "MG-287",
+   "priority": "P2",
+   "finding": "melody.leap_recovery does not separate originals from pitch shuffles (19% as expected) and a single-metric random search raises it by about 0.23 while the other studied metrics fall (gameable). It is part of the MG-286 critique fitness.",
+   "hypothesis": "As for gap fill, leap recovery mostly measures register constraints; a search can satisfy it with small back-steps after any leap at the expense of contour and chord fit.",
+   "evidence": [
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/known_groups/5/verdict"
+    },
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/gaming/5/flag"
+    },
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "locator": "/fitness/metrics"
+    }
+   ],
+   "counterevidence": "The gaming search is a weak random-mutation optimiser on six pieces; gains it finds may not occur with the critique-guided operators actually used in A1/A3. Known-groups uses one degradation type only.",
+   "planned_change": "Null-correct leap recovery like gap fill (RB-005) and drop it from the critique fitness until it passes known-groups; record the fitness change as a new benchmark configuration version.",
+   "module": "src/analysis, src/evolution (fitness definition)",
+   "scope": "in-scope",
+   "status": "open",
+   "next_experiment": "Re-run the gaming probe with the critique-guided operators (MG-281) instead of uniform mutation, and the known-groups test on the null-corrected metric.",
+   "sources": [
+    "S120",
+    "S004",
+    "S042"
+   ]
+  },
+  {
+   "id": "RB-007",
+   "title": "Accent alignment is gameable",
+   "origin": "MG-287",
+   "priority": "P2",
+   "finding": "rhythm.accent_alignment rises by about 0.16 under single-metric random search while the other studied metrics fall; it is part of the critique fitness.",
+   "hypothesis": "The metric rewards velocity placement on strong beats, which mutation can satisfy by shifting velocities or onsets without regard to phrasing.",
+   "evidence": [
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/gaming/7/flag"
+    },
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/known_groups/7/verdict"
+    }
+   ],
+   "counterevidence": "Accent alignment passed its known-groups and invariance expectations (it is not reading pitch), so it may be a valid but narrow measure whose gaming only matters when it is optimised alone.",
+   "planned_change": "Keep it as a diagnostic; in the fitness, pair it with a guard (e.g. no fall in the other fitness metrics) or cap its weight.",
+   "module": "src/evolution (fitness definition)",
+   "scope": "in-scope",
+   "status": "open",
+   "next_experiment": "Gaming probe on the full critique fitness (not single metrics): does any member rise while the remaining members fall?",
+   "sources": [
+    "S042"
+   ]
+  },
+  {
+   "id": "RB-008",
+   "title": "Phrase development narrowly fails known-groups",
+   "origin": "MG-287",
+   "priority": "P2",
+   "finding": "melody.phrase_development (O4) is lower for shuffled pieces in 69% of pieces (rule needs 70%); 11 pieces are unchanged. Effect size is large where it changes. It is inflatable under search.",
+   "hypothesis": "The unchanged pieces have too few phrases or too short motifs for the metric to register a change; the metric is valid where it is defined and undefined elsewhere.",
+   "evidence": [
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/known_groups/3/verdict"
+    },
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/gaming/3/flag"
+    }
+   ],
+   "counterevidence": "The 70% threshold was fixed before the run; reinterpreting unchanged pieces after seeing the result risks moving the goalposts. The metric may genuinely ignore pitch content in short pieces.",
+   "planned_change": "Report phrase_development as unknown when fewer than a stated minimum number of phrases exist, with the minimum fixed before the next run.",
+   "module": "src/analysis (melody.phrase_development)",
+   "scope": "in-scope",
+   "status": "open",
+   "next_experiment": "Count phrases in the 11 unchanged pieces; if all are below the proposed minimum, re-run known-groups with the minimum applied (preregistered in the next protocol draft).",
+   "sources": [
+    "S119",
+    "S087"
+   ]
+  },
+  {
+   "id": "RB-009",
+   "title": "Critique fitness overlaps a secondary outcome",
+   "origin": "MG-286",
+   "priority": "P2",
+   "finding": "The critique fitness is the mean of leap recovery, gap fill (O5), chord-tone ratio and accent alignment; A1/A3 gains on O5 are partly by construction, and two fitness members are gameable (RB-006, RB-007).",
+   "hypothesis": "Critique-driven gains on fitness members do not transfer to the non-fitness outcomes; A1 vs A2 differences on O3/O4 come from the refinement's side effects, not targeted improvement.",
+   "evidence": [
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "locator": "/fitness/overlap_with_outcomes"
+    },
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "locator": "/comparisons/9/mean_difference"
+    }
+   ],
+   "counterevidence": "A2 vs A1 on O4 shows A2 slightly higher, so refinement may lower phrase development, consistent with side effects; but with one budget and one fitness no causal reading is possible.",
+   "planned_change": "Exclude O5 from the fitness (or exclude gap fill from the outcomes) in the next protocol draft; version the benchmark configuration.",
+   "module": "src/evolution/comparative_benchmark.cpp; docs/protocol/preregistration-v2.json (draft)",
+   "scope": "in-scope",
+   "status": "open",
+   "next_experiment": "Tuning-set run with a fitness without gap fill; compare A1 vs A2 on O5 and O4 between the two fitness versions.",
+   "sources": [
+    "S042",
+    "S087"
+   ]
+  },
+  {
+   "id": "RB-010",
+   "title": "O1, O4 and O5 arm rankings are unstable",
+   "origin": "MG-287",
+   "priority": "P3",
+   "finding": "MG-287 (78 cases): only the O3 ranking was stable across seeds and prompt resamples; O1, O4 and O5 were not. After IT-1 (87-90 cases) the picture changed: O4 became stable (bootstrap agreement 0.81) while O3 (0.51) and O5 (0.49) became unstable; the full four-arm O3 ordering flips between A1 and A2, whose O3 values are indistinguishable (A2 vs A1 p = 0.57).",
+   "hypothesis": "Full-ranking stability is dominated by near-ties between arms (A1/A2 on O3); a handful of added prompts is enough to flip it, so rank stability of a complete ordering is the wrong summary for arms whose paired difference is near zero.",
+   "evidence": [
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/rank_stability/3/bootstrap_agreement"
+    },
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/rank_stability/4/bootstrap_agreement"
+    },
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/rank_stability/2/bootstrap_agreement"
+    }
+   ],
+   "counterevidence": "The change could also come from the added prompts being atypical (techno-like and phrase-chain presets) rather than from near-ties; rank stability is still computed on exploratory tuning data, so neither the old nor the new ordering is confirmatory.",
+   "planned_change": "Report pairwise stability (share of resamples preserving each pairwise order) instead of full-ranking agreement, and treat O3/O4/O5 orderings as unranked in tuning summaries until a pairwise order holds in at least 80% of resamples.",
+   "module": "docs (reporting rule); tests/tools/validity_tool.cpp",
+   "scope": "in-scope",
+   "status": "open",
+   "next_experiment": "Re-compute rank stability after RB-001 (more complete pairs) and after RB-005/RB-006 metric revisions.",
+   "sources": [
+    "S115",
+    "S118"
+   ]
+  },
+  {
+   "id": "RB-011",
+   "title": "No metric is shown to track listeners",
+   "origin": "MG-287",
+   "priority": "P1",
+   "finding": "Metric-versus-human correlation and inter-rater reliability are blocked: no owner-run ratings exist. All studied metrics remain diagnostic.",
+   "hypothesis": "At least the stable, known-groups-valid metrics (chord-tone ratio, O3 once computable) will correlate positively with blinded coherence ratings.",
+   "evidence": [
+    {
+     "path": "docs/metrics/validity-study.json",
+     "locator": "/human/metric_vs_human_correlation"
+    },
+    {
+     "path": "docs/protocol/human-evidence.json",
+     "locator": "/status"
+    }
+   ],
+   "counterevidence": "Published comparisons (S041) found listener ratings did not follow algorithm sophistication, and likelihood-style or conformance metrics can be independent of perceived quality (S042); a null correlation is a real possibility.",
+   "planned_change": "None in code; the owner runs the MG-285 study under the frozen protocol and records consented ratings.",
+   "module": "owner-run study (MG-285)",
+   "scope": "owner-blocked",
+   "status": "owner-blocked",
+   "next_experiment": "validity_tool human on owner-run ratings (Spearman/Kendall with bootstrap intervals, Holm per scale).",
+   "sources": [
+    "S041",
+    "S042",
+    "S040"
+   ]
+  },
+  {
+   "id": "RB-012",
+   "title": "Real-model arms and A4 not run",
+   "origin": "MG-286",
+   "priority": "P3",
+   "finding": "Local LLM, Claude direct MGL, Claude tool orchestration and A4 were blocked (no owner consent, credentials, endpoint or budget); A4 vs A1 counts as p = 1.",
+   "hypothesis": "A planner that writes harmony and energy explicitly (A4) would close RB-002 and change RB-003; this is untested.",
+   "evidence": [
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "locator": "/blocked_arms"
+    }
+   ],
+   "counterevidence": "Model plans can be invalid or unrepeatable; mocks are protocol tests and never count as results, so no evidence for or against exists.",
+   "planned_change": "None until the owner enables a provider with consent, credentials and budget.",
+   "module": "owner configuration (providers)",
+   "scope": "owner-blocked",
+   "status": "owner-blocked",
+   "next_experiment": "Owner-enabled tuning-set run of A4 with recorded cost, then the sealed holdout evaluation.",
+   "sources": [
+    "S063"
+   ]
+  },
+  {
+   "id": "RB-013",
+   "title": "MGL compile rejects the chorale preset's choir on a chords track",
+   "origin": "MG-290",
+   "priority": "P1",
+   "finding": "After IT-1 removed the planner failure, P010 (chorale preset) fails on the MGL path (A1/A2, all three seeds) with 'instrument choir is a other instrument but the track role is chords'; A0 and A3 generate the same preset without error. 3 pairs per comparison remain excluded.",
+   "hypothesis": "The MGL compiler's instrument-family check classifies the GM choir program as 'other' and refuses it for a chords role, while the round-1 engine accepts it; the check is stricter than the preset catalogue it compiles.",
+   "evidence": [
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "locator": "/cells"
+    },
+    {
+     "path": "docs/research/round2-iteration-1.md",
+     "locator": "New findings, P010"
+    }
+   ],
+   "counterevidence": "The refusal may be intended (MGL validates instrument idioms); then the defect is in the preset or the migration that assigns the instrument, not in the compiler, and relaxing the check would weaken a validation rule.",
+   "planned_change": "Decide in src/mgl whether vocal/choir programs are valid for chords/pad roles (or map the role during legacy migration); off limits for MG-290, reported.",
+   "module": "src/mgl (compiler instrument check or legacy migration)",
+   "scope": "needs-off-limits-module",
+   "status": "reported",
+   "next_experiment": "After the change: P010 generates on A1/A2 for all seeds; re-run the tuning benchmark and record pairs 90 for O3/O4.",
+   "sources": []
+  },
+  {
+   "id": "RB-014",
+   "title": "Gap fill unknown and phrase development zero on P005 MGL pieces",
+   "origin": "MG-290",
+   "priority": "P3",
+   "finding": "For P005 (newly generated after IT-1) every A1/A2 piece has interval.gap_fill unknown and melody.phrase_development 0 or near 0, while A0 values are known.",
+   "hypothesis": "The MGL path realises this preset's melody with no large leaps (gap fill undefined) and no repeated phrase material, so both metrics report the absence of melodic content rather than poor shaping.",
+   "evidence": [
+    {
+     "path": "docs/benchmarks/round2-comparative-tuning.json",
+     "locator": "/cells"
+    }
+   ],
+   "counterevidence": "Unknown or zero may be correct for a groove-centred preset without a lead melody; excluding the pairs (O5) and counting zeros (O4) treat the same situation differently.",
+   "planned_change": "Inspect the P005 MGL tracks; if the lead is empty or absent, report O4 as unknown there too (consistent exclusion) in the next metric revision.",
+   "module": "src/analysis (melody metrics), src/mgl (lead realisation)",
+   "scope": "in-scope",
+   "status": "open",
+   "next_experiment": "Dump per-track note counts and leap counts for P005 A0 vs A1; decide the unknown rule before re-running.",
+   "sources": [
+    "S119"
+   ]
+  }
+ ],
+ "iterations": [
+  {
+   "id": "IT-1",
+   "before_revision": "2b960d1",
+   "data": "tuning set only; no holdout; no human data",
+   "changes": [
+    "gen::formTemplate resolves inline label:bars lists through gen::parseForm (RB-001)",
+    "tuning-set comparative benchmark and no-human validity report regenerated with unchanged configuration",
+    "new findings recorded: RB-013 (P010 MGL compile refusal), RB-014 (P005 unknown/zero melody metrics); RB-003 and RB-010 updated with IT-1 numbers"
+   ],
+   "benchmark": {
+    "before": {
+     "cells": 360,
+     "failed_cells": {
+      "A0": 12,
+      "A1": 12,
+      "A2": 12,
+      "A3": 0
+     },
+     "form_lookup_failures": 36,
+     "unknown_outcomes": {
+      "A1.O1": 78,
+      "A1.O2": 78,
+      "A2.O1": 78,
+      "A2.O2": 78
+     },
+     "comparisons": [
+      {
+       "comparison": "A1 vs A0",
+       "outcome": "O1",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A1 vs A0",
+       "outcome": "O2",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A1 vs A0",
+       "outcome": "O3",
+       "run": true,
+       "pairs": 78,
+       "excluded": 12,
+       "mean_difference": -0.146324,
+       "r": -0.999351,
+       "ci95": [
+        -1.0,
+        -0.996105
+       ],
+       "p": 1.32349e-23,
+       "holm": "rejected"
+      },
+      {
+       "comparison": "A1 vs A0",
+       "outcome": "O4",
+       "run": true,
+       "pairs": 78,
+       "excluded": 12,
+       "mean_difference": 0.238384,
+       "r": 0.875458,
+       "ci95": [
+        0.74553,
+        0.967543
+       ],
+       "p": 4.35916e-14,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A1 vs A0",
+       "outcome": "O5",
+       "run": true,
+       "pairs": 78,
+       "excluded": 12,
+       "mean_difference": 0.033876,
+       "r": 0.747485,
+       "ci95": [
+        0.554041,
+        0.900698
+       ],
+       "p": 6.48993e-10,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A2 vs A1",
+       "outcome": "O1",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A2 vs A1",
+       "outcome": "O2",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A2 vs A1",
+       "outcome": "O3",
+       "run": true,
+       "pairs": 78,
+       "excluded": 12,
+       "mean_difference": 0.015757,
+       "r": 0.019504,
+       "ci95": [
+        -0.327333,
+        0.342206
+       ],
+       "p": 0.91027,
+       "holm": "not rejected"
+      },
+      {
+       "comparison": "A2 vs A1",
+       "outcome": "O4",
+       "run": true,
+       "pairs": 78,
+       "excluded": 12,
+       "mean_difference": 0.022876,
+       "r": 0.607433,
+       "ci95": [
+        0.300139,
+        0.868908
+       ],
+       "p": 0.00043558,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A2 vs A1",
+       "outcome": "O5",
+       "run": true,
+       "pairs": 78,
+       "excluded": 12,
+       "mean_difference": -0.020723,
+       "r": -0.945578,
+       "ci95": [
+        -1.0,
+        -0.82241
+       ],
+       "p": 1.85594e-11,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A3 vs A1",
+       "outcome": "O1",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A3 vs A1",
+       "outcome": "O2",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A3 vs A1",
+       "outcome": "O3",
+       "run": true,
+       "pairs": 78,
+       "excluded": 12,
+       "mean_difference": 0.137844,
+       "r": 0.958455,
+       "ci95": [
+        0.869523,
+        1.0
+       ],
+       "p": 1.02042e-18,
+       "holm": "rejected"
+      },
+      {
+       "comparison": "A3 vs A1",
+       "outcome": "O4",
+       "run": true,
+       "pairs": 78,
+       "excluded": 12,
+       "mean_difference": -0.238406,
+       "r": -0.87346,
+       "ci95": [
+        -0.964946,
+        -0.74231
+       ],
+       "p": 5.27725e-14,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A3 vs A1",
+       "outcome": "O5",
+       "run": true,
+       "pairs": 78,
+       "excluded": 12,
+       "mean_difference": -0.031266,
+       "r": -0.672833,
+       "ci95": [
+        -0.846819,
+        -0.461863
+       ],
+       "p": 4.88627e-08,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A4 vs A1",
+       "outcome": "O1",
+       "run": false,
+       "pairs": 0,
+       "excluded": 0,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A4 vs A1",
+       "outcome": "O2",
+       "run": false,
+       "pairs": 0,
+       "excluded": 0,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A4 vs A1",
+       "outcome": "O3",
+       "run": false,
+       "pairs": 0,
+       "excluded": 0,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A4 vs A1",
+       "outcome": "O4",
+       "run": false,
+       "pairs": 0,
+       "excluded": 0,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A4 vs A1",
+       "outcome": "O5",
+       "run": false,
+       "pairs": 0,
+       "excluded": 0,
+       "holm": "not run"
+      }
+     ]
+    },
+    "after": {
+     "cells": 360,
+     "failed_cells": {
+      "A0": 0,
+      "A1": 3,
+      "A2": 3,
+      "A3": 0
+     },
+     "form_lookup_failures": 0,
+     "unknown_outcomes": {
+      "A1.O1": 87,
+      "A1.O2": 87,
+      "A1.O5": 3,
+      "A2.O1": 87,
+      "A2.O2": 87,
+      "A2.O5": 3
+     },
+     "comparisons": [
+      {
+       "comparison": "A1 vs A0",
+       "outcome": "O1",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A1 vs A0",
+       "outcome": "O2",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A1 vs A0",
+       "outcome": "O3",
+       "run": true,
+       "pairs": 87,
+       "excluded": 3,
+       "mean_difference": -0.151919,
+       "r": -0.920063,
+       "ci95": [
+        -0.999478,
+        -0.799373
+       ],
+       "p": 4.34592e-18,
+       "holm": "rejected"
+      },
+      {
+       "comparison": "A1 vs A0",
+       "outcome": "O4",
+       "run": true,
+       "pairs": 87,
+       "excluded": 3,
+       "mean_difference": 0.204902,
+       "r": 0.758353,
+       "ci95": [
+        0.590698,
+        0.898122
+       ],
+       "p": 3.96273e-11,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A1 vs A0",
+       "outcome": "O5",
+       "run": true,
+       "pairs": 84,
+       "excluded": 6,
+       "mean_difference": 0.030119,
+       "r": 0.677311,
+       "ci95": [
+        0.489636,
+        0.838655
+       ],
+       "p": 1.15332e-08,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A2 vs A1",
+       "outcome": "O1",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A2 vs A1",
+       "outcome": "O2",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A2 vs A1",
+       "outcome": "O3",
+       "run": true,
+       "pairs": 87,
+       "excluded": 3,
+       "mean_difference": 0.01422,
+       "r": -0.088312,
+       "ci95": [
+        -0.399235,
+        0.214804
+       ],
+       "p": 0.573049,
+       "holm": "not rejected"
+      },
+      {
+       "comparison": "A2 vs A1",
+       "outcome": "O4",
+       "run": true,
+       "pairs": 87,
+       "excluded": 3,
+       "mean_difference": 0.019207,
+       "r": 0.453014,
+       "ci95": [
+        0.144039,
+        0.739597
+       ],
+       "p": 0.00604596,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A2 vs A1",
+       "outcome": "O5",
+       "run": true,
+       "pairs": 84,
+       "excluded": 6,
+       "mean_difference": -0.019967,
+       "r": -0.949804,
+       "ci95": [
+        -1.0,
+        -0.830581
+       ],
+       "p": 4.63984e-12,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A3 vs A1",
+       "outcome": "O1",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A3 vs A1",
+       "outcome": "O2",
+       "run": false,
+       "pairs": 0,
+       "excluded": 90,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A3 vs A1",
+       "outcome": "O3",
+       "run": true,
+       "pairs": 87,
+       "excluded": 3,
+       "mean_difference": 0.151652,
+       "r": 0.92999,
+       "ci95": [
+        0.819749,
+        1.0
+       ],
+       "p": 1.06905e-18,
+       "holm": "rejected"
+      },
+      {
+       "comparison": "A3 vs A1",
+       "outcome": "O4",
+       "run": true,
+       "pairs": 87,
+       "excluded": 3,
+       "mean_difference": -0.222016,
+       "r": -0.853515,
+       "ci95": [
+        -0.946708,
+        -0.72788
+       ],
+       "p": 1.34875e-14,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A3 vs A1",
+       "outcome": "O5",
+       "run": true,
+       "pairs": 84,
+       "excluded": 6,
+       "mean_difference": -0.032775,
+       "r": -0.67619,
+       "ci95": [
+        -0.836975,
+        -0.482353
+       ],
+       "p": 1.22954e-08,
+       "holm": "exploratory"
+      },
+      {
+       "comparison": "A4 vs A1",
+       "outcome": "O1",
+       "run": false,
+       "pairs": 0,
+       "excluded": 0,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A4 vs A1",
+       "outcome": "O2",
+       "run": false,
+       "pairs": 0,
+       "excluded": 0,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A4 vs A1",
+       "outcome": "O3",
+       "run": false,
+       "pairs": 0,
+       "excluded": 0,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A4 vs A1",
+       "outcome": "O4",
+       "run": false,
+       "pairs": 0,
+       "excluded": 0,
+       "holm": "not run"
+      },
+      {
+       "comparison": "A4 vs A1",
+       "outcome": "O5",
+       "run": false,
+       "pairs": 0,
+       "excluded": 0,
+       "holm": "not run"
+      }
+     ]
+    }
+   },
+   "validity": {
+    "before": {
+     "failure_count": 11,
+     "known_groups": {
+      "harmony.cadence_coverage": "pass",
+      "longform.final_resolution": "pass",
+      "longform.energy_arc_fit": "inconclusive",
+      "melody.phrase_development": "fail",
+      "interval.gap_fill": "fail",
+      "melody.leap_recovery": "fail",
+      "harmony.chord_tone_ratio": "pass",
+      "rhythm.accent_alignment": "pass"
+     },
+     "gaming": {
+      "harmony.cadence_coverage": "resistant",
+      "longform.final_resolution": "resistant",
+      "longform.energy_arc_fit": "resistant",
+      "melody.phrase_development": "inflatable",
+      "interval.gap_fill": "inflatable",
+      "melody.leap_recovery": "gameable",
+      "harmony.chord_tone_ratio": "resistant",
+      "rhythm.accent_alignment": "gameable"
+     },
+     "rank_stability": [
+      {
+       "outcome": "O1",
+       "arms": [
+        "A0",
+        "A3"
+       ],
+       "ranking": [
+        "A3",
+        "A0"
+       ],
+       "cases": 78,
+       "seed_agreement": -0.333333,
+       "bootstrap_agreement": 0.51
+      },
+      {
+       "outcome": "O2",
+       "arms": [
+        "A0",
+        "A3"
+       ],
+       "ranking": [
+        "A0",
+        "A3"
+       ],
+       "cases": 78,
+       "seed_agreement": 0.0,
+       "bootstrap_agreement": 1.0
+      },
+      {
+       "outcome": "O3",
+       "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3"
+       ],
+       "ranking": [
+        "A0",
+        "A3",
+        "A2",
+        "A1"
+       ],
+       "cases": 78,
+       "seed_agreement": 1.0,
+       "bootstrap_agreement": 0.927
+      },
+      {
+       "outcome": "O4",
+       "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3"
+       ],
+       "ranking": [
+        "A2",
+        "A1",
+        "A0",
+        "A3"
+       ],
+       "cases": 78,
+       "seed_agreement": 0.777778,
+       "bootstrap_agreement": 0.548
+      },
+      {
+       "outcome": "O5",
+       "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3"
+       ],
+       "ranking": [
+        "A1",
+        "A2",
+        "A3",
+        "A0"
+       ],
+       "cases": 78,
+       "seed_agreement": -0.111111,
+       "bootstrap_agreement": 0.782
+      }
+     ]
+    },
+    "after": {
+     "failure_count": 11,
+     "known_groups": {
+      "harmony.cadence_coverage": "pass",
+      "longform.final_resolution": "pass",
+      "longform.energy_arc_fit": "inconclusive",
+      "melody.phrase_development": "fail",
+      "interval.gap_fill": "fail",
+      "melody.leap_recovery": "fail",
+      "harmony.chord_tone_ratio": "pass",
+      "rhythm.accent_alignment": "pass"
+     },
+     "gaming": {
+      "harmony.cadence_coverage": "resistant",
+      "longform.final_resolution": "resistant",
+      "longform.energy_arc_fit": "resistant",
+      "melody.phrase_development": "inflatable",
+      "interval.gap_fill": "inflatable",
+      "melody.leap_recovery": "gameable",
+      "harmony.chord_tone_ratio": "resistant",
+      "rhythm.accent_alignment": "gameable"
+     },
+     "rank_stability": [
+      {
+       "outcome": "O1",
+       "arms": [
+        "A0",
+        "A3"
+       ],
+       "ranking": [
+        "A3",
+        "A0"
+       ],
+       "cases": 90,
+       "seed_agreement": -0.333333,
+       "bootstrap_agreement": 0.553
+      },
+      {
+       "outcome": "O2",
+       "arms": [
+        "A0",
+        "A3"
+       ],
+       "ranking": [
+        "A0",
+        "A3"
+       ],
+       "cases": 90,
+       "seed_agreement": 0.0,
+       "bootstrap_agreement": 1.0
+      },
+      {
+       "outcome": "O3",
+       "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3"
+       ],
+       "ranking": [
+        "A0",
+        "A3",
+        "A2",
+        "A1"
+       ],
+       "cases": 87,
+       "seed_agreement": 0.555556,
+       "bootstrap_agreement": 0.508
+      },
+      {
+       "outcome": "O4",
+       "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3"
+       ],
+       "ranking": [
+        "A2",
+        "A1",
+        "A0",
+        "A3"
+       ],
+       "cases": 87,
+       "seed_agreement": 1.0,
+       "bootstrap_agreement": 0.814
+      },
+      {
+       "outcome": "O5",
+       "arms": [
+        "A0",
+        "A1",
+        "A2",
+        "A3"
+       ],
+       "ranking": [
+        "A1",
+        "A2",
+        "A0",
+        "A3"
+       ],
+       "cases": 84,
+       "seed_agreement": -0.111111,
+       "bootstrap_agreement": 0.49
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

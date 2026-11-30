@@ -1,0 +1,40 @@
+﻿MG-291 red phase (scripts/quality_gate.py and the report do not exist yet); revision 2e6e04f; 2026-11-30T14:02:17.0616802-05:00
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc
+  Generating Code...
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a01a3329e4e92e33b\build\windows-msvc\Release\quality_probe.exe
+
+======================================================================
+ERROR: setUpClass (__main__.QualityGateTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a01a3329e4e92e33b\tests\scripts\test_quality_gate.py", line 38, in setUpClass
+    cls.base = json.loads(REPORT.read_text(encoding="utf-8"))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a01a3329e4e92e33b\\docs\\release\\quality-gate.json'
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.020s
+
+FAILED (errors=1)
+
+
+33% tests passed, 2 tests failed out of 3
+
+Total Test time (real) =   0.44 sec
+
+The following tests FAILED:
+	329 - governance.quality_gate (Failed)
+	330 - governance.quality_gate_negative (Failed)
+ctest : Errors while running CTest
+At line:1 char:841
++ ...  utf8 $log; ctest --preset windows-msvc-release -R "core.quality_prob ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
