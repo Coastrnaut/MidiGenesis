@@ -221,6 +221,20 @@ article text was read; equations are mathematics and were implemented independen
   wall-clock timing with median reporting is used as plain engineering practice and no claim is attributed to the
   literature. Measurements cover only the recorded development machine (`docs/benchmarks/perf-baseline-v1.json`).
 
+## Feature notes: MG-298 cloud integration regression
+
+- **Sources:** none new (the range from S160 stays unused); the regression oracles reuse registered, already verified
+  sources: S066 (API base URL and versions), S069 (client tools: only offered tools are callable; strict schemas),
+  S071 (401/403 key errors, 429 with `retry-after`, the spend-cap 429 without it, 529 overloaded, `request_id`),
+  S076 (MCP least privilege and injection risks), S078 (LM Studio OpenAI-compatible endpoints on localhost), S083
+  (SSRF: allowlists, no redirects, resolved-address checks) and S084 (RFC 9110 redirect semantics).
+- **Real versus mock:** no provider was contacted for MG-298. The "actual authorized provider smoke" is the existing
+  owner-authorized evidence of MG-128 (local Qwen, 2 records, 6 runs) and MG-181 (Claude remote and local Qwen arms);
+  the classifier in `include/midigenesis/ai/smoke_evidence.h` only reads those records. Limitation: a loopback
+  endpoint alone cannot prove a real local server, so a real local claim also needs the full provenance set (commit,
+  timestamp, completed status, reported usage, response model equal to the configured model) and no mock marker;
+  a Claude provider on a loopback endpoint is always a fake server.
+
 ## Feature notes: MG-294 instrument preview
 
 - **Sources:** registered S086 (General MIDI: channel 10 is percussion, programs select instruments) defines the

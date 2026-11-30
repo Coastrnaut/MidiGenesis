@@ -1,0 +1,5 @@
+﻿base revision: 4ad545d9de7a811b1eedc2ec0c29ad48840c6f60 (implementation uncommitted at test time; committed next)
+builds: Debug 0, Release 0, core Debug 0; /W4 /WX clean
+ctest release targeted: 19/19; core-only debug targeted: 5/5; test_cloud_regression 15/15 slots incl. init/cleanup
+no network beyond 127.0.0.1 fakes; MG-181 evidence absent on branch (preview with a temporary copy: both arms real, log mg181-preview-check.log; copy removed)
+converge: 2 partial findings (invalid tool input, cancel before send) appended as T026/T027 and implemented; test_cloud_regression 17/17 (Release), Debug target build clean; ctest release targeted 13/13; core-only core.cloud_regression pass

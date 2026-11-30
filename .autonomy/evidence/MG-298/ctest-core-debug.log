@@ -1,0 +1,15 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a98a17ee1b7404d0d/build/windows-msvc-core
+    Start  1: core.standalone
+    Start  3: core.mcp_standalone
+    Start 16: core.provider_ops
+    Start 17: core.cloud_regression
+    Start 22: core.key_accounts
+1/5 Test  #1: core.standalone ..................   Passed    0.92 sec
+2/5 Test #16: core.provider_ops ................   Passed    0.66 sec
+3/5 Test #22: core.key_accounts ................   Passed    0.41 sec
+4/5 Test #17: core.cloud_regression ............   Passed    2.96 sec
+5/5 Test  #3: core.mcp_standalone ..............   Passed   13.59 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =  13.83 sec

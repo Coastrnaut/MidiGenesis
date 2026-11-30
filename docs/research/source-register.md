@@ -879,7 +879,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Same schema subset as S068; tool definitions cost tokens.
 - Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
 - Decision: All tools emitted strict with additionalProperties false and still validated in core; parallel tool use disabled initially; recorded tool_use->tool_result->end_turn round-trip fixture.
-- Informs: MG-168, MG-174, MG-183, MG-199, MG-218
+- Informs: MG-168, MG-174, MG-183, MG-199, MG-218, MG-298
 
 **S070** Anthropic (living document). *Streaming messages*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/build-with-claude/streaming>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/build-with-claude/streaming).
 
@@ -895,7 +895,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Tier limits change; do not hard-code limits.
 - Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
 - Decision: Retry policy: 429 only with retry-after (capped), never on spend-limit code; 529/500 bounded jittered backoff honouring x-should-retry; no 4xx retry; budget from actual usage; table-driven tests.
-- Informs: MG-168, MG-176, MG-177, MG-180, MG-220
+- Informs: MG-168, MG-176, MG-177, MG-180, MG-220, MG-298
 
 **S072** Anthropic (living document). *API and data retention*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/manage-claude/api-and-data-retention>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/manage-claude/api-and-data-retention).
 
@@ -919,7 +919,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Port shown in examples only; strict semantics undocumented; small models may fail structured output.
 - Provenance / licence: LM Studio documentation, proprietary.
 - Decision: Editable default endpoint http://127.0.0.1:1234/v1 restricted to loopback; always validate content in core; probe /v1/models; never label local output as Claude; smoke tests opt-in.
-- Informs: MG-139, MG-167, MG-170, MG-178, MG-181
+- Informs: MG-139, MG-167, MG-170, MG-178, MG-181, MG-298
 
 
 **S124** Anthropic (living document). *Connect Claude Code to tools via MCP*. Claude Code Docs (code.claude.com). No DOI; <https://code.claude.com/docs/en/mcp>. Accessed 2026-11-30; verification: official page (https://code.claude.com/docs/en/mcp (full page read in two parts)).
@@ -1000,7 +1000,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Much OAuth/HTTP content less relevant to stdio-only server.
 - Provenance / licence: Apache-2.0 spec content.
 - Decision: Stdio only, no listener; 128-bit random workspace handles bound to workspace; host docs show exact command; items added to threat model.
-- Informs: MG-144, MG-170, MG-184, MG-185, MG-196, MG-198
+- Informs: MG-144, MG-170, MG-184, MG-185, MG-196, MG-198, MG-298
 
 **S080** Microsoft (living document). *Windows Credential Manager API: CredWriteW, CredReadW, CREDENTIALW*. Microsoft Learn. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credwritew>. Accessed 2026-11-30; verification: official page (credwritew, credreadw and ns-wincred-credentialw pages).
 
@@ -1024,7 +1024,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Server-side oriented; adapted to a desktop client.
 - Provenance / licence: CC BY-SA 4.0.
 - Decision: Fixed HTTPS allowlist for api.anthropic.com; local endpoint must resolve to loopback after normalisation; redirects disabled; tests with hex/octal/mapped encodings.
-- Informs: MG-139, MG-144, MG-170, MG-171
+- Informs: MG-139, MG-144, MG-170, MG-171, MG-298
 
 **S084** R. Fielding; M. Nottingham; J. Reschke (eds.) (2022). *RFC 9110: HTTP Semantics*. RFC Editor / IETF (STD 97). DOI 10.17487/rfc9110; <https://doi.org/10.17487/rfc9110>. Accessed 2026-11-30; verification: official page (https://www.rfc-editor.org/rfc/rfc9110.html ; Crossref API record api.crossref.org/works/10.17487/RFC9110).
 
@@ -1032,7 +1032,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Client behaviour implementation-defined.
 - Provenance / licence: IETF Trust Legal Provisions.
 - Decision: Provider calls never follow redirects; if ever enabled strip auth headers cross-origin; test no auth leak on 307 to another host.
-- Informs: MG-139, MG-144, MG-169, MG-170
+- Informs: MG-139, MG-144, MG-169, MG-170, MG-298
 
 
 ### Legal and licence sources (3)
@@ -1244,7 +1244,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-295 | S079, S085, S086 |
 | MG-296 | S122, S123 |
 | MG-297 | No external source needed: offline release regression reruns the project's own test suites. |
-| MG-298 | S066 |
+| MG-298 | S066, S069, S071, S076, S078, S083, S084 |
 | MG-299 | S045, S064, S073, S075, S079, S082 |
 | MG-300 | No external source needed: documentation and samples are original project material (no copied songs). |
 | MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |

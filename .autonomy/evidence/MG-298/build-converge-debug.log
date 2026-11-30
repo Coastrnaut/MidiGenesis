@@ -1,0 +1,25 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a98a17ee1b7404d0d\build\windows-msvc\Debug\adversarial_worker.exe
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a98a17ee1b7404d0d\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a98a17ee1b7404d0d\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a98a17ee1b7404d0d\build\windows-msvc\Debug\mock_worker.exe
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a98a17ee1b7404d0d\build\windows-msvc\Debug\sample_extension.exe
+  1>Automatic MOC and UIC for target test_cloud_regression
+  test_cloud_regression.cpp
+  test_cloud_regression.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a98a17ee1b7404d0d\build\windows-msvc\Debug\test_cloud_regression.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a98a17ee1b7404d0d\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a98a17ee1b7404d0d\build\windows-msvc\src\Debug\mg_mcp.lib
+  1>
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a98a17ee1b7404d0d\build\windows-msvc\Debug\cloud_regression_check.exe
