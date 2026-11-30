@@ -8,6 +8,7 @@
 #include <QDockWidget>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QPointer>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMenuBar>
@@ -20,6 +21,7 @@
 #include <QTimer>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -370,10 +372,21 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     auto cfg = models_->claudeConfig(std::move(check));
     if (!cfg) return -1;
     const std::string p = prompt.toStdString(), t = title.toStdString();
-    return startComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed](JobContext ctx) -> Result<Composition> {
+    // Key-file amendment: failover only for unusable keys (401/403), never for usage limits; notices (e-mails, never
+    // keys) are shown in the Models panel and the status bar, not stored in the composition.
+    QPointer<MainWindow> self(this);
+    ai::AccountFailoverProvider::NoticeSink sink = [self](const ai::AccountNotice& n) {
+        QMetaObject::invokeMethod(qApp, [self, n] {
+            if (!self) return;
+            self->models_->showAccountNotice(n);
+            self->statusBar()->showMessage(QString::fromStdString(n.text));
+        }, Qt::QueuedConnection);
+    };
+    return startComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
-        qt::ClaudeMessagesProvider provider(jc);
+        qt::ClaudeMessagesProvider claude(jc);
+        ai::AccountFailoverProvider provider(claude, *pool, sink);
         ai::FallbackReport rep;
         // MG-173: schema-constrained plan, validated against the schema and then semantically; offline fallback only.
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep);

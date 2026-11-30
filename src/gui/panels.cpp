@@ -10,6 +10,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -28,6 +29,7 @@
 #include <QtConcurrent/QtConcurrent>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/worker.h"
 
@@ -514,6 +516,84 @@ ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFi
     keyRow->addWidget(apiKey_);
     keyRow->addWidget(saveKey);
     keyRow->addWidget(removeKey);
+    // MG-169/MG-172 amendment: optional git-ignored key file, accounts by e-mail (masked keys), manual switching.
+    auto* keyFileNote = new QLabel(tr("Optional key file (plain text, keep it git-ignored): one account per block, an e-mail line followed by "
+                                      "its key line. The first account is used automatically; a rejected key (401/403) moves to the next "
+                                      "account, a usage limit (429, spend limit, 529) never does."), this);
+    keyFileNote->setWordWrap(true);
+    keyFilePath_ = new QLineEdit(this);
+    keyFilePath_->setObjectName("keyFilePath");
+    keyFilePath_->setAccessibleName(tr("Claude key file path"));
+    keyFilePath_->setPlaceholderText(tr("not used (choose Load key file...)"));
+    connect(keyFilePath_, &QLineEdit::editingFinished, this, [this] {
+        if (keyFilePath_->text().trimmed() != prov_.keyFilePath) {
+            if (keyFilePath_->text().trimmed().isEmpty()) stopUsingKeyFile();
+            else loadKeyFile(keyFilePath_->text());
+        }
+    });
+    auto* loadFile = new QPushButton(tr("Load key file..."), this);
+    loadFile->setObjectName("loadKeyFile");
+    loadFile->setAccessibleName(tr("Load a Claude key file"));
+    connect(loadFile, &QPushButton::clicked, this, [this] {
+        const QString f = QFileDialog::getOpenFileName(this, tr("Load key file"), prov_.keyFilePath, tr("Text files (*.txt);;All files (*)"));
+        if (!f.isEmpty()) loadKeyFile(f);
+    });
+    auto* stopFile = new QPushButton(tr("Stop using key file"), this);
+    stopFile->setObjectName("stopUsingKeyFile");
+    stopFile->setAccessibleName(tr("Stop using the Claude key file"));
+    connect(stopFile, &QPushButton::clicked, this, [this] { stopUsingKeyFile(); });
+    auto* fileRow = new QHBoxLayout();
+    fileRow->addWidget(keyFilePath_);
+    fileRow->addWidget(loadFile);
+    fileRow->addWidget(stopFile);
+    keyFileStatus_ = new QLabel(this);
+    keyFileStatus_->setObjectName("keyFileStatus");
+    keyFileStatus_->setAccessibleName(tr("Key file status"));
+    keyFileStatus_->setWordWrap(true);
+    accounts_ = new QComboBox(this);
+    accounts_->setObjectName("claudeAccounts");
+    accounts_->setAccessibleName(tr("Claude accounts (e-mail and masked key)"));
+    auto* switchBtn = new QPushButton(tr("Switch account"), this);
+    switchBtn->setObjectName("switchAccount");
+    switchBtn->setAccessibleName(tr("Switch to the selected Claude account"));
+    connect(switchBtn, &QPushButton::clicked, this, [this] { switchAccount(accounts_->currentData().toString()); });
+    auto* accountRow = new QHBoxLayout();
+    accountRow->addWidget(accounts_, 1);
+    accountRow->addWidget(switchBtn);
+    activeAccount_ = new QLabel(this);
+    activeAccount_->setObjectName("activeAccount");
+    activeAccount_->setAccessibleName(tr("Active Claude account"));
+    activeAccount_->setWordWrap(true);
+    accountNotice_ = new QLabel(this);
+    accountNotice_->setObjectName("accountNotice");
+    accountNotice_->setAccessibleName(tr("Account notices"));
+    accountNotice_->setWordWrap(true);
+    accountEmail_ = new QLineEdit(this);
+    accountEmail_->setObjectName("accountEmail");
+    accountEmail_->setAccessibleName(tr("Account e-mail"));
+    accountEmail_->setPlaceholderText(tr("account e-mail, e.g. name@example.com"));
+    accountKey_ = new QLineEdit(this);
+    accountKey_->setObjectName("accountKey");
+    accountKey_->setAccessibleName(tr("Account API key"));
+    accountKey_->setEchoMode(QLineEdit::Password);
+    accountKey_->setPlaceholderText(tr("API key for this account (hidden)"));
+    auto* saveToFile = new QPushButton(tr("Save to key file"), this);
+    saveToFile->setObjectName("saveAccountToKeyFile");
+    saveToFile->setAccessibleName(tr("Save the account to the key file"));
+    connect(saveToFile, &QPushButton::clicked, this, [this] { saveAccountToKeyFile(accountEmail_->text(), accountKey_->text()); });
+    auto* saveToCm = new QPushButton(tr("Save to Credential Manager"), this);
+    saveToCm->setObjectName("saveAccountToCredentialManager");
+    saveToCm->setAccessibleName(tr("Save the account key to Windows Credential Manager"));
+    connect(saveToCm, &QPushButton::clicked, this, [this] { saveAccountToCredentialManager(accountKey_->text()); });
+    auto* editRow = new QHBoxLayout();
+    editRow->addWidget(accountEmail_);
+    editRow->addWidget(accountKey_);
+    editRow->addWidget(saveToFile);
+    editRow->addWidget(saveToCm);
+    connect(accounts_, &QComboBox::currentIndexChanged, this, [this](int) {
+        const QString sel = accounts_->currentData().toString();
+        if (sel != QLatin1String(mg::ai::kCredentialManagerAccount)) accountEmail_->setText(sel);
+    });
     localProfiles_ = new QListWidget(this);
     localProfiles_->setObjectName("localProfiles");
     localProfiles_->setAccessibleName(tr("Approved local-network servers"));
@@ -551,10 +631,19 @@ ModelManager::ModelManager(const QString& manifestDir, const QString& settingsFi
     lay->addWidget(streaming_);
     lay->addLayout(keyRow);
     lay->addWidget(apiKeyStatus_);
+    lay->addWidget(keyFileNote);
+    lay->addLayout(fileRow);
+    lay->addWidget(keyFileStatus_);
+    lay->addLayout(accountRow);
+    lay->addWidget(activeAccount_);
+    lay->addWidget(accountNotice_);
+    lay->addLayout(editRow);
     lay->addWidget(providerStatus_);
     lay->addWidget(localProfiles_);
     lay->addLayout(lpRow);
     refreshLocalProfiles();
+    if (!prov_.keyFilePath.isEmpty()) reloadKeyFile();  // startup: the first account is selected automatically
+    else applyKeySelection();
     refreshProvider();
     auto* limits = new QLabel(tr("Resource limits for optional workers: 30 s per request, 8 MiB output, sandboxed experiments: 256 MiB / 5 s CPU."), this);
     limits->setWordWrap(true);
@@ -696,6 +785,7 @@ void ModelManager::refreshProvider() {
     streaming_->setEnabled(claude);
     capabilities_->setText(qt::describeCapabilities(qt::capabilitiesFor(prov_)));
     apiKeyStatus_->setText(hasApiKey() ? tr("API key stored in %1").arg(store_->backendName()) : tr("No API key stored"));
+    refreshAccounts();
     const QString why = providerGateReason();
     providerStatus_->setText(why.isEmpty() ? tr("Ready: nothing is sent until you start a request (and allow it).") : tr("Not available: %1").arg(why));
     emit providerChanged();
@@ -778,6 +868,7 @@ bool ModelManager::hasApiKey() const {
 bool ModelManager::saveApiKey(const QString& key) {
     auto r = store_->write(credentialTarget_, key);  // validates first (MG-169)
     if (apiKey_) apiKey_->clear();
+    applyKeySelection();
     refreshProvider();
     if (!r) {
         apiKeyStatus_->setText(tr("Key not saved: %1").arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key})));
@@ -787,6 +878,7 @@ bool ModelManager::saveApiKey(const QString& key) {
 }
 void ModelManager::removeApiKey() {
     (void)store_->remove(credentialTarget_);
+    applyKeySelection();
     refreshProvider();
 }
 bool ModelManager::addLocalProfile(const QString& host, int port, const QString& label) {
@@ -831,14 +923,169 @@ QString ModelManager::providerGateReason() const {
     const QString base = prov_.claudeEndpoint.trimmed().isEmpty() ? QString(qt::kAnthropicApiBase) : prov_.claudeEndpoint.trimmed();
     const auto d = qt::evaluateEndpoint(base + "/v1/messages", net_);
     if (!d.allowed) return tr("the endpoint is refused by the network policy: %1").arg(d.reason);
-    if (!hasApiKey()) return tr("no API key stored; paste your key and choose Save key");
+    if (pool_->exhausted())
+        return tr("every key-file account was rejected (401/403); fix the keys, reload the key file or use Switch account");
+    if (!hasUsableKey()) return tr("no API key stored; paste your key and choose Save key, or load a key file");
     return QString();
 }
 std::optional<qt::ClaudeConfig> ModelManager::claudeConfig(qt::ConsentCheck consent) const {
     if (prov_.provider != qt::ProviderChoice::Claude || !providerGateReason().isEmpty()) return std::nullopt;
-    auto cfg = qt::claudeConfigFrom(prov_, net_, qt::makeCredentialSource(store_, {credentialTarget_, false}), std::move(consent));
+    // Key-file amendment: the active key-file account (read on every send, so failover and switching apply), else
+    // the MG-169 store.
+    auto cfg = qt::claudeConfigFrom(prov_, net_, qt::makeAccountCredentialSource(pool_, store_, {credentialTarget_, false}), std::move(consent));
     cfg.streamIdleTimeoutMs = streamIdleMs_;
     return cfg;
+}
+
+// ---------------- MG-169/MG-172 amendment: key file and accounts ----------------
+bool ModelManager::hasUsableKey() const {
+    if (pool_->activeIndex() >= 0) return true;
+    return !pool_->exhausted() && hasApiKey();
+}
+QString ModelManager::activeAccountEmail() const { return QString::fromStdString(pool_->activeEmail()); }
+
+void ModelManager::applyKeySelection() {
+    std::vector<mg::ai::KeyAccount> byEmail;  // e-mails only: the resolver needs no key text
+    for (const auto& e : pool_->emails()) byEmail.push_back({e, {}, 0, 0});
+    const auto sel = mg::ai::resolveKeySelection(byEmail, prov_.selectedAccount.toStdString(), hasApiKey());
+    pool_->selectIndex(sel.index);
+    resolvedIndex_ = sel.index;
+    keySource_ = sel.source;
+    keySelectionNote_ = QString::fromStdString(sel.note);
+}
+
+bool ModelManager::reloadKeyFile() {
+    keyFileIssues_.clear();
+    if (prov_.keyFilePath.isEmpty()) {
+        pool_->clear();
+        applyKeySelection();
+        refreshProvider();
+        return false;
+    }
+    auto r = qt::loadKeyFile(prov_.keyFilePath);
+    if (!r) {
+        pool_->clear();
+        keyFileIssues_ = QString::fromStdString(r.error().message);
+    } else {
+        auto parsed = std::move(r).take();
+        keyFileIssues_ = QString::fromStdString(mg::ai::describeIssues(parsed.issues));
+        pool_->setAccounts(std::move(parsed.accounts));
+    }
+    applyKeySelection();
+    refreshProvider();
+    return pool_->size() > 0;
+}
+
+bool ModelManager::loadKeyFile(const QString& path) {
+    const QString p = qt::sanitizeKeyFilePath(path);
+    if (p.isEmpty()) {
+        if (keyFileStatus_) keyFileStatus_->setText(tr("Rejected key file path."));
+        return false;
+    }
+    prov_.keyFilePath = p;
+    persistProvider();
+    return reloadKeyFile();
+}
+
+void ModelManager::stopUsingKeyFile() {
+    prov_.keyFilePath.clear();
+    if (prov_.selectedAccount != QLatin1String(mg::ai::kCredentialManagerAccount)) prov_.selectedAccount.clear();
+    persistProvider();
+    reloadKeyFile();
+}
+
+bool ModelManager::switchAccount(const QString& selection) {
+    const QString sel = qt::sanitizeAccountSelection(selection);
+    if (sel.isEmpty()) return false;
+    const bool cm = sel == QLatin1String(mg::ai::kCredentialManagerAccount);
+    if (cm) {
+        if (!hasApiKey()) return false;
+    } else if (!pool_->selectEmail(sel.toStdString())) {
+        return false;
+    }
+    prov_.selectedAccount = sel;  // the e-mail (or the Credential Manager token), never the key
+    persistProvider();
+    applyKeySelection();
+    notices_ << tr("Switched to %1 by your choice.").arg(cm ? tr("the Credential Manager key") : sel);
+    if (accountNotice_) accountNotice_->setText(notices_.back());
+    refreshProvider();
+    return true;
+}
+
+bool ModelManager::saveAccountToKeyFile(const QString& email, const QString& key) {
+    if (accountKey_) accountKey_->clear();
+    if (prov_.keyFilePath.isEmpty()) {
+        if (keyFileStatus_) keyFileStatus_->setText(tr("Not saved: choose a key file first (Load key file...)."));
+        return false;
+    }
+    auto r = qt::saveKeyFileAccount(prov_.keyFilePath, email, key);
+    if (!r) {
+        if (keyFileStatus_)
+            keyFileStatus_->setText(tr("Not saved: %1").arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key})));
+        return false;
+    }
+    reloadKeyFile();
+    if (keyFileStatus_) keyFileStatus_->setText(keyFileStatus_->text() + tr(" Saved %1 to the key file.").arg(email.trimmed()));
+    return true;
+}
+
+bool ModelManager::saveAccountToCredentialManager(const QString& key) {
+    if (accountKey_) accountKey_->clear();
+    const bool ok = saveApiKey(key);
+    if (ok && keyFileStatus_ && pool_->size() > 0)
+        keyFileStatus_->setText(keyFileStatus_->text() +
+                                tr(" Saved to %1; choose it in the account list and Switch account to use it while a key file is loaded.")
+                                    .arg(store_->backendName()));
+    return ok;
+}
+
+void ModelManager::showAccountNotice(const mg::ai::AccountNotice& n) {
+    notices_ << QString::fromStdString(n.text);
+    if (accountNotice_) accountNotice_->setText(notices_.back());
+    refreshProvider();
+}
+
+void ModelManager::refreshAccounts() {
+    if (!accounts_) return;
+    {
+        QSignalBlocker b(accounts_);
+        accounts_->clear();
+        const auto emails = pool_->emails();
+        const auto masks = pool_->maskedKeys();
+        for (std::size_t i = 0; i < emails.size(); ++i) {
+            QString label = QString::fromStdString(emails[i]) + "  (" + QString::fromStdString(masks[i]) + ")";
+            if (pool_->isUnusable(static_cast<int>(i))) label += tr("  [rejected this session]");
+            accounts_->addItem(label, QString::fromStdString(emails[i]));
+        }
+        if (hasApiKey()) accounts_->addItem(tr("Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
+        const int active = pool_->activeIndex();
+        if (active >= 0) accounts_->setCurrentIndex(active);
+        else if (hasApiKey()) accounts_->setCurrentIndex(accounts_->count() - 1);
+    }
+    {
+        QSignalBlocker b(keyFilePath_);
+        keyFilePath_->setText(prov_.keyFilePath);
+    }
+    QString status = prov_.keyFilePath.isEmpty() ? tr("No key file configured.") : tr("%1 account(s) loaded from the key file.").arg(pool_->size());
+    if (!keyFileIssues_.isEmpty()) status += tr(" Problems: %1").arg(keyFileIssues_);
+    keyFileStatus_->setText(status);
+    QString active;
+    const int idx = pool_->activeIndex();
+    if (idx >= 0) {
+        const auto masks = pool_->maskedKeys();
+        QString src = tr("after automatic failover");
+        if (idx == resolvedIndex_ && keySource_ == mg::ai::KeySource::ExplicitSelection) src = tr("your selection");
+        else if (idx == resolvedIndex_ && keySource_ == mg::ai::KeySource::KeyFileFirst) src = tr("first key-file account");
+        active = tr("Active key: %1 (%2), %3.").arg(activeAccountEmail(), QString::fromStdString(masks[static_cast<std::size_t>(idx)]), src);
+    } else if (pool_->exhausted()) {
+        active = tr("Active key: none - every key-file account was rejected.");
+    } else if (hasApiKey()) {
+        active = tr("Active key: the %1 key.").arg(store_->backendName());
+    } else {
+        active = tr("Active key: none.");
+    }
+    if (!keySelectionNote_.isEmpty()) active += " " + tr("Note: %1.").arg(keySelectionNote_);
+    activeAccount_->setText(active);
 }
 
 // ---------------- MG-118 ----------------

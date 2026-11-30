@@ -14,6 +14,7 @@
 #include "midigenesis/qt/extensions.h"
 #include "midigenesis/qt/library.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/qt/providersettings.h"
 
 class QCheckBox;
@@ -180,6 +181,24 @@ public:
     void setStreaming(bool on);
     void setStreamIdleTimeoutMs(int ms) { streamIdleMs_ = ms > 0 ? ms : 30000; }
 
+    // MG-169/MG-172 amendment (owner decision 2026-11-30): optional git-ignored key file with one account per block.
+    // Precedence: explicit selection (Switch account) > first key-file account > Credential Manager key. Only the
+    // e-mail of an explicit selection and the file path are persisted, never a key.
+    bool loadKeyFile(const QString& path);           // sets and persists the path; true when at least one account loaded
+    void stopUsingKeyFile();                         // clears the path, the accounts and an e-mail selection
+    bool reloadKeyFile();                            // re-reads the configured file (keeps a still-valid selection)
+    bool switchAccount(const QString& selection);    // key-file e-mail or mg::ai::kCredentialManagerAccount; persisted
+    bool saveAccountToKeyFile(const QString& email, const QString& key);
+    bool saveAccountToCredentialManager(const QString& key);
+    std::shared_ptr<mg::ai::AccountPool> accountPool() const { return pool_; }
+    mg::ai::KeySource keySource() const { return keySource_; }
+    QString activeAccountEmail() const;
+    QString keyFileIssues() const { return keyFileIssues_; }
+    bool hasUsableKey() const;                       // an active key-file account, or the Credential Manager key
+    // Shows a failover or usage-limit notice (GUI thread); also kept in accountNotices().
+    void showAccountNotice(const mg::ai::AccountNotice& n);
+    const QStringList& accountNotices() const { return notices_; }
+
 signals:
     void llmAvailabilityChanged();
     void providerChanged();
@@ -221,6 +240,22 @@ private:
     void persistProvider();
     void refreshProvider();
     void refreshLocalProfiles();
+    // Key-file amendment
+    std::shared_ptr<mg::ai::AccountPool> pool_ = std::make_shared<mg::ai::AccountPool>();
+    mg::ai::KeySource keySource_ = mg::ai::KeySource::None;
+    int resolvedIndex_ = -1;
+    QString keyFileIssues_;
+    QString keySelectionNote_;
+    QStringList notices_;
+    QLineEdit* keyFilePath_ = nullptr;
+    QComboBox* accounts_ = nullptr;
+    QLabel* activeAccount_ = nullptr;
+    QLabel* keyFileStatus_ = nullptr;
+    QLabel* accountNotice_ = nullptr;
+    QLineEdit* accountEmail_ = nullptr;
+    QLineEdit* accountKey_ = nullptr;
+    void applyKeySelection();
+    void refreshAccounts();
 };
 
 // ---------------- MG-118 ----------------
