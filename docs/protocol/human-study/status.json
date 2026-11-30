@@ -1,0 +1,27 @@
+{
+  "schema": "midigenesis.human-study-status",
+  "feature": "MG-285",
+  "status": "owner-blocked",
+  "blocked_by": "Real participants are needed. No owner or volunteer has rated any stimulus; no human rating, listening result or preference exists in this repository.",
+  "participants": 0,
+  "ratings": 0,
+  "results": null,
+  "ready": [
+    "information sheet, consent text, instructions, questionnaire and usability questionnaire (README.md)",
+    "blinded stimulus package and per-rater orders (MG-284 tooling, include/midigenesis/analysis/blind_listening.h)",
+    "extended rating forms with consent line and strict import (include/midigenesis/analysis/human_study.h)",
+    "preregistered analysis verified on synthetic data only (study_tool analyze; tests test_paired_stats, test_human_study, oracle.study_statistics)"
+  ],
+  "prerequisites": [
+    "owner decides who takes part and checks any local ethics or data-protection requirement",
+    "freeze docs/protocol/preregistration-v2.json (python -I scripts/protocol_check.py freeze 2 --by <name>) before collecting any rating",
+    "generate arm outputs for the holdout prompts through the sealed final-evaluation procedure (MG-286), then build the MG-284 package",
+    "obtain consent from every volunteer; at least 8 raters complete every form",
+    "lock all forms, open sealed/key.json once, run study_tool analyze, record the owner-run study in human-evidence.json"
+  ],
+  "limitations": [
+    "the planned 30 pairs per comparison can detect only shifts of about 0.75 scale points or more under the planning assumptions (simulation, not data)",
+    "volunteers chosen by the owner are not a random sample of listeners",
+    "arm A4 needs owner consent, credentials and budget; without them its cells count as p = 1"
+  ]
+}

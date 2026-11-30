@@ -60,6 +60,18 @@ mg_apply_flags(orchestration_core_check)
 add_test(NAME core.orchestration_standalone COMMAND orchestration_core_check)
 set_tests_properties(core.orchestration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_check: OK")
 
+# MG-285+: Qt-free evaluation check (paired statistics, human-study analysis on synthetic data), every preset.
+add_executable(evaluation_core_check core_standalone/evaluation_check.cpp)
+target_link_libraries(evaluation_core_check PRIVATE mg_core)
+mg_apply_flags(evaluation_core_check)
+add_test(NAME core.evaluation_standalone COMMAND evaluation_core_check)
+set_tests_properties(core.evaluation_standalone PROPERTIES PASS_REGULAR_EXPRESSION "evaluation_check: OK")
+
+# MG-285: human study analysis tool (owner/developer tool; Qt-free, every preset).
+add_executable(study_tool tools/study_tool.cpp)
+target_link_libraries(study_tool PRIVATE mg_core)
+mg_apply_flags(study_tool)
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -160,6 +172,9 @@ if(Python3_FOUND)
     # MG-274: brute-force Pareto dominance and front oracle on synthetic objective vectors.
     add_test(NAME oracle.multiobjective_ranking COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/ranking_oracle.py" "$<TARGET_FILE:metric_tool>")
     set_tests_properties(oracle.multiobjective_ranking PROPERTIES PASS_REGULAR_EXPRESSION "policies, 0 mismatches")
+    # MG-285: brute-force signed-rank enumeration and Holm oracle on constructed differences (no ratings).
+    add_test(NAME oracle.study_statistics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/study_stats_oracle.py" "$<TARGET_FILE:study_tool>")
+    set_tests_properties(oracle.study_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
 endif()
 
 # Catalog fixture/doc generator (explicit developer tool, not a test).
