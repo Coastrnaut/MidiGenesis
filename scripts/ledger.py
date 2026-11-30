@@ -120,7 +120,7 @@ def _prefetch_git(d: dict, head: str) -> None:
         keys.add(("merge-base", "--is-ancestor", rev, head))
         sp = f.get("spec_path") or ""
         if sp and not Path(sp).is_absolute():
-            keys.add(("log", "--format=%h", f"{rev}..HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
+            keys.add(("diff", "--name-only", rev, "HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
     keys = sorted(keys)
     with ThreadPoolExecutor(max_workers=min(4, len(keys) or 1)) as ex:
         _GIT_CACHE = dict(zip(keys, ex.map(_git_run, keys)))
@@ -323,7 +323,8 @@ def round2_rules(f: dict, have_git: bool) -> list[str]:
     # stale evidence: the promise (spec/plan) changed after the gated revision
     rev = f.get("source_revision")
     if have_git and rev and not Path(f.get("spec_path") or "").is_absolute():
-        rc, out = git("log", "--format=%h", f"{rev}..HEAD", "--", f"{f['spec_path']}/spec.md", f"{f['spec_path']}/plan.md")
+        # content comparison (not commit listing): merges that only bring the same text in again are not drift
+        rc, out = git("diff", "--name-only", rev, "HEAD", "--", f"{f['spec_path']}/spec.md", f"{f['spec_path']}/plan.md")
         if rc == 0 and out:
             errs.append(f"{fid}: stale evidence: spec/plan changed after gated revision {rev[:10]} ({', '.join(out.split())})")
     return errs
