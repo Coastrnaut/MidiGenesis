@@ -143,6 +143,14 @@
     {"id": "T24", "category": "R", "area": "prompts", "asset": "reproducibility of results", "entry_point": "generation requests",
      "threat": "A generated result cannot be traced to the request, seed and engine that produced it",
      "likelihood": "low", "impact": "low",
-     "mitigations": [{"description": "Reproducibility manifest re-generates identical output", "status": "implemented", "tests": ["test_export::reproducibilityManifestReproduces", "cli.reproduce"]}]}
+     "mitigations": [{"description": "Reproducibility manifest re-generates identical output", "status": "implemented", "tests": ["test_export::reproducibilityManifestReproduces", "cli.reproduce"]}]},
+    {"id": "T25", "category": "I", "area": "secrets-logs", "asset": "API keys of the owner's accounts", "entry_point": "owner-managed plain-text key file (claude-api.txt, git-ignored) in the repository root",
+     "threat": "A plain-text key file is committed to git, or keys loaded from it leak into settings, logs, audit records, transcripts, exports or status texts",
+     "likelihood": "medium", "impact": "high",
+     "mitigations": [
+       {"description": "Owner opt-in (MG-169/MG-172 amendment): the key file is read only when its path is set in the Models panel (empty by default); only the path and the selected e-mail are persisted, never a key; keys are shown masked and parser issues report line numbers without key text", "status": "implemented", "tests": ["test_key_accounts::malformedBlocksAreReportedByLineWithoutKeyText", "test_key_accounts::maskingShowsOnlyTheLastFour", "test_key_file::settingsPersistPathAndEmailOnly", "test_key_file_panel::startupLoadsTheFileAndSelectsTheFirstAccount", "test_key_file_panel::switchAccountPersistsTheEmailOnly"]},
+       {"description": "Git-ignore (claude-api.txt, *.keys.txt, *-api-keys.txt) enforced by the repository hygiene test, which fails when a key file is tracked or a tracked file contains a real-looking Anthropic key not marked fake; a negative control proves both failure modes", "status": "implemented", "tests": ["policy.repo_hygiene", "policy.secret_scan_negative"]},
+       {"description": "Never logged: every loaded key is registered as a session secret and masked by redactSecrets and the MG-179 redactText whatever its prefix; failover and limit notices name e-mails only and never enter composition metadata", "status": "implemented", "tests": ["test_key_accounts::loadedKeysAreRedacted", "test_key_file::redactSecretsMasksLoadedKeys", "test_key_file_panel::studioFailsOverOnRejectedKey", "core.key_accounts"]},
+       {"description": "No key switching on usage limits: only 401/403 move to the next account with a visible notice; 429, spend limits and 529 stop on the same account; all accounts rejected stops without a silent fallback to another key source", "status": "implemented", "tests": ["test_key_file::failoverOn401And403OverHttp", "test_key_file::noFailoverOnRateLimitSpendLimitOrOverload", "test_key_file::rateLimitRetriesStayOnTheSameAccount", "test_key_file::credentialSourcePrecedence", "test_key_file_panel::studioDoesNotSwitchOnRateLimit"]}]}
   ]
 }

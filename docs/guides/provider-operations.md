@@ -6,6 +6,59 @@ approved compatible HTTPS host). Every provider request goes through the same gu
 (networking policy, consent, TLS, no redirects). Mock providers only exercise protocols; they are never
 reported as real model results. Real-model validation is owner-run (MG-181).
 
+## Claude API keys from a key file (MG-169/MG-172 amendment)
+
+Besides Windows Credential Manager, the studio can read Claude API keys from a plain-text key file that
+you keep on your computer. This is an explicit, opt-in key source (owner decision 2026-11-30): nothing is
+read until you choose the file.
+
+**Set up.** Create a UTF-8 text file, for example `claude-api.txt` in the repository root (already
+git-ignored together with `*.keys.txt` and `*-api-keys.txt`; never commit it). List one account per
+block, blocks separated by a blank line, the e-mail on one line and the key on the next:
+
+```text
+# my accounts (comment lines start with #)
+alice@example.com
+sk-ant-api03-FAKEFAKEFAKE-replace-with-your-key
+
+bob@example.com
+sk-ant-api03-FAKEFAKEFAKE-replace-with-your-key
+```
+
+`email key` or `email,key` on a single line also works; CRLF or LF, a BOM, surrounding spaces and trailing
+blank lines are fine. Keys must pass the usual shape check (20 to 512 printable characters, no spaces);
+unfamiliar `sk-ant-` prefixes are accepted. In the Models panel choose **Load key file...** and pick the
+file. Problems are listed by line number (the key text is never shown); malformed blocks are skipped and
+the rest still loads. **Stop using key file** forgets the path.
+
+**Which key is used.** Explicit choice > first key-file account > Credential Manager key. After loading
+(and at every start) the first account is used automatically. Pick another account (or "Credential
+Manager key") in the account list and choose **Switch account** to make an explicit choice; only its
+e-mail (or `credential-manager`) and the file path are stored in the settings, never a key. Keys appear
+only masked (`sk-ant-…` plus the last four characters).
+
+**Adding or changing an account.** Enter the e-mail and the key (hidden) and choose **Save to key file**
+(adds a block, or replaces that account's key line in place, keeping your comments) or **Save to
+Credential Manager** (stores the key as the single Credential Manager key). The key field clears itself.
+
+**Failover policy.** Exactly two cases are handled automatically:
+
+- *The key is unusable* - HTTP 401 (authentication, e.g. invalid key) or HTTP 403 (permission, e.g. a
+  revoked key): the studio moves to the next account in file order, shows a notice naming both e-mails
+  (never keys) and continues. A rejected account is skipped for the rest of the session. If every account
+  was rejected, nothing more is sent and the studio does not fall back to the Credential Manager key on
+  its own; fix the file, reload it or use Switch account.
+- *A usage limit* - HTTP 429 rate limits (including acceleration/ramp limits), spend limits
+  (`enforced_spend_limit_reached`, the 400 "You have reached your specified ... usage limits", billing
+  errors) and 529 overloaded: the studio does **not** switch accounts. The budget/resilience layers
+  (MG-176/MG-177) may retry the same account within their limits; then the request stops and a notice
+  names the account, the limit and the retry time if the API gave one. Use **Switch account** if you
+  want to continue with another account.
+
+Consent (MG-171) is asked before any request, whichever account is active. Every loaded key is
+registered for redaction, so diagnostics, transcripts and audit records show `[REDACTED]`/`[secret]`
+instead; the usage ledger (MG-176) attributes attempts and tokens per account e-mail.
+
 ## Cost and rate budget (MG-176)
 
 A session's provider use can be limited by a `BudgetedProvider` (core, `midigenesis/ai/budget.h`)

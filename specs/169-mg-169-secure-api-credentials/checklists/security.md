@@ -57,3 +57,12 @@ Defaults applied (no interactive answers available): depth Standard, audience PR
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; spot-checked no-plaintext fallback, the default-off development variable, test-target naming and cleanup; cmdkey /list shows no MidiGenesis entries after the merge.
+
+## Key-file amendment (owner decision 2026-11-30; for lead review)
+
+- [ ] CHK022 Is the key file documented as an explicit, opt-in source (empty path by default) with the exact accepted formats and tolerance rules? [Spec §Amendment, FR-009, FR-010]
+- [ ] CHK023 Is the precedence explicit selection > first key-file account > Credential Manager key specified, including a stale stored selection? [Spec §Amendment]
+- [ ] CHK024 Is the failover policy unambiguous: which HTTP statuses/error codes switch (401, 403) and which never do (429 incl. ramp, spend limits incl. 400, 529, billing), and what happens when all accounts are rejected? [FR-013]
+- [ ] CHK025 Is it stated that no key text appears in issues, notices, labels, settings, logs, audit records, transcripts or exports, and that loaded keys are registered for redaction whatever their prefix? [FR-011, FR-012]
+- [ ] CHK026 Do the hygiene requirements cover both tracked real-looking keys and tracked key files, with a negative test and an explicit fake-fixture exemption? [FR-014]
+- [ ] CHK027 Is the plaintext-at-rest risk of the key file recorded in the threat register with owner opt-in, git-ignore, redaction and never-logged mitigations? [docs/security/threat-register.json]

@@ -74,3 +74,11 @@ clean with T10 updated.
 ## Complexity Tracking
 
 None.
+
+## Amendment: key file and accounts (owner decision 2026-11-30)
+
+- Core (`mg_core`, Qt-free): `include/midigenesis/ai/keyfile.h` / `src/ai/keyfile.cpp` - `parseKeyFile`, `validateApiKeyShape` (FR-003 rules), `maskApiKey`, `upsertKeyFileAccount` (in-place edit keeping comments), `resolveKeySelection` (precedence), thread-safe `AccountPool` (file order, session "unusable" marks, `exhausted`), `AccountFailoverProvider` (401/403 switch, 429/spend/529 notice only). Session secret registry in `privacy.h` (`registerSessionSecret`) applied by `redactText`; MG-176 ledger gains `AttemptRecord::account`, `BudgetLedger::perAccount()` and `BudgetedProvider::setAccountLabel`.
+- Qt service layer: `include/midigenesis/qt/keyfile.h` / `src/qt/keyfile.cpp` - `loadKeyFile` (64 KiB cap), `saveKeyFileAccount` (QSaveFile), `makeAccountCredentialSource` (no silent fallback after exhaustion); `redactSecrets` and `makeCredentialSource` register and mask session secrets.
+- Composition order in the studio: `AccountFailoverProvider(ClaudeMessagesProvider)`; with budgets, `AccountFailoverProvider(BudgetedProvider(adapter))` so rate-limit retries stay on the same account and every attempt is attributed to its account.
+- Tests: `test_key_accounts` (unit), `test_key_file` (Qt, 127.0.0.1 mock), `test_key_file_panel` (GUI offscreen), `core.key_accounts` (core-only preset), `policy.repo_hygiene` + `policy.secret_scan_negative`.
+- Threat register: new threat for the plaintext key file with mitigations citing the tests above.
