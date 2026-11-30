@@ -1,0 +1,250 @@
+#pragma once
+// Composition state (MG-202). Contract: specs/202-mg-202-composition-state/contracts/state-api.md.
+// Shared immutable snapshots of an MGL project (plan + score of record) with its resolved motif library, timeline,
+// intent constraints, lock summary and append-only revision history. Every change (transaction, plan revision,
+// constraint update, lock update, revert) is staged against the snapshot it was prepared on, dry-run on a private
+// copy, checked by an independent lock invariant and published only by a matching user approval while its base is
+// still current (no stale overwrite). Roles receive snapshots, never the state object, so they cannot approve.
+// Part of mg_core (ADR 0003): no Qt, no network, no filesystem.
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/mgl/ast.h"
+#include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/motif.h"
+#include "midigenesis/mgl/transaction.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kUserAuthor = "user";
+inline constexpr std::size_t kMaxConstraintValueBytes = 500;
+inline constexpr std::size_t kMaxRoleIdLength = 32;
+
+// "user" or a lowercase identifier of 1..32 characters ([a-z][a-z0-9_]*).
+bool isValidAuthor(std::string_view author);
+
+// ---------------- intent constraints ----------------
+enum class ConstraintKind { Genre, Mood, Tempo, Key, Meter, Duration, Form, Energy, Narrative, Motif, Harmony, Range, Exclude, Other };
+std::string constraintKindName(ConstraintKind k);  // genre | mood | ... | other
+std::optional<ConstraintKind> constraintKindFromName(std::string_view name);
+
+struct IntentConstraint {
+    std::string id;     // MGL identifier, 1..64
+    ConstraintKind kind = ConstraintKind::Other;
+    std::string value;  // 1..500 bytes
+    bool hard = false;
+    std::string owner = kUserAuthor;  // "user" or role id
+    std::string rationale;            // 0..2000 bytes
+    bool operator==(const IntentConstraint&) const = default;
+};
+
+// ---------------- snapshot ----------------
+struct MotifEntry {
+    std::string name;
+    bool phrase = false;
+    std::vector<mgl::MotifNote> notes;
+    std::string identity;
+    std::vector<std::string> lineage;
+};
+
+struct TimelineSection {
+    std::string label, type;
+    int startBar = 0;  // 0-based score bar
+    int bars = 0;
+    double energy = 0.5, tension = 0.5;
+    bool locked = false;
+};
+
+struct TimelineSummary {
+    int totalBars = 0;
+    int ppq = 480;
+    std::string key;                  // e.g. "G major"
+    std::vector<std::string> meters;  // "N/D@bar" (0-based score bar)
+    std::vector<double> tempos;       // bpm in order
+    std::vector<TimelineSection> sections;
+};
+
+struct LockSummary {
+    std::vector<std::string> tracks;      // locked track names
+    std::vector<StableId> notes;          // ids of locked notes (ascending)
+    std::vector<std::size_t> chords;      // indices of locked chord events
+    std::vector<std::string> sections;    // labels of locked sections
+};
+
+struct Snapshot {
+    std::uint64_t sequence = 0;
+    std::uint64_t parent = 0;
+    std::string contentRevision;  // mgl::revisionOf(project)
+    mgl::Project project;
+    std::vector<MotifEntry> motifs;  // themes by name, then phrases by name
+    TimelineSummary timeline;
+    std::vector<IntentConstraint> constraints;  // sorted by id
+    LockSummary locks;
+};
+using SnapshotPtr = std::shared_ptr<const Snapshot>;
+
+// Canonical deterministic JSON of a snapshot (no file paths, no secrets).
+Json snapshotToJson(const Snapshot& s);
+Json constraintToJson(const IntentConstraint& c);
+
+// ---------------- change requests ----------------
+enum class ChangeKind { Transaction, PlanRevision, ConstraintUpdate, LockUpdate, Revert };
+std::string changeKindName(ChangeKind k);  // transaction | plan_revision | constraint_update | lock_update | revert
+
+struct ConstraintEdit {
+    enum class Op { Upsert, Remove };
+    Op op = Op::Upsert;
+    IntentConstraint constraint;  // Remove: only constraint.id is used
+};
+
+enum class LockTarget { Track, Note, Chord, Section };
+struct LockEdit {
+    LockTarget target = LockTarget::Track;
+    std::string name;         // Track: track name; Section: section label
+    StableId noteId = 0;      // Note
+    std::size_t chordIndex = 0;  // Chord
+    bool locked = true;
+};
+
+struct ChangeRequest {
+    std::string author = kUserAuthor;
+    std::uint64_t baseSequence = 0;
+    std::string baseRevision;
+    ChangeKind kind = ChangeKind::Transaction;
+    std::string rationale;  // 0..2000 bytes
+    mgl::Transaction transaction;                 // Transaction
+    std::optional<mgl::Document> plan;            // PlanRevision
+    std::optional<std::uint64_t> seed;            // PlanRevision (default: current score seed, or 1)
+    std::vector<ConstraintEdit> constraintEdits;  // ConstraintUpdate; optional with Transaction / PlanRevision
+    std::vector<LockEdit> lockEdits;              // LockUpdate (author "user" only)
+    std::uint64_t revertTo = 0;                   // Revert
+};
+// A request of `kind` by `author` based on snapshot `s` (base sequence and revision filled in).
+ChangeRequest requestOn(const Snapshot& s, std::string author, ChangeKind kind);
+
+struct StateError {
+    std::string code;  // empty = no error; orch.state.*
+    std::string message;
+    std::vector<mgl::Diagnostic> diagnostics;  // MGL diagnostics for orch.state.mgl
+    bool ok() const { return code.empty(); }
+};
+
+struct ChangePreview {
+    mgl::ScoreDiff diff;
+    std::vector<std::string> constraintsChanged;  // ids
+    std::vector<std::string> locksChanged;        // "track:X", "note:N", "chord:I", "section:L"
+    std::string resultRevision;
+    std::string summary;  // one-line difference summary
+};
+
+enum class PendingStatus { Pending, Applied, Rejected, Stale };
+std::string pendingStatusName(PendingStatus s);
+
+struct PendingInfo {
+    std::string id;  // "p1", "p2", ...
+    std::string author;
+    ChangeKind kind = ChangeKind::Transaction;
+    std::uint64_t baseSequence = 0;
+    std::string baseRevision;
+    std::string rationale;
+    ChangePreview preview;
+    PendingStatus status = PendingStatus::Pending;
+};
+
+struct StageResult {
+    std::optional<PendingInfo> pending;  // set iff ok
+    StateError error;
+    bool ok() const { return pending.has_value(); }
+};
+
+struct Approval {
+    std::string pendingId;
+    std::string contentRevision;  // the content revision the pending change was staged on
+    std::string approver;         // non-empty
+};
+
+struct CommitResult {
+    SnapshotPtr snapshot;  // the new current snapshot iff ok
+    StateError error;
+    bool ok() const { return snapshot != nullptr; }
+};
+
+struct RevisionRecord {
+    std::uint64_t sequence = 0, parent = 0;
+    std::string contentRevision;
+    std::string author;
+    std::string kind;  // changeKindName or "initial"
+    std::string rationale;
+    std::string approver;
+    std::string pendingId;
+    std::string summary;
+};
+
+struct StateLimits {
+    std::size_t maxPending = 64;
+    std::size_t retainedSnapshots = 32;  // 1..256; initial and current are always retained in addition
+    std::size_t maxHistory = 100000;
+    std::size_t maxConstraints = 256;
+    std::size_t maxRationaleBytes = 2000;
+};
+
+class CompositionState;
+struct CreateResult {
+    std::unique_ptr<CompositionState> state;
+    StateError error;
+    bool ok() const { return state != nullptr; }
+};
+
+class CompositionState {
+public:
+    // Validates the initial constraints and limits; the initial snapshot is sequence 1 authored by "user".
+    static CreateResult create(mgl::Project initial, std::vector<IntentConstraint> constraints = {}, StateLimits limits = {});
+
+    CompositionState(const CompositionState&) = delete;
+    CompositionState& operator=(const CompositionState&) = delete;
+
+    SnapshotPtr current() const;
+    SnapshotPtr snapshotAt(std::uint64_t sequence) const;  // null if unknown or evicted
+    StageResult stage(const ChangeRequest& request);
+    CommitResult approve(const Approval& approval);
+    StateError reject(const std::string& pendingId);
+    std::vector<PendingInfo> pending() const;
+    std::vector<RevisionRecord> history() const;
+    const StateLimits& limits() const { return limits_; }
+
+private:
+    struct Pending {
+        PendingInfo info;
+        std::shared_ptr<const Snapshot> result;  // staged result (sequence/parent assigned on approval)
+    };
+    explicit CompositionState(StateLimits limits) : limits_(limits) {}
+    void retain(const SnapshotPtr& s);
+
+    StateLimits limits_;
+    mutable std::mutex mutex_;
+    SnapshotPtr current_;
+    SnapshotPtr initial_;
+    std::map<std::uint64_t, SnapshotPtr> retained_;
+    std::map<std::uint64_t, Pending> pending_;  // keyed by pending number
+    std::uint64_t nextPending_ = 1;
+    std::vector<RevisionRecord> history_;
+};
+
+// Builds a snapshot (motif library, timeline, lock summary, sorted constraints) for a project.
+Snapshot buildSnapshot(mgl::Project project, std::vector<IntentConstraint> constraints, std::uint64_t sequence, std::uint64_t parent);
+
+// Independent lock invariant (FR-006): empty when every locked track (by name), note (by id), chord (exact event)
+// and section (by label) of `before` is present and identical in `after`, except the items in `exempt`
+// ("track:X", "note:N", "chord:I", "section:L") whose lock the user changed.
+std::vector<std::string> lockViolations(const Composition& before, const Composition& after, const std::vector<std::string>& exempt = {});
+
+}  // namespace mg::orch

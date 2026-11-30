@@ -210,3 +210,27 @@ article text was read; equations are mathematics and were implemented independen
   - Existing S009 Farbood (2012): register decision followed - tonal tension kept separate from a composite narrative-energy curve; the composite here is the per-bar mean of note density, dynamics (velocity) and register. Existing S062 Braga et al. (2025): per-section target curves compared by distance; here per-bar targets with an exact bound. S011 as context. No new source.
   - Energy model (exact, from notes): E = (onsets / N + (velocity - 40) / 80 + highest rank / (P - 1)) / 3; realisation error bound (1 / N + 1 / 160 + 1 / (2 (P - 1))) / 3. Harmony is not used for note choice; no interactive curve editing.
   - Limitations: an arrangement-intensity proxy, not perceived tension or emotion; no listening or perceptual claim.
+
+## Composer orchestration implementation notes (MG-202..MG-205)
+
+- **MG-202 Composition state** (`include/midigenesis/orchestration/state.h`): immutable shared snapshots
+  (plan, score, motif library, timeline, constraints, locks). Every change is staged on a private copy and published
+  only by a matching user approval while its base is current, so a stale change is refused rather than overwriting.
+  An independent lock invariant covers transactions, plan revisions and reverts. No external source needed
+  (internal data model).
+- **MG-203 Lead composer**: plans the form in 4-bar groups, narrative roles, energy shapes and harmony templates with
+  cadence goals from a brief. Explicit fields become hard user constraints; its own decisions become soft constraints
+  with a rationale. Sources: S043 and S044 (planning by musical function), S017 (formal-function vocabulary only),
+  S062 (narrative tension arcs as a direction). Weights, curves and templates are original.
+- **MG-204 Music theorist**: key-relative roman-numeral analysis with harmonic function, explained exceptions
+  (resolving secondary dominants, modal mixture), retrogressions, static harmony, section-end cadences against MGL
+  cadence goals, and the tonal target. Every finding names its bar and chord. Sources: S016 (key and harmony
+  inference), S006 and S018 (style-relative expectation, so departures are explained rather than forbidden), S001
+  (resolution practice).
+- **MG-205 Melody specialist**: hooks, single-apex phrase arcs, contrasting themes and constrained revisions
+  (locked positions, preserved head motif, range, scale, leap limit, tonic ending, raised apex). Candidates are scored
+  with the MG-225 expectancy model. Sources: S004 and S005 (implication-realization, gap-fill), S003 and S006
+  (expectation). Rules and patterns are original.
+- All four roles are Qt-free, deterministic and fully offline. A provider is optional, called once per budget with a
+  symbolic payload; its answers are validated, and any problem falls back to the offline result. Mock providers are
+  labelled as protocol tests, never as real models.

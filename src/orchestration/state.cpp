@@ -1,0 +1,573 @@
+// Composition state (MG-202). See include/midigenesis/orchestration/state.h and
+// specs/202-mg-202-composition-state/contracts/state-api.md.
+#include "midigenesis/orchestration/state.h"
+
+#include <algorithm>
+#include <array>
+#include <charconv>
+#include <set>
+#include <utility>
+
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/theory/theory.h"
+
+namespace mg::orch {
+
+namespace {
+
+constexpr std::array<const char*, 14> kKindNames = {"genre", "mood", "tempo", "key", "meter", "duration", "form",
+                                                    "energy", "narrative", "motif", "harmony", "range", "exclude", "other"};
+
+StateError fail(std::string code, std::string message, std::vector<mgl::Diagnostic> ds = {}) {
+    return StateError{std::move(code), std::move(message), std::move(ds)};
+}
+
+bool isRoleId(std::string_view s) {
+    if (s.empty() || s.size() > kMaxRoleIdLength) return false;
+    if (s[0] < 'a' || s[0] > 'z') return false;
+    return std::all_of(s.begin(), s.end(), [](char ch) { return (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_'; });
+}
+
+StateError validateConstraint(const IntentConstraint& c, const StateLimits& limits) {
+    if (!mgl::isIdentifier(c.id)) return fail("orch.state.bad_constraint", "constraint id '" + c.id + "' is not an identifier (1..64)");
+    if (c.value.empty() || c.value.size() > kMaxConstraintValueBytes || !mgl::isValidUtf8(c.value))
+        return fail("orch.state.bad_constraint", "constraint '" + c.id + "' value must be 1..500 bytes of UTF-8");
+    if (!isValidAuthor(c.owner)) return fail("orch.state.bad_constraint", "constraint '" + c.id + "' owner must be \"user\" or a role id");
+    if (c.rationale.size() > limits.maxRationaleBytes || !mgl::isValidUtf8(c.rationale))
+        return fail("orch.state.bad_constraint", "constraint '" + c.id + "' rationale is too long or not UTF-8");
+    if (static_cast<int>(c.kind) < 0 || static_cast<std::size_t>(c.kind) >= kKindNames.size())
+        return fail("orch.state.bad_constraint", "constraint '" + c.id + "' has an unknown kind");
+    return {};
+}
+
+StateError validateConstraintSet(const std::vector<IntentConstraint>& cs, const StateLimits& limits) {
+    if (cs.size() > limits.maxConstraints) return fail("orch.state.limit", "more than " + std::to_string(limits.maxConstraints) + " constraints");
+    std::set<std::string> ids;
+    for (const auto& c : cs) {
+        if (auto e = validateConstraint(c, limits); !e.ok()) return e;
+        if (!ids.insert(c.id).second) return fail("orch.state.bad_constraint", "duplicate constraint id '" + c.id + "'");
+    }
+    return {};
+}
+
+std::string lockKey(LockTarget t, const LockEdit& e) {
+    switch (t) {
+        case LockTarget::Track: return "track:" + e.name;
+        case LockTarget::Note: return "note:" + std::to_string(e.noteId);
+        case LockTarget::Chord: return "chord:" + std::to_string(e.chordIndex);
+        case LockTarget::Section: return "section:" + e.name;
+    }
+    return {};
+}
+
+// Applies lock edits to `c`; returns the keys whose flag changed, or an error.
+StateError applyLockEdits(Composition& c, const std::vector<LockEdit>& edits, std::vector<std::string>& changed) {
+    for (const auto& e : edits) {
+        bool* flag = nullptr;
+        switch (e.target) {
+            case LockTarget::Track:
+                for (auto& t : c.tracks)
+                    if (t.name == e.name) flag = &t.locked;
+                break;
+            case LockTarget::Note:
+                for (auto& t : c.tracks)
+                    for (auto& n : t.notes)
+                        if (n.id == e.noteId) flag = &n.locked;
+                break;
+            case LockTarget::Chord:
+                if (e.chordIndex < c.chords.size()) flag = &c.chords[e.chordIndex].locked;
+                break;
+            case LockTarget::Section:
+                for (auto& s : c.sections)
+                    if (s.label == e.name) flag = &s.locked;
+                break;
+        }
+        if (!flag) return fail("orch.state.invalid_request", "lock target " + lockKey(e.target, e) + " does not exist");
+        if (*flag != e.locked) {
+            *flag = e.locked;
+            const std::string k = lockKey(e.target, e);
+            if (std::find(changed.begin(), changed.end(), k) == changed.end()) changed.push_back(k);
+        }
+    }
+    return {};
+}
+
+// Applies constraint edits with the authorship rules; `changed` receives the ids whose content changed.
+StateError applyConstraintEdits(std::vector<IntentConstraint>& cs, const std::vector<ConstraintEdit>& edits, const std::string& author,
+                                const StateLimits& limits, std::vector<std::string>& changed) {
+    const bool isUser = author == kUserAuthor;
+    for (const auto& e : edits) {
+        auto it = std::find_if(cs.begin(), cs.end(), [&](const IntentConstraint& c) { return c.id == e.constraint.id; });
+        if (e.op == ConstraintEdit::Op::Remove) {
+            if (it == cs.end()) return fail("orch.state.invalid_request", "constraint '" + e.constraint.id + "' does not exist");
+            if (!isUser && it->owner != author)
+                return fail("orch.state.not_permitted", "'" + author + "' may not remove constraint '" + it->id + "' owned by '" + it->owner + "'");
+            changed.push_back(it->id);
+            cs.erase(it);
+            continue;
+        }
+        if (auto v = validateConstraint(e.constraint, limits); !v.ok()) return v;
+        if (!isUser && (e.constraint.owner != author || (it != cs.end() && it->owner != author)))
+            return fail("orch.state.not_permitted", "'" + author + "' may only add or change constraints it owns ('" + e.constraint.id + "')");
+        if (it == cs.end()) {
+            cs.push_back(e.constraint);
+            changed.push_back(e.constraint.id);
+        } else if (!(*it == e.constraint)) {
+            *it = e.constraint;
+            changed.push_back(e.constraint.id);
+        }
+    }
+    std::sort(cs.begin(), cs.end(), [](const IntentConstraint& a, const IntentConstraint& b) { return a.id < b.id; });
+    if (cs.size() > limits.maxConstraints) return fail("orch.state.limit", "more than " + std::to_string(limits.maxConstraints) + " constraints");
+    std::sort(changed.begin(), changed.end());
+    changed.erase(std::unique(changed.begin(), changed.end()), changed.end());
+    return {};
+}
+
+std::string joinList(const std::vector<std::string>& v) {
+    std::string s;
+    for (const auto& x : v) s += (s.empty() ? "" : ",") + x;
+    return s;
+}
+
+std::string summarize(const ChangeKind kind, const mgl::ScoreDiff& d, const std::vector<std::string>& constraints, const std::vector<std::string>& locks) {
+    std::string s = changeKindName(kind) + ": notes +" + std::to_string(d.notesAdded.size()) + " -" + std::to_string(d.notesRemoved.size()) + " ~" +
+                    std::to_string(d.notesModified.size()) + "; chords changed " + std::to_string(d.chordsChanged.size()) + "; tracks [" +
+                    joinList(d.tracksChanged) + "]; sections [" + joinList(d.sectionsChanged) + "]; plan paths " + std::to_string(d.planPaths.size());
+    if (!constraints.empty()) s += "; constraints [" + joinList(constraints) + "]";
+    if (!locks.empty()) s += "; locks [" + joinList(locks) + "]";
+    return s;
+}
+
+std::optional<std::uint64_t> pendingNumber(const std::string& id) {
+    if (id.size() < 2 || id[0] != 'p') return std::nullopt;
+    std::uint64_t n = 0;
+    auto [p, ec] = std::from_chars(id.data() + 1, id.data() + id.size(), n);
+    if (ec != std::errc() || p != id.data() + id.size() || n == 0) return std::nullopt;
+    return n;
+}
+
+Json motifNotesJson(const std::vector<mgl::MotifNote>& notes) { return Json(mgl::motifContent(notes)); }
+
+}  // namespace
+
+bool isValidAuthor(std::string_view author) { return author == kUserAuthor || isRoleId(author); }
+
+std::string constraintKindName(ConstraintKind k) {
+    const auto i = static_cast<std::size_t>(k);
+    return i < kKindNames.size() ? kKindNames[i] : "other";
+}
+
+std::optional<ConstraintKind> constraintKindFromName(std::string_view name) {
+    for (std::size_t i = 0; i < kKindNames.size(); ++i)
+        if (name == kKindNames[i]) return static_cast<ConstraintKind>(i);
+    return std::nullopt;
+}
+
+std::string changeKindName(ChangeKind k) {
+    switch (k) {
+        case ChangeKind::Transaction: return "transaction";
+        case ChangeKind::PlanRevision: return "plan_revision";
+        case ChangeKind::ConstraintUpdate: return "constraint_update";
+        case ChangeKind::LockUpdate: return "lock_update";
+        case ChangeKind::Revert: return "revert";
+    }
+    return "transaction";
+}
+
+std::string pendingStatusName(PendingStatus s) {
+    switch (s) {
+        case PendingStatus::Pending: return "pending";
+        case PendingStatus::Applied: return "applied";
+        case PendingStatus::Rejected: return "rejected";
+        case PendingStatus::Stale: return "stale";
+    }
+    return "pending";
+}
+
+Json constraintToJson(const IntentConstraint& c) {
+    Json j = Json::object();
+    j["id"] = c.id;
+    j["kind"] = constraintKindName(c.kind);
+    j["value"] = c.value;
+    j["hard"] = c.hard;
+    j["owner"] = c.owner;
+    j["rationale"] = c.rationale;
+    return j;
+}
+
+Snapshot buildSnapshot(mgl::Project project, std::vector<IntentConstraint> constraints, std::uint64_t sequence, std::uint64_t parent) {
+    Snapshot s;
+    s.sequence = sequence;
+    s.parent = parent;
+    s.contentRevision = mgl::revisionOf(project);
+    const auto res = mgl::resolveMotifs(project.plan);
+    for (const auto& [name, m] : res.motifs) s.motifs.push_back({name, false, m.notes, m.identity, m.lineage});
+    for (const auto& [name, ph] : res.phrases) s.motifs.push_back({name, true, ph.notes, ph.identity, {}});
+    const Composition& c = project.score;
+    s.timeline.totalBars = c.totalBars();
+    s.timeline.ppq = c.timeMap.ppq();
+    s.timeline.key = theory::spellPitchClass(c.key.tonic, theory::keyPrefersFlats(c.key.tonic, c.key.scale)) + " " + c.key.scale;
+    for (const auto& m : c.timeMap.meters())
+        s.timeline.meters.push_back(std::to_string(m.numerator) + "/" + std::to_string(m.denominator) + "@" + std::to_string(m.bar));
+    for (const auto& t : c.timeMap.tempos()) s.timeline.tempos.push_back(t.bpm());
+    for (const auto& sec : c.sections) s.timeline.sections.push_back({sec.label, sec.type, sec.startBar, sec.bars, sec.energy, sec.tension, sec.locked});
+    for (const auto& t : c.tracks) {
+        if (t.locked) s.locks.tracks.push_back(t.name);
+        for (const auto& n : t.notes)
+            if (n.locked) s.locks.notes.push_back(n.id);
+    }
+    std::sort(s.locks.notes.begin(), s.locks.notes.end());
+    for (std::size_t i = 0; i < c.chords.size(); ++i)
+        if (c.chords[i].locked) s.locks.chords.push_back(i);
+    for (const auto& sec : c.sections)
+        if (sec.locked) s.locks.sections.push_back(sec.label);
+    std::sort(constraints.begin(), constraints.end(), [](const IntentConstraint& a, const IntentConstraint& b) { return a.id < b.id; });
+    s.constraints = std::move(constraints);
+    s.project = std::move(project);
+    return s;
+}
+
+Json snapshotToJson(const Snapshot& s) {
+    Json j = Json::object();
+    j["sequence"] = s.sequence;
+    j["parent"] = s.parent;
+    j["content_revision"] = s.contentRevision;
+    j["plan"] = mgl::toJson(s.project.plan);
+    j["score"] = toJson(s.project.score);
+    Json motifs = Json::array();
+    for (const auto& m : s.motifs) {
+        Json e = Json::object();
+        e["name"] = m.name;
+        e["phrase"] = m.phrase;
+        e["identity"] = m.identity;
+        e["content"] = motifNotesJson(m.notes);
+        Json lin = Json::array();
+        for (const auto& l : m.lineage) lin.push(l);
+        e["lineage"] = lin;
+        motifs.push(e);
+    }
+    j["motifs"] = motifs;
+    Json tl = Json::object();
+    tl["total_bars"] = s.timeline.totalBars;
+    tl["ppq"] = s.timeline.ppq;
+    tl["key"] = s.timeline.key;
+    Json meters = Json::array();
+    for (const auto& m : s.timeline.meters) meters.push(m);
+    tl["meters"] = meters;
+    Json tempos = Json::array();
+    for (double t : s.timeline.tempos) tempos.push(t);
+    tl["tempos"] = tempos;
+    Json secs = Json::array();
+    for (const auto& sec : s.timeline.sections) {
+        Json e = Json::object();
+        e["label"] = sec.label;
+        e["type"] = sec.type;
+        e["start_bar"] = sec.startBar;
+        e["bars"] = sec.bars;
+        e["energy"] = sec.energy;
+        e["tension"] = sec.tension;
+        e["locked"] = sec.locked;
+        secs.push(e);
+    }
+    tl["sections"] = secs;
+    j["timeline"] = tl;
+    Json cs = Json::array();
+    for (const auto& c : s.constraints) cs.push(constraintToJson(c));
+    j["constraints"] = cs;
+    Json locks = Json::object();
+    Json lt = Json::array(), ln = Json::array(), lc = Json::array(), ls = Json::array();
+    for (const auto& t : s.locks.tracks) lt.push(t);
+    for (auto n : s.locks.notes) ln.push(static_cast<std::uint64_t>(n));
+    for (auto c : s.locks.chords) lc.push(static_cast<std::uint64_t>(c));
+    for (const auto& x : s.locks.sections) ls.push(x);
+    locks["tracks"] = lt;
+    locks["notes"] = ln;
+    locks["chords"] = lc;
+    locks["sections"] = ls;
+    j["locks"] = locks;
+    return j;
+}
+
+ChangeRequest requestOn(const Snapshot& s, std::string author, ChangeKind kind) {
+    ChangeRequest r;
+    r.author = std::move(author);
+    r.baseSequence = s.sequence;
+    r.baseRevision = s.contentRevision;
+    r.kind = kind;
+    r.transaction.baseRevision = s.contentRevision;
+    return r;
+}
+
+std::vector<std::string> lockViolations(const Composition& before, const Composition& after, const std::vector<std::string>& exempt) {
+    std::vector<std::string> out;
+    auto isExempt = [&](const std::string& k) { return std::find(exempt.begin(), exempt.end(), k) != exempt.end(); };
+    auto findTrack = [&](const std::string& name) -> const Track* {
+        for (const auto& t : after.tracks)
+            if (t.name == name) return &t;
+        return nullptr;
+    };
+    for (const auto& t : before.tracks) {
+        if (!t.locked || isExempt("track:" + t.name)) continue;
+        const Track* a = findTrack(t.name);
+        if (!a || !(*a == t)) out.push_back("track:" + t.name);
+    }
+    std::map<StableId, const Note*> afterNotes;
+    for (const auto& t : after.tracks)
+        for (const auto& n : t.notes) afterNotes.emplace(n.id, &n);
+    for (const auto& t : before.tracks)
+        for (const auto& n : t.notes) {
+            if (!n.locked) continue;
+            const std::string k = "note:" + std::to_string(n.id);
+            if (isExempt(k)) continue;
+            auto it = afterNotes.find(n.id);
+            if (it == afterNotes.end() || !(*it->second == n)) out.push_back(k);
+        }
+    for (std::size_t i = 0; i < before.chords.size(); ++i) {
+        const auto& ch = before.chords[i];
+        const std::string k = "chord:" + std::to_string(i);
+        if (!ch.locked || isExempt(k)) continue;
+        if (std::find(after.chords.begin(), after.chords.end(), ch) == after.chords.end()) out.push_back(k);
+    }
+    for (const auto& sec : before.sections) {
+        const std::string k = "section:" + sec.label;
+        if (!sec.locked || isExempt(k)) continue;
+        auto it = std::find_if(after.sections.begin(), after.sections.end(), [&](const Section& x) { return x.label == sec.label; });
+        if (it == after.sections.end() || !(*it == sec)) out.push_back(k);
+    }
+    return out;
+}
+
+CreateResult CompositionState::create(mgl::Project initial, std::vector<IntentConstraint> constraints, StateLimits limits) {
+    CreateResult r;
+    if (limits.retainedSnapshots < 1 || limits.retainedSnapshots > 256 || limits.maxPending < 1 || limits.maxHistory < 1) {
+        r.error = fail("orch.state.limit", "limits out of range (retained snapshots 1..256, pending and history >= 1)");
+        return r;
+    }
+    if (auto e = validateConstraintSet(constraints, limits); !e.ok()) {
+        r.error = e;
+        return r;
+    }
+    std::unique_ptr<CompositionState> st(new CompositionState(limits));
+    auto snap = std::make_shared<const Snapshot>(buildSnapshot(std::move(initial), std::move(constraints), 1, 0));
+    st->current_ = snap;
+    st->initial_ = snap;
+    st->retained_[1] = snap;
+    RevisionRecord rec;
+    rec.sequence = 1;
+    rec.contentRevision = snap->contentRevision;
+    rec.author = kUserAuthor;
+    rec.kind = "initial";
+    rec.summary = "initial";
+    st->history_.push_back(rec);
+    r.state = std::move(st);
+    return r;
+}
+
+SnapshotPtr CompositionState::current() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return current_;
+}
+
+SnapshotPtr CompositionState::snapshotAt(std::uint64_t sequence) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto it = retained_.find(sequence);
+    return it == retained_.end() ? nullptr : it->second;
+}
+
+void CompositionState::retain(const SnapshotPtr& s) {
+    retained_[s->sequence] = s;
+    // keep the initial, the current and the `retainedSnapshots` most recent others
+    std::vector<std::uint64_t> others;
+    for (const auto& [seq, p] : retained_)
+        if (seq != initial_->sequence && seq != current_->sequence) others.push_back(seq);
+    if (others.size() > limits_.retainedSnapshots)
+        for (std::size_t i = 0; i + limits_.retainedSnapshots < others.size(); ++i) retained_.erase(others[i]);
+}
+
+StageResult CompositionState::stage(const ChangeRequest& request) {
+    StageResult out;
+    auto refuse = [&](StateError e) {
+        out.error = std::move(e);
+        return out;
+    };
+    if (!isValidAuthor(request.author)) return refuse(fail("orch.state.invalid_request", "author must be \"user\" or a lowercase role id (1..32)"));
+    if (request.rationale.size() > limits_.maxRationaleBytes) return refuse(fail("orch.state.limit", "rationale longer than " + std::to_string(limits_.maxRationaleBytes) + " bytes"));
+    if (!mgl::isValidUtf8(request.rationale)) return refuse(fail("orch.state.invalid_request", "rationale is not UTF-8"));
+    SnapshotPtr cur;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        cur = current_;
+        const auto open = std::count_if(pending_.begin(), pending_.end(), [](const auto& kv) { return kv.second.info.status == PendingStatus::Pending; });
+        if (static_cast<std::size_t>(open) >= limits_.maxPending) return refuse(fail("orch.state.limit", "too many pending changes"));
+    }
+    if (request.baseSequence != cur->sequence || request.baseRevision != cur->contentRevision)
+        return refuse(fail("orch.state.stale", "the change was prepared on sequence " + std::to_string(request.baseSequence) + " but the current sequence is " +
+                                                   std::to_string(cur->sequence) + "; re-read the snapshot and propose again"));
+    if (request.kind != ChangeKind::LockUpdate && !request.lockEdits.empty())
+        return refuse(fail("orch.state.invalid_request", "lock edits are only allowed in a lock update"));
+    const bool constraintsAllowed = request.kind == ChangeKind::Transaction || request.kind == ChangeKind::PlanRevision || request.kind == ChangeKind::ConstraintUpdate;
+    if (!constraintsAllowed && !request.constraintEdits.empty())
+        return refuse(fail("orch.state.invalid_request", "constraint edits are not allowed in a " + changeKindName(request.kind)));
+
+    mgl::Project next = cur->project;
+    std::vector<std::string> exempt, locksChanged;
+    switch (request.kind) {
+        case ChangeKind::Transaction: {
+            if (request.transaction.ops.empty()) return refuse(fail("orch.state.invalid_request", "transaction has no operations"));
+            mgl::Transaction tx = request.transaction;
+            if (tx.baseRevision.empty()) tx.baseRevision = request.baseRevision;
+            if (tx.baseRevision != request.baseRevision) return refuse(fail("orch.state.stale", "transaction base revision differs from the request base"));
+            auto rec = mgl::applyTransaction(next, tx);
+            if (!rec.ok) return refuse(fail("orch.state.mgl", "the MGL transaction was refused", rec.diagnostics));
+            break;
+        }
+        case ChangeKind::PlanRevision: {
+            if (!request.plan) return refuse(fail("orch.state.invalid_request", "plan revision without a plan"));
+            mgl::CompileOptions o;
+            o.seed = request.seed.value_or(cur->project.score.seed != 0 ? cur->project.score.seed : 1);
+            // Resubmitting the same plan with the same seed is a no-op request (recompiling would only renumber notes).
+            if (mgl::sameAst(*request.plan, cur->project.plan) && o.seed == cur->project.score.seed && request.constraintEdits.empty())
+                return refuse(fail("orch.state.empty_change", "the plan and seed are unchanged"));
+            o.base = &cur->project.score;
+            auto c = mgl::compile(*request.plan, o);
+            // A plan that changes PPQ, tempo or meter cannot be compiled over the old time map (MG-157); it is compiled
+            // fresh and the independent lock invariant below refuses it if any locked material would be lost.
+            const bool timelineChanged = !c.ok() && std::any_of(c.diagnostics.begin(), c.diagnostics.end(),
+                                                                [](const mgl::Diagnostic& d) { return d.code == "mgl.compile.timeline_mismatch"; });
+            if (timelineChanged) {
+                o.base = nullptr;
+                c = mgl::compile(*request.plan, o);
+            }
+            if (!c.ok()) return refuse(fail("orch.state.mgl", "the revised plan does not compile over the current score", c.diagnostics));
+            next.plan = *request.plan;
+            next.score = std::move(*c.composition);
+            break;
+        }
+        case ChangeKind::ConstraintUpdate:
+            if (request.constraintEdits.empty()) return refuse(fail("orch.state.invalid_request", "constraint update without edits"));
+            break;
+        case ChangeKind::LockUpdate: {
+            if (request.author != kUserAuthor) return refuse(fail("orch.state.not_permitted", "only the user may lock or unlock material"));
+            if (request.lockEdits.empty()) return refuse(fail("orch.state.invalid_request", "lock update without edits"));
+            if (auto e = applyLockEdits(next.score, request.lockEdits, locksChanged); !e.ok()) return refuse(e);
+            exempt = locksChanged;
+            break;
+        }
+        case ChangeKind::Revert: {
+            SnapshotPtr target = snapshotAt(request.revertTo);
+            if (!target) return refuse(fail("orch.state.evicted", "revision " + std::to_string(request.revertTo) + " is not retained"));
+            next = target->project;
+            break;
+        }
+    }
+    std::vector<IntentConstraint> constraints = cur->constraints;
+    std::vector<std::string> constraintsChanged;
+    if (auto e = applyConstraintEdits(constraints, request.constraintEdits, request.author, limits_, constraintsChanged); !e.ok()) return refuse(e);
+    if (auto v = lockViolations(cur->project.score, next.score, exempt); !v.empty())
+        return refuse(fail("orch.state.lock_violation", "the change would alter locked material: " + joinList(v)));
+
+    ChangePreview preview;
+    preview.diff = mgl::diffProjects(cur->project, next);
+    preview.constraintsChanged = constraintsChanged;
+    preview.locksChanged = locksChanged;
+    preview.resultRevision = mgl::revisionOf(next);
+    if (preview.diff.empty() && preview.resultRevision == cur->contentRevision && constraintsChanged.empty() && locksChanged.empty())
+        return refuse(fail("orch.state.empty_change", "the change produces no difference"));
+    preview.summary = summarize(request.kind, preview.diff, constraintsChanged, locksChanged);
+    auto result = std::make_shared<const Snapshot>(buildSnapshot(std::move(next), std::move(constraints), 0, 0));
+
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (current_ != cur) return refuse(fail("orch.state.stale", "a change was committed while this one was being staged"));
+    const auto open = std::count_if(pending_.begin(), pending_.end(), [](const auto& kv) { return kv.second.info.status == PendingStatus::Pending; });
+    if (static_cast<std::size_t>(open) >= limits_.maxPending) return refuse(fail("orch.state.limit", "too many pending changes"));
+    Pending p;
+    p.info.id = "p" + std::to_string(nextPending_);
+    p.info.author = request.author;
+    p.info.kind = request.kind;
+    p.info.baseSequence = request.baseSequence;
+    p.info.baseRevision = request.baseRevision;
+    p.info.rationale = request.rationale;
+    p.info.preview = std::move(preview);
+    p.result = std::move(result);
+    out.pending = p.info;
+    pending_.emplace(nextPending_++, std::move(p));
+    return out;
+}
+
+CommitResult CompositionState::approve(const Approval& approval) {
+    CommitResult out;
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto n = pendingNumber(approval.pendingId);
+    auto it = n ? pending_.find(*n) : pending_.end();
+    if (it == pending_.end()) {
+        out.error = fail("orch.state.unknown_pending", "no pending change '" + approval.pendingId + "'");
+        return out;
+    }
+    Pending& p = it->second;
+    if (p.info.status != PendingStatus::Pending) {
+        out.error = fail("orch.state.not_pending", "change '" + p.info.id + "' is " + pendingStatusName(p.info.status));
+        return out;
+    }
+    if (approval.approver.empty() || approval.contentRevision != p.info.baseRevision) {
+        out.error = fail("orch.state.bad_approval", "an approval needs an approver and the content revision the change was staged on");
+        return out;
+    }
+    if (current_->sequence != p.info.baseSequence || current_->contentRevision != p.info.baseRevision) {
+        p.info.status = PendingStatus::Stale;
+        out.error = fail("orch.state.stale", "change '" + p.info.id + "' was staged on sequence " + std::to_string(p.info.baseSequence) +
+                                                 " but the current sequence is " + std::to_string(current_->sequence));
+        return out;
+    }
+    if (history_.size() >= limits_.maxHistory) {
+        out.error = fail("orch.state.limit", "revision history is full");
+        return out;
+    }
+    Snapshot s = *p.result;
+    s.sequence = current_->sequence + 1;
+    s.parent = current_->sequence;
+    auto snap = std::make_shared<const Snapshot>(std::move(s));
+    current_ = snap;
+    retain(snap);
+    RevisionRecord rec;
+    rec.sequence = snap->sequence;
+    rec.parent = snap->parent;
+    rec.contentRevision = snap->contentRevision;
+    rec.author = p.info.author;
+    rec.kind = changeKindName(p.info.kind);
+    rec.rationale = p.info.rationale;
+    rec.approver = approval.approver;
+    rec.pendingId = p.info.id;
+    rec.summary = p.info.preview.summary;
+    history_.push_back(std::move(rec));
+    p.info.status = PendingStatus::Applied;
+    p.result.reset();
+    out.snapshot = snap;
+    return out;
+}
+
+StateError CompositionState::reject(const std::string& pendingId) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto n = pendingNumber(pendingId);
+    auto it = n ? pending_.find(*n) : pending_.end();
+    if (it == pending_.end()) return fail("orch.state.unknown_pending", "no pending change '" + pendingId + "'");
+    if (it->second.info.status != PendingStatus::Pending)
+        return fail("orch.state.not_pending", "change '" + pendingId + "' is " + pendingStatusName(it->second.info.status));
+    it->second.info.status = PendingStatus::Rejected;
+    it->second.result.reset();
+    return {};
+}
+
+std::vector<PendingInfo> CompositionState::pending() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::vector<PendingInfo> out;
+    for (const auto& [k, p] : pending_) out.push_back(p.info);
+    return out;
+}
+
+std::vector<RevisionRecord> CompositionState::history() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return history_;
+}
+
+}  // namespace mg::orch
