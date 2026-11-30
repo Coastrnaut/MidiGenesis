@@ -66,3 +66,9 @@ T001-T002 -> T003 -> T004-T008 (parallel) -> T009 (red) -> US1 (T010-T012) -> US
 ## Implementation strategy
 
 MVP = US1 (defaults; byte identity), then articulations, lanes, checklist, CLI/studio; one scoped commit for the feature after targeted tests pass.
+
+## Phase 9: Convergence
+
+- [X] T026 Add a unit test for `articulation.controller_conflict` (cc-mode map vs existing controller events on a track) and list that code in `specs/295-mg-295-midi-production-enhancements/data-model.md`, test in `tests/unit/test_production_midi.cpp` per FR-008 (partial)
+- [X] T027 Add a unit test proving stem file names stay unique and safe for duplicate, empty and unsafe track names in `tests/unit/test_production_midi.cpp` per Spec Edge Cases (partial)
+- [X] T028 Document the extra `muted` stem field and lane `replace` option field of `stems.json` in `specs/295-mg-295-midi-production-enhancements/data-model.md` and `docs/production/midi-production-export.md` per FR-009 (unrequested)

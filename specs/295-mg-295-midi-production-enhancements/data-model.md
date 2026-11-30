@@ -30,7 +30,9 @@ Errors: `lanes.parse`, `lanes.format`, `lanes.version`, `lanes.too_large`, `lane
 `lanes.ambiguous_track`, `lanes.bad_target`, `lanes.reserved_controller`, `lanes.bad_interpolation`,
 `lanes.bad_resolution`, `lanes.no_points`, `lanes.order`, `lanes.range`, `lanes.too_many_events`, and at export
 `lanes.conflict` (existing events of the same target in range without replace; or a cc-mode articulation on the same
-controller), `lanes.duplicate_target` (two lanes, same track and target, overlapping).
+controller), `lanes.duplicate_target` (two lanes, same track and target, overlapping). Articulation export errors:
+`articulation.keyswitch_collision` (a mapped track plays one of the map's keyswitch keys) and
+`articulation.controller_conflict` (a mapped track already has events on a controller the map writes).
 
 ## Rendering rules
 
@@ -52,10 +54,10 @@ controller), `lanes.duplicate_target` (two lanes, same track and target, overlap
 
 ```
 {format:"mg.stems", version:1, title, ppq, bars, end_tick, duration_seconds,
- tempos:[{tick, us_per_quarter, bpm}], meters:[{tick, numerator, denominator}],
- options:{articulation_map, lanes:[{track, target, interpolation, events}], exclude_muted},
+ tempos:[{tick, us_per_quarter, bpm, bar (1-based)}], meters:[{tick, numerator, denominator}],
+ options:{articulation_map:{id, lead_ticks, length_ticks, velocity, entries}, lanes:[{track, target, interpolation, events, replace}], exclude_muted},
  song:{file, sha256, bytes, tracks},
- stems:[{index, file|null, excluded:null|"empty"|"muted", name, role, channel (1..16), program, gm_name,
+ stems:[{index, file|null, excluded:null|"empty"|"muted", name, role, channel (1..16), program, gm_name, muted,
          note_count (musical notes, excluding keyswitches), keyswitch_count, keyswitch_clamped, mixed_chords,
          articulation_events (cc mode), pitch_min, pitch_max, first_tick, last_tick, duration_seconds (stem end = song end), sha256, bytes,
          articulation:"applied"|"none"|"skipped_percussion", lanes:[{target, events}]}]}

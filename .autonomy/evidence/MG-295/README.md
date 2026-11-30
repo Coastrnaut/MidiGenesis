@@ -6,7 +6,7 @@ Agent light checks (no full gate; the lead runs the batch gate). Base revision: 
 |---|---|---|
 | Red phase (tests before implementation) | `red-phase-build.log` | link errors for the declared API, as expected |
 | Debug build, /W4 /WX | `build-debug.log` | 0 warnings, 0 errors |
-| Release build | `build-release.log` | 0 warnings, 0 errors |
+| Release build (+ rebuild after convergence) | `build-release.log`, `build-release-converge.log` | 0 warnings, 0 errors |
 | Targeted + regression Release tests (MG-295 tests, all `cli.*`, `test_midi`, `test_export`, `oracle.export_bundle`, `test_studio`, `core.standalone`, research/architecture/threat governance) | `ctest-release-targeted.log` | 128/128 passed |
 | Qt-free core preset configure + Debug build | `core-configure.log`, `core-build-debug.log` | 0 warnings, 0 errors |
 | Core-only targeted tests (`core.*`, `cli.*`, production/oracle tests) | `ctest-core-debug-targeted.log` | 140/140 passed |
