@@ -1,0 +1,29 @@
+MG-244 algorithmic form - gate evidence notes
+source revision: 81a88e5 (feat(mg-244) commit; source_revision in the gate manifest, worktree_dirty false)
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6 msvc2022_64
+red phase: red-phase-build.log (C1083 missing algorithmic_form.h; exit code 1)
+gate run 20261130T154952Z (scripts/run-gates.ps1, 7 steps per owner instruction - Debug is built but its ctest step
+  is skipped; all exit 0; manifest.json there; console in gate-console.log):
+  configure exit 0; debug build exit 0 (/W4 /WX)
+  release build exit 0; release ctest 199/199 pass
+  core configure/build exit 0; core ctest 103/103 pass (Qt-free)
+  (targeted Debug run before the commit: test_algorithmic_form, test_minimalism_phase, test_spectral_mappings,
+  test_catalog, governance.research_register, cli.catalog - 6/6 pass)
+oracles: transformations of an 8-half-beat example equal hand-computed lines (transpose, invert, retrograde,
+  ornament, half-bar fragment twice, divide 0 and 2); inversion and retrograde are involutions; band base for P = 8
+  and 19; plans for K = 8 (ABACABAA, T123412T, ABCDDCBA, PSDDDDPt, abcdefga, 01233330) and K = 7 / 5; the opening
+  section returns for K = 5..40.
+acceptance: generic rules (span, register, diatonic, velocity, no duplicate, ends on the span end) and each form rule
+  (independent bar decoding: every voice a legato cover of every bar) hold for 6 strategies x 5 seeds x 5 contexts
+  (4/4, 3/4, 6/8, 12-semitone register, no harmony) and for 5, 6, 7, 13 bars; >= 2 distinct outputs per 5 seeds;
+  matrix: each rule fails for the other five and for phrase_rounded, motif_repetition, motif_sequence_down,
+  call_response, bass_pedal, gc_spanning_tree_form; typed errors (4 bars, span 11, 1025 bars = 8200 steps, seven
+  scale pitches 61..73, unknown id); locked chords read-only.
+convergence T015: af_ground_bass rule, exact duration and generic checks also hold in its own Bass-role register
+  (catalogFixtureInput) over 5 seeds.
+provenance: seeded original themes; existing sources S017, S011, S053 as context (no new source); research_check OK.
+baseline: 118/118 frozen fingerprints unchanged (test).
+catalog: 257 -> 263; docs/catalog regenerated with catalog_tool (fixtures.json diff adds only af_* entries and the
+  count); engines.md, tutorial.md, README.md -> 263.
+checklists: requirements.md 16/16 (spec quality); form.md reviewer-owned 0/16 (left for the lead reviewer).
+not done: no mutation run; no listening; simplified bar-level forms.

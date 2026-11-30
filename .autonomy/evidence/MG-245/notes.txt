@@ -1,0 +1,27 @@
+MG-245 narrative energy planning - feature check notes
+source revision: a86814e (feat(mg-245) commit; clean tree when the check started)
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6 msvc2022_64
+red phase: red-phase-build.log (C1083 missing narrative_energy.h; exit code 1)
+verification (lead workflow change: no per-feature run-gates.ps1; the lead runs one full gate for the batch):
+  feature-check.log: configure, Debug build, Release build (/W4 /WX) exit 0; Release ctest of test_narrative_energy,
+  test_algorithmic_form, test_minimalism_phase, test_spectral_mappings, test_catalog, governance.research_register,
+  cli.catalog 7/7 pass; core-only configure/build exit 0; core ctest core.standalone and cli.catalog 2/2 pass.
+  Debug targeted run before the commit: test_narrative_energy, test_catalog, cli.catalog, research_register 4/4 pass.
+energy model: E = (onsets / N + (velocity - 40) / 80 + highest rank / (P - 1)) / 3, read from the notes; realisation
+  bound (1 / N + 1 / 160 + 1 / (2 (P - 1))) / 3 verified over 1001 targets x N {6, 8, 12} x P {8, 18, 19}.
+  Only density, dynamics and register are used; harmony does not drive note choice; no interactive curve editing.
+target curves: each equals one of its independently computed parameterisations (all combinations enumerated) for
+  K in {8, 24} x 10 seeds; shapes hold (late single peak, monotone release, staged density, >= 2 rising peaks).
+acceptance: generic rules and per-bar component equality with the realisation of the target, even onsets and energy
+  within the bound of the stream's own target (registry substream) for 5 strategies x 5 seeds x 5 contexts
+  (4/4, 3/4, 6/8, 12-semitone register, no harmony), >= 2 distinct outputs per 5 seeds; matrix: each rule fails for
+  the other four and for riser_build, contour_arch, expect_phrase_arch, rg_alternating_density, drums_ambient_pulse,
+  pad_evolving_sparse; typed errors (3 bars, span 11, 1025 bars = 8200 steps, unknown id); locked chords read-only.
+convergence T016: realised shapes from the notes - delayed climax peak at or after 3K/5 with monotone rise and fall;
+  release non-increasing from >= 0.85 - bound to <= 0.25 + bound.
+provenance: existing sources S009, S062, S011 (no new source); research_check OK.
+baseline: 118/118 frozen fingerprints unchanged (test).
+catalog: 263 -> 268; docs/catalog regenerated with catalog_tool (fixtures.json diff adds only ne_* entries and the
+  count); engines.md, tutorial.md, README.md -> 268.
+checklists: requirements.md 16/16 (spec quality); energy.md reviewer-owned 0/16 (left for the lead reviewer).
+not done: full gate (lead runs it for the batch); no mutation run; no listening.

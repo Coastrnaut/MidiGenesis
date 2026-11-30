@@ -1,0 +1,30 @@
+MG-242 spectral and acoustic mappings - gate evidence notes
+source revision: 96cde92 (feat(mg-242) commit; source_revision in the gate manifest, worktree_dirty false)
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6 msvc2022_64
+red phase: red-phase-build.log (C1083 missing spectral_mappings.h; exit code 1)
+gate run 20261130T145154Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; console in gate-console.log):
+  configure exit 0; debug build exit 0; debug ctest 197/197 pass
+  release build exit 0; release ctest 197/197 pass
+  core configure/build exit 0; core ctest 103/103 pass (Qt-free)
+reference computations: f(69) = 440 Hz, f(60) = 261.6256 Hz, semitone ratio 2^(1/12) for notes 0..127; third harmonic
+  +19 semitones +1.955 cents and fifth harmonic +28 semitones -13.686 cents; quantization error within [-50, 50) cents
+  and the nearest note equal to an independent formula over 2000 frequencies 30 Hz - 4 kHz; stiff partials equal an
+  independently written n f0 sqrt(1 + B n^2) and exceed n f0; B = 0 equals the harmonic series; mode shapes vanish
+  at both ends and equal sin(n pi x); beat of 440/441 Hz = 1 Hz; admissible partial lists equal an independent
+  recomputation for 2 lows x 2 spans x 12 roots x 4 stiffness values.
+controlled quantization: every partial-derived note is within 30 cents of its partial (admissibility rule).
+acceptance: generic rules (span, register, grid, monophonic, velocity) and each structural property hold for
+  5 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, 12-semitone register, no harmony), >= 2 distinct outputs per
+  5 seeds; matrix: each property fails for the other four and for harmonic_series_melody, shepard_ascent,
+  rg_cross_rhythm, polyrhythm_layers, fourier_contour, contour_wave; typed errors (1 bar, span 11, 1025 bars = 8200
+  steps, register 20-40 without a virtual fundamental for the partial strategies, unknown id); locked chords read-only.
+convergence T015: every 12-semitone register with low 35..115 and every root pitch class yields >= 3 harmonic and >= 2
+  stiff admissible partials for all fixture B, so the "too few admissible partials" error is a defensive branch that
+  valid inputs do not reach (asserted in test_spectral_mappings::admissibleListsMatchReference).
+research: S110 (Fletcher 1964) and S111 (Fletcher and Rossing 1998) added from Crossref bibliographic records;
+  register totals 111; research_check OK.
+baseline: 118/118 frozen fingerprints unchanged (test).
+catalog: 247 -> 252; docs/catalog regenerated with catalog_tool (fixtures.json diff adds only sa_* entries and the
+  count); engines.md, tutorial.md, README.md -> 252.
+checklists: requirements.md 16/16 (spec quality); spectral.md reviewer-owned 0/18 (left for the lead reviewer).
+not done: no mutation run; no listening; idealised physics only.

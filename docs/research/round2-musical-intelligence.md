@@ -192,3 +192,21 @@ article text was read; equations are mathematics and were implemented independen
 - **Sources:** none new. `feature_map` records MG-289 as needing no external source; warm-up plus repeated
   wall-clock timing with median reporting is used as plain engineering practice and no claim is attributed to the
   literature. Measurements cover only the recorded development machine (`docs/benchmarks/perf-baseline-v1.json`).
+
+- **MG-242 Spectral and acoustic mappings** (spec `specs/242-mg-242-spectral-and-acoustic-mappings/research.md`):
+  - S112 Fletcher (1964), J. Acoust. Soc. Am. 36(1):203-209 - stiff-string partials f_n = n f0 sqrt(1 + B n^2).
+  - S113 Fletcher and Rossing (1998), The Physics of Musical Instruments, 2nd ed. - ideal string modes, harmonic series, beats.
+  - Equal temperament with A4 = 440 Hz is a definition; quantization is to the nearest note (halves up) with partials admitted only within 30 cents. Stiffness values, period pairs, detunings and phases are original fixtures.
+  - Limitations: bibliographic verification only; idealised physics, no audio analysis, no instrument, listening or perceptual claim.
+- **MG-243 Minimalism and phase** (spec `specs/243-mg-243-minimalism-and-phase/research.md`):
+  - Existing S058 Cohn (1992) - beat-class view of phasing (a cell as slots mod N; the offset returns to 0 after N shifts); existing S059 Reich (2002) - the general idea of an audible gradual process; S021 context only. No new source.
+  - Generic process techniques only (additive, subtractive, gradual phase shift, rhythmic permutation, register accumulation); cells are seeded and original; no named work is imitated and no pattern is copied.
+  - Limitations: no listening or perceptual claim.
+- **MG-244 Algorithmic form** (spec `specs/244-mg-244-algorithmic-form/research.md`):
+  - Existing S017 Caplin (1998) - context for exposition / development / recapitulation and the return of the main theme (the strategy is a simplified, labelled "sonata-inspired" bar plan); S011 (repetition as hard constraints) and S053 (rule-generated form with exact lengths) as context. No new source.
+  - Rondo, variation set, arch, passacaglia and ground-bass schemes are general, long-established forms implemented as one-bar-unit plans with exact, tested returns; themes are seeded and original; no work is quoted.
+  - Limitations: simplified bar-level forms without modulation or cadence planning; no listening or perceptual claim.
+- **MG-245 Narrative energy planning** (spec `specs/245-mg-245-narrative-energy-planning/research.md`):
+  - Existing S009 Farbood (2012): register decision followed - tonal tension kept separate from a composite narrative-energy curve; the composite here is the per-bar mean of note density, dynamics (velocity) and register. Existing S062 Braga et al. (2025): per-section target curves compared by distance; here per-bar targets with an exact bound. S011 as context. No new source.
+  - Energy model (exact, from notes): E = (onsets / N + (velocity - 40) / 80 + highest rank / (P - 1)) / 3; realisation error bound (1 / N + 1 / 160 + 1 / (2 (P - 1))) / 3. Harmony is not used for note choice; no interactive curve editing.
+  - Limitations: an arrangement-intensity proxy, not perceived tension or emotion; no listening or perceptual claim.

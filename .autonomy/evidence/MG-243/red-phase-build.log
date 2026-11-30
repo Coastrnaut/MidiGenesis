@@ -1,0 +1,8 @@
+﻿  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a34c28bbf27cd9294/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_minimalism_phase
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a34c28bbf27cd9294/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a34c28bbf27cd9294/tests/CMakeLists.txt
+  test_minimalism_phase.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a34c28bbf27cd9294\tests\unit\test_minimalism_phase.cpp(14,1): error C1083: Cannot open include file: 'midigenesis/generators/minimalism_phase.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-a34c28bbf27cd9294\build\windows-msvc\tests\test_minimalism_phase.vcxproj]
+
+exit code: 1
