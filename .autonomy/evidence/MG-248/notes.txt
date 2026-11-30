@@ -1,0 +1,26 @@
+MG-248 expression generation - feature check notes
+source revision: 90b9425 plus the uncommitted feature changes (feat(mg-248) commit); worktree branch, not main
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6 msvc2022_64
+red phase: red-phase-build.log (C1083 missing expression_generation.h; exit code 1)
+verification (lead workflow: no per-feature run-gates.ps1, no Debug ctest):
+  feature-check.log (run after convergence T016 was implemented): configure, Debug build, Release build (/W4 /WX)
+  exit 0, 0 compiler warnings; Release ctest of test_expression_generation plus every test matching catalog|baseline
+  14/14 pass; core-only configure/build exit 0; core ctest "core|catalog" 17/17 pass.
+acceptance: base line reproduced from the registry substream; note lifecycle (same pitches, order, count; positive,
+  non-overlapping, strictly increasing onsets) and global duration (span start, every bar line keeps an onset, last
+  note ends at the span end) plus each exact rule for 6 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, 60-72,
+  no harmony), >= 2 distinct outputs per 5 seeds; maps and metric weights by hand; convergence T016: on equal
+  half-beat slots the rounded ritardando gaps never shrink, rubato first-half gaps exceed second-half gaps and the
+  bar line is kept; matrix (base reproduced from the comparator's own substream): each property fails for the other
+  five and gv_accent_redistribution, gv_push_pull, gv_swing_curve, ne_delayed_climax, contour_arch, riser_build;
+  typed errors (span 11, 1/4 meter, 8200 steps, unknown id); one-bar span ok; locked chords read-only.
+rules: crescendo 56 + round(48 (t - ps) / (pe - ps)) per two-bar phrase; accents 60 + 12 w + 12 for peaks;
+  ritardando x / 2 + x^2 / 2 in bars b mod 4 = 3 and the last; rubato r in {0.1, 0.2, 0.3} per bar keeping bar
+  lines; articulation legato / staccato (slot / 2) alternating, last bar legato; ensemble second voice (velocity 64,
+  octave below or lowest scale pitch) with shared +-beat / 16 deviations off the bar lines.
+provenance: existing sources S026, S027 (no new source); research_check OK.
+baseline: 118/118 frozen fingerprints unchanged (test).
+catalog: 271 -> 277 on this branch; docs/catalog regenerated with catalog_tool; README.md, engines.md, tutorial.md,
+  cli.catalog -> 277.
+checklists: requirements.md 16/16 (spec quality); expression.md reviewer-owned 0/16 (left for the lead reviewer).
+not done: full gate (lead runs it); no listening.

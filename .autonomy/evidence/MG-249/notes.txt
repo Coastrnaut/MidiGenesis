@@ -1,0 +1,30 @@
+MG-249 transition generation - feature check notes
+source revision: 83f4f6c plus the uncommitted feature changes (feat(mg-249) commit); worktree branch, not main
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6 msvc2022_64
+red phase: red-phase-build.log (C1083 missing transition_generation.h; exit code 1)
+verification (lead workflow: no per-feature run-gates.ps1, no Debug ctest):
+  feature-check.log (run after convergence T016 was implemented): configure, Debug build, Release build (/W4 /WX)
+  exit 0, 0 compiler warnings; Release ctest of test_transition_generation plus every test matching catalog|baseline;
+  core-only configure/build exit 0; core ctest "core|catalog" 17/17 pass; Release ctest of test_transition_generation plus catalog|baseline 14/14 pass.
+acceptance: exact window for 7 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, 60-72, no harmony) x window_bars
+  {1, 2}: no note crosses the window start, body rule, window rule, last note ends at the boundary; >= 2 distinct
+  outputs per 5 seeds; window start, arrival chord and pivot candidates by hand (D minor: III before a one-bar
+  window -> i, III, v, VI; VI before a two-bar window -> i, III, iv, VI); matrix: each property fails for the other
+  six and riser_build, pc_phrase_boundary_fills, pc_tom_fill, ne_controlled_release, rg_alternating_density,
+  ot_sparse_to_dense; typed errors (window_bars 1.5, window = bars, 1/4 meter, 8200 steps, span 11 for melodic
+  strategies, pickup without room in 2/4 over 40 seeds, unknown id); locked chords read-only.
+note: the registry octave-folds pitched roles into the register, so the drum fill is tested with the Drums role
+  (as its catalog role and fixture input already are).
+rules: pivot triad shared with the chord before the window and the arrival chord, final tone in both; thinning gaps
+  1, 1, 2, 2, 4, 4 ... half beats; pickup repeating the first k (4, 3 or 2) body durations and rank steps after a
+  rest, ending a rank from the arrival root; drum body 42 / 36 / 38 on half beats and beats, window toms
+  50 48 47 45 43 41 on quarter beats by floor(6 j / M) with velocity 70 + floor(50 j / M); dropout keeps only the
+  beat foundation (velocity 72, lower half, chord tones) in the window; sweep of min(M, P) consecutive ranks to the
+  register edge; ramp on quarter beats with velocity 60 + floor(60 (j + 1) / M) and non-falling ranks.
+provenance: existing source S060 (context); GM keys as in the existing drum strategies; no new source;
+  research_check OK.
+baseline: 118/118 frozen fingerprints unchanged (test).
+catalog: 277 -> 284 on this branch; docs/catalog regenerated with catalog_tool (fixtures.json diff adds only tr_*
+  entries and the count); README.md, engines.md, tutorial.md, cli.catalog -> 284.
+checklists: requirements.md 16/16 (spec quality); transition.md reviewer-owned 0/16 (left for the lead reviewer).
+not done: full gate (lead runs it); no listening.

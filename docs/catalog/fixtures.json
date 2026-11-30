@@ -1,5 +1,5 @@
 {
- "count": 268,
+ "count": 292,
  "fixtures": {
   "additive_meter_riff": {
    "notes": 64,
@@ -571,6 +571,42 @@
    "sha256": "7d78d80c7198c9d777346304f43d5a6b36e2e00267d8a3dba0d0cf0605f6b892",
    "version": 1
   },
+  "ex_accent_shaping": {
+   "notes": 45,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "a57cdac49ddd4f61e0c73964cc9ed06865671a56f5f206b07a96cdbb5356f308",
+   "version": 1
+  },
+  "ex_articulation_contrast": {
+   "notes": 44,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "08f419ec3d89ccf8dfbfcbd13defa073aa50807f829a335f40db1116d75214fd",
+   "version": 1
+  },
+  "ex_cadence_ritardando": {
+   "notes": 43,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "d8201db7b299b94e1b338c2ade6a1313c1b021675920830a658072e21f792ad8",
+   "version": 1
+  },
+  "ex_ensemble_timing": {
+   "notes": 77,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "c471c773c8f0c90dc629fd78f1aaa1d5fb601f4eef7c38161e0191c084192f0b",
+   "version": 1
+  },
+  "ex_phrase_crescendo": {
+   "notes": 43,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "6d8e98c83b1252876c6c1a033ddd07f4af46429d391d643b384421be3a045e4f",
+   "version": 1
+  },
+  "ex_rubato_compensation": {
+   "notes": 44,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "900d63551de08b135024a92bfa3189a98a093e742b6fa039b5dab1906721e8bd",
+   "version": 1
+  },
   "expect_controlled_surprise": {
    "notes": 48,
    "provenance": "Expectation and surprise (Huron 2006, Sweet Anticipation) with an original expectancy score; original implementation",
@@ -785,6 +821,36 @@
    "notes": 32,
    "provenance": "Applied (secondary) dominants (common-practice pedagogy); original implementation",
    "sha256": "3160adf4b7b848ebefcfd65cafaf76ca65290623fa1e9b7874a5c46f11e59f71",
+   "version": 1
+  },
+  "ii_brass_call_response": {
+   "notes": 36,
+   "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "ce824e8ba7c5162e73a586bdb032669572ba55b5b67a0ba21ef58a1212f19cd9",
+   "version": 1
+  },
+  "ii_guitar_voicing": {
+   "notes": 102,
+   "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "c6543a685ef2ac8923660fd2febeb4d765456614cba675fe57dbd35fc58b9fa9",
+   "version": 1
+  },
+  "ii_piano_hands": {
+   "notes": 136,
+   "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "636e2ea51b75d8f1f9976225f306e1a9f25a474786628438c76e8eeab431c214",
+   "version": 1
+  },
+  "ii_string_divisi": {
+   "notes": 68,
+   "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "92867df8b6b689868839bda69f6cc49323a7a02379877aeab0cea7d7838cd5a7",
+   "version": 1
+  },
+  "ii_wind_breath": {
+   "notes": 40,
+   "provenance": "general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "0f3b4b3a47f169afb6d58e6a613940b3bad415b5ce71e8369ff78a925f4b6186",
    "version": 1
   },
   "is_beatty_hocket": {
@@ -1115,6 +1181,42 @@
    "notes": 64,
    "provenance": "Ornamentation practice; original implementation",
    "sha256": "d9da02b144b3611308785ee727cf676a90d73922f3d4eb7319d2536050c23f6e",
+   "version": 1
+  },
+  "ot_antiphonal": {
+   "notes": 64,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "56b06354a5787817b3e5692f2eb19da013e20c9b9966d7acad43446cc2e4999e",
+   "version": 1
+  },
+  "ot_melody_foreground": {
+   "notes": 83,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "08fafdda87f11b94214ada1d4b81bfa26238b5234ad6ab55cac9691eee3fad34",
+   "version": 1
+  },
+  "ot_octave_doubling": {
+   "notes": 94,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "7d50b9a5a6ae4c3dec4eca5b002a42dbf7fce237a8320be0a2692543b2bf83b3",
+   "version": 1
+  },
+  "ot_register_partition": {
+   "notes": 104,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "d7591270a33a3a7f7c03ee5b0ebe5801fbf86ad119b7950c26f0ba2e694fb264",
+   "version": 1
+  },
+  "ot_sparse_to_dense": {
+   "notes": 80,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "24101c1eac8e4d83fc579e01c8ef0dbfce9d6e35daeb3ef445b94950fbb29e0c",
+   "version": 1
+  },
+  "ot_timbral_handoff": {
+   "notes": 64,
+   "provenance": "general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation",
+   "sha256": "d95953707cb2dfbfbb5f7b29c277b35b13268e2bfca346f3d5e9303ff32c5d4d",
    "version": 1
   },
   "pad_evolving_sparse": {
@@ -1529,6 +1631,48 @@
    "notes": 32,
    "provenance": "Tonicization by applied dominants (Aldwell & Schachter); original implementation",
    "sha256": "9dcf8a49e397802c580d4c84018ca51fd2a5338d9cb6ae4a0c6f0b2a8fe06a1f",
+   "version": 1
+  },
+  "tr_dropout": {
+   "notes": 88,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "c08653a3276686a4893a804cef38b57a1e3be058eecb7502fc3176ea7c855ea0",
+   "version": 1
+  },
+  "tr_drum_fill": {
+   "notes": 100,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "768a7853f70265e951424961bebca3e10fd7f173f1b67cb2036909b7d568a4ab",
+   "version": 1
+  },
+  "tr_energy_ramp": {
+   "notes": 54,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "59c14b2e02046154dc55c2da24bd9c6a5b207e38bf39fd174b486b39011c08b7",
+   "version": 1
+  },
+  "tr_motif_pickup": {
+   "notes": 44,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "fa7ad3f5cc6b152f17c3e8ffa67a05bcf4b734fbb375b77c596be44db93b7552",
+   "version": 1
+  },
+  "tr_pivot_bridge": {
+   "notes": 44,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "8afad1eafdaf2b916acc5b32f40d076cd93d5b6bb56f12c43d70d1301d16f1be",
+   "version": 1
+  },
+  "tr_register_sweep": {
+   "notes": 52,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "cbb8a05f36e33dfead5e626fe582591e4c404c2f249711c2627bdc944a4d5a7b",
+   "version": 1
+  },
+  "tr_rhythmic_thinning": {
+   "notes": 44,
+   "provenance": "general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation",
+   "sha256": "797055e964f836c09b48980000699e125f80d33a2b3c8dd6f1d5a97aacae695e",
    "version": 1
   },
   "tresillo_bass": {

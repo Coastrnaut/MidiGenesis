@@ -1,0 +1,27 @@
+MG-247 instrument idioms - feature check notes
+source revision: a77a8ae plus the uncommitted feature changes (feat(mg-247) commit); worktree branch, not main
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6 msvc2022_64
+red phase: red-phase-build.log (C1083 missing instrument_idioms.h; exit code 1)
+verification (lead workflow: no per-feature run-gates.ps1, no Debug ctest):
+  feature-check.log: configure, Debug build, Release build (/W4 /WX) exit 0, 0 compiler warnings; Release ctest of
+  test_instrument_idioms plus every test matching catalog|baseline 14/14 pass; core-only configure/build exit 0;
+  core ctest "core|catalog" 17/17 pass; convergence T017/T018 rerun of test_instrument_idioms (Release) pass.
+acceptance: generic rules (span, effective register, diatonic, velocity) and each idiom property for 5 strategies
+  x 5 seeds x 5 contexts (4/4, 3/4, 6/8, 60-72, no harmony), >= 2 distinct outputs per 5 seeds; ranges, tuning and
+  the fingering check by hand plus exhaustive agreement with an independent checker on all 3-note sets in 40-60;
+  matrix: each property fails for the other four and comp_block, vl_spacing_targets, at_stride, call_response,
+  contour_arch, ot_antiphonal; typed errors (span 11, 1/4 meter, 8200 steps, guitar E = 70-76, divisi E = 55-66,
+  divisi with no top pitch, single-pitch-class chord for guitar, unequal bars for brass, unknown id); piano
+  inversion exception forced (E major 53-65: bass G# 56); locked chords read-only.
+properties: piano = beat blocks, LH velocity 70 (1-2 notes) / RH velocity 88 (1-3 notes), each hand <= 12 semitones,
+  LH below RH, chord tones; divisi = 1-3 parts per bar constant within the bar, spacing 3-12, top >= E.low + 12 and
+  stepwise (<= 1 rank); guitar = >= 3 chord tones per beat with a fingering (one per string, ascending, frets 0-12,
+  fretted span <= 3); wind = phrases <= 16 half beats separated by exactly h, leaps <= 7, phrase-final 72;
+  brass = call (upper half, 100) / response (lower half, 80) with identical rhythm, response below call, bar ends h early.
+provenance: existing sources S060, S061 (context; no new source); instrument values are general-practice defaults;
+  research_check OK.
+baseline: 118/118 frozen fingerprints unchanged (test).
+catalog: 266 -> 271 on this branch; docs/catalog regenerated with catalog_tool (fixtures.json diff adds only ii_*
+  entries and the count); README.md, engines.md, tutorial.md, cli.catalog -> 271.
+checklists: requirements.md 16/16 (spec quality); idioms.md reviewer-owned 0/16 (left for the lead reviewer).
+not done: full gate (lead runs it); no player test or listening.

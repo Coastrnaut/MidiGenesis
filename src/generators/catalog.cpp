@@ -32,6 +32,10 @@
 #include "midigenesis/generators/minimalism_phase.h"
 #include "midigenesis/generators/algorithmic_form.h"
 #include "midigenesis/generators/narrative_energy.h"
+#include "midigenesis/generators/orchestration_textures.h"
+#include "midigenesis/generators/instrument_idioms.h"
+#include "midigenesis/generators/expression_generation.h"
+#include "midigenesis/generators/transition_generation.h"
 
 namespace mg::gen {
 
@@ -835,6 +839,10 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     mph::registerMinimalismPhaseStrategies(r);         // MG-243
     af::registerAlgorithmicFormStrategies(r);          // MG-244
     ne::registerNarrativeEnergyStrategies(r);          // MG-245
+    ot::registerOrchestrationTextureStrategies(r);     // MG-246
+    ii::registerInstrumentIdiomStrategies(r);          // MG-247
+    ex::registerExpressionStrategies(r);               // MG-248
+    tr::registerTransitionStrategies(r);               // MG-249
 }
 
 }  // namespace mg::gen
