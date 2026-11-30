@@ -25,3 +25,6 @@ add_test(NAME design.tokens_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_C
 add_test(NAME ux.trust_language COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_trust_check.py" check)
 set_tests_properties(ux.trust_language PROPERTIES PASS_REGULAR_EXPRESSION "trust language: [0-9]+ labels, [0-9]+ messages, 0 defects")
 add_test(NAME ux.trust_language_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_trust_check.py")
+
+# MG-314: usability baseline checker negative suite (synthetic baselines; the studio run is ux.usability_baseline).
+add_test(NAME ux.usability_baseline_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_baseline.py")

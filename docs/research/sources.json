@@ -3594,6 +3594,111 @@
       "informs": [
         "MG-303"
       ]
+    },
+    {
+      "id": "S430",
+      "category": "hci",
+      "title": "The Keystroke-Level Model for User Performance Time with Interactive Systems",
+      "authors": "Stuart K. Card, Thomas P. Moran, Allen Newell",
+      "year": "1980",
+      "venue": "Communications of the ACM 23(7), 396-410",
+      "doi": "10.1145/358886.358895",
+      "url": "https://doi.org/10.1145/358886.358895",
+      "access_date": "2026-11-30",
+      "verification_level": "abstract",
+      "verified_via": "Read the first page of the scanned article in the Carnegie Mellon University Newell archive (the publisher page returned HTTP 403)",
+      "claim": "The keystroke-level model predicts the time an expert needs to perform a task with a given method by counting keystrokes and other low-level operations, adding mental preparation and system response, and summing operator times; heuristic rules place the mental operators; tested on 10 systems it had about 21 percent prediction error for individual tasks.",
+      "locator": "Abstract and Section 1 'Introduction' (p. 396)",
+      "limitations": "Predicts error-free expert execution only; says nothing about learning, errors, recall or satisfaction; operator values come from 1970s systems and the placement of mental operators is judgement.",
+      "provenance_license": "Read only; paraphrased, no text copied; no PDF stored in the repository.",
+      "decision": "Hypothesis: a model prediction next to the measured software time makes interaction cost comparable across Round 3 redesigns without claiming human data. Alternative: report raw counts only. Test: scripts/ux_baseline.py recomputes the prediction from recorded gestures and fails when it is stale.",
+      "informs": [
+        "MG-314"
+      ]
+    },
+    {
+      "id": "S431",
+      "category": "hci",
+      "title": "Using the Keystroke-Level Model to Estimate Execution Times",
+      "authors": "David Kieras (University of Michigan)",
+      "year": "1993",
+      "venue": "University of Michigan tutorial notes (course mirror)",
+      "doi": "none",
+      "url": "https://www.cs.umd.edu/~golbeck/INST631/KSM.pdf",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Read pages 1-3 of the tutorial hosted on a University of Maryland course page (the author's own link timed out)",
+      "claim": "Lists standard operators and times: K keystroke 0.12-1.2 s with 0.28 s recommended for most users and Shift or Control counted as a separate keystroke; P point with mouse 1.1 s; B press or release a mouse button 0.1 s, a click 0.2 s; H home hands between keyboard and mouse 0.4 s; M routine mental act about 1.2 s; W waiting for the system; choosing where M operators go is the hardest part.",
+      "locator": "Section 'Operators and Times' (pp. 2-3)",
+      "limitations": "Tutorial notes, not a peer-reviewed study; values are averages; the M placement rule used here (one per primary step) simplifies its heuristics.",
+      "provenance_license": "Read only; paraphrased, no text copied; no PDF stored in the repository.",
+      "decision": "Hypothesis: K 0.28, P 1.1, B 0.1, H 0.4 and M 1.2 s with one M per primary step give a stable, explained prediction. Alternative: the Card et al. M value of 1.35 s (noted in the report). Test: the constants and their sources are printed in usability-baseline.md and recomputed by the checker.",
+      "informs": [
+        "MG-314"
+      ]
+    },
+    {
+      "id": "S432",
+      "category": "api-spec",
+      "title": "QTest Namespace (Qt Test)",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6.12 documentation)",
+      "venue": "Qt documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qtest.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the reference page",
+      "claim": "mouseClick, mouseDClick, keyClick, keyClicks and keySequence simulate mouse clicks, double-clicks, single keys with modifiers, typed strings and key sequences on a widget or window; the click position defaults to the widget centre; individual press and release events need short delays to form a double-click, so mouseDClick is recommended.",
+      "locator": "Functions mouseClick, mouseDClick, keyClick, keyClicks, keySequence",
+      "limitations": "Synthetic events skip pointer travel, OS input handling and human timing; the page is for Qt 6.12 while the build uses Qt 6.11 (same functions).",
+      "provenance_license": "Cited and paraphrased only.",
+      "decision": "Hypothesis: driving the real menus, shortcuts and dialogs with QTest input counts clicks and keystrokes for the actual UI paths. Alternative: calling actions directly (rejected: bypasses menus and dialogs). Test: ux.usability_baseline reruns the replay and compares every count.",
+      "informs": [
+        "MG-314"
+      ]
+    },
+    {
+      "id": "S433",
+      "category": "api-spec",
+      "title": "QElapsedTimer Class",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6.12 documentation)",
+      "venue": "Qt documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qelapsedtimer.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the reference page",
+      "claim": "QElapsedTimer measures elapsed time with the platform's monotonic reference clock where available, so it is not affected by changes of the wall clock, time zone or daylight saving; on Windows the listed clock is the performance counter, and since Qt 6.6 it is based on std::chrono::steady_clock; values are comparable only on the same machine and clock.",
+      "locator": "Sections 'Reference Clocks', clockType() and isMonotonic()",
+      "limitations": "The page does not state a resolution for Windows and is inconsistent about the clock type it reports; timings still depend on host load.",
+      "provenance_license": "Cited and paraphrased only.",
+      "decision": "Hypothesis: a monotonic per-run timer with min, median, max and standard deviation over 10 runs gives an honest software-time baseline. Alternative: a single run (rejected: no variance). Test: the checker recomputes the statistics from the samples and enforces only a 30 s ceiling per run.",
+      "informs": [
+        "MG-314"
+      ]
+    },
+    {
+      "id": "S434",
+      "category": "evaluation",
+      "title": "Quantitative vs. Qualitative Usability Testing",
+      "authors": "Raluca Budiu (Nielsen Norman Group)",
+      "year": "2017",
+      "venue": "Nielsen Norman Group articles (published 2017-10-01)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/quant-vs-qual/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the published article",
+      "claim": "Quantitative usability studies with participants measure how many and how much (task success, time on task, errors, satisfaction) under tightly controlled conditions with larger samples, mainly to benchmark against a previous version or a competitor; qualitative studies with few participants explain why problems occur; quantitative numbers need a reference point and do not explain causes.",
+      "locator": "Sections on definitions, goals, study conditions and metrics",
+      "limitations": "Practitioner article about studies with people, which this project does not run (owner decision); it only defines what the scripted baseline is not.",
+      "provenance_license": "Read only; paraphrased, no text copied.",
+      "decision": "Hypothesis: labelling the replay 'automated measurement - not user research' and listing what it cannot show prevents it being read as a usability study, while still giving a benchmark for later versions. Alternative: none (participant study out of scope). Test: the checker fails when the label is missing from the JSON or the Markdown.",
+      "informs": [
+        "MG-314"
+      ]
     }
   ],
   "feature_map": {
@@ -4775,6 +4880,15 @@
     "MG-303": {
       "sources": [
         "S303"
+      ]
+    },
+    "MG-314": {
+      "sources": [
+        "S430",
+        "S431",
+        "S432",
+        "S433",
+        "S434"
       ]
     }
   },
