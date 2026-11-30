@@ -1,6 +1,7 @@
 // MG-139 provider networking policy, hardened by MG-170 (canonical literals, mapped IPv6, IDN, local profiles,
 // resolution checks).
 #include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/transport_counters.h"
 
 #include <QHostInfo>
 #include <QJsonArray>
@@ -132,7 +133,10 @@ PolicyDecision evaluateEndpoint(const QString& raw, const NetworkSettings& s) {
 }
 
 HostResolver systemHostResolver() {
-    return [](const QString& host) { return QHostInfo::fromName(host).addresses(); };
+    return [](const QString& host) {
+        detail::countHostLookup();  // MG-292
+        return QHostInfo::fromName(host).addresses();
+    };
 }
 
 PolicyDecision checkResolvedAddresses(const PolicyDecision& d, const QList<QHostAddress>& addresses) {

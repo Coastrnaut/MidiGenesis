@@ -4,6 +4,7 @@
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/transport_counters.h"
 
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -42,6 +43,7 @@ QSslConfiguration providerTlsConfiguration() {
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter.
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel) {
+    detail::countTransportAttempt();  // MG-292: every call, including those the policy refuses
     GuardedHttpResult out;
     out.timeoutMs = r.timeoutMs;
     // MG-139: the networking policy is evaluated here as well, before any network object exists.
@@ -53,6 +55,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         out.decision = checkResolvedAddresses(out.decision, resolve(out.decision.url.host()));
         if (!out.decision.allowed) return out;
     }
+    detail::countNetworkObject();  // MG-292: only after the policy and the resolved-address checks
     QNetworkAccessManager nam;
     nam.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);  // MG-139 FR-007: redirects are never followed
     QNetworkRequest nreq(out.decision.url);
