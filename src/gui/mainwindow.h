@@ -20,6 +20,7 @@
 
 #include "instrument_preview.h"
 #include "panels.h"
+#include "provider_studio.h"
 
 class QTimer;
 
@@ -64,6 +65,7 @@ public:
     ComposerSessionPanel* composerSession() { return session_; }  // MG-221 "Composer session" dock
     qt::PreviewPlayer* player() { return player_; }
     InstrumentPreviewPanel* instrumentPreview() { return instrumentPreview_; }  // MG-294
+    ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
     void togglePlayback();
     void stopPlayback();
 
@@ -131,6 +133,7 @@ private:
     QTimer* autosave_;
     qt::PreviewPlayer* player_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
+    ProviderStudio* providerStudio_ = nullptr;  // MG-292
     bool playerStale_ = true;
     QString theme_ = "light";
     bool reducedMotion_ = false;

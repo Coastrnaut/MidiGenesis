@@ -1,0 +1,629 @@
+// MG-292 Provider studio (see provider_studio.h). No timers, no network objects; only checkStatus() may contact a
+// provider, and only after the gate and the consent prompt.
+#include "provider_studio.h"
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDateTime>
+#include <QDir>
+#include <QDoubleSpinBox>
+#include <QFileInfo>
+#include <QFormLayout>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QSettings>
+#include <QSignalBlocker>
+#include <QSpinBox>
+#include <QVBoxLayout>
+#include <memory>
+
+#include "consentdialog.h"
+#include "panels.h"
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/qt/claude.h"
+#include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/transcripts.h"
+
+namespace mg::gui {
+namespace {
+const char* kCheckSystem = "You are a connectivity check for a local music tool.";
+const char* kCheckUser = "Reply with the single word OK.";
+constexpr int kCheckMaxTokens = 8;
+
+std::unique_ptr<QSettings> openSettings(const QString& file) {
+    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+}
+QString scopeName(qt::ConsentScope s) {
+    switch (s) {
+        case qt::ConsentScope::Session: return QStringLiteral("session");
+        case qt::ConsentScope::Persistent: return QStringLiteral("persistent");
+        case qt::ConsentScope::None: break;
+    }
+    return QStringLiteral("none");
+}
+template <class W>
+W* named(W* w, const char* objectName, const QString& accessible) {
+    w->setObjectName(objectName);
+    w->setAccessibleName(accessible);
+    return w;
+}
+}  // namespace
+
+ProviderStudio::ProviderStudio(ModelManager* models, qt::ConsentStore* consent, QString settingsFile, QWidget* parent)
+    : QWidget(parent), models_(models), consent_(consent), settingsFile_(std::move(settingsFile)) {
+    setObjectName("providerStudio");
+    setAccessibleName(tr("Provider studio"));
+    {
+        auto st = openSettings(settingsFile_);
+        prefs_ = qt::loadStudioProviderPrefs(*st);
+    }
+    transcriptDir_ = settingsFile_.isEmpty() ? qt::defaultTranscriptDirectory()
+                                             : QFileInfo(settingsFile_).absolutePath() + "/transcripts";
+    sessionId_ = "studio_" + QDateTime::currentDateTimeUtc().toString("yyyyMMdd_HHmmss");
+    lastCheck_ = tr("Status: not checked. The studio never checks in the background; press Check status.");
+    // A mock mode stored next to a real provider choice is not honoured: the explicit provider choice wins.
+    if (prefs_.mockMode && models_->providerSettings().provider != qt::ProviderChoice::Offline) prefs_.mockMode = false;
+    build();
+    connect(models_, &ModelManager::providerChanged, this, &ProviderStudio::refresh);
+    refresh();
+}
+
+QString ProviderStudio::modeName(Mode m) {
+    switch (m) {
+        case Mode::Mock: return tr("Mock (offline demo)");
+        case Mode::Local: return tr("Local server");
+        case Mode::Claude: return tr("Claude");
+        case Mode::Offline: break;
+    }
+    return tr("Offline");
+}
+
+ProviderStudio::Mode ProviderStudio::mode() const {
+    switch (models_->providerSettings().provider) {
+        case qt::ProviderChoice::Claude: return Mode::Claude;
+        case qt::ProviderChoice::LocalCompatible: return Mode::Local;
+        case qt::ProviderChoice::Offline: break;
+    }
+    return prefs_.mockMode ? Mode::Mock : Mode::Offline;
+}
+
+void ProviderStudio::setMode(Mode m) {
+    prefs_.mockMode = m == Mode::Mock;
+    persist();
+    switch (m) {
+        case Mode::Claude: models_->setProvider(qt::ProviderChoice::Claude); break;
+        case Mode::Local: models_->setProvider(qt::ProviderChoice::LocalCompatible); break;
+        case Mode::Offline:
+        case Mode::Mock: models_->setProvider(qt::ProviderChoice::Offline); break;
+    }
+    refresh();
+    emit modeChanged();
+}
+
+void ProviderStudio::build() {
+    auto* root = new QVBoxLayout(this);
+
+    auto* modeBox = new QGroupBox(tr("Provider"), this);
+    auto* modeForm = new QFormLayout(modeBox);
+    mode_ = named(new QComboBox(modeBox), "studioMode", tr("Provider mode"));
+    for (Mode m : {Mode::Offline, Mode::Mock, Mode::Local, Mode::Claude}) mode_->addItem(modeName(m), int(m));
+    modeForm->addRow(tr("Mode"), mode_);
+    status_ = named(new QLabel(modeBox), "studioStatus", tr("Provider status"));
+    status_->setWordWrap(true);
+    modeForm->addRow(status_);
+    check_ = named(new QPushButton(tr("Check status"), modeBox), "studioCheck", tr("Check provider status now"));
+    check_->setToolTip(tr("Sends one minimal request after asking for consent (Local server, Claude). Never automatic."));
+    modeForm->addRow(check_);
+    lastCheckLabel_ = named(new QLabel(modeBox), "studioLastCheck", tr("Last status check"));
+    lastCheckLabel_->setWordWrap(true);
+    modeForm->addRow(lastCheckLabel_);
+    root->addWidget(modeBox);
+
+    auto* consentBox = new QGroupBox(tr("Consent"), this);
+    auto* consentLayout = new QVBoxLayout(consentBox);
+    consentLabel_ = named(new QLabel(consentBox), "studioConsent", tr("Consent state"));
+    consentLabel_->setWordWrap(true);
+    consentLayout->addWidget(consentLabel_);
+    retentionNote_ = named(new QLabel(consentBox), "studioRetentionNote", tr("Provider data retention"));
+    retentionNote_->setWordWrap(true);
+    consentLayout->addWidget(retentionNote_);
+    auto* consentButtons = new QHBoxLayout();
+    revoke_ = named(new QPushButton(tr("Revoke consent"), consentBox), "studioRevoke", tr("Revoke consent for this provider and model"));
+    revokeAll_ = named(new QPushButton(tr("Revoke all"), consentBox), "studioRevokeAll", tr("Revoke every consent grant"));
+    consentButtons->addWidget(revoke_);
+    consentButtons->addWidget(revokeAll_);
+    consentLayout->addLayout(consentButtons);
+    root->addWidget(consentBox);
+
+    auto* credBox = new QGroupBox(tr("Credentials and accounts"), this);
+    auto* credForm = new QFormLayout(credBox);
+    credentials_ = named(new QLabel(credBox), "studioCredentials", tr("Credential state"));
+    credentials_->setWordWrap(true);
+    credForm->addRow(credentials_);
+    accounts_ = named(new QComboBox(credBox), "studioAccounts", tr("Claude accounts (masked keys)"));
+    switch_ = named(new QPushButton(tr("Switch account"), credBox), "studioSwitchAccount", tr("Switch to the selected account"));
+    auto* accRow = new QHBoxLayout();
+    accRow->addWidget(accounts_, 1);
+    accRow->addWidget(switch_);
+    credForm->addRow(tr("Account"), accRow);
+    keyFilePath_ = named(new QLineEdit(credBox), "studioKeyFilePath", tr("Key file path"));
+    keyFilePath_->setPlaceholderText(tr("Path of your git-ignored key file (optional)"));
+    loadKeyFile_ = named(new QPushButton(tr("Load key file"), credBox), "studioLoadKeyFile", tr("Load the key file"));
+    auto* keyRow = new QHBoxLayout();
+    keyRow->addWidget(keyFilePath_, 1);
+    keyRow->addWidget(loadKeyFile_);
+    credForm->addRow(tr("Key file"), keyRow);
+    root->addWidget(credBox);
+
+    auto* costBox = new QGroupBox(tr("Cost and budget"), this);
+    auto* costForm = new QFormLayout(costBox);
+    priceModel_ = named(new QLineEdit(costBox), "studioPriceModel", tr("Model the prices apply to"));
+    inputPrice_ = named(new QLineEdit(costBox), "studioInputPrice", tr("Input price per million tokens"));
+    outputPrice_ = named(new QLineEdit(costBox), "studioOutputPrice", tr("Output price per million tokens"));
+    currency_ = named(new QLineEdit(costBox), "studioCurrency", tr("Price currency label"));
+    inputPrice_->setPlaceholderText(tr("blank = unknown"));
+    outputPrice_->setPlaceholderText(tr("blank = unknown"));
+    applyPrices_ = named(new QPushButton(tr("Apply prices"), costBox), "studioApplyPrices", tr("Apply the entered prices"));
+    costForm->addRow(tr("Model"), priceModel_);
+    costForm->addRow(tr("Input / MTok"), inputPrice_);
+    costForm->addRow(tr("Output / MTok"), outputPrice_);
+    costForm->addRow(tr("Currency"), currency_);
+    costForm->addRow(applyPrices_);
+    maxRequests_ = named(new QSpinBox(costBox), "studioMaxRequests", tr("Session request limit (0 = unlimited)"));
+    maxRequests_->setRange(0, qt::kMaxStudioRequests);
+    maxTokens_ = named(new QSpinBox(costBox), "studioMaxTokens", tr("Session token limit (0 = unlimited)"));
+    maxTokens_->setRange(0, static_cast<int>(qt::kMaxStudioTokens));
+    maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Session cost limit (0 = unlimited)"));
+    maxCost_->setRange(0, qt::kMaxStudioCost);
+    maxCost_->setDecimals(4);
+    costForm->addRow(tr("Max requests"), maxRequests_);
+    costForm->addRow(tr("Max tokens"), maxTokens_);
+    costForm->addRow(tr("Max cost"), maxCost_);
+    cost_ = named(new QLabel(costBox), "studioCost", tr("Cost estimate and session usage"));
+    cost_->setWordWrap(true);
+    costForm->addRow(cost_);
+    root->addWidget(costBox);
+
+    auto* trBox = new QGroupBox(tr("Transcripts and sharing"), this);
+    auto* trForm = new QFormLayout(trBox);
+    retention_ = named(new QSpinBox(trBox), "studioRetention", tr("Transcript retention in days (0 = off)"));
+    retention_->setRange(0, 365);
+    retention_->setSpecialValueText(tr("Off"));
+    shareTitle_ = named(new QCheckBox(tr("Share the title"), trBox), "studioShareTitle", tr("Share the composition title with the provider"));
+    shareTracks_ = named(new QCheckBox(tr("Share track names"), trBox), "studioShareTracks", tr("Share track names with the provider"));
+    deleteTranscripts_ = named(new QPushButton(tr("Delete all transcripts"), trBox), "studioDeleteTranscripts", tr("Delete all stored transcripts"));
+    transcriptNote_ = named(new QLabel(trBox), "studioTranscriptNote", tr("Transcript storage note"));
+    transcriptNote_->setWordWrap(true);
+    trForm->addRow(tr("Keep transcripts"), retention_);
+    trForm->addRow(shareTitle_);
+    trForm->addRow(shareTracks_);
+    trForm->addRow(deleteTranscripts_);
+    trForm->addRow(transcriptNote_);
+    root->addWidget(trBox);
+    root->addStretch(1);
+
+    connect(mode_, &QComboBox::currentIndexChanged, this, [this](int) { setMode(static_cast<Mode>(mode_->currentData().toInt())); });
+    connect(check_, &QPushButton::clicked, this, [this] { checkStatus(); });
+    connect(revoke_, &QPushButton::clicked, this, &ProviderStudio::revokeConsent);
+    connect(revokeAll_, &QPushButton::clicked, this, &ProviderStudio::revokeAllConsent);
+    connect(switch_, &QPushButton::clicked, this, [this] { switchAccount(accounts_->currentData().toString()); });
+    connect(loadKeyFile_, &QPushButton::clicked, this, [this] { loadKeyFile(keyFilePath_->text()); });
+    connect(applyPrices_, &QPushButton::clicked, this,
+            [this] { setPrices(priceModel_->text(), inputPrice_->text(), outputPrice_->text(), currency_->text()); });
+    auto applyBudget = [this] { setBudget(maxRequests_->value(), maxTokens_->value(), maxCost_->value()); };
+    connect(maxRequests_, &QSpinBox::valueChanged, this, applyBudget);
+    connect(maxTokens_, &QSpinBox::valueChanged, this, applyBudget);
+    connect(maxCost_, &QDoubleSpinBox::valueChanged, this, applyBudget);
+    connect(retention_, &QSpinBox::valueChanged, this, [this](int d) { setTranscriptRetention(d); });
+    connect(shareTitle_, &QCheckBox::toggled, this, [this](bool on) { setSharing(on, shareTracks_->isChecked()); });
+    connect(shareTracks_, &QCheckBox::toggled, this, [this](bool on) { setSharing(shareTitle_->isChecked(), on); });
+    connect(deleteTranscripts_, &QPushButton::clicked, this, [this] { deleteAllTranscripts(); });
+}
+
+void ProviderStudio::persist() {
+    auto st = openSettings(settingsFile_);
+    qt::saveStudioProviderPrefs(*st, prefs_);
+}
+
+void ProviderStudio::setLastCheck(const QString& text) {
+    lastCheck_ = QDateTime::currentDateTime().toString("HH:mm:ss") + " - " + text;
+    refresh();
+}
+
+QString ProviderStudio::currentModel() const {
+    const auto& p = models_->providerSettings();
+    if (p.provider == qt::ProviderChoice::Claude) return p.claudeModel;
+    if (p.provider == qt::ProviderChoice::LocalCompatible) return p.localModel;
+    return QString();
+}
+
+std::optional<qt::ConsentRequest> ProviderStudio::currentConsentRequest() const {
+    const Mode m = mode();
+    if (m != Mode::Claude && m != Mode::Local) return std::nullopt;
+    return qt::consentRequestFor(models_->providerSettings());
+}
+
+// ---------------- texts ----------------
+QString ProviderStudio::statusText() const {
+    const Mode m = mode();
+    if (m == Mode::Offline)
+        return tr("Offline - nothing is contacted. Choose Local server or Claude to use a model; every request asks for your consent first.");
+    if (m == Mode::Mock)
+        return tr("Mock (offline demo) - an in-process scripted mock answers. It is not a real model and nothing is contacted.");
+    const auto& p = models_->providerSettings();
+    const QString model = currentModel().isEmpty() ? tr("(no model id)") : currentModel();
+    const auto req = qt::consentRequestFor(p);
+    const QString why = models_->providerGateReason();
+    QString s = tr("%1 - model '%2' at %3. Capabilities: %4. ").arg(modeName(m), model, req.destination,
+                                                                   qt::describeCapabilities(qt::capabilitiesFor(p)));
+    s += why.isEmpty() ? tr("Ready; asks for consent before sending.") : tr("Not ready: %1.").arg(why);
+    return s + tr(" Nothing is contacted until you press Check status.");
+}
+
+QString ProviderStudio::consentStateText() const {
+    const auto req = currentConsentRequest();
+    if (!req) return tr("Consent: not needed - nothing leaves this computer in this mode.");
+    return tr("Consent: %1 for %2 (%3, model '%4').")
+        .arg(scopeName(consent_->grantFor(*req)), req->providerName, req->destination, req->model);
+}
+
+QString ProviderStudio::credentialText() const {
+    const Mode m = mode();
+    if (m == Mode::Offline || m == Mode::Mock) return tr("No credentials are used in this mode.");
+    if (m == Mode::Local)
+        return tr("Local server: an optional bearer token is read from the Windows Credential Manager when configured; LM Studio needs none by default.");
+    QString s = tr("Credential source: %1.").arg(QString::fromStdString(mg::ai::keySourceName(models_->keySource())));
+    const auto pool = models_->accountPool();
+    const int idx = pool->activeIndex();
+    if (idx >= 0) {
+        const auto masks = pool->maskedKeys();
+        const QString mask = idx < static_cast<int>(masks.size()) ? QString::fromStdString(masks[static_cast<std::size_t>(idx)]) : QString();
+        s += tr(" Active account: %1 (%2).").arg(QString::fromStdString(pool->activeEmail()), mask);
+    } else if (models_->hasUsableKey()) {
+        s += tr(" Active key: Windows Credential Manager (stored there; never shown).");
+    } else {
+        s += tr(" No usable API key: load a key file or save a key in the Models panel.");
+    }
+    if (pool->exhausted()) s += tr(" Every key-file account was rejected (401/403).");
+    if (!models_->keyFileIssues().isEmpty()) s += tr(" Key file issues: %1").arg(models_->keyFileIssues());
+    if (lastNotice_) {
+        s += tr(" Last notice: %1").arg(QString::fromStdString(lastNotice_->text));
+        if (lastNotice_->kind != mg::ai::AccountNoticeKind::Switched)
+            s += tr(" Use Switch account to choose another account; the studio never switches on usage limits.");
+    }
+    return s;
+}
+
+QString ProviderStudio::costText() const {
+    const auto& p = models_->providerSettings();
+    QString s = tr("Worst case per request: %1.").arg(qt::worstCaseCostText(prefs_, currentModel(), p.limits.maxOutputTokens));
+    s += tr(" Session: %1 requests sent, %2 tokens, known cost %3 %4%5.")
+             .arg(usedRequests_)
+             .arg(usedTokens_)
+             .arg(QString::number(usedCost_, 'f', 6), prefs_.currency,
+                  unknownCostAttempts_ > 0 ? tr(" (lower bound: %1 attempts without a price)").arg(unknownCostAttempts_) : QString());
+    s += tr(" Limits: %1 requests, %2 tokens, %3 %4 (0 = unlimited). Prices are yours; none are built in.")
+             .arg(prefs_.budgetMaxRequests)
+             .arg(prefs_.budgetMaxTotalTokens)
+             .arg(QString::number(prefs_.budgetMaxCost, 'f', 4), prefs_.currency);
+    return s;
+}
+
+void ProviderStudio::refresh() {
+    const Mode m = mode();
+    {
+        QSignalBlocker b(mode_);
+        mode_->setCurrentIndex(mode_->findData(int(m)));
+    }
+    status_->setText(statusText());
+    lastCheckLabel_->setText(lastCheck_);
+    check_->setEnabled(m != Mode::Offline);
+    consentLabel_->setText(consentStateText());
+    const auto req = currentConsentRequest();
+    revoke_->setEnabled(req.has_value());
+    if (req) {
+        const auto d = mg::ai::retentionDisclosure(m == Mode::Claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible,
+                                                   qt::capabilitiesFor(models_->providerSettings()).remote);
+        retentionNote_->setText(tr("%1 (facts checked on %2). Sent: %3.")
+                                    .arg(QString::fromStdString(d.summary), QString::fromStdString(d.checkedOn), req->dataCategories.join(", ")));
+    } else {
+        retentionNote_->setText(tr("Nothing is sent in this mode."));
+    }
+    credentials_->setText(credentialText());
+    {
+        QSignalBlocker b(accounts_);
+        accounts_->clear();
+        const auto pool = models_->accountPool();
+        const auto emails = pool->emails();
+        const auto masks = pool->maskedKeys();
+        for (std::size_t i = 0; i < emails.size(); ++i) {
+            const QString e = QString::fromStdString(emails[i]);
+            accounts_->addItem(QString("%1 (%2)").arg(e, i < masks.size() ? QString::fromStdString(masks[i]) : QString()), e);
+        }
+        if (models_->hasApiKey()) accounts_->addItem(tr("Windows Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
+        const int active = pool->activeIndex();
+        if (active >= 0) accounts_->setCurrentIndex(active);
+    }
+    accounts_->setEnabled(m == Mode::Claude);
+    switch_->setEnabled(m == Mode::Claude && accounts_->count() > 0);
+    {
+        QSignalBlocker b1(keyFilePath_);
+        if (keyFilePath_->text().isEmpty()) keyFilePath_->setText(models_->providerSettings().keyFilePath);
+    }
+    {
+        QSignalBlocker b1(priceModel_), b2(inputPrice_), b3(outputPrice_), b4(currency_), b5(maxRequests_), b6(maxTokens_), b7(maxCost_),
+            b8(retention_), b9(shareTitle_), b10(shareTracks_);
+        priceModel_->setText(prefs_.priceModel.isEmpty() ? currentModel() : prefs_.priceModel);
+        inputPrice_->setText(prefs_.inputPerMTok ? QString::number(*prefs_.inputPerMTok, 'g', 12) : QString());
+        outputPrice_->setText(prefs_.outputPerMTok ? QString::number(*prefs_.outputPerMTok, 'g', 12) : QString());
+        currency_->setText(prefs_.currency);
+        maxRequests_->setValue(prefs_.budgetMaxRequests);
+        maxTokens_->setValue(static_cast<int>(prefs_.budgetMaxTotalTokens));
+        maxCost_->setValue(prefs_.budgetMaxCost);
+        retention_->setValue(prefs_.transcriptRetentionDays);
+        shareTitle_->setChecked(prefs_.shareTitle);
+        shareTracks_->setChecked(prefs_.shareTrackNames);
+    }
+    cost_->setText(costText());
+    if (!transcriptError_.isEmpty()) transcriptNote_->setText(transcriptError_);
+    else transcriptNote_->setText(prefs_.transcriptRetentionDays == 0
+                                 ? tr("Transcripts are off: nothing is written.")
+                                 : tr("Redacted transcripts are kept for %1 days in %2.").arg(prefs_.transcriptRetentionDays).arg(QDir::toNativeSeparators(transcriptDir_)));
+}
+
+// ---------------- settings ----------------
+bool ProviderStudio::setPrices(const QString& model, const QString& inputPerMTok, const QString& outputPerMTok, const QString& currency) {
+    auto in = qt::parsePrice(inputPerMTok);
+    auto out = qt::parsePrice(outputPerMTok);
+    qt::StudioProviderPrefs next = prefs_;
+    next.priceModel = model.trimmed();
+    next.currency = currency.trimmed().isEmpty() ? QStringLiteral("USD") : currency.trimmed();
+    if (in.ok()) next.inputPerMTok = in.value();
+    if (out.ok()) next.outputPerMTok = out.value();
+    auto v = qt::validateStudioProviderPrefs(next);
+    if (!in.ok() || !out.ok() || !v.ok()) {
+        const auto& e = !in.ok() ? in.error() : !out.ok() ? out.error() : v.error();
+        refresh();
+        cost_->setText(tr("Rejected: %1. ").arg(QString::fromStdString(e.message)) + costText());
+        return false;
+    }
+    prefs_ = next;
+    persist();
+    refresh();
+    return true;
+}
+
+bool ProviderStudio::setBudget(int maxRequests, qint64 maxTotalTokens, double maxCost) {
+    qt::StudioProviderPrefs next = prefs_;
+    next.budgetMaxRequests = maxRequests;
+    next.budgetMaxTotalTokens = maxTotalTokens;
+    next.budgetMaxCost = maxCost;
+    if (!qt::validateStudioProviderPrefs(next).ok()) {
+        refresh();
+        return false;
+    }
+    prefs_ = next;
+    persist();
+    refresh();
+    return true;
+}
+
+bool ProviderStudio::setTranscriptRetention(int days) {
+    if (!qt::retentionDaysValid(days)) {
+        refresh();
+        return false;
+    }
+    prefs_.transcriptRetentionDays = days;
+    persist();
+    refresh();
+    return true;
+}
+
+void ProviderStudio::setSharing(bool title, bool trackNames) {
+    prefs_.shareTitle = title;
+    prefs_.shareTrackNames = trackNames;
+    persist();
+    refresh();
+}
+
+void ProviderStudio::setTranscriptDirectory(const QString& dir) {
+    transcriptDir_ = dir;
+    refresh();
+}
+
+int ProviderStudio::deleteAllTranscripts() {
+    qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
+    const int n = store.deleteAll();
+    transcriptNote_->setText(tr("%1 transcript file(s) deleted.").arg(n));
+    return n;
+}
+
+// ---------------- consent and credentials ----------------
+void ProviderStudio::revokeConsent() {
+    if (auto req = currentConsentRequest()) consent_->revoke(*req);
+    refresh();
+}
+void ProviderStudio::revokeAllConsent() {
+    consent_->revokeAll();
+    refresh();
+}
+
+bool ProviderStudio::loadKeyFile(const QString& path) {
+    const bool ok = models_->loadKeyFile(path);
+    keyFilePath_->setText(models_->providerSettings().keyFilePath);
+    refresh();
+    return ok;
+}
+
+bool ProviderStudio::switchAccount(const QString& selection) {
+    if (selection.isEmpty()) return false;
+    const bool ok = models_->switchAccount(selection);
+    if (ok) lastNotice_.reset();
+    refresh();
+    return ok;
+}
+
+bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request) {
+    if (consent_->grantFor(request) != qt::ConsentScope::None) return true;
+    ++prompts_;
+    const qt::ConsentScope scope = prompter_ ? prompter_(request) : [&] {
+        ConsentDialog dlg(request, this);
+        dlg.exec();
+        return dlg.chosenScope();
+    }();
+    if (scope == qt::ConsentScope::None) return false;
+    consent_->grant(request, scope);
+    return true;
+}
+
+// ---------------- the one provider action ----------------
+ProviderStudio::Outcome ProviderStudio::checkStatus() {
+    const Mode m = mode();
+    if (m == Mode::Offline) {
+        setLastCheck(tr("Not sent: the studio is offline; choose a provider first."));
+        return Outcome::Gated;
+    }
+    if (m == Mode::Mock) return runMock();
+    const QString why = models_->providerGateReason();
+    if (!why.isEmpty()) {
+        setLastCheck(tr("Not sent: %1.").arg(why));
+        return Outcome::Gated;
+    }
+    const qt::ConsentRequest request = qt::consentRequestFor(models_->providerSettings());
+    if (!ensureConsent(request)) {
+        setLastCheck(tr("Not sent: consent was declined for %1 (model '%2').").arg(request.destination, request.model));
+        return Outcome::ConsentDeclined;
+    }
+    return runProvider(m);
+}
+
+ProviderStudio::Outcome ProviderStudio::runMock() {
+    mg::ai::StructuredResponse scripted;
+    scripted.ok = true;
+    scripted.text = "OK";
+    mg::ai::ScriptedModelProvider mock("mock", mg::ai::localCompatibleCapabilities(false), {scripted});
+    mg::ai::StructuredRequest req;
+    req.model = "mock";
+    req.system = kCheckSystem;
+    req.turns = {{"user", kCheckUser, {}, {}}};
+    req.maxTokens = kCheckMaxTokens;
+    const auto r = mock.send(req);
+    setLastCheck(tr("Mock reply (scripted, not a real model): %1. Nothing was contacted.")
+                     .arg(r.ok ? QString::fromStdString(r.text) : QString::fromStdString(r.failure.message)));
+    return Outcome::Mock;
+}
+
+ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
+    const auto& ps = models_->providerSettings();
+    // Session budget: a used-up dimension needs an explicit approval for this one attempt (fail closed without one).
+    const mg::ai::BudgetLimits lim = qt::budgetLimitsFor(prefs_);
+    std::optional<mg::ai::OverCapRequest> over;
+    if (lim.maxRequests > 0 && usedRequests_ >= lim.maxRequests)
+        over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Requests, double(lim.maxRequests), double(usedRequests_), 1, 0, "session request limit reached"};
+    else if (lim.maxTotalTokens > 0 && usedTokens_ >= lim.maxTotalTokens)
+        over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::TotalTokens, double(lim.maxTotalTokens), double(usedTokens_), kCheckMaxTokens, 0,
+                                      "session token limit reached"};
+    else if (lim.maxCost > 0 && usedCost_ >= lim.maxCost)
+        over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Cost, lim.maxCost, usedCost_, 0, 0, "session cost limit reached"};
+    const bool approvedOver = over && approver_ && approver_(*over);
+    if (over && !approvedOver) {
+        setLastCheck(tr("Not sent: the session budget (%1) is used up; raise the limit or approve the request.")
+                         .arg(QString::fromStdString(mg::ai::budgetDimensionName(over->dimension))));
+        return Outcome::Failed;
+    }
+    mg::ai::BudgetLimits call;
+    call.maxRateLimitRetries = 0;  // a status check never waits and retries
+    if (!approvedOver) {
+        call.maxRequests = lim.maxRequests > 0 ? lim.maxRequests - usedRequests_ : 0;
+        call.maxTotalTokens = lim.maxTotalTokens > 0 ? lim.maxTotalTokens - usedTokens_ : 0;
+        call.maxCost = lim.maxCost > 0 ? lim.maxCost - usedCost_ : 0;
+    }
+
+    auto policy = qt::defaultPrivacyPolicy();
+    policy.shareTitle = prefs_.shareTitle;
+    policy.shareTrackNames = prefs_.shareTrackNames;
+    mg::ai::StructuredRequest req;
+    req.model = currentModel().toStdString();
+    req.system = kCheckSystem;
+    req.turns = {{"user", kCheckUser, {}, {}}};
+    req.maxTokens = kCheckMaxTokens;
+    const qt::ConsentRequest consentReq = qt::consentRequestFor(ps);
+    qt::ConsentCheck check = qt::consentCheckFor(*consent_, consentReq);
+
+    mg::ai::StructuredResponse r;
+    std::string providerName;
+    mg::ai::BudgetTotals totals;
+    if (m == Mode::Claude) {
+        auto cfg = models_->claudeConfig(check);
+        if (!cfg) {
+            setLastCheck(tr("Not sent: %1.").arg(models_->providerGateReason()));
+            return Outcome::Gated;
+        }
+        auto pool = models_->accountPool();
+        qt::ClaudeMessagesProvider claude(*cfg);
+        mg::ai::AccountFailoverProvider failover(claude, *pool, [this](const mg::ai::AccountNotice& n) {
+            lastNotice_ = n;
+            models_->showAccountNotice(n);
+        });
+        mg::ai::BudgetedProvider budgeted(failover, call, qt::priceTableFor(prefs_), approver_);
+        budgeted.setDefaultModel(req.model);
+        budgeted.setAccountLabel([pool] { return pool->activeEmail(); });
+        mg::ai::PrivacyFilteredProvider privacy(budgeted, policy);
+        r = privacy.send(req);
+        providerName = claude.name();
+        totals = budgeted.ledger().totals();
+    } else {
+        qt::LlmEndpointConfig cfg = qt::localConfigFrom(ps, models_->networkSettings(), check);
+        cfg.maxTokens = kCheckMaxTokens;
+        qt::OpenAiCompatibleProvider local(cfg);
+        mg::ai::BudgetedProvider budgeted(local, call, qt::priceTableFor(prefs_), approver_);
+        budgeted.setDefaultModel(req.model);
+        mg::ai::PrivacyFilteredProvider privacy(budgeted, policy);
+        r = privacy.send(req);
+        providerName = local.name();
+        totals = budgeted.ledger().totals();
+    }
+    usedRequests_ += totals.requestsSent;
+    usedTokens_ += totals.inputTokens + totals.outputTokens;
+    usedCost_ += totals.knownCost;
+    unknownCostAttempts_ += totals.unknownCostAttempts;
+
+    const QString name = QString::fromStdString(providerName);
+    if (!r.ok) {
+        const bool budget = r.failure.kind == mg::ai::FailureKind::LimitExceeded;
+        const QString msg = QString::fromStdString(r.failure.message);
+        setLastCheck(budget ? tr("Not sent (budget): %1").arg(msg) : tr("Failed: %1 (%2).").arg(msg, name));
+        return Outcome::Failed;
+    }
+    const QString reply = QString::fromStdString(r.text).left(40);
+    setLastCheck(tr("Reachable: %1 answered (model '%2', %3 input / %4 output tokens). The reply \"%5\" is shown only as a connectivity check.")
+                     .arg(name, QString::fromStdString(r.model.empty() ? req.model : r.model))
+                     .arg(r.usage.inputTokens)
+                     .arg(r.usage.outputTokens)
+                     .arg(reply));
+    recordTranscript(name, currentModel(), QString("%1\n%2").arg(kCheckSystem, kCheckUser), QString::fromStdString(r.text));
+    return Outcome::Done;
+}
+
+void ProviderStudio::recordTranscript(const QString& provider, const QString& model, const QString& request, const QString& response) {
+    if (prefs_.transcriptRetentionDays <= 0) return;  // off: nothing is written
+    auto policy = qt::defaultPrivacyPolicy();
+    qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, policy);
+    qt::TranscriptEntry e;
+    e.sessionId = sessionId_;
+    e.at = QDateTime::currentDateTimeUtc();
+    e.provider = provider;
+    e.model = model;
+    e.request = request;
+    e.response = response;
+    auto w = store.append(e);
+    transcriptError_ = w.ok() ? QString() : tr("Transcript not written: %1").arg(QString::fromStdString(w.error().message));
+    refresh();
+}
+
+}  // namespace mg::gui
