@@ -1,0 +1,233 @@
+// MG-482: every studio entry point that can contact a model obtains its provider from the window's single
+// ProviderFactory. A mock adapter builder replaces both real adapters, so nothing is contacted (not even loopback);
+// the factory observer records the entry point and the layer list of every chain. Keys are fake (FAKE). Protocol
+// evidence only, never a real model run.
+#include <QCheckBox>
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <map>
+#include <mutex>
+
+#include "mainwindow.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/qt/providersettings.h"
+#include "provider_studio.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+const char* kFakeKey = "sk-ant-api03-FAKEFAKEFAKE-entrypoints-000000000000-QE01";
+
+class MemoryStore : public qt::CredentialStore {
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override {
+        auto v = qt::validateApiKey(s);
+        if (!v) return v.error();
+        items[t] = v.value();
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory"; }
+};
+
+void writeApprovedLlmManifest(const QString& dir) {
+    QDir().mkpath(dir);
+    QFile f(dir + "/local_llm.json");
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(R"({"schema":"midigenesis.model-manifest","version":1,"entries":[{"name":"Local LLM endpoint","kind":"local-llm-endpoint",)"
+            R"("approval":{"status":"approved","approver":"test-owner","evidence":"test fixture","reason":"test"}}]})");
+}
+
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = d.filePath("approved_manifests");
+    writeApprovedLlmManifest(o.manifestDir);
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.credentialStore = std::make_shared<MemoryStore>();
+    o.credentialTarget = "MidiGenesis/test-mg482-memory";
+    return o;
+}
+void settle() { for (int i = 0; i < 5; ++i) QCoreApplication::processEvents(); }
+
+// Mock adapters for both kinds; counts sends and keeps every observer record.
+struct Recorder {
+    std::mutex m;
+    std::vector<qt::ChainRecord> records;
+    std::atomic<int> adapterSends{0};
+    void install(qt::ProviderFactory& f) {
+        f.setAdapterBuilder([this](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
+            ai::StructuredResponse r;
+            r.ok = true;
+            r.text = "this is a mock reply, not a plan";
+            r.stopReason = ai::StopReason::EndTurn;
+            r.model = "test-model";
+            auto caps = spec.kind == ai::ProviderKind::Claude ? ai::claudeCapabilities() : ai::localCompatibleCapabilities(false);
+            caps.maxOutputTokens = spec.claude ? spec.claude->maxTokens : spec.local->maxTokens;  // as the real adapters report
+            return std::make_unique<Counting>(std::make_unique<ai::ScriptedModelProvider>("mock-" + ai::providerKindName(spec.kind), caps,
+                                                                                         std::vector<ai::StructuredResponse>{r}),
+                                              adapterSends);
+        });
+        f.setObserver([this](const qt::ChainRecord& rec) {
+            std::lock_guard lock(m);
+            records.push_back(rec);
+        });
+    }
+    std::vector<std::string> entries() {
+        std::lock_guard lock(m);
+        std::vector<std::string> out;
+        for (const auto& r : records) out.push_back(qt::entryPointName(r.entry));
+        return out;
+    }
+    qt::ChainRecord last() {
+        std::lock_guard lock(m);
+        return records.back();
+    }
+    struct Counting : ai::ModelProvider {
+        Counting(std::unique_ptr<ai::ModelProvider> in, std::atomic<int>& n) : inner(std::move(in)), sends(n) {}
+        std::string name() const override { return inner->name(); }
+        bool isMock() const override { return true; }
+        ai::ProviderCapabilities capabilities() const override { return inner->capabilities(); }
+        ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+            ++sends;
+            return inner->send(req);
+        }
+        std::unique_ptr<ai::ModelProvider> inner;
+        std::atomic<int>& sends;
+    };
+};
+
+void readyForClaude(ModelManager* m) {
+    m->setProvider(qt::ProviderChoice::Claude);
+    QVERIFY(m->setProviderModel("test-model"));
+    m->setProviderEndpoint("http://127.0.0.1:9");  // never contacted: the adapter is a mock
+    m->setNetworkMode(qt::NetworkMode::LocalOnly);
+    QVERIFY(m->saveApiKey(kFakeKey));
+}
+void readyForLocal(ModelManager* m) {
+    m->setNetworkMode(qt::NetworkMode::LocalOnly);
+    m->setProvider(qt::ProviderChoice::LocalCompatible);
+    QVERIFY(m->setProviderModel("test-model"));
+    m->setProviderEndpoint("http://127.0.0.1:9/v1");
+    m->setEndpoint("http://127.0.0.1:9/v1");  // the Models panel's local LLM endpoint (compose and connection test)
+    m->setModelName("test-model");
+}
+bool hasLayers(const qt::ChainRecord& r, std::initializer_list<const char*> want) {
+    for (const char* w : want)
+        if (std::find(r.layers.begin(), r.layers.end(), std::string(w)) == r.layers.end()) return false;
+    return r.layers.front() == "validation" && r.layers.back() == "adapter";
+}
+}  // namespace
+
+class TestProviderEntrypoints : public QObject {
+    Q_OBJECT
+private slots:
+    void offlineBuildsNothing() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Recorder rec;
+        rec.install(w.providerFactory());
+        QCOMPARE(w.composeWithProvider("ambient", 1), -1);
+        QCOMPARE(w.composeWithLocalLlm("ambient", 1), -1);
+        w.providerStudio()->setMode(ProviderStudio::Mode::Offline);
+        QCOMPARE(w.providerStudio()->checkStatus(), ProviderStudio::Outcome::Gated);
+        QVERIFY(rec.entries().empty());
+        QCOMPARE(rec.adapterSends.load(), 0);
+    }
+
+    void composeWithClaudeUsesFactory() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Recorder rec;
+        rec.install(w.providerFactory());
+        readyForClaude(w.models());
+        w.setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        const int id = w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3);
+        QVERIFY(id > 0);
+        QVERIFY(w.jobs()->waitFor(id, 60000));
+        settle();
+        QCOMPARE(w.jobs()->state(id), QString("done"));
+        QCOMPARE(rec.entries(), std::vector<std::string>{"studio_compose_claude"});
+        QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "account_failover"}));
+        QVERIFY(rec.adapterSends.load() >= 1);
+    }
+
+    void composeWithLocalUsesFactory() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Recorder rec;
+        rec.install(w.providerFactory());
+        readyForLocal(w.models());
+        QVERIFY(w.models()->approvedLlm().has_value());
+        const int id = w.composeWithLocalLlm("ambient at 70 bpm in C major, 1 minute", 3);
+        QVERIFY(id > 0);
+        QVERIFY(w.jobs()->waitFor(id, 60000));
+        settle();
+        QCOMPARE(w.jobs()->state(id), QString("done"));
+        QCOMPARE(rec.entries(), std::vector<std::string>{"studio_compose_local"});
+        QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget"}));
+        QVERIFY(rec.adapterSends.load() >= 1);
+    }
+
+    void modelsConnectionTestUsesFactory() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Recorder rec;
+        rec.install(w.providerFactory());
+        readyForLocal(w.models());
+        const QString res = w.models()->testConnection();
+        QVERIFY2(res.contains("Connected"), qPrintable(res));
+        QCOMPARE(rec.entries(), std::vector<std::string>{"models_connection_test"});
+        QCOMPARE(rec.adapterSends.load(), 1);
+    }
+
+    void providerStudioUsesFactory() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Recorder rec;
+        rec.install(w.providerFactory());
+        auto* ps = w.providerStudio();
+        ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        readyForLocal(w.models());
+        ps->setMode(ProviderStudio::Mode::Local);
+        QCOMPARE(ps->checkStatus(), ProviderStudio::Outcome::Done);
+        readyForClaude(w.models());
+        ps->setMode(ProviderStudio::Mode::Claude);
+        QCOMPARE(ps->checkStatus(), ProviderStudio::Outcome::Done);
+        QCOMPARE(rec.entries(), (std::vector<std::string>{"provider_studio_check", "provider_studio_check"}));
+        QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "account_failover"}));
+        QCOMPARE(rec.adapterSends.load(), 2);
+    }
+
+    void composerSessionUsesFactory() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        Recorder rec;
+        rec.install(w.providerFactory());
+        readyForClaude(w.models());
+        w.setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        auto* p = w.composerSession();
+        p->providerCheck()->setChecked(true);
+        QVERIFY2(p->startFromBrief(), qPrintable(p->statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(!p->isRunning(), 60000);
+        QCOMPARE(rec.entries(), std::vector<std::string>{"composer_session"});
+        QVERIFY(hasLayers(rec.last(), {"audit", "privacy", "budget", "consent_gate"}));
+        QVERIFY2(p->providerModeText().contains("mock-claude"), qPrintable(p->providerModeText()));
+    }
+};
+
+QTEST_MAIN(TestProviderEntrypoints)
+#include "test_provider_entrypoints.moc"

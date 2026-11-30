@@ -29,6 +29,7 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "consentdialog.h"
 
 namespace mg::gui {
@@ -49,7 +50,12 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     resize(1400, 900);
 }
 
-MainWindow::~MainWindow() = default;
+MainWindow::~MainWindow() {
+    // MG-482: the session's provider chain holds a consent gate registered on consent_; destroy the panel (which waits
+    // for its run) while the consent store still exists, not later with the other child widgets.
+    delete session_;
+    session_ = nullptr;
+}
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
     auto w = std::make_unique<MainWindow>(opt);
@@ -88,6 +94,7 @@ void MainWindow::build() {
     evaluation_ = new EvaluationPanel(doc_, this);  // MG-276
     jobs_ = new JobManager(this);
     models_ = new ModelManager(opt_.manifestDir, opt_.settingsFile, this, opt_.credentialStore, opt_.credentialTarget);
+    models_->setProviderFactory(providerFactory_);  // MG-482
     // MG-172: consent grants live next to the other per-user settings; a revocation invalidates running jobs.
     consent_ = std::make_unique<qt::ConsentStore>(opt_.settingsFile);
     consent_->addRevocationListener([epoch = consentEpoch_](const QString&) { ++*epoch; });
@@ -121,36 +128,49 @@ void MainWindow::build() {
         dlg.exec();
         return dlg.chosenScope();
     });
+    // MG-482: the session's provider (also used by the orchestration coordinator) comes from the shared factory. The
+    // chain carries a consent gate on this (GUI) thread's store; the panel still asks for consent before it starts.
     session_->setProviderSupplier([this]() -> ComposerSessionPanel::ProviderAccess {
         ComposerSessionPanel::ProviderAccess a;
         const auto ps = models_->providerSettings();
         const QString why = models_->providerGateReason();
+        qt::ProviderChainOptions o;
+        o.entry = qt::ProviderEntryPoint::ComposerSession;
         if (ps.provider == qt::ProviderChoice::LocalCompatible && why.isEmpty()) {
-            if (auto cfg = models_->approvedLlm()) {
-                a.provider = std::make_shared<qt::OpenAiCompatibleProvider>(*cfg);
+            auto cfg = models_->approvedLlm();
+            if (!cfg) {
+                a.unavailable = models_->llmGateReason();
                 return a;
             }
-            a.unavailable = models_->llmGateReason();
-            return a;
-        }
-        if (ps.provider != qt::ProviderChoice::Claude || !why.isEmpty()) {
+            o.local = *cfg;
+        } else if (ps.provider != qt::ProviderChoice::Claude || !why.isEmpty()) {
             a.unavailable = why.isEmpty() ? tr("no provider selected in the Models panel") : why;
             return a;
+        } else {
+            a.request = qt::consentRequestFor(ps);
+            const int epoch = consentEpoch_->load();
+            auto cfg = models_->claudeConfig([e = consentEpoch_, epoch] { return e->load() == epoch; });
+            if (!cfg) {
+                a.unavailable = tr("the Claude configuration is incomplete");
+                return a;
+            }
+            o.claude = *cfg;
+            o.consentStore = consent_.get();
+            o.consentRequest = a.request;
         }
-        a.request = qt::consentRequestFor(ps);
-        const int epoch = consentEpoch_->load();
-        auto cfg = models_->claudeConfig([e = consentEpoch_, epoch] { return e->load() == epoch; });
-        if (!cfg) {
-            a.unavailable = tr("the Claude configuration is incomplete");
+        auto chain = providerFactory_->build(std::move(o));
+        if (!chain) {
+            a.unavailable = QString::fromStdString(chain.error().message);
             return a;
         }
-        a.provider = std::make_shared<qt::ClaudeMessagesProvider>(*cfg);
+        a.provider = std::shared_ptr<ai::ModelProvider>(std::move(chain).take());
         return a;
     });
     tabifyDockWidget(m, dock(session_, tr("Composer session"), "dockComposerSession", Qt::RightDockWidgetArea));
 
     // MG-292: provider studio (offline by default; shares this window's consent store; never contacts anything by itself).
     providerStudio_ = new ProviderStudio(models_, consent_.get(), opt_.settingsFile, this);
+    providerStudio_->setProviderFactory(providerFactory_);  // MG-482
     tabifyDockWidget(m, dock(providerStudio_, tr("Provider studio"), "dockProviderStudio", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
     else m->raise();
@@ -465,11 +485,20 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
             self->statusBar()->showMessage(QString::fromStdString(n.text));
         }, Qt::QueuedConnection);
     };
-    return startComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink](JobContext ctx) -> Result<Composition> {
+    return startComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink,
+                                                                 factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
-        qt::ClaudeMessagesProvider claude(jc);
-        ai::AccountFailoverProvider provider(claude, *pool, sink);
+        // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
+        // GUI-thread store); default budget = ledger only, no automatic retries.
+        qt::ProviderChainOptions o;
+        o.entry = qt::ProviderEntryPoint::StudioComposeClaude;
+        o.claude = jc;
+        o.accounts = pool;
+        o.accountNotices = sink;
+        auto built = factory->build(std::move(o));
+        if (!built) return built.error();
+        qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
         // MG-173: schema-constrained plan, validated against the schema and then semantically; offline fallback only.
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep);
@@ -496,8 +525,13 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         return -1;
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
-    return startComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed](JobContext ctx) -> Result<Composition> {
-        qt::OpenAiCompatibleProvider provider(c);
+    return startComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+        qt::ProviderChainOptions o;  // MG-482: shared pipeline (loopback: no consent needed, MG-171)
+        o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
+        o.local = c;
+        auto built = factory->build(std::move(o));
+        if (!built) return built.error();
+        qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
         if (!plan) return plan.error();

@@ -5,7 +5,8 @@
 
 Checks actual `#include` directives (comments and string literals ignored) and `target_link_libraries`
 edges in every CMakeLists.txt against docs/architecture/dependency-rules.json, with link rules applied
-transitively over project targets, and validates the ADRs the rules cite.
+transitively over project targets, plus MG-482 construct rules (forbidden constructions such as provider adapters
+outside the factory, matched on stripped code lines outside the allowed files), and validates the ADRs the rules cite.
 Exit 0 clean, 1 violations (`ARCH <rule> <location> <dependency>` / `ADR <file> <problem>`), 2 IO/rules error.
 """
 import argparse
@@ -83,7 +84,7 @@ def closure(edges: dict, start: str) -> list:
 def check_adrs(root: Path, rules: dict, problems: list):
     adr_dir = root / "docs" / "architecture" / "adr"
     adrs = {p.stem: p for p in adr_dir.glob("*.md")} if adr_dir.is_dir() else {}
-    all_rules = rules.get("include_rules", []) + rules.get("link_rules", [])
+    all_rules = rules.get("include_rules", []) + rules.get("link_rules", []) + rules.get("construct_rules", [])
     for stem, p in sorted(adrs.items()):
         text = p.read_text(encoding="utf-8", errors="replace")
         for sec in ADR_SECTIONS:
@@ -139,10 +140,34 @@ def main() -> int:
             for dep in deps:
                 if any(p.search(dep) for p in pats):
                     problems.append(f"ARCH {rule['id']} target:{tgt} {dep}")
+    # MG-482 construct rules: forbidden constructions (regex over comment- and string-stripped code) outside the
+    # allowed files, e.g. provider adapters outside the factory or network objects outside the guarded transport.
+    for rule in rules.get("construct_rules", []):
+        pats = [re.compile(p) for p in rule["patterns"]]
+        allow = set(rule.get("allow", []))
+        for base in rule["paths"]:
+            d = root / base
+            if not d.is_dir():
+                continue
+            for f in sorted(d.rglob("*")):
+                if f.suffix.lower() not in SRC_SUFFIXES or not f.is_file():
+                    continue
+                rel = f.relative_to(root).as_posix()
+                if rel in allow or rel.startswith(("build/", ".claude/", "out/")):
+                    continue
+                files += 1
+                for n, line in enumerate(strip_code(f.read_text(encoding="utf-8", errors="replace")), 1):
+                    if rule.get("skip_preprocessor") and line.lstrip().startswith("#"):
+                        continue
+                    for p in pats:
+                        m = p.search(line)
+                        if m:
+                            problems.append(f"ARCH {rule['id']} {rel}:{n} {m.group(0).strip()}")
+                            break
     adrs = check_adrs(root, rules, problems)
     for p in problems:
         print(p)
-    nrules = len(rules.get("include_rules", [])) + len(rules.get("link_rules", []))
+    nrules = len(rules.get("include_rules", [])) + len(rules.get("link_rules", [])) + len(rules.get("construct_rules", []))
     if problems:
         print(f"{len(problems)} architecture problem(s)")
         return 1

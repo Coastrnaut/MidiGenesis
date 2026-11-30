@@ -15,6 +15,7 @@
 #include "midigenesis/qt/library.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 
 class QCheckBox;
@@ -159,6 +160,8 @@ public:
     QString llmGateReason() const;
     // Sends one tiny request to the approved endpoint and reports the outcome; refused (no network) otherwise.
     QString testConnection();
+    // MG-482: the shared provider factory (the main window passes its own; a standalone panel owns a default one).
+    void setProviderFactory(std::shared_ptr<qt::ProviderFactory> f) { if (f) factory_ = std::move(f); }
 
     // MG-172 provider settings (persisted in providers/*, offline by default, no built-in model id).
     const qt::ProviderSettings& providerSettings() const { return prov_; }
@@ -242,6 +245,7 @@ private:
     void refreshLocalProfiles();
     // Key-file amendment
     std::shared_ptr<mg::ai::AccountPool> pool_ = std::make_shared<mg::ai::AccountPool>();
+    std::shared_ptr<qt::ProviderFactory> factory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
     mg::ai::KeySource keySource_ = mg::ai::KeySource::None;
     int resolvedIndex_ = -1;
     QString keyFileIssues_;
