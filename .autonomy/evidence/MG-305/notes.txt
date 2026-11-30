@@ -13,3 +13,4 @@ tests (green.log): round3 MG-304 OK, MG-305 OK (17 findings, 18/18 heuristics as
   CTest research.round3_mg305 is registered; it runs after the next configure (see ctest log added later).
 red phase (red.log): self-test failed (1 failure, 8 errors) before the profile and note existed.
 honesty: findings are probable issues from inspection; no participant or owner observation was made.
+native builds and ctest for the batch: .autonomy/evidence/MG-304/native-checks.log (research.round3_* pass in Release and core-only presets).

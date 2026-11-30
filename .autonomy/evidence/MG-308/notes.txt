@@ -14,3 +14,4 @@ checker: MG-308 profile recomputes every ratio with the WCAG formula (+/-0.01), 
 tests (green.log): round3 MG-304..MG-308 OK; self-test 38 tests OK; research_check OK; test_research_check OK.
 red phase (red.log): 1 failure, 4 errors before the profile and note existed.
 not performed: Narrator, Accessibility Insights and Windows contrast-theme reviews (manual, MG-540).
+native builds and ctest for the batch: .autonomy/evidence/MG-304/native-checks.log (research.round3_* pass in Release and core-only presets).

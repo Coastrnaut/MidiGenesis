@@ -13,3 +13,4 @@ checker: MG-306 profile (>=8 conventions, 5 DAW columns, >=4 DAWs backed by non-
 tests (green.log): round3 MG-304/305/306 OK; self-test 30 tests OK; research_check OK.
 red phase (red.log): 1 failure, 5 errors before the profile and note existed.
 open item for lead/owner: verify Logic Pro page content in a real browser if Logic specifics are needed.
+native builds and ctest for the batch: .autonomy/evidence/MG-304/native-checks.log (research.round3_* pass in Release and core-only presets).

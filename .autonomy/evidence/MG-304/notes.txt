@@ -9,10 +9,10 @@ sources added: S310 (Amershi et al. CHI 2019, full text via author-hosted camera
 tooling: scripts/research_check.py now accepts Round 3 informs IDs MG-302..MG-581 and categories hci, accessibility,
   daw-practice (feature_map coverage unchanged at MG-137..MG-301, 165/165).
   scripts/round3_research_check.py (new, shared by MG-304..MG-308) + tests/scripts/test_round3_research_check.py.
-tests (green.log): research_check OK (133 sources), test_research_check 32 tests OK,
+tests (green.log): research_check OK (133 sources), test_research_check 30 tests OK,
   round3 MG-304 OK (18/18 guidelines traced, 3 sources cited), self-test 17 tests OK,
   ctest -R research (Release preset, configure only needed for Python tests) 5/5 passed.
 red phase (red.log): both test files failed before the register extension and the note existed.
 honesty: every matrix row is "planned" or "partially present (baseline)" with an existing path; no observed user
   evidence; owner-walkthrough tests are optional and owner-only.
-native builds: see build.log (added when the background Debug/Release/core builds finish).
+native builds and ctest: see native-checks.log (Debug, Release, core-only builds exit 0 with 0 compiler warnings; research tests pass in Release and core presets; quality_gate failures are pre-existing at e637254).

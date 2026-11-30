@@ -12,3 +12,4 @@ checker: MG-307 profile (>= 5 studies, >= 2 full text, verification equals regis
 tests (green.log): round3 MG-304..MG-307 OK; self-test 34 tests OK; research_check OK.
 red phase (red.log): 1 failure, 4 errors before the profile and note existed.
 honesty: studies concern other tools and participants; nothing is presented as MidiGenesis user evidence.
+native builds and ctest for the batch: .autonomy/evidence/MG-304/native-checks.log (research.round3_* pass in Release and core-only presets).
