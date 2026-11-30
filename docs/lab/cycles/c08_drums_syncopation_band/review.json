@@ -1,0 +1,18 @@
+{
+ "cycle": "c08_drums_syncopation_band",
+ "decisions": [
+  {
+   "candidate": "c08_drums_syncopation_band-012",
+   "decision": "promote",
+   "note": "Rank 1, inside the electronic syncopation band with default energy."
+  },
+  {
+   "candidate": "c08_drums_syncopation_band-024",
+   "decision": "reject",
+   "note": "Inside the band; Euclidean layers are kept as a finding only."
+  }
+ ],
+ "reviewer": "implementing agent (autonomous run, not owner approval)",
+ "schema": "midigenesis.lab.review",
+ "version": 1
+}

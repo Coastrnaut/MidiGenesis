@@ -133,6 +133,51 @@ mg_apply_flags(key_accounts_check)
 add_test(NAME core.key_accounts COMMAND key_accounts_check)
 set_tests_properties(core.key_accounts PROPERTIES PASS_REGULAR_EXPRESSION "key_accounts_check: OK")
 
+# MG-254: Qt-free generator pipeline check (composition properties, provenance, locks, typed errors), every preset.
+add_executable(pipeline_core_check core_standalone/pipeline_check.cpp)
+target_link_libraries(pipeline_core_check PRIVATE mg_core)
+target_compile_definitions(pipeline_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
+mg_apply_flags(pipeline_core_check)
+add_test(NAME core.generator_pipeline COMMAND pipeline_core_check)
+set_tests_properties(core.generator_pipeline PROPERTIES PASS_REGULAR_EXPRESSION "pipeline_check: OK")
+add_test(NAME cli.pipeline_run COMMAND midigenesis pipeline "${MG_FIXTURE_DIR}/pipeline/melody_bass.json" --out "${CMAKE_CURRENT_BINARY_DIR}/pipeline_melody_bass.mid")
+set_tests_properties(cli.pipeline_run PROPERTIES PASS_REGULAR_EXPRESSION "stage both_leads op=merge.*pipeline sha256=[0-9a-f]+.*wrote")
+add_test(NAME cli.pipeline_project_setup COMMAND midigenesis generate --seed 3 --out "${CMAKE_CURRENT_BINARY_DIR}/pipeline_project.mid"
+         --project "${CMAKE_CURRENT_BINARY_DIR}/pipeline_project.mgproj")
+set_tests_properties(cli.pipeline_project_setup PROPERTIES FIXTURES_SETUP mg_pipeline_project)
+add_test(NAME cli.pipeline_project COMMAND midigenesis pipeline "${MG_FIXTURE_DIR}/pipeline/melody_bass.json"
+         --project "${CMAKE_CURRENT_BINARY_DIR}/pipeline_project.mgproj" --out "${CMAKE_CURRENT_BINARY_DIR}/pipeline_project_out.mid")
+set_tests_properties(cli.pipeline_project PROPERTIES FIXTURES_REQUIRED mg_pipeline_project
+    PASS_REGULAR_EXPRESSION "output lead_dev track=[0-9]+ removed=[0-9]+ added=[0-9]+.*wrote")
+add_test(NAME cli.pipeline_reject COMMAND midigenesis pipeline "${MG_FIXTURE_DIR}/pipeline/bad_forward_ref.json")
+set_tests_properties(cli.pipeline_reject PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.pipeline_reject_code COMMAND midigenesis pipeline "${MG_FIXTURE_DIR}/pipeline/bad_forward_ref.json")
+set_tests_properties(cli.pipeline_reject_code PROPERTIES PASS_REGULAR_EXPRESSION "\\[pipeline\\.unknown_layer\\]")
+
+# MG-256: Qt-free generator browser check (query, preview, export, pins) and CLI strategies/preview, every preset.
+add_executable(strategy_browser_check core_standalone/strategy_browser_check.cpp)
+target_link_libraries(strategy_browser_check PRIVATE mg_core)
+target_compile_definitions(strategy_browser_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}")
+mg_apply_flags(strategy_browser_check)
+add_test(NAME core.strategy_browser COMMAND strategy_browser_check)
+set_tests_properties(core.strategy_browser PROPERTIES PASS_REGULAR_EXPRESSION "strategy_browser_check: OK")
+add_test(NAME cli.strategies_search COMMAND midigenesis strategies --search euclid --role drums)
+set_tests_properties(cli.strategies_search PROPERTIES PASS_REGULAR_EXPRESSION "euclid_drum_layers\tdrums.*[0-9]+ strategies")
+add_test(NAME cli.strategies_pins COMMAND midigenesis strategies --search contour_arch --pins "${MG_FIXTURE_DIR}/pipeline/pins.json")
+set_tests_properties(cli.strategies_pins PROPERTIES PASS_REGULAR_EXPRESSION "contour_arch\t[^\n]*\tpinned=42\n1 strategies")
+add_test(NAME cli.strategies_filters COMMAND midigenesis strategies --category bass --seed-policy independent --include-disabled)
+set_tests_properties(cli.strategies_filters PROPERTIES PASS_REGULAR_EXPRESSION "\tbass\tindependent\t.*\n[1-9][0-9]* strategies")
+add_test(NAME cli.strategies_bad_policy COMMAND midigenesis strategies --seed-policy sometimes)
+set_tests_properties(cli.strategies_bad_policy PROPERTIES PASS_REGULAR_EXPRESSION "\\[browser\\.bad_seed_policy\\]")
+add_test(NAME cli.preview_export COMMAND midigenesis preview contour_arch --seed 3 --param density=2 --out "${CMAKE_CURRENT_BINARY_DIR}/preview_contour_arch.mid")
+set_tests_properties(cli.preview_export PROPERTIES PASS_REGULAR_EXPRESSION "preview contour_arch v1 role=lead seed=3 bars=0\\+8 notes=[0-9]+ sha256=[0-9a-f]+\nwrote ")
+add_test(NAME cli.preview_pins COMMAND midigenesis preview contour_arch --pins "${MG_FIXTURE_DIR}/pipeline/pins.json")
+set_tests_properties(cli.preview_pins PROPERTIES PASS_REGULAR_EXPRESSION "preview contour_arch v1 role=lead seed=42 ")
+add_test(NAME cli.preview_reject COMMAND midigenesis preview contour_arch --param no_such_param=1)
+set_tests_properties(cli.preview_reject PROPERTIES PASS_REGULAR_EXPRESSION "\\[pipeline\\.bad_param\\]")
+add_test(NAME cli.preview_pins_bad COMMAND midigenesis preview contour_arch --pins "${MG_FIXTURE_DIR}/pipeline/pins_bad.json")
+set_tests_properties(cli.preview_pins_bad PROPERTIES PASS_REGULAR_EXPRESSION "\\[pins\\.unknown_strategy\\]")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -282,6 +327,17 @@ add_test(NAME catalog.semantic_diversity COMMAND catalog_tool diversity-check "$
 set_tests_properties(catalog.semantic_diversity PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "strategies, 0 violations, report fresh")
 add_test(NAME catalog.semantic_diversity_negative COMMAND catalog_tool diversity-selftest)
 set_tests_properties(catalog.semantic_diversity_negative PROPERTIES PASS_REGULAR_EXPRESSION "diversity selftest: all [0-9]+ defects detected")
+# MG-255: generator discovery lab. Every committed research cycle in docs/lab/cycles is rerun from its brief and must
+# reproduce report.json/report.md exactly, promotions must match docs/lab/promoted.json and reproduce, >= 5 cycles
+# successful; negative self-test with an independent objective/Pareto oracle. Qt-free, every preset.
+add_executable(lab_tool tools/lab_tool.cpp)
+target_link_libraries(lab_tool PRIVATE mg_core)
+mg_apply_flags(lab_tool)
+add_test(NAME catalog.discovery_lab COMMAND lab_tool check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.discovery_lab PROPERTIES TIMEOUT 1200
+    PASS_REGULAR_EXPRESSION "lab check: [0-9]+ cycles reproduced, ([5-9]|[1-9][0-9]+) successful, [0-9]+ promoted presets reproduced, 0 problems")
+add_test(NAME catalog.discovery_lab_negative COMMAND lab_tool selftest)
+set_tests_properties(catalog.discovery_lab_negative PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab selftest: all [0-9]+ defects detected")
 # Every id reachable from the CLI: `midigenesis catalog <id>` fingerprint equals the committed fixture.
 add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
     "-DFIXTURES=${PROJECT_SOURCE_DIR}/docs/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")

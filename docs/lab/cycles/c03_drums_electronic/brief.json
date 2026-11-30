@@ -1,0 +1,15 @@
+{
+  "schema": "midigenesis.lab.brief",
+  "version": 1,
+  "id": "c03_drums_electronic",
+  "question": "Which drum strategies produce syncopation and onset entropy inside the electronic calibrated bands?",
+  "hypothesis": "Grid-based patterns (four on the floor, Euclidean layers) land inside the electronic bands more often than fill-heavy or broken patterns.",
+  "author": "implementing agent (offline, autonomous run); no model was contacted by the lab",
+  "seed": 255,
+  "bars": 8,
+  "targets": [
+    {"calibratedStyle": "electronic", "metrics": ["rhythm.syncopation", "rhythm.onset_entropy"]}
+  ],
+  "space": {"category": "drums", "role": "drums", "maxStrategies": 13, "samples": 2, "seeds": [1, 2]},
+  "budget": 52
+}

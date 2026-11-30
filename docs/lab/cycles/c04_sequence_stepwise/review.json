@@ -1,0 +1,18 @@
+{
+ "cycle": "c04_sequence_stepwise",
+ "decisions": [
+  {
+   "candidate": "c04_sequence_stepwise-012",
+   "decision": "promote",
+   "note": "Rank 1, inside both explicit bands; kept as a data-only preset of a stepwise sequence mapping."
+  },
+  {
+   "candidate": "c04_sequence_stepwise-039",
+   "decision": "reject",
+   "note": "Inside both bands, but the range (0.2000) sits on the lower band edge; one preset is enough."
+  }
+ ],
+ "reviewer": "implementing agent (autonomous run, not owner approval)",
+ "schema": "midigenesis.lab.review",
+ "version": 1
+}

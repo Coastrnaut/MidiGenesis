@@ -1,0 +1,325 @@
+// MG-256 generator browser (offscreen, written before the implementation): search/filter equals the headless query,
+// keyboard-only find -> preview -> keep A/B -> compare -> apply -> undo, lock refusal, MIDI export equal to the
+// headless preview, pinned seeds persisted in the settings file, accessible names on every interactive control and
+// the "Generators" dock. Oracles: mg_core calls (findStrategies, previewStrategy, applyPipeline) on the same inputs.
+#include <QAbstractButton>
+#include <QAbstractItemView>
+#include <QAbstractSpinBox>
+#include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDockWidget>
+#include <QFile>
+#include <QLineEdit>
+#include <QSettings>
+#include <QSpinBox>
+#include <QTableView>
+#include <QTemporaryDir>
+#include <QTextBrowser>
+#include <QtTest>
+
+#include "generator_browser.h"
+#include "mainwindow.h"
+#include "midigenesis/generators/strategy_browser.h"
+#include "midigenesis/midi/smf.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+Composition fixture() {
+    Composition c;
+    const gen::Context fx = gen::catalogFixtureContext();
+    c.title = "Browser study";
+    c.timeMap = fx.timeMap;
+    c.key = fx.key;
+    c.chords = fx.chords;
+    c.sections = {{"a", "verse", 0, 8, 0.5, 0.5, false}};
+    Track lead; lead.id = c.allocateId(); lead.role = TrackRole::Lead; lead.name = "Lead";
+    for (int bar = 0; bar < 8; ++bar) { Note n; n.id = c.allocateId(); n.start = bar * 1920; n.duration = 960; n.pitch = 72; n.velocity = 90; n.locked = bar == 1; lead.notes.push_back(n); }
+    Track bass; bass.id = c.allocateId(); bass.role = TrackRole::Bass; bass.name = "Bass"; bass.channel = 1; bass.locked = true;
+    Note b; b.id = c.allocateId(); b.start = 0; b.duration = 1920; b.pitch = 38; b.velocity = 90; bass.notes.push_back(b);
+    c.tracks = {lead, bass};
+    return c;
+}
+std::string dump(const Composition& c) { return toJson(c).dump(); }
+QStringList modelIds(const QAbstractItemModel* m) {
+    QStringList out;
+    for (int r = 0; r < m->rowCount(); ++r) out << m->data(m->index(r, 0)).toString();
+    return out;
+}
+QStringList headlessIds(const gen::StrategyQuery& q) {
+    QStringList out;
+    for (const auto& s : gen::findStrategies(gen::GeneratorRegistry::builtin(), q)) out << QString::fromStdString(s.id);
+    return out;
+}
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    return o;
+}
+}  // namespace
+
+class TestGeneratorBrowser : public QObject {
+    Q_OBJECT
+private slots:
+    void searchAndFiltersMatchHeadlessQuery();
+    void keyboardPreviewCompareApplyUndo();
+    void lockedTargetRefusedAndExport();
+    void pinnedSeedsPersist();
+    void accessibleNamesAndDock();
+};
+
+void TestGeneratorBrowser::searchAndFiltersMatchHeadlessQuery() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    GeneratorBrowserPanel p(&doc, d.filePath("settings.ini"));
+    auto* search = p.findChild<QLineEdit*>("generatorSearch");
+    auto* role = p.findChild<QComboBox*>("generatorRole");
+    auto* category = p.findChild<QComboBox*>("generatorCategory");
+    auto* policy = p.findChild<QComboBox*>("generatorSeedPolicy");
+    QVERIFY(search && role && category && policy);
+    QCOMPARE(p.strategyModel()->rowCount(), static_cast<int>(gen::GeneratorRegistry::builtin().list(false).size()));
+    QTest::keyClicks(search, "euclid");
+    role->setCurrentIndex(role->findData(QString("drums")));
+    gen::StrategyQuery q;
+    q.text = "euclid";
+    q.role = TrackRole::Drums;
+    QCOMPARE(modelIds(p.strategyModel()), headlessIds(q));
+    QVERIFY(p.strategyModel()->rowCount() > 0);
+    QVERIFY(p.lastFilterMs() < 100.0);  // SC-005
+    search->clear();
+    role->setCurrentIndex(0);
+    category->setCurrentIndex(category->findData(QString("bass")));
+    policy->setCurrentIndex(policy->findData(QString("independent")));
+    gen::StrategyQuery q2;
+    q2.category = "bass";
+    q2.seedPolicy = gen::SeedPolicy::Independent;
+    QCOMPARE(modelIds(p.strategyModel()), headlessIds(q2));
+    // Category + text, and role + seed policy (SC-001: five queries in total including the empty result).
+    policy->setCurrentIndex(0);
+    category->setCurrentIndex(category->findData(QString("melody")));
+    QTest::keyClicks(search, "contour");
+    gen::StrategyQuery q3;
+    q3.text = "contour";
+    q3.category = "melody";
+    QCOMPARE(modelIds(p.strategyModel()), headlessIds(q3));
+    QVERIFY(p.strategyModel()->rowCount() > 0);
+    search->clear();
+    category->setCurrentIndex(0);
+    role->setCurrentIndex(role->findData(QString("lead")));
+    policy->setCurrentIndex(policy->findData(QString("open")));
+    gen::StrategyQuery q4;
+    q4.role = TrackRole::Lead;
+    q4.seedPolicy = gen::SeedPolicy::Open;
+    QCOMPARE(modelIds(p.strategyModel()), headlessIds(q4));
+    QVERIFY(p.strategyModel()->rowCount() > 0);
+    role->setCurrentIndex(0);
+    policy->setCurrentIndex(0);
+    QTest::keyClicks(search, "zzzz_no_match");
+    QCOMPARE(p.strategyModel()->rowCount(), 0);
+    QVERIFY(p.statusText().contains("No strategy"));
+    // Details of a selection.
+    search->clear();
+    QVERIFY(p.selectStrategy("bass_pedal"));
+    const QString details = p.findChild<QTextBrowser*>("generatorDetails")->toPlainText();
+    const auto info = gen::GeneratorRegistry::builtin().info("bass_pedal").value();
+    QVERIFY(details.contains(QString::fromStdString(info.description)));
+    QVERIFY(details.contains(QString::fromStdString(info.provenance)));
+    QVERIFY(details.contains(QString::fromStdString(gen::seedPolicyName(info.seedPolicy))));
+    if (info.seedPolicy != gen::SeedPolicy::Open) QVERIFY(details.contains(QString::fromStdString(info.seedPolicyReason)));
+}
+
+void TestGeneratorBrowser::keyboardPreviewCompareApplyUndo() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    doc.setComposition(fixture(), "fixture");
+    const std::string original = dump(doc.comp());
+    GeneratorBrowserPanel p(&doc, d.filePath("settings.ini"));
+    p.resize(900, 700);
+    p.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&p));
+    p.activateWindow();
+    QTRY_VERIFY(p.isActiveWindow());
+    auto* search = p.findChild<QLineEdit*>("generatorSearch");
+    auto* table = p.findChild<QTableView*>("generatorTable");
+    auto* seed = p.findChild<QSpinBox*>("generatorSeed");
+    QVERIFY(search && table && seed);
+    // Ctrl+F focuses search; type; Tab-free selection with arrow keys; Enter previews.
+    QTest::keyClick(&p, Qt::Key_F, Qt::ControlModifier);
+    QTRY_VERIFY(search->hasFocus());
+    QTest::keyClicks(search, "contour_arch");
+    QCOMPARE(p.strategyModel()->rowCount(), 1);
+    table->setFocus();
+    QTest::keyClick(table, Qt::Key_Home);
+    QCOMPARE(p.selectedStrategy(), QString("contour_arch"));
+    seed->setValue(3);
+    QTest::keyClick(table, Qt::Key_Return);
+    QVERIFY(p.currentPreview().has_value());
+    QCOMPARE(dump(doc.comp()), original);  // preview never changes the document
+    // Oracle: the same request headlessly.
+    const gen::PreviewRequest req = p.currentRequest();
+    QCOMPARE(req.seed, std::uint64_t(3));
+    auto headless = gen::previewStrategy(req, gen::contextFromComposition(doc.comp()));
+    QVERIFY(headless.ok());
+    QCOMPARE(p.currentPreview()->fingerprint, headless.value().fingerprint);
+    QVERIFY(p.statusText().contains(QString::fromStdString(headless.value().fingerprint).left(12)));
+    // Keep A (Alt+K), new seed, preview, keep B (Alt+B), compare.
+    QTest::keyClick(&p, Qt::Key_K, Qt::AltModifier);
+    QVERIFY2(p.statusText().contains("candidate A"), qPrintable(p.statusText()));
+    seed->setValue(4);
+    QTest::keyClick(&p, Qt::Key_P, Qt::AltModifier);
+    QVERIFY(p.currentPreview()->fingerprint != headless.value().fingerprint);
+    QTest::keyClick(&p, Qt::Key_B, Qt::AltModifier);
+    QVERIFY(p.compareModel()->rowCount() > 0);
+    const auto& diffs = p.compareModel()->differences();
+    for (std::size_t i = 1; i < diffs.size(); ++i)
+        if (diffs[i].delta && diffs[i - 1].delta) QVERIFY(std::abs(*diffs[i - 1].delta) >= std::abs(*diffs[i].delta));
+    QCOMPARE(dump(doc.comp()), original);
+    // Apply (Alt+A) to the lead track: one undo step, region notes equal the preview, locked note kept.
+    p.setTargetTrack(doc.comp().tracks[0].id);
+    const auto preview = *p.currentPreview();
+    Composition expect = doc.comp();
+    QTest::keyClick(&p, Qt::Key_A, Qt::AltModifier);
+    QVERIFY2(dump(doc.comp()) != original, qPrintable(p.statusText()));
+    QVERIFY(gen::applyPipeline(expect, preview.pipeline, preview.result).ok());
+    QCOMPARE(dump(doc.comp()), dump(expect));
+    bool lockedKept = false;
+    for (const auto& n : doc.comp().tracks[0].notes) lockedKept = lockedKept || (n.locked && n.start == 1920);
+    QVERIFY(lockedKept);
+    QVERIFY(doc.canUndo());
+    doc.undo();
+    QCOMPARE(dump(doc.comp()), original);
+    // Reset parameters (Alt+R) restores declared defaults.
+    auto* density = p.findChild<QDoubleSpinBox*>("generatorParam_density");
+    QVERIFY(density);
+    density->setValue(density->minimum());
+    QTest::keyClick(&p, Qt::Key_R, Qt::AltModifier);
+    gen::ParamSpec spec{};
+    const auto archInfo = gen::GeneratorRegistry::builtin().info("contour_arch").value();
+    for (const auto& ps : archInfo.params) if (ps.name == "density") spec = ps;
+    QVERIFY(spec.name == "density");
+    QCOMPARE(density->value(), spec.def);
+    QCOMPARE(density->minimum(), spec.min);  // bounded to the declared range
+    QCOMPARE(density->maximum(), spec.max);
+}
+
+void TestGeneratorBrowser::lockedTargetRefusedAndExport() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    doc.setComposition(fixture(), "fixture");
+    const std::string original = dump(doc.comp());
+    GeneratorBrowserPanel p(&doc, d.filePath("settings.ini"));
+    QVERIFY(p.selectStrategy("bass_root_fifth"));
+    QVERIFY(p.previewNow());
+    p.setTargetTrack(doc.comp().tracks[1].id);  // locked bass
+    QString err;
+    QVERIFY(!p.applyNow(&err));
+    QVERIFY(err.contains("locked"));
+    QVERIFY(p.statusText().contains("locked"));
+    QCOMPARE(dump(doc.comp()), original);
+    // Export equals the headless export of the same preview.
+    const QString path = d.filePath("preview.mid");
+    QVERIFY(p.exportPreview(path, &err));
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QByteArray bytes = f.readAll();
+    auto headless = gen::previewStrategy(p.currentRequest(), gen::contextFromComposition(doc.comp()));
+    QVERIFY(headless.ok());
+    const auto expect = midi::writeSmf(midi::compositionToSmf(gen::previewComposition(headless.value(), doc.comp())));
+    QCOMPARE(bytes, QByteArray(reinterpret_cast<const char*>(expect.data()), static_cast<qsizetype>(expect.size())));
+    // A percussion preview cannot be applied to a pitched track: typed refusal, document unchanged.
+    QVERIFY(p.selectStrategy("drums_rock"));
+    p.setTargetTrack(doc.comp().tracks[0].id);
+    QVERIFY(p.previewNow());
+    QVERIFY(!p.applyNow(&err));
+    QVERIFY(err.contains("pipeline.type_mismatch"));
+    QCOMPARE(dump(doc.comp()), original);
+}
+
+void TestGeneratorBrowser::pinnedSeedsPersist() {
+    QTemporaryDir d;
+    const QString settings = d.filePath("settings.ini");
+    StudioDocument doc;
+    {
+        GeneratorBrowserPanel p(&doc, settings);
+        QVERIFY(p.selectStrategy("contour_wave"));
+        p.findChild<QSpinBox*>("generatorSeed")->setValue(77);
+        p.findChild<QCheckBox*>("generatorPinSeed")->setChecked(true);
+        QCOMPARE(p.pins().at("contour_wave"), std::uint64_t(77));
+        QVERIFY(p.selectStrategy("contour_arch"));
+        QVERIFY(!p.findChild<QCheckBox*>("generatorPinSeed")->isChecked());
+    }
+    GeneratorBrowserPanel q(&doc, settings);
+    QCOMPARE(q.pins().at("contour_wave"), std::uint64_t(77));
+    QVERIFY(q.selectStrategy("contour_wave"));
+    QCOMPARE(q.findChild<QSpinBox*>("generatorSeed")->value(), 77);
+    QVERIFY(q.findChild<QCheckBox*>("generatorPinSeed")->isChecked());
+    // Unpinning removes it.
+    q.findChild<QCheckBox*>("generatorPinSeed")->setChecked(false);
+    QVERIFY(q.pins().count("contour_wave") == 0);
+    GeneratorBrowserPanel r(&doc, settings);
+    QVERIFY(r.pins().empty());
+    // Malformed pins in the settings file: ignored with a status message, never applied.
+    {
+        QSettings st(settings, QSettings::IniFormat);
+        st.setValue("generators/pins", R"({"schema":"midigenesis.pins","version":1,"pins":{"no_such_strategy":3}})");
+        st.sync();
+    }
+    GeneratorBrowserPanel s(&doc, settings);
+    QVERIFY(s.pins().empty());
+    QVERIFY2(s.statusText().contains("Pinned seeds ignored") && s.statusText().contains("pins.unknown_strategy"), qPrintable(s.statusText()));
+    // Without a selection there is nothing to preview; Apply and Export stay disabled.
+    QVERIFY(s.selectedStrategy().isEmpty());
+    QVERIFY(!s.previewNow());
+    QVERIFY(!s.findChild<QAbstractButton*>("generatorApply")->isEnabled());
+    QVERIFY(!s.findChild<QAbstractButton*>("generatorExport")->isEnabled());
+    QString err;
+    QVERIFY(!s.applyNow(&err));
+    QVERIFY(!err.isEmpty());
+}
+
+void TestGeneratorBrowser::accessibleNamesAndDock() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    doc.setComposition(fixture(), "fixture");
+    GeneratorBrowserPanel p(&doc, d.filePath("settings.ini"));
+    QVERIFY(p.selectStrategy("contour_arch"));
+    QVERIFY(p.previewNow());
+    p.show();
+    int named = 0;
+    for (QWidget* c : p.findChildren<QWidget*>()) {
+        const bool interactive = qobject_cast<QAbstractButton*>(c) || qobject_cast<QLineEdit*>(c) || qobject_cast<QAbstractSpinBox*>(c) ||
+                                 qobject_cast<QComboBox*>(c) || qobject_cast<QAbstractItemView*>(c);
+        if (!interactive || c->objectName().startsWith("qt_") || c->inherits("QScrollBar") || qobject_cast<QAbstractSpinBox*>(c->parentWidget()) ||
+            qobject_cast<QComboBox*>(c->parentWidget()) || (qobject_cast<QAbstractItemView*>(c) && qobject_cast<QComboBox*>(c->parentWidget()->parentWidget())))
+            continue;
+        QVERIFY2(!c->accessibleName().isEmpty(), (c->metaObject()->className() + QString(" ") + c->objectName()).toUtf8().constData());
+        ++named;
+    }
+    QVERIFY(named >= 20);
+    for (QTableView* t : p.findChildren<QTableView*>())
+        for (QAbstractButton* b : t->findChildren<QAbstractButton*>(QString(), Qt::FindDirectChildrenOnly))
+            if (b->inherits("QTableCornerButton")) QVERIFY(!b->accessibleName().isEmpty());
+    // Every action button names its keyboard shortcut (label and accessible description) and takes Tab focus.
+    for (const char* name : {"generatorPreview", "generatorKeepA", "generatorKeepB", "generatorApply", "generatorExport", "generatorResetParams"}) {
+        auto* b = p.findChild<QAbstractButton*>(name);
+        QVERIFY2(b && b->text().contains("Alt+") && b->accessibleDescription().contains("Alt+"), name);
+        QVERIFY2(b->focusPolicy() & Qt::TabFocus, name);
+    }
+    QTemporaryDir d2;
+    MainWindow w(opts(d2));
+    auto* dock = w.findChild<QDockWidget*>("dockGenerators");
+    QVERIFY(dock != nullptr);
+    QVERIFY(w.generatorBrowser() != nullptr);
+    QCOMPARE(dock->widget(), static_cast<QWidget*>(w.generatorBrowser()));
+    QVERIFY(!dock->accessibleName().isEmpty());
+}
+
+QTEST_MAIN(TestGeneratorBrowser)
+#include "test_generator_browser.moc"
