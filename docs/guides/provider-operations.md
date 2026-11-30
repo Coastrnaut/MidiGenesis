@@ -153,3 +153,33 @@ than the retention are purged, and you can delete a session or everything at any
 **No telemetry.** MidiGenesis has no telemetry and no update or usage pings. The only network client
 code is the guarded provider transport; an automated test fails if network code appears anywhere else.
 In "local only" mode a remote provider is refused before any connection (the preview shows why).
+
+## Session audit and replay (MG-180)
+
+**Model output is nondeterministic.** Sending the same request to a model again can return a
+different answer, for Claude and for local models alike. MidiGenesis's own steps (plan parsing,
+composition with a seed, MIDI writing) are deterministic, so a session can be reproduced exactly only
+by replaying the answers that were recorded, never by re-sending the requests. Every audit file
+carries this statement.
+
+**What is audited.** A `RecordingProvider` (`midigenesis/ai/audit.h`) placed around the provider chain
+writes one record per exchange: provider and model, whether it was a mock, a SHA-256 of the request
+schema (tool definitions and output schema), the tool names, SHA-256 of the request and of the
+response, stop reason, token usage (including reasoning tokens when reported), the failure code, and
+the provider's request id with secrets removed. Without a transcript the audit contains no prompt or
+answer text. When you accept a result, the score's hash is stored in the audit.
+
+**Transcripts and replay.** With transcripts enabled, each record also keeps the redacted request and
+answer (MG-179 redaction). A `ReplayProvider` then feeds the recorded answers back in order without
+any network and checks that each request matches the recorded one: a different request stops the
+replay (`replay.diverged`), and so do more requests than recorded (`replay.exhausted`), an audit
+without transcript (`replay.no_transcript`) or a truncated audit (more than 1 000 exchanges). A replay
+is always labeled `replay:...` and treated as a mock, never as a real model result. If redaction had to
+change a recorded answer (because it contained, say, a file path), the record says so and the replay
+reports that the score may differ.
+
+**Files.** Audits are saved per session as `<session>.mgaudit` in your application data folder
+(`audits/`), either plain (with a SHA-256 integrity line) or with the content encrypted for your
+Windows account using the Windows data protection API: only the same Windows user, normally on the
+same computer, can open it, and any modification is detected. They follow the same retention as
+transcripts (not saved by default; 1 to 365 days) and can be deleted per session or all at once.

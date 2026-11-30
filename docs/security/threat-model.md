@@ -20,7 +20,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 24; fully mitigated with tests: 16; open (planned work remains): 8.
+- Threats: 24; fully mitigated with tests: 17; open (planned work remains): 7.
 
 - Spoofing (S): 2
 - Tampering (T): 7
@@ -43,7 +43,7 @@ when every mitigation is implemented and cites a registered automated test.
 | T08 | I | provider-endpoints | prompts and project data | HTTP redirect from a provider | A redirect sends the request and credentials to another host | medium | high | implemented |
 | T09 | I | provider-endpoints | user privacy | any outbound connection | Silent network use or remote fallback leaks data without consent | low | high | implemented |
 | T10 | I | secrets-logs | API key | settings, project files, logs | The Claude API key is stored in plain text, written to a project or printed in logs | medium | high | implemented |
-| T11 | R | secrets-logs | accountability for remote calls | provider session | Remote calls and their cost cannot be attributed or reviewed afterwards | medium | medium | planned |
+| T11 | R | secrets-logs | accountability for remote calls | provider session | Remote calls and their cost cannot be attributed or reviewed afterwards | medium | medium | implemented |
 | T12 | D | provider-endpoints | user money and time | provider requests | Runaway requests spend money or hang the application | medium | high | implemented |
 | T13 | T | filesystem | user projects | save/export while interrupted | A crash or interruption leaves a truncated project file | medium | medium | implemented |
 | T14 | E | filesystem | files outside the library | export and library file names | Path traversal in names writes outside the chosen folder | low | high | implemented |
@@ -111,7 +111,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ### T11: Remote calls and their cost cannot be attributed or reviewed afterwards
 
-- planned in MG-180: Session audit log with replay
+- implemented: Session audit log with replay: one record per provider exchange (provider, model, mock flag, request schema hash, tool names, request/response hashes, usage, stop reason, failure, redacted request id) plus the accepted score hash; optional redacted transcript, plain with an integrity hash or encrypted for the current Windows user; offline replay reproduces the accepted score and stops on divergence; retention and deletion (tests: `test_audit::recordsEveryExchange`, `test_audit::hashesMatchOracle`, `test_audit::noTextWithoutTranscript`, `test_audit::replayFailuresAreTyped`, `test_audit_replay::replayReproducesAcceptedScore`, `test_audit_replay::divergentReplayStops`, `test_audit_replay::encryptedFileIsUnreadableAndRoundTrips`, `test_audit_replay::plainFileHoldsNoSecretsAndDetectsTampering`, `test_audit_replay::storeRetentionAndDeletion`, `core.provider_ops`)
 
 ### T12: Runaway requests spend money or hang the application
 
@@ -175,7 +175,6 @@ when every mitigation is implemented and cites a registered automated test.
 - T04 (tool-calls): A tool client passes paths or arguments that escape the workspace or invoke unintended operations — closes with MG-185, MG-196
 - T05 (tool-calls): Flooding or malformed tool requests exhaust CPU or memory — closes with MG-199
 - T06 (tool-calls): A tool response carries injected instructions that a model then follows — closes with MG-174, MG-194
-- T11 (secrets-logs): Remote calls and their cost cannot be attributed or reviewed afterwards — closes with MG-180
 - T20 (malformed-input): Hostile MGL input crashes the compiler or applies a partial patch — closes with MG-159, MG-166
 
 ## Tool-surface allowlist
