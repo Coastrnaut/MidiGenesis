@@ -142,6 +142,7 @@ private slots:
     void usageLimitNeverSwitchesAccounts();
     void costAndTranscriptSettingsPersistWithoutSecrets();
     void transcriptsOffByDefaultAndRedactedWhenEnabled();
+    void unwritableTranscriptLocationIsReportedNotFatal();
     void budgetFailsClosedWithoutApproval();
     void mockModeIsLabelledAndOffline();
     void controlsHaveAccessibleNames();
@@ -467,6 +468,28 @@ void TestProviderStudio::transcriptsOffByDefaultAndRedactedWhenEnabled() {
     QCOMPARE(entries[0].model, QString("test-model"));
     QCOMPARE(ps->deleteAllTranscripts(), 1);
     QVERIFY(reader.sessions().isEmpty());
+}
+
+void TestProviderStudio::unwritableTranscriptLocationIsReportedNotFatal() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = claudeReply();
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    readyForClaude(w.models(), srv);
+    QVERIFY(w.models()->saveApiKey(kCmKey));
+    auto* ps = w.providerStudio();
+    {
+        QFile blocker(d.filePath("not-a-directory"));  // a file where the transcript folder should be
+        QVERIFY(blocker.open(QIODevice::WriteOnly));
+        blocker.write("x");
+    }
+    ps->setTranscriptDirectory(d.filePath("not-a-directory"));
+    QVERIFY(ps->setTranscriptRetention(7));
+    ps->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    QCOMPARE(ps->checkStatus(), Outcome::Done);  // the check result stands
+    auto* note = ps->findChild<QLabel*>("studioTranscriptNote");
+    QVERIFY(note);
+    QVERIFY2(note->text().contains("not written", Qt::CaseInsensitive), qPrintable(note->text()));
 }
 
 void TestProviderStudio::budgetFailsClosedWithoutApproval() {
