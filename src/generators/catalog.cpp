@@ -27,6 +27,10 @@
 #include "midigenesis/generators/reaction_automata.h"
 #include "midigenesis/generators/graph_composition.h"
 #include "midigenesis/generators/stochastic_phrases.h"
+#include "midigenesis/generators/spectral_mappings.h"
+#include "midigenesis/generators/minimalism_phase.h"
+#include "midigenesis/generators/algorithmic_form.h"
+#include "midigenesis/generators/narrative_energy.h"
 
 namespace mg::gen {
 
@@ -825,6 +829,10 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     ra::registerReactionAutomataStrategies(r);         // MG-239
     gc::registerGraphCompositionStrategies(r);         // MG-240
     sph::registerStochasticPhraseStrategies(r);        // MG-241
+    sac::registerSpectralMappingStrategies(r);         // MG-242
+    mph::registerMinimalismPhaseStrategies(r);         // MG-243
+    af::registerAlgorithmicFormStrategies(r);          // MG-244
+    ne::registerNarrativeEnergyStrategies(r);          // MG-245
 }
 
 }  // namespace mg::gen

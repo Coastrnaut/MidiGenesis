@@ -1,5 +1,5 @@
 {
- "count": 239,
+ "count": 260,
  "fixtures": {
   "additive_meter_riff": {
    "notes": 64,
@@ -11,6 +11,42 @@
    "notes": 64,
    "provenance": "Additive process (minimalist technique); original implementation",
    "sha256": "cf63a306270154e2253b09ca6d6320965fa934ab421c9de32ddc77749749fd7d",
+   "version": 1
+  },
+  "af_arch": {
+   "notes": 38,
+   "provenance": "arch form (palindromic section order); original implementation",
+   "sha256": "54d07562487e109106c276eab138c78b2a2e4edb0ed89d614aa73b17138bd7ff",
+   "version": 1
+  },
+  "af_ground_bass": {
+   "notes": 52,
+   "provenance": "ground bass with progressive division; original implementation",
+   "sha256": "7aa0d64d49ae2e7b3c0ce6e804966f5f060a7a069899e7cb7ae6912ec3f165ee",
+   "version": 1
+  },
+  "af_passacaglia": {
+   "notes": 53,
+   "provenance": "passacaglia over a ground; original implementation",
+   "sha256": "4f75700d683a8de23ab7e54f33fc557ee22f56203b1413e36d902ce8e0e46978",
+   "version": 1
+  },
+  "af_rondo": {
+   "notes": 32,
+   "provenance": "rondo form (refrain and episodes); original implementation",
+   "sha256": "dd298f50de6c327d1ff95e8a6faea14182e3b70f6a4affb187307cd0165208b9",
+   "version": 1
+  },
+  "af_sonata": {
+   "notes": 28,
+   "provenance": "sonata-inspired exposition / development / recapitulation (cf. Caplin 1998), simplified; original implementation",
+   "sha256": "1f9616dc4b32dd396108981979e9513aee1ed19292b28aec35ef90ef92b029cf",
+   "version": 1
+  },
+  "af_variation_set": {
+   "notes": 35,
+   "provenance": "theme and variations; original implementation",
+   "sha256": "f8035793f706837fa2ebac3a1321b6a9fe3ceca68122c3d1f49f531d011bf9ff",
    "version": 1
   },
   "ambient_texture": {
@@ -1009,6 +1045,66 @@
    "sha256": "a60f28a62e91950bc5a34e1b868cf32a82ea900a34351978d31c0b135e394c19",
    "version": 1
   },
+  "mp_additive_process": {
+   "notes": 64,
+   "provenance": "additive process (generic process technique); original implementation",
+   "sha256": "87b71b6ee5ce4097cff4747746ff1d89ca33771c05d5c2d7295594de84360ec4",
+   "version": 1
+  },
+  "mp_phase_shift": {
+   "notes": 132,
+   "provenance": "gradual phase shifting (generic process technique; beat-class view after Cohn 1992); original implementation",
+   "sha256": "c18f36e42ad3194d28a458d11f16c190f60a15587be42f402a4075db3a571a6e",
+   "version": 1
+  },
+  "mp_register_accumulation": {
+   "notes": 208,
+   "provenance": "accumulation of layers (generic process technique); original implementation",
+   "sha256": "c69ace9ca20329d13641e65f56370d1fe375d0041b47661f889ab73ffa9b71e7",
+   "version": 1
+  },
+  "mp_rhythmic_permutation": {
+   "notes": 40,
+   "provenance": "permutation of durations (generic process technique); original implementation",
+   "sha256": "20a5d9c053f3f8598dd5d3ad2f88ff0b8e7818bd621ff4e19d4ff2f3dce4c060",
+   "version": 1
+  },
+  "mp_subtractive_process": {
+   "notes": 36,
+   "provenance": "subtractive process (generic process technique); original implementation",
+   "sha256": "189cc1ff79b72154529aedbc0f90286e7a64af3657bb41e88e39cb98c082a467",
+   "version": 1
+  },
+  "ne_controlled_release": {
+   "notes": 38,
+   "provenance": "composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation",
+   "sha256": "c7cc788b98050845bc227e5b88af0e3ffc07004ca28cfe833885d0fb4e10c4a8",
+   "version": 1
+  },
+  "ne_delayed_climax": {
+   "notes": 39,
+   "provenance": "composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation",
+   "sha256": "ee155a4f0b4f8609a64104bbd2ec5a9d3ad884a6de7e08a073ed20d5912d8d64",
+   "version": 1
+  },
+  "ne_density_staging": {
+   "notes": 40,
+   "provenance": "composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation",
+   "sha256": "d26c1d516be25fa9582efe1215a8a3de5eacff284a257f0442becfaffbcfbad4",
+   "version": 1
+  },
+  "ne_multiple_climaxes": {
+   "notes": 42,
+   "provenance": "composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation",
+   "sha256": "9b70cacdad308cd1bf9911f6e7d5a6936ab99fc45f18dd0b3730ba523916f563",
+   "version": 1
+  },
+  "ne_piecewise_target": {
+   "notes": 32,
+   "provenance": "composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation",
+   "sha256": "e212f694fab93390a3285a8cf79da06208d45c25e97de339f764372079aa40a9",
+   "version": 1
+  },
   "norgard_infinity_series": {
    "notes": 64,
    "provenance": "Nørgård infinity series (1959, OEIS A004718)",
@@ -1265,6 +1361,36 @@
    "notes": 64,
    "provenance": "Rudin-Shapiro sequence (OEIS A020985)",
    "sha256": "eba3159b3870d713eb4fb31f0e26103d2cb6b41e8de84f84f4731fdb1fd05d5c",
+   "version": 1
+  },
+  "sa_beat_accents": {
+   "notes": 64,
+   "provenance": "beats of two close tones (Fletcher and Rossing 1998); original implementation",
+   "sha256": "abc5095af0d819b092ba9d788fa52d8a58da78d91181d0df162a4ab442381be4",
+   "version": 1
+  },
+  "sa_inharmonic_partials": {
+   "notes": 64,
+   "provenance": "stiff-string partials f_n = n f0 sqrt(1 + B n^2) (Fletcher 1964); original implementation",
+   "sha256": "df0c2e00ee87e69ecbdb6f24f27ad3b41ff3bf1e56e7697435e9efa31abd15a1",
+   "version": 1
+  },
+  "sa_interference_rhythm": {
+   "notes": 25,
+   "provenance": "superposition of periodic pulse trains; original implementation",
+   "sha256": "4f8a75e82d91de33edd9e8e97ee436e7772ffa814a214f1d8e374b9ca359d527",
+   "version": 1
+  },
+  "sa_modal_contour": {
+   "notes": 64,
+   "provenance": "ideal string mode shapes (Fletcher and Rossing 1998); original implementation",
+   "sha256": "9a18a1b83f5a8ae7cf9bf1c9933dae98d3d3ec83f017607699a52096fa5701cd",
+   "version": 1
+  },
+  "sa_partial_ranking": {
+   "notes": 64,
+   "provenance": "harmonic series and equal-temperament quantization (Fletcher and Rossing 1998); original implementation",
+   "sha256": "0226aae18d891530a84492a43b8b439f007f3c4a2c67216749466775fef4ff30",
    "version": 1
   },
   "shepard_ascent": {

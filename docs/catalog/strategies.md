@@ -484,6 +484,48 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Each bar is derived from a small weighted grammar of rising and falling step cells around a fixed anchor. |  |  |  |  |  |  |
 | 239 | `sp_duration_conditioned` | Duration-conditioned line | 1 | stochastic | lead | - | explicit-duration (semi-Markov) state durations (Yu 2010), original fixture; original implementation | `42009a48e0d3` |
 |  |  | Chord tones last two to four half beats; short non-chord tones are approached and left by step. |  |  |  |  |  |  |
+| 240 | `sa_partial_ranking` | Harmonic partial ranking | 1 | spectral | lead | - | harmonic series and equal-temperament quantization (Fletcher and Rossing 1998); original implementation | `0226aae18d89` |
+|  |  | Each bar cycles through the strongest admissible harmonic partials of the chord root (1/n amplitude, within 30 cents of equal temperament), louder for stronger partials. |  |  |  |  |  |  |
+| 241 | `sa_inharmonic_partials` | Inharmonic partial sweep | 1 | spectral | lead | - | stiff-string partials f_n = n f0 sqrt(1 + B n^2) (Fletcher 1964); original implementation | `df0c2e00ee87` |
+|  |  | Each bar sweeps upward through the stretched partials of an ideal stiff string (one stiffness per run), quantized within 30 cents. |  |  |  |  |  |  |
+| 242 | `sa_modal_contour` | Modal vibration contour | 1 | spectral | lead | - | ideal string mode shapes (Fletcher and Rossing 1998); original implementation | `9a18a1b83f5a` |
+|  |  | Contours follow the standing-wave shape of string modes 1-3, whose sign alternates over an eight-bar period, rounded to scale positions. |  |  |  |  |  |  |
+| 243 | `sa_interference_rhythm` | Interference rhythm | 1 | spectral | lead | - | superposition of periodic pulse trains; original implementation | `4f8a75e82d91` |
+|  |  | The resultant rhythm of two pulse trains with coprime periods; coincidences are accented on the chord root. |  |  |  |  |  |  |
+| 244 | `sa_beat_accents` | Beat-frequency accents | 1 | spectral | lead | - | beats of two close tones (Fletcher and Rossing 1998); original implementation | `abc5095af0d8` |
+|  |  | Dynamics follow the beating envelope of the chord root and a copy detuned by a few cents, at the actual tempo. |  |  |  |  |  |  |
+| 245 | `mp_additive_process` | Additive process (staged) | 1 | minimalism | lead | - | additive process (generic process technique); original implementation | `87b71b6ee5ce` |
+|  |  | A seeded cell of four to six notes grows one note per stage, each stage played twice, then repeats in full. |  |  |  |  |  |  |
+| 246 | `mp_subtractive_process` | Subtractive process | 1 | minimalism | lead | - | subtractive process (generic process technique); original implementation | `189cc1ff79b7` |
+|  |  | A one-bar cell loses one note per bar (replaced by a rest) in a seeded order, restarting full every N bars. |  |  |  |  |  |  |
+| 247 | `mp_phase_shift` | Gradual phase shift | 1 | minimalism | lead | - | gradual phase shifting (generic process technique; beat-class view after Cohn 1992); original implementation | `c18f36e42ad3` |
+|  |  | Two copies of a one-bar cell; the upper copy alternates locked bars and drift bars in which it gains one slot, cycling through every offset. |  |  |  |  |  |  |
+| 248 | `mp_rhythmic_permutation` | Rhythmic permutation | 1 | minimalism | lead | - | permutation of durations (generic process technique); original implementation | `20a5d9c053f3` |
+|  |  | The same pitches every bar while the bar's durations step through their lexicographic permutations. |  |  |  |  |  |  |
+| 249 | `mp_register_accumulation` | Register accumulation | 1 | minimalism | lead | - | accumulation of layers (generic process technique); original implementation | `c69ace9ca203` |
+|  |  | A fixed one-bar line gains one parallel copy two scale steps higher per bar, up to four layers. |  |  |  |  |  |  |
+| 250 | `af_rondo` | Rondo | 1 | form | lead | - | rondo form (refrain and episodes); original implementation | `dd298f50de6c` |
+|  |  | A one-bar refrain returns every other bar and at the end; two contrasting episodes in a higher band alternate between its returns. |  |  |  |  |  |  |
+| 251 | `af_variation_set` | Variation set | 1 | form | lead | - | theme and variations; original implementation | `f8035793f706` |
+|  |  | A one-bar theme, then exact variations (inversion, retrograde, transposition, ornamentation) in turn, and the theme again at the end. |  |  |  |  |  |  |
+| 252 | `af_arch` | Arch form | 1 | form | lead | - | arch form (palindromic section order); original implementation | `54d07562487e` |
+|  |  | Sections mirror around the centre (A B C ... C B A): each bar equals its mirror bar. |  |  |  |  |  |  |
+| 253 | `af_sonata` | Sonata-inspired form | 1 | form | lead | - | sonata-inspired exposition / development / recapitulation (cf. Caplin 1998), simplified; original implementation | `1f9616dc4b32` |
+|  |  | Exposition (theme, second theme four steps higher), development (sequenced fragments of the theme), recapitulation (both themes at home). |  |  |  |  |  |  |
+| 254 | `af_passacaglia` | Passacaglia | 1 | form | lead | - | passacaglia over a ground; original implementation | `4f75700d683a` |
+|  |  | A one-bar ground repeats in the low register while an upper voice gains one note per bar; the opening upper voice returns at the end. |  |  |  |  |  |  |
+| 255 | `af_ground_bass` | Ground bass development | 1 | form | bass | - | ground bass with progressive division; original implementation | `7aa0d64d49ae` |
+|  |  | A one-bar ground whose notes are divided progressively (neighbour figures) while every ground onset is kept; the plain ground returns at the end. |  |  |  |  |  |  |
+| 256 | `ne_piecewise_target` | Piecewise energy target | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `e212f694fab9` |
+|  |  | Density, dynamics and register follow a piecewise-linear energy target through four seeded levels. |  |  |  |  |  |  |
+| 257 | `ne_density_staging` | Density staging | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `d26c1d516be2` |
+|  |  | Three or four equal stages of rising note density at constant dynamics and register. |  |  |  |  |  |  |
+| 258 | `ne_delayed_climax` | Delayed climax | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `ee155a4f0b4f` |
+|  |  | Energy rises slowly to a single peak at 75-85 % of the span, then falls quickly. |  |  |  |  |  |  |
+| 259 | `ne_multiple_climaxes` | Multiple climaxes | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `9b70cacdad30` |
+|  |  | Two or three energy peaks separated by dips, each peak higher than the previous one. |  |  |  |  |  |  |
+| 260 | `ne_controlled_release` | Controlled release | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `c7cc788b9805` |
+|  |  | High energy held, then released linearly to a quiet, sparse, low ending. |  |  |  |  |  |  |
 
 ## Counts by category
 
@@ -496,14 +538,16 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - chaos: 12
 - counterpoint: 8
 - drums: 13
+- energy: 5
 - expectation: 5
+- form: 6
 - fractal: 3
 - graph: 5
 - groove: 7
 - lsystem: 5
 - math: 2
 - melody: 7
-- minimalism: 2
+- minimalism: 7
 - motif: 18
 - phrase: 11
 - progression: 8
@@ -511,7 +555,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - search: 1
 - sequence: 24
 - serial: 4
-- spectral: 2
+- spectral: 7
 - stochastic: 14
 - technique: 2
 - texture: 2
@@ -519,4 +563,4 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - transition: 1
 - voice_leading: 6
 
-Total: 239 strategies.
+Total: 260 strategies.

@@ -2652,6 +2652,48 @@
       "informs": [
         "MG-274"
       ]
+    },
+    {
+      "id": "S112",
+      "category": "math-stochastic",
+      "title": "Normal Vibration Frequencies of a Stiff Piano String",
+      "authors": "Harvey Fletcher",
+      "year": "1964",
+      "venue": "The Journal of the Acoustical Society of America 36(1):203-209",
+      "doi": "10.1121/1.1918933",
+      "url": "https://doi.org/10.1121/1.1918933",
+      "access_date": "2026-11-30",
+      "verification_level": "bibliographic record",
+      "verified_via": "https://api.crossref.org/works/10.1121/1.1918933",
+      "claim": "Partial frequencies of a stiff string deviate upward from the harmonic series; standard attribution of f_n = n f0 sqrt(1 + B n^2) with inharmonicity coefficient B.",
+      "locator": "Crossref record; article text not read",
+      "limitations": "Bibliographic record only; MG-242 uses the formula as an idealisation with three original B values, not measured from any instrument.",
+      "provenance_license": "Acoustical Society of America copyright; formula implemented independently, nothing reproduced.",
+      "decision": "MG-242 sa_inharmonic_partials; tests check B = 0 equals the harmonic series and stiff partials against an independent recomputation.",
+      "informs": [
+        "MG-242"
+      ]
+    },
+    {
+      "id": "S113",
+      "category": "math-stochastic",
+      "title": "The Physics of Musical Instruments (2nd edition)",
+      "authors": "Neville H. Fletcher; Thomas D. Rossing",
+      "year": "1998",
+      "venue": "Springer New York, ISBN 978-0-387-21603-4 (electronic)",
+      "doi": "10.1007/978-0-387-21603-4",
+      "url": "https://doi.org/10.1007/978-0-387-21603-4",
+      "access_date": "2026-11-30",
+      "verification_level": "bibliographic record",
+      "verified_via": "https://api.crossref.org/works/10.1007/978-0-387-21603-4",
+      "claim": "Textbook treatment of vibrating strings (normal modes sin(n pi x / L), harmonic series) and of beats between close tones; standard attribution.",
+      "locator": "Crossref record; book text not read",
+      "limitations": "Bibliographic record only; MG-242 uses idealised fixed-fixed string modes, a 1/n amplitude envelope for ranking and the beat envelope of two equal-amplitude sinusoids; no instrument or perceptual claim.",
+      "provenance_license": "Springer copyright; nothing reproduced.",
+      "decision": "MG-242 sa_partial_ranking, sa_modal_contour, sa_beat_accents; tests check equal-temperament constants, mode shapes and beat frequency against independent formulas.",
+      "informs": [
+        "MG-242"
+      ]
     }
   ],
   "feature_map": {
@@ -3333,7 +3375,9 @@
     "MG-242": {
       "sources": [
         "S055",
-        "S057"
+        "S057",
+        "S112",
+        "S113"
       ]
     },
     "MG-243": {

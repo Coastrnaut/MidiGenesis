@@ -20,7 +20,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-111 verified sources; 139 features mapped to sources and
+113 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -569,7 +569,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-241
 
 
-### Stochastic and mathematical generation (22)
+### Stochastic and mathematical generation (24)
 
 **S052** Iannis Xenakis (1992). *Formalized Music: Thought and Mathematics in Composition (revised edition)*. Pendragon Press, ISBN 0-945193-24-6. No DOI; <https://is.jamu.cz/publication/9354?lang=en>. Accessed 2026-11-30; verification: bibliographic record (Library catalogue records via search).
 
@@ -746,6 +746,22 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Provenance / licence: Elsevier copyright; nothing reproduced.
 - Decision: MG-241 sp_duration_conditioned: chord tones 2-4 half beats (weights 3, 1, 2), non-chord tones one half beat by step.
 - Informs: MG-241
+
+**S112** Harvey Fletcher (1964). *Normal Vibration Frequencies of a Stiff Piano String*. The Journal of the Acoustical Society of America 36(1):203-209. DOI 10.1121/1.1918933; <https://doi.org/10.1121/1.1918933>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1121/1.1918933).
+
+- Claim (Crossref record; article text not read): Partial frequencies of a stiff string deviate upward from the harmonic series; standard attribution of f_n = n f0 sqrt(1 + B n^2) with inharmonicity coefficient B.
+- Limitations / opposing findings: Bibliographic record only; MG-242 uses the formula as an idealisation with three original B values, not measured from any instrument.
+- Provenance / licence: Acoustical Society of America copyright; formula implemented independently, nothing reproduced.
+- Decision: MG-242 sa_inharmonic_partials; tests check B = 0 equals the harmonic series and stiff partials against an independent recomputation.
+- Informs: MG-242
+
+**S113** Neville H. Fletcher; Thomas D. Rossing (1998). *The Physics of Musical Instruments (2nd edition)*. Springer New York, ISBN 978-0-387-21603-4 (electronic). DOI 10.1007/978-0-387-21603-4; <https://doi.org/10.1007/978-0-387-21603-4>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1007/978-0-387-21603-4).
+
+- Claim (Crossref record; book text not read): Textbook treatment of vibrating strings (normal modes sin(n pi x / L), harmonic series) and of beats between close tones; standard attribution.
+- Limitations / opposing findings: Bibliographic record only; MG-242 uses idealised fixed-fixed string modes, a 1/n amplitude envelope for ranking and the beat envelope of two equal-amplitude sinusoids; no instrument or perceptual claim.
+- Provenance / licence: Springer copyright; nothing reproduced.
+- Decision: MG-242 sa_partial_ranking, sa_modal_contour, sa_beat_accents; tests check equal-temperament constants, mode shapes and beat frequency against independent formulas.
+- Informs: MG-242
 
 
 ### Orchestration and texture (2)
@@ -1083,7 +1099,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-239 | S054, S056, S057, S095, S096, S097, S098, S099, S100 |
 | MG-240 | S053, S101, S102, S103, S104, S105 |
 | MG-241 | S045, S046, S052, S055, S106, S107, S108, S109 |
-| MG-242 | S055, S057 |
+| MG-242 | S055, S057, S112, S113 |
 | MG-243 | S021, S058, S059 |
 | MG-244 | S009, S011, S017, S053, S058, S059, S062 |
 | MG-245 | S003, S007, S009, S010, S011, S062 |
