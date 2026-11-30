@@ -1,0 +1,15 @@
+MGL 1
+// MG-204 theorist fixture (original material). G major, PPQ 96, 4/4: one bar = 384 ticks.
+// Planted harmony events (bar: chord): 2 B7 -> 3 Em (secondary dominant V7/vi, resolves), 4 Cm (borrowed iv),
+// 5 D -> 6 C (dominant to predominant retrogression), 7 Ab (non-diatonic bII), section B is 6 bars over a 4-bar
+// progression with an authentic cadence goal (missed at the section end), and the piece ends on C (IV), not the tonic.
+COMPOSITION "Theorist fixture"
+PPQ 96
+TEMPO 90
+KEY G_MAJOR
+METER 4/4
+SECTION A 8 BARS { HARMONY verse }
+SECTION B 6 BARS { HARMONY close }
+HARMONY verse { G | B7 | Em | Cm | D | C | Ab | D }
+HARMONY close { IV | IV | V | I ; CADENCE AUTHENTIC }
+TRACK PADS { ENGINE pad_voice_led; ROLE pad }

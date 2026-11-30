@@ -53,6 +53,13 @@ add_test(NAME mcp.stdio_usage
             -DSERVER_ARGS=--no-such-flag -DEXPECT_EXIT=2 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 
+# MG-202+: Qt-free orchestration check (composition state and roles), built and run in every preset.
+add_executable(orchestration_core_check core_standalone/orchestration_check.cpp)
+target_link_libraries(orchestration_core_check PRIVATE mg_core)
+mg_apply_flags(orchestration_core_check)
+add_test(NAME core.orchestration_standalone COMMAND orchestration_core_check)
+set_tests_properties(core.orchestration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "orchestration_check: OK")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)

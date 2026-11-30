@@ -1,0 +1,122 @@
+// Qt-free orchestration check (MG-202+): links only mg_core and runs in every preset including the core-only one,
+// proving the orchestration module keeps the MG-009 / ADR 0003 boundary. Each orchestration feature appends a step.
+#include <cstdio>
+#include <string>
+
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lead_composer.h"
+#include "midigenesis/orchestration/melody_specialist.h"
+#include "midigenesis/orchestration/state.h"
+#include "midigenesis/orchestration/theorist.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+const char* kPlan = "MGL 1\nCOMPOSITION \"Core check\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
+                    "SECTION A 2 BARS\nHARMONY { C | G }\nTHEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\n"
+                    "TRACK MEL { ROLE lead; THEME T }\nTRACK BASS { ENGINE bass_octave; ROLE bass }\n";
+
+mg::mgl::TxOp program(int p) {
+    mg::mgl::TxOp o;
+    o.kind = mg::mgl::TxOpKind::AdjustTrack;
+    o.track = "BASS";
+    o.program = p;
+    return o;
+}
+}  // namespace
+
+int main() {
+    namespace orch = mg::orch;
+    auto parsed = mg::mgl::parseText(kPlan);
+    CHECK(parsed.ok());
+    mg::mgl::Project p;
+    p.plan = *parsed.document;
+    auto c = mg::mgl::compile(p.plan);
+    CHECK(c.ok());
+    p.score = *c.composition;
+
+    // MG-202: stage/approve, stale refusal, lock refusal
+    auto created = orch::CompositionState::create(p);
+    CHECK(created.ok());
+    auto& st = *created.state;
+    auto s1 = st.current();
+    auto a = orch::requestOn(*s1, "lead_composer", orch::ChangeKind::Transaction);
+    a.transaction.ops = {program(40)};
+    auto b = a;
+    b.transaction.ops = {program(41)};
+    auto pa = st.stage(a);
+    auto pb = st.stage(b);
+    CHECK(pa.ok() && pb.ok());
+    CHECK(st.current() == s1);  // nothing applied before approval
+    CHECK(st.approve({pa.pending->id, pa.pending->baseRevision, "user"}).ok());
+    CHECK(st.approve({pb.pending->id, pb.pending->baseRevision, "user"}).error.code == "orch.state.stale");
+    CHECK(st.current()->sequence == 2);
+    auto lock = orch::requestOn(*st.current(), "user", orch::ChangeKind::LockUpdate);
+    orch::LockEdit e;
+    e.target = orch::LockTarget::Track;
+    e.name = "BASS";
+    lock.lockEdits = {e};
+    auto pl = st.stage(lock);
+    CHECK(pl.ok());
+    CHECK(st.approve({pl.pending->id, pl.pending->baseRevision, "user"}).ok());
+    auto locked = orch::requestOn(*st.current(), "lead_composer", orch::ChangeKind::Transaction);
+    locked.transaction.ops = {program(42)};
+    CHECK(!st.stage(locked).ok());
+    CHECK(st.history().size() == 3);
+
+    // MG-203: the lead composer plans offline, the plan compiles and is staged through a fresh state
+    {
+        orch::CompositionBrief brief;
+        brief.genre = "synthwave";
+        brief.durationSeconds = 120;
+        auto lead = orch::planComposition(brief);
+        CHECK(lead.ok());
+        CHECK(lead.plan->provenance.source == orch::ProvenanceSource::Offline);
+        CHECK(mg::mgl::compile(lead.plan->plan).ok());
+        auto fresh = orch::CompositionState::create(p);
+        CHECK(fresh.ok());
+        auto staged = fresh.state->stage(orch::leadProposal(*lead.plan, *fresh.state->current()));
+        CHECK(staged.ok());
+        CHECK(fresh.state->approve({staged.pending->id, staged.pending->baseRevision, "user"}).ok());
+        for (const auto& chk : orch::checkIntent(fresh.state->current()->project.plan, lead.plan->leadConstraints, lead.plan->genre))
+            CHECK(chk.status != orch::CheckStatus::Violated);
+    }
+
+    // MG-204: the theorist links every finding to a score chord; its proposal (if any) stages
+    {
+        auto fresh = orch::CompositionState::create(p);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        const auto review = orch::reviewHarmony(*snap);
+        CHECK(review.chords.size() == snap->project.score.chords.size());
+        for (const auto& f : review.findings) {
+            CHECK(f.chordIndex < snap->project.score.chords.size());
+            CHECK(f.chord == snap->project.score.chords[f.chordIndex].symbol);
+            CHECK(f.explanation.find(f.chord) != std::string::npos);
+        }
+        if (auto prop = orch::theoristProposal(review, *snap)) CHECK(fresh.state->stage(*prop).ok());
+    }
+
+    // MG-205: hook candidates stay in range; a revision preserves its head motif
+    {
+        orch::MelodyRequest req;
+        req.key = mg::KeySignature{0, "major"};
+        req.low = 60;
+        req.high = 79;
+        auto hooks = orch::generateHooks(req);
+        CHECK(hooks.ok() && !hooks.candidates.empty());
+        for (const auto& m : hooks.candidates)
+            for (const auto& n : m.notes) CHECK(n.pitch && *n.pitch >= 60 && *n.pitch <= 79);
+        orch::RevisionConstraints rc;
+        rc.preserveHead = 2;
+        rc.endOnTonic = true;
+        auto rev = orch::reviseTheme(hooks.candidates.front().notes, rc, req);
+        CHECK(rev.ok());
+        for (const auto& m : rev.candidates) CHECK(orch::headPreserved(hooks.candidates.front().notes, m.notes, 2));
+    }
+
+    std::printf("orchestration_check: OK\n");
+    return 0;
+}

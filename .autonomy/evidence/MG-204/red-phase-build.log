@@ -1,0 +1,19 @@
+﻿revision 2438931f35030aecb49e9d1a53c6c09d5dc6085a + working tree (MG-204 red phase: theorist.h contract, test_orch_theorist, theorist fixture and the theorist step of orchestration_check before implementation)
+> cmake --build --preset windows-msvc-debug --target test_orch_theorist orchestration_core_check
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a57c2f0b3686466cf\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a57c2f0b3686466cf/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_theorist
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a57c2f0b3686466cf/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a57c2f0b3686466cf/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_orch_theorist.cpp
+  Generating Code...
+test_orch_theorist.obj : error LNK2019: unresolved external symbol "struct mg::orch::TheoryReview __cdecl mg::orch::reviewHarmony(struct mg::orch::Snapshot const &,struct mg::orch::TheoryOptions const &,struct mg::orch::RoleContext const &)" (?reviewHarmony@orch@mg@@YA?AUTheoryReview@12@AEBUSnapshot@12@AEBUTheoryOptions@12@AEBURoleContext@12@@Z) referenced in function "private: void __cdecl TestOrchTheorist::everyFindingLinkedToBarAndChord(void)" (?everyFindingLinkedToBarAndChord@TestOrchTheorist@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a57c2f0b3686466cf\build\windows-msvc\tests\test_orch_theorist.vcxproj]
+test_orch_theorist.obj : error LNK2019: unresolved external symbol "class std::optional<struct mg::orch::ChangeRequest> __cdecl mg::orch::theoristProposal(struct mg::orch::TheoryReview const &,struct mg::orch::Snapshot const &)" (?theoristProposal@orch@mg@@YA?AV?$optional@UChangeRequest@orch@mg@@@std@@AEBUTheoryReview@12@AEBUSnapshot@12@@Z) referenced in function "private: void __cdecl TestOrchTheorist::cleanProgression(void)" (?cleanProgression@TestOrchTheorist@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a57c2f0b3686466cf\build\windows-msvc\tests\test_orch_theorist.vcxproj]
+test_orch_theorist.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl mg::orch::theoryReviewToJson(struct mg::orch::TheoryReview const &)" (?theoryReviewToJson@orch@mg@@YA?AVJson@2@AEBUTheoryReview@12@@Z) referenced in function "private: void __cdecl TestOrchTheorist::deterministicAndJson(void)" (?deterministicAndJson@TestOrchTheorist@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a57c2f0b3686466cf\build\windows-msvc\tests\test_orch_theorist.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a57c2f0b3686466cf\build\windows-msvc\Debug\test_orch_theorist.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a57c2f0b3686466cf\build\windows-msvc\tests\test_orch_theorist.vcxproj]
+exit code: 1

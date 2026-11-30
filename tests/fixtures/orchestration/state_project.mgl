@@ -1,0 +1,16 @@
+MGL 1
+// MG-202 composition state fixture (original material): two sections, a harmony, a theme, a phrase,
+// a theme track, a phrase track and an engine track. PPQ 96, 4/4: one bar = 384 ticks.
+COMPOSITION "State fixture"
+PPQ 96
+TEMPO 96
+KEY G_MAJOR
+METER 4/4
+SECTION VERSE 2 BARS { ENERGY 0.4 }
+SECTION CHORUS 2 BARS { ENERGY 0.8 }
+HARMONY { G | Em | C | D }
+THEME HOOK { MOTIF G4 B4 D5 R; RHYTHM 1/4 1/4 1/4 1/4 }
+PHRASE ANSWER { HOOK TRANSPOSE 2; HOOK RETROGRADE }
+TRACK MEL { ROLE lead; THEME HOOK; CHANNEL 1; PROGRAM 0 }
+TRACK ALT { ROLE lead; THEME ANSWER; CHANNEL 3; PROGRAM 73; SECTIONS CHORUS }
+TRACK BASS { ENGINE bass_octave; ROLE bass; REGISTER G1..G2 }
