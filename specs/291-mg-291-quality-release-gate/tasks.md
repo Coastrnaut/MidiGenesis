@@ -48,3 +48,8 @@ T001 -> T002/T003 [P] -> T004 -> T005 -> T006 -> T008 -> T010 -> T007 (final rep
 ## Implementation strategy
 
 MVP = run + check with the static scans; then the full recorded run and the human-evidence section.
+
+## Amendment (lead, 2026-11-30)
+
+- [x] T900 Report H1/H2 as `not required` per owner decision; allow that status only for them
+- [x] T901 Run the stale-test and live-probe checks only in the release check, not in the default CTest

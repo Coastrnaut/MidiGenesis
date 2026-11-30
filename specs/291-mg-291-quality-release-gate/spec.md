@@ -146,3 +146,12 @@ decision rule and the evidence file the gate reads.
 - Thresholds for human evidence reuse the preregistration (v1 frozen, v2 draft); usability thresholds are a
   documented default, reversible by the owner.
 - Non-goals: running the human study, enabling providers, building installers, DAW testing.
+
+## Amendment (lead, 2026-11-30)
+
+- Owner decision: no study or usability sessions with participants will be run. Owner criteria H1 and H2 are reported as
+  `not required` with that reason; every other owner criterion stays `blocked` or `owner review` and is never passed by
+  automation.
+- The default CTest `governance.quality_gate` checks the committed report's internal consistency only, so adding tests in
+  later features does not break ordinary runs. The release check (`quality_gate.py check --build-dir ... --probe ...`)
+  additionally requires every registered test in the recorded run and recomputes the live counts.

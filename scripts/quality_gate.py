@@ -77,6 +77,11 @@ AUTOMATIC = [
     ("T11", "No tracked secrets or credential files", ["policy.repo_hygiene", "policy.secret_scan_negative"]),
 ]
 TARGETS = {"metrics": 100, "role_profiles": 20}
+# Owner decisions recorded in the ledger (2026-11-30): no study or sessions with participants will be run.
+NOT_REQUIRED = {
+    "H1": "Owner decision 2026-11-30: no study with human participants will be run (not required).",
+    "H2": "Owner decision 2026-11-30: no usability sessions with participants will be run (not required).",
+}
 
 OWNER = [
     ("H1", "Blinded listening study (preregistered, owner-run)",
@@ -346,7 +351,9 @@ def owner_criteria(root):
     for cid, title, waits, ev, unblock in OWNER:
         status, note = "blocked", "no owner evidence"
         p = root / ev
-        if cid == "H1":
+        if cid in NOT_REQUIRED:
+            status, note = "not required", NOT_REQUIRED[cid]
+        elif cid == "H1":
             try:
                 st = json.loads(p.read_text(encoding="utf-8")).get("status")
             except (OSError, ValueError):
@@ -449,8 +456,9 @@ def check_report(rep, root, build_dir, config, probe_exe):
     if len(rep.get("criteria", [])) != len(crit) or len(rep.get("owner_criteria", [])) != len(owners):
         errs.append("ERROR criteria: duplicate ids")
     for cid, c in owners.items():
-        if c.get("status") not in ("blocked", "owner review"):
-            errs.append(f"ERROR {cid}: owner criterion status must be 'blocked' or 'owner review', never {c.get('status')!r}")
+        allowed = ("blocked", "owner review") + (("not required",) if cid in NOT_REQUIRED else ())
+        if c.get("status") not in allowed:
+            errs.append(f"ERROR {cid}: owner criterion status must be one of {allowed}, never {c.get('status')!r}")
     tech = "pass" if crit and all(c.get("status") == "pass" for c in crit.values()) else "fail"
     if rep.get("technical_gate") != tech:
         errs.append(f"ERROR technical_gate: inconsistent with the criteria (expected {tech})")
