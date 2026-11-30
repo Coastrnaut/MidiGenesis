@@ -26,8 +26,14 @@ struct RoleProfile {
     std::vector<std::string> outputs;  // e.g. "plan_revision proposal", "bar-level review"
     bool proposesChanges = false;      // produces MG-202 change requests
     bool mayUseProvider = false;       // may consult an enabled provider (always optional)
+    // MG-218 role contract: session stage (plan | analysis | proposal | critique | revision | review | coordination),
+    // what the role reads, and what it never does / its bounds.
+    std::string stage;
+    std::vector<std::string> inputs;
+    std::vector<std::string> limits;
 };
-const std::vector<RoleProfile>& builtinRoleProfiles();  // lead_composer, music_theorist, melody_specialist
+// MG-218: the 20 documented role contracts (MG-203..MG-217 roles, the analysts, the reviewer and the coordinator).
+const std::vector<RoleProfile>& builtinRoleProfiles();
 const RoleProfile* findRoleProfile(std::string_view id);
 
 struct ProviderBudget {

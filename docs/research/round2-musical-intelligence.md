@@ -358,3 +358,10 @@ article text was read; equations are mathematics and were implemented independen
   (default: registry advisory bands of the critic's metrics) drops beyond the user's tolerance; variants are ranked by
   MG-274 Pareto fronts. Locked, protected and track-wide targets are skipped with reasons. No external source is
   needed for the revision policy (register entry for MG-217); MG-274 cites S111.
+- **MG-218 Agent coordination**: 20 documented role contracts (stage, responsibilities, inputs, outputs, limits); the
+  new harmonic analyst, rhythmic analyst and mix/texture reviewer are backed by the existing MG-204/206, MG-207/209 and
+  MG-208/211 symbolic reviews (no audio, no mix claims). A deterministic coordinator runs roles in stage order over the
+  MG-202 state; the reviewer merges by dry-run footprints (first wins, invalid rejected) and only stages; stale
+  proposals untouched by an approved change are re-staged. Budgets bound steps, provider calls, tokens, proposals and
+  findings; the run log is bounded and redacted. Parallel analysis runs offline; provider calls stay sequential,
+  following the tool-use guidance of disabling parallel tool use initially (S069). The rules are internal policy.
