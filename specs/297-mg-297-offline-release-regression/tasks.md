@@ -40,9 +40,9 @@
 ## Phase 6: Polish
 
 - [X] T014 [P] Document usage, outputs and limits in `docs/release/offline-regression.md`; add an implementation note to `docs/research/round2-musical-intelligence.md`
-- [ ] T015 Build Debug+Release, run `ctest --preset windows-msvc-release -R "offline_probe|evidence_map|offline_smoke"`, core build + `ctest --preset windows-msvc-core-debug -R "offline_probe|evidence_map"`; save logs to `.autonomy/evidence/MG-297/`
-- [ ] T016 Run the full regression once; keep its raw logs under `.autonomy/evidence/MG-297/<run-id>/` (FR-011)
-- [ ] T017 Repository hygiene: no user-profile paths in tracked files, /W4 /WX unaffected, scoped commits
+- [X] T015 Build Debug+Release, run `ctest --preset windows-msvc-release -R "offline_probe|evidence_map|offline_smoke"`, core build + `ctest --preset windows-msvc-core-debug -R "offline_probe|evidence_map"`; save logs to `.autonomy/evidence/MG-297/`
+- [X] T016 Run the full regression once; keep its raw logs under `.autonomy/evidence/MG-297/<run-id>/` (FR-011)
+- [X] T017 Repository hygiene: no user-profile paths in tracked files, /W4 /WX unaffected, scoped commits
 
 ## Dependencies
 
@@ -51,3 +51,7 @@ T001 → T002/T003 (parallel) → T004 → T005 → US2 (T006..T010) and US3 (T0
 ## Implementation strategy
 
 MVP: US2 + US3 (fast, default-CTest tooling); then US1 orchestrator and the one full run.
+
+## Phase 7: Convergence
+
+- [X] T018 Document in docs/release/offline-regression.md that very short commands may get a single sample and that per-command sample counts are in offline-smoke.json, per US2/AC1 (partial)

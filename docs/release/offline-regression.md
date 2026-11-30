@@ -49,7 +49,10 @@ The verdict `offline` needs every command to exit as expected with samples > 0, 
 attempts.
 
 **Limit**: polling can miss a connection opened and closed entirely between two samples outside the proxy path.
-The 5 ms period and the proxy sink reduce this blind spot; they do not remove it. In-process transport counters
+The 5 ms period and the proxy sink reduce this blind spot; they do not remove it. Commands that finish in a few
+milliseconds (`--version`, `catalog`, `validate`) are often observed in a single sample; each command's sample
+count is recorded in `offline-smoke.json` (`samples`) so the strength of the observation is visible, and longer
+commands (MCP session, studio, export) are sampled tens to hundreds of times. In-process transport counters
 (MG-292) can be added as a further signal once merged.
 
 ## Evidence map
