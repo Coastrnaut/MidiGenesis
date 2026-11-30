@@ -416,3 +416,26 @@ article text was read; equations are mathematics and were implemented independen
   and the CLI.
 - **Limits:** no audio preview of strategies in the panel (MIDI export and the existing transport cover listening by
   the user); no perceptual or quality claim.
+
+- **MG-218 Agent coordination**: 20 documented role contracts (stage, responsibilities, inputs, outputs, limits); the
+  new harmonic analyst, rhythmic analyst and mix/texture reviewer are backed by the existing MG-204/206, MG-207/209 and
+  MG-208/211 symbolic reviews (no audio, no mix claims). A deterministic coordinator runs roles in stage order over the
+  MG-202 state; the reviewer merges by dry-run footprints (first wins, invalid rejected) and only stages; stale
+  proposals untouched by an approved change are re-staged. Budgets bound steps, provider calls, tokens, proposals and
+  findings; the run log is bounded and redacted. Parallel analysis runs offline; provider calls stay sequential,
+  following the tool-use guidance of disabling parallel tool use initially (S069). The rules are internal policy.
+- **MG-219 Critique iteration**: bounded critique -> revise rounds on a private copy (MG-216 critic, MG-217 minimal
+  patches); a round is accepted only when the measured finding load (sum of |deviation|) drops by the margin without
+  more findings, otherwise it rolls back; stops at the round limit, stagnation, no finding or candidate, provider or
+  time budget, or cancellation. Every round is traceable (before/after revisions and measurements) and any accepted
+  round is a reproducible rollback proposal through MG-202. The internal critic is a feedback mechanism, not a
+  self-certified judgment (S036); accepted rounds are candidates for audition, not quality claims (S063).
+- **MG-220 Context compression**: deterministic symbolic summaries (bar features per bar, per run of identical bars or
+  per section, section anchors, motif library, track summaries) within a byte budget; every lock and reference id is
+  kept or the summary is refused; role-needed classes are kept and only unneeded optional classes are dropped; exact
+  notes are retrieved on demand. Token budgets use a labelled four-bytes-per-token estimate while accounting relies on
+  reported usage (S071) and no price constants are shipped (S074).
+- **MG-221 Composer session UI**: studio dock over the MG-218 coordinator (session from a brief or the MGL plan, plan,
+  findings, proposals with footprints and decisions, run log, budgets, approve/reject through MG-202 with one undo step,
+  cancel); offline by default, provider use only after MG-171 consent, mock providers labelled as protocol tests.
+  No external source is needed (internal presentation, per the register map).

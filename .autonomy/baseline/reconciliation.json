@@ -26,7 +26,7 @@
       "pass": 134
     },
     "count": 136,
-    "snapshot": "31083c80ed2ce8b3f27dfe60a9e9515bd590953e"
+    "snapshot": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8"
   },
   "real_validation": [
     {
@@ -34,12 +34,6 @@
       "note": "Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
       "scope": "real rendered audio comparison",
       "state": "pending"
-    },
-    {
-      "id": "MG-098",
-      "note": "FluidSynth (LGPL-2.1+) not installed/approved and no approved SoundFont; oscillator fallback in use",
-      "scope": "approved SoundFont + FluidSynth",
-      "state": "blocked"
     },
     {
       "id": "MG-099",
@@ -70,12 +64,6 @@
       "note": "Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.",
       "scope": "real overnight campaign",
       "state": "pending"
-    },
-    {
-      "id": "MG-130",
-      "note": "No VisualCore or projectM installation; real integration not performed.",
-      "scope": "real VisualCore/projectM integration",
-      "state": "blocked"
     },
     {
       "id": "MG-135",

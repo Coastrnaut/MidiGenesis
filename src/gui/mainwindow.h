@@ -11,6 +11,7 @@
 #include "midigenesis/qt/extensions.h"
 #include "midigenesis/qt/playback.h"
 
+#include "composer_session.h"
 #include "document.h"
 #include "editors.h"
 #include "mgl_editor.h"
@@ -59,6 +60,8 @@ public:
     MglEditorPanel* mglEditor() { return mgl_; }  // MG-162 "MGL plan" dock
     EvaluationPanel* evaluation() { return evaluation_; }  // MG-276
     GeneratorBrowserPanel* generatorBrowser() { return generators_; }  // MG-256 "Generators" dock
+
+    ComposerSessionPanel* composerSession() { return session_; }  // MG-221 "Composer session" dock
     qt::PreviewPlayer* player() { return player_; }
     InstrumentPreviewPanel* instrumentPreview() { return instrumentPreview_; }  // MG-294
     void togglePlayback();
@@ -120,6 +123,8 @@ private:
     ModelManager* models_;
     EvaluationPanel* evaluation_ = nullptr;
     GeneratorBrowserPanel* generators_ = nullptr;
+
+    ComposerSessionPanel* session_ = nullptr;
     std::unique_ptr<qt::LibraryDb> library_;
     LibraryPanel* libraryPanel_ = nullptr;
     MglEditorPanel* mgl_ = nullptr;
