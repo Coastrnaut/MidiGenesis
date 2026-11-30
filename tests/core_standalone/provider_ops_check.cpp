@@ -6,6 +6,7 @@
 #include <string>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/resilience.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -67,10 +68,24 @@ int budgetStep() {
     CHECK(rl.calls() == 3 && br.ledger().totals().attempts == 3);
     return 0;
 }
+
+int resilienceStep() {
+    // MG-177: bounded backoff, no retry of authentication, remote fallback refused before sending.
+    const auto p = resilientRetryPolicy();
+    for (int n = 0; n <= 5; ++n) CHECK(backoffDelayMs(p, n) <= p.maxDelayMs);
+    CHECK(!decideRetry(p, makeFailure(FailureKind::Authentication, "c", "m", 401), 0).retry);
+    CHECK(decideRetry(p, makeFailure(FailureKind::Overloaded, "c", "m", 529), 0).retry);
+    ScriptedModelProvider primary("local", localCompatibleCapabilities(false), {ok()});
+    ScriptedModelProvider remote("remote", localCompatibleCapabilities(true), {ok()});
+    const auto r = sendWithVisibleFallback(primary, &remote, request());
+    CHECK(r.failure.kind == FailureKind::RemoteFallbackRefused && remote.calls() == 0 && primary.calls() == 0);
+    return 0;
+}
 }  // namespace
 
 int main() {
     if (int rc = budgetStep()) return rc;
+    if (int rc = resilienceStep()) return rc;
     std::printf("provider_ops_check: OK\n");
     return 0;
 }

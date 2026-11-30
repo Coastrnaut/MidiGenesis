@@ -7,6 +7,7 @@
 #include <QJsonObject>
 #include <QUrl>
 
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
 
@@ -127,6 +128,13 @@ mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, c
         else if (type == "billing_error") kind = FailureKind::SpendLimit;
         else if (type == "rate_limit_error") kind = FailureKind::RateLimited;
         if (detail.contains("spend_limit")) kind = FailureKind::SpendLimit;  // e.g. enforced_spend_limit_reached
+        // MG-177: a user-set spend limit answers 400 "You have reached your specified ... API usage limits"; a request
+        // too long for the context window is a typed context_exhausted failure (keyword heuristic, see research R1).
+        const QString errMessage = err["message"].toString();
+        if (status == 400 || status == 413) {
+            if (errMessage.trimmed().startsWith("You have reached your specified", Qt::CaseInsensitive)) kind = FailureKind::SpendLimit;
+            else if (mg::ai::looksLikeContextExhaustion(errMessage.toStdString())) kind = FailureKind::ContextExhausted;
+        }
         if (!type.isEmpty()) {
             code = "claude." + type.toStdString();
             message = "HTTP " + std::to_string(status) + " " + clip(type, 64) + ": " + clip(err["message"].toString());
@@ -140,7 +148,7 @@ mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, c
     if (ok && secs >= 0 && secs <= 3600) retryMs = secs * 1000;
     auto f = makeFailure(kind, code, message, status, kind == FailureKind::SpendLimit ? -1 : retryMs);
     const QByteArray sr = shouldRetry.trimmed().toLower();
-    if (kind != FailureKind::SpendLimit) {
+    if (kind != FailureKind::SpendLimit && kind != FailureKind::ContextExhausted) {
         if (sr == "false") f.retryable = false;
         else if (sr == "true") f.retryable = true;
     }
@@ -203,7 +211,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         r.requestId = headerRequestId.empty() ? bodyRequestId : headerRequestId;
         return scrub(std::move(r));
     }
-    auto out = parseMessagesResponse(res.body);
+    auto out = mg::ai::normalizeResponse(parseMessagesResponse(res.body));  // MG-177: context-window stop -> typed failure
     if (!headerRequestId.empty()) out.requestId = headerRequestId;
     out.providerName = name();
     out.providerKind = ProviderKind::Claude;
