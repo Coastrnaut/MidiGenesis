@@ -65,6 +65,7 @@ int usage() {
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
                  "  midigenesis reproduce generation_settings.json\n"
                  "  midigenesis catalog [ID]\n"
+                 "  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
@@ -334,6 +335,18 @@ int cmdReproduce(const Args& a) {
     return r.identical ? 0 : 5;
 }
 
+// MG-300: list the genre profiles accepted by `generate --preset` (id, family, metre, default tempo, name);
+// the last line is the total, which the documentation checker compares with the documented count.
+int cmdPresets(const Args& a) {
+    if (!a.positional.empty() || !a.opts.empty()) return usage();
+    const auto& profiles = gen::genreProfiles();
+    for (const auto& p : profiles)
+        std::cout << p.preset.id << "\t" << p.family << "\t" << p.meterNumerator << "/" << p.meterDenominator << "\t"
+                  << p.preset.tempoDefault << "\t" << p.preset.name << (p.historical ? "\thistorical" : "") << "\n";
+    std::cout << profiles.size() << " presets\n";
+    return 0;
+}
+
 int cmdCatalog(const Args& a) {
     const auto& reg = gen::GeneratorRegistry::builtin();
     if (a.positional.empty()) {
@@ -512,6 +525,7 @@ int main(int argc, char** argv) {
         if (cmd == "campaign") return cmdCampaign(a);
         if (cmd == "reproduce") return cmdReproduce(a);
         if (cmd == "catalog") return cmdCatalog(a);
+        if (cmd == "presets") return cmdPresets(a);
         if (cmd == "pipeline") return cmdPipeline(a);
         if (cmd == "strategies") return cmdStrategies(a);
         if (cmd == "preview") return cmdPreview(a);

@@ -7,7 +7,7 @@
 
 ## Step
 - `command`: argument list (POSIX split); `argv[0]` in {`midigenesis`, `midigenesis_mcp`}; otherwise defect `foreign-command`
-- `expect`: ordered list of patterns (`...` = any text); matched as subsequence of output lines (stdout then stderr, CRLF normalized, trailing spaces ignored)
+- `expect`: ordered list of patterns (`...` = any text); matched as subsequence of output lines (stdout then stderr, CRLF normalized, surrounding whitespace ignored)
 - `exit`: int (default 0)
 
 ## CountMarker
