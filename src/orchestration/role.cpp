@@ -32,6 +32,22 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"generate hooks and phrase arcs", "derive contrasting themes", "propose exact-note theme candidates",
           "revise themes under locks while preserving the motif"},
          {"theme candidates", "transaction proposal"}, true, true},
+        {"harmony_specialist", "Harmony specialist",
+         {"plan progressions from catalog harmonic maps", "set harmonic rhythm (one or two chords per bar)",
+          "check voicings of harmony tracks at every chord", "plan modulations and voicing styles", "keep every locked bar exactly"},
+         {"bar- and track-linked harmony review", "progression candidates", "transaction proposal", "plan_revision proposal"}, true, true},
+        {"rhythm_specialist", "Rhythm specialist",
+         {"weigh every bar on its own meter's grid", "profile density, syncopation and accents per track and bar",
+          "relate tracks rhythmically (coincidence, unison, interlock)", "propose distinct candidate rhythms per section"},
+         {"bar- and track-linked rhythm review", "candidate rhythms", "transaction proposal"}, true, true},
+        {"bass_specialist", "Bass specialist",
+         {"keep the bass inside its register", "sound chord tones at chord changes", "align bass onsets with the kick and avoid flams",
+          "avoid low-register collisions with other tracks", "keep locked bass patterns"},
+         {"bar- and track-linked bass review", "bass line candidates", "transaction proposal"}, true, true},
+        {"percussion_specialist", "Percussion specialist",
+         {"keep drum parts playable: GM channel 10, GM keys, grid timing, two hands and two feet", "create genre-sensitive grooves from the genre profiles",
+          "control density in hits per bar", "place fills at section ends"},
+         {"bar- and track-linked playability review", "groove candidates", "transaction proposal"}, true, true},
     };
     return profiles;
 }

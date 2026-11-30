@@ -1,0 +1,20 @@
+﻿revision f78f4e69cbbde89a43a3010aa60bf3066cce6405 + working tree (MG-208 red phase: bass_specialist.h contract, test_orch_bass and the bass step of orchestration_check before implementation)
+> cmake --build --preset windows-msvc-release --target test_orch_bass orchestration_core_check
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a21d7b05ceeb0dad6/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_orch_bass
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a21d7b05ceeb0dad6/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a21d7b05ceeb0dad6/tests/CMakeLists.txt
+  test_orch_bass.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+test_orch_bass.obj : error LNK2019: unresolved external symbol "struct mg::orch::BassReview __cdecl mg::orch::analyseBass(struct mg::orch::Snapshot const &,struct mg::orch::BassOptions const &,struct mg::orch::RoleContext const &)" (?analyseBass@orch@mg@@YA?AUBassReview@12@AEBUSnapshot@12@AEBUBassOptions@12@AEBURoleContext@12@@Z) referenced in function "private: void __cdecl TestOrchBass::cleanBassFullScores(void)" (?cleanBassFullScores@TestOrchBass@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\tests\test_orch_bass.vcxproj]
+test_orch_bass.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl mg::orch::bassReviewToJson(struct mg::orch::BassReview const &)" (?bassReviewToJson@orch@mg@@YA?AVJson@2@AEBUBassReview@12@@Z) referenced in function "private: void __cdecl TestOrchBass::providerCommentary(void)" (?providerCommentary@TestOrchBass@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\tests\test_orch_bass.vcxproj]
+test_orch_bass.obj : error LNK2019: unresolved external symbol "struct mg::orch::BassResult __cdecl mg::orch::proposeBassLines(struct mg::orch::Snapshot const &,struct mg::orch::BassRequest const &,struct mg::orch::RoleContext const &)" (?proposeBassLines@orch@mg@@YA?AUBassResult@12@AEBUSnapshot@12@AEBUBassRequest@12@AEBURoleContext@12@@Z) referenced in function "public: __cdecl `private: void __cdecl TestOrchBass::badRequests(void)'::`2'::<lambda_1>::operator()(struct mg::orch::BassRequest)const " (??R<lambda_1>@?1??badRequests@TestOrchBass@@AEAAXXZ@QEBA@UBassRequest@orch@mg@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\tests\test_orch_bass.vcxproj]
+test_orch_bass.obj : error LNK2019: unresolved external symbol "struct mg::orch::ChangeRequest __cdecl mg::orch::bassProposal(struct mg::orch::Snapshot const &,struct mg::orch::BassCandidate const &)" (?bassProposal@orch@mg@@YA?AUChangeRequest@12@AEBUSnapshot@12@AEBUBassCandidate@12@@Z) referenced in function "private: void __cdecl TestOrchBass::lockedPatternSurvives(void)" (?lockedPatternSurvives@TestOrchBass@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\tests\test_orch_bass.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\Release\test_orch_bass.exe : fatal error LNK1120: 4 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\tests\test_orch_bass.vcxproj]
+exit code 1

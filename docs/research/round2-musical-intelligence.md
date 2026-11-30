@@ -257,3 +257,31 @@ article text was read; equations are mathematics and were implemented independen
 - All four roles are Qt-free, deterministic and fully offline. A provider is optional, called once per budget with a
   symbolic payload; its answers are validated, and any problem falls back to the offline result. Mock providers are
   labelled as protocol tests, never as real models.
+
+## Specialist roles implementation notes (MG-206..MG-209)
+
+- **MG-206 Harmony specialist**: bar-, section- and track-linked harmony review (harmonic rhythm, key changes,
+  voicing checks of harmony-role tracks). Progression candidates come from the catalog MG-227 harmonic maps; locked
+  bars are kept; each candidate is dry-run on a private copy (chord revisions plus harmony-track regeneration) and
+  ranked by valid voicings. Modulations become plan revisions with pivot and V-I arrival. Voicing rule:
+  chord-tone completeness, root, upper spacing within an octave, register. Sources: S002 (perceptual derivation of
+  voice-leading rules), S014 (voice-leading distance), S016 (key and harmony inference), S008 (pivot regions, as
+  rationale only). Thresholds and ranking are original; no progression is copied.
+- **MG-207 Rhythm specialist**: meter-aware sixteenth grid with five weight levels per bar (compound and odd eighth
+  meters grouped in threes / twos plus three), per-track bar profiles (density, syncopation, accent alignment,
+  off-grid), track coincidence and unison, and distinct candidate rhythms (Jaccard distance >= 0.2) from catalog
+  rhythm/groove strategies, dry-run on private copies. Sources: S019 (metrical hierarchy), S022 (syncopation
+  measures), S021 (grid and onset sets), S020 (syncopation and groove, motivation only). Weights and thresholds are
+  original; no perceptual claim, no groove template or recording.
+- **MG-208 Bass specialist**: register, chord tones and roots at chord changes, exact-onset kick alignment (GM 35/36),
+  near-miss flams and low-register collisions (unisons and semitone classes below middle C, octaves allowed), each
+  linked to bar and tracks; candidates from catalog bass strategies dry-run on private copies and kept only inside the
+  register, without collisions of non-locked notes and at least 0.1 apart; locked patterns survive. Sources: S060
+  (grouping and masking), S061 (voice denumerability), S020 and S025 (bass and kick coordination, motivation only).
+  Rules of thumb, not perceptual measurements; no transcribed bass line.
+- **MG-209 Percussion specialist**: playability review (GM channel 10, keys 35..81, sixteenth / sixteenth-triplet
+  grid timing within PPQ/24, duplicates, two hands and two feet, open/closed hi-hat), hits per bar and section-end
+  fills; genre-sensitive candidates (genre profile drum strategy first, MG-250) filtered for playability, a
+  hits-per-bar range and requested fills. Sources: S086 (GM page; its recorded limitation applies and no verification
+  of the percussion table is claimed), S021 (grid onsets), S020 (microtiming, motivation only). Limb model and
+  thresholds are original rules of thumb; no recordings or named patterns.
