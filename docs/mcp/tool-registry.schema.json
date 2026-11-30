@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MidiGenesis MCP tool registry export (MG-183)",
+  "description": "Document produced by mg::mcp::ToolRegistry::exportDocument(). Written in the bounded JSON Schema subset that the product validator supports (docs/mcp/protocol.md, Tools); tests validate every export against it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "tools"],
+  "properties": {
+    "schema": {"type": "string", "enum": ["midigenesis.mcp-tool-registry"], "maxLength": 64},
+    "version": {"type": "integer", "enum": [1]},
+    "tools": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "title", "description", "version", "sideEffect", "capabilities", "inputSchema", "outputSchema", "annotations"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 80},
+          "description": {"type": "string", "minLength": 1, "maxLength": 1024},
+          "version": {"type": "integer", "minimum": 1},
+          "sideEffect": {"type": "string", "enum": ["read_only", "candidate_write", "project_mutation"], "maxLength": 32},
+          "capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {"type": "string", "enum": ["candidate.write", "catalog.read", "mgl.read", "project.mutate", "score.read", "workspace.session"], "maxLength": 32}
+          },
+          "inputSchema": {"type": "object"},
+          "outputSchema": {"type": "object"},
+          "annotations": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"],
+            "properties": {
+              "readOnlyHint": {"type": "boolean"},
+              "destructiveHint": {"type": "boolean"},
+              "idempotentHint": {"type": "boolean"},
+              "openWorldHint": {"type": "boolean", "enum": [false]}
+            }
+          }
+        }
+      }
+    }
+  }
+}

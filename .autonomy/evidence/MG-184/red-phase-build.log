@@ -1,0 +1,72 @@
+﻿# MG-184 red phase: tests, CMake interop script and fixtures written against stub src/mcp/server.cpp (HEAD 31806bbc83f5fb445387d7797e4d89004b075a8a, 2026-11-30T09:43:36.1364405-05:00)
+-- Generating done (11.2s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a5acff6114b76b712/build/windows-msvc
+## build midigenesis_mcp test_mcp_server mcp_core_check
+
+  mg_core.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\src\Debug\mg_core.lib
+  mg_mcp.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\src\Debug\mg_mcp.lib
+  midigenesis_mcp.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\Debug\midigenesis_mcp.exe
+  mg_core.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\src\Debug\mg_core.lib
+  mg_mcp.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\src\Debug\mg_mcp.lib
+  test_mcp_server.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\Debug\test_mcp_server.exe
+  mg_core.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\src\Debug\mg_core.lib
+  mg_mcp.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\src\Debug\mg_mcp.lib
+  mcp_core_check.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\Debug\mcp_core_check.exe
+
+
+build exit 0
+## ctest -R 'mcp.stdio|test_mcp_server|core.mcp_standalone'
+
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a5acff6114b76b712/build/windows-msvc
+    Start  3: core.mcp_standalone
+1/6 Test  #3: core.mcp_standalone ..............***Failed  Required regular expression not found. Regex=[mcp_check: OK
+]  0.04 sec
+CHECK failed: init.has_value() && init->find("\"protocolVersion\":\"2025-11-25\"") != std::string::npos 
+(C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\tests\core_standalone\mcp_check.cpp:56)
+MG-182 protocol: 31 fixture cases ok
+MG-183 registry: 2 built-in tools, export valid, duplicates refused
+    Start  4: mcp.stdio_legacy
+2/6 Test  #4: mcp.stdio_legacy .................***Failed    0.06 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/agent-a5acff6114b76b712/tests/cmake/mcp_stdio_test.cmake:110 
+(message):
+  expected 8 responses, got 0
+  stdout:
+    Start  5: mcp.stdio_modern
+3/6 Test  #5: mcp.stdio_modern .................***Failed    0.04 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/agent-a5acff6114b76b712/tests/cmake/mcp_stdio_test.cmake:110 
+(message):
+  expected 7 responses, got 0
+  stdout:
+    Start  6: mcp.stdio_noise
+4/6 Test  #6: mcp.stdio_noise ..................***Failed    0.10 sec
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/agent-a5acff6114b76b712/tests/cmake/mcp_stdio_test.cmake:110 
+(message):
+  expected 11 responses, got 1
+  stdout:
+  {"error":{"code":-32700,"message":"Parse error: message exceeds 1
+  MiB"},"id":null,"jsonrpc":"2.0"}
+    Start  7: mcp.stdio_usage
+5/6 Test  #7: mcp.stdio_usage ..................   Passed    0.01 sec
+    Start 34: test_mcp_server
+6/6 Test #34: test_mcp_server ..................***Failed    0.05 sec
+17% tests passed, 5 tests failed out of 6
+Total Test time (real) =   0.38 sec
+The following tests FAILED:
+	  3 - core.mcp_standalone (Failed)
+	  4 - mcp.stdio_legacy (Failed)
+	  5 - mcp.stdio_modern (Failed)
+	  6 - mcp.stdio_noise (Failed)
+	 34 - test_mcp_server (Failed)
+Errors while running CTest
+
+
+ctest exit 8

@@ -1,0 +1,59 @@
+#pragma once
+// MCP stdio server core (MG-184). Contract: specs/184-mg-184-mcp-stdio-transport/contracts/server.md; protocol pin and
+// compatibility matrix: docs/mcp/protocol.md. Transport-independent message handler: one JSON-RPC line in, at most one
+// response line out (never a request). Dual-era: per-request `_meta` 2026-07-28 (stateless) and legacy 2025-11-25 after
+// `initialize`. Diagnostics go to a log sink (stderr in the executable), never to the protocol stream.
+// Toolservice layer: no Qt, no sockets, no process launches, no file access.
+#include <chrono>
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/mcp/protocol.h"
+#include "midigenesis/mcp/tool_registry.h"
+
+namespace mg::mcp {
+
+inline constexpr const char* kServerName = "midigenesis";
+inline constexpr const char* kServerTitle = "MidiGenesis musical tools";
+std::string serverVersion();  // MIDIGENESIS_VERSION
+
+enum class LogLevel { Error, Warning, Info, Debug };
+
+struct ServerOptions {
+    std::chrono::milliseconds toolBudget{10000};
+    LogLevel logLevel = LogLevel::Warning;
+    std::function<void(LogLevel, const std::string&)> log;  // null = silent
+    WorkspaceSessions* workspace = nullptr;                  // MG-185
+};
+
+class McpServer {
+public:
+    explicit McpServer(ToolRegistry registry, ServerOptions options = {});
+    // Handles one stdio line (without the newline). Returns the response line (no embedded newline) or nullopt for
+    // notifications and invalid notifications.
+    std::optional<std::string> handleLine(std::string_view line);
+    std::optional<Json> handle(const Json& message);  // same, for an already parsed message
+    bool legacyInitialized() const { return legacyRevision_.has_value(); }
+    const std::optional<std::string>& legacyRevision() const { return legacyRevision_; }
+    const ToolRegistry& registry() const { return registry_; }
+    std::size_t requestsHandled() const { return handled_; }
+
+private:
+    Json dispatch(const Message& m, const std::string& revision, bool modern, std::optional<ProtocolError>& error);
+    Json discoverResult() const;
+    Json initializeResult(const std::string& revision) const;
+    Json toolsCall(const Json& params, std::optional<ProtocolError>& error);
+    void log(LogLevel level, const std::string& text) const;
+
+    ToolRegistry registry_;
+    ServerOptions options_;
+    std::optional<std::string> legacyRevision_;
+    bool legacyReady_ = false;
+    std::size_t handled_ = 0;
+};
+
+}  // namespace mg::mcp

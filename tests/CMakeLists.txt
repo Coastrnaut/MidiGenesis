@@ -13,6 +13,46 @@ mg_apply_flags(mgl_core_check)
 add_test(NAME core.mgl_standalone COMMAND mgl_core_check)
 set_tests_properties(core.mgl_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_check: OK")
 
+# MG-182+: Qt-free MCP tool-service check (protocol, registry, server, workspace), every preset incl. core-only.
+add_executable(mcp_core_check core_standalone/mcp_check.cpp)
+target_link_libraries(mcp_core_check PRIVATE mg_mcp)
+target_compile_definitions(mcp_core_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+mg_apply_flags(mcp_core_check)
+add_test(NAME core.mcp_standalone COMMAND mcp_core_check)
+set_tests_properties(core.mcp_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_check: OK")
+
+# MG-184: process-level MCP stdio interoperability and stdout purity (CMake script mode; every preset).
+set(_mcp_interop "${MG_FIXTURE_DIR}/mcp/interop")
+set(_mcp_stdio_common -DEXE=$<TARGET_FILE:midigenesis_mcp> -DVERSION=${PROJECT_VERSION} -DSERVER_ARGS=--verbose -DMIN_STDERR_LINES=3)
+add_test(NAME mcp.stdio_legacy
+    COMMAND ${CMAKE_COMMAND} ${_mcp_stdio_common} -DINPUT=${_mcp_interop}/legacy_2025-11-25.in.jsonl
+            -DEXPECTED=${_mcp_interop}/legacy_2025-11-25.expected.jsonl -DEXPECT_LINES=8 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME mcp.stdio_modern
+    COMMAND ${CMAKE_COMMAND} ${_mcp_stdio_common} -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl
+            -DEXPECTED=${_mcp_interop}/modern_2026-07-28.expected.jsonl -DEXPECT_LINES=7 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME mcp.stdio_noise
+    COMMAND ${CMAKE_COMMAND} ${_mcp_stdio_common} -DINPUT=${_mcp_interop}/noise.in.jsonl -DMAKE_OVERSIZED=1
+            -DEXPECTED=${_mcp_interop}/noise.expected.jsonl -DEXPECT_LINES=11 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+# Negative control: the purity check must reject a program that prints a banner on stdout (the CLI's version line).
+add_test(NAME mcp.stdio_purity_negative
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl
+            -DSERVER_ARGS=--version -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+set_tests_properties(mcp.stdio_purity_negative PROPERTIES WILL_FAIL TRUE)
+# MG-185: an invalid workspace root stops the server before serving (exit 2, nothing on stdout).
+add_test(NAME mcp.stdio_bad_root
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl
+            "-DSERVER_ARGS=--root|${CMAKE_CURRENT_BINARY_DIR}/no-such-workspace-root" -DEXPECT_EXIT=2
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME mcp.stdio_usage
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl
+            -DSERVER_ARGS=--no-such-flag -DEXPECT_EXIT=2 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -34,6 +74,10 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(src IN LISTS _unit_tests)
         get_filename_component(n ${src} NAME_WE)
         mg_add_qtest(${n} ${src})
+        if(n MATCHES "^test_mcp_")
+            target_link_libraries(${n} PRIVATE mg_mcp)
+            target_compile_definitions(${n} PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+        endif()
     endforeach()
 
     add_executable(mock_worker tools/mock_worker.cpp)

@@ -1,0 +1,256 @@
+// MG-183 MCP tool registry (see header).
+#include "midigenesis/mcp/tool_registry.h"
+
+#include <algorithm>
+#include <cctype>
+#include <exception>
+#include <stdexcept>
+#include <set>
+
+#include "midigenesis/mcp/schema_validator.h"
+#include "midigenesis/mcp/workspace.h"
+
+namespace mg::mcp {
+
+namespace {
+
+std::string lower(std::string_view s) {
+    std::string out(s);
+    for (auto& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return out;
+}
+
+bool cleanText(const std::string& s, std::size_t maxBytes) {
+    if (s.empty() || s.size() > maxBytes) return false;
+    for (unsigned char c : s)
+        if (c < 0x20 || c == 0x7F) return false;
+    return true;
+}
+
+bool hasCap(const ToolSpec& s, std::string_view cap) {
+    return std::find(s.capabilities.begin(), s.capabilities.end(), cap) != s.capabilities.end();
+}
+
+Json issuesJson(const std::vector<ValidationIssue>& issues) {
+    JsonArray a;
+    for (const auto& i : issues) {
+        Json e = Json::object();
+        e["path"] = Json(i.path);
+        e["message"] = Json(i.message);
+        a.push_back(std::move(e));
+    }
+    return Json(std::move(a));
+}
+
+ToolOutcome issuesOutcome(const std::string& lead, const std::vector<ValidationIssue>& issues) {
+    ToolOutcome o;
+    o.isError = true;
+    o.structured = Json::object();
+    o.structured["errors"] = issuesJson(issues);
+    o.text = lead;
+    for (const auto& i : issues) o.text += "\n" + (i.path.empty() ? std::string("(root)") : i.path) + ": " + i.message;
+    return o;
+}
+
+Json annotationsFor(SideEffect s) {
+    Json a = Json::object();
+    a["readOnlyHint"] = Json(s == SideEffect::ReadOnly);
+    a["destructiveHint"] = Json(s == SideEffect::ProjectMutation);
+    a["idempotentHint"] = Json(s == SideEffect::ReadOnly);
+    a["openWorldHint"] = Json(false);
+    return a;
+}
+
+Json capsJson(const std::vector<std::string>& caps) {
+    JsonArray a;
+    for (const auto& c : caps) a.emplace_back(c);
+    return Json(std::move(a));
+}
+
+}  // namespace
+
+std::string sideEffectName(SideEffect s) {
+    switch (s) {
+        case SideEffect::ReadOnly: return "read_only";
+        case SideEffect::CandidateWrite: return "candidate_write";
+        case SideEffect::ProjectMutation: return "project_mutation";
+    }
+    return "read_only";
+}
+
+const std::vector<std::string>& capabilitySet() {
+    static const std::vector<std::string> c{"candidate.write", "catalog.read", "mgl.read", "project.mutate", "score.read", "workspace.session"};
+    return c;
+}
+
+bool isValidToolName(std::string_view name) {
+    if (name.empty() || name.size() > 64) return false;
+    bool segStart = true;
+    for (char c : name) {
+        if (segStart) {
+            if (c < 'a' || c > 'z') return false;
+            segStart = false;
+        } else if (c == '.') {
+            segStart = true;
+        } else if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) {
+            return false;
+        }
+    }
+    return !segStart;
+}
+
+bool containsForbiddenToken(std::string_view text) {
+    static const std::set<std::string, std::less<>> bad{"shell", "exec", "process", "spawn", "cmd", "file", "path", "fs",
+                                                       "dir", "net", "http", "url", "socket", "download"};
+    std::string seg;
+    const std::string t = lower(text) + ".";
+    for (char c : t) {
+        if (c == '.' || c == '_' || c == '-' || c == '/' || c == ' ') {
+            if (bad.count(seg)) return true;
+            seg.clear();
+        } else {
+            seg += c;
+        }
+    }
+    return false;
+}
+
+ToolOutcome errorOutcome(const std::string& message, const std::string& path) {
+    return issuesOutcome(message, {ValidationIssue{path, message}});
+}
+
+Status ToolRegistry::add(ToolSpec spec) {
+    const std::string lname = lower(spec.name);
+    for (const auto& [n, t] : tools_) {
+        (void)t;
+        if (lower(n) == lname) return Status::fail("mcp.registry.duplicate_name", "a tool named '" + n + "' is already registered");
+    }
+    if (!isValidToolName(spec.name)) return Status::fail("mcp.registry.bad_name", "tool names are 1..64 chars of [a-z0-9_] segments joined by '.'");
+    if (containsForbiddenToken(spec.name)) return Status::fail("mcp.registry.forbidden_name", "tool names may not refer to shell, process, file or network access");
+    if (!cleanText(spec.title, 80) || !cleanText(spec.description, 1024))
+        return Status::fail("mcp.registry.bad_text", "title (1..80 bytes) and description (1..1024 bytes) are required, without control characters");
+    if (spec.version < 1) return Status::fail("mcp.registry.bad_version", "version must be >= 1");
+    if (spec.capabilities.empty()) return Status::fail("mcp.registry.bad_capability", "at least one capability is required");
+    std::set<std::string> seen;
+    for (const auto& c : spec.capabilities) {
+        if (containsForbiddenToken(c)) return Status::fail("mcp.registry.forbidden_capability", "capability '" + c + "' grants shell, process, file or network access");
+        if (std::find(capabilitySet().begin(), capabilitySet().end(), c) == capabilitySet().end())
+            return Status::fail("mcp.registry.bad_capability", "unknown capability '" + c + "'");
+        if (!seen.insert(c).second) return Status::fail("mcp.registry.bad_capability", "duplicate capability '" + c + "'");
+    }
+    const bool mut = hasCap(spec, "project.mutate");
+    const bool cand = hasCap(spec, "candidate.write");
+    const bool sess = hasCap(spec, "workspace.session");
+    bool consistent = true;
+    switch (spec.sideEffect) {
+        case SideEffect::ReadOnly: consistent = !mut && !cand; break;
+        case SideEffect::CandidateWrite: consistent = !mut && (cand || sess); break;
+        case SideEffect::ProjectMutation: consistent = mut; break;
+    }
+    if (!consistent) return Status::fail("mcp.registry.side_effect_mismatch", "capabilities do not match side effect " + sideEffectName(spec.sideEffect));
+    if (auto issues = checkSchema(spec.inputSchema, SchemaRules{true, true}); !issues.empty())
+        return Status::fail("mcp.registry.bad_input_schema", (issues[0].path.empty() ? std::string("(root)") : issues[0].path) + ": " + issues[0].message);
+    if (auto issues = checkSchema(spec.outputSchema, SchemaRules{false, true}); !issues.empty())
+        return Status::fail("mcp.registry.bad_output_schema", (issues[0].path.empty() ? std::string("(root)") : issues[0].path) + ": " + issues[0].message);
+    if (!spec.handler) return Status::fail("mcp.registry.no_handler", "a handler is required");
+    std::string key = spec.name;
+    tools_.emplace(std::move(key), std::move(spec));
+    return okStatus();
+}
+
+const ToolSpec* ToolRegistry::find(std::string_view name) const {
+    auto it = tools_.find(name);
+    return it == tools_.end() ? nullptr : &it->second;
+}
+
+std::vector<const ToolSpec*> ToolRegistry::tools() const {
+    std::vector<const ToolSpec*> out;
+    for (const auto& [n, t] : tools_) {
+        (void)n;
+        out.push_back(&t);
+    }
+    return out;
+}
+
+Json ToolRegistry::toolListEntry(const ToolSpec& spec) {
+    Json t = Json::object();
+    t["name"] = Json(spec.name);
+    t["title"] = Json(spec.title);
+    t["description"] = Json(spec.description);
+    t["inputSchema"] = spec.inputSchema;
+    t["outputSchema"] = spec.outputSchema;
+    t["annotations"] = annotationsFor(spec.sideEffect);
+    Json meta = Json::object();
+    meta["io.midigenesis/sideEffect"] = Json(sideEffectName(spec.sideEffect));
+    meta["io.midigenesis/capabilities"] = capsJson(spec.capabilities);
+    meta["io.midigenesis/version"] = Json(spec.version);
+    t["_meta"] = std::move(meta);
+    return t;
+}
+
+Json ToolRegistry::toolList() const {
+    JsonArray a;
+    for (const auto* t : tools()) a.push_back(toolListEntry(*t));
+    return Json(std::move(a));
+}
+
+Json ToolRegistry::exportDocument() const {
+    Json doc = Json::object();
+    doc["schema"] = Json("midigenesis.mcp-tool-registry");
+    doc["version"] = Json(1);
+    JsonArray a;
+    for (const auto* t : tools()) {
+        Json e = Json::object();
+        e["name"] = Json(t->name);
+        e["title"] = Json(t->title);
+        e["description"] = Json(t->description);
+        e["version"] = Json(t->version);
+        e["sideEffect"] = Json(sideEffectName(t->sideEffect));
+        e["capabilities"] = capsJson(t->capabilities);
+        e["inputSchema"] = t->inputSchema;
+        e["outputSchema"] = t->outputSchema;
+        e["annotations"] = annotationsFor(t->sideEffect);
+        a.push_back(std::move(e));
+    }
+    doc["tools"] = Json(std::move(a));
+    return doc;
+}
+
+std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json& args, ToolContext& ctx) const {
+    const ToolSpec* spec = find(name);
+    if (!spec) return std::nullopt;
+    if (auto issues = validate(spec->inputSchema, args); !issues.empty()) return issuesOutcome("invalid arguments for " + spec->name, issues);
+    ToolOutcome out;
+    try {
+        out = spec->handler(args, ctx);
+    } catch (const std::exception&) {
+        return errorOutcome("internal tool error");
+    } catch (...) {
+        return errorOutcome("internal tool error");
+    }
+    if (ctx.expired()) return errorOutcome("tool exceeded its time budget; retry with a smaller request");
+    if (out.isError) {
+        if (!out.structured.isObject() || !out.structured["errors"].isArray()) return errorOutcome(out.text.empty() ? std::string("tool error") : out.text);
+        if (out.text.empty()) out.text = out.structured.dump();
+        return out;
+    }
+    if (auto issues = validate(spec->outputSchema, out.structured); !issues.empty())
+        return issuesOutcome("tool output failed its output schema", issues);
+    if (out.text.empty()) out.text = out.structured.dump();
+    return out;
+}
+
+void addBuiltin(ToolRegistry& r, ToolSpec spec) {
+    const std::string name = spec.name;
+    auto st = r.add(std::move(spec));
+    if (!st.ok()) throw std::logic_error("built-in tool '" + name + "' refused: " + st.error().code + ": " + st.error().message);
+}
+
+ToolRegistry builtinRegistry() {
+    ToolRegistry r;
+    registerMglTools(r);
+    registerWorkspaceTools(r);
+    return r;
+}
+
+}  // namespace mg::mcp

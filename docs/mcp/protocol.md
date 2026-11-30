@@ -1,0 +1,173 @@
+# MidiGenesis MCP protocol pin and compatibility matrix
+
+Feature MG-182 (research), consumed by MG-183..MG-201. Product constant: `mg::mcp::supportedRevisions()` in
+`include/midigenesis/mcp/protocol.h`. Tests `test_mcp_protocol` and `core.mcp_standalone` check that the list below equals the
+constant and run the oracle `tests/fixtures/mcp/version_cases.json`.
+
+Supported revisions: `2026-07-28`, `2025-11-25`
+
+- `2026-07-28` is the **modern** revision: no handshake; every request carries its version in
+  `_meta["io.modelcontextprotocol/protocolVersion"]`; `server/discover` is mandatory.
+- `2025-11-25` is the newest **legacy** revision: an `initialize` request opens the stdio process in legacy semantics.
+- The server is **dual-era** in the specification's sense. Older legacy revisions (2025-06-18, 2025-03-26, 2024-11-05) are
+  not served; a legacy `initialize` naming them is answered with `2025-11-25` and the client decides whether to continue.
+
+Transport: **stdio only** — newline-delimited UTF-8 JSON-RPC 2.0, one message per line, stdout carries nothing but protocol
+messages, diagnostics go to stderr, the server exits on stdin end-of-file. There is no HTTP, Streamable HTTP, SSE or
+WebSocket transport and no listening socket (ADR 0005; `scripts/threat_check.py` forbids sockets and process launches in
+`src/mcp`). JSON-RPC batches (arrays) are refused with `-32600`.
+
+## Official sources (accessed 2026-11-30, development machine only)
+
+| Ref | Page | Facts relied on |
+|---|---|---|
+| P1 | https://modelcontextprotocol.io/specification/latest | `latest` is revision 2026-07-28; schema source of truth `schema/2026-07-28/schema.ts`; JSON-RPC 2.0; stateless requests. |
+| P2 | https://modelcontextprotocol.io/specification/2026-07-28/basic/lifecycle (Versioning and Compatibility) | Modern/legacy/dual-era terminology; per-request version; unsupported version → `-32022` "Unsupported protocol version" with `data.supported` and `data.requested`; `server/discover` mandatory; dual-era server serves legacy after `initialize` (scoped to the stdio process) and modern `_meta` requests statelessly; official 9-row era matrix. |
+| P3 | https://modelcontextprotocol.io/specification/2026-07-28/basic/index | ids string or integer, never null; notifications get no response; results carry `resultType` (`complete`); error codes `-32700`, `-32600..-32603`, MCP `-32020` HeaderMismatch, `-32021` MissingRequiredClientCapability, `-32022` UnsupportedProtocolVersion; `-32000..-32019` legacy (SHOULD NOT use); `-32002`, `-32042` MUST NOT be emitted; required `_meta` keys `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities` (missing → `-32602`); result `_meta["io.modelcontextprotocol/serverInfo"]` SHOULD be sent; JSON Schema default dialect 2020-12, no network `$ref` dereferencing, bounded composition keywords. |
+| P4 | https://modelcontextprotocol.io/specification/2026-07-28/server/discover | `server/discover` takes only `_meta`; result `supportedVersions`, `capabilities`, `_meta` serverInfo, optional `instructions`. |
+| P5 | https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio | newline-delimited messages without embedded newlines; nothing but MCP messages on stdout; stderr logging allowed; server never writes requests; exit promptly on stdin EOF; dual-era clients probe with `server/discover`, fall back to `initialize` on any non-modern error. |
+| P6 | https://modelcontextprotocol.io/specification/2026-07-28/server/tools | `tools` capability; `tools/list` deterministic order, not varying per connection; Tool `name`, `title`, `description`, `inputSchema` (object schema, never null), `outputSchema`, `annotations`; names 1..128 chars of `[A-Za-z0-9_.-]`, unique; `tools/call` result `content`, `structuredContent` (conforms to `outputSchema`, also serialized as text), `isError`; unknown tool → JSON-RPC error `-32602`; input validation failures → `isError: true`; stateful tools use opaque high-entropy handles with bounded lifetime; servers validate inputs, rate limit, sanitize outputs. |
+| P7 | https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle | `initialize` (`protocolVersion`, `capabilities`, `clientInfo`) → (`protocolVersion`, `capabilities`, `serverInfo`, `instructions`); `notifications/initialized`; only pings before initialization; negotiation: same version if supported, else another supported (SHOULD be latest). |
+| P8 | https://modelcontextprotocol.io/specification/2025-11-25/server/tools | legacy tool shapes (no `resultType`); `structuredContent` is an object. |
+| P9 | https://code.claude.com/docs/en/mcp | Claude Code `claude mcp add [options] <name> -- <command> [args...]`, `--transport stdio`, scopes local/project/user, project scope in `.mcp.json` (`mcpServers` → `command`, `args`, `env`); `MCP_TIMEOUT`; tool output warning at 10,000 tokens, default `MAX_MCP_OUTPUT_TOKENS` 25,000, text results over 50,000 characters saved to a file; v1 client runtime (MCP TypeScript SDK 1.x, legacy revisions) and v2 runtime (SDK 2.0, adds 2026-07-28, used with servers that support it), selected per session / `MCP_SDK_GENERATION`. |
+| P10 | https://modelcontextprotocol.io/docs/develop/connect-local-servers | Claude Desktop config `%APPDATA%\Claude\claude_desktop_config.json`, `mcpServers` → `command`, `args`, `env`; restart Desktop after edits; logs `%APPDATA%\Claude\logs\mcp.log` and `mcp-server-SERVERNAME.log` (server stderr). |
+
+Also: JSON-RPC 2.0 (https://www.jsonrpc.org/specification, register S077) and MCP security best practices (register S076).
+The register entry S075 in `docs/research/sources.json` records the same revision decision.
+
+## Error-code policy
+
+The server emits only `-32700` (parse error), `-32600` (invalid request: non-object, batch, bad id, wrong `jsonrpc`, missing
+method, client responses), `-32601` (method not found), `-32602` (invalid params: missing modern metadata, bad `initialize`,
+unknown tool), `-32603` (internal error) and `-32022` (unsupported protocol version; `data.requested` clipped to 64 bytes).
+Tool input validation failures are tool results with `isError: true`, not protocol errors.
+
+## Version selection
+
+1. A request whose `params._meta` holds `io.modelcontextprotocol/protocolVersion` is **modern**: `2026-07-28` is served
+   statelessly (missing or non-object `clientCapabilities` → `-32602`); any other value, including `2025-11-25`, → `-32022`.
+2. `initialize` is **legacy**: a string `protocolVersion` is answered with `2025-11-25`; missing or non-string → `-32602`.
+3. Otherwise, before a legacy `initialize`, requests other than `ping` → `-32602` with `data.supported`; after it they are
+   served under `2025-11-25`.
+
+## Compatibility matrix
+
+"Tested" means an automated test in this repository exercises that exact client message shape and checks the outcome. Rows
+about the real Claude applications were **not** run here; they are expected from the official documentation only.
+
+| # | Client (era / revision) | Expected outcome | Evidence |
+|---|---|---|---|
+| 1 | Modern, `2026-07-28` (`server/discover` probe or any request) | served at 2026-07-28 | tested: `test_mcp_protocol`, `core.mcp_standalone` (version_cases) |
+| 2 | Modern, unknown revision (e.g. `1900-01-01`) | `-32022`, `supported` = both revisions, `requested` echoed | tested: same |
+| 3 | Modern metadata naming legacy `2025-11-25` | `-32022` (legacy needs `initialize`) | tested: same |
+| 4 | Modern, missing/invalid `clientCapabilities` | `-32602` | tested: same |
+| 5 | Legacy `initialize` at `2025-11-25` | `2025-11-25` negotiated | tested: same |
+| 6 | Legacy `initialize` at `2025-06-18` or `2024-11-05` | server offers `2025-11-25`; client may disconnect | tested: same |
+| 7 | Legacy `initialize` with unknown string | server offers `2025-11-25` | tested: same |
+| 8 | Any client sending a JSON-RPC batch | `-32600` | tested: same |
+| 9 | Malformed envelopes (null/bool/fractional id, wrong `jsonrpc`, client response, non-object params, parse error) | `-32600` / `-32602` / `-32700`, invalid notifications silent | tested: same |
+| 10 | Claude Code, v2 runtime (2026-07-28) | expected modern path (row 1) | documented only (P9), not tested here |
+| 11 | Claude Code, v1 runtime (legacy revisions) | expected legacy path (rows 5-7) | documented only (P9), not tested here |
+| 12 | Claude Desktop (revision not documented) | expected legacy or modern path depending on its SDK | documented only (P10), not tested here |
+
+Process-level rows (MG-184): the built `midigenesis_mcp` executable is run with stdin from a recorded session and stdout/stderr
+captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixtures/mcp/interop/`):
+
+| # | Session (client shape) | Expected outcome | Evidence |
+|---|---|---|---|
+| 13 | Legacy 2025-11-25 client: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call` (ok, invalid arguments, unknown tool), `notifications/cancelled`, unknown method, second `initialize` | 8 responses in order, golden-equal; logs only on stderr; exit 0 at EOF | tested: `mcp.stdio_legacy`, `test_mcp_server` |
+| 14 | Modern 2026-07-28 client: `server/discover`, `tools/list`, `tools/call` with trace context, unsupported revision, missing capabilities, missing metadata, `ping` | 7 responses, `resultType` + serverInfo `_meta`, `-32022`/`-32602` as above | tested: `mcp.stdio_modern`, `test_mcp_server` |
+| 15 | Hostile input: garbage, truncated JSON, batch, null id, wrong `jsonrpc`, client response, invalid notification, escape sequences in arguments, non-object params, a 1.1 MiB line | 11 responses, server keeps serving after each, stdout stays pure | tested: `mcp.stdio_noise`; the checker itself rejects a stdout banner (`mcp.stdio_purity_negative`) |
+| 16 | Legacy client then modern request on the same process | modern request served statelessly | tested: `test_mcp_server::modernVersionErrors` |
+
+## Running the server (MG-184)
+
+`midigenesis_mcp [--verbose|--quiet] [--root DIR]...` — stdio only. stdout carries only JSON-RPC responses (one per line,
+flushed); stderr carries `midigenesis_mcp <level>: <text>` log lines (`--verbose` adds one debug line per message). The server
+exits 0 when stdin reaches end of file (or stdout is closed by the client — not covered by an automated test) and 2 on an
+unknown argument (usage on stderr, nothing on stdout). `--version` and `--help` print and exit without serving. Tool calls have
+a 10 s budget; messages over 1 MiB are refused with `-32700` and the next line is served normally.
+
+## Tools (MG-183)
+
+Every tool is registered in `mg::mcp::ToolRegistry` (`include/midigenesis/mcp/tool_registry.h`) and exported as
+`{"schema":"midigenesis.mcp-tool-registry","version":1,"tools":[...]}`, described by
+[`tool-registry.schema.json`](tool-registry.schema.json) (tests validate every export against it).
+
+- **Names**: 1..64 characters, `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$` (a strict subset of the P6 recommendation), unique
+  also when letter case is ignored; duplicates are refused (`mcp.registry.duplicate_name`) and the registry stays unchanged.
+- **Capabilities** (closed set): `mgl.read`, `score.read`, `catalog.read`, `workspace.session`, `candidate.write`,
+  `project.mutate`. There is no shell, process, file-system, path or network capability; names or capabilities containing
+  the segments `shell`, `exec`, `process`, `spawn`, `cmd`, `file`, `path`, `fs`, `dir`, `net`, `http`, `url`, `socket` or
+  `download` are refused.
+- **Side-effect class** → advertised annotations: `read_only` (readOnly, idempotent), `candidate_write` (not read-only, not
+  destructive), `project_mutation` (destructive); `openWorldHint` is always false. The class, capabilities and version are
+  also in the tool's `_meta` under `io.midigenesis/sideEffect`, `io.midigenesis/capabilities`, `io.midigenesis/version`.
+  Annotations are hints; enforcement stays in the server.
+- **Schemas**: a bounded JSON Schema 2020-12 subset — `type` (single), `properties`, `required`, `additionalProperties`
+  (boolean), `items`, scalar `enum`, `minimum`/`maximum`, `minLength`/`maxLength`, `minItems`/`maxItems`, `pattern`
+  (ECMAScript, ≤ 256 bytes), `description`, `title`, `default`, root `$schema` (2020-12 only). `$ref`, combinators,
+  `format` and every other keyword are refused at registration. Input schemas must close every object
+  (`additionalProperties: false`) and bound every string (`maxLength` ≤ 1 MiB) and array (`maxItems` ≤ 10000); depth ≤ 16,
+  ≤ 64 properties per object.
+- **Calls**: arguments are validated before the handler runs (up to 20 located issues); handler output is validated against
+  `outputSchema`; violations, handler exceptions and exceeded time budgets become tool results with `isError: true` whose
+  text lists the issues (no `structuredContent` on errors). Unknown tools are protocol errors (`-32602`).
+- **Built-in tools**: `mgl.validate`, `mgl.format` (read-only, `mgl.read`; MGL source is passed as an argument, no file is
+  read); workspace and candidate tools from MG-185.
+
+## Workspace sessions (MG-185)
+
+The user chooses the folders the server may see with `--root DIR` (repeatable) in the client configuration; each must be an
+absolute, existing, local directory that is not a whole drive or network share, otherwise the server exits 2 before serving.
+Tools never accept or return file-system paths:
+
+- `workspace.open_session` → opaque `session_id` (`s_` + 32 hex, 128-bit OS random), roots as `r1..rN` with only the folder's
+  final name, limits. `workspace.close_session` drops everything of that session.
+- `workspace.list_projects` → `*.mgl` files up to 4 levels below each root, links and junctions neither listed nor followed,
+  at most 500 (`truncated`), each as `project_id` (`p_` + 32 hex, minted per session) + `root_id` + root-relative `name`.
+- `workspace.open_project` → reads (≤ 1 MiB, containment re-checked), parses and compiles into session memory; returns the
+  MGL `revision` (`r1-` + SHA-256) and a summary. Files are never written.
+- `candidate.create` applies an MGL patch transaction (same JSON as `midigenesis mgl apply`) to an in-memory copy of an open
+  project or of one of its candidates; locks and the base revision are enforced by the transaction engine; the result is a
+  temporary candidate (`c_` + 32 hex) with its revision and change summary. `candidate.list`, `candidate.discard`.
+- Ids are valid only in the session that minted them: another session gets `mcp.workspace.unknown_*` errors for them, and the
+  same file has different ids in different sessions. Limits: 8 sessions, 16 open projects and 32 candidates per session.
+- Lock enforcement is the transaction engine's: tests lock a track in the session's score (as the studio does) and show
+  `candidate.create` refused with `mgl.tx.locked_track`. Harmony `locks` written in a plan were not observed to make a
+  compiled project's chords refuse `revise_chord`; that behaviour belongs to the MGL transaction feature and is not relied on.
+- Workspace failures are tool errors (`isError: true`, text `mcp.workspace.<code>: <message>`) and never include an absolute
+  path. Candidates live only in memory and vanish when the session closes or the server exits.
+
+## Registering the server (Windows, documented recipe — not exercised against the real apps here)
+
+The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its
+command line (MG-185) and exposes no shell, file-system or network tools.
+
+Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`, then fully restart Desktop; server stderr appears in
+`%APPDATA%\Claude\logs\mcp-server-midigenesis.log`):
+
+```json
+{
+  "mcpServers": {
+    "midigenesis": {
+      "command": "C:\\Program Files\\MidiGenesis\\bin\\midigenesis_mcp.exe",
+      "args": ["--root", "C:\\Users\\you\\Music\\MidiGenesis"]
+    }
+  }
+}
+```
+
+Claude Code (local scope; `--scope project` writes the same entry to `.mcp.json`):
+
+```text
+claude mcp add --transport stdio midigenesis -- "C:\Program Files\MidiGenesis\bin\midigenesis_mcp.exe" --root "C:\Users\you\Music\MidiGenesis"
+```
+
+Claude Code shows a warning above 10,000 output tokens and saves text results over 50,000 characters to a file, so tools page
+their output (MG-186). The server starts in well under the 3 s that Claude Code's documentation names for slow stdio servers.
+
+## Updating this pin
+
+Re-fetch P1..P10, compare with the facts above, then change the constant, this file, the oracle fixture and the matrix in
+one commit; tests fail if the documented list and the constant diverge.

@@ -1,0 +1,48 @@
+﻿# MG-183 red phase: tests and fixtures written against stub src/mcp/tool_registry.cpp (HEAD f7c2acc9f3745bb1295aba7d4e47fcb559bc787d, 2026-11-30T09:01:20.7705916-05:00)
+## cmake --preset windows-msvc
+-- Generating done (24.2s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a5acff6114b76b712/build/windows-msvc
+## cmake --build --preset windows-msvc-debug --target test_mcp_registry mcp_core_check
+
+  mg_core.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\src\Debug\mg_core.lib
+  mg_mcp.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\src\Debug\mg_mcp.lib
+  test_mcp_registry.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\Debug\test_mcp_registry.exe
+  mg_core.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\src\Debug\mg_core.lib
+  mg_mcp.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\src\Debug\mg_mcp.lib
+  mcp_core_check.vcxproj -> 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\build\windows-msvc\Debug\mcp_core_check.exe
+
+
+build exit 0
+## ctest -R 'test_mcp_registry|core.mcp_standalone'
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a5acff6114b76b712/build/windows-msvc
+    Start  3: core.mcp_standalone
+1/2 Test  #3: core.mcp_standalone ..............***Failed  Required regular expression not found. Regex=[mcp_check: OK
+]  0.10 sec
+CHECK failed: reg.size() >= 2 (C:\GIT\MidiGenesis\.claude\worktrees\agent-a5acff6114b76b712\tests\core_standalone\mcp_check.cpp:35)
+MG-182 protocol: 31 fixture cases ok
+
+    Start 29: test_mcp_registry
+2/2 Test #29: test_mcp_registry ................***Failed    0.08 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.27 sec
+
+The following tests FAILED:
+	  3 - core.mcp_standalone (Failed)
+	 29 - test_mcp_registry (Failed)
+ctest : Errors while running CTest
+At line:1 char:1313
++ ... oding utf8; ctest --preset windows-msvc-debug -R "test_mcp_registry|c ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ctest exit 8
