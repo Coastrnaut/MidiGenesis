@@ -117,6 +117,37 @@ model and the DNS checks of MG-170. Such a server is never used as a silent fall
 Automated tests use a mock server on 127.0.0.1 only. Running a real model in LM Studio and recording
 the result is the owner-run validation MG-181; a mock reply never counts as a real model result.
 
+### Real local run: end-to-end hybrid composition (MG-128)
+
+`hybrid_run` (built from `tests/tools/hybrid_run.cpp`, never run by CTest) runs three fixed original
+briefs through the same path as the app: model listing (`GET /v1/models`), provider settings, privacy
+filter and payload preview, structured plan with one repair turn and offline fallback. It composes the
+accepted plan and the algorithmic baseline for the same brief and seed and records metric conformance
+(MG-084 prompt adherence, MG-271 structure adherence, a few registry metrics). Only loopback endpoints
+are accepted; no API key is used and nothing is downloaded. Reasoning text is never stored; only the
+reasoning token count is.
+
+1. Load the model of your choice in LM Studio and start the server. Check that it is listed:
+   `curl -s http://127.0.0.1:1234/v1/models`.
+2. Build (`cmake --build --preset windows-msvc-release --target hybrid_run`) and run with the Qt `bin`
+   directory on `PATH`:
+
+   ```powershell
+   build\windows-msvc\Release\hybrid_run.exe --model qwen/qwen3.8-27b `
+     --endpoint http://127.0.0.1:1234/v1 --out-root .autonomy\evidence\MG-128\real-run `
+     --revision (git rev-parse HEAD)
+   ```
+
+   Options: `--max-tokens` (default 4096, the structured plan request cap), `--timeout-s` (default 900),
+   `--attempts` (default 2) and `--brief ID` to run one brief.
+3. Results go to `<out-root>/<UTC timestamp>/`: `evidence.json` (listing, settings, per send wall time,
+   usage including reasoning tokens, finish reason, payload preview SHA-256; per arm plan and MIDI
+   SHA-256 and metrics), `summary.md`, and the plan JSON and MIDI files of both arms. Exit code 0 =
+   completed (each brief accepted or fallen back offline, see the evidence), 3 = blocked (server not
+   reachable or model not listed; nothing was sent to the chat endpoint).
+
+The comparison is conformance only and says nothing about musical quality.
+
 ## Privacy and retention (MG-179)
 
 **What leaves the machine.** Every provider request passes through a redaction wrapper
