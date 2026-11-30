@@ -44,6 +44,8 @@ specs/300-mg-300-documentation-and-sample-compositions/   spec, plan, research, 
 scripts/docs_check.py                                      checker (CLI: --midigenesis EXE [--mcp EXE] [--metric-tool EXE] [--root DIR])
 tests/scripts/test_docs_check.py                           negative self-test (planted defects)
 tests/CMakeLists.txt                                       docs.check, docs.check_negative
+src/cli/main.cpp                                           `midigenesis presets` (count source for genre profiles; added during implementation, research D3)
+                                                           CTest cli.presets, cli.presets_rejects_arguments
 docs/samples/README.md, samples.json, *.mid, *.mgl         sample compositions
 docs/guides/api-mcp-setup.md                               new: Claude/local LLM provider + stdio MCP server setup
 README.md, docs/guides/engines.md, docs/guides/tutorial.md, docs/mgl/README.md (new index), docs/catalog/README.md (new), docs/metrics/README.md (new)
