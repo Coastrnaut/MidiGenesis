@@ -143,7 +143,7 @@ def build_report(led: dict):
     states = {}
     for f in hist:
         states[f["state"]] = states.get(f["state"], 0) + 1
-    active = [f["id"] for f in led["features"] if f["id"] not in set(HIST)]
+    active = [f["id"] for f in led["features"] if 137 <= int(f["id"].split("-")[1]) <= 301]
     nums = [int(i.split("-")[1]) for i in active]
     data = {
         "historical": {"count": len(hist), "by_state": dict(sorted(states.items())),

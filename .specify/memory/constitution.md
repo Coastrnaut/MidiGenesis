@@ -54,7 +54,7 @@ items are held from release. Personal preference data stays local. Logs MUST NOT
 
 ## Scope and Engineering Constraints
 
-- The 301-feature cumulative AutoCreator ledger (165 new active features; historical 136 preserved) (`autocreator.md`) is the authoritative scope. No silent scope
+- The 581-feature cumulative AutoCreator ledger (280 Round 3 features; first 301 records preserved) (`autocreator.md`) is the authoritative scope. No silent scope
   reduction: features are implemented, or explicitly blocked with a recorded reason and owner action.
 - Proposed layout: `src/{core,midi,theory,generators,analysis,evolution,ai,audio,storage,cli,gui,
   extensions}`, `include/midigenesis/`, `tests/`, `docs/`, `specs/`, `.autonomy/`.
@@ -62,6 +62,13 @@ items are held from release. Personal preference data stays local. Logs MUST NOT
   and enforced with typed failures, not crashes.
 - At least 250 distinct runnable generation strategies, at least 100 named metrics, 50 genre profiles, 100 form templates, MGL, MCP and optional Claude composition, and a seven-track
   five-minute reference composition fixture are product requirements.
+
+## Studio 2.0 durable composition and human control
+
+- One authoritative workspace service and revision transaction path for GUI, CLI, MCP, MGL and agents. Locks, scope and stale revision checks MUST precede every mutation. Persistent revision branching, compatible .mgproj import/export, project-directory storage and portable archive.
+- Musical state, validated results, candidates, tasks, decisions and minimal provenance MUST survive restart independently of raw transcripts. Acknowledge saved only after durable transaction commit; periodic checkpoint, safe backup, tested crash recovery, and pause billable work on storage failure. Uncertain dispatched requests MUST NOT be silently retried.
+- Guided, collaborative and autonomous modes; autonomous edits a draft with explicit promotion. Provider is selected per role, common consent/security/budget pipeline; reopening cannot trigger requests without explicit resume. Raw transcripts optional encrypted local, excluded from archives by default; no secrets in projects.
+- Native Qt Widgets with switchable AI-first/pro workspaces; accelerated layered piano roll with software fallback, accessible noncolor cues and keyboard paths. Research-backed design and measured native acceptance; human judgments and physical/real-provider checks separate from automation.
 
 ## Development Workflow and Quality Gates
 
@@ -85,4 +92,4 @@ consistent. Every plan MUST include a Constitution Check; violations need writte
 the plan's complexity tracking. Runtime guidance for agents lives in `CLAUDE.md`; the execution
 ledger lives in `.autonomy/ledger.json`.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-30
+**Version**: 2.1.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-30
