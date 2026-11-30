@@ -115,8 +115,9 @@ reconciliation fails and names the commit.
 
 - Features still landing in parallel (pending in the ledger) are reported as pending owner/lead actions and do not
   fail the reconciliation; a pending feature with recorded passing evidence is not inferred to be passed.
-- Round-1 records (MG-001..MG-136) are frozen history: their source revisions are reported but only verified for
-  existence when the revision is reachable; the frozen digest remains the authority for them.
+- Round-1 records (MG-001..MG-136) are frozen history that predates the current history root: a recorded round-1
+  revision that is not in the local history is counted and reported, not failed; their logs, digests and exit codes are
+  still verified, and the frozen round-1 digest remains the authority for the records.
 - A ledger that cannot be parsed, a missing plan, or a repository without history makes the run fail with a clear
   error instead of producing a partial report.
 - A shallow clone or detached checkout without the recorded revision reports the revision as missing (failure).
@@ -131,7 +132,9 @@ reconciliation fails and names the commit.
 - **FR-001**: The reconciliation MUST verify that each identifier MG-001..MG-301 has exactly one feature definition
   in the plan (the archived round-1 plan for MG-001..MG-136, the active plan for MG-137..MG-301), exactly one row in
   the active plan's feature table for MG-137..MG-301, and exactly one ledger entry, in order, with matching names.
-- **FR-002**: For MG-137..MG-301 it MUST verify exactly one specification directory whose name matches the identifier.
+- **FR-002**: For MG-137..MG-301 it MUST verify exactly one specification directory whose name matches the identifier;
+  a feature that has not started (pending) may still lack its directory, which is then listed as a next action, while
+  a duplicate directory is always an error.
 - **FR-003**: For each passed feature it MUST verify at least one check, every check exit code zero, every log present
   with its recorded digest, at least one native check, and a source revision that exists in the history.
 - **FR-004**: It MUST verify real-validation sub-gates: passed only with real evidence kinds whose files exist with
