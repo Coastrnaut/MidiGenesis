@@ -120,6 +120,11 @@
       "output": {
         "outputOnFailure": true
       },
+      "filter": {
+        "exclude": {
+          "name": "^(governance|docs)\\."
+        }
+      },
       "execution": {
         "noTestsAction": "error",
         "jobs": 16,
@@ -132,6 +137,11 @@
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "name": "^(governance|docs)\\."
+        }
       },
       "execution": {
         "noTestsAction": "error",

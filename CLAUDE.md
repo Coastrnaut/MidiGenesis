@@ -37,6 +37,11 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build,core-test"`
   (Debug is still built). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
   files with others `RUN_SERIAL`.
+- **Speed rules (owner, 2026-11-30)**: worktree agents build Release + the Qt-free core only (no Debug build; the
+  lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
+  run only their Python checkers plus `ctest --preset windows-msvc-release -R "^(governance|docs)\."`. The core-only
+  test presets exclude the build-independent `governance.*`/`docs.*` Python checks (they run in the Release suite).
+  Agent cap: 6 build-heavy agents plus up to 2 doc/research-only agents.
 - **Keep CI green**: GitHub Actions (`windows-ci`) must keep building and passing on main. After pushes, check
   `gh run list --branch main` at the next natural checkpoint and fix failures in a scoped commit; never wait or
   block on CI before continuing work.
