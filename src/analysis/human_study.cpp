@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <set>
 #include <sstream>
 
@@ -78,6 +79,14 @@ std::string fmt(double v, int digits = 6) {
 Json num(double v, int digits = 6) {
     if (!std::isfinite(v)) return Json(nullptr);
     return Json(std::stod(fmt(v, digits)));
+}
+
+// p-values keep 6 significant digits (tiny p must not print as 0).
+Json numP(double v) {
+    if (!std::isfinite(v)) return Json(nullptr);
+    char b[64];
+    std::snprintf(b, sizeof b, "%.6g", v);
+    return Json(std::strtod(b, nullptr));
 }
 
 std::string pairKey(const std::string& prompt, std::uint64_t seed) { return prompt + "#" + std::to_string(seed); }
@@ -523,15 +532,15 @@ Json reportToJson(const StudyReport& r) {
             o["n_nonzero"] = c.test.n;
             o["w_plus"] = num(c.test.wPlus, 1);
             o["w_minus"] = num(c.test.wMinus, 1);
-            o["p"] = num(c.test.pTwoSided, 9);
+            o["p"] = numP(c.test.pTwoSided);
             o["exact"] = c.test.exact;
             o["rank_biserial"] = num(c.r);
             o["ci95"] = Json(JsonArray{num(c.ci.low), num(c.ci.high)});
             o["degenerate_resamples"] = c.ci.degenerate;
-            o["sensitivity_other_combination"] = Json(JsonObject{{"p", num(c.medianSensitivityP, 9)}, {"rank_biserial", num(c.medianSensitivityR)}});
+            o["sensitivity_other_combination"] = Json(JsonObject{{"p", numP(c.medianSensitivityP)}, {"rank_biserial", num(c.medianSensitivityR)}});
         }
         if (c.inFamily) {
-            o["holm_adjusted_p"] = num(c.holmAdjustedP, 9);
+            o["holm_adjusted_p"] = numP(c.holmAdjustedP);
             o["holm_rejected"] = c.holmRejected;
         }
         res.push(o);
@@ -542,8 +551,8 @@ Json reportToJson(const StudyReport& r) {
         Json o = Json::object();
         o["cell"] = h.id;
         o["run"] = h.run;
-        o["p"] = num(h.p, 9);
-        o["adjusted_p"] = num(h.adjustedP, 9);
+        o["p"] = numP(h.p);
+        o["adjusted_p"] = numP(h.adjustedP);
         o["rejected"] = h.rejected;
         fam.push(o);
     }

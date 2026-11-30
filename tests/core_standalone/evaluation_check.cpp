@@ -7,6 +7,7 @@
 
 #include "midigenesis/analysis/human_study.h"
 #include "midigenesis/analysis/paired_stats.h"
+#include "midigenesis/evolution/comparative_benchmark.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -31,6 +32,17 @@ int main() {
     plan.resamples = 200;
     auto rep = mg::study::analyze(data, plan);
     CHECK(rep.ok() && rep.value().label == mg::study::kSyntheticLabel && rep.value().results.front().test.pTwoSided < 0.01);
+    // MG-286: sealed prompt loading and one offline arm (original test prompt; the holdout file is never read)
+    const std::string hold = "{\"schema\": \"midigenesis.prompts\", \"set\": \"holdout\", \"prompts\": [{\"id\": \"Q1\", \"text\": \"A calm test piece in C major\"}]}";
+    CHECK(mg::bench::loadPromptSet(hold, "", mg::bench::PromptMode::Development).error().code == "bench.sealed");
+    CHECK(mg::bench::loadPromptSet(hold, std::string(64, 'a'), mg::bench::PromptMode::FinalEvaluation).error().code == "bench.hash_mismatch");
+    CHECK(mg::bench::loadPromptSet(hold, mg::bench::promptSetSha256(hold), mg::bench::PromptMode::FinalEvaluation).ok());
+    mg::bench::Cell cell;
+    mg::bench::BenchConfig cfg;
+    cfg.critiqueBudget = 2;
+    CHECK(mg::bench::generateArm("A0", {"Q1", "A calm test piece in C major", std::nullopt, std::nullopt}, 7, cfg, &cell).ok());
+    CHECK(cell.status == "ok" && cell.midiSha256.size() == 64 && cell.outcomes.size() == 5);
+    CHECK(mg::bench::blockedArms().size() == 4);
     std::printf("evaluation_check: OK\n");
     return 0;
 }
