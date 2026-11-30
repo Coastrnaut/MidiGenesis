@@ -196,6 +196,49 @@ Json constraintToJson(const IntentConstraint& c) {
     return j;
 }
 
+LockSummary lockSummaryOf(const Composition& c) {
+    LockSummary l;
+    for (const auto& t : c.tracks) {
+        if (t.locked) l.tracks.push_back(t.name);
+        for (const auto& n : t.notes)
+            if (n.locked) l.notes.push_back(n.id);
+    }
+    std::sort(l.notes.begin(), l.notes.end());
+    for (std::size_t i = 0; i < c.chords.size(); ++i)
+        if (c.chords[i].locked) l.chords.push_back(i);
+    for (const auto& sec : c.sections)
+        if (sec.locked) l.sections.push_back(sec.label);
+    return l;
+}
+
+Json lockSummaryToJson(const LockSummary& l) {
+    Json locks = Json::object();
+    Json lt = Json::array(), ln = Json::array(), lc = Json::array(), ls = Json::array();
+    for (const auto& t : l.tracks) lt.push(t);
+    for (auto n : l.notes) ln.push(static_cast<std::uint64_t>(n));
+    for (auto c : l.chords) lc.push(static_cast<std::uint64_t>(c));
+    for (const auto& x : l.sections) ls.push(x);
+    locks["tracks"] = lt;
+    locks["notes"] = ln;
+    locks["chords"] = lc;
+    locks["sections"] = ls;
+    return locks;
+}
+
+StateError validateConstraints(const std::vector<IntentConstraint>& constraints, const StateLimits& limits) {
+    return validateConstraintSet(constraints, limits);
+}
+
+std::optional<IntentConstraint> constraintFromJson(const Json& j) {
+    if (!j.isObject() || !j["id"].isString() || !j["kind"].isString() || !j["value"].isString() || !j["hard"].isBool() ||
+        !j["owner"].isString() || !j["rationale"].isString())
+        return std::nullopt;
+    const auto kind = constraintKindFromName(j["kind"].asString());
+    if (!kind) return std::nullopt;
+    return IntentConstraint{j["id"].asString(), *kind, j["value"].asString(), j["hard"].asBool(), j["owner"].asString(),
+                            j["rationale"].asString()};
+}
+
 Snapshot buildSnapshot(mgl::Project project, std::vector<IntentConstraint> constraints, std::uint64_t sequence, std::uint64_t parent) {
     Snapshot s;
     s.sequence = sequence;
@@ -212,16 +255,7 @@ Snapshot buildSnapshot(mgl::Project project, std::vector<IntentConstraint> const
         s.timeline.meters.push_back(std::to_string(m.numerator) + "/" + std::to_string(m.denominator) + "@" + std::to_string(m.bar));
     for (const auto& t : c.timeMap.tempos()) s.timeline.tempos.push_back(t.bpm());
     for (const auto& sec : c.sections) s.timeline.sections.push_back({sec.label, sec.type, sec.startBar, sec.bars, sec.energy, sec.tension, sec.locked});
-    for (const auto& t : c.tracks) {
-        if (t.locked) s.locks.tracks.push_back(t.name);
-        for (const auto& n : t.notes)
-            if (n.locked) s.locks.notes.push_back(n.id);
-    }
-    std::sort(s.locks.notes.begin(), s.locks.notes.end());
-    for (std::size_t i = 0; i < c.chords.size(); ++i)
-        if (c.chords[i].locked) s.locks.chords.push_back(i);
-    for (const auto& sec : c.sections)
-        if (sec.locked) s.locks.sections.push_back(sec.label);
+    s.locks = lockSummaryOf(c);
     std::sort(constraints.begin(), constraints.end(), [](const IntentConstraint& a, const IntentConstraint& b) { return a.id < b.id; });
     s.constraints = std::move(constraints);
     s.project = std::move(project);
@@ -275,17 +309,7 @@ Json snapshotToJson(const Snapshot& s) {
     Json cs = Json::array();
     for (const auto& c : s.constraints) cs.push(constraintToJson(c));
     j["constraints"] = cs;
-    Json locks = Json::object();
-    Json lt = Json::array(), ln = Json::array(), lc = Json::array(), ls = Json::array();
-    for (const auto& t : s.locks.tracks) lt.push(t);
-    for (auto n : s.locks.notes) ln.push(static_cast<std::uint64_t>(n));
-    for (auto c : s.locks.chords) lc.push(static_cast<std::uint64_t>(c));
-    for (const auto& x : s.locks.sections) ls.push(x);
-    locks["tracks"] = lt;
-    locks["notes"] = ln;
-    locks["chords"] = lc;
-    locks["sections"] = ls;
-    j["locks"] = locks;
+    j["locks"] = lockSummaryToJson(s.locks);
     return j;
 }
 
