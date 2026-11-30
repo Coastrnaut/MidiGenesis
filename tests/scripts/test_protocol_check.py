@@ -157,6 +157,33 @@ class ProtocolCheckTest(unittest.TestCase):
                                                                      "studies": [{"id": "S1", "provenance": "owner-run", "raters": 20, "results": {}}]}))
         self.assertFails("human-evidence", "pending")
 
+    # --- MG-285 human-study status record ---
+    def study_status(self, **fields):
+        st = {"schema": "midigenesis.human-study-status", "status": "owner-blocked", "participants": 0, "ratings": 0}
+        st.update(fields)
+        self.write("docs/protocol/human-study/status.json", json.dumps(st))
+
+    def test_study_status_blocked_passes(self):
+        self.study_status()
+        r = self.run_tool("check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_study_status_blocked_with_data(self):
+        self.study_status(participants=12, ratings=480)
+        self.assertFails("human-study", "0 participants")
+
+    def test_study_status_blocked_with_results(self):
+        self.study_status(results={"A1 vs A0": {"p": 0.01}})
+        self.assertFails("human-study", "no results")
+
+    def test_study_status_collected_while_pending(self):
+        self.study_status(status="collected", participants=10, ratings=100)
+        self.assertFails("human-study", "pending")
+
+    def test_study_status_bad_value(self):
+        self.study_status(status="done")
+        self.assertFails("human-study", "bad status")
+
     # --- additional defects ---
     def test_ablation_needs_reference_and_changes(self):
         self.add_version2(arms=[{"id": "A0", "kind": "baseline"}, {"id": "A2", "kind": "ablation", "changes": []}])

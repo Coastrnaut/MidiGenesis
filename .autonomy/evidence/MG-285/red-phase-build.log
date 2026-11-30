@@ -1,0 +1,29 @@
+﻿# MG-285 red phase: tests and declarations exist, implementation does not. Source revision e196d30cf48955b92bb11c8ffb0109497cb89809 (uncommitted test-first changes).
+# 2026-11-30T12:17:52.6964439-05:00
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (14.6s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_paired_stats
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ace1233ba474d8409/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_paired_stats.cpp
+  Generating Code...
+test_paired_stats.obj : error LNK2019: unresolved external symbol "struct mg::stats::SignedRank __cdecl mg::stats::wilcoxonSignedRank(class std::vector<double,class std::allocator<double> > const &)" (?wilcoxonSignedRank@stats@mg@@YA?AUSignedRank@12@AEBV?$vector@NV?$allocator@N@std@@@std@@@Z) referenced in function "private: void __cdecl TestPairedStats::allPositiveSix(void)" (?allPositiveSix@TestPairedStats@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\tests\test_paired_stats.vcxproj]
+test_paired_stats.obj : error LNK2019: unresolved external symbol "double __cdecl mg::stats::rankBiserial(struct mg::stats::SignedRank const &)" (?rankBiserial@stats@mg@@YANAEBUSignedRank@12@@Z) referenced in function "private: void __cdecl TestPairedStats::allPositiveSix(void)" (?allPositiveSix@TestPairedStats@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\tests\test_paired_stats.vcxproj]
+test_paired_stats.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::stats::HolmResult,class std::allocator<struct mg::stats::HolmResult> > __cdecl mg::stats::holm(class std::vector<struct mg::stats::FamilyCell,class std::allocator<struct mg::stats::FamilyCell> > const &,double)" (?holm@stats@mg@@YA?AV?$vector@UHolmResult@stats@mg@@V?$allocator@UHolmResult@stats@mg@@@std@@@std@@AEBV?$vector@UFamilyCell@stats@mg@@V?$allocator@UFamilyCell@stats@mg@@@std@@@4@N@Z) referenced in function "private: void __cdecl TestPairedStats::holmStepDown(void)" (?holmStepDown@TestPairedStats@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\tests\test_paired_stats.vcxproj]
+test_paired_stats.obj : error LNK2019: unresolved external symbol "double __cdecl mg::stats::quantile7(class std::vector<double,class std::allocator<double> >,double)" (?quantile7@stats@mg@@YANV?$vector@NV?$allocator@N@std@@@std@@N@Z) referenced in function "private: void __cdecl TestPairedStats::quantileDefinition7(void)" (?quantileDefinition7@TestPairedStats@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\tests\test_paired_stats.vcxproj]
+test_paired_stats.obj : error LNK2019: unresolved external symbol "struct mg::stats::BootstrapInterval __cdecl mg::stats::bootstrapRankBiserial(class std::vector<double,class std::allocator<double> > const &,int,unsigned __int64,double)" (?bootstrapRankBiserial@stats@mg@@YA?AUBootstrapInterval@12@AEBV?$vector@NV?$allocator@N@std@@@std@@H_KN@Z) referenced in function "private: void __cdecl TestPairedStats::bootstrap(void)" (?bootstrap@TestPairedStats@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\tests\test_paired_stats.vcxproj]
+test_paired_stats.obj : error LNK2019: unresolved external symbol "double __cdecl mg::stats::mean(class std::vector<double,class std::allocator<double> > const &)" (?mean@stats@mg@@YANAEBV?$vector@NV?$allocator@N@std@@@std@@@Z) referenced in function "private: void __cdecl TestPairedStats::quantileDefinition7(void)" (?quantileDefinition7@TestPairedStats@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\tests\test_paired_stats.vcxproj]
+test_paired_stats.obj : error LNK2019: unresolved external symbol "double __cdecl mg::stats::median(class std::vector<double,class std::allocator<double> > const &)" (?median@stats@mg@@YANAEBV?$vector@NV?$allocator@N@std@@@std@@@Z) referenced in function "private: void __cdecl TestPairedStats::quantileDefinition7(void)" (?quantileDefinition7@TestPairedStats@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\tests\test_paired_stats.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\Debug\test_paired_stats.exe : fatal error LNK1120: 7 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace1233ba474d8409\build\windows-msvc\tests\test_paired_stats.vcxproj]
+exit=1

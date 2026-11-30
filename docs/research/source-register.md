@@ -20,7 +20,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-113 verified sources; 139 features mapped to sources and
+116 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -297,7 +297,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-257, MG-258, MG-259, MG-263, MG-265, MG-275
 
 
-### Evaluation of generative music and human studies (14)
+### Evaluation of generative music and human studies (17)
 
 **S032** Li-Chia Yang; Alexander Lerch (2020). *On the evaluation of generative models in music*. Neural Computing and Applications 32:4773-4784. DOI 10.1007/s00521-018-3849-7; <https://doi.org/10.1007/s00521-018-3849-7>. Accessed 2026-11-30; verification: abstract (Semantic Scholar record; Georgia Tech lab summary).
 
@@ -404,6 +404,30 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: MG-273 calibration bands use definition-7 quantiles of calibration-split values of original synthetic reference pieces; descriptive bands, never quality targets.
 - Informs: MG-273
 
+
+**S114** Frank Wilcoxon (1945). *Individual Comparisons by Ranking Methods*. Biometrics Bulletin 1(6):80-83. DOI 10.2307/3001968; <https://doi.org/10.2307/3001968>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.2307/3001968).
+
+- Claim (Crossref record; article text not read): Introduces rank tests for paired and unpaired comparisons; standard attribution of the signed-rank test on paired differences (ranks of absolute differences summed by sign).
+- Limitations / opposing findings: Only the bibliographic record was verified; the test is used in its standard textbook form (zeros dropped, mid-ranks, exact permutation distribution) and checked against an independent brute-force oracle. Says nothing about music or listeners.
+- Provenance / licence: Biometrics Bulletin (International Biometric Society / JSTOR); cited, not reproduced; own implementation.
+- Decision: MG-285 implements the preregistered signed-rank test with an exact two-sided p from the tied-rank permutation distribution; MG-286 reuses it for paired metric differences.
+- Informs: MG-285, MG-286
+
+**S115** B. Efron (1979). *Bootstrap Methods: Another Look at the Jackknife*. The Annals of Statistics 7(1):1-26. DOI 10.1214/aos/1176344552; <https://doi.org/10.1214/aos/1176344552>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1214/aos/1176344552).
+
+- Claim (Crossref record; article text not read): Introduces the bootstrap: estimating the sampling distribution of a statistic by resampling the observed data with replacement; standard attribution.
+- Limitations / opposing findings: Bibliographic record only; the percentile interval used here is a common simple variant with known coverage limits for small samples and skewed statistics; no claim of exact coverage is made.
+- Provenance / licence: Institute of Mathematical Statistics article; cited, not reproduced; own implementation.
+- Decision: MG-285 reports percentile bootstrap intervals of the rank-biserial effect (pairs resampled, 10 000 resamples, preregistered seed); MG-286 and MG-287 reuse the same resampling for metric differences and correlations.
+- Informs: MG-285, MG-286, MG-287
+
+**S116** Dave S. Kerby (2014). *The Simple Difference Formula: An Approach to Teaching Nonparametric Correlation*. Comprehensive Psychology 3, article 11.IT.3.1. DOI 10.2466/11.IT.3.1; <https://doi.org/10.2466/11.IT.3.1>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.2466/11.IT.3.1).
+
+- Claim (Crossref record; article text not read): Presents the simple difference formula for rank-biserial correlation (proportion of favourable minus unfavourable evidence), including the matched-pairs form r = (W+ - W-) / (W+ + W-).
+- Limitations / opposing findings: Bibliographic record only; the matched-pairs formula is stated from standard usage and verified on hand-computed cases; it is an effect size on ranks, not a measure of musical quality.
+- Provenance / licence: SAGE / Comprehensive Psychology article; cited, not reproduced.
+- Decision: MG-285 reports the preregistered matched-pairs rank-biserial effect size with this formula (0 when there is no non-zero difference); MG-286 reuses it for metric differences.
+- Informs: MG-285, MG-286
 
 ### Algorithmic, constrained and evolutionary composition (20)
 
@@ -1142,9 +1166,9 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-282 | S049, S050 |
 | MG-283 | S036, S039 |
 | MG-284 | S024, S034, S037, S038, S040, S041 |
-| MG-285 | S024, S025, S034, S035, S039, S040, S041, S087 |
-| MG-286 | S032, S039, S041 |
-| MG-287 | S022, S033, S036, S040, S042, S087 |
+| MG-285 | S024, S025, S034, S035, S039, S040, S041, S087, S114, S115, S116 |
+| MG-286 | S032, S039, S041, S114, S115, S116 |
+| MG-287 | S022, S033, S036, S040, S042, S087, S115 |
 | MG-288 | No external source needed: musical regression library is built from the project's own original fixtures. |
 | MG-289 | No external source needed: performance profiling measures the project's own binaries on the owner's host. |
 | MG-290 | S033, S063 |

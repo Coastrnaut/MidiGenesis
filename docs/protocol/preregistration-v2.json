@@ -1,0 +1,97 @@
+{
+  "schema": "midigenesis.preregistration",
+  "version": 2,
+  "predecessor": 1,
+  "status_note": "DRAFT. Must be frozen (python -I scripts/protocol_check.py freeze 2) by the owner, or by the lead with a recorded rationale, before any rating is collected. Written in an autonomous run (MG-285); not an owner approval.",
+  "rationale": "MG-285 prepares the owner-run human study. Version 1 does not state how the ratings of several raters are combined into one value per stimulus, how zero and tied differences are handled in the signed-rank test, which resampling unit and quantile the bootstrap uses, or how cells that are not run enter the Holm family; it also leaves the study size to MG-285 and has no exploratory scales for melody, groove, emotion, arrangement, overall liking or usability. Version 2 adds exactly these details and keeps every decision of version 1 unchanged (hypotheses, primary outcomes, arms, comparisons, blinding, alpha, correction, effect size, resamples, bootstrap seed, prompt split and holdout commitment). No rating, listening result or holdout prompt was seen when it was written.",
+  "changes_from_v1": [
+    "analysis.rater_combination, analysis.zero_differences, analysis.ties, analysis.p_value, analysis.bootstrap_unit, analysis.bootstrap_interval, analysis.holm_family and analysis.not_run_cells added",
+    "human_scales X1..X5 (exploratory, per stimulus) added with outcomes O8..O12 (secondary, exploratory)",
+    "usability_items U1..U5 (once per session, descriptive only) added",
+    "sample_size.human_study added (rater count justified by simulation under stated assumptions)",
+    "consent requirement added"
+  ],
+  "hypotheses": [
+    {"id": "H1", "statement": "On holdout prompts, the round-2 offline system (A1) ends more sections with a cadence formula than the round-1 reference engine (A0).", "outcomes": ["O1", "O2"]},
+    {"id": "H2", "statement": "A1 follows the planned energy arc more closely than A0.", "outcomes": ["O3"]},
+    {"id": "H3", "statement": "Removing critique iteration (A2) or MGL planning (A3) from A1 lowers the primary conformance outcomes.", "outcomes": ["O1", "O3"]},
+    {"id": "H4", "statement": "Blinded listeners rate A1 as more coherent than A0 (owner-run study; no result until MG-285 supplies it).", "outcomes": ["O6"]}
+  ],
+  "outcomes": [
+    {"id": "O1", "kind": "metric", "metric": "harmony.cadence_coverage", "primary": true, "direction": "higher"},
+    {"id": "O2", "kind": "metric", "metric": "longform.final_resolution", "primary": false, "direction": "higher"},
+    {"id": "O3", "kind": "metric", "metric": "longform.energy_arc_fit", "primary": true, "direction": "higher"},
+    {"id": "O4", "kind": "metric", "metric": "melody.phrase_development", "primary": false, "direction": "higher"},
+    {"id": "O5", "kind": "metric", "metric": "interval.gap_fill", "primary": false, "direction": "higher"},
+    {"id": "O6", "kind": "human", "scale": "R1", "primary": true},
+    {"id": "O7", "kind": "human", "scale": "R2", "primary": false},
+    {"id": "O8", "kind": "human", "scale": "X1", "primary": false, "exploratory": true},
+    {"id": "O9", "kind": "human", "scale": "X2", "primary": false, "exploratory": true},
+    {"id": "O10", "kind": "human", "scale": "X3", "primary": false, "exploratory": true},
+    {"id": "O11", "kind": "human", "scale": "X4", "primary": false, "exploratory": true},
+    {"id": "O12", "kind": "human", "scale": "X5", "primary": false, "exploratory": true}
+  ],
+  "human_scales": [
+    {"id": "R1", "question": "How coherent does this piece sound as a whole?", "levels": 7},
+    {"id": "R2", "question": "How well does this piece match its written description?", "levels": 7},
+    {"id": "X1", "question": "How memorable and well shaped is the melody?", "levels": 7, "dimension": "melody"},
+    {"id": "X2", "question": "How strongly does the rhythm make you want to move with it?", "levels": 7, "dimension": "groove"},
+    {"id": "X3", "question": "How clearly does this piece express a mood or feeling?", "levels": 7, "dimension": "emotion"},
+    {"id": "X4", "question": "How well do the instruments and parts fit together?", "levels": 7, "dimension": "arrangement"},
+    {"id": "X5", "question": "How much do you like this piece overall?", "levels": 7, "dimension": "overall preference"}
+  ],
+  "usability_items": [
+    {"id": "U1", "question": "How easy was it to describe the music you wanted?", "levels": 7},
+    {"id": "U2", "question": "How well did the result follow your description?", "levels": 7},
+    {"id": "U3", "question": "How easy was it to change or refine a result?", "levels": 7},
+    {"id": "U4", "question": "How easy was it to understand what the application was doing?", "levels": 7},
+    {"id": "U5", "question": "How likely are you to use the application again for this kind of task?", "levels": 7}
+  ],
+  "arms": [
+    {"id": "A0", "kind": "baseline", "description": "Round-1 reference engine and presets as frozen in docs/benchmarks/round1-baseline.json"},
+    {"id": "A1", "kind": "system", "description": "Round-2 offline deterministic system (MGL planning, round-2 strategies, critique iteration), no network"},
+    {"id": "A2", "kind": "ablation", "reference": "A1", "changes": ["critique iteration disabled"], "description": "A1 without critique iteration"},
+    {"id": "A3", "kind": "ablation", "reference": "A1", "changes": ["MGL planning replaced by direct preset strategy selection"], "description": "A1 without MGL planning"},
+    {"id": "A4", "kind": "system", "description": "A1 with the optional Claude provider as planner; runs only with owner consent, credentials and budget (MG-167..181); results pending until then"}
+  ],
+  "comparisons": ["A1 vs A0", "A2 vs A1", "A3 vs A1", "A4 vs A1"],
+  "blinding": {
+    "anonymisation": "Each stimulus file gets a random code from a seeded shuffle; the code-to-arm key is stored separately and opened only after ratings are locked.",
+    "ordering": "Stimulus order is randomised independently per rater; no two consecutive stimuli share a prompt.",
+    "renderer": "All arms are rendered with the same offline renderer and General MIDI program map, trimmed to the same length and loudness-matched before listening."
+  },
+  "consent": "A rating form counts only when its consent line reads 'yes', set after the volunteer has read the information sheet (docs/protocol/human-study/README.md) and agreed. Forms carry rater slot ids only; no names, contact details or free text are collected.",
+  "sample_size": {
+    "min_pairs_per_comparison": 30,
+    "seeds": 3,
+    "note": "10 holdout prompts x 3 seeds = 30 paired observations per comparison. Planning default, not a power analysis; MG-285 must justify the human-study size.",
+    "human_study": {
+      "raters_minimum": 8,
+      "raters_target": 12,
+      "justification": "Monte Carlo simulation (study_tool power, 2000 replications, seed 20261130) of the exact signed-rank test on rater-mean differences at the first Holm step alpha = 0.05/12, with 30 pairs and planning assumptions pair SD 0.8, stimulus SD 0.6, rater bias SD 0.5 and rating noise SD 0.8 scale points: true shift 0.75 gives power 0.77 (4 raters), 0.86 (8), 0.88 (12); shift 1.0 gives 0.97, 0.99, 0.99; shift 0.5 gives 0.33, 0.41, 0.43. Power is limited by the 30 pairs, not by raters, beyond about 8 raters. These are assumptions, not data; shifts below about 0.75 scale points are unlikely to be detected.",
+      "stopping": "No interim analysis and no optional stopping; the key is opened once, after every form is locked."
+    }
+  },
+  "analysis": {
+    "test": "Wilcoxon signed-rank on paired (prompt, seed) differences",
+    "alpha": 0.05,
+    "correction": "Holm step-down across all primary-outcome comparisons: sort p ascending, reject H(i) while p(i) <= alpha / (m - i + 1)",
+    "effect_size": "matched-pairs rank-biserial correlation",
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 20261130,
+    "secondary": "Secondary outcomes are reported with effect sizes and CIs but are exploratory and not used for claims.",
+    "unknown_values": "Metric values reported as unknown are excluded pairwise and counted in the report.",
+    "rater_combination": "One value per stimulus (arm, prompt, seed): the arithmetic mean of the ratings of all locked raters (every rater rates every stimulus). The median over raters is reported as a sensitivity analysis only.",
+    "zero_differences": "Pairs with a zero difference are dropped before ranking (Wilcoxon 1945) and counted in the report.",
+    "ties": "Tied absolute differences receive mid-ranks.",
+    "p_value": "Exact two-sided p = min(1, 2 min(P(W+ <= w), P(W+ >= w))) from the permutation distribution of the observed mid-ranks; the normal approximation with tie and continuity correction is used only above 300 non-zero pairs.",
+    "bootstrap_unit": "The (prompt, seed) pairs of one comparison are resampled with replacement (n draws); raters are not resampled.",
+    "bootstrap_interval": "Percentile interval: 2.5% and 97.5% quantiles (Hyndman-Fan definition 7) of the resampled rank-biserial values; a resample without a non-zero difference has r = 0 and is counted.",
+    "holm_family": "The 12 primary cells O1, O3 and O6 x (A1 vs A0, A2 vs A1, A3 vs A1, A4 vs A1).",
+    "not_run_cells": "A cell without data (for example A4 without owner consent) enters the family with p = 1, so m = 12 is fixed before any data exist."
+  },
+  "prompts": {"tuning": "prompts/tuning.json", "holdout": "prompts/holdout.json", "min_total": 40, "min_holdout_fraction": 0.25,
+              "split": "Holdout = the last 10 prompts in authoring order, fixed before any tuning."},
+  "holdout_sha256": "c7073c6f4bda59e35523c32dd3fc3ee1298c7980b3ffb1e550783cc13e5fc6c4",
+  "tuning_paths": ["docs/protocol/tuning", "src/generators", "include/midigenesis/generators", "docs/catalog"]
+}
