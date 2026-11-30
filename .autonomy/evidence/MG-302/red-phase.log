@@ -1,0 +1,10 @@
+﻿# MG-302 red phase 2026-11-30T22:03:08Z rev e6372543a118af25b01db88145dc710e148ffac8
+$ python -I tests/scripts/test_ux_inventory.py
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a412c00394fbe84b7\\scripts\\ux_inventory.py'
+exit=1
+$ python -I scripts/ux_inventory.py check
+python: can't open file 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a412c00394fbe84b7\\scripts\\ux_inventory.py': [Errno 2] No such file or directory
+exit=2

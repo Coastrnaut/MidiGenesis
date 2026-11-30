@@ -119,6 +119,20 @@ class ArchCheckTest(unittest.TestCase):
         self.write("src/gui/net.cpp", "#include <QNetworkAccessManager>\nvoid h(){ QNetworkAccessManager nam; }\n")
         self.assertViolation("network-objects-transport-only", "src/gui/net.cpp:2")
 
+    def test_network_object_type_checks_are_not_constructions(self):
+        # Asserting that no network object exists (e.g. a UX inventory tool) names the type without creating one.
+        self.write("tests/tools/scan.cpp", "bool none = w.findChildren<QNetworkAccessManager*>().isEmpty();\n"
+                   "void k(QNetworkReply* reply, const QNetworkRequest& rq);\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_network_object_new_and_temporary(self):
+        self.write("src/gui/net2.cpp", "auto* m = new QNetworkAccessManager(this);\nauto r = QNetworkRequest(QUrl(u));\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("src/gui/net2.cpp:1", r.stdout)
+        self.assertIn("src/gui/net2.cpp:2", r.stdout)
+
     def test_network_object_allowed_in_transport(self):
         self.write("src/qt/llm.cpp", "void t(){ QNetworkAccessManager nam; QNetworkRequest rq; }\n")
         r = self.check()

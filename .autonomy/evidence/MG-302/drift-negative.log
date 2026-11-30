@@ -1,0 +1,12 @@
+﻿# MG-302 end-to-end drift demonstration: committed inventory.json tampered (actionCompose text), then restored
+exit=1
+DRIFT changed action:actionCompose
+DRIFT file docs/round3/ux/inventory.json differs from the regenerated inventory
+FAIL: 2 problem(s); if the UI change is intended run: python -I scripts/ux_inventory.py generate --tool <ux_inventory>
+# invented reference in baseline-review.md
+exit=1
+UNRESOLVED action:actionInvented (in baseline-review.md)
+FAIL: 1 problem(s); if the UI change is intended run: python -I scripts/ux_inventory.py generate --tool <ux_inventory>
+# restored
+exit=0
+OK: inventory matches the live studio (menus=7, actions=23, docks=14, controls=179, dialogs=17)

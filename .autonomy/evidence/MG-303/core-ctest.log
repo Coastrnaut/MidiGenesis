@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a412c00394fbe84b7/build/windows-msvc-core
+    Start 81: ux.task_analysis_negative
+    Start 80: ux.task_analysis
+1/2 Test #80: ux.task_analysis .................   Passed    0.08 sec
+2/2 Test #81: ux.task_analysis_negative ........   Passed    1.47 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.49 sec

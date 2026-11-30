@@ -41,7 +41,12 @@
      "adr": "0007-unified-provider-factory"},
     {"id": "network-objects-transport-only", "paths": ["src", "include", "tests/tools"],
      "allow": ["src/qt/llm.cpp"],
-     "patterns": ["\\bQ(?:NetworkAccessManager|NetworkRequest|NetworkReply|TcpSocket|SslSocket|UdpSocket|LocalSocket)\\b"],
+     "patterns": [
+       "\\b(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\s+[A-Za-z_]\\w*\\s*[({;=]",
+       "\\b(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\s*[({]",
+       "\\bnew\\s+(?:[A-Za-z_]\\w*::)*(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\b",
+       "make_(?:shared|unique)\\s*<\\s*(?:[A-Za-z_]\\w*::)*(?:QNetworkAccessManager|QNetworkRequest|QNetworkReply|QTcpSocket|QSslSocket|QUdpSocket|QLocalSocket)\\b"
+     ],
      "skip_preprocessor": true,
      "adr": "0007-unified-provider-factory"}
   ]

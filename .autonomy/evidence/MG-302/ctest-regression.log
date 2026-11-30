@@ -1,0 +1,45 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a412c00394fbe84b7/build/windows-msvc
+      Start 145: test_mgl_editor_support
+      Start 236: test_composer_session
+      Start 238: test_consent_dialog
+      Start 239: test_evaluation
+      Start 240: test_generator_browser
+      Start 241: test_instrument_preview
+      Start 242: test_key_file_panel
+      Start 243: test_mgl_editor
+ 1/20 Test #145: test_mgl_editor_support ............   Passed    5.49 sec
+ 2/20 Test #236: test_composer_session ..............   Passed    5.42 sec
+ 3/20 Test #238: test_consent_dialog ................   Passed    0.34 sec
+ 4/20 Test #239: test_evaluation ....................   Passed    0.27 sec
+      Start 244: test_provider_panel
+      Start 245: test_provider_studio
+      Start 246: test_streaming_studio
+      Start 253: policy.qt_abi
+ 5/20 Test #240: test_generator_browser .............   Passed    0.36 sec
+      Start 254: policy.repo_hygiene
+ 6/20 Test #253: policy.qt_abi ......................   Passed    0.03 sec
+      Start 255: policy.secret_scan_negative
+ 7/20 Test #241: test_instrument_preview ............   Passed    0.44 sec
+      Start 261: governance.active_scope_negative
+ 8/20 Test #255: policy.secret_scan_negative ........   Passed    0.13 sec
+      Start 262: governance.active_scope
+ 9/20 Test #242: test_key_file_panel ................   Passed    0.82 sec
+      Start 264: governance.architecture_negative
+10/20 Test #243: test_mgl_editor ....................   Passed    1.11 sec
+      Start 265: governance.architecture
+11/20 Test #261: governance.active_scope_negative ...   Passed    1.01 sec
+      Start 276: docs.check
+12/20 Test #246: test_streaming_studio ..............   Passed    1.23 sec
+      Start 277: docs.check_negative
+13/20 Test #244: test_provider_panel ................   Passed    1.64 sec
+14/20 Test #264: governance.architecture_negative ...   Passed    1.59 sec
+15/20 Test #262: governance.active_scope ............   Passed    2.59 sec
+16/20 Test #277: docs.check_negative ................   Passed    2.32 sec
+17/20 Test #265: governance.architecture ............   Passed    3.26 sec
+18/20 Test #245: test_provider_studio ...............   Passed    5.99 sec
+19/20 Test #276: docs.check .........................   Passed    7.01 sec
+20/20 Test #254: policy.repo_hygiene ................   Passed   19.13 sec
+
+100% tests passed out of 20
+
+Total Test time (real) =  24.86 sec
