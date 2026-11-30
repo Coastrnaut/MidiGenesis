@@ -198,6 +198,16 @@ void TestMglTransaction::reviseChord() {
     expectRefused(p, tx(p, {::reviseChord("main", 3, {"C"})}), "mgl.tx.bar_range", "/ops/0");  // inside the repeat group
     expectRefused(p, tx(p, {::reviseChord("main", 7, {"C"})}), "mgl.tx.bar_range", "/ops/0");
     expectRefused(p, tx(p, {::reviseChord("nope", 1, {"C"})}), "mgl.tx.unknown_harmony", "/ops/0");
+    {
+        // A plan-level lock protects the harmony bar even when no section realises that harmony (no chord events).
+        auto q = project();
+        mgl::HarmonyStmt spare = q.plan.harmonies[0];
+        spare.name = "spare";
+        spare.locks = {mgl::LockRange{1, 1}};
+        q.plan.harmonies.push_back(spare);
+        expectRefused(q, tx(q, {::reviseChord("spare", 1, {"Em"})}), "mgl.tx.locked_chord", "/ops/0");
+        QVERIFY(applyOk(q, tx(q, {::reviseChord("spare", 2, {"Em"})})).ok);  // unlocked bar of the same harmony
+    }
     expectRefused(p, tx(p, {::reviseChord("main", 1, {"Hq7"})}), "mgl.tx.invalid_plan", "/ops/0");
 }
 

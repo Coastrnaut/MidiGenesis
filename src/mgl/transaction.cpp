@@ -195,6 +195,10 @@ OpResult reviseChord(Project& p, const TxOp& op) {
     auto it = std::find_if(p.plan.harmonies.begin(), p.plan.harmonies.end(), [&](const HarmonyStmt& h) { return h.name == op.harmony; });
     if (it == p.plan.harmonies.end()) return err("mgl.tx.unknown_harmony", "the plan has no harmony '" + op.harmony + "'");
     if (op.chords.empty()) return err("mgl.tx.argument", "revise_chord needs at least one chord");
+    // A LOCK BARS range in the plan protects the harmony bar itself, even where no section realises the harmony
+    // (so no locked chord event exists in the score).
+    if (std::any_of(it->locks.begin(), it->locks.end(), [&](const LockRange& l) { return op.bar >= l.from && op.bar <= l.to; }))
+        return err("mgl.tx.locked_chord", "harmony '" + op.harmony + "' bar " + std::to_string(op.bar) + " is locked in the plan", "keep the locked chord or unlock it");
     // locate the expanded bar among the top-level bars; bars inside repeat groups are not individually revisable
     int expanded = 0;
     HarmonyBar* target = nullptr;
