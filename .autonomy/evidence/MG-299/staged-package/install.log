@@ -1,0 +1,144 @@
+﻿-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/midigenesis.exe
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/share/midigenesis/LICENSE
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/share/midigenesis/README.md
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/share/midigenesis/THIRD_PARTY_NOTICES.md
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/models
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/models/manifests
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/models/manifests/candidates.json
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/models/manifests/soundfonts.json
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/models/profiles
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/models/profiles/qwen.json
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/extensions/sample_extension/sample_extension.exe
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/extensions/sample_extension/extension.json
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/share/midigenesis/licenses/Qt-LICENSE-LGPL3-GPL3.txt
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/share/midigenesis/licenses/GNU-FDL-1.3.txt
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/share/midigenesis/licenses/Qt-third-party-attributions.html
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/share/midigenesis/licenses/FFmpeg-LGPL-2.1-or-later.txt
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/msvcp140.dll
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/msvcp140_1.dll
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/msvcp140_2.dll
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/msvcp140_atomic_wait.dll
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/msvcp140_codecvt_ids.dll
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/vcruntime140_1.dll
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/vcruntime140.dll
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/concrt140.dll
+-- Up-to-date: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin
+-- Installing: C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/midigenesis_studio.exe
+-- Writing C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299/bin/qt.conf
+-- Running Qt deploy tool for C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/windows-msvc/Release/midigenesis_studio.exe in working directory 'C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\stage-mg299'
+'C:/Qt/6.11.1/msvc2022_64/bin/windeployqt.exe' 'C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/windows-msvc/Release/midigenesis_studio.exe' '--dir' '.' '--libdir' 'bin' '--plugindir' 'plugins' '--qml-deploy-dir' 'qml' '--translationdir' 'translations' '--force' '--qtpaths' 'C:/Qt/6.11.1/msvc2022_64/bin/qtpaths6.exe' '--no-opengl-sw' '--no-system-d3d-compiler' '--exclude-plugins' 'qsqlibase,qsqlmimer,qsqloci,qsqlodbc,qsqlpsql'
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\build\windows-msvc\Release\midigenesis_studio.exe 64 bit, release executable
+Adding in plugin type generic for module: Qt6Gui
+Adding in plugin type iconengines for module: Qt6Gui
+Adding Qt6Svg for qsvgicon.dll from plugin type: iconengines
+Adding in plugin type imageformats for module: Qt6Gui
+Adding in plugin type multimedia for module: Qt6Multimedia
+Adding in plugin type networkinformation for module: Qt6Network
+Adding in plugin type platforms for module: Qt6Gui
+Adding in plugin type sqldrivers for module: Qt6Sql
+Skipping plugin qsqlibase.dll due to exclusion option
+Skipping plugin qsqlmimer.dll due to exclusion option
+Skipping plugin qsqloci.dll due to exclusion option
+Skipping plugin qsqlodbc.dll due to exclusion option
+Skipping plugin qsqlpsql.dll due to exclusion option
+Adding in plugin type styles for module: Qt6Widgets
+Adding in plugin type tls for module: Qt6Network
+Skipping plugin qopensslbackend.dll. Use -force-openssl or specify -openssl-root if you want to use it.
+Performing additional pass of finding Qt plugins due to updated Qt module list: Qt6Core Qt6Gui Qt6Multimedia Qt6Network Qt6Sql Qt6Svg Qt6Widgets
+Adding in plugin type generic for module: Qt6Gui
+Adding in plugin type iconengines for module: Qt6Gui
+Adding in plugin type imageformats for module: Qt6Gui
+Adding in plugin type multimedia for module: Qt6Multimedia
+Adding in plugin type networkinformation for module: Qt6Network
+Adding in plugin type platforms for module: Qt6Gui
+Adding in plugin type sqldrivers for module: Qt6Sql
+Skipping plugin qsqlibase.dll due to exclusion option
+Skipping plugin qsqlmimer.dll due to exclusion option
+Skipping plugin qsqloci.dll due to exclusion option
+Skipping plugin qsqlodbc.dll due to exclusion option
+Skipping plugin qsqlpsql.dll due to exclusion option
+Adding in plugin type styles for module: Qt6Widgets
+Adding in plugin type tls for module: Qt6Network
+Skipping plugin qopensslbackend.dll. Use -force-openssl or specify -openssl-root if you want to use it.
+Direct dependencies: Qt6Core Qt6Gui Qt6Multimedia Qt6Network Qt6Sql Qt6Widgets
+All dependencies   : Qt6Core Qt6Gui Qt6Multimedia Qt6Network Qt6Sql Qt6Widgets
+To be deployed     : Qt6Core Qt6Gui Qt6Multimedia Qt6Network Qt6Sql Qt6Svg Qt6Widgets
+cmake : Warning: Cannot find any version of the dxcompiler.dll and dxil.dll. This is not a problem unless Direct3D 12 
+and certain features are used by the application.
+At line:1 char:462
++ ... rce $pre }; cmake --install build/windows-msvc --config Release --pre ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: Cannot...he application.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Warning: Cannot find Visual Studio installation directory, VCINSTALLDIR is not set.
+Skipping system library C:/WINDOWS/system32/icuuc.dll
+Updating Qt6Core.dll.
+Updating Qt6Gui.dll.
+Updating Qt6Multimedia.dll.
+Updating Qt6Network.dll.
+Updating Qt6Sql.dll.
+Updating Qt6Svg.dll.
+Updating Qt6Widgets.dll.
+Updating avcodec-61.dll.
+Updating avformat-61.dll.
+Updating avutil-59.dll.
+Updating swresample-5.dll.
+Updating swscale-8.dll.
+Creating directory C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/stage-mg299/plugins/generic.
+Updating qtuiotouchplugin.dll.
+Creating directory C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/stage-mg299/plugins/iconengines.
+Updating qsvgicon.dll.
+Creating directory C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/stage-mg299/plugins/imageformats.
+Updating qgif.dll.
+Updating qico.dll.
+Updating qjpeg.dll.
+Updating qsvg.dll.
+Creating directory C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/stage-mg299/plugins/multimedia.
+Updating ffmpegmediaplugin.dll.
+Updating windowsmediaplugin.dll.
+Creating directory C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/stage-mg299/plugins/networkinformation.
+Updating qnetworklistmanager.dll.
+Creating directory C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/stage-mg299/plugins/platforms.
+Updating qwindows.dll.
+Creating directory C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/stage-mg299/plugins/sqldrivers.
+Updating qsqlite.dll.
+Creating directory C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/stage-mg299/plugins/styles.
+Updating qmodernwindowsstyle.dll.
+Creating directory C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/stage-mg299/plugins/tls.
+Updating qcertonlybackend.dll.
+Updating qschannelbackend.dll.
+Creating translations...
+Creating qt_ar.qm...
+Creating qt_bg.qm...
+Creating qt_ca.qm...
+Creating qt_cs.qm...
+Creating qt_da.qm...
+Creating qt_de.qm...
+Creating qt_en.qm...
+Creating qt_es.qm...
+Creating qt_fa.qm...
+Creating qt_fi.qm...
+Creating qt_fr.qm...
+Creating qt_gd.qm...
+Creating qt_he.qm...
+Creating qt_hr.qm...
+Creating qt_hu.qm...
+Creating qt_it.qm...
+Creating qt_ja.qm...
+Creating qt_ka.qm...
+Creating qt_ko.qm...
+Creating qt_lg.qm...
+Creating qt_lv.qm...
+Creating qt_nl.qm...
+Creating qt_nn.qm...
+Creating qt_pl.qm...
+Creating qt_pt_BR.qm...
+Creating qt_ru.qm...
+Creating qt_sk.qm...
+Creating qt_sv.qm...
+Creating qt_tr.qm...
+Creating qt_uk.qm...
+Creating qt_zh_CN.qm...
+Creating qt_zh_TW.qm...
+install exit 0

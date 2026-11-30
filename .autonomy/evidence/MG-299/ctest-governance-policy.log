@@ -1,0 +1,62 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a470481d01d320ebf/build/windows-msvc
+      Start 224: governance.distribution
+      Start 223: governance.sbom
+      Start 239: governance.research_register
+      Start  32: cli.strategies_bad_policy
+      Start 188: test_endpoint_policy
+      Start 195: test_netpolicy
+      Start 219: policy.qt_abi
+      Start 220: policy.repo_hygiene
+      Start 221: policy.secret_scan_negative
+      Start 225: governance.baseline_negative
+      Start 226: governance.baseline_integrity
+      Start 227: governance.active_scope_negative
+      Start 228: governance.active_scope
+      Start 229: governance.ci_evidence
+      Start 230: governance.architecture_negative
+      Start 231: governance.architecture
+ 1/28 Test  #32: cli.strategies_bad_policy ..............   Passed    0.19 sec
+      Start 232: governance.threat_model_negative
+ 2/28 Test #219: policy.qt_abi ..........................   Passed    0.06 sec
+      Start 233: governance.threat_model
+ 3/28 Test #221: policy.secret_scan_negative ............   Passed    0.15 sec
+      Start 234: governance.protocol_negative
+ 4/28 Test #195: test_netpolicy .........................   Passed    0.49 sec
+      Start 235: governance.protocol
+ 5/28 Test #226: governance.baseline_integrity ..........   Passed    0.85 sec
+      Start 236: governance.round2_audit
+ 6/28 Test #229: governance.ci_evidence .................   Passed    1.06 sec
+      Start 237: governance.owner_review
+ 7/28 Test #235: governance.protocol ....................   Passed    0.67 sec
+      Start 238: governance.baseline_report
+ 8/28 Test #227: governance.active_scope_negative .......   Passed    1.20 sec
+      Start 240: governance.research_backlog
+ 9/28 Test #237: governance.owner_review ................   Passed    0.17 sec
+      Start 241: governance.research_backlog_negative
+10/28 Test #238: governance.baseline_report .............   Passed    0.17 sec
+      Start 376: governance.quality_gate
+11/28 Test #228: governance.active_scope ................   Passed    1.39 sec
+      Start 377: governance.quality_gate_negative
+12/28 Test #240: governance.research_backlog ............   Passed    0.26 sec
+13/28 Test #230: governance.architecture_negative .......   Passed    2.17 sec
+14/28 Test #233: governance.threat_model ................   Passed    2.53 sec
+15/28 Test #231: governance.architecture ................   Passed    3.71 sec
+16/28 Test #239: governance.research_register ...........   Passed    4.31 sec
+17/28 Test #241: governance.research_backlog_negative ...   Passed    3.40 sec
+18/28 Test #188: test_endpoint_policy ...................   Passed    5.26 sec
+19/28 Test #234: governance.protocol_negative ...........   Passed   10.05 sec
+20/28 Test #223: governance.sbom ........................   Passed   10.36 sec
+21/28 Test #232: governance.threat_model_negative .......   Passed   10.99 sec
+22/28 Test #224: governance.distribution ................   Passed   13.25 sec
+23/28 Test #376: governance.quality_gate ................   Passed   18.70 sec
+24/28 Test #220: policy.repo_hygiene ....................   Passed   20.43 sec
+25/28 Test #225: governance.baseline_negative ...........   Passed   22.41 sec
+26/28 Test #377: governance.quality_gate_negative .......   Passed   49.66 sec
+27/28 Test #236: governance.round2_audit ................   Passed  209.84 sec
+      Start 222: governance.ledger_validator
+28/28 Test #222: governance.ledger_validator ............   Passed    3.92 sec
+
+100% tests passed out of 28
+
+Total Test time (real) = 214.81 sec
+exit 0

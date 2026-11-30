@@ -48,14 +48,14 @@ Tests are required (constitution V, test-first). Evidence goes under `.autonomy/
 
 - [X] T014 [P] Add research sources S170-S172 to docs/research/sources.json and docs/research/source-register.md, extend the MG-299 feature map, and add an MG-299 paragraph to docs/research/round2-musical-intelligence.md; run `python -I scripts/research_check.py`
 - [X] T015 [P] Point docs/licenses/review-register.md to the MG-299 review (history preserved)
-- [ ] T016 Build Debug and Release presets and the Qt-free core (configure + core Debug build + `ctest` core subset); save logs to .autonomy/evidence/MG-299/
-- [ ] T017 Run `ctest --preset windows-msvc-release -R "governance\.(distribution|sbom|research_register)"` and save the log to .autonomy/evidence/MG-299/
-- [ ] T018 Stage the Release install to build/stage-mg299, run check_package.py --manifest, sbom.py --package and distribution_check.py --manifest --sbom; save logs and reports to .autonomy/evidence/MG-299/staged-package/
+- [X] T016 Build Debug and Release presets and the Qt-free core (configure + core Debug build + `ctest` core subset); save logs to .autonomy/evidence/MG-299/
+- [X] T017 Run `ctest --preset windows-msvc-release -R "governance\.(distribution|sbom|research_register)"` and save the log to .autonomy/evidence/MG-299/
+- [X] T018 Stage the Release install to build/stage-mg299, run check_package.py --manifest, sbom.py --package and distribution_check.py --manifest --sbom; save logs and reports to .autonomy/evidence/MG-299/staged-package/
 - [X] T019 Confirm the sbom.py source scan stays clean with the new script (`python -I scripts/sbom.py --out <tmp>` reports 0 unresolved)
 
 ## Dependencies
 
-T001 â†’ T002..T004 â†’ US1 (T005..T008) â†’ US2 (T009, T010) and US3 (T011, T012) â†’ US4 (T013) â†’ T014..T019.
+T001 Ã¢â€ â€™ T002..T004 Ã¢â€ â€™ US1 (T005..T008) Ã¢â€ â€™ US2 (T009, T010) and US3 (T011, T012) Ã¢â€ â€™ US4 (T013) Ã¢â€ â€™ T014..T019.
 US2 and US3 touch the same checker file, so they run sequentially; T014 and T015 are parallel.
 
 ## Implementation strategy

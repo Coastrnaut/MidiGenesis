@@ -96,6 +96,11 @@ def read_text(path, what):
         raise InputError(f"cannot read {what} {path}: {e}")
 
 
+def mentions(text, term):
+    """Whole-word, case-insensitive: 'SQLite' is not satisfied by 'qsqlite', 'Qt' not by 'Qt6Core'."""
+    return re.search(r"(?<![A-Za-z0-9])" + re.escape(term) + r"(?![A-Za-z0-9])", text, re.I) is not None
+
+
 def section(text, heading_pattern):
     m = re.search(heading_pattern, text, re.M | re.I)
     if not m:
@@ -118,7 +123,6 @@ def check_register(root, data, deps, notices, review_text, problems):
     if not isinstance(claims, list) or not claims:
         problems.append("distribution-claims.json: claims must be a non-empty list")
         return []
-    low_notices = notices.lower()
     seen, covered = set(), set()
     for c in claims:
         cid = c.get("id", "?")
@@ -146,7 +150,7 @@ def check_register(root, data, deps, notices, review_text, problems):
         if c.get("human_validation") and status not in ("pending-human-validation", "verified"):
             problems.append(f"claim {cid}: a human validation claim must be pending-human-validation or verified with evidence")
         for term in c.get("notice_terms", []):
-            if term.lower() not in low_notices:
+            if not mentions(notices, term):
                 problems.append(f"claim {cid}: notice term '{term}' not found in THIRD_PARTY_NOTICES.md")
         covered.update(c.get("dependencies", []))
     known = set()
@@ -223,12 +227,11 @@ def check_package(files, root, claims, notices, problems):
     f = by_path.get(PACKAGED_NOTICES)
     if f and f.get("sha256") and f["sha256"] != sha256_file(root / LIC / "THIRD_PARTY_NOTICES.md"):
         problems.append(f"{PACKAGED_NOTICES} differs from docs/licenses/THIRD_PARTY_NOTICES.md (stale notices)")
-    low = notices.lower()
     missing = set()
     for f in files:
         name = PurePosixPath(f["path"]).name.lower()
         for pat, term in FAMILIES:
-            if fnmatch.fnmatchcase(name, pat) and term.lower() not in low:
+            if fnmatch.fnmatchcase(name, pat) and not mentions(notices, term):
                 missing.add((term, f["path"]))
     for term, path in sorted(missing):
         problems.append(f"shipped {path} belongs to '{term}', which THIRD_PARTY_NOTICES.md does not mention")

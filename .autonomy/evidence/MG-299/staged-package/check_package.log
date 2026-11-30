@@ -1,0 +1,2 @@
+﻿81 files, 71543641 bytes; launches: [{'command': ['midigenesis.exe', '--version'], 'exit_code': 0}, {'command': ['midigenesis.exe', 'catalog'], 'exit_code': 0}, {'command': ['midigenesis_studio.exe', '--smoke-test'], 'exit_code': 0}]; problems: 0
+exit 0
