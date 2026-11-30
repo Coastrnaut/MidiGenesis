@@ -303,8 +303,12 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
 StructuredResponse BudgetedProvider::send(const StructuredRequest& req) {
     if (auto v = validateLimits(limits_); !v.ok())
         return failedResponse(inner_, makeFailure(FailureKind::InvalidRequest, v.error().code, v.error().message));
+    const RetryPolicy policy = policy_ ? *policy_ : rateLimitOnlyPolicy(limits_.maxRateLimitRetries, limits_.maxRetryWaitMs);
+    if (auto v = validateRetryPolicy(policy); !v.ok())
+        return failedResponse(inner_, makeFailure(FailureKind::InvalidRequest, v.error().code, v.error().message));
     int retry = 0;
     std::int64_t waitBefore = 0;
+    std::int64_t retryWaited = 0;  // MG-177: total retry waiting in this call
     for (;;) {
         const std::string model = pricingModel(req, nullptr);
         auto refuse = [&](ProviderFailure f) {
@@ -322,24 +326,17 @@ StructuredResponse BudgetedProvider::send(const StructuredRequest& req) {
         recordResult(req, pricingModel(req, &r), retry, approved, waitBefore, r);
         if (r.ok && !r.model.empty()) learnedModel_ = r.model;
         if (ledger_.attempts().back().sent) sendTimes_.push_back(clock_.nowMs());
-        if (r.ok || r.failure.kind != FailureKind::RateLimited) return r;
-        if (!r.failure.retryable) {
-            r.failure.message += " (the provider said not to retry; not retried)";
-            return r;
-        }
-        if (retry >= limits_.maxRateLimitRetries) {
-            r.failure.message += " (rate-limit retries: " + std::to_string(retry) + " of max " + std::to_string(limits_.maxRateLimitRetries) + ")";
-            return r;
-        }
-        const std::int64_t wait = r.failure.retryAfterMs >= 0 ? r.failure.retryAfterMs : 1000;
-        if (wait > limits_.maxRetryWaitMs) {
-            r.failure.message += " (the provider asked to wait " + seconds(wait) + ", above the maximum of " + seconds(limits_.maxRetryWaitMs) +
-                                 "; not retried)";
+        if (r.ok) return r;
+        // MG-177: one retry loop; the policy decides (default: MG-176 rate-limit-only behaviour).
+        const auto decision = decideRetry(policy, r.failure, retry, retryWaited);
+        if (!decision.retry) {
+            r.failure.message += decision.note;
             return r;
         }
         ++retry;
-        waitBefore = wait;
-        if (!clock_.sleepMs(wait, cancelled_))
+        retryWaited += decision.waitMs;
+        waitBefore = decision.waitMs;
+        if (!clock_.sleepMs(decision.waitMs, cancelled_))
             return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled while waiting to retry a rate limit; nothing more was sent"));
     }
 }

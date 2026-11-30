@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/result.h"
 
 namespace mg::ai {
@@ -148,8 +149,11 @@ public:
     // from their configuration). Fallback order: request model, this default, the last model the provider
     // reported in this session.
     void setDefaultModel(std::string model) { defaultModel_ = std::move(model); }
+    // MG-177: the retry policy of the single retry loop (default: rateLimitOnlyPolicy(limits) = MG-176 behaviour).
+    void setRetryPolicy(RetryPolicy p) { policy_ = std::move(p); }
 
 private:
+    std::optional<RetryPolicy> policy_;
     std::string defaultModel_;
     std::string learnedModel_;
     std::string pricingModel(const StructuredRequest& req, const StructuredResponse* r) const;

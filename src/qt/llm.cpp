@@ -1,6 +1,8 @@
 // MG-062 loopback OpenAI-compatible client, MG-063 model profiles, MG-167 provider contract, MG-168 guarded transport.
 #include "midigenesis/qt/llm.h"
 
+#include "midigenesis/ai/resilience.h"
+
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QHostAddress>
@@ -184,9 +186,26 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     const int status = res.status;
     if (auto f = transportFailure(res)) return failedResponse(*this, *f);
     if (status >= 400) {
-        const auto ra = res.headers.find("retry-after");
-        return failedResponse(*this, makeFailure(failureKindForHttpStatus(status), "http." + std::to_string(status), "HTTP " + std::to_string(status),
-                                                 status, retryAfterMs(ra == res.headers.end() ? QByteArray() : ra->second)));
+        // MG-177: typed failure from the status and the conventional error object {"error":{"message","type","code"}}
+        // (some servers send {"error":"text"}); retry-after and x-should-retry are honoured.
+        auto header = [&](const char* n) { auto it = res.headers.find(n); return it == res.headers.end() ? QByteArray() : it->second; };
+        QString type, code, message;
+        const auto edoc = QJsonDocument::fromJson(res.body);
+        if (edoc.isObject()) {
+            const auto ev = edoc.object()["error"];
+            if (ev.isObject()) {
+                const auto eo = ev.toObject();
+                message = eo["message"].toString();
+                type = eo["type"].toString();
+                code = eo["code"].isString() ? eo["code"].toString() : QString();
+            } else if (ev.isString()) {
+                message = ev.toString();
+            }
+        }
+        const QByteArray sr = header("x-should-retry").trimmed().toLower();
+        const std::optional<bool> shouldRetry = sr == "true" ? std::optional<bool>(true) : sr == "false" ? std::optional<bool>(false) : std::nullopt;
+        return failedResponse(*this, classifyHttpError(status, type.left(64).toStdString(), code.left(64).toStdString(), message.toStdString(),
+                                                       retryAfterMs(header("retry-after")), shouldRetry));
     }
     const QByteArray& data = res.body;
     auto malformed = [&](const std::string& m) { return failedResponse(*this, makeFailure(FailureKind::MalformedResponse, "response.malformed", m, status)); };
@@ -223,7 +242,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     out.providerKind = ProviderKind::LocalCompatible;
     out.isMock = false;
     out.ok = true;
-    return out;
+    return normalizeResponse(std::move(out));  // MG-177
 }
 
 mg::ai::ProviderResponse OpenAiCompatibleProvider::complete(const std::string& system, const std::string& user) {

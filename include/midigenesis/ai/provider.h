@@ -73,7 +73,8 @@ struct TokenUsage {
 enum class FailureKind {
     None, Offline, PolicyRefused, ConsentRequired, CredentialMissing, InvalidRequest, Authentication, Permission,
     NotFound, RateLimited, SpendLimit, Overloaded, ServerError, Timeout, Cancelled, Network, MalformedResponse,
-    Refusal, Unsupported, RemoteFallbackRefused, LimitExceeded
+    Refusal, Unsupported, RemoteFallbackRefused, LimitExceeded,
+    ContextExhausted  // MG-177: the conversation does not fit the model's context window (never retried automatically)
 };
 std::string failureKindName(FailureKind k);  // snake_case, e.g. rate_limited
 bool isRetryable(FailureKind k);              // rate_limited, overloaded, server_error, timeout, network
