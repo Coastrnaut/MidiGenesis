@@ -1,0 +1,3 @@
+﻿SBOM C:\Users\rpanc\AppData\Local\Temp\mg299-src.spdx.json: 9 packages, 399 files, 0 unresolved
+No unresolved items: every inventoried file maps to a license rule. License facts only; this does not clear notice/source-offer obligations (see docs/licenses/review-register.md).
+exit 0

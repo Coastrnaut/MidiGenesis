@@ -1,0 +1,29 @@
+﻿2026-11-30T20:10:08Z
+source revision: 1b6051b7aecb33d80a3fb89811e7e4639531c50f
+command: python -I tests/scripts/test_distribution_check.py (before scripts/distribution_check.py and the claim register exist)
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\tests\scripts\test_distribution_check.py", line 
+65, in __init__
+    shutil.copy2(ROOT / LIC / name, self.dir / LIC / name)
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 460, in copy2
+    _winapi.CopyFile2(src_, dst_, flags)
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+======================================================================
+FAIL: test_committed_documents_have_no_unresolved_claim 
+(__main__.LiveRepository.test_committed_documents_have_no_unresolved_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a470481d01d320ebf\tests\scripts\test_distribution_check.py", line 
+129, in test_committed_documents_have_no_unresolved_claim
+    self.assertEqual(code, 0, out)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a470481d01d320ebf\\scripts\\distribution_check.py': [Errno 2] No such 
+file or directory
+
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.187s
+
+FAILED (failures=1, errors=44)
+
+exit: 1

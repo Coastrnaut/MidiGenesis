@@ -319,6 +319,8 @@ find_package(Python3 3.10 COMPONENTS Interpreter)
 if(Python3_FOUND)
     add_test(NAME governance.ledger_validator COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger.py")
     add_test(NAME governance.sbom COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_sbom.py")
+    # MG-299: distribution claim register, bundled optional assets, license texts, LGPL relinking/source text, SBOM
+    add_test(NAME governance.distribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_distribution_check.py")
     # MG-137: round-1 history immutability (negative paths on temp copies; integrity check on the live repo)
     add_test(NAME governance.baseline_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_check.py")
     add_test(NAME governance.baseline_integrity COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/baseline_check.py" check)
