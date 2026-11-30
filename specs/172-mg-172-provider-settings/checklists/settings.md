@@ -61,3 +61,11 @@
 
 - Items are evaluated by the lead reviewer; `/speckit-implement` reads checklist state but does not modify markers.
 - Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; spot-checked the offline default with no built-in model id (a test scans src/ and include/), secure migration that never leaves key-like values in settings, the workspace-id pattern guarding header injection, schema-subset refusal before any provider call, unknown-tool refusal running no handler of that turn, and streaming off by default with no partial score commit; all tests use 127.0.0.1 mocks and fake keys, real provider validation stays MG-181.
+
+## Key-file amendment (owner decision 2026-11-30; for lead review)
+
+- [x] CHK031 - Are all new key-file controls listed with accessible-name requirements? [FR-013]
+- [x] CHK032 - Is it specified that only the key-file path and the selected e-mail are persisted, never a key, and that migration keeps them? [FR-014]
+- [x] CHK033 - Is it specified that an automatic failover is not persisted as an explicit selection and that notices never enter composition metadata? [FR-015]
+- [x] CHK034 - Is the consent flow still required before any request made with a key-file account? [FR-009, FR-015]
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; key-file controls with accessible names, only the path and selected e-mail persisted (migration keeps them), failover not persisted as a selection, consent still required before any request.

@@ -22,6 +22,10 @@ real key and any spending are owner decisions; the real Claude call stays MG-181
 - Q: What does the consent prompt offer and record? → A: The MG-171 dialog (session pre-selected, Deny default) via a replaceable prompter; the answer is recorded in the studio's `ConsentStore`; the consent request carries the configured output-token and per-session request limits.
 - Q: Can the Claude endpoint be edited? → A: Yes; an empty field means the official API origin. The networking policy (offline default, HTTPS allowlist) still decides at send time; the panel shows the policy decision for the current value.
 
+### Amendment 2026-11-30 (owner decision)
+
+- Q: What does the Models panel add for key files? → A: owner decision 2026-11-30: git-ignored key file as an explicit key source; failover only for unusable keys, never for usage limits. The panel gains a key-file path field with "Load key file..." and "Stop using key file", an account list (e-mail and masked key, plus "Credential Manager key" when one is stored), the active account, a "Switch account" action, account notices, and add/edit fields (e-mail, masked key) with "Save to key file" and "Save to Credential Manager". The path and the explicitly selected e-mail are persisted under `providers/claude/keyFile` and `providers/claude/account`; both are known schema keys, so the MG-172 migration never erases them. Startup loads the configured file and selects the first account automatically unless an explicit selection is stored. Precedence and the failover policy are specified in MG-169 (amendment).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choose a model provider deliberately (Priority: P1)
@@ -170,6 +174,10 @@ check the resulting layout, the credential store and that the file no longer con
 - **FR-011**: Settings MUST carry a version marker; migration MUST map known legacy keys, move key-like values (key name containing key/token/secret/password, or a value recognised as key-like) to the credential store (when valid and no key is stored yet) and always erase them from settings, leave unknown future versions untouched (Offline), and be idempotent; a migration report MUST list actions without secret text.
 - **FR-012**: The provider configuration MUST be convertible into the existing Claude and local-compatible adapter configurations (provider, model, endpoint, limits, network settings, credential source, consent check), without opening any connection.
 
+- **FR-013** (amendment 2026-11-30): The panel MUST offer the key-file controls listed in the amendment clarification, each with an accessible name; keys are shown only masked and the key field clears after saving.
+- **FR-014**: Settings MUST persist the key-file path (empty = not used) and the explicitly selected account (an e-mail or `credential-manager`) and never a key; a key-like value is never accepted as either.
+- **FR-015**: Studio Claude requests MUST use the account-aware credential source (explicit selection > first key-file account > Credential Manager key) and the MG-169 failover policy; notices appear in the panel and status bar and are never stored in the composition; an automatic failover is not persisted as a selection.
+
 ### Key Entities
 
 - **Provider settings**: provider kind, per-provider model id and endpoint, limits, optional workspace id, settings version.
@@ -188,6 +196,8 @@ check the resulting layout, the credential store and that the file no longer con
 - **SC-005**: The workspace header is present in 100% of requests when configured and in 0% when not.
 - **SC-006**: Every new button in the Models panel has an accessible name.
 - **SC-007**: No real network call and no real key are used in any test.
+
+- **SC-008** (amendment): Offscreen tests prove startup selection of the first account, persisted e-mail-only switching, saving through both add/edit options, failover on 401 against a loopback mock, and no switch on 429.
 
 ## Assumptions
 
