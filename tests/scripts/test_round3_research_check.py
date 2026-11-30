@@ -1,0 +1,181 @@
+"""MG-304..MG-308: the Round 3 research checker accepts the committed notes and rejects every seeded defect.
+
+Each case copies the register, the notes and every repository file the notes reference in backticks into a temp
+root, applies one defect and expects exit 1 with a named error.
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOL = ROOT / "scripts" / "round3_research_check.py"
+NOTES = ROOT / "docs" / "round3" / "research"
+REGISTER = Path("docs/research/sources.json")
+DOCS = {
+    "MG-304": "human-ai-guidelines.md",
+}
+
+
+def run(root, feature="all"):
+    return subprocess.run([sys.executable, "-I", str(TOOL), "--feature", feature, "--root", str(root)],
+                          cwd=ROOT, capture_output=True, text=True, timeout=60)
+
+
+class Round3ResearchCheckTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="mg_r3research_"))
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def make_root(self):
+        root = self.tmp / self._testMethodName
+        (root / REGISTER.parent).mkdir(parents=True)
+        shutil.copy(ROOT / REGISTER, root / REGISTER)
+        shutil.copytree(NOTES, root / "docs" / "round3" / "research")
+        for note in NOTES.glob("*.md"):
+            for tok in re.findall(r"`([^`]+)`", note.read_text(encoding="utf-8")):
+                src = ROOT / tok.strip()
+                if "/" in tok and " " not in tok.strip() and src.is_file():
+                    dst = root / tok.strip()
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(src, dst)
+        return root
+
+    def note(self, root, fid):
+        return root / "docs" / "round3" / "research" / DOCS[fid]
+
+    def edit_note(self, root, fid, fn):
+        p = self.note(root, fid)
+        before = p.read_text(encoding="utf-8")
+        after = fn(before)
+        self.assertNotEqual(before, after, "mutation did not change the note")
+        p.write_text(after, encoding="utf-8")
+
+    def edit_register(self, root, fn):
+        p = root / REGISTER
+        d = json.loads(p.read_text(encoding="utf-8"))
+        fn(d)
+        p.write_text(json.dumps(d, indent=2), encoding="utf-8")
+
+    def src(self, d, sid):
+        return next(s for s in d["sources"] if s["id"] == sid)
+
+    def assertFails(self, root, fid, needle):
+        r = run(root, fid)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn(needle, r.stdout)
+
+    # ------------------------------------------------------------------ positive
+    def test_live_repository_passes(self):
+        r = run(ROOT)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for fid in DOCS:
+            self.assertIn(f"round3 research {fid}: OK", r.stdout)
+
+    def test_unmodified_copy_passes(self):
+        r = run(self.make_root())
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    # ------------------------------------------------------------------ common rules
+    def test_missing_evidence_marker(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-304", lambda t: t.replace("No statement in this note is observed", "Nothing here is"))
+        self.assertFails(root, "MG-304", "marker sentence")
+
+    def test_observed_evidence_wording(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-304", lambda t: t + "\nOur users preferred the ghost layers.\n")
+        self.assertFails(root, "MG-304", "our users")
+
+    def test_unknown_source(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-304", lambda t: t + "\nSee also S349.\n")
+        self.assertFails(root, "MG-304", "unknown source S349")
+
+    def test_source_not_informing_feature(self):
+        root = self.make_root()
+        self.edit_register(root, lambda d: self.src(d, "S311")["informs"].remove("MG-304"))
+        self.assertFails(root, "MG-304", "S311 does not list MG-304")
+
+    def test_source_missing_round3_field(self):
+        root = self.make_root()
+        self.edit_register(root, lambda d: self.src(d, "S310").pop("method"))
+        self.assertFails(root, "MG-304", "S310 lacks Round 3 field 'method'")
+
+    def test_missing_section(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-304", lambda t: t.replace("## Limitations", "## Caveats"))
+        self.assertFails(root, "MG-304", "section '## Limitations' missing")
+
+    def test_missing_note_exit_2(self):
+        root = self.make_root()
+        self.note(root, "MG-304").unlink()
+        r = run(root, "MG-304")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+
+    # ------------------------------------------------------------------ MG-304 profile
+    def test_mg304_missing_guideline_row(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-304", lambda t: re.sub(r"^\| G9 \|.*\n", "", t, flags=re.M))
+        self.assertFails(root, "MG-304", "row G9: guideline missing")
+
+    def test_mg304_blank_cell(self):
+        root = self.make_root()
+        def blank(t):
+            m = re.search(r"^(\| G4 \|[^|]*\|[^|]*\|)[^|]*\|", t, flags=re.M)
+            return t[:m.start()] + m.group(1) + "  |" + t[m.end():]
+        self.edit_note(root, "MG-304", blank)
+        self.assertFails(root, "MG-304", "row G4: column 'Requirement' empty")
+
+    def test_mg304_wrong_phase(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-304", lambda t: re.sub(r"^(\| G7 \|[^|]*\|) When wrong \|", r"\1 Over time |", t,
+                                                         flags=re.M))
+        self.assertFails(root, "MG-304", "row G7: phase")
+
+    def test_mg304_feature_out_of_range(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-304", lambda t: re.sub(r"^(\| G1 \|.*?)MG-(\d{3})", r"\1MG-999", t, count=1,
+                                                         flags=re.M))
+        self.assertFails(root, "MG-304", "MG-999 outside")
+
+    def test_mg304_partial_without_path(self):
+        root = self.make_root()
+        def strip_paths(t):
+            out = []
+            for ln in t.splitlines(keepends=True):
+                if ln.startswith("| G") and "partially present (baseline)" in ln:
+                    ln = re.sub(r"`[^`]*/[^`]*`", "the code", ln)
+                out.append(ln)
+            return "".join(out)
+        self.edit_note(root, "MG-304", strip_paths)
+        self.assertFails(root, "MG-304", "needs an existing repository path")
+
+    def test_mg304_not_applicable(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-304", lambda t: re.sub(r"^(\| G5 \|[^|]*\|[^|]*\|[^|]*\|)[^|]*\|",
+                                                         r"\1 not applicable |", t, flags=re.M))
+        self.assertFails(root, "MG-304", "'not applicable' is not allowed")
+
+    def test_mg304_test_prefix(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-304", lambda t: re.sub(r"^(\| G2 \|(?:[^|]*\|){5}) (Automated|Owner walkthrough):",
+                                                         r"\1 Maybe:", t, flags=re.M))
+        self.assertFails(root, "MG-304", "row G2: Test must start")
+
+    def test_mg304_missing_required_source_in_row(self):
+        root = self.make_root()
+        self.edit_note(root, "MG-304", lambda t: re.sub(r"^(\| G18 \|.*)S311", r"\1S312", t, flags=re.M))
+        self.assertFails(root, "MG-304", "row G18: Sources must cite S311")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
