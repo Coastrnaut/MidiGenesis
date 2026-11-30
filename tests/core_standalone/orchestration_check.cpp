@@ -7,6 +7,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/counterpoint_specialist.h"
 #include "midigenesis/orchestration/expression_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
@@ -411,6 +412,28 @@ int main() {
         } else {
             CHECK(res.error.code == "orch.revision.infeasible" || res.error.code == "orch.revision.no_findings");
         }
+    }
+
+    // MG-218: a default coordinated session leaves the score unchanged (staging only) and ends with a final status
+    {
+        auto cp = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                     "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n"
+                                     "TRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n");
+        CHECK(cp.ok());
+        mg::mgl::Project pp;
+        pp.plan = *cp.document;
+        auto pc = mg::mgl::compile(pp.plan);
+        CHECK(pc.ok());
+        pp.score = *pc.composition;
+        auto fresh = orch::CompositionState::create(pp);
+        CHECK(fresh.ok());
+        const auto before = fresh.state->current()->contentRevision;
+        orch::Coordinator coord(*fresh.state, {});
+        const auto status = coord.run();
+        CHECK(status == orch::SessionStatus::Completed);
+        CHECK(fresh.state->current()->contentRevision == before);
+        CHECK(!coord.log().entries().empty() && coord.log().entries().back().event == "status");
+        CHECK(orch::builtinRoleProfiles().size() >= 20);
     }
 
     std::printf("orchestration_check: OK\n");

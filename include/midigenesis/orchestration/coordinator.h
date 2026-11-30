@@ -1,0 +1,215 @@
+#pragma once
+// Agent coordination (MG-218). Contract: specs/218-mg-218-agent-coordination/contracts/coordinator-api.md.
+// A deterministic coordinator runs composer roles over the shared MG-202 composition state in a fixed stage order:
+// plan (lead composer, only with a brief), analysis (harmonic analyst, rhythmic analyst, mix/texture reviewer),
+// proposal (music theorist, transition specialist), critique (independent critic), revision (revision specialist) and
+// review (the reviewer's merge). Every proposal carries its role as author and a footprint (tracks x bars, chord bars,
+// plan pointers, or the whole score) computed from a private dry run. The reviewer merges deterministically: invalid
+// proposals are rejected, a proposal overlapping an earlier kept one is deferred as a conflict (first wins), the rest
+// are staged in the state. The coordinator never approves: the score changes only by user approval. After an approval
+// `refresh()` re-stages stale session proposals the approved change did not touch and withdraws the others.
+// Budgets bound role steps, provider calls (per role and per session), output tokens, proposals and findings; the run
+// log is bounded, redacted and deterministic offline. Cancellation is honoured before every role step. Optional
+// bounded parallel analysis runs the analysis roles offline on the same snapshot and joins them in order.
+// Part of mg_core (ADR 0003): no Qt, no transport, no filesystem.
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/lead_composer.h"
+#include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/state.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kCoordinatorRole = "coordinator";
+inline constexpr const char* kReviewerRole = "reviewer";
+inline constexpr const char* kHarmonicAnalystRole = "harmonic_analyst";
+inline constexpr const char* kRhythmicAnalystRole = "rhythmic_analyst";
+inline constexpr const char* kMixTextureReviewerRole = "mix_texture_reviewer";
+inline constexpr std::size_t kMaxRunLogEntries = 512;
+inline constexpr std::size_t kMaxRunLogMessageBytes = 300;
+inline constexpr int kMaxSessionSteps = 32;
+inline constexpr int kMaxParallelWorkers = 4;
+
+enum class SessionStage { Plan, Analysis, Proposal, Critique, Revision, Review };
+std::string sessionStageName(SessionStage s);  // plan | analysis | proposal | critique | revision | review
+// Stage of a role the coordinator can run; nullopt for any other id.
+std::optional<SessionStage> coordinatorStage(std::string_view roleId);
+std::vector<std::string> coordinatorRoles();     // runnable role ids in stage order
+std::vector<std::string> defaultSessionRoles();  // the default session (without lead_composer)
+
+struct SessionBudget {
+    int maxSteps = 16;                         // 1..32 role steps (the review step is always run and not counted)
+    int providerCallsPerRole = 1;              // 0..4
+    int providerCallsPerSession = 4;           // 0..32
+    std::int64_t outputTokensPerSession = 8192;  // 0..65536
+    int proposalsPerRole = 4;                  // 1..8
+    int proposalsPerSession = 16;              // 1..32
+    int findingsPerSession = 256;              // 1..1024
+};
+
+struct SessionConfig {
+    std::vector<std::string> roles;           // empty = defaultSessionRoles() (lead_composer first with a brief)
+    std::optional<CompositionBrief> brief;    // requires lead_composer
+    SessionBudget budget;
+    int parallelWorkers = 1;                  // 1..4; > 1 runs the analysis stage in parallel, offline
+    std::uint64_t seed = 1;
+    ai::ModelProvider* provider = nullptr;    // null = offline
+    std::string model;
+    double criticThreshold = 0.15;            // MG-216 flag threshold, (0, 1]
+};
+// Empty when valid, else the reason (error code orch.coord.bad_config).
+std::optional<std::string> validateSessionConfig(const SessionConfig& config);
+// Roles in run order (stage order, then configuration order; lead_composer prepended for a brief by default;
+// reviewer appended when missing). Assumes a valid configuration.
+std::vector<std::string> sessionRoleOrder(const SessionConfig& config);
+
+struct SessionFinding {
+    std::string id;  // f1, f2, ...
+    std::string role, code, severity;  // severity: info | warning | error
+    int bar = 1, bars = 1;             // 1-based
+    std::vector<std::string> tracks;
+    std::string text;
+};
+
+struct Footprint {
+    bool whole = false;                            // plan revision / revert
+    std::set<std::pair<std::string, int>> cells;   // (track, 1-based bar)
+    std::set<std::string> tracks;                  // whole-track changes (track properties)
+    std::set<int> chordBars;                       // 1-based bars of changed chords
+    std::set<std::string> planPaths;               // changed plan pointers, section and constraint keys
+    bool empty() const { return !whole && cells.empty() && tracks.empty() && chordBars.empty() && planPaths.empty(); }
+    std::vector<std::string> describe() const;     // "*" | "TRACK@bar" | "track:TRACK" | "chord@bar" | "plan:/p"
+};
+// Footprint of a request on `base` from a private dry run; on an invalid request (MGL error, lock violation, no
+// effect) the footprint is empty and `failure` (when given) holds the reason.
+Footprint footprintOf(const Snapshot& base, const ChangeRequest& request, std::string* failure = nullptr);
+// Footprint of everything that differs between two projects.
+Footprint footprintBetween(const mgl::Project& before, const mgl::Project& after);
+// Overlapping cells in describe() form; empty when disjoint.
+std::vector<std::string> overlapCells(const Footprint& a, const Footprint& b);
+
+enum class MergeDecision { Pending, Kept, Conflict, Invalid, OverBudget };
+std::string mergeDecisionName(MergeDecision d);  // pending | kept | conflict | invalid | over_budget
+enum class ProposalStatus { NotStaged, Staged, Restaged, Withdrawn, Applied, Rejected };
+std::string proposalStatusName(ProposalStatus s);  // not_staged | staged | restaged | withdrawn | applied | rejected
+
+struct SessionProposal {
+    std::string id;  // s1, s2, ... in submission order
+    std::string role;
+    SessionStage stage = SessionStage::Proposal;
+    std::size_t order = 0;  // submission order within the session
+    ChangeRequest request;
+    std::string summary;
+    Footprint footprint;
+    MergeDecision decision = MergeDecision::Pending;
+    std::string reason;
+    std::string pendingId;  // MG-202 pending id when staged
+    ProposalStatus status = ProposalStatus::NotStaged;
+};
+// Deterministic merge (FR-004): stable order by (stage, order); invalid -> Invalid; overlapping an earlier Kept
+// footprint -> Conflict ("conflicts with <id> on <cells>; first wins"); else Kept. Proposals already decided
+// (OverBudget) keep their decision. Returns the proposals in merge order with footprints filled in.
+std::vector<SessionProposal> mergeProposals(const Snapshot& base, std::vector<SessionProposal> proposals);
+
+struct RunLogEntry {
+    std::size_t seq = 0;
+    std::string role, stage, event, message;
+};
+class RunLog {
+public:
+    // Message cut to kMaxRunLogMessageBytes; path-like or secret-like text replaced with "[redacted]". The last slot
+    // is a "truncated" marker once kMaxRunLogEntries is reached.
+    void add(std::string role, std::string stage, std::string event, std::string message);
+    const std::vector<RunLogEntry>& entries() const { return entries_; }
+    std::size_t dropped() const { return dropped_; }
+    Json toJson() const;
+    static std::string sanitize(const std::string& message);
+
+private:
+    std::vector<RunLogEntry> entries_;
+    std::size_t dropped_ = 0;
+};
+
+enum class SessionStatus { Idle, AwaitingApproval, Completed, BudgetExhausted, Cancelled, Failed };
+std::string sessionStatusName(SessionStatus s);  // idle | awaiting_approval | completed | budget_exhausted | cancelled | failed
+
+struct SessionUsage {
+    int steps = 0;
+    int providerCalls = 0;
+    bool tokensReported = false;
+    std::int64_t inputTokens = 0, outputTokens = 0;
+    std::size_t findings = 0, proposals = 0, findingsDropped = 0, proposalsDropped = 0;
+    std::vector<std::string> skippedRoles;  // not run because of the step budget
+};
+
+class Coordinator {
+public:
+    Coordinator(CompositionState& state, SessionConfig config);
+    Coordinator(const Coordinator&) = delete;
+    Coordinator& operator=(const Coordinator&) = delete;
+
+    // Runs the next part of the session; returns the status. With a brief the first call stages only the lead plan
+    // and returns AwaitingApproval; later calls return AwaitingApproval while it is pending and otherwise continue.
+    SessionStatus run();
+    // Re-stages stale session proposals not touched by changes since their base; withdraws the others. Returns the
+    // number re-staged. Never approves.
+    std::size_t refresh();
+    // Adds a caller proposal (registered proposing role) that joins the next merge at the role's stage.
+    std::string submit(const std::string& role, ChangeRequest request, std::string summary = {});
+    void cancel() { cancelRequested_.store(true); }  // thread-safe
+    bool cancelRequested() const { return cancelRequested_.load(); }
+
+    SessionStatus status() const { return status_; }
+    const std::string& error() const { return error_; }
+    const std::vector<SessionFinding>& findings() const { return findings_; }
+    const std::vector<SessionProposal>& proposals() const { return proposals_; }
+    const RunLog& log() const { return log_; }
+    const SessionUsage& usage() const { return usage_; }
+    const SessionConfig& config() const { return config_; }
+    const std::vector<std::string>& roleOrder() const { return order_; }
+    std::optional<CriticReport> lastCritique() const { return critique_; }
+    Json toJson() const;
+
+private:
+    struct StepOutput;
+    bool cancelled(const std::string& role, SessionStage stage);
+    RoleContext contextFor(const std::string& role, bool allowProvider);
+    void account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs);
+    void collect(const std::string& role, SessionStage stage, StepOutput&& out);
+    std::string queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary);
+    StepOutput runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const;
+    void review(const SnapshotPtr& snap);
+    void stageKept(SessionProposal& p);
+    SessionStatus finish(SessionStatus s);
+
+    CompositionState& state_;
+    SessionConfig config_;
+    std::vector<std::string> order_;
+    std::size_t next_ = 0;  // next role index in order_
+    bool budgetHit_ = false;
+    bool providerSpentLogged_ = false;
+    std::string planPending_;
+    std::atomic<bool> cancelRequested_{false};
+    SessionStatus status_ = SessionStatus::Idle;
+    std::string error_;
+    std::vector<SessionFinding> findings_;
+    std::vector<SessionProposal> proposals_;
+    std::vector<SessionProposal> queued_;  // collected, awaiting the review step
+    std::optional<CriticReport> critique_;
+    RunLog log_;
+    SessionUsage usage_;
+    std::size_t submitted_ = 0;
+};
+
+}  // namespace mg::orch
