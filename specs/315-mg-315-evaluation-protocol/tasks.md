@@ -36,7 +36,7 @@
 
 - [X] T012 Add `## Owner decisions`, `## Forbidden wording`, `## Limitations`, `## Evidence status` sections to protocol.md
 - [X] T013 [P] Write research note docs/round3/research/evaluation-protocol.md (scope, sources, method, limitations, evidence status)
-- [ ] T014 Run checker, self-test, research_check and `ctest -R "^(governance|docs)\."`; save green logs to .autonomy/evidence/MG-315/
+- [X] T014 Run checker, self-test, research_check and `ctest -R "^(governance|docs)\."`; save green logs to .autonomy/evidence/MG-315/
 
 ## Dependencies
 
