@@ -32,6 +32,13 @@ struct RedactionReport {
     RedactionReport& operator+=(const RedactionReport& o);
 };
 
+// Session secret registry (MG-169 key-file amendment): API keys loaded in this process (key-file accounts, the
+// credential store) are registered here and replaced by every redaction, redactText below and the Qt-layer
+// redactSecrets, whatever their prefix. Thread-safe; values shorter than 8 characters are ignored; at most 256 kept.
+void registerSessionSecret(std::string_view secret);
+std::vector<std::string> sessionSecrets();
+void clearSessionSecrets();  // tests only
+
 // Replaces paths ([path]), e-mails ([email]), secrets ([secret]) and personal terms ([personal]). Idempotent; the
 // placeholders never match; musical notation such as C/G, V/V or 4/4 is left alone.
 std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report = nullptr);
