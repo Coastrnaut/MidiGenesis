@@ -256,6 +256,27 @@ int stepMg191() {
     return 0;
 }
 
+int stepMg193() {
+    using mgtest::args;
+    std::string first;
+    for (int run = 0; run < 2; ++run) {
+        mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+        const auto o = f.open("a.mgl");
+        mg::Json a = args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}, {"base_revision", mg::Json(o.revision)},
+                           {"population", mg::Json(3)}, {"generations", mg::Json(2)}, {"max_evaluations", mg::Json(5)}, {"seed", mg::Json(42)}});
+        a["genes"] = mg::Json(mg::JsonArray{args({{"track", mg::Json("BASS")}, {"section", mg::Json("A")},
+                                                  {"strategies", mg::Json(mg::JsonArray{mg::Json("bass_octave"), mg::Json("bass_walking")})}})});
+        a["objectives"] = mg::Json(mg::JsonArray{args({{"metric", mg::Json("pitch.range_semitones")}, {"sense", mg::Json("more")}})});
+        auto r = f.call("evolve.search", a);
+        CHECK(!r.isError && r.structured["report"]["evaluations"].asInt() <= 5);
+        const std::string rev = r.structured["stored"].asArray()[0]["revision"].asString();
+        if (run == 0) first = rev;
+        else CHECK(rev == first);
+    }
+    std::printf("MG-193 evolution: budget respected (<= 5 evaluations), stored candidate replayed with identical revision\n");
+    return 0;
+}
+
 int stepMg192() {
     using mgtest::args;
     mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
@@ -287,6 +308,7 @@ int main() {
         if (int rc = stepMg190()) return rc;
         if (int rc = stepMg191()) return rc;
         if (int rc = stepMg192()) return rc;
+        if (int rc = stepMg193()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;

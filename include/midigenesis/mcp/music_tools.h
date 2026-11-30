@@ -46,4 +46,11 @@ void registerArrangementTools(ToolRegistry& r);
 // Contract: specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md
 void registerEvaluationTools(ToolRegistry& r);
 
+// evolve.operators (read only, catalog), evolve.rank|mutate|recombine|refine (read only; previews on copies) and evolve.search
+// (candidate write): a bounded, seeded search over region regenerations expressed as MGL transactions, with hard caps
+// (population <= 16, generations <= 8, evaluations <= 64, kept candidates <= 4), full lineage and deterministic replay; stored
+// candidates are created only through the workspace transaction path and carry their transaction (MG-193).
+// Contract: specs/193-mg-193-evolution-tools/contracts/evolution-tools.md
+void registerEvolutionTools(ToolRegistry& r);
+
 }  // namespace mg::mcp

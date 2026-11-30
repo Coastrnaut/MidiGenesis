@@ -279,6 +279,25 @@ or candidate; nothing in the session changes.
 - No aesthetic certainty claim: every measuring result carries `assessment` {`aesthetic_judgement`: false, `statement`}; unknown
   metric values are omitted (never reported as 0); descriptions and results use no quality wording.
 
+## Evolution tools (MG-193)
+
+Contract: `specs/193-mg-193-evolution-tools/contracts/evolution-tools.md`.
+
+- `evolve.search` (candidate_write; `candidate.write`, `score.read`): bounded search over region regenerations. `genes` 1..4
+  {`track`, `section` | `from_bar`+`to_bar`, `strategies` 1..8}; a genome picks a strategy and a seed per gene and is the MGL
+  transaction `adjust_track {engine}` + `regenerate_phrase {seed, region}` per gene, evaluated on a copy of the target (locks and
+  base revision enforced; refusals are rejected evaluations). Selection by the MG-274 ranking on `objectives` (1..8), binary
+  tournament, uniform recombination (p = 0.5), one-gene mutation (seed p = 0.7, else strategy). Budget caps: `population` ≤ 16,
+  `generations` ≤ 8, `max_evaluations` ≤ 64 (rejected evaluations count), `keep` ≤ 4; stop reasons `budget`, `generations`,
+  `deadline`. Lineage: every evaluated individual (`i<n>`) with `parents`, `operation` initial|mutation|recombination,
+  `generation`, `genome`, objective values or `rejected`. Deterministic replay: all draws from `seed`; the same request reproduces
+  lineage and candidate revisions (`replay.deterministic` false only after a deadline stop), and each `stored[].transaction` re-creates
+  its candidate with `candidate.create`. All-rejected searches store nothing (`mcp.evolve.no_candidate`).
+- Read-only: `evolve.operators` (`catalog.read`; MG-277 mutation catalog, MG-278 crossover kinds, MG-280 methods), `evolve.rank`
+  (project and ≤ 16 candidates, MG-274 fronts, crowding, preference, archive; on the stated objectives only), and previews on copies
+  `evolve.mutate` (one catalog operator, seeded; note ids ≤ 256), `evolve.recombine` (crossover with provenance spans and origins)
+  and `evolve.refine` (hill climb, beam, annealing or Pareto; `iterations` ≤ 100). Locked material is never changed.
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its
