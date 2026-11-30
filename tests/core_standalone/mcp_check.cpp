@@ -277,6 +277,25 @@ int stepMg193() {
     return 0;
 }
 
+int stepMg194() {
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto o = f.open("a.mgl");
+    const mg::Json t = args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}});
+    auto patch = [](const std::string& rev, const std::string& ops) { return R"({"mgl_patch":1,"base_revision":")" + rev + R"(","ops":[)" + ops + "]}"; };
+    auto with = [&](const std::string& p) { mg::Json a = t; a["patch"] = mg::Json(p); return a; };
+    auto ok = f.call("edit.apply", with(patch(o.revision, R"({"op":"adjust_track","track":"BASS","transpose":2})")));
+    CHECK(!ok.isError && f.ws()->session(o.session)->candidates.size() == 1);
+    auto bad = f.call("edit.apply", with(patch(o.revision, R"({"op":"adjust_track","track":"BASS","transpose":3},{"op":"adjust_track","track":"NOPE","mute":true})")));
+    CHECK(bad.isError && f.ws()->session(o.session)->candidates.size() == 1);
+    auto stale = f.call("edit.apply", with(patch("r1-" + std::string(64, '0'), R"({"op":"adjust_track","track":"BASS","mute":true})")));
+    CHECK(stale.isError && stale.text.find("mcp.edit.stale_revision") != std::string::npos && f.ws()->session(o.session)->candidates.size() == 1);
+    auto undo = f.call("edit.undo", args({{"session_id", mg::Json(o.session)}, {"candidate_id", ok.structured["candidate_id"]}, {"expected_revision", ok.structured["revision"]}}));
+    CHECK(!undo.isError && undo.structured["restored"]["revision"].asString() == o.revision && f.ws()->session(o.session)->candidates.empty());
+    std::printf("MG-194 edit: atomic apply (failing op stores nothing), stale revision refused, undo restores the project revision\n");
+    return 0;
+}
+
 int stepMg192() {
     using mgtest::args;
     mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
@@ -309,6 +328,7 @@ int main() {
         if (int rc = stepMg191()) return rc;
         if (int rc = stepMg192()) return rc;
         if (int rc = stepMg193()) return rc;
+        if (int rc = stepMg194()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;

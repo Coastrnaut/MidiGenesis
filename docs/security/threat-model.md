@@ -20,7 +20,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 24; fully mitigated with tests: 19; open (planned work remains): 5.
+- Threats: 24; fully mitigated with tests: 20; open (planned work remains): 4.
 
 - Spoofing (S): 2
 - Tampering (T): 7
@@ -38,7 +38,7 @@ when every mitigation is implemented and cites a registered automated test.
 | T03 | E | model-output | host machine | model output naming a program, path or URL | Prompt injection makes the model request command execution or arbitrary file/network access | medium | high | implemented |
 | T04 | E | tool-calls | workspace and files | MCP tool request arguments | A tool client passes paths or arguments that escape the workspace or invoke unintended operations | medium | high | planned |
 | T05 | D | tool-calls | tool server availability | MCP stdio requests | Flooding or malformed tool requests exhaust CPU or memory | medium | medium | planned |
-| T06 | T | tool-calls | song state | tool responses fed back to a model | A tool response carries injected instructions that a model then follows | medium | medium | planned |
+| T06 | T | tool-calls | song state | tool responses fed back to a model | A tool response carries injected instructions that a model then follows | medium | medium | implemented |
 | T07 | S | provider-endpoints | prompts and project data | provider URL configuration | A spoofed or attacker-chosen endpoint receives requests | medium | high | implemented |
 | T08 | I | provider-endpoints | prompts and project data | HTTP redirect from a provider | A redirect sends the request and credentials to another host | medium | high | implemented |
 | T09 | I | provider-endpoints | user privacy | any outbound connection | Silent network use or remote fallback leaks data without consent | low | high | implemented |
@@ -88,7 +88,7 @@ when every mitigation is implemented and cites a registered automated test.
 ### T06: A tool response carries injected instructions that a model then follows
 
 - implemented: Strict tool-use validation of every tool call against its schema (MG-174): tools are sent with strict: true and checked locally against the documented subset and limits; a call to a tool that was not offered runs nothing of its turn and stops the loop; ids must be unique and answered exactly once; inputs are schema-validated before any handler runs; the loop is bounded (tests: `test_tool_loop::unknownToolIsRefused`, `test_tool_loop::invalidInputGetsErrorResultThenRecovers`, `test_tool_loop::tooManyInvalidInputsStop`, `test_tool_loop::correlationIdsAreChecked`, `test_tool_loop::loopIsBounded`, `test_tool_loop::definitionsAreValidatedLocally`, `test_tool_loop::requestValidationOfToolTurns`, `test_tool_use_claude::unknownToolOverTheWireRunsNothing`, `test_tool_use_claude::twoTurnExchangeOnTheWire`)
-- planned in MG-194: Transactional edits with user approval and rollback
+- implemented: Transactional edit tools (MG-194): a model-proposed patch is applied all-or-nothing through the transaction engine on a copy and stored only as a temporary session candidate; any refusal (failing operation, locked material, stale base revision, full storage, malformed patch) leaves the session identical; stale revisions are refused; undo removes the newest candidate step after an expected-revision check; the user's project and file are never changed and applying a candidate stays a user action in the studio (tests: `test_mcp_edit::applyIsAtomic`, `test_mcp_edit::staleRevisionRefused`, `test_mcp_edit::undoChain`, `test_mcp_edit::previewMatchesApply`, `core.mcp_standalone`)
 
 ### T07: A spoofed or attacker-chosen endpoint receives requests
 
@@ -177,7 +177,6 @@ when every mitigation is implemented and cites a registered automated test.
 - T01 (prompts): Prompt text injects instructions or oversized input that changes the plan outside the requested scope — closes with MG-150
 - T04 (tool-calls): A tool client passes paths or arguments that escape the workspace or invoke unintended operations — closes with MG-196
 - T05 (tool-calls): Flooding or malformed tool requests exhaust CPU or memory — closes with MG-199
-- T06 (tool-calls): A tool response carries injected instructions that a model then follows — closes with MG-194
 - T20 (malformed-input): Hostile MGL input crashes the compiler or applies a partial patch — closes with MG-159, MG-166
 
 ## Tool-surface allowlist
