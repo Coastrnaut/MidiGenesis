@@ -321,3 +321,9 @@ article text was read; equations are mathematics and were implemented independen
   ritardando, articulation contrast) keep pitches and order, never use a seed, and are applied as MG-155 exact note
   directives in a plan revision whose dry run must reproduce every note outside the shaped bars. Sources: S026 (KTH
   rule system), S027 (dynamics and phrase structure). Constants are original; no perceptual claim.
+- **MG-213 Transition specialist**: boundary analysis (energy change, pickups, fills, general pauses, dominant /
+  common-tone / missing harmonic connection, crossing notes) with abrupt-change, harmonic-gap, hanging-note and
+  out-of-range findings. Bridges use only the registered transition strategies, regenerate only the one-bar window
+  and restore the planned engine in the same transaction; candidates are kept only with zero out-of-range events, no
+  change outside the window and the requested device confirmed. Sources: S017 (formal functions at boundaries), S060
+  (grouping across boundaries, as cited by the catalog strategies). Detectors and thresholds are original defaults.

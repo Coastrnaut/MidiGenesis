@@ -17,6 +17,7 @@
 #include "midigenesis/orchestration/rhythm_specialist.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/theorist.h"
+#include "midigenesis/orchestration/transition_specialist.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -277,6 +278,32 @@ int main() {
         auto res = orch::proposeExpression(*snap, req);
         CHECK(res.ok() && res.candidates.size() == 1);
         auto staged = fresh.state->stage(orch::expressionProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-213: transition devices; a two-section plan has one boundary and a window bridge stages
+    {
+        CHECK(orch::trDeviceStrategy(orch::TrDevice::Fill) == "tr_drum_fill");
+        auto trPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS { ENERGY 0.3 }\nSECTION B 4 BARS { ENERGY 0.8 }\n"
+                                         "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n");
+        CHECK(trPlan.ok());
+        mg::mgl::Project tp;
+        tp.plan = *trPlan.document;
+        auto tc = mg::mgl::compile(tp.plan);
+        CHECK(tc.ok());
+        tp.score = *tc.composition;
+        auto fresh = orch::CompositionState::create(tp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        const auto review = orch::analyseTransitions(*snap);
+        CHECK(review.error.empty() && review.boundaries.size() == 1);
+        orch::TrRequest req;
+        req.into = "B";
+        req.track = "LEAD";
+        req.candidates = 2;
+        auto res = orch::proposeTransitions(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty() && res.candidates.front().outOfRange == 0);
+        auto staged = fresh.state->stage(orch::transitionProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
     }
 

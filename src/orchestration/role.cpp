@@ -60,6 +60,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"profile dynamics, timing and articulation per track and section", "detect arbitrary velocity and timing jitter",
           "shape phrases with deterministic, bounded curves", "keep pitches, note order and locked bars exactly"},
          {"bar- and track-linked expression review", "shape candidates", "plan_revision proposal"}, true, true},
+        {"transition_specialist", "Transition specialist",
+         {"analyse every section boundary (energy, pickups, fills, pauses, harmonic connection)", "report abrupt changes, hanging notes and out-of-range events",
+          "bridge boundaries with catalog transition devices in the window only", "keep the planned engine and every other note unchanged"},
+         {"boundary-linked transition review", "window bridge candidates", "transaction proposal"}, true, true},
     };
     return profiles;
 }
