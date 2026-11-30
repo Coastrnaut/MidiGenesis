@@ -18,7 +18,7 @@ without credentials, spend or network.
 - Q: What counts as evidence for a feature ID? → A: Any of: a ledger evidence path or check log that exists on disk (hash verified when recorded), or a non-empty `.autonomy/evidence/<ID>/` directory. The spec directory is listed but alone does not count as evidence.
 - Q: When does the mapping check fail? → A: Default mode: only when a passed feature has no evidence, a recorded log is missing or a recorded hash differs. Release mode (final run after all merges): additionally when any ID is unmapped or not passed.
 - Q: Where do run outputs go? → A: `.autonomy/evidence/MG-297/<run-id>/` by default (overridable); the package is built and extracted in a fresh temporary directory removed at the end unless keeping is requested.
-- Q: How fast must the observer sample, and is a sampling miss acceptable? → A: Every 5 ms (default), plus a final sample after exit is impossible (sockets close with the process), so the proxy sink and environment stripping complement it; the limit (a connection opened and closed between two samples outside the proxy path) is documented, not hidden.
+- Q: How fast must the observer sample, and is a sampling miss acceptable? → A: Every 5 ms (default). Sampling only covers the program's lifetime (its sockets close when it exits), so the proxy sink and environment stripping complement it; the limit (a connection opened and closed between two samples outside the proxy path) is documented, not hidden.
 - Q: Which display mode does the studio smoke use? → A: The offscreen display plugin; when the package lacks it, the build tree's offscreen plugin path is supplied and the origin recorded; the studio and its other libraries still come from the package.
 
 ## User Scenarios & Testing *(mandatory)*

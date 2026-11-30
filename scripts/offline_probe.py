@@ -14,7 +14,8 @@ is recorded. A non-loopback remote endpoint, a listener on a non-loopback addres
 non-loopback address is a violation. No administrator rights, firewall rules or drivers are used.
 
 Blocking: the standard proxy variables point at a local sink that counts and refuses every connection, and
-inherited provider-key/proxy variables are stripped from the child environment (names recorded, values never).
+inherited provider-key/proxy variables are stripped from the child environment (the report keeps only their count;
+names can describe the operator's environment and values are never read out).
 
 Limit: a connection opened and closed entirely between two samples outside the proxy path can be missed; the
 sampling rate and the proxy sink reduce, but do not remove, that blind spot.
@@ -358,7 +359,7 @@ def _smoke_run(a) -> int:
     violations = sum(len(c["violations"]) for c in commands)
     verdict = "offline" if all(c["ok"] for c in commands) and attempts == 0 else "failed"
     report = {"schema": "midigenesis.offline-smoke", "version": 1, "origin": a.origin, "mcp_origin": a.mcp_origin,
-              "sample_period_ms": SAMPLE_PERIOD_S * 1000, "proxy_sink_attempts": attempts, "stripped_variables": stripped,
+              "sample_period_ms": SAMPLE_PERIOD_S * 1000, "proxy_sink_attempts": attempts, "stripped_variable_count": len(stripped),
               "commands": commands, "verdict": verdict,
               "limits": "polling observer: a connection opened and closed between two samples outside the proxy path can be missed"}
     if a.out:

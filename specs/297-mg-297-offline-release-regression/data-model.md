@@ -24,9 +24,10 @@ State transitions: pending → passed | failed; after the first failure all late
 
 | Field | Rule |
 |-------|------|
-| package_root, build_dir | paths used (temp paths are not committed into tracked files) |
+| origin, mcp_origin | `package` \| `build-tree` (the full run works under the untracked `build/release-regression/<run-id>`) |
+| sample_period_ms, limits | 5; the documented polling blind spot |
 | proxy_sink_attempts | int, must be 0 |
-| stripped_variables | names only |
+| stripped_variable_count | int (names are not recorded: they describe the operator's environment) |
 | commands[] | `label`, `origin` (`package`\|`build-tree`), `argv` (exe basename + args), `exit_code`, `expected_exit`, `samples`, `pids_seen`, `endpoints[]`, `violations[]`, `duration_s` |
 | verdict | `offline` only when every command matched its expected exit, 0 violations, 0 proxy attempts, samples > 0 |
 
