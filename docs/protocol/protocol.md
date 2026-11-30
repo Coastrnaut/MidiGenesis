@@ -12,6 +12,7 @@ and `governance.protocol_negative`.
 | [prompts/holdout.json](prompts/holdout.json) | 10 original prompts (P031–P040), sealed by the SHA-256 in the preregistration. |
 | [human-evidence.json](human-evidence.json) | Listening-study record. Status **pending**: there are no results. |
 | [tuning/](tuning/) | Where tuning notes go. Scanned for holdout leaks. |
+| [blind-listening.md](blind-listening.md) | MG-284 blind listening procedure and tooling (stimulus preparation, blinding, order, forms, export). No study has been run. |
 
 ## Design in brief
 
