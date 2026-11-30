@@ -1,0 +1,101 @@
+# MG-180 feature check (lead-instructed verification; scripts/run-gates.ps1 and Debug ctest not run)
+# date: 2026-11-30T12:05:56.3011380-05:00
+# worktree: C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433
+# source revision: 0b08dafdbe1a58263cb9b70bec74c4afc0fae72a + working tree (feature changes uncommitted at check time)
+# cmake: cmake version 4.4.0
+
+## cmake --preset windows-msvc
+-- Generating done (9.8s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc
+exit code: 0
+
+## cmake --build --preset windows-msvc-debug -j 16
+(build output filtered to errors/warnings; 237 lines total; matches: 0)
+  test_mgl_editor.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\test_mgl_editor.exe
+  test_audit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\test_audit.exe
+exit code: 0
+
+## cmake --build --preset windows-msvc-release -j 16
+(build output filtered to errors/warnings; 236 lines total; matches: 0)
+  1>
+  test_mgl_corpus.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Release\test_mgl_corpus.exe
+exit code: 0
+
+## ctest --preset windows-msvc-release -R "test_audit|test_privacy|test_ai$|test_local_compatible|test_provider_local|test_llm_client|test_consent|test_resilience|test_budget|test_claude_messages|test_credentials|test_provider_contract|core.provider_ops|governance.threat_model|governance.architecture|governance.active_scope" -j 8 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc
+      Start  95: test_local_compatible
+      Start  99: test_provider_local
+      Start 119: governance.threat_model_negative
+      Start  94: test_llm_client
+      Start 118: governance.architecture
+      Start 117: governance.architecture_negative
+      Start 120: governance.threat_model
+      Start  90: test_consent
+ 1/24 Test  #90: test_consent .......................   Passed    0.74 sec
+      Start  89: test_claude_messages
+ 2/24 Test #120: governance.threat_model ............   Passed    0.78 sec
+      Start 115: governance.active_scope
+ 3/24 Test #115: governance.active_scope ............   Passed    0.17 sec
+      Start 114: governance.active_scope_negative
+ 4/24 Test #117: governance.architecture_negative ...   Passed    1.13 sec
+      Start  88: test_budget_http
+ 5/24 Test #118: governance.architecture ............   Passed    1.31 sec
+      Start  91: test_credentials
+ 6/24 Test  #91: test_credentials ...................   Passed    0.22 sec
+      Start 100: test_resilience_http
+ 7/24 Test  #89: test_claude_messages ...............   Passed    0.79 sec
+      Start 103: test_consent_dialog
+ 8/24 Test #114: governance.active_scope_negative ...   Passed    0.61 sec
+      Start   3: core.provider_ops
+ 9/24 Test   #3: core.provider_ops ..................   Passed    0.01 sec
+      Start  13: test_budget
+10/24 Test #103: test_consent_dialog ................   Passed    0.04 sec
+      Start  74: test_provider_contract
+11/24 Test  #88: test_budget_http ...................   Passed    0.45 sec
+      Start   7: test_ai
+12/24 Test   #7: test_ai ............................   Passed    0.04 sec
+      Start  98: test_privacy_payload
+13/24 Test #100: test_resilience_http ...............   Passed    0.12 sec
+      Start  77: test_resilience
+14/24 Test  #13: test_budget ........................   Passed    0.07 sec
+      Start  87: test_audit_replay
+15/24 Test  #77: test_resilience ....................   Passed    0.02 sec
+      Start  11: test_audit
+16/24 Test  #11: test_audit .........................   Passed    0.04 sec
+      Start  72: test_privacy
+17/24 Test  #98: test_privacy_payload ...............   Passed    0.08 sec
+18/24 Test  #87: test_audit_replay ..................   Passed    0.05 sec
+19/24 Test  #74: test_provider_contract .............   Passed    0.12 sec
+20/24 Test  #72: test_privacy .......................   Passed    0.02 sec
+21/24 Test  #94: test_llm_client ....................   Passed    3.79 sec
+22/24 Test #119: governance.threat_model_negative ...   Passed    4.43 sec
+23/24 Test  #99: test_provider_local ................   Passed    5.07 sec
+24/24 Test  #95: test_local_compatible ..............   Passed    8.42 sec
+
+100% tests passed out of 24
+
+Total Test time (real) =   8.46 sec
+exit code: 0
+
+## cmake --preset windows-msvc-core
+-- Generating done (0.3s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc-core
+exit code: 0
+
+## cmake --build --preset windows-msvc-core-debug -j 16
+(build output filtered to errors/warnings; 13 lines total; matches: 0)
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+exit code: 0
+
+## ctest --preset windows-msvc-core-debug -R "core.provider_ops" --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac791e2eca985c433/build/windows-msvc-core
+    Start 3: core.provider_ops
+1/1 Test #3: core.provider_ops ................   Passed    0.03 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.05 sec
+exit code: 0
+
+overall: PASSED

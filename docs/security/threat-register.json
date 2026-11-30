@@ -76,7 +76,7 @@
     {"id": "T11", "category": "R", "area": "secrets-logs", "asset": "accountability for remote calls", "entry_point": "provider session",
      "threat": "Remote calls and their cost cannot be attributed or reviewed afterwards",
      "likelihood": "medium", "impact": "medium",
-     "mitigations": [{"description": "Session audit log with replay", "status": "planned", "feature": "MG-180"}]},
+     "mitigations": [{"description": "Session audit log with replay: one record per provider exchange (provider, model, mock flag, request schema hash, tool names, request/response hashes, usage, stop reason, failure, redacted request id) plus the accepted score hash; optional redacted transcript, plain with an integrity hash or encrypted for the current Windows user; offline replay reproduces the accepted score and stops on divergence; retention and deletion", "status": "implemented", "tests": ["test_audit::recordsEveryExchange", "test_audit::hashesMatchOracle", "test_audit::noTextWithoutTranscript", "test_audit::replayFailuresAreTyped", "test_audit_replay::replayReproducesAcceptedScore", "test_audit_replay::divergentReplayStops", "test_audit_replay::encryptedFileIsUnreadableAndRoundTrips", "test_audit_replay::plainFileHoldsNoSecretsAndDetectsTampering", "test_audit_replay::storeRetentionAndDeletion", "core.provider_ops"]}]},
     {"id": "T12", "category": "D", "area": "provider-endpoints", "asset": "user money and time", "entry_point": "provider requests",
      "threat": "Runaway requests spend money or hang the application",
      "likelihood": "medium", "impact": "high",

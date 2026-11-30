@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/resilience.h"
@@ -102,12 +103,30 @@ int privacyStep() {
     CHECK(ctx.find("Alexandra") == std::string::npos && ctx.find("Users") == std::string::npos && ctx.find("tempo:") != std::string::npos);
     return 0;
 }
+int auditStep() {
+    // MG-180: record with transcript, JSON round trip, offline replay of the same answer, divergence refused.
+    ScriptedModelProvider inner("scripted", localCompatibleCapabilities(false), {ok()});
+    SessionAudit audit;
+    audit.sessionId = "check";
+    RecordingProvider rec(inner, audit, true, PrivacyPolicy{});
+    CHECK(rec.send(request()).ok && audit.records.size() == 1 && audit.records[0].responseHash.size() == 64);
+    const auto back = auditFromJson(auditToJson(audit));
+    CHECK(back.ok());
+    ReplayProvider replay(back.value());
+    const auto r = replay.send(request());
+    CHECK(r.ok && r.text == "ok" && replay.isMock());
+    auto other = request();
+    other.turns[0].text = "different";
+    CHECK(ReplayProvider(back.value()).send(other).failure.code == "replay.diverged");
+    return 0;
+}
 }  // namespace
 
 int main() {
     if (int rc = budgetStep()) return rc;
     if (int rc = resilienceStep()) return rc;
     if (int rc = privacyStep()) return rc;
+    if (int rc = auditStep()) return rc;
     std::printf("provider_ops_check: OK\n");
     return 0;
 }
