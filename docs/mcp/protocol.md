@@ -31,6 +31,11 @@ WebSocket transport and no listening socket (ADR 0005; `scripts/threat_check.py`
 | P8 | https://modelcontextprotocol.io/specification/2025-11-25/server/tools | legacy tool shapes (no `resultType`); `structuredContent` is an object. |
 | P9 | https://code.claude.com/docs/en/mcp | Claude Code `claude mcp add [options] <name> -- <command> [args...]`, `--transport stdio`, scopes local/project/user, project scope in `.mcp.json` (`mcpServers` → `command`, `args`, `env`); `MCP_TIMEOUT`; tool output warning at 10,000 tokens, default `MAX_MCP_OUTPUT_TOKENS` 25,000, text results over 50,000 characters saved to a file; v1 client runtime (MCP TypeScript SDK 1.x, legacy revisions) and v2 runtime (SDK 2.0, adds 2026-07-28, used with servers that support it), selected per session / `MCP_SDK_GENERATION`. |
 | P10 | https://modelcontextprotocol.io/docs/develop/connect-local-servers | Claude Desktop config `%APPDATA%\Claude\claude_desktop_config.json`, `mcpServers` → `command`, `args`, `env`; restart Desktop after edits; logs `%APPDATA%\Claude\logs\mcp.log` and `mcp-server-SERVERNAME.log` (server stderr). |
+| P11 | https://modelcontextprotocol.io/specification/2026-07-28/server/resources (MG-197) | `resources` capability (optional `listChanged`, `subscribe` via `subscriptions/listen`); `resources/list`, `resources/read` (`contents` of `{uri, mimeType, text|blob}`), `resources/templates/list` (RFC 6570 `uriTemplate`); Resource fields `uri`, `name`, `title`, `description`, `mimeType`, `size`; list MUST NOT vary per connection; unknown resource MUST be `-32602` (clients SHOULD also accept `-32002`); custom URI schemes per RFC 3986; servers MUST validate URIs. |
+| P12 | https://modelcontextprotocol.io/specification/2026-07-28/server/prompts (MG-197) | `prompts` capability (optional `listChanged`); `prompts/list`, `prompts/get` (`name`, `arguments`) -> `description`, `messages` (`role` user/assistant; text, image, audio, `resource_link`, embedded `resource`); invalid name or missing required argument `-32602`; servers MUST validate prompt inputs and outputs against injection. |
+| P13 | https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching (MG-197) | complete results of `server/discover`, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, `resources/read` MUST carry `ttlMs` (>= 0) and `cacheScope` (`public`/`private`). |
+| P14 | https://modelcontextprotocol.io/specification/2025-11-25/server/resources (MG-197) | same methods without `resultType`/caching; `resources/subscribe`; "Resource not found" SHOULD be `-32002`. |
+| P15 | https://modelcontextprotocol.io/specification/2025-11-25/server/prompts (MG-197) | same prompt shapes; `-32602` for invalid name and missing arguments; input/output validation against injection. |
 
 Also: JSON-RPC 2.0 (https://www.jsonrpc.org/specification, register S077) and MCP security best practices (register S076).
 The register entry S075 in `docs/research/sources.json` records the same revision decision.
@@ -75,10 +80,12 @@ captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixture
 
 | # | Session (client shape) | Expected outcome | Evidence |
 |---|---|---|---|
-| 13 | Legacy 2025-11-25 client: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call` (ok, invalid arguments, unknown tool), `notifications/cancelled`, unknown method, second `initialize` | 8 responses in order, golden-equal; logs only on stderr; exit 0 at EOF | tested: `mcp.stdio_legacy`, `test_mcp_server` |
+| 13 | Legacy 2025-11-25 client: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call` (ok, invalid arguments, unknown tool), `notifications/cancelled`, `resources/list` (an unknown method before MG-197, served since), second `initialize` | 8 responses in order, golden-equal; logs only on stderr; exit 0 at EOF | tested: `mcp.stdio_legacy`, `test_mcp_server` |
 | 14 | Modern 2026-07-28 client: `server/discover`, `tools/list`, `tools/call` with trace context, unsupported revision, missing capabilities, missing metadata, `ping` | 7 responses, `resultType` + serverInfo `_meta`, `-32022`/`-32602` as above | tested: `mcp.stdio_modern`, `test_mcp_server` |
 | 15 | Hostile input: garbage, truncated JSON, batch, null id, wrong `jsonrpc`, client response, invalid notification, escape sequences in arguments, non-object params, a 1.1 MiB line | 11 responses, server keeps serving after each, stdout stays pure | tested: `mcp.stdio_noise`; the checker itself rejects a stdout banner (`mcp.stdio_purity_negative`) |
 | 16 | Legacy client then modern request on the same process | modern request served statelessly | tested: `test_mcp_server::modernVersionErrors` |
+| 17 | Modern 2026-07-28 client using resources and prompts: discover, `resources/list`, `resources/templates/list`, `resources/read` (workflow, `file:` URI, unknown summary), `prompts/list`, `prompts/get` (injection attempt, missing argument, unknown prompt), `resources/subscribe`, cursor | 12 responses golden-equal; capabilities announced; caching hints; `-32602`/`-32601` refusals; injected marker escaped | tested: `mcp.stdio_resources`, `test_mcp_resources` (MG-197) |
+| 18 | Legacy 2025-11-25 client using resources and prompts after `initialize` | same methods and shapes without `resultType` or caching hints; unknown resource `-32602` (deviation from the legacy SHOULD `-32002`, see Resources and prompts) | tested: `mcp.stdio_legacy` (`resources/list`), `test_mcp_resources::capabilitiesAnnouncedInBothEras` (MG-197) |
 
 ## Running the server (MG-184)
 
@@ -367,6 +374,33 @@ read only, candidate write, project mutation, export. A `tools/call` runs only w
 - Tests: `test_mcp_permissions` (denials by class with a synthetic project-mutation tool whose handler must never run, grants,
   session narrowing, forbidden words, audit without arguments), `core.mcp_standalone` (MG-196 step).
 
+## Resources and prompts (MG-197)
+
+Contract: `specs/197-mg-197-mcp-resources-and-prompts/contracts/resources-prompts.md`; sources P11..P15.
+
+- Capabilities (discover and initialize): `prompts` {`listChanged`: false}, `resources` {`listChanged`: false,
+  `subscribe`: false}, `tools`. Served in both eras; modern results add `resultType`, server info and the caching hints
+  `ttlMs`/`cacheScope` (static material public 3600000 ms, project summaries private 0 ms). `resources/subscribe`,
+  `resources/unsubscribe`, `subscriptions/listen` and `completion/complete` are `-32601`; a non-empty `cursor` is `-32602`.
+- Resources (scheme `midigenesis://`, versioned): `guide/mgl/v1` (the MG-163 MGL reference), `schema/mgl/v1` (MGL JSON schema),
+  `catalog/engines/v1` (registered generator strategies with roles and parameter ranges), `guide/composer-workflow/v1`
+  (original workflow). Template `midigenesis://session/{session_id}/project/{project_id}/summary` (opaque ids only; needs
+  `score.read`, honours session restrictions). Static reads need `catalog.read`. Any other URI (`file:`, `https:`, traversal,
+  other versions, unknown ids) is `-32602` "Resource not found" with `data.uri`; denied reads add `data.reason`
+  `mcp.permission.denied`.
+- Error-code note: 2025-11-25 suggests `-32002` for unknown resources (SHOULD); this server keeps its six-code policy and returns
+  `-32602` in both eras, which 2026-07-28 requires and tells clients to accept alongside `-32002`.
+- Prompts: `compose_with_midigenesis` (`goal` 1..1000 chars required, `style` 1..80 optional), `learn_mgl` (embeds the MGL
+  guide resource), `review_candidate` (opaque `session_id`, `project_id`, `candidate_id`). Injection boundary: argument values
+  are strings without C0 controls (tab and newline allowed in text), bounded, and inserted only inside
+  `<user_data name="...">...</user_data>` with `&`, `<`, `>` escaped, after a fixed statement that the blocks are user data.
+  Fixed texts never grant permissions or apply candidates. Unknown names/arguments, missing required arguments and invalid values
+  are `-32602` with `data.argument`.
+- Tools-only hosts: `guide.read` (read only, `catalog.read`) returns the same text as a static resource.
+- Tests: `test_mcp_resources`, `mcp.stdio_resources` (golden session), `core.mcp_standalone` (MG-197 step).
+- Open item: `server/discover` and `tools/list` do not yet carry the 2026-07-28 caching hints (P13); adding them changes
+  existing golden lines and is left for a separate change.
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its
@@ -397,5 +431,5 @@ their output (MG-186). The server starts in well under the 3 s that Claude Code'
 
 ## Updating this pin
 
-Re-fetch P1..P10, compare with the facts above, then change the constant, this file, the oracle fixture and the matrix in
+Re-fetch P1..P15, compare with the facts above, then change the constant, this file, the oracle fixture and the matrix in
 one commit; tests fail if the documented list and the constant diverge.

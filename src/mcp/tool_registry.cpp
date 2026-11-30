@@ -9,6 +9,7 @@
 
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/permissions.h"
+#include "midigenesis/mcp/resources.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/workspace.h"
 
@@ -272,6 +273,7 @@ ToolRegistry builtinRegistry() {
     registerEditTools(r);
     registerExportTools(r);
     registerPermissionTools(r);
+    registerGuideTools(r);
     return r;
 }
 

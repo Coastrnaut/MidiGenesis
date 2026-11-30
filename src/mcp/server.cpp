@@ -4,6 +4,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/mcp/resources.h"
 #include "midigenesis/mcp/workspace.h"
 
 namespace mg::mcp {
@@ -23,8 +24,16 @@ Json serverInfo() {
     return i;
 }
 
+// MG-197: tools, resources (no subscriptions, no change notifications) and prompts (no change notifications).
 Json toolsCapability() {
     Json c = Json::object();
+    Json p = Json::object();
+    p["listChanged"] = Json(false);
+    c["prompts"] = std::move(p);
+    Json r = Json::object();
+    r["listChanged"] = Json(false);
+    r["subscribe"] = Json(false);
+    c["resources"] = std::move(r);
     Json t = Json::object();
     t["listChanged"] = Json(false);
     c["tools"] = std::move(t);
@@ -34,7 +43,22 @@ Json toolsCapability() {
 const char* kInstructions =
     "MidiGenesis exposes typed musical tools only (MGL validation and formatting, workspace sessions over opaque project ids). "
     "There are no shell, file-system or network tools; projects are addressed by ids returned from workspace tools, never by "
-    "paths.";
+    "paths. Resources (midigenesis://) hold the versioned MGL guide, MGL schema, engine catalog and composer workflow; prompts "
+    "offer a composing workflow, a candidate review and the MGL guide.";
+
+constexpr std::int64_t kStaticTtlMs = 3600000;
+
+// 2026-07-28 caching hints (results of the resources and prompts methods only).
+void cacheHints(Json& result, bool modern, bool personal) {
+    if (!modern) return;
+    result["ttlMs"] = Json(personal ? std::int64_t{0} : kStaticTtlMs);
+    result["cacheScope"] = Json(personal ? "private" : "public");
+}
+
+bool badCursor(const Json& params) {
+    const Json& cursor = params["cursor"];
+    return !cursor.isNull() && !(cursor.isString() && cursor.asString().empty());
+}
 
 ProtocolError err(int code, std::string message) { return ProtocolError{code, std::move(message), Json()}; }
 
@@ -152,6 +176,36 @@ Json McpServer::dispatch(const Message& m, const std::string& revision, bool mod
     } else if (m.method == "tools/call") {
         result = toolsCall(m.params, error);
         if (error) return Json();
+    } else if (m.method == "resources/list" || m.method == "resources/templates/list" || m.method == "prompts/list") {
+        // MG-197: one page; any non-empty cursor is unknown
+        const Json& params = m.params;
+        if (badCursor(params)) {
+            error = err(code::InvalidParams, "Invalid params: unknown cursor");
+            return Json();
+        }
+        if (m.method == "resources/list") result["resources"] = resourceListJson();
+        else if (m.method == "resources/templates/list") result["resourceTemplates"] = resourceTemplateListJson();
+        else result["prompts"] = promptListJson();
+        cacheHints(result, modern, false);
+    } else if (m.method == "resources/read") {
+        const Json& params = m.params;
+        ResourceError re;
+        auto read = readResource(params["uri"], options_.workspace, options_.permissions, re);
+        if (!read) {
+            error = ProtocolError{code::InvalidParams, re.message, re.data};
+            return Json();
+        }
+        result["contents"] = std::move(read->contents);
+        cacheHints(result, modern, read->personal);
+    } else if (m.method == "prompts/get") {
+        const Json& params = m.params;
+        ResourceError re;
+        auto prompt = getPrompt(params["name"], params["arguments"], re);
+        if (!prompt) {
+            error = ProtocolError{code::InvalidParams, re.message, re.data};
+            return Json();
+        }
+        result = std::move(*prompt);
     } else {
         error = err(code::MethodNotFound, "Method not found: " + clip(m.method, 64));
         return Json();
