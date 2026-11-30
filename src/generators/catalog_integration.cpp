@@ -54,6 +54,7 @@ std::vector<CatalogGap> validateCatalogMetadata(const GeneratorRegistry& registr
         }
         if (s.description.size() < 20) gap("metadata", "description shorter than 20 characters");
         if (s.provenance.empty()) gap("metadata", "empty provenance");
+        if (s.seedPolicy != SeedPolicy::Open && s.seedPolicyReason.empty()) gap("metadata", "seed policy " + seedPolicyName(s.seedPolicy) + " without a reason");
         std::set<std::string> params;
         for (const auto& p : s.params) {
             if (!isCatalogParamName(p.name)) gap("parameter", "parameter name '" + p.name + "' does not match ^[a-z][a-z0-9_]{0,31}$");

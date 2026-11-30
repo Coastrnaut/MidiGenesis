@@ -7,7 +7,13 @@
 //                                               profile references; compares docs/catalog/integration.md; exit 1 on gaps
 //   catalog_tool integration-report <repo root> MG-252: same checks, writes docs/catalog/integration.md
 //   catalog_tool integration-selftest           MG-252: each hand-built defect must be detected
+//   catalog_tool diversity-check <repo root>    MG-253: seed policies, multi-seed semantic diversity, near-duplicates,
+//                                               5-context coverage matrix, alias audit, instability; compares
+//                                               docs/catalog/semantic-diversity.md
+//   catalog_tool diversity-report <repo root>   MG-253: same, writes the report
+//   catalog_tool diversity-selftest             MG-253: descriptor oracle and planted defects
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -25,6 +31,7 @@
 #include "midigenesis/generators/catalog_integration.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/semantic_diversity.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/semantic.h"
@@ -350,6 +357,7 @@ int selftest() {
     single("bad parameter name", [](StrategyInfo& s) { s.params[0].name = "Level"; }, "parameter");
     single("parameter without description", [](StrategyInfo& s) { s.params[0].description.clear(); }, "parameter");
     single("version 0", [](StrategyInfo& s) { s.version = 0; }, "metadata");
+    single("seed policy without reason", [](StrategyInfo& s) { s.seedPolicy = SeedPolicy::Independent; }, "metadata");
     // id pattern: uppercase / too long (the registry may refuse; either is a detection)
     {
         GeneratorRegistry r;
@@ -397,8 +405,370 @@ int selftest() {
     return detected == total ? 0 : 1;
 }
 
+
+// ---------------- MG-253 multi-seed semantic diversity ----------------
+
+Context makeContext(int tonic, const std::string& scale, int num, int den, const std::vector<std::string>& prog, int bars = 8) {
+    Context c;
+    c.timeMap.setTempo(0, 120);
+    c.timeMap.setMeter(0, num, den);
+    c.key = {tonic, scale};
+    for (int b = 0; b < bars && !prog.empty(); ++b) {
+        const auto& roman = prog[static_cast<std::size_t>(b) % prog.size()];
+        auto ch = theory::romanToChord(roman, c.key).value();
+        ChordEvent e;
+        e.start = c.timeMap.barToTick(b);
+        e.duration = c.timeMap.ticksPerBar(b);
+        e.roman = roman;
+        e.symbol = ch.symbol(true);
+        e.root = ch.root;
+        e.pitchClasses = ch.pitchClasses();
+        c.chords.push_back(e);
+    }
+    return c;
+}
+
+const char* const kContextNames[] = {"fixture D minor 4/4", "E major 3/4", "D minor 6/8", "narrow register", "G major, no harmony"};
+constexpr int kContexts = 5;
+
+// The five coverage contexts for a strategy: role and register follow its catalog fixture input.
+std::vector<StrategyInput> coverageInputs(const StrategyInfo& s) {
+    StrategyInput base = catalogFixtureInput(s);
+    std::vector<StrategyInput> v(kContexts, base);
+    v[1].ctx = makeContext(4, "major", 3, 4, {"I", "IV", "V", "I"});
+    v[2].ctx = makeContext(2, "minor", 6, 8, {"i", "VI", "III", "VII"});
+    bool pitched = base.role != TrackRole::Drums && base.role != TrackRole::Percussion;
+    if (pitched) v[3].high = base.low + 12;  // one octave; drums keep their (unpitched) key range
+    v[4].ctx = makeContext(7, "major", 4, 4, {});
+    return v;
+}
+
+struct Violation { std::string id; std::string kind; std::string detail; };
+
+struct SeedProfile {
+    std::string id;
+    SeedPolicy policy = SeedPolicy::Open;
+    std::string reason;
+    int classes = 0;
+    int distinctFingerprints = 0;
+    double minDistance = 0.0, meanDistance = 0.0;
+};
+struct CoverageRow { std::string id; std::array<int, kContexts> valid{}, refused{}, empty{}; std::string firstRefusal; };
+struct PairRow { double distance; std::string a, b; };
+
+struct DiversityResult {
+    std::vector<SeedProfile> profiles;
+    std::vector<PairRow> closest;       // ascending, at most 25
+    std::vector<CoverageRow> coverage;
+    std::size_t aliasChecks = 0, runs = 0;
+    std::vector<Violation> violations;
+    std::vector<std::string> disabled;  // listed with reasons, excluded from enforcement
+};
+
+DiversityResult analyzeDiversity(const GeneratorRegistry& reg) {
+    DiversityResult res;
+    const auto all = reg.list(true);
+    std::vector<std::vector<SemanticDescriptor>> descs(all.size());
+    std::map<std::string, std::string> aliasSeen;  // context:seed:fingerprint -> id
+    for (std::size_t si = 0; si < all.size(); ++si) {
+        const auto& s = all[si];
+        if (!reg.enabled(s.id)) { res.disabled.push_back(s.id); continue; }
+        // Seeds on the catalog fixture (intra-set).
+        auto in = catalogFixtureInput(s);
+        std::set<std::string> fps;
+        for (int k = 1; k <= kDiversitySeeds; ++k) {
+            auto r = reg.run(s.id, in, RandomStream(static_cast<std::uint64_t>(k)));
+            ++res.runs;
+            if (!r) { res.violations.push_back({s.id, "run", "fixture run failed for seed " + std::to_string(k) + ": " + r.error().message}); descs[si].push_back({}); continue; }
+            fps.insert(catalogFingerprint(r.value()));
+            descs[si].push_back(semanticDescriptor(r.value(), in.ctx));
+        }
+        SeedProfile p;
+        p.id = s.id;
+        p.policy = s.seedPolicy;
+        p.reason = s.seedPolicyReason;
+        p.classes = semanticClasses(descs[si]);
+        p.distinctFingerprints = static_cast<int>(fps.size());
+        double sum = 0.0, mn = 1.0;
+        int cnt = 0;
+        for (std::size_t a = 0; a < descs[si].size(); ++a)
+            for (std::size_t b = a + 1; b < descs[si].size(); ++b) { double d = semanticDistance(descs[si][a], descs[si][b]); sum += d; mn = std::min(mn, d); ++cnt; }
+        p.meanDistance = cnt ? sum / cnt : 0.0;
+        p.minDistance = cnt ? mn : 0.0;
+        auto bad = [&](std::string d) { res.violations.push_back({s.id, "seed", std::move(d)}); };
+        char buf[160];
+        std::snprintf(buf, sizeof buf, "%d semantic classes, %d distinct outputs, mean distance %.3f", p.classes, p.distinctFingerprints, p.meanDistance);
+        switch (p.policy) {
+            case SeedPolicy::Independent:
+                if (p.distinctFingerprints != 1) bad(std::string("declared seed-independent but the seed changes the output (") + buf + ")");
+                break;
+            case SeedPolicy::Limited:
+                if (p.distinctFingerprints == 1) bad("declared seed-limited but every seed gives the same output (declare it seed-independent)");
+                else if (p.classes >= kOpenMinClasses && p.meanDistance >= kOpenMinMeanDistance) bad(std::string("declared seed-limited but meets the open-policy rule (") + buf + "); remove the declaration");
+                break;
+            case SeedPolicy::Open:
+                if (p.distinctFingerprints == 1) bad("every seed gives the same output but the strategy is not declared seed-independent");
+                else if (p.classes < kOpenMinClasses || p.meanDistance < kOpenMinMeanDistance) bad(std::string("seeds are not semantically distinct enough (") + buf + "; need >= 4 classes and mean >= 0.25)");
+                break;
+        }
+        res.profiles.push_back(p);
+        // Coverage matrix and alias audit over the five contexts (8 seeds each, two runs per seed).
+        CoverageRow row;
+        row.id = s.id;
+        auto inputs = coverageInputs(s);
+        for (int c = 0; c < kContexts; ++c) {
+            for (int k = 1; k <= kDiversitySeeds; ++k) {
+                Result<std::vector<Note>> r1 = Error{}, r2 = Error{};
+                try {
+                    r1 = reg.run(s.id, inputs[static_cast<std::size_t>(c)], RandomStream(static_cast<std::uint64_t>(k)));
+                    r2 = reg.run(s.id, inputs[static_cast<std::size_t>(c)], RandomStream(static_cast<std::uint64_t>(k)));
+                } catch (const std::exception& e) {
+                    res.violations.push_back({s.id, "unstable", std::string(kContextNames[c]) + ": exception " + e.what()});
+                    continue;
+                }
+                res.runs += 2;
+                if (r1.ok() != r2.ok() || (r1.ok() && r1.value() != r2.value())) {
+                    res.violations.push_back({s.id, "unstable", std::string(kContextNames[c]) + ", seed " + std::to_string(k) + ": two identical runs differ"});
+                    continue;
+                }
+                if (!r1) { ++row.refused[static_cast<std::size_t>(c)]; if (row.firstRefusal.empty()) row.firstRefusal = std::string(kContextNames[c]) + ": " + r1.error().code; continue; }
+                if (r1.value().empty()) { ++row.empty[static_cast<std::size_t>(c)]; continue; }
+                if (auto v = outputViolation(inputs[static_cast<std::size_t>(c)], r1.value()); !v.empty()) {
+                    res.violations.push_back({s.id, "unstable", std::string(kContextNames[c]) + ", seed " + std::to_string(k) + ": " + v});
+                    continue;
+                }
+                ++row.valid[static_cast<std::size_t>(c)];
+                std::string key = std::to_string(c) + ":" + std::to_string(k) + ":" + catalogFingerprint(r1.value());
+                ++res.aliasChecks;
+                auto [it, inserted] = aliasSeen.emplace(key, s.id);
+                if (!inserted && it->second != s.id)
+                    res.violations.push_back({s.id, "alias", "identical output to " + it->second + " (" + kContextNames[c] + ", seed " + std::to_string(k) + ")"});
+            }
+        }
+        res.coverage.push_back(row);
+    }
+    // Inter-set distances between every pair of strategies (near-duplicates).
+    std::vector<PairRow> pairs;
+    for (std::size_t a = 0; a < all.size(); ++a)
+        for (std::size_t b = a + 1; b < all.size(); ++b) {
+            if (descs[a].empty() || descs[b].empty()) continue;
+            double d = seedSetDistance(descs[a], descs[b]);
+            pairs.push_back({d, all[a].id, all[b].id});
+            if (d < kNearDuplicateDistance) {
+                char buf[96];
+                std::snprintf(buf, sizeof buf, "near-duplicate of %s (seed-set distance %.3f < %.2f)", all[a].id.c_str(), d, kNearDuplicateDistance);
+                res.violations.push_back({all[b].id, "near_duplicate", buf});
+            }
+        }
+    std::sort(pairs.begin(), pairs.end(), [](const PairRow& x, const PairRow& y) { return x.distance != y.distance ? x.distance < y.distance : std::tie(x.a, x.b) < std::tie(y.a, y.b); });
+    if (pairs.size() > 25) pairs.resize(25);
+    res.closest = pairs;
+    return res;
+}
+
+std::string fmt3(double v) { char b[32]; std::snprintf(b, sizeof b, "%.3f", v); return b; }
+
+std::string diversityReport(const DiversityResult& r) {
+    std::string md = "# Multi-seed semantic diversity (MG-253)\n\n"
+                     "Generated by `catalog_tool diversity-report`; `catalog.semantic_diversity` (CTest, every preset including core-only)\n"
+                     "regenerates it and fails when this copy is stale or any violation exists. These are structural similarity\n"
+                     "measurements of note data (intra-set and inter-set distances after Yang & Lerch 2020, register S032); they are not\n"
+                     "listening, perceptual or quality judgements (S063).\n\n";
+    md += "## Descriptor and thresholds\n\n"
+          "- Events: one per onset; token = sounding pitch-class set relative to the key tonic (attacked and sustained notes),\n"
+          "  metric position (16ths in the bar), micro-timing (sixths of a 16th), accent (top-note velocity against the median:\n"
+          "  ghost <= -12, normal, accent >= +12), duration (16ths, cap 16),\n"
+          "  inter-onset interval to the next onset (16ths, cap 32) and top-line interval from the previous onset (clamped +-12).\n"
+          "- Descriptor: set of hashed shingles of 3 consecutive events (fewer when the output has fewer events). Distance = 1 - Jaccard.\n"
+          "- Seeds 1..8 on the catalog fixture (D minor, 128 BPM, 4/4, i-VI-III-VII, 8 bars, default parameters).\n"
+          "- Semantic classes: single-linkage groups of seeds closer than " + fmt3(kSemanticMergeDistance) + ".\n"
+          "- Seed policy `open` (default): >= " + std::to_string(kOpenMinClasses) + " classes of 8 and mean pairwise distance >= " + fmt3(kOpenMinMeanDistance) + ".\n"
+          "- Seed policy `limited`: the seed changes the output (>= 2 distinct fingerprints) but only among a small fixed set of\n"
+          "  options or in non-semantic detail (e.g. velocity humanisation, register placement); it must not meet the open rule.\n"
+          "- Seed policy `independent`: all 8 outputs identical (exact fingerprint); an undeclared all-identical strategy fails.\n"
+          "- Near-duplicate: symmetric mean nearest-neighbour distance between two strategies' seed sets below " + fmt3(kNearDuplicateDistance) + ".\n\n";
+    std::map<SeedPolicy, int> perPolicy;
+    for (const auto& p : r.profiles) perPolicy[p.policy]++;
+    md += "## Seed policies\n\n";
+    md += "- open: " + std::to_string(perPolicy[SeedPolicy::Open]) + "; limited: " + std::to_string(perPolicy[SeedPolicy::Limited]) + "; independent: " +
+          std::to_string(perPolicy[SeedPolicy::Independent]) + " (of " + std::to_string(r.profiles.size()) + " enabled strategies)\n\n";
+    md += "### Declared exemptions\n\n| strategy | policy | classes | distinct outputs | reason |\n|---|---|---|---|---|\n";
+    for (const auto& p : r.profiles)
+        if (p.policy != SeedPolicy::Open)
+            md += "| `" + p.id + "` | " + seedPolicyName(p.policy) + " | " + std::to_string(p.classes) + " | " + std::to_string(p.distinctFingerprints) + " | " + mdEscape(p.reason) + " |\n";
+    std::vector<SeedProfile> open;
+    for (const auto& p : r.profiles) if (p.policy == SeedPolicy::Open) open.push_back(p);
+    std::sort(open.begin(), open.end(), [](const SeedProfile& a, const SeedProfile& b) { return a.meanDistance != b.meanDistance ? a.meanDistance < b.meanDistance : a.id < b.id; });
+    if (!open.empty()) {
+        int minClasses = 8;
+        double meanOfMeans = 0.0;
+        for (const auto& p : open) { minClasses = std::min(minClasses, p.classes); meanOfMeans += p.meanDistance; }
+        md += "\n### Open strategies\n\n- Count " + std::to_string(open.size()) + "; fewest classes " + std::to_string(minClasses) + "; lowest mean distance " + fmt3(open.front().meanDistance) +
+              "; average mean distance " + fmt3(meanOfMeans / static_cast<double>(open.size())) + ".\n\n";
+        md += "Least diverse open strategies (lowest mean pairwise seed distance):\n\n| strategy | classes | min distance | mean distance |\n|---|---|---|---|\n";
+        for (std::size_t i = 0; i < open.size() && i < 15; ++i)
+            md += "| `" + open[i].id + "` | " + std::to_string(open[i].classes) + " | " + fmt3(open[i].minDistance) + " | " + fmt3(open[i].meanDistance) + " |\n";
+    }
+    md += "\n## Closest strategy pairs (inter-set)\n\n| # | strategy A | strategy B | seed-set distance |\n|---|---|---|---|\n";
+    for (std::size_t i = 0; i < r.closest.size(); ++i)
+        md += "| " + std::to_string(i + 1) + " | `" + r.closest[i].a + "` | `" + r.closest[i].b + "` | " + fmt3(r.closest[i].distance) + " |\n";
+    md += "\n## Coverage matrix (5 contexts x 8 seeds)\n\nContexts: ";
+    for (int c = 0; c < kContexts; ++c) md += std::string(c ? "; " : "") + std::to_string(c + 1) + " = " + kContextNames[c];
+    md += ". Narrow register = the role's fixture low note + 12 semitones (drums keep their key range). Each seed runs twice.\n\n";
+    md += "| context | valid | typed refusal | empty | strategies with any refusal |\n|---|---|---|---|---|\n";
+    for (int c = 0; c < kContexts; ++c) {
+        int v = 0, rf = 0, em = 0, any = 0;
+        for (const auto& row : r.coverage) {
+            v += row.valid[static_cast<std::size_t>(c)]; rf += row.refused[static_cast<std::size_t>(c)]; em += row.empty[static_cast<std::size_t>(c)];
+            any += row.refused[static_cast<std::size_t>(c)] > 0 ? 1 : 0;
+        }
+        md += "| " + std::string(kContextNames[c]) + " | " + std::to_string(v) + " | " + std::to_string(rf) + " | " + std::to_string(em) + " | " + std::to_string(any) + " |\n";
+    }
+    md += "\nStrategies that refuse or return nothing in some context (typed refusals are documented limits, not instability):\n\n"
+          "| strategy | valid per context (1..5) | refusals per context | empty per context | first refusal |\n|---|---|---|---|---|\n";
+    for (const auto& row : r.coverage) {
+        bool any = false;
+        for (int c = 0; c < kContexts; ++c) any = any || row.refused[static_cast<std::size_t>(c)] || row.empty[static_cast<std::size_t>(c)];
+        if (!any) continue;
+        auto list = [&](const std::array<int, kContexts>& a) { std::string s; for (int c = 0; c < kContexts; ++c) s += (c ? "/" : "") + std::to_string(a[static_cast<std::size_t>(c)]); return s; };
+        md += "| `" + row.id + "` | " + list(row.valid) + " | " + list(row.refused) + " | " + list(row.empty) + " | " + mdEscape(row.firstRefusal) + " |\n";
+    }
+    std::size_t full = 0;
+    for (const auto& row : r.coverage) {
+        int v = 0;
+        for (int c = 0; c < kContexts; ++c) v += row.valid[static_cast<std::size_t>(c)];
+        full += v == kContexts * kDiversitySeeds ? 1 : 0;
+    }
+    md += "\nStrategies valid in all 40 runs: " + std::to_string(full) + " of " + std::to_string(r.coverage.size()) + ".\n";
+    md += "\n## Alias audit\n\n- Exact output fingerprints compared across strategies for every (context, seed) with valid output: " +
+          std::to_string(r.aliasChecks) + " outputs; aliases found: ";
+    std::size_t aliases = 0, unstable = 0;
+    for (const auto& v : r.violations) { aliases += v.kind == "alias"; unstable += v.kind == "unstable"; }
+    md += std::to_string(aliases) + ".\n\n## Instability\n\n- Invalid output, two-run mismatches or exceptions: " + std::to_string(unstable) + ".\n";
+    md += "- Strategies disabled with a reason: " + std::to_string(r.disabled.size()) + (r.disabled.empty() ? " (none needed)" : "") + ".\n";
+    md += "- Procedure if one is ever found: disable it in the builtin registry (`GeneratorRegistry::setEnabled(id, false)` in\n"
+          "  `src/generators/catalog.cpp`, next to the seed-policy table) and record the id and reason in this section; disabled\n"
+          "  strategies stay listed, are refused by `run`, and are excluded from enforcement here.\n";
+    for (const auto& id : r.disabled) md += "  - `" + id + "` (disabled)\n";
+    md += "\n## Measurement history\n\n"
+          "A first descriptor (attacked pitch classes, 16th-grid position, inter-onset interval, top-line interval) was measured\n"
+          "before the thresholds were fixed. It merged `gv_accent_redistribution` / `gv_swing_curve` (distance 0.000; they differ\n"
+          "only in accents and timing feel) and `vl_shortest_path` / `hp_pedal_point` (0.031; the pedal is sustained, not\n"
+          "re-attacked), so sounding pitch classes, micro-timing, accent and duration classes were added. Seed distances are\n"
+          "bimodal (identical, or far apart), which is why the merge threshold sits at 0.10. Absolute accent bins (velocity / 16)\n"
+          "were then replaced by classes relative to the median velocity, after `bass_pedal` met the open rule on a +-6 velocity\n"
+          "humanisation jitter alone; strategies whose seed only humanises velocities or picks a register are declared limited.\n";
+    md += "\n## Violations\n\n";
+    if (r.violations.empty()) md += "None.\n";
+    else for (const auto& v : r.violations) md += "- `" + v.id + "` [" + v.kind + "] " + mdEscape(v.detail) + "\n";
+    return md;
+}
+
+int diversity(const std::string& root, bool write) {
+    auto started = std::chrono::steady_clock::now();
+    auto res = analyzeDiversity(GeneratorRegistry::builtin());
+    auto md = diversityReport(res);
+    auto path = catalogDir(root) / "semantic-diversity.md";
+    bool fresh = true;
+    if (write) {
+        if (!writeTextAtomic(path.string(), md, false)) { std::fprintf(stderr, "cannot write %s\n", path.string().c_str()); return 1; }
+    } else {
+        std::string committed;
+        fresh = readFile(path, committed) && lf(committed) == lf(md);
+    }
+    for (const auto& v : res.violations) std::fprintf(stderr, "violation %s [%s] %s\n", v.id.c_str(), v.kind.c_str(), v.detail.c_str());
+    if (!fresh) std::fprintf(stderr, "docs/catalog/semantic-diversity.md is stale: run catalog_tool diversity-report <repo root>\n");
+    double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+    std::printf("semantic diversity: %zu strategies, %zu violations, report %s, %zu runs, closest pair %.3f, %.1f s\n", res.profiles.size(), res.violations.size(),
+                write ? "written" : (fresh ? "fresh" : "STALE"), res.runs, res.closest.empty() ? 1.0 : res.closest.front().distance, secs);
+    return res.violations.empty() && fresh ? 0 : 1;
+}
+
+// ---------------- MG-253 self-test ----------------
+
+std::vector<Note> fixedLine(const StrategyInput& in, int velocity, int shift) {
+    std::vector<Note> v;
+    Tick beat = in.ctx.beatTicks(in.startBar);
+    int k = 0;
+    for (Tick t = in.ctx.barTick(in.startBar); t < in.ctx.barTick(in.startBar + in.bars); t += beat, ++k)
+        v.push_back({0, t, beat, in.low + ((k * 5 + shift) % 12), velocity});
+    return v;
+}
+bool hasViolation(const DiversityResult& r, const std::string& id, const std::string& kind) {
+    for (const auto& v : r.violations) if (v.id == id && v.kind == kind) return true;
+    return false;
+}
+
+int diversitySelftest() {
+    int detected = 0, total = 0;
+    auto expect = [&](const char* name, bool ok) {
+        ++total;
+        if (ok) ++detected; else std::fprintf(stderr, "selftest: not detected / wrong: %s\n", name);
+    };
+    // Descriptor oracle: C major 4/4, quarter notes C4 D4 E4 F4 -> 4 events -> 2 shingles of 3.
+    Context c = makeContext(0, "major", 4, 4, {"I"}, 1);
+    Tick q = c.timeMap.ppq();
+    std::vector<Note> line = {{0, 0, q, 60, 90}, {0, q, q, 62, 90}, {0, 2 * q, q, 64, 90}, {0, 3 * q, q, 65, 90}};
+    auto d = semanticDescriptor(line, c);
+    expect("4 events give 2 shingles", d.events == 4 && d.shingles.size() == 2);
+    auto up = line;
+    for (auto& n : up) n.pitch += 12;
+    expect("octave transposition keeps the descriptor", semanticDistance(d, semanticDescriptor(up, c)) == 0.0);
+    auto acc = line;
+    acc[1].velocity = 125;
+    expect("one accent changes the descriptor", semanticDistance(d, semanticDescriptor(acc, c)) > 0.0);
+    std::vector<Note> other = {{0, 0, q / 2, 61, 40}, {0, q / 2, q / 2, 66, 40}, {0, q, q / 2, 70, 40}, {0, 3 * q / 2, q / 2, 59, 40}};
+    expect("disjoint material has distance 1", semanticDistance(d, semanticDescriptor(other, c)) == 1.0);
+    expect("empty vs empty is 0, empty vs line is 1",
+           semanticDistance(SemanticDescriptor{}, SemanticDescriptor{}) == 0.0 && semanticDistance(SemanticDescriptor{}, d) == 1.0);
+    std::vector<Note> two = {line[0], line[1]};
+    expect("two events give one shingle", semanticDescriptor(two, c).shingles.size() == 1);
+
+    // Planted defects.
+    GeneratorRegistry r;
+    auto info = [](const std::string& id) {
+        StrategyInfo s;
+        s.id = id; s.name = "Diversity self-test " + id; s.category = "melody"; s.roles = {TrackRole::Lead};
+        s.description = "Hand-built MG-253 self-test strategy."; s.provenance = "original (MG-253 self-test)";
+        return s;
+    };
+    auto randomLine = [](const StrategyInput& in, RandomStream& rng) -> Result<std::vector<Note>> {
+        std::vector<Note> v;
+        Tick beat = in.ctx.beatTicks(in.startBar);
+        for (Tick t = in.ctx.barTick(in.startBar); t < in.ctx.barTick(in.startBar + in.bars); t += beat)
+            v.push_back({0, t, beat, in.low + rng.range(0, 20), 60 + rng.range(0, 60)});
+        return v;
+    };
+    (void)r.add(info("st_open_good"), randomLine);
+    (void)r.add(info("st_undeclared_independent"), [](const StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> { return fixedLine(in, 90, 1); });
+    (void)r.add(info("st_false_independent"), randomLine);
+    (void)r.declareSeedPolicy("st_false_independent", SeedPolicy::Independent, "planted false declaration");
+    (void)r.add(info("st_two_classes"), [](const StrategyInput& in, RandomStream& rng) -> Result<std::vector<Note>> { return fixedLine(in, 90, rng.chance(0.5) ? 2 : 7); });
+    (void)r.add(info("st_dup_a"), [](const StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> { return fixedLine(in, 90, 3); });
+    (void)r.add(info("st_dup_b"), [](const StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> { return fixedLine(in, 91, 3); });  // same accent class
+    (void)r.add(info("st_alias_a"), [](const StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> { return fixedLine(in, 70, 4); });
+    (void)r.add(info("st_alias_b"), [](const StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> { return fixedLine(in, 70, 4); });
+    for (const char* id : {"st_dup_a", "st_dup_b", "st_alias_a", "st_alias_b"}) (void)r.declareSeedPolicy(id, SeedPolicy::Independent, "planted fixed pattern");
+    auto counter = std::make_shared<int>(0);
+    (void)r.add(info("st_unstable"), [counter](const StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> { return fixedLine(in, 90, (*counter)++ % 2 ? 5 : 6); });
+    (void)r.declareSeedPolicy("st_unstable", SeedPolicy::Limited, "planted");
+    auto res = analyzeDiversity(r);
+    expect("open strategy with random lines passes", !hasViolation(res, "st_open_good", "seed"));
+    expect("undeclared seed independence", hasViolation(res, "st_undeclared_independent", "seed"));
+    expect("false independence declaration", hasViolation(res, "st_false_independent", "seed"));
+    expect("open strategy with two classes", hasViolation(res, "st_two_classes", "seed"));
+    expect("near-duplicate pair", hasViolation(res, "st_dup_b", "near_duplicate") && !hasViolation(res, "st_dup_b", "alias"));
+    expect("exact alias", hasViolation(res, "st_alias_b", "alias"));
+    expect("unstable strategy", hasViolation(res, "st_unstable", "unstable"));
+    // registry contract
+    expect("declaring a policy without a reason is refused", !r.declareSeedPolicy("st_open_good", SeedPolicy::Limited, "").ok());
+    expect("declaring a policy for an unknown id is refused", !r.declareSeedPolicy("no_such_strategy", SeedPolicy::Independent, "x").ok());
+    if (detected == total) std::printf("diversity selftest: all %d defects detected\n", total);
+    else std::printf("diversity selftest: FAILED, %d of %d defects detected\n", detected, total);
+    return detected == total ? 0 : 1;
+}
 int usage() {
-    std::fprintf(stderr, "usage: catalog_tool <docs/catalog dir> | integration-check <repo root> | integration-report <repo root> | integration-selftest\n");
+    std::fprintf(stderr, "usage: catalog_tool <docs/catalog dir> | integration-check|integration-report|diversity-check|diversity-report <repo root> | integration-selftest | diversity-selftest\n");
     return 2;
 }
 
@@ -410,6 +780,9 @@ int main(int argc, char** argv) {
     if (cmd == "integration-check" && argc == 3) return integration(argv[2], false);
     if (cmd == "integration-report" && argc == 3) return integration(argv[2], true);
     if (cmd == "integration-selftest" && argc == 2) return selftest();
+    if (cmd == "diversity-check" && argc == 3) return diversity(argv[2], false);
+    if (cmd == "diversity-report" && argc == 3) return diversity(argv[2], true);
+    if (cmd == "diversity-selftest" && argc == 2) return diversitySelftest();
     if (argc == 2) return writeFixtures(cmd);
     return usage();
 }

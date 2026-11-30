@@ -183,6 +183,12 @@ add_test(NAME catalog.integration COMMAND catalog_tool integration-check "${PROJ
 set_tests_properties(catalog.integration PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "\\(target 250\\), 0 gaps, report fresh")
 add_test(NAME catalog.integration_negative COMMAND catalog_tool integration-selftest)
 set_tests_properties(catalog.integration_negative PROPERTIES PASS_REGULAR_EXPRESSION "integration selftest: all [0-9]+ defects detected")
+# MG-253: multi-seed semantic diversity, near-duplicates, coverage matrix (5 contexts x 8 seeds), alias audit and
+# instability; docs/catalog/semantic-diversity.md freshness; negative self-test. Qt-free, every preset.
+add_test(NAME catalog.semantic_diversity COMMAND catalog_tool diversity-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.semantic_diversity PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "strategies, 0 violations, report fresh")
+add_test(NAME catalog.semantic_diversity_negative COMMAND catalog_tool diversity-selftest)
+set_tests_properties(catalog.semantic_diversity_negative PROPERTIES PASS_REGULAR_EXPRESSION "diversity selftest: all [0-9]+ defects detected")
 # Every id reachable from the CLI: `midigenesis catalog <id>` fingerprint equals the committed fixture.
 add_test(NAME catalog.cli_reachability COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
     "-DFIXTURES=${PROJECT_SOURCE_DIR}/docs/catalog/fixtures.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_reachability.cmake")

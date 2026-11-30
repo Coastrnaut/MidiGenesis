@@ -179,7 +179,54 @@ void add(GeneratorRegistry& r, StrategyInfo info, StrategyFn fn) {
 
 const ParamSpec kRest{"rest", 0.0, 0.5, 0.1, "probability of a rest at each grid position"};
 const ParamSpec kDensity{"density", 1.0, 4.0, 2.0, "notes per beat"};
-}  // namespace
+
+// MG-253 seed policies. Verified by `catalog_tool diversity-check` over seeds 1..8 on the catalog fixture:
+// independent = all outputs identical; limited = the seed changes the output only among a few fixed options or in
+// non-semantic detail. Every other strategy is open (seeds must give semantically distinct material).
+void applySeedPolicies(GeneratorRegistry& r) {
+    const char* const accompaniment = "Fixed accompaniment figure rendered on the context chords; harmony, metre and register vary it, not the seed.";
+    const char* const bassIdiom = "Fixed bass idiom placed on the context chord roots; deterministic in the seed.";
+    const char* const arpeggio = "Fixed arpeggio ordering over the context chords; the pattern and the gate parameter define it.";
+    const char* const closedRhythm = "Closed-form rhythm (Euclidean, polyrhythmic, timeline, Cantor or additive grouping) set by its parameters.";
+    const char* const sequence = "Maps a fixed integer sequence to pitch or rhythm; the sequence, not the seed, defines the material.";
+    const char* const automaton = "Elementary cellular automaton evolved from a fixed initial row; deterministic.";
+    const char* const chaos = "Iterates a deterministic chaotic system from fixed initial conditions; parameters, not the seed, change the trajectory.";
+    const char* const lsystem = "Deterministic L-system expansion of a fixed axiom and rule set.";
+    const char* const closedForm = "Closed-form mapping (harmonic series, Shepard ascent, Lissajous curve or escape-time line) set by its parameters.";
+    const char* const groove = "Deterministic timing or accent transform of a fixed pattern; the amount parameter sets the feel.";
+    const char* const humanise = "The seed only humanises velocities with a small jitter; notes, rhythm and accent pattern are fixed by the context.";
+    const char* const firstVoicing = "The seed picks the first voicing from a short ranked pool of best candidates; the rest follows deterministically.";
+    const std::pair<const char*, const char*> independent[] = {
+        {"comp_broken", accompaniment}, {"comp_ostinato", accompaniment}, {"comp_alberti", accompaniment},
+        {"bass_root_fifth", bassIdiom}, {"bass_syncopated", bassIdiom}, {"bass_arpeggiated", bassIdiom}, {"bass_octave", bassIdiom}, {"tresillo_bass", bassIdiom},
+        {"arp_up", arpeggio}, {"arp_down", arpeggio}, {"arp_updown", arpeggio}, {"arp_downup", arpeggio}, {"arp_converge", arpeggio}, {"arp_diverge", arpeggio},
+        {"euclid_drum_layers", closedRhythm}, {"polyrhythm_layers", closedRhythm}, {"additive_meter_riff", closedRhythm}, {"clave_son", closedRhythm}, {"cantor_rhythm", closedRhythm},
+        {"fibonacci_degrees", sequence}, {"lucas_degrees", sequence}, {"tribonacci_degrees", sequence}, {"pell_rhythm", sequence}, {"padovan_rhythm", sequence},
+        {"catalan_contour", sequence}, {"prime_degrees", sequence}, {"collatz_melody", sequence}, {"thue_morse_rhythm", sequence}, {"rudin_shapiro_accents", sequence},
+        {"kolakoski_rhythm", sequence}, {"golomb_durations", sequence}, {"recaman_melody", sequence}, {"van_der_corput_melody", sequence},
+        {"fibonacci_word_rhythm", sequence}, {"stern_diatomic_melody", sequence}, {"norgard_infinity_series", sequence}, {"look_and_say_density", sequence},
+        {"ca_rule30_rhythm", automaton}, {"ca_rule90_texture", automaton}, {"ca_rule110_melody", automaton},
+        {"lorenz_melody", chaos}, {"lorenz_two_voice", chaos}, {"rossler_melody", chaos}, {"logistic_melody", chaos}, {"tent_map_rhythm", chaos}, {"henon_melody", chaos},
+        {"lsys_algae_rhythm", lsystem}, {"lsys_koch_melody", lsystem}, {"lsys_dragon_turns", lsystem}, {"lsys_plant_branching", lsystem}, {"lsys_sierpinski_arrowhead", lsystem},
+        {"harmonic_series_melody", closedForm}, {"shepard_ascent", closedForm}, {"lissajous_two_voice", closedForm}, {"mandelbrot_escape_melody", closedForm},
+        {"drone_fifths", "Sustained tonic-fifth drone over the context harmony; no stochastic choice."},
+        {"riser_build", "Fixed ascending transition gesture across the span."},
+        {"groove_swing_riff", groove}, {"gv_laid_back_bass", groove}, {"gv_push_pull", groove}, {"gv_swing_curve", groove},
+    };
+    const std::pair<const char*, const char*> limited[] = {
+        {"comp_block", humanise}, {"pad_voice_led", humanise}, {"bass_walking", humanise}, {"bass_pedal", humanise}, {"drums_ambient_pulse", humanise}, {"pc_brush_accents", humanise},
+        {"at_ragtime_alternating", "The seed only chooses the octave of each bass note and the register of the chord voicing; pitch classes and rhythm are fixed."},
+        {"vl_assignment_motion", firstVoicing}, {"hp_pedal_point", firstVoicing},
+        {"hp_secondary_dominant_chain", "The seed chooses the pre-dominant (ii or IV) and optional sevenths: a few fixed variants of one chain."},
+        {"rg_hemiola", "With the default variant the seed only chooses which grouping comes first (metric or hemiola): two variants."},
+        {"rg_cross_rhythm", "With the default variant the seed chooses one ratio from a short list of allowed cross-rhythms."},
+        {"ax_alternating_inversion", "The seed chooses the odd-cycle inversion (first or second) and the starting octave: four variants."},
+    };
+    for (const auto& [id, why] : independent)
+        if (auto st = r.declareSeedPolicy(id, SeedPolicy::Independent, why); !st) throw std::logic_error("seed policy: " + st.error().message);
+    for (const auto& [id, why] : limited)
+        if (auto st = r.declareSeedPolicy(id, SeedPolicy::Limited, why); !st) throw std::logic_error("seed policy: " + st.error().message);
+}}  // namespace
 
 void registerBuiltinStrategies(GeneratorRegistry& r) {
     // ---------------- contour family (MG-031) ----------------
@@ -843,6 +890,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     ii::registerInstrumentIdiomStrategies(r);          // MG-247
     ex::registerExpressionStrategies(r);               // MG-248
     tr::registerTransitionStrategies(r);               // MG-249
+    applySeedPolicies(r);                              // MG-253 (metadata only; outputs unchanged)
 }
 
 }  // namespace mg::gen
