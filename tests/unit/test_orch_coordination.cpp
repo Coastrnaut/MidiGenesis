@@ -159,7 +159,23 @@ private slots:
     void badConfig();
     void emptyScore();
     void pendingLimit();
+    void cancelWhileAwaitingPlan();
 };
+
+void TestOrchCoordination::cancelWhileAwaitingPlan() {
+    auto st = makeState();
+    orch::SessionConfig cfg;
+    orch::CompositionBrief brief;
+    brief.durationSeconds = 20;
+    cfg.brief = brief;
+    orch::Coordinator c(*st, cfg);
+    QCOMPARE(c.run(), orch::SessionStatus::AwaitingApproval);
+    c.cancel();
+    QCOMPARE(c.run(), orch::SessionStatus::Cancelled);
+    for (const auto& e : c.log().entries()) QVERIFY(!(e.event == "start" && e.role == "harmonic_analyst"));
+    QCOMPARE(st->pending().size(), std::size_t(1));  // the staged plan stays decidable
+    QCOMPARE(st->pending().front().status, orch::PendingStatus::Pending);
+}
 
 void TestOrchCoordination::pendingLimit() {
     orch::StateLimits lim;
