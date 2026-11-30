@@ -37,8 +37,8 @@
 ## Phase 6: Polish
 
 - [X] T013 Register research.review_gate and research.review_gate_negative in tests/round3_research.cmake and include it from tests/CMakeLists.txt
-- [ ] T014 Configure and build Release once (-j 16), run ctest -R "^(research|governance|docs)\." (-j 16) and save logs and summary.md under .autonomy/evidence/MG-316/
-- [ ] T015 Commit the feature in one scoped commit (no attribution trailers)
+- [X] T014 Configure and build Release once (-j 16), run ctest -R "^(research|governance|docs)\." (-j 16) and save logs and summary.md under .autonomy/evidence/MG-316/
+- [X] T015 Commit the feature in one scoped commit (no attribution trailers)
 
 ## Dependencies
 
