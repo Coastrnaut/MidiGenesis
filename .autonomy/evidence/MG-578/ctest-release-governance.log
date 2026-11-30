@@ -1,0 +1,69 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa980e6dbede9b31c/build/windows-msvc
+    Start 254: governance.ledger_validator
+1/8 Test #254: governance.ledger_validator ............   Passed    2.96 sec
+    Start 257: governance.baseline_negative
+    Start 258: governance.baseline_integrity
+    Start 268: governance.round2_audit
+    Start 269: governance.owner_review
+    Start 270: governance.baseline_report
+    Start 271: governance.round3_migration
+    Start 272: governance.round3_migration_negative
+2/8 Test #270: governance.baseline_report .............   Passed    0.12 sec
+3/8 Test #269: governance.owner_review ................   Passed    0.14 sec
+4/8 Test #258: governance.baseline_integrity ..........   Passed    0.61 sec
+5/8 Test #272: governance.round3_migration_negative ...   Passed    2.98 sec
+6/8 Test #257: governance.baseline_negative ...........   Passed   17.24 sec
+7/8 Test #271: governance.round3_migration ............***Failed  Required regular expression not found. Regex=[round3 migration: OK
+] 20.67 sec
+ids: ledger 581 MG-001..MG-581 contiguous
+ids: plans 581 contiguous (round1 136, round2 165, active 280)
+historical: 301 records, 301 unchanged, 0 allowed, 0 not accepted
+round3: 1 documented manifest wording edit(s) since activation
+round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
+validators: baseline_check ok; ledger validate FAILED
+allowed: MG-316 documented wording edit since activation in acceptance (commit 23e49f4, docs/round3/migration.md)
+FAIL: validator ledger validate: exit 1: 1 violation(s)
+round3 migration: FAILED (1 problem)
+
+8/8 Test #268: governance.round2_audit ................***Failed  293.00 sec
+..............F.F
+======================================================================
+FAIL: test_real_ledger_valid (__main__.Round2AuditTest.test_real_ledger_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round2_audit.py", line 71, in test_real_ledger_valid
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ERROR MG-299: stale evidence: spec/plan changed after gated revision d824273235 (1ec8644)
+1 violation(s)
+
+
+======================================================================
+FAIL: test_scratch_copy_valid (__main__.Round2AuditTest.test_scratch_copy_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-aa980e6dbede9b31c\tests\scripts\test_round2_audit.py", line 75, in test_scratch_copy_valid
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ERROR MG-299: stale evidence: spec/plan changed after gated revision d824273235 (1ec8644)
+1 violation(s)
+
+
+----------------------------------------------------------------------
+Ran 17 tests in 292.834s
+
+FAILED (failures=2)
+
+
+75% tests passed, 2 tests failed out of 8
+
+Total Test time (real) = 296.03 sec
+
+The following tests FAILED:
+	268 - governance.round2_audit (Failed)
+	271 - governance.round3_migration (Failed)
+ctest : Errors while running CTest
+At line:1 char:546
++ ... t -First 3; ctest --preset windows-msvc-release -R "governance\.(roun ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
