@@ -49,12 +49,13 @@ class QualityGateTest(unittest.TestCase):
         return subprocess.run([sys.executable, "-I", str(TOOL), *args], cwd=ROOT, capture_output=True, text=True,
                               timeout=600)
 
-    def check(self):
+    def check(self, full=False):
+        """Consistency check of the (tampered) report; full=True also compares against the build tree and probe."""
         self.path.write_text(json.dumps(self.d, indent=1), encoding="utf-8")
-        return self.run_tool("check", "--file", str(self.path), *gate_args())
+        return self.run_tool("check", "--file", str(self.path), *(gate_args() if full else []))
 
-    def assertRejected(self, needle):
-        r = self.check()
+    def assertRejected(self, needle, full=False):
+        r = self.check(full)
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn(needle, r.stdout)
 
@@ -87,7 +88,7 @@ class QualityGateTest(unittest.TestCase):
         if not os.environ.get("MG_BUILD_DIR"):
             self.skipTest("needs MG_BUILD_DIR (run under CTest)")
         self.d["test_run"]["tests"] = [t for t in self.d["test_run"]["tests"] if t != "core.planner_inline_forms"]
-        self.assertRejected("stale: registered test core.planner_inline_forms is not in the recorded run")
+        self.assertRejected("stale: registered test core.planner_inline_forms is not in the recorded run", full=True)
 
     def test_technical_verdict_inconsistent(self):
         self.d["technical_gate"] = "pass" if self.d["technical_gate"] == "fail" else "fail"

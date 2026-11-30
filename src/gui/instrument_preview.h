@@ -1,0 +1,62 @@
+#pragma once
+// MG-294 studio "Instrument preview" panel: audition a track's General MIDI instrument with the same backend,
+// channel and program as the full render, change the program as one undoable edit, and configure the optional
+// run-time loaded FluidSynth backend (library path, SoundFont path, explicit SoundFont approval). Every control has
+// an accessible name. Nothing is downloaded and no network is used.
+#include <QStringList>
+#include <QWidget>
+#include <memory>
+
+#include "document.h"
+#include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/qt/fluidsynth_loader.h"
+#include "midigenesis/qt/playback.h"
+
+class QComboBox;
+class QLabel;
+class QLineEdit;
+class QPushButton;
+
+namespace mg::gui {
+
+class InstrumentPreviewPanel : public QWidget {
+    Q_OBJECT
+public:
+    InstrumentPreviewPanel(StudioDocument* doc, qt::PreviewPlayer* player, const QString& settingsFile,
+                           const QStringList& manifestFiles, const QString& userManifest, bool audioDevice,
+                           QWidget* parent = nullptr);
+    bool preview();                         // renders and plays the selected track's instrument
+    void stop();
+    bool applyProgram(QString* error = nullptr);  // one undo step; refused for locked tracks
+    bool applyBackendSettings();            // saves the paths and resolves; true when FluidSynth is in use
+    bool recordApproval(QString* error = nullptr);
+    const qt::BackendResolution& resolution() const { return res_; }
+    std::shared_ptr<const exporter::SynthBackend> backend() const { return res_.backend; }
+    const exporter::InstrumentIdentity& lastPreviewIdentity() const { return lastId_; }
+    QString statusText() const;
+
+signals:
+    void previewLoaded();   // the shared player now holds preview audio
+    void backendChanged();  // renders must be redone with the new backend
+
+private:
+    void refreshTracks();
+    void syncProgram();
+    void resolve();
+    const Track* selectedTrack() const;
+
+    StudioDocument* doc_;
+    qt::PreviewPlayer* player_;
+    QString settingsFile_, userManifest_;
+    QStringList manifests_;
+    bool audioDevice_;
+    qt::BackendResolution res_;
+    exporter::InstrumentIdentity lastId_;
+    QComboBox *track_, *program_, *mode_;
+    QPushButton *play_, *stop_, *apply_;
+    QLineEdit *lib_, *sf_, *license_, *approver_;
+    QPushButton *libBrowse_, *sfBrowse_, *approve_, *backendApply_;
+    QLabel* status_;
+};
+
+}  // namespace mg::gui

@@ -7,6 +7,7 @@
 #include <memory>
 
 #include "midigenesis/export/audio.h"
+#include "midigenesis/export/package.h"
 
 class QAudioSink;
 
@@ -43,6 +44,8 @@ public:
     explicit PreviewPlayer(QObject* parent = nullptr);
     ~PreviewPlayer() override;
     Status load(const Composition& c, const audio::RenderOptions& opt = {});
+    // MG-294: renders with the given backend (nullptr = original oscillator), e.g. a run-time loaded FluidSynth.
+    Status load(const Composition& c, const audio::RenderOptions& opt, const exporter::SynthBackend* backend);
     // useDevice=false keeps playback purely logical (tests, headless); true streams to the default output.
     Status play(bool useDevice = false);
     void pause();

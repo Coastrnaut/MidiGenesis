@@ -113,6 +113,21 @@ void MainWindow::build() {
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
     player_ = new qt::PreviewPlayer(this);
+    {
+        // MG-294: shipped (empty) manifest plus the user-local approval manifest next to the settings file.
+        const QString manifestDir = opt_.manifestDir.isEmpty() ? QCoreApplication::applicationDirPath() + "/models/manifests" : opt_.manifestDir;
+        const QString userManifest = opt_.settingsFile.isEmpty() ? qt::defaultUserSoundFontManifest()
+                                                                 : QFileInfo(opt_.settingsFile).absolutePath() + "/soundfonts.json";
+        instrumentPreview_ = new InstrumentPreviewPanel(doc_, player_, opt_.settingsFile, {manifestDir + "/soundfonts.json"},
+                                                        userManifest, opt_.audioDevice, this);
+        tabifyDockWidget(q, dock(instrumentPreview_, tr("Instrument preview"), "instrumentPreviewDock", Qt::BottomDockWidgetArea));
+        j->raise();
+        connect(instrumentPreview_, &InstrumentPreviewPanel::previewLoaded, this, [this] { playerStale_ = true; });
+        connect(instrumentPreview_, &InstrumentPreviewPanel::backendChanged, this, [this] {
+            if (player_->isPlaying()) player_->stop();
+            playerStale_ = true;
+        });
+    }
     connect(doc_, &StudioDocument::changed, this, [this] {
         if (player_->isPlaying()) player_->stop();  // never keep playing stale material
         playerStale_ = true;
@@ -211,6 +226,9 @@ void MainWindow::buildMenus() {
     act(view, tr("High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); });
     auto* rm = act(view, tr("Reduce motion"), "actionReducedMotion", QKeySequence(), [this] { setReducedMotion(!reducedMotion_); });
     rm->setCheckable(true);
+    act(view, tr("Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
+        if (auto* d = findChild<QDockWidget*>("instrumentPreviewDock")) { d->show(); d->raise(); }
+    });
     act(view, tr("Save layout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
     auto* help = menuBar()->addMenu(tr("&Help"));
     act(help, tr("&About"), "actionAbout", QKeySequence(), [this] {
@@ -225,12 +243,14 @@ void MainWindow::togglePlayback() {
         bool anySolo = std::any_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.solo; });
         bool audible = std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return !t.notes.empty() && !t.muted && (!anySolo || t.solo); });
         if (!audible) { statusBar()->showMessage(tr("Nothing to preview: no unmuted track has notes")); return; }
-        auto st = player_->load(c);  // offline synth render; respects mute/solo
+        auto st = player_->load(c, {}, instrumentPreview_->backend().get());  // offline render (MG-294 backend); respects mute/solo
         if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
         playerStale_ = false;
     }
     auto st = player_->play(opt_.audioDevice);
-    statusBar()->showMessage(st ? tr("Playing preview (original oscillator synth)") : QString::fromStdString(st.error().message));
+    const QString synth = instrumentPreview_->resolution().usingFluidSynth ? tr("FluidSynth %1").arg(instrumentPreview_->resolution().fluidVersion)
+                                                                          : tr("original oscillator synth");
+    statusBar()->showMessage(st ? tr("Playing preview (%1)").arg(synth) : QString::fromStdString(st.error().message));
 }
 
 void MainWindow::stopPlayback() {
@@ -489,7 +509,10 @@ Status MainWindow::saveProjectAs(const QString& path) {
 
 Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo) {
     auto req = doc_->composeRequest();  // recorded so `midigenesis reproduce` can verify studio exports
-    auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), bo);
+    exporter::BundleOptions opt = bo;
+    auto backend = instrumentPreview_->backend();  // MG-294: keeps the loaded library alive during the export
+    if (!opt.audioBackend && instrumentPreview_->resolution().usingFluidSynth) opt.audioBackend = backend.get();
+    auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), opt);
     if (!r) { statusBar()->showMessage(QString::fromStdString(r.error().message)); return r.error(); }
     QString dir = QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)));
     indexInLibrary(doc_->path().isEmpty() ? dir + "/composition.json" : QDir::cleanPath(doc_->path()), "exported");

@@ -220,6 +220,23 @@ article text was read; equations are mathematics and were implemented independen
   wall-clock timing with median reporting is used as plain engineering practice and no claim is attributed to the
   literature. Measurements cover only the recorded development machine (`docs/benchmarks/perf-baseline-v1.json`).
 
+## Feature notes: MG-294 instrument preview
+
+- **Sources:** registered S086 (General MIDI: channel 10 is percussion, programs select instruments) defines the
+  instrument identity (instrument set, channel, bank 128 on the drum channel, program). S037/S038 (MUSHRA, BS.1116)
+  frame any later human listening comparison of renders; no listening test was run and none is claimed.
+- **Primary technical references (official, not literature):** FluidSynth v2.6.3 public headers in the official
+  release zip (`fluidsynth/settings.h`, `synth.h`, `misc.h`, `log.h`) for the entry-point signatures and settings
+  names (`synth.sample-rate`, `synth.gain`, `synth.reverb.active`, `synth.chorus.active`, `synth.cpu-cores`,
+  `synth.polyphony`); Microsoft `LoadLibraryExW` documentation for the restricted search flags
+  (`LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS`).
+- **Provenance:** FluidSynth 2.6.3 (LGPL-2.1-or-later) and FluidR3_GM (MIT) were verified from official sources
+  (versions, sizes, SHA-256, license texts) and installed outside the repository; neither is copied or bundled.
+  The test substitute library `tests/tools/fake_fluidsynth.cpp` is original code that only shares the C function
+  names and signatures; it never counts as a real render.
+- **Limitations:** real renders record measured facts only (hashes, durations, peak/RMS, non-silence,
+  determinism). Audibility, sound quality and the local speaker check are human-only and pending.
+
 - **MG-242 Spectral and acoustic mappings** (spec `specs/242-mg-242-spectral-and-acoustic-mappings/research.md`):
   - S112 Fletcher (1964), J. Acoust. Soc. Am. 36(1):203-209 - stiff-string partials f_n = n f0 sqrt(1 + B n^2).
   - S113 Fletcher and Rossing (1998), The Physics of Musical Instruments, 2nd ed. - ideal string modes, harmonic series, beats.

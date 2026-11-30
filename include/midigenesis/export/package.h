@@ -33,7 +33,8 @@ public:
 struct SoundFontEntry { std::string name, file, license, sha256; bool approved = false; std::string approver; };
 Result<std::vector<SoundFontEntry>> parseSoundFontManifest(const std::string& json);
 // FluidSynth backend is only constructible when the library is present AND an approved SoundFont exists.
-// MidiGenesis does not bundle or download FluidSynth or any SoundFont.
+// MidiGenesis does not bundle or download FluidSynth or any SoundFont. The real selection with a run-time loaded
+// library is qt::resolveBackend (MG-294, midigenesis/export/fluidsynth.h); this core-only helper always falls back.
 struct BackendChoice { std::unique_ptr<SynthBackend> backend; std::string reason; };
 BackendChoice chooseBackend(const std::vector<SoundFontEntry>& soundfonts, bool fluidsynthLibraryPresent);
 
@@ -57,7 +58,8 @@ std::vector<std::string> checkMusicXmlStructure(const std::string& xml);
 // ---------------- MG-103 production bundle ----------------
 struct BundleOptions { bool renderAudio = true; bool includeVariations = true; bool includeMusicXml = true; audio::RenderOptions audio; std::uint64_t variationSeed = 99;
                        std::string failAfterFile;  // test hook: simulate a failure after writing this file
-                       analysis::WeightProfile weights; };
+                       analysis::WeightProfile weights;
+                       const SynthBackend* audioBackend = nullptr; };  // MG-294: nullptr = original oscillator
 struct BundleResult { std::string directory; std::vector<std::string> files; std::string manifestSha256; };
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt);
 

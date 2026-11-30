@@ -88,9 +88,11 @@ Round 2 policy: Claude over HTTPS and explicitly approved general-purpose LLM co
   Old requests or projects that name a `neural:*` engine still work: routing uses the track's algorithmic
   fallback and records "legacy neural engine removed (round 2)". The *Models* panel lists manifest entries
   read-only; entries of a removed kind show as unsupported and can never be enabled.
-- **SoundFonts / FluidSynth.** None approved
-  ([models/manifests/soundfonts.json](../../models/manifests/soundfonts.json)). Audio previews use the
-  built-in oscillator synth.
+- **SoundFonts / FluidSynth.** None bundled
+  ([models/manifests/soundfonts.json](../../models/manifests/soundfonts.json) stays empty). By default audio
+  previews use the built-in oscillator synth. A user-installed FluidSynth library and a SoundFont approved by
+  SHA-256 can be selected in the studio's Instrument preview panel (MG-294,
+  [instrument-preview.md](instrument-preview.md)); the CLI always uses the oscillator.
 
 ## Extension SDK
 
