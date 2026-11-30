@@ -1316,7 +1316,7 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 - Alternatives: Fail over on every 4xx/5xx (rejected: evades usage limits); no failover (rejected: removes the owner-approved recovery for revoked keys).
 - Test: tests/qt/test_provider_factory.cpp failoverOnlyOnUnusableKeys (401, 403 switch; 429, 400 spend limit, 529 do not).
 - Decision: MG-482: every Claude chain uses the existing account failover only for 401/403 (unusable key) and never for 429, 400 spend limit or 529, so a usage limit is never dodged by switching accounts. The default budget layer adds no automatic retries.
-- Informs: MG-482
+- Informs: MG-482, MG-484
 
 
 **S401** OWASP Cheat Sheet Series (living document). *Server Side Request Forgery Prevention Cheat Sheet*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-482 research)).
@@ -1377,6 +1377,18 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 - Test: tests/unit/test_provider_profile.cpp secretsEmailsAndPathsAreRefused, jsonRoundTripAndNoSecrets; tests/qt/test_provider_profiles_store.cpp registryRoundTripWithoutSecrets.
 - Decision: MG-483: provider profiles and the references stored with songs refuse key-, token- and e-mail-shaped values and credential-named fields by construction; keys stay in the Windows Credential Manager (MG-169).
 - Informs: MG-483
+
+
+**S406** Anthropic (living document). *Choosing the right model*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/about-claude/models/choosing-a-model>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-484 research)).
+
+- Claim (Sections 'Establish key criteria' and 'Combine models'): Choosing a model balances capabilities, speed and cost (and effort on supporting models); multi-model setups pair lower-cost models for bulk work with a stronger model for harder decisions, for example an orchestrator delegating to lower-cost workers.
+- Limitations / opposing findings: Vendor guide for Claude models only; says nothing about local models or musical tasks; no routing quality claim is derived from it.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Roles differ in what they need from a model, so per-role selection is useful; recording profile and model keeps provenance truthful.
+- Alternatives: One provider per session (rejected: owner-approved per-agent choice); automatic app-side routing (rejected: hidden choices and spending).
+- Test: tests/unit/test_role_routing.cpp precedenceAndSources, dispatchUsesChosenProfileAndRecordsIt.
+- Decision: MG-484: the musician selects a provider profile (Claude, local Qwen) or offline per composer role with per-task overrides; every dispatch records the exact profile and model so choices can be compared honestly.
+- Informs: MG-484
 
 
 ## Feature-to-evidence map (MG-137..MG-301)
@@ -1560,6 +1572,7 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 | MG-313 | S380, S385, S386, S396, S397, S398 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
+| MG-484 | S406, S400 |
 
 ## Excluded candidates (not counted)
 

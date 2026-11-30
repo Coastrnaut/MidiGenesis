@@ -30,6 +30,7 @@
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/qt/provider_profiles.h"
 #include "consentdialog.h"
 
 namespace mg::gui {
@@ -95,6 +96,11 @@ void MainWindow::build() {
     jobs_ = new JobManager(this);
     models_ = new ModelManager(opt_.manifestDir, opt_.settingsFile, this, opt_.credentialStore, opt_.credentialTarget);
     models_->setProviderFactory(providerFactory_);  // MG-482
+    {
+        // MG-484: the persisted role routing table (role, task and profile ids only; invalid data loads the offline default).
+        std::unique_ptr<QSettings> st(opt_.settingsFile.isEmpty() ? new QSettings() : new QSettings(opt_.settingsFile, QSettings::IniFormat));
+        routing_ = qt::loadRoutingTable(*st);
+    }
     // MG-172: consent grants live next to the other per-user settings; a revocation invalidates running jobs.
     consent_ = std::make_unique<qt::ConsentStore>(opt_.settingsFile);
     consent_->addRevocationListener([epoch = consentEpoch_](const QString&) { ++*epoch; });

@@ -1,4 +1,4 @@
-// Settings adapter for provider profiles (MG-483). No network.
+// Settings adapter for provider profiles (MG-483) and role routing (MG-484). No network.
 #include "midigenesis/qt/provider_profiles.h"
 
 #include <QString>
@@ -59,5 +59,13 @@ mg::ai::ProviderProfileRegistry loadProviderProfiles(QSettings& s) {
     return reg ? reg.value() : mg::ai::ProviderProfileRegistry{};
 }
 void saveProviderProfiles(QSettings& s, const mg::ai::ProviderProfileRegistry& reg) { writeJson(s, "providerProfiles", reg.toJson()); }
+
+mg::orch::RoutingTable loadRoutingTable(QSettings& s) {
+    auto j = readJson(s, "routing");
+    if (!j) return {};
+    auto t = mg::orch::RoutingTable::fromJson(j.value());
+    return t ? t.value() : mg::orch::RoutingTable{};
+}
+void saveRoutingTable(QSettings& s, const mg::orch::RoutingTable& t) { writeJson(s, "routing", t.toJson()); }
 
 }  // namespace mg::qt

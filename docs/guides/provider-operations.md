@@ -33,6 +33,22 @@ hybrid-run tools use it too. Each request passes these layers, in this order:
 A source check enforces this: only the factory may create the Claude or OpenAI-compatible adapters, and only the
 guarded transport may create network objects (`python -I scripts/arch_check.py`, ADR 0007).
 
+### Provider profiles and role routing (MG-483, MG-484)
+
+Every complete provider choice you save in the Models panel is remembered as a **provider profile**. A profile has
+an opaque id such as `pp_1a2b3c4d5e6f7a8b` and names the provider kind, the server origin (for example
+`https://api.anthropic.com` or `http://127.0.0.1:1234`), the model and its configured capabilities. It never
+contains a key, token, e-mail address or file path. The same provider and model give the same id on any computer.
+If a song refers to a profile that is not configured on this computer, MidiGenesis names the provider, server and
+model and tells you to configure it or choose another provider. That work stays offline until you do.
+
+Each of the 20 composer roles can be routed to offline (native algorithms) or to a profile, with a default for the
+other roles and per-task overrides. Roles that never consult a model (revision, reviewer, coordinator) always run
+offline. If the chosen profile is missing or unavailable, the task fails with the reason. MidiGenesis never switches
+to another provider by itself. Every dispatch records the profile, the requested model and the model the provider
+reported. The routing table is stored in your user settings. Editing it in the studio comes with the provider
+routing workspace (MG-485+).
+
 ## Claude API keys from a key file (MG-169/MG-172 amendment)
 
 Besides Windows Credential Manager, the studio can read Claude API keys from a plain-text key file that
