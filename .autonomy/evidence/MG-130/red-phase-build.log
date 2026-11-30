@@ -1,0 +1,45 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/src/CMakeLists.txt
+  1>Automatic MOC and UIC for target mg_core
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/src/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  json.cpp
+  project.cpp
+  random.cpp
+  score.cpp
+  time.cpp
+  validate.cpp
+  smf.cpp
+  harmony.cpp
+  scales_chords.cpp
+  voice_counterpoint_instruments.cpp
+  catalog.cpp
+  math_engines.cpp
+  melody.cpp
+  rhythm_arrangement.cpp
+  song.cpp
+  ai.cpp
+  analysis.cpp
+  listening.cpp
+  evolution.cpp
+  Generating Code...
+  Compiling...
+  lab.cpp
+  audio.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a736a416ace237db8\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_visual
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_visual.cpp
+  Generating Code...
+test_visual.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl mg::exporter::visualEvents(struct mg::Composition const &)" (?visualEvents@exporter@mg@@YA?AVJson@2@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestVisual::audiovisualExportAlignedWithManifest(void)" (?audiovisualExportAlignedWithManifest@TestVisual@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a736a416ace237db8\build\windows-msvc\tests\test_visual.vcxproj]
+test_visual.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::exporter::VisualEventsSummary> __cdecl mg::exporter::validateVisualEvents(class mg::Json const &)" (?validateVisualEvents@exporter@mg@@YA?AV?$Result@UVisualEventsSummary@exporter@mg@@@2@AEBVJson@2@@Z) referenced in function "private: void __cdecl TestVisual::audiovisualExportAlignedWithManifest(void)" (?audiovisualExportAlignedWithManifest@TestVisual@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a736a416ace237db8\build\windows-msvc\tests\test_visual.vcxproj]
+test_visual.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::exporter::AvResult> __cdecl mg::exporter::exportAudiovisual(struct mg::Composition const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,struct mg::exporter::AvOptions const &)" (?exportAudiovisual@exporter@mg@@YA?AV?$Result@UAvResult@exporter@mg@@@2@AEBUComposition@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@1AEBUAvOptions@12@@Z) referenced in function "private: void __cdecl TestVisual::audiovisualExportAlignedWithManifest(void)" (?audiovisualExportAlignedWithManifest@TestVisual@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a736a416ace237db8\build\windows-msvc\tests\test_visual.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a736a416ace237db8\build\windows-msvc\Debug\test_visual.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a736a416ace237db8\build\windows-msvc\tests\test_visual.vcxproj]

@@ -1,0 +1,21 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/src/CMakeLists.txt
+  json.cpp
+  project.cpp
+  random.cpp
+  score.cpp
+  time.cpp
+  validate.cpp
+  smf.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/src/CMakeLists.txt
+  main.cpp
+  main.cpp
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/CMakeLists.txt

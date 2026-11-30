@@ -1,0 +1,8 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\Debug\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_core.lib
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\catalog_tool.exe

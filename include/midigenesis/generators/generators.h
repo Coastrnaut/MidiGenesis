@@ -1,0 +1,157 @@
+#pragma once
+// Melody, rhythm and arrangement generators (MG-031..MG-050). Pure C++20, deterministic given a RandomStream.
+#include <map>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/random.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/theory/theory.h"
+
+namespace mg::gen {
+
+using theory::Scale;
+
+// Common harmonic/temporal context for generators.
+struct Context {
+    TimeMap timeMap{480};
+    KeySignature key{0, "major"};
+    std::vector<ChordEvent> chords;  // harmony timeline (may be empty)
+    Scale scale() const;
+    const ChordEvent* chordAt(Tick t) const;
+    Tick barTick(int bar) const { return timeMap.barToTick(bar); }
+    Tick beatTicks(int bar = 0) const { return timeMap.ticksPerBeat(bar); }
+};
+
+// ---------------- MG-031 contour ----------------
+enum class Contour { Ascending, Descending, Arch, InvertedArch, Wave, Flat };
+struct PhraseSpec {
+    Contour contour = Contour::Arch;
+    int startBar = 0;
+    int bars = 2;
+    int low = 60, high = 79;     // inclusive range
+    double climaxPosition = 0.6; // 0..1 for arch shapes
+    double restProbability = 0.1;
+    int notesPerBeat = 2;        // grid density (1 = quarters, 2 = eighths)
+};
+Result<std::vector<Note>> generatePhrase(const PhraseSpec& spec, const Context& ctx, RandomStream& rng);
+double contourCorrelation(const std::vector<Note>& notes);  // Pearson correlation pitch vs time
+
+// ---------------- MG-032 / MG-033 motifs ----------------
+struct Motif {
+    std::string id;
+    std::vector<int> degrees;    // scale degree offsets relative to tonic degree 0
+    std::vector<Tick> durations; // per note
+    std::vector<int> velocities;
+};
+Motif makeMotif(RandomStream& rng, int length, Tick beat, const std::string& idPrefix = "m");
+std::vector<Note> placeMotif(const Motif& m, Tick start, const Context& ctx, int tonicPitch);
+std::vector<int> motifIntervals(const Motif& m);
+Motif invert(const Motif& m);
+Motif retrograde(const Motif& m);
+Motif augment(const Motif& m, int factor);
+Result<Motif> diminish(const Motif& m, int factor);
+Motif transpose(const Motif& m, int degreeSteps);
+Motif sequence(const Motif& m, int degreeStep, int repetitions);
+MotifDef toMotifDef(const Motif& m, const std::string& provenance);
+
+// ---------------- MG-034 phrase development ----------------
+enum class PhrasePair { CallResponse, AntecedentConsequent, QuestionAnswer };
+struct PhrasePairResult { std::vector<Note> first, second; int firstEndDegree; int secondEndDegree; };
+Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, Tick start, int barsEach, const Context& ctx, int tonicPitch, RandomStream& rng);
+
+// ---------------- MG-035 variation ----------------
+struct VariationOptions { double ornament = 0.2, passing = 0.3, neighbor = 0.2, syncopation = 0.2, octave = 0.1; };
+std::vector<Note> vary(const std::vector<Note>& notes, const Context& ctx, const VariationOptions& opt, RandomStream& rng);
+
+// ---------------- MG-036 constrained search ----------------
+struct SearchConstraints {
+    int startBar = 0, bars = 2, notesPerBeat = 1;
+    int low = 60, high = 76, maxLeap = 7;
+    int endPitchClass = -1;          // required final pitch class, -1 = tonic
+    bool chordTonesOnStrongBeats = true;
+    int beamWidth = 32;
+};
+Result<std::vector<Note>> constrainedMelody(const SearchConstraints& c, const Context& ctx, RandomStream& rng);
+
+// ---------------- MG-037 Markov ----------------
+struct MarkovModel {
+    int order = 1;
+    std::map<std::vector<int>, std::map<int, int>> counts;  // context -> next interval -> count
+};
+struct TrainingSequence { std::vector<int> pitches; std::string provenance; };  // provenance "original" or "approved:<id>"
+Result<MarkovModel> trainMarkov(const std::vector<TrainingSequence>& corpus, int order);
+std::vector<int> sampleMarkov(const MarkovModel& m, int startPitch, int length, int low, int high, RandomStream& rng);
+
+// ---------------- MG-038..MG-040 rhythm ----------------
+std::vector<bool> euclidean(int pulses, int steps, int rotation = 0);
+std::string patternString(const std::vector<bool>& p);
+struct GrooveTemplate { std::string name; std::vector<double> offsets; std::vector<double> accents; int stepsPerBeat; };
+const std::vector<GrooveTemplate>& grooveTemplates();
+Result<GrooveTemplate> findGroove(const std::string& name);
+// Applies offsets (fraction of a grid step) and accents; notes never cross bar lines; "straight" is identity.
+std::vector<Note> applyGroove(const std::vector<Note>& notes, const GrooveTemplate& g, double amount, const Context& ctx);
+struct PolyLayer { int pulses; std::vector<Tick> onsets; };
+Result<std::vector<PolyLayer>> polyrhythm(const std::vector<int>& ratios, Tick cycleTicks);
+Result<std::vector<Tick>> additiveMeter(const std::vector<int>& groups, Tick unitTicks);  // e.g. {2,2,3} eighths
+
+// ---------------- MG-041 drums ----------------
+namespace gm {
+inline constexpr int Kick = 36, Snare = 38, Clap = 39, ClosedHat = 42, PedalHat = 44, OpenHat = 46, LowTom = 45, MidTom = 47,
+                     HighTom = 50, Crash = 49, Ride = 51;
+}
+struct DrumSpec { std::string style = "four_on_floor"; int startBar = 0; int bars = 4; double energy = 0.7; bool fillAtEnd = true; double ghostNotes = 0.2; };
+Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, RandomStream& rng);
+std::vector<std::string> drumStyles();
+
+// ---------------- MG-042..MG-045 accompaniment ----------------
+struct BassSpec { std::string style = "root_fifth"; int startBar = 0; int bars = 4; int low = 28, high = 55; int maxLeap = 12; };
+Result<std::vector<Note>> generateBass(const BassSpec& s, const Context& ctx, RandomStream& rng);
+std::vector<std::string> bassStyles();
+
+struct ArpSpec { std::string pattern = "up"; int startBar = 0; int bars = 2; int notesPerBeat = 4; double gate = 0.8; int octaves = 1; int basePitch = 60; };
+Result<std::vector<Note>> generateArpeggio(const ArpSpec& s, const Context& ctx, RandomStream& rng);
+std::vector<std::string> arpPatterns();
+
+struct CompSpec { std::string style = "block"; int startBar = 0; int bars = 4; int low = 48, high = 76; };
+Result<std::vector<Note>> generateAccompaniment(const CompSpec& s, const Context& ctx, RandomStream& rng);
+std::vector<std::string> compStyles();
+
+struct PadSpec { int startBar = 0; int bars = 4; int voices = 4; int low = 48, high = 84; double evolve = 0.3; double sparseLayer = 0.0; int maxSimultaneous = 6; };
+Result<std::vector<Note>> generatePad(const PadSpec& s, const Context& ctx, RandomStream& rng);
+
+// ---------------- MG-046 orchestration ----------------
+struct Lane { TrackRole role; int low; int high; double density; };  // density = max notes per beat
+std::vector<Lane> defaultLanes();
+struct ClashReport { int clashes; std::vector<std::string> details; };
+ClashReport findClashes(const std::vector<Track>& tracks);  // same pitch, overlapping, different tracks
+// Moves pitched notes into lane registers by octaves and thins notes beyond the density budget (never locked notes).
+int orchestrate(std::vector<Track>& tracks, const std::vector<Lane>& lanes, const TimeMap& tm);
+Track doubleTrack(const Track& src, int octaveShift, TrackRole role, StableId newId, Composition& idSource);
+
+// ---------------- MG-047 sections ----------------
+struct FormSection { std::string label; std::string type; int bars; double energy; };
+std::vector<std::string> formTemplates();
+Result<std::vector<FormSection>> formTemplate(const std::string& name);
+Result<std::vector<FormSection>> parseForm(const std::string& spec);  // "intro:8,verse:16,chorus:16"
+// Plans sections into the composition; locked existing sections are preserved in place.
+Status planSections(Composition& c, const std::vector<FormSection>& form);
+
+// ---------------- MG-048 transitions ----------------
+struct TransitionSpec { std::string kind = "fill"; int boundaryBar = 8; int windowBeats = 4; };  // fill, pickup, riser, bridge
+Result<std::vector<Note>> generateTransition(const TransitionSpec& s, const Context& ctx, const KeySignature& nextKey, RandomStream& rng);
+
+// ---------------- MG-049 recurrence ----------------
+struct RecurrenceInstance { std::string sectionLabel; Tick start; std::string transform; };
+struct RecurrenceResult { std::vector<Note> notes; std::vector<RecurrenceInstance> instances; };
+Result<RecurrenceResult> recurTheme(const Motif& theme, const std::vector<Section>& sections, const std::vector<std::string>& targetLabels,
+                                    const Context& ctx, int tonicPitch, RandomStream& rng);
+// Similarity 0..1 between a reference interval sequence and the best-matching window in notes (transposition tolerant).
+double motifSimilarity(const std::vector<int>& intervals, const std::vector<Note>& notes);
+
+// ---------------- MG-050 humanization ----------------
+struct HumanizeOptions { double timing = 0.5; double velocity = 0.5; double gate = 0.3; int maxOffsetTicks = 20; double phraseArc = 0.5; };
+std::vector<Note> humanize(const std::vector<Note>& notes, const HumanizeOptions& opt, const TimeMap& tm, RandomStream& rng);
+
+}  // namespace mg::gen

@@ -1,0 +1,83 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>Automatic MOC and UIC for target mg_core
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\sample_extension.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\adversarial_worker.exe
+  melodic_expectation.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\core_standalone_check.exe
+  test_project.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_project.exe
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_generators.exe
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_audio_listening.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\catalog_tool.exe
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_evolution.exe
+  1>
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_lab.exe
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_campaign.exe
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_catalog.exe
+  test_phrase_architecture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_phrase_architecture.exe
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_ai.exe
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_edit.exe
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_extensions.exe
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_analysis.exe
+  1>Automatic MOC and UIC for target test_melodic_expectation
+  test_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_export.exe
+  1>
+  1>
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\midigenesis.exe
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_llm_client.exe
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\bench_tool.exe
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_core_model.exe
+  1>
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_midi.exe
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_theory.exe
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_sandbox.exe
+  1>
+  test_motif_transforms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_motif_transforms.exe
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_visual.exe
+  test_security.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_security.exe
+  test_song.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_song.exe
+  test_melody_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_melody_search.exe
+  1>
+  test_math.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_math.exe
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_worker_host.exe
+  1>
+  test_melodic_expectation.cpp
+  1>
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_playback_library.exe
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\midigenesis_studio.exe
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_studio.exe
+  test_melodic_expectation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab447a3fe205dd9b9\build\windows-msvc\Release\test_melodic_expectation.exe

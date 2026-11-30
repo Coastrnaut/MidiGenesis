@@ -1,0 +1,33 @@
+﻿revision 47cc3d40cf38995aa5f0950444691298bb9047f2 + working tree (MG-266 red phase: tests and declarations before implementation)
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_voice.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a44911bbfdb06deb1/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_form
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a44911bbfdb06deb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a44911bbfdb06deb1/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_form.cpp
+  Generating Code...
+test_metric_form.obj : error LNK2019: unresolved external symbol "class std::vector<class std::vector<double,class std::allocator<double> >,class std::allocator<class std::vector<double,class std::allocator<double> > > > __cdecl mg::analysis::formSelfSimilarityMatrix(struct mg::Composition const &)" (?formSelfSimilarityMatrix@analysis@mg@@YA?AV?$vector@V?$vector@NV?$allocator@N@std@@@std@@V?$allocator@V?$vector@NV?$allocator@N@std@@@std@@@2@@std@@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricForm::aabaVsShuffled(void)" (?aabaVsShuffled@TestMetricForm@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_form.vcxproj]
+test_metric_form.obj : error LNK2019: unresolved external symbol "class std::vector<struct std::pair<int,double>,class std::allocator<struct std::pair<int,double> > > __cdecl mg::analysis::formNoveltyCurve(struct mg::Composition const &)" (?formNoveltyCurve@analysis@mg@@YA?AV?$vector@U?$pair@HN@std@@V?$allocator@U?$pair@HN@std@@@2@@std@@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricForm::sectionsAndNovelty(void)" (?sectionsAndNovelty@TestMetricForm@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_form.vcxproj]
+test_metric_form.obj : error LNK2019: unresolved external symbol "class std::vector<double,class std::allocator<double> > __cdecl mg::analysis::phraseLengths(struct mg::Composition const &)" (?phraseLengths@analysis@mg@@YA?AV?$vector@NV?$allocator@N@std@@@std@@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricForm::phraseLengthDistribution(void)" (?phraseLengthDistribution@TestMetricForm@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_form.vcxproj]
+test_metric_form.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::computeFormDescriptors(struct mg::Composition const &)" (?computeFormDescriptors@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricForm::quadraticCap(void)" (?quadraticCap@TestMetricForm@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_form.vcxproj]
+mg_core.lib(metric_registry.obj) : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricSpec,class std::allocator<struct mg::analysis::MetricSpec> > __cdecl mg::analysis::detail::formSpecs(void)" (?formSpecs@detail@analysis@mg@@YA?AV?$vector@UMetricSpec@analysis@mg@@V?$allocator@UMetricSpec@analysis@mg@@@std@@@std@@XZ) referenced in function "class std::vector<struct mg::analysis::MetricSpec,class std::allocator<struct mg::analysis::MetricSpec> > __cdecl mg::analysis::`anonymous namespace'::buildRegistry(void)" (?buildRegistry@?A0xeea8872a@analysis@mg@@YA?AV?$vector@UMetricSpec@analysis@mg@@V?$allocator@UMetricSpec@analysis@mg@@@std@@@std@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_form.vcxproj]
+mg_core.lib(metric_registry.obj) : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::detail::computeFormMetrics(struct mg::Composition const &)" (?computeFormMetrics@detail@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@3@@Z) referenced in function "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::computeExtendedMetrics(struct mg::Composition const &)" (?computeExtendedMetrics@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@2@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_form.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\Debug\test_metric_form.exe : fatal error LNK1120: 6 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_form.vcxproj]
+
+exit code: 1

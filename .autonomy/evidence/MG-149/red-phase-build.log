@@ -1,0 +1,24 @@
+﻿# MG-149 red phase: parser.h + tests + fixtures written, src/mgl/parser.cpp absent
+# source revision: 4119e70d716d3662df414f4712cf0afc3828b99c (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_parser mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.4s)
+-- Generating done (2.3s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_parser
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_parser.cpp
+  Generating Code...
+test_mgl_parser.obj : error LNK2019: unresolved external symbol "struct mg::mgl::ParseResult __cdecl mg::mgl::parseText(class std::basic_string_view<char,struct std::char_traits<char> >,struct mg::mgl::ParseLimits const &)" (?parseText@mgl@mg@@YA?AUParseResult@12@V?$basic_string_view@DU?$char_traits@D@std@@@std@@AEBUParseLimits@12@@Z) referenced in function "private: void __cdecl TestMglParser::textTwinsRoundtripToCanonicalJson(void)" (?textTwinsRoundtripToCanonicalJson@TestMglParser@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_parser.vcxproj]
+test_mgl_parser.obj : error LNK2019: unresolved external symbol "struct mg::mgl::ParseResult __cdecl mg::mgl::parseAny(class std::basic_string_view<char,struct std::char_traits<char> >,struct mg::mgl::ParseLimits const &)" (?parseAny@mgl@mg@@YA?AUParseResult@12@V?$basic_string_view@DU?$char_traits@D@std@@@std@@AEBUParseLimits@12@@Z) referenced in function "private: void __cdecl TestMglParser::parseAnyDispatches(void)" (?parseAnyDispatches@TestMglParser@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_parser.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Debug\test_mgl_parser.exe : fatal error LNK1120: 2 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_parser.vcxproj]
+# exit code: 1

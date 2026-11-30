@@ -1,0 +1,4 @@
+MGL 1
+// valid but not canonical: comment, extra spaces, lowercase enum word, items out of order
+TEMPO   120
+SECTION S 2 BARS { TENSION 0.2; TYPE verse; ENERGY 0.5 }

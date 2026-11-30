@@ -1,0 +1,55 @@
+#pragma once
+// MGL decompiler (MG-158). Contract: specs/158-mg-158-mgl-decompiler/contracts/decompiler.md and mgl-ast-v1.md §9.7.
+// Turns a composition (or MIDI bytes through the existing importer) into an editable MGL plan: time map, key, sections,
+// per-section harmony and engine-less tracks, with every note, controller change and pitch bend kept as an MG-155 exact-note
+// directive so that compile(decompile(c)) reproduces the supported events. Everything MGL v1 cannot express is reported
+// (stable code, count, first score path); nothing is dropped silently. Part of mg_core: no Qt, no I/O.
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <tuple>
+#include <vector>
+
+#include "midigenesis/core/score.h"
+#include "midigenesis/mgl/ast.h"
+#include "midigenesis/mgl/diagnostic.h"
+
+namespace mg::mgl {
+
+struct DecompileResult {
+    std::optional<Document> document;      // set iff no error diagnostics
+    std::vector<Diagnostic> diagnostics;   // warnings/notes "<count> ..." with the first score path
+    std::vector<std::string> trackNames;   // score track index -> plan track name
+    std::vector<std::string> sectionNames; // score section index -> plan section name
+    std::vector<std::string> fillerSections;  // plan sections added for gaps / tail / whole piece
+    bool ok() const { return document.has_value(); }
+};
+
+DecompileResult decompile(const Composition& c);
+// Imports Standard MIDI File bytes with midi::readSmf + smfToComposition, then decompiles. Malformed input: mgl.decompile.midi.
+DecompileResult decompileMidi(const std::vector<std::uint8_t>& smfBytes);
+
+// Canonical comparable form of the events MGL supports. Program changes and pressure are excluded; for CC and pitch bend
+// the last event per (tick, kind, controller) counts; same-pitch overlapping notes keep the earlier note; chords are cut at
+// bar lines; section labels are excluded (compare names through DecompileResult maps).
+struct RoundtripProjection {
+    int ppq = 480;
+    std::vector<std::pair<Tick, std::uint32_t>> tempos;
+    std::vector<std::tuple<int, int, int>> meters;  // score bar, numerator, denominator
+    int keyTonic = 0;
+    std::string keyScale;
+    struct SectionRow { int startBar; int bars; std::string type; double energy; double tension; bool operator==(const SectionRow&) const = default; };
+    struct ChordRow { Tick start; Tick duration; std::string symbol; int root; std::vector<int> pcs; int bass; bool operator==(const ChordRow&) const = default; };
+    struct NoteRow { Tick start; Tick duration; int pitch; int velocity; int articulation; bool operator==(const NoteRow&) const = default; };
+    struct ControlRow { Tick tick; int type; int a; int b; bool operator==(const ControlRow&) const = default; };
+    struct TrackRow { int role; int channel; int program; std::vector<NoteRow> notes; std::vector<ControlRow> controls; bool operator==(const TrackRow&) const = default; };
+    std::vector<SectionRow> sections;
+    std::vector<ChordRow> chords;
+    std::vector<TrackRow> tracks;
+    bool operator==(const RoundtripProjection&) const = default;
+    std::string describe() const;  // compact text for test failure messages
+};
+
+RoundtripProjection roundtripProjection(const Composition& c);
+
+}  // namespace mg::mgl

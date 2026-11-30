@@ -1,0 +1,13 @@
+﻿
+  Checking File Globs
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a85ce6799e3cec1e9/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_graph_composition
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a85ce6799e3cec1e9/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a85ce6799e3cec1e9/tests/CMakeLists.txt
+  test_graph_composition.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a85ce6799e3cec1e9\tests\unit\test_graph_composition.cpp(14,1): error C1083: 
+Cannot open include file: 'midigenesis/generators/graph_composition.h': No such file or directory 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a85ce6799e3cec1e9\build\windows-msvc\tests\test_graph_composition.vcxproj]
+
+
+exit code: 1

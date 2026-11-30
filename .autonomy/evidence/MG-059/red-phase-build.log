@@ -1,0 +1,18 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  math_engines.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_catalog
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_catalog.cpp
+  Generating Code...
+test_catalog.obj : error LNK2019: unresolved external symbol "public: static class mg::gen::GeneratorRegistry const & __cdecl mg::gen::GeneratorRegistry::builtin(void)" (?builtin@GeneratorRegistry@gen@mg@@SAAEBV123@XZ) referenced in function "private: void __cdecl TestCatalog::atLeast100DocumentedEntries(void)" (?atLeast100DocumentedEntries@TestCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_catalog.vcxproj]
+test_catalog.obj : error LNK2019: unresolved external symbol "void __cdecl mg::gen::registerBuiltinStrategies(class mg::gen::GeneratorRegistry &)" (?registerBuiltinStrategies@gen@mg@@YAXAEAVGeneratorRegistry@12@@Z) referenced in function "private: void __cdecl TestCatalog::disabledEntriesAreRefusedButListed(void)" (?disabledEntriesAreRefusedButListed@TestCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_catalog.vcxproj]
+test_catalog.obj : error LNK2019: unresolved external symbol "struct mg::gen::StrategyInput __cdecl mg::gen::catalogFixtureInput(struct mg::gen::StrategyInfo const &)" (?catalogFixtureInput@gen@mg@@YA?AUStrategyInput@12@AEBUStrategyInfo@12@@Z) referenced in function "private: void __cdecl TestCatalog::deterministicAndMatchesCommittedFixtures(void)" (?deterministicAndMatchesCommittedFixtures@TestCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_catalog.vcxproj]
+test_catalog.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::gen::catalogFingerprint(class std::vector<struct mg::Note,class std::allocator<struct mg::Note> > const &)" (?catalogFingerprint@gen@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV?$vector@UNote@mg@@V?$allocator@UNote@mg@@@std@@@4@@Z) referenced in function "private: void __cdecl TestCatalog::deterministicAndMatchesCommittedFixtures(void)" (?deterministicAndMatchesCommittedFixtures@TestCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_catalog.vcxproj]
+C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_catalog.exe : fatal error LNK1120: 4 unresolved externals [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_catalog.vcxproj]

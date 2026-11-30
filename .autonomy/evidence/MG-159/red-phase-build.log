@@ -1,0 +1,27 @@
+﻿# MG-159 red phase: transaction.h + test_mgl_transaction.cpp + fixtures (tests/fixtures/mgl/transaction/) + mgl_check step written; src/mgl/transaction.cpp absent
+# source revision: 1338da31f9860d4785980fd98244524531bd306e (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_transaction mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (4.7s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d2d4b6b5aacb7bc/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d2d4b6b5aacb7bc/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_transaction
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d2d4b6b5aacb7bc/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d2d4b6b5aacb7bc/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_transaction.cpp
+  Generating Code...
+test_mgl_transaction.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::mgl::revisionOf(struct mg::mgl::Project const &)" (?revisionOf@mgl@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUProject@12@@Z) referenced in function "struct mg::mgl::Transaction __cdecl `anonymous namespace'::tx(struct mg::mgl::Project const &,class std::vector<struct mg::mgl::TxOp,class std::allocator<struct mg::mgl::TxOp> >)" (?tx@?A0xca71ab32@@YA?AUTransaction@mgl@mg@@AEBUProject@34@V?$vector@UTxOp@mgl@mg@@V?$allocator@UTxOp@mgl@mg@@@std@@@std@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\tests\test_mgl_transaction.vcxproj]
+test_mgl_transaction.obj : error LNK2019: unresolved external symbol "struct mg::mgl::TxLoadResult __cdecl mg::mgl::loadTransactionJson(class std::basic_string_view<char,struct std::char_traits<char> >)" (?loadTransactionJson@mgl@mg@@YA?AUTxLoadResult@12@V?$basic_string_view@DU?$char_traits@D@std@@@std@@@Z) referenced in function "private: void __cdecl TestMglTransaction::jsonRoundtripAndNegatives(void)" (?jsonRoundtripAndNegatives@TestMglTransaction@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\tests\test_mgl_transaction.vcxproj]
+test_mgl_transaction.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl mg::mgl::transactionToJson(struct mg::mgl::Transaction const &)" (?transactionToJson@mgl@mg@@YA?AVJson@2@AEBUTransaction@12@@Z) referenced in function "private: void __cdecl TestMglTransaction::jsonRoundtripAndNegatives(void)" (?jsonRoundtripAndNegatives@TestMglTransaction@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\tests\test_mgl_transaction.vcxproj]
+test_mgl_transaction.obj : error LNK2019: unresolved external symbol "struct mg::mgl::TxReceipt __cdecl mg::mgl::applyTransaction(struct mg::mgl::Project &,struct mg::mgl::Transaction const &)" (?applyTransaction@mgl@mg@@YA?AUTxReceipt@12@AEAUProject@12@AEBUTransaction@12@@Z) referenced in function "void __cdecl `anonymous namespace'::expectRefused(struct mg::mgl::Project &,struct mg::mgl::Transaction const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?expectRefused@?A0xca71ab32@@YAXAEAUProject@mgl@mg@@AEBUTransaction@34@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\tests\test_mgl_transaction.vcxproj]
+test_mgl_transaction.obj : error LNK2019: unresolved external symbol "struct mg::mgl::TxReceipt __cdecl mg::mgl::undoTransaction(struct mg::mgl::Project &,struct mg::mgl::TxReceipt const &)" (?undoTransaction@mgl@mg@@YA?AUTxReceipt@12@AEAUProject@12@AEBU312@@Z) referenced in function "private: void __cdecl TestMglTransaction::undo(void)" (?undo@TestMglTransaction@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\tests\test_mgl_transaction.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\Debug\test_mgl_transaction.exe : fatal error LNK1120: 5 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\tests\test_mgl_transaction.vcxproj]
+# exit=1

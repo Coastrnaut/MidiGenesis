@@ -1,0 +1,343 @@
+#include "midigenesis/core/score.h"
+
+#include <algorithm>
+#include <array>
+
+namespace mg {
+
+namespace {
+constexpr std::array<const char*, 13> kRoleNames = {"drums", "bass", "piano", "lead", "pad", "strings", "arpeggio",
+                                                    "guitar", "winds", "brass", "chords", "percussion", "other"};
+}
+
+std::string roleName(TrackRole r) { return kRoleNames[static_cast<std::size_t>(r)]; }
+
+Result<TrackRole> roleFromName(const std::string& s) {
+    for (std::size_t i = 0; i < kRoleNames.size(); ++i)
+        if (s == kRoleNames[i]) return static_cast<TrackRole>(i);
+    return Result<TrackRole>::fail("score.unknown_role", "unknown track role '" + s + "'");
+}
+
+void Track::sortEvents() {
+    std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
+        if (a.start != b.start) return a.start < b.start;
+        if (a.pitch != b.pitch) return a.pitch < b.pitch;
+        return a.id < b.id;
+    });
+    std::stable_sort(controls.begin(), controls.end(), [](const ControlEvent& a, const ControlEvent& b) {
+        if (a.tick != b.tick) return a.tick < b.tick;
+        return static_cast<int>(a.type) < static_cast<int>(b.type);  // program before CC before bend
+    });
+}
+
+int Composition::totalBars() const {
+    int bars = 0;
+    for (const auto& s : sections) bars = std::max(bars, s.startBar + s.bars);
+    if (bars == 0) {
+        Tick end = endTick();
+        if (end > 0) {
+            auto pos = timeMap.tickToBar(end);
+            bars = pos.bar + (pos.tickInBar > 0 ? 1 : 0);
+        }
+    }
+    return bars;
+}
+
+Tick Composition::endTick() const {
+    Tick end = 0;
+    for (const auto& t : tracks)
+        for (const auto& n : t.notes) end = std::max(end, n.end());
+    int secBars = 0;
+    for (const auto& s : sections) secBars = std::max(secBars, s.startBar + s.bars);
+    if (secBars > 0) end = std::max(end, timeMap.barToTick(secBars));
+    return end;
+}
+
+Track* Composition::findTrack(StableId id) {
+    for (auto& t : tracks)
+        if (t.id == id) return &t;
+    return nullptr;
+}
+const Track* Composition::findTrackByRole(TrackRole r) const {
+    for (const auto& t : tracks)
+        if (t.role == r) return &t;
+    return nullptr;
+}
+
+// ---------------- serialization ----------------
+namespace {
+Json intArray(const std::vector<int>& v) {
+    JsonArray a;
+    for (int x : v) a.emplace_back(x);
+    return Json(std::move(a));
+}
+Json tickArray(const std::vector<Tick>& v) {
+    JsonArray a;
+    for (Tick x : v) a.emplace_back(static_cast<std::int64_t>(x));
+    return Json(std::move(a));
+}
+Json keyJson(const KeySignature& k) {
+    Json j = Json::object();
+    j["tonic"] = k.tonic;
+    j["scale"] = k.scale;
+    return j;
+}
+}  // namespace
+
+Json toJson(const Composition& c) {
+    Json j = Json::object();
+    j["schema"] = "midigenesis.composition";
+    j["schemaVersion"] = c.schemaVersion;
+    j["title"] = c.title;
+    j["seed"] = static_cast<std::int64_t>(c.seed);
+    j["nextId"] = static_cast<std::int64_t>(c.nextId);
+    j["key"] = keyJson(c.key);
+    Json time = Json::object();
+    time["ppq"] = c.timeMap.ppq();
+    Json tempos = Json::array();
+    for (const auto& t : c.timeMap.tempos()) {
+        Json e = Json::object();
+        e["tick"] = static_cast<std::int64_t>(t.tick);
+        e["microsPerQuarter"] = static_cast<std::int64_t>(t.microsPerQuarter);
+        tempos.push(e);
+    }
+    time["tempos"] = tempos;
+    Json meters = Json::array();
+    for (const auto& m : c.timeMap.meters()) {
+        Json e = Json::object();
+        e["bar"] = m.bar;
+        e["numerator"] = m.numerator;
+        e["denominator"] = m.denominator;
+        meters.push(e);
+    }
+    time["meters"] = meters;
+    j["time"] = time;
+    Json kc = Json::array();
+    for (const auto& k : c.keyChanges) {
+        Json e = Json::object();
+        e["bar"] = k.bar;
+        e["key"] = keyJson(k.key);
+        kc.push(e);
+    }
+    j["keyChanges"] = kc;
+    Json secs = Json::array();
+    for (const auto& s : c.sections) {
+        Json e = Json::object();
+        e["label"] = s.label;
+        e["type"] = s.type;
+        e["startBar"] = s.startBar;
+        e["bars"] = s.bars;
+        e["energy"] = s.energy;
+        e["tension"] = s.tension;
+        e["locked"] = s.locked;
+        secs.push(e);
+    }
+    j["sections"] = secs;
+    Json chords = Json::array();
+    for (const auto& ch : c.chords) {
+        Json e = Json::object();
+        e["start"] = static_cast<std::int64_t>(ch.start);
+        e["duration"] = static_cast<std::int64_t>(ch.duration);
+        e["symbol"] = ch.symbol;
+        e["roman"] = ch.roman;
+        e["root"] = ch.root;
+        e["pitchClasses"] = intArray(ch.pitchClasses);
+        e["bass"] = ch.bass;
+        e["locked"] = ch.locked;
+        chords.push(e);
+    }
+    j["chords"] = chords;
+    Json motifs = Json::array();
+    for (const auto& m : c.motifs) {
+        Json e = Json::object();
+        e["id"] = m.id;
+        e["degrees"] = intArray(m.degrees);
+        e["durations"] = tickArray(m.durations);
+        e["provenance"] = m.provenance;
+        motifs.push(e);
+    }
+    j["motifs"] = motifs;
+    Json tracks = Json::array();
+    for (const auto& t : c.tracks) {
+        Json e = Json::object();
+        e["id"] = static_cast<std::int64_t>(t.id);
+        e["name"] = t.name;
+        e["role"] = roleName(t.role);
+        e["channel"] = t.channel;
+        e["program"] = t.program;
+        e["engine"] = t.engine;
+        e["locked"] = t.locked;
+        e["muted"] = t.muted;
+        e["solo"] = t.solo;
+        Json notes = Json::array();
+        for (const auto& n : t.notes) {
+            // compact positional form: [id,start,duration,pitch,velocity,articulation,locked,motif]
+            JsonArray a{Json(static_cast<std::int64_t>(n.id)), Json(static_cast<std::int64_t>(n.start)),
+                        Json(static_cast<std::int64_t>(n.duration)), Json(n.pitch), Json(n.velocity),
+                        Json(static_cast<int>(n.articulation)), Json(n.locked), Json(n.motifId)};
+            notes.push(Json(std::move(a)));
+        }
+        e["notes"] = notes;
+        Json ctl = Json::array();
+        for (const auto& ce : t.controls) {
+            JsonArray a{Json(static_cast<std::int64_t>(ce.tick)), Json(static_cast<int>(ce.type)), Json(ce.a), Json(ce.b)};
+            ctl.push(Json(std::move(a)));
+        }
+        e["controls"] = ctl;
+        tracks.push(e);
+    }
+    j["tracks"] = tracks;
+    Json meta = Json::object();
+    for (const auto& [k, v] : c.metadata) meta[k] = v;
+    j["metadata"] = meta;
+    return j;
+}
+
+Result<Json> migrateCompositionJson(const Json& j) {
+    if (!j.isObject()) return Result<Json>::fail("schema.not_object", "composition must be a JSON object");
+    if (j["schema"].asString() != "midigenesis.composition")
+        return Result<Json>::fail("schema.wrong_type", "document is not a midigenesis.composition");
+    if (!j["schemaVersion"].isInt()) return Result<Json>::fail("schema.no_version", "missing integer schemaVersion");
+    std::int64_t v = j["schemaVersion"].asInt();
+    if (v > kSchemaVersion)
+        return Result<Json>::fail("schema.unknown_version", "schemaVersion " + std::to_string(v) + " is newer than supported " + std::to_string(kSchemaVersion));
+    if (v < 0) return Result<Json>::fail("schema.unknown_version", "negative schemaVersion");
+    Json out = j;
+    if (v == 0) {
+        // v0 (pre-release draft) stored "bpm" at top level and lacked keyChanges/motifs.
+        if (!out.contains("time")) {
+            Json time = Json::object();
+            time["ppq"] = out["ppq"].asInt(480);
+            Json tempo = Json::object();
+            tempo["tick"] = 0;
+            tempo["microsPerQuarter"] = static_cast<std::int64_t>(TempoChange::microsFromBpm(out["bpm"].asDouble(120.0)));
+            Json tempos = Json::array();
+            tempos.push(tempo);
+            time["tempos"] = tempos;
+            Json meter = Json::object();
+            meter["bar"] = 0; meter["numerator"] = 4; meter["denominator"] = 4;
+            Json meters = Json::array();
+            meters.push(meter);
+            time["meters"] = meters;
+            out["time"] = time;
+        }
+        out.mutObject().erase("bpm");
+        out.mutObject().erase("ppq");
+        if (!out.contains("keyChanges")) out["keyChanges"] = Json::array();
+        if (!out.contains("motifs")) out["motifs"] = Json::array();
+        out["schemaVersion"] = kSchemaVersion;
+    }
+    return out;
+}
+
+namespace {
+bool inRange(std::int64_t v, std::int64_t lo, std::int64_t hi) { return v >= lo && v <= hi; }
+}
+
+Result<Composition> compositionFromJson(const Json& raw) {
+    auto mig = migrateCompositionJson(raw);
+    if (!mig) return mig.error();
+    const Json& j = mig.value();
+    using R = Result<Composition>;
+    Composition c;
+    c.schemaVersion = static_cast<int>(j["schemaVersion"].asInt());
+    c.title = j["title"].asString("Untitled");
+    c.seed = static_cast<std::uint64_t>(j["seed"].asInt(0));
+    c.nextId = static_cast<StableId>(j["nextId"].asInt(1));
+    c.key.tonic = static_cast<int>(j["key"]["tonic"].asInt(0));
+    c.key.scale = j["key"]["scale"].asString("major");
+    if (!inRange(c.key.tonic, 0, 11)) return R::fail("schema.range", "key tonic out of range");
+    const Json& time = j["time"];
+    std::int64_t ppq = time["ppq"].asInt(480);
+    if (!inRange(ppq, 1, 32767)) return R::fail("schema.range", "ppq out of range");
+    try {
+        TimeMap tm(static_cast<int>(ppq));
+        for (const auto& t : time["tempos"].asArray()) {
+            std::int64_t us = t["microsPerQuarter"].asInt(0);
+            if (!inRange(us, 1, 16'777'215)) return R::fail("schema.range", "tempo out of range");
+            tm.setTempoMicros(t["tick"].asInt(0), static_cast<std::uint32_t>(us));
+        }
+        for (const auto& m : time["meters"].asArray())
+            tm.setMeter(static_cast<int>(m["bar"].asInt(0)), static_cast<int>(m["numerator"].asInt(4)), static_cast<int>(m["denominator"].asInt(4)));
+        c.timeMap = tm;
+    } catch (const std::exception& e) {
+        return R::fail("schema.time", e.what());
+    }
+    for (const auto& k : j["keyChanges"].asArray())
+        c.keyChanges.push_back({static_cast<int>(k["bar"].asInt()), {static_cast<int>(k["key"]["tonic"].asInt()), k["key"]["scale"].asString("major")}});
+    for (const auto& s : j["sections"].asArray()) {
+        Section sec;
+        sec.label = s["label"].asString();
+        sec.type = s["type"].asString();
+        sec.startBar = static_cast<int>(s["startBar"].asInt());
+        sec.bars = static_cast<int>(s["bars"].asInt());
+        sec.energy = s["energy"].asDouble(0.5);
+        sec.tension = s["tension"].asDouble(0.5);
+        sec.locked = s["locked"].asBool();
+        if (sec.startBar < 0 || sec.bars < 0) return R::fail("schema.range", "section bars negative");
+        c.sections.push_back(sec);
+    }
+    for (const auto& ch : j["chords"].asArray()) {
+        ChordEvent e;
+        e.start = ch["start"].asInt();
+        e.duration = ch["duration"].asInt();
+        e.symbol = ch["symbol"].asString();
+        e.roman = ch["roman"].asString();
+        e.root = static_cast<int>(ch["root"].asInt());
+        for (const auto& pc : ch["pitchClasses"].asArray()) e.pitchClasses.push_back(static_cast<int>(pc.asInt()));
+        e.bass = static_cast<int>(ch["bass"].asInt(-1));
+        e.locked = ch["locked"].asBool();
+        c.chords.push_back(e);
+    }
+    for (const auto& m : j["motifs"].asArray()) {
+        MotifDef md;
+        md.id = m["id"].asString();
+        for (const auto& d : m["degrees"].asArray()) md.degrees.push_back(static_cast<int>(d.asInt()));
+        for (const auto& d : m["durations"].asArray()) md.durations.push_back(d.asInt());
+        md.provenance = m["provenance"].asString();
+        c.motifs.push_back(md);
+    }
+    for (const auto& t : j["tracks"].asArray()) {
+        Track tr;
+        tr.id = static_cast<StableId>(t["id"].asInt());
+        tr.name = t["name"].asString();
+        auto role = roleFromName(t["role"].asString("other"));
+        if (!role) return role.error();
+        tr.role = role.value();
+        tr.channel = static_cast<int>(t["channel"].asInt());
+        tr.program = static_cast<int>(t["program"].asInt());
+        if (!inRange(tr.channel, 0, 15) || !inRange(tr.program, 0, 127)) return R::fail("schema.range", "track channel/program out of range");
+        tr.engine = t["engine"].asString();
+        tr.locked = t["locked"].asBool();
+        tr.muted = t["muted"].asBool();
+        tr.solo = t["solo"].asBool();
+        for (const auto& n : t["notes"].asArray()) {
+            const auto& a = n.asArray();
+            if (a.size() < 5) return R::fail("schema.note", "note array too short");
+            Note note;
+            note.id = static_cast<StableId>(a[0].asInt());
+            note.start = a[1].asInt();
+            note.duration = a[2].asInt();
+            note.pitch = static_cast<int>(a[3].asInt());
+            note.velocity = static_cast<int>(a[4].asInt());
+            if (a.size() > 5) note.articulation = static_cast<Articulation>(std::clamp<std::int64_t>(a[5].asInt(), 0, 5));
+            if (a.size() > 6) note.locked = a[6].asBool();
+            if (a.size() > 7) note.motifId = a[7].asString();
+            if (!inRange(note.pitch, 0, 127) || !inRange(note.velocity, 1, 127) || note.duration <= 0 || note.start < 0)
+                return R::fail("schema.note", "note field out of range");
+            tr.notes.push_back(note);
+        }
+        for (const auto& ce : t["controls"].asArray()) {
+            const auto& a = ce.asArray();
+            if (a.size() < 4) return R::fail("schema.control", "control array too short");
+            std::int64_t type = a[1].asInt();
+            if (!inRange(type, 0, 4)) return R::fail("schema.control", "control type out of range");
+            tr.controls.push_back({a[0].asInt(), static_cast<ControlType>(type), static_cast<int>(a[2].asInt()), static_cast<int>(a[3].asInt())});
+        }
+        c.tracks.push_back(std::move(tr));
+    }
+    for (const auto& [k, v] : j["metadata"].asObject()) c.metadata[k] = v.asString();
+    return c;
+}
+
+}  // namespace mg

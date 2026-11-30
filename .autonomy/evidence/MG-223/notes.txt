@@ -1,0 +1,11 @@
+﻿MG-223 motivic transformation library - gate evidence notes
+base revision: a4bb07d2822de5f0c3770163203ecfa579a27959 (MG-222 committed; MG-223 changes committed as feat(mg-223))
+host: Windows; MSVC + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing motif_transforms.h)
+debug: debug-build.log exit 0; debug-ctest.log 59/60 pass
+release: release-build.log exit 0; release-ctest.log 59/60 pass
+core (Qt-free): core-ctest.log 30/30 pass
+only failure: test_studio modelManagerNoNetworkAndGating asserts engineCount()==118 (tests/gui/test_studio.cpp:316); actual 137. Out of write scope; integration owner must update. Not masked.
+baseline: 118/118 frozen fingerprints unchanged (test_motif_transforms, test_melody_search, test_catalog); MG-222 fixtures unchanged (catalog diff adds entries only)
+transform count: 6 existing + 12 new = 18 toward the >=50 target
+checklists: requirements.md 16/16; transforms.md reviewer-owned 0/18 reviewed (autonomous run)

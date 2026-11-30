@@ -1,0 +1,63 @@
+﻿{
+    "feature":  "MG-011",
+    "run_id":  "20261130T022939Z",
+    "source_revision":  "9c07757ecb230089945113357eff9728e8023b4d",
+    "worktree_dirty":  false,
+    "kind":  "native-windows",
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.26300.0",
+                        "machine":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+                        "cmake":  "cmake version 4.4.0",
+                        "git":  "git version 2.55.0.windows.3",
+                        "powershell":  "5.1.26100.9818",
+                        "cxx_compiler":  null,
+                        "qt6_dir":  "Qt6_DIR:PATH=C:/Qt/6.11.1/msvc2022_64/lib/cmake/Qt6"
+                    },
+    "steps":  [
+                  {
+                      "name":  "configure",
+                      "command":  "cmake --preset windows-msvc",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-011/20261130T022939Z/configure.log",
+                      "log_sha256":  "3e3f37becdded3f92614c9b68354465e740c912f33144759c89094c5d9880944",
+                      "duration_s":  1.68,
+                      "finished_utc":  "2026-11-30T02:29:41.5090778Z"
+                  },
+                  {
+                      "name":  "build-debug",
+                      "command":  "cmake --build --preset windows-msvc-debug -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-011/20261130T022939Z/build-debug.log",
+                      "log_sha256":  "11a5de838a589bd8434bd2a76de01d7256cd996d7b2cd3f8ac108dcd4405748a",
+                      "duration_s":  1.31,
+                      "finished_utc":  "2026-11-30T02:29:42.8333325Z"
+                  },
+                  {
+                      "name":  "test-debug",
+                      "command":  "ctest --preset windows-msvc-debug",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-011/20261130T022939Z/test-debug.log",
+                      "log_sha256":  "663165cda9ac7f0f9ed41f7125a85e499462d8fd1926114a085433faa3a22ed3",
+                      "duration_s":  3.15,
+                      "finished_utc":  "2026-11-30T02:29:45.9868240Z"
+                  },
+                  {
+                      "name":  "build-release",
+                      "command":  "cmake --build --preset windows-msvc-release -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-011/20261130T022939Z/build-release.log",
+                      "log_sha256":  "63215af57ba4f4a8f5167503b4015eb58ce83861863041e3acb5dc3bdb5db540",
+                      "duration_s":  4.29,
+                      "finished_utc":  "2026-11-30T02:29:50.2967176Z"
+                  },
+                  {
+                      "name":  "test-release",
+                      "command":  "ctest --preset windows-msvc-release",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-011/20261130T022939Z/test-release.log",
+                      "log_sha256":  "5163395f648f918cb4fa3b4a76ea64c6105c3a8b0ec2482d14a2d68456a43369",
+                      "duration_s":  3.24,
+                      "finished_utc":  "2026-11-30T02:29:53.5287538Z"
+                  }
+              ]
+}

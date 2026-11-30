@@ -1,0 +1,14 @@
+********* Start testing of TestCounterpointExpansion *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestCounterpointExpansion::initTestCase()
+QINFO  : TestCounterpointExpansion::timingOnCatalogFixture() timing cpx_second_species: 0 ms
+QINFO  : TestCounterpointExpansion::timingOnCatalogFixture() timing cpx_third_species: 0 ms
+QINFO  : TestCounterpointExpansion::timingOnCatalogFixture() timing cpx_fourth_species: 0 ms
+QINFO  : TestCounterpointExpansion::timingOnCatalogFixture() timing cpx_florid: 0 ms
+QINFO  : TestCounterpointExpansion::timingOnCatalogFixture() timing cpx_invertible_octave: 0 ms
+QINFO  : TestCounterpointExpansion::timingOnCatalogFixture() timing cpx_contrary_motion: 0 ms
+QINFO  : TestCounterpointExpansion::timingOnCatalogFixture() timing cpx_rhythmic_imitation: 0 ms
+PASS   : TestCounterpointExpansion::timingOnCatalogFixture()
+PASS   : TestCounterpointExpansion::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 4ms
+********* Finished testing of TestCounterpointExpansion *********

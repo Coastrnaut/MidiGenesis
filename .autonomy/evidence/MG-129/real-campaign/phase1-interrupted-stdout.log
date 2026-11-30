@@ -1,0 +1,4 @@
+job trance-1 done 1/8 score=0.74974 generations=9 wall_s=16.5069 best_sha256=81263c5a8e93a8aa68b98b79ba7e9f3e0309395f9ac4f7cdb3ac13bc7fb6ec9b
+job techno-1 done 2/8 score=0.700705 generations=10 wall_s=4.29818 best_sha256=0ebdf95afd39b5abdc420be00db9c1952abbd2832ae707705e4fda69ed8a2d91
+job synthwave-1 done 3/8 score=0.678109 generations=12 wall_s=16.4622 best_sha256=287a0bd4a758805de3f580b23b7ffb8c2fe20c59e749fc2b17b3064a6357da5b
+campaign status=interrupted stop=max_jobs completed=3/8 ran=3 wall_s=37.2761 cpu_user_s=35.9375 cpu_kernel_s=0.671875 cpu_source=GetProcessTimes total_wall_s=37.2761 sessions=1

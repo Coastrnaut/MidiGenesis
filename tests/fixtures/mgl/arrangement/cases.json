@@ -1,0 +1,23 @@
+[
+  {"name": "unknown_instrument", "input": "MGL 1\nTRACK B { ROLE bass; INSTRUMENT electrik_bass }", "expect": ["mgl.arr.unknown_instrument@/tracks/0/instrument"], "hint": "did you mean electric_bass?"},
+  {"name": "density_range", "input": "MGL 1\nTRACK B { DENSITY 1.5 }", "expect": ["mgl.sem.range@/tracks/0/density"]},
+  {"name": "override_density_range", "input": "MGL 1\nSECTION A 4 BARS\nTRACK B { IN A { DENSITY -0.1 } }", "expect": ["mgl.sem.range@/tracks/0/overrides/0/density"]},
+  {"name": "override_unknown_section", "input": "MGL 1\nSECTION VERSE 4 BARS\nTRACK B { IN VERS { MUTE } }", "expect": ["mgl.sem.unknown_reference@/tracks/0/overrides/0/section"], "hint": "did you mean VERSE?"},
+  {"name": "override_inactive_section", "input": "MGL 1\nSECTION A 4 BARS\nSECTION B 4 BARS\nTRACK T { SECTIONS A; IN B { MUTE } }", "expect": ["mgl.arr.inactive_section@/tracks/0/overrides/0/section"]},
+  {"name": "override_duplicate", "input": "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { MUTE }; IN A { DENSITY 0.2 } }", "expect": ["mgl.arr.duplicate_override@/tracks/0/overrides/1"]},
+  {"name": "override_unknown_engine", "input": "MGL 1\nSECTION A 4 BARS\nTRACK T { ENGINE contour_arch; IN A { ENGINE contour_archh } }", "expect": ["mgl.sem.unknown_engine@/tracks/0/overrides/0/engine"]},
+  {"name": "override_unknown_param", "input": "MGL 1\nSECTION A 4 BARS\nTRACK T { ENGINE contour_arch; IN A { PARAM zz = 1 } }", "expect": ["mgl.sem.unknown_param@/tracks/0/overrides/0/params/zz"]},
+  {"name": "override_param_range", "input": "MGL 1\nSECTION A 4 BARS\nTRACK T { ENGINE contour_arch; IN A { PARAM density = 9 } }", "expect": ["mgl.sem.param_range@/tracks/0/overrides/0/params/density"]},
+  {"name": "override_params_without_engine", "input": "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { PARAM density = 2 } }", "expect": ["mgl.sem.params_without_engine@/tracks/0/overrides/0/params"]},
+  {"name": "track_params_invalid_for_override_engine", "input": "MGL 1\nSECTION A 4 BARS\nTRACK T { ENGINE contour_arch; PARAM rest = 0.2; IN A { ENGINE drums_rock } }", "expect": ["mgl.sem.unknown_param@/tracks/0/overrides/0/engine"]},
+  {"name": "override_variation_range", "input": "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { VARIATION 2 } }", "expect": ["mgl.sem.range@/tracks/0/overrides/0/variation"]},
+  {"name": "energy_to_without_energy", "input": "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":4,\"energy_to\":0.5}]}", "expect": ["mgl.arr.energy_to_without_energy@/sections/0/energy_to"]},
+  {"name": "energy_to_range", "input": "MGL 1\nSECTION A 4 BARS { ENERGY 0.2 TO 1.2 }", "expect": ["mgl.sem.range@/sections/0/energy_to"]},
+  {"name": "text_override_unknown_item", "input": "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { ROLE bass } }", "expect": ["mgl.parse.unexpected_token"]},
+  {"name": "text_in_missing_block", "input": "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A MUTE }", "expect": ["mgl.parse.expected"]},
+  {"name": "text_energy_to_missing_value", "input": "MGL 1\nSECTION A 4 BARS { ENERGY 0.2 TO }", "expect": ["mgl.parse.expected"]},
+  {"name": "json_mute_false", "input": "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":4}],\"tracks\":[{\"name\":\"T\",\"overrides\":[{\"section\":\"A\",\"mute\":false}]}]}", "expect": ["mgl.schema.type@/tracks/0/overrides/0/mute"]},
+  {"name": "json_override_unknown_field", "input": "{\"mgl_version\":1,\"tracks\":[{\"name\":\"T\",\"overrides\":[{\"section\":\"A\",\"solo\":true}]}]}", "expect": ["mgl.schema.unknown_field@/tracks/0/overrides/0/solo"]},
+  {"name": "json_override_missing_section", "input": "{\"mgl_version\":1,\"tracks\":[{\"name\":\"T\",\"overrides\":[{\"mute\":true}]}]}", "expect": ["mgl.schema.missing_field@/tracks/0/overrides/0/section"]},
+  {"name": "json_instrument_not_identifier", "input": "{\"mgl_version\":1,\"tracks\":[{\"name\":\"T\",\"instrument\":\"grand piano\"}]}", "expect": ["mgl.schema.identifier@/tracks/0/instrument"]}
+]

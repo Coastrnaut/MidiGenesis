@@ -1,0 +1,25 @@
+CMake is re-running because C:/GIT/MidiGenesis/build/windows-msvc-core/tests/CMakeFiles/generate.stamp is out-of-date.
+  the file 'C:/GIT/MidiGenesis/tests/CMakeLists.txt'
+  is newer than 'C:/GIT/MidiGenesis/build/windows-msvc-core/tests/CMakeFiles/generate.stamp.depend'
+  result='-1'
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Configuring done (0.3s)
+-- Generating done (0.3s)
+-- Build files have been written to: C:/GIT/MidiGenesis/build/windows-msvc-core
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  catalog.cpp
+  math_engines.cpp
+  melody.cpp
+  rhythm_arrangement.cpp
+  song.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis.exe
+  catalog_tool.cpp
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  Building Custom Rule C:/GIT/MidiGenesis/CMakeLists.txt

@@ -1,0 +1,82 @@
+{
+  "bad_beat.json": {
+    "code": "mgl.schema.beat",
+    "path": "/tempos/0/at/beat"
+  },
+  "bad_chord.json": {
+    "code": "mgl.schema.chord",
+    "path": "/harmonies/0/bars/0/0"
+  },
+  "bad_duration.json": {
+    "code": "mgl.schema.duration",
+    "path": "/themes/0/rhythm/0"
+  },
+  "bad_enum.json": {
+    "code": "mgl.schema.enum",
+    "path": "/themes/0/development"
+  },
+  "bad_follow_kind.json": {
+    "code": "mgl.schema.enum",
+    "path": "/tracks/0/follow/kind"
+  },
+  "bad_identifier.json": {
+    "code": "mgl.schema.identifier",
+    "path": "/tracks/0/name"
+  },
+  "bad_pitch.json": {
+    "code": "mgl.schema.pitch",
+    "path": "/themes/0/motif/0"
+  },
+  "duplicate_key.json": {
+    "code": "mgl.schema.json_parse",
+    "path": ""
+  },
+  "empty_bars.json": {
+    "code": "mgl.schema.empty",
+    "path": "/harmonies/0/bars"
+  },
+  "long_identifier.json": {
+    "code": "mgl.schema.identifier",
+    "path": "/sections/0/name"
+  },
+  "long_title.json": {
+    "code": "mgl.schema.string_length",
+    "path": "/title"
+  },
+  "missing_field.json": {
+    "code": "mgl.schema.missing_field",
+    "path": "/sections/0/bars"
+  },
+  "missing_version.json": {
+    "code": "mgl.schema.missing_version",
+    "path": "/mgl_version"
+  },
+  "not_object.json": {
+    "code": "mgl.schema.not_object",
+    "path": ""
+  },
+  "null_value.json": {
+    "code": "mgl.schema.null_value",
+    "path": "/title"
+  },
+  "unknown_nested_field.json": {
+    "code": "mgl.schema.unknown_field",
+    "path": "/tracks/0/notes"
+  },
+  "unknown_root_field.json": {
+    "code": "mgl.schema.unknown_field",
+    "path": "/script"
+  },
+  "unsupported_version.json": {
+    "code": "mgl.schema.unsupported_version",
+    "path": "/mgl_version"
+  },
+  "version_string.json": {
+    "code": "mgl.schema.unsupported_version",
+    "path": "/mgl_version"
+  },
+  "wrong_type.json": {
+    "code": "mgl.schema.type",
+    "path": "/ppq"
+  }
+}

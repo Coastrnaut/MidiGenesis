@@ -1,0 +1,108 @@
+﻿{
+    "feature":  "MG-126",
+    "run_id":  "20261130T045032Z",
+    "source_revision":  "9f131e6bc0f0ba583857dfaa04cf88c917d559eb",
+    "worktree_dirty":  false,
+    "kind":  "native-windows",
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.26300.0",
+                        "machine":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+                        "cmake":  "cmake version 4.4.0",
+                        "git":  "git version 2.55.0.windows.3",
+                        "powershell":  "5.1.26100.9818",
+                        "cxx_compiler":  null,
+                        "qt6_dir":  "Qt6_DIR:PATH=C:/Qt/6.11.1/msvc2022_64/lib/cmake/Qt6"
+                    },
+    "steps":  [
+                  {
+                      "name":  "configure",
+                      "command":  "cmake --preset windows-msvc",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-126/20261130T045032Z/configure.log",
+                      "log_sha256":  "48652ad97d7ff74caac7c70b68312bbfe9ce9480b302f36f60d5ac164c9ae1df",
+                      "duration_s":  2.83,
+                      "finished_utc":  "2026-11-30T04:50:35.6729821Z"
+                  },
+                  {
+                      "name":  "build-debug",
+                      "command":  "cmake --build --preset windows-msvc-debug -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-126/20261130T045032Z/build-debug.log",
+                      "log_sha256":  "53f7a664c1fbc17dfed61de9416a4dd9c0ca52cb5a58c6ab61e7e52967196ee9",
+                      "duration_s":  2.3,
+                      "finished_utc":  "2026-11-30T04:50:38.0037330Z"
+                  },
+                  {
+                      "name":  "test-debug",
+                      "command":  "ctest --preset windows-msvc-debug",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-126/20261130T045032Z/test-debug.log",
+                      "log_sha256":  "06de02befe8d977600285fc36d51921d8a2c32d54c962c8d33da031dfc8ef93b",
+                      "duration_s":  62.13,
+                      "finished_utc":  "2026-11-30T04:51:40.1356335Z"
+                  },
+                  {
+                      "name":  "build-release",
+                      "command":  "cmake --build --preset windows-msvc-release -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-126/20261130T045032Z/build-release.log",
+                      "log_sha256":  "8e4fe18d3e95f2460aa82e685a08de423ab4e0e5d9c76800bd1e1cc45942f5e4",
+                      "duration_s":  1.5,
+                      "finished_utc":  "2026-11-30T04:51:41.6521864Z"
+                  },
+                  {
+                      "name":  "test-release",
+                      "command":  "ctest --preset windows-msvc-release",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-126/20261130T045032Z/test-release.log",
+                      "log_sha256":  "2c21d24e8b4d32c1b820ea194ac22dd4718cefbc63b2f4faa959965a5f77bbab",
+                      "duration_s":  26.92,
+                      "finished_utc":  "2026-11-30T04:52:08.5893815Z"
+                  },
+                  {
+                      "name":  "core-configure",
+                      "command":  "cmake --preset windows-msvc-core",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-126/20261130T045032Z/core-configure.log",
+                      "log_sha256":  "506e98ea359319ad03ec690ed9926e4d5be6245f3c807a5cd4619e6703e54efa",
+                      "duration_s":  0.59,
+                      "finished_utc":  "2026-11-30T04:52:09.1843592Z"
+                  },
+                  {
+                      "name":  "core-build",
+                      "command":  "cmake --build --preset windows-msvc-core-debug -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-126/20261130T045032Z/core-build.log",
+                      "log_sha256":  "b7107d9b467ecef8992ca4abbe2823c0d0f2d5ccf4a39fcc57a238abafa0facd",
+                      "duration_s":  0.51,
+                      "finished_utc":  "2026-11-30T04:52:09.6997464Z"
+                  },
+                  {
+                      "name":  "core-test",
+                      "command":  "ctest --preset windows-msvc-core-debug",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-126/20261130T045032Z/core-test.log",
+                      "log_sha256":  "7d5769c7099a2f58f1c6c1cdd37502f6514daca79fb22193ef303a49830876ce",
+                      "duration_s":  19.84,
+                      "finished_utc":  "2026-11-30T04:52:29.5499026Z"
+                  },
+                  {
+                      "name":  "stage",
+                      "command":  "cmd /c if exist build\\stage rmdir /s /q build\\stage \u0026 cmake --install build/windows-msvc --config Release --prefix \"%CD%\\build\\stage\"",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-126/20261130T045032Z/stage.log",
+                      "log_sha256":  "6596d2942fd7d3993ee2bf0b7aa37ea2519d5499b8c89d57128a1c7dcf454469",
+                      "duration_s":  1.07,
+                      "finished_utc":  "2026-11-30T04:52:30.6419269Z"
+                  },
+                  {
+                      "name":  "package-check",
+                      "command":  "python -I scripts/check_package.py build/stage --manifest build/package-manifest.json --launch",
+                      "exit_code":  1,
+                      "log":  ".autonomy/evidence/MG-126/20261130T045032Z/package-check.log",
+                      "log_sha256":  "13506f3722df9702ad2988d9f1c81b06c7077b25e9be8bae1781d9803f93628f",
+                      "duration_s":  0.39,
+                      "finished_utc":  "2026-11-30T04:52:31.0410168Z"
+                  }
+              ]
+}

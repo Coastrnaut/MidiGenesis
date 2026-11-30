@@ -1,0 +1,81 @@
+﻿# command: cmake --build --preset windows-msvc-core-debug -j 24
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/CMakeLists.txt
+  json.cpp
+  sample_extension.cpp
+  project.cpp
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\Debug\sample_extension.exe
+  random.cpp
+  score.cpp
+  time.cpp
+  validate.cpp
+  smf.cpp
+  scales_chords.cpp
+  voice_counterpoint_instruments.cpp
+  catalog.cpp
+  edit.cpp
+  math_engines.cpp
+  melodic_expectation.cpp
+  melody.cpp
+  melody_search.cpp
+  motif_transforms.cpp
+  phrase_architecture.cpp
+  rhythm_arrangement.cpp
+  song.cpp
+  ai.cpp
+  Generating Code...
+  Compiling...
+  analysis.cpp
+  listening.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_voice.cpp
+  campaign.cpp
+  evolution.cpp
+  lab.cpp
+  audio.cpp
+  package.cpp
+  visual.cpp
+  ast_json.cpp
+  diagnostic.cpp
+  lexer.cpp
+  Generating Code...
+  Compiling...
+  notation.cpp
+  parser.cpp
+  semantic.cpp
+  timeline.cpp
+  Generating Code...
+  harmony.cpp
+  harmony.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  catalog_tool.cpp
+  mgl_check.cpp
+  main.cpp
+  main.cpp
+  baseline_tool.cpp
+  metric_tool.cpp
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\src\Debug\midigenesis.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/CMakeLists.txt
+# exit=0

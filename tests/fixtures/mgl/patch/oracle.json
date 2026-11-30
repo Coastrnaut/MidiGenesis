@@ -1,0 +1,10 @@
+{
+  "_comment": "Hand-computed MG-155 oracle for patches.mgl on base_composition.json. Region LEAD bars 5..6 = ticks [7680, 11520); BASS bar 2 = [1920, 3840). Note = [id, start, duration, pitch, velocity, articulation]; control = [tick, type (1 = CC, 2 = pitch bend), a, b]. New ids continue from nextId 200.",
+  "regions": {"LEAD": [7680, 11520], "BASS": [1920, 3840]},
+  "leadInside": [[200, 7680, 480, 74, 96, "staccato"], [201, 8160, 240, 77, 90, "normal"], [202, 9600, 960, 81, 70, "normal"]],
+  "leadControlsInside": [[7680, 1, 64, 127], [10560, 2, 0, 4096]],
+  "bassInside": [[102, 1920, 960, 38, 50, "legato"], [103, 2880, 960, 39, 50, "legato"]],
+  "nextId": 203,
+  "report": {"notesAdded": 3, "notesRemoved": 8, "notesModified": 2, "controlsAdded": 1, "controlsReplaced": 1, "controlsRemoved": 0, "warnings": 2},
+  "boundaryNoteIds": [60, 61]
+}

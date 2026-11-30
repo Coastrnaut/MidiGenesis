@@ -1,0 +1,277 @@
+// MG-062 loopback OpenAI-compatible client, MG-063 model profiles, MG-167 provider contract, MG-168 guarded transport.
+#include "midigenesis/qt/llm.h"
+
+#include <QElapsedTimer>
+#include <QEventLoop>
+#include <QHostAddress>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QTimer>
+#if QT_CONFIG(ssl)
+#include <QSslConfiguration>
+#include <QSslSocket>
+#endif
+
+namespace mg::qt {
+
+Result<QUrl> validateLoopbackUrl(const QString& url) {
+    NetworkSettings local;
+    local.mode = NetworkMode::LocalOnly;
+    auto d = evaluateEndpoint(url, local);
+    if (!d.allowed) return Result<QUrl>::fail(d.code.toStdString(), d.code.toStdString() + ": " + d.reason.toStdString());
+    return d.url;
+}
+
+#if QT_CONFIG(ssl)
+// MG-170: TLS settings for every HTTPS provider request: peer verification on, TLS 1.2 or later.
+QSslConfiguration providerTlsConfiguration() {
+    QSslConfiguration c = QSslConfiguration::defaultConfiguration();
+    c.setPeerVerifyMode(QSslSocket::VerifyPeer);
+    c.setProtocol(QSsl::TlsV1_2OrLater);
+    return c;
+}
+#endif
+
+// MG-168: the single guarded HTTP transport shared by every provider adapter.
+GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel) {
+    GuardedHttpResult out;
+    out.timeoutMs = r.timeoutMs;
+    // MG-139: the networking policy is evaluated here as well, before any network object exists.
+    out.decision = evaluateEndpoint(r.url, r.network);
+    if (!out.decision.allowed) return out;
+    // MG-170: host names are resolved and every address checked before any connection (DNS rebinding / SSRF).
+    if (QHostAddress literal; !literal.setAddress(out.decision.url.host())) {
+        const HostResolver resolve = r.resolver ? r.resolver : systemHostResolver();
+        out.decision = checkResolvedAddresses(out.decision, resolve(out.decision.url.host()));
+        if (!out.decision.allowed) return out;
+    }
+    QNetworkAccessManager nam;
+    nam.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);  // MG-139 FR-007: redirects are never followed
+    QNetworkRequest nreq(out.decision.url);
+    for (const auto& [name, value] : r.headers) nreq.setRawHeader(name, value);
+    nreq.setTransferTimeout(r.timeoutMs);
+#if QT_CONFIG(ssl)
+    // MG-170: certificate verification is always enforced; there is no bypass.
+    if (out.decision.url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0) nreq.setSslConfiguration(providerTlsConfiguration());
+#endif
+    QElapsedTimer timer;
+    timer.start();
+    QNetworkReply* reply = nam.post(nreq, r.body);
+    QEventLoop loop;
+    QTimer deadline;
+    deadline.setSingleShot(true);
+    QTimer poll;
+    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+    QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; reply->abort(); });
+    QObject::connect(&poll, &QTimer::timeout, &loop, [&] { if (cancel.load()) { out.cancelled = true; reply->abort(); } });
+    QObject::connect(reply, &QNetworkReply::downloadProgress, &loop, [&](qint64 received, qint64) {
+        if (received > r.maxResponseBytes) { out.tooLarge = true; reply->abort(); }
+    });
+    deadline.start(r.timeoutMs);
+    poll.start(25);
+    if (!reply->isFinished()) loop.exec();
+    out.elapsedMs = timer.elapsed();
+    out.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    for (const auto& [name, value] : reply->rawHeaderPairs()) out.headers[name.toLower()] = value;
+    if (!out.timedOut && !out.cancelled && !out.tooLarge) out.body = reply->readAll();
+    if (out.body.size() > r.maxResponseBytes) { out.tooLarge = true; out.body.clear(); }
+    out.networkError = reply->error() != QNetworkReply::NoError;
+    out.errorString = reply->errorString();
+    reply->deleteLater();
+    return out;
+}
+
+std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult& r) {
+    using mg::ai::FailureKind;
+    using mg::ai::makeFailure;
+    if (!r.decision.allowed)
+        return makeFailure(r.decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, r.decision.code.toStdString(),
+                           r.decision.reason.toStdString());
+    if (r.cancelled) return makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled");
+    if (r.timedOut) return makeFailure(FailureKind::Timeout, "provider.timeout", "timeout after " + std::to_string(r.timeoutMs) + " ms");
+    if (r.tooLarge) return makeFailure(FailureKind::MalformedResponse, "response.malformed", "response too large", r.status);
+    if (r.status >= 300 && r.status < 400)
+        return makeFailure(FailureKind::PolicyRefused, "net.redirect",
+                           "HTTP " + std::to_string(r.status) + " redirect refused; redirects are never followed", r.status);
+    if (r.status >= 400) return std::nullopt;  // provider-specific error parsing
+    if (r.networkError) return makeFailure(FailureKind::Network, "net.unreachable", "offline or unreachable: " + r.errorString.toStdString());
+    return std::nullopt;
+}
+
+OpenAiCompatibleProvider::OpenAiCompatibleProvider(LlmEndpointConfig cfg) : cfg_(std::move(cfg)) {}
+
+std::string OpenAiCompatibleProvider::name() const { return "openai-compatible@" + QUrl(cfg_.baseUrl).authority().toStdString(); }
+
+namespace {
+using mg::ai::FailureKind;
+using mg::ai::makeFailure;
+
+bool hostIsLoopback(const QString& url) {
+    const QString h = QUrl(url).host().toLower();
+    if (h == "localhost") return true;
+    QHostAddress a;
+    return a.setAddress(h) && a.isLoopback();
+}
+
+QJsonValue toQJson(const Json& j) {
+    const auto doc = QJsonDocument::fromJson(QByteArray::fromStdString("[" + j.dump() + "]"));
+    return doc.array().isEmpty() ? QJsonValue() : doc.array().at(0);
+}
+
+// Retry-After in seconds (the HTTP-date form is not used by the providers we target; it is ignored).
+int retryAfterMs(const QByteArray& v) {
+    bool ok = false;
+    const int s = v.trimmed().toInt(&ok);
+    return ok && s >= 0 && s <= 3600 ? s * 1000 : -1;
+}
+}  // namespace
+
+mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
+    auto c = mg::ai::localCompatibleCapabilities(!hostIsLoopback(cfg_.baseUrl));
+    c.maxOutputTokens = cfg_.maxTokens > 0 ? cfg_.maxTokens : 0;
+    return c;
+}
+
+mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::StructuredRequest& req) {
+    using namespace mg::ai;
+    // MG-139: the networking policy is evaluated before any network object exists.
+    const auto decision = evaluateEndpoint(cfg_.baseUrl, cfg_.network);
+    if (!decision.allowed)
+        return failedResponse(*this, makeFailure(decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused,
+                                                 decision.code.toStdString(), decision.reason.toStdString()));
+    if (auto f = validateRequest(req, capabilities())) return failedResponse(*this, *f);
+    // MG-171: an endpoint on another computer is contacted only with the user's affirmative consent.
+    if (capabilities().requiresConsent && (!cfg_.consent || !cfg_.consent()))
+        return failedResponse(*this, makeFailure(FailureKind::ConsentRequired, "consent.required", "allow network use for this destination and model first; nothing was sent"));
+    if (cancelled_) return failedResponse(*this, makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request"));
+    QUrl url = decision.url;
+    url.setPath(url.path().endsWith('/') ? url.path() + "chat/completions" : url.path() + "/chat/completions");
+    QJsonArray messages;
+    if (!req.system.empty()) messages.append(QJsonObject{{"role", "system"}, {"content", QString::fromStdString(req.system)}});
+    for (const auto& t : req.turns) messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", QString::fromStdString(t.text)}});
+    const QString model = req.model.empty() ? cfg_.model : QString::fromStdString(req.model);
+    QJsonObject body{{"model", model},
+                     {"messages", messages},
+                     {"temperature", cfg_.temperature},
+                     {"top_p", cfg_.topP},
+                     {"max_tokens", req.maxTokens},
+                     {"stream", false}};
+    if (!req.tools.empty()) {
+        QJsonArray tools;
+        for (const auto& t : req.tools)
+            tools.append(QJsonObject{{"type", "function"},
+                                     {"function", QJsonObject{{"name", QString::fromStdString(t.name)},
+                                                              {"description", QString::fromStdString(t.description)},
+                                                              {"parameters", toQJson(t.inputSchema)}}}});
+        body["tools"] = tools;
+    }
+    if (req.outputSchema)
+        body["response_format"] = QJsonObject{{"type", "json_schema"},
+                                              {"json_schema", QJsonObject{{"name", "output"}, {"strict", true}, {"schema", toQJson(*req.outputSchema)}}}};
+    GuardedHttpRequest hr;
+    hr.url = url.toString();
+    hr.network = cfg_.network;
+    hr.timeoutMs = cfg_.timeoutMs;
+    hr.headers = {{"content-type", "application/json"}};
+    hr.body = QJsonDocument(body).toJson(QJsonDocument::Compact);
+    const auto res = guardedPostJson(hr, cancelled_);
+    last_.elapsedMs = res.elapsedMs;
+    last_.httpStatus = res.status;
+    const int status = res.status;
+    if (auto f = transportFailure(res)) return failedResponse(*this, *f);
+    if (status >= 400) {
+        const auto ra = res.headers.find("retry-after");
+        return failedResponse(*this, makeFailure(failureKindForHttpStatus(status), "http." + std::to_string(status), "HTTP " + std::to_string(status),
+                                                 status, retryAfterMs(ra == res.headers.end() ? QByteArray() : ra->second)));
+    }
+    const QByteArray& data = res.body;
+    auto malformed = [&](const std::string& m) { return failedResponse(*this, makeFailure(FailureKind::MalformedResponse, "response.malformed", m, status)); };
+    QJsonParseError pe;
+    const auto doc = QJsonDocument::fromJson(data, &pe);
+    if (pe.error != QJsonParseError::NoError || !doc.isObject()) return malformed("invalid JSON response");
+    const auto root = doc.object();
+    const auto choices = root["choices"].toArray();
+    if (choices.isEmpty() || !choices[0].isObject()) return malformed("no choices in response");
+    const auto choice = choices[0].toObject();
+    const auto msg = choice["message"].toObject();
+    StructuredResponse out;
+    out.text = msg["content"].toString().toStdString();
+    for (const auto& v : msg["tool_calls"].toArray()) {
+        const auto tc = v.toObject();
+        const auto fn = tc["function"].toObject();
+        auto args = Json::parse(fn["arguments"].toString().toStdString());
+        if (!args) return malformed("tool call arguments are not valid JSON");
+        out.toolCalls.push_back({tc["id"].toString().toStdString(), fn["name"].toString().toStdString(), args.value()});
+    }
+    if (auto f = validateToolCalls(out.toolCalls)) return failedResponse(*this, *f);
+    out.stopReasonRaw = choice["finish_reason"].toString().toStdString();
+    out.stopReason = stopReasonFromFinishReason(out.stopReasonRaw);
+    if (root["usage"].isObject()) {
+        const auto u = root["usage"].toObject();
+        out.usage.inputTokens = u["prompt_tokens"].toInteger();
+        out.usage.outputTokens = u["completion_tokens"].toInteger();
+        out.usage.reported = true;
+    }
+    out.model = root["model"].toString(model).toStdString();
+    if (!out.model.empty()) last_.model = QString::fromStdString(out.model);
+    out.requestId = root["id"].toString().toStdString();
+    out.providerName = name();
+    out.providerKind = ProviderKind::LocalCompatible;
+    out.isMock = false;
+    out.ok = true;
+    return out;
+}
+
+mg::ai::ProviderResponse OpenAiCompatibleProvider::complete(const std::string& system, const std::string& user) {
+    mg::ai::StructuredRequest req;
+    req.model = cfg_.model.toStdString();
+    req.system = system;
+    req.turns = {{"user", user}};
+    req.maxTokens = cfg_.maxTokens > 0 ? cfg_.maxTokens : 1;
+    const auto r = send(req);
+    mg::ai::ProviderResponse out;
+    out.ok = r.ok;
+    out.text = r.text;
+    out.model = r.ok ? r.model : cfg_.model.toStdString();
+    out.error = r.ok ? std::string() : mg::ai::describeFailure(r.failure);
+    return out;
+}
+
+Result<std::vector<ModelProfile>> parseModelProfiles(const QByteArray& json) {
+    using R = Result<std::vector<ModelProfile>>;
+    QJsonParseError pe;
+    auto doc = QJsonDocument::fromJson(json, &pe);
+    if (pe.error != QJsonParseError::NoError || !doc.isObject()) return R::fail("profiles.bad_json", "profiles file is not a JSON object");
+    std::vector<ModelProfile> out;
+    for (const auto& v : doc.object()["profiles"].toArray()) {
+        auto o = v.toObject();
+        ModelProfile p;
+        p.id = o["id"].toString();
+        p.family = o["family"].toString();
+        p.displayName = o["displayName"].toString(p.id);
+        p.contextTokens = o["contextTokens"].toInt(8192);
+        p.temperature = o["temperature"].toDouble(0.7);
+        p.topP = o["topP"].toDouble(0.9);
+        p.maxTokens = o["maxTokens"].toInt(2048);
+        p.notes = o["notes"].toString();
+        if (p.id.isEmpty() || p.contextTokens <= 0 || p.maxTokens <= 0 || p.temperature < 0 || p.temperature > 2 || p.topP <= 0 || p.topP > 1)
+            return R::fail("profiles.invalid", "profile '" + p.id.toStdString() + "' has invalid fields");
+        out.push_back(p);
+    }
+    if (out.empty()) return R::fail("profiles.empty", "no profiles defined");
+    return out;
+}
+
+LlmEndpointConfig applyProfile(LlmEndpointConfig cfg, const ModelProfile& p) {
+    cfg.temperature = p.temperature;
+    cfg.topP = p.topP;
+    cfg.maxTokens = p.maxTokens;
+    if (cfg.model.isEmpty()) cfg.model = p.id;
+    return cfg;
+}
+
+}  // namespace mg::qt

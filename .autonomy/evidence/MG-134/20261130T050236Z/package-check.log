@@ -1,0 +1,24 @@
+FAIL: missing bin/midigenesis.exe
+FAIL: missing bin/midigenesis_studio.exe
+FAIL: missing bin/Qt6Core.dll
+FAIL: missing bin/Qt6Gui.dll
+FAIL: missing bin/Qt6Widgets.dll
+FAIL: missing bin/Qt6Multimedia.dll
+FAIL: missing bin/Qt6Network.dll
+FAIL: missing bin/Qt6Sql.dll
+FAIL: missing bin/vcruntime140.dll
+FAIL: missing bin/msvcp140.dll
+FAIL: missing bin/models/manifests/candidates.json
+FAIL: missing bin/models/manifests/soundfonts.json
+FAIL: missing bin/extensions/sample_extension/extension.json
+FAIL: missing bin/extensions/sample_extension/sample_extension.exe
+FAIL: missing share/midigenesis/LICENSE
+FAIL: missing share/midigenesis/README.md
+FAIL: missing share/midigenesis/THIRD_PARTY_NOTICES.md
+FAIL: missing share/midigenesis/licenses/Qt-LICENSE-LGPL3-GPL3.txt
+FAIL: missing share/midigenesis/licenses/FFmpeg-LGPL-2.1-or-later.txt
+FAIL: missing share/midigenesis/licenses/Qt-third-party-attributions.html
+FAIL: missing share/midigenesis/licenses/GNU-FDL-1.3.txt
+FAIL: missing plugins/platforms/qwindows*.dll
+FAIL: missing plugins/sqldrivers/qsqlite*.dll
+0 files, 0 bytes; launches: []; problems: 23

@@ -1,0 +1,31 @@
+Test project C:/GIT/MidiGenesis/build/windows-msvc
+      Start  1: core.standalone
+ 1/14 Test  #1: core.standalone ..................   Passed    0.02 sec
+      Start  2: cli.version
+ 2/14 Test  #2: cli.version ......................   Passed    0.02 sec
+      Start  3: cli.usage_exit_code
+ 3/14 Test  #3: cli.usage_exit_code ..............   Passed    0.00 sec
+      Start  4: test_core_model
+ 4/14 Test  #4: test_core_model ..................   Passed    0.05 sec
+      Start  5: test_generators
+ 5/14 Test  #5: test_generators ..................   Passed    0.04 sec
+      Start  6: test_midi
+ 6/14 Test  #6: test_midi ........................   Passed    0.04 sec
+      Start  7: test_project
+ 7/14 Test  #7: test_project .....................   Passed    0.05 sec
+      Start  8: test_theory
+ 8/14 Test  #8: test_theory ......................   Passed    0.05 sec
+      Start  9: studio.startup
+ 9/14 Test  #9: studio.startup ...................   Passed    0.24 sec
+      Start 10: policy.qt_abi
+10/14 Test #10: policy.qt_abi ....................   Passed    0.02 sec
+      Start 11: policy.repo_hygiene
+11/14 Test #11: policy.repo_hygiene ..............   Passed    0.10 sec
+      Start 12: governance.ledger_validator
+12/14 Test #12: governance.ledger_validator ......   Passed    1.92 sec
+      Start 14: oracle.rng_reference
+14/14 Test #14: oracle.rng_reference .............   Passed    0.02 sec
+
+100% tests passed out of 14
+
+Total Test time (real) =   3.27 sec

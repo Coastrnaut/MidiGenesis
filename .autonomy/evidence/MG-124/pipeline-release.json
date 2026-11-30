@@ -1,0 +1,57 @@
+{
+    "analysis": {
+        "max": 52.3499,
+        "min": 19.3611,
+        "n": 30,
+        "p50": 20.8868,
+        "p95": 48.6844,
+        "unit": "ms"
+    },
+    "benchmark": "pipeline_reference_160_bars",
+    "build": "Release",
+    "compose": {
+        "max": 19.4437,
+        "min": 6.9893,
+        "n": 30,
+        "p50": 7.3649,
+        "p95": 18.1175,
+        "unit": "ms"
+    },
+    "engine": "algorithmic (CPU, single thread); audio = original oscillator synth",
+    "export_bundle": {
+        "max": 3759.0298,
+        "min": 1647.5552,
+        "n": 30,
+        "p50": 1694.8603,
+        "p95": 3750.1031,
+        "unit": "ms"
+    },
+    "memoryAtEnd": {
+        "peakWorkingSetMiB": 272.32421875,
+        "privateMiB": 4.56640625,
+        "workingSetMiB": 15.3671875
+    },
+    "memoryAtStart": {
+        "peakWorkingSetMiB": 12.703125,
+        "privateMiB": 2.7109375,
+        "workingSetMiB": 12.703125
+    },
+    "midi_reread": {
+        "max": 4.8845,
+        "min": 0.9056,
+        "n": 30,
+        "p50": 1.3495,
+        "p95": 2.4297,
+        "unit": "ms"
+    },
+    "notes_last_run": 6963,
+    "render_wav": {
+        "max": 5181.5857,
+        "min": 1498.2454,
+        "n": 30,
+        "p50": 1548.9699,
+        "p95": 3402.758,
+        "unit": "ms"
+    }
+}
+

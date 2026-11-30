@@ -1,0 +1,197 @@
+// MG-139 provider networking policy, hardened by MG-170 (canonical literals, mapped IPv6, IDN, local profiles,
+// resolution checks).
+#include "midigenesis/qt/netpolicy.h"
+
+#include <QHostInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QRegularExpression>
+#include <QSettings>
+
+namespace mg::qt {
+
+namespace {
+PolicyDecision refuse(const char* code, const QString& reason) { return {false, QString::fromLatin1(code), reason, {}}; }
+
+QString normaliseHost(QString h) {
+    h = h.toLower();
+    if (h.endsWith('.')) h.chop(1);
+    return h;
+}
+
+// Host names compared in ASCII-compatible (punycode) form so look-alike Unicode names never match.
+QString aceHost(const QString& h) {
+    const QByteArray ace = QUrl::toAce(h);
+    return normaliseHost(ace.isEmpty() ? h : QString::fromLatin1(ace));
+}
+
+bool isLoopbackHost(const QString& host) {
+    if (host == "localhost") return true;
+    QHostAddress a;
+    return a.setAddress(host) && a.isLoopback();
+}
+
+bool isMappedV4(const QHostAddress& a) {
+    if (a.protocol() != QAbstractSocket::IPv6Protocol) return false;
+    bool mapped = false;
+    (void)a.toIPv4Address(&mapped);
+    return mapped;
+}
+
+// Private, carrier-grade NAT, link-local, unique-local, unspecified and multicast literals are never remote providers.
+bool isNonPublicLiteral(const QHostAddress& a) {
+    if (a.isNull()) return false;
+    if (a.isLinkLocal() || a.isUniqueLocalUnicast() || a.isMulticast() || a.isPrivateUse()) return true;
+    if (a == QHostAddress(QHostAddress::AnyIPv4) || a == QHostAddress(QHostAddress::AnyIPv6)) return true;
+    if (a.protocol() == QAbstractSocket::IPv4Protocol) {
+        const quint32 v = a.toIPv4Address();
+        if ((v >> 24) == 10 || (v >> 20) == 0xAC1 || (v >> 16) == 0xC0A8) return true;  // 10/8, 172.16/12, 192.168/16
+        if ((v >> 22) == (0x64400000u >> 22)) return true;                              // 100.64/10
+        if ((v >> 16) == 0xA9FE) return true;                                           // 169.254/16
+        if (v == 0) return true;
+    }
+    return false;
+}
+
+// MG-170: the ranges a local profile may approve (RFC 1918 and IPv6 unique-local only).
+bool isPrivateLanLiteral(const QHostAddress& a) {
+    if (a.protocol() == QAbstractSocket::IPv4Protocol) {
+        const quint32 v = a.toIPv4Address();
+        return (v >> 24) == 10 || (v >> 20) == 0xAC1 || (v >> 16) == 0xC0A8;
+    }
+    return a.protocol() == QAbstractSocket::IPv6Protocol && !isMappedV4(a) && a.isUniqueLocalUnicast();
+}
+
+// The host exactly as written in the URL (lower-case, brackets and trailing dot removed).
+QString rawHostOf(const QString& raw) {
+    static const QRegularExpression re(QStringLiteral(R"(^[A-Za-z][A-Za-z0-9+.\-]*://(?:[^@/?#]*@)?(\[[^\]]*\]|[^:/?#]*))"));
+    const auto m = re.match(raw);
+    QString h = m.hasMatch() ? m.captured(1) : QString();
+    if (h.startsWith('[') && h.endsWith(']')) h = h.mid(1, h.size() - 2);
+    return normaliseHost(h);
+}
+}  // namespace
+
+bool isNonPublicAddress(const QHostAddress& a) { return a.isLoopback() || isMappedV4(a) || isNonPublicLiteral(a); }
+
+const std::vector<AllowlistEntry>& knownProviderEntries() {
+    static const std::vector<AllowlistEntry> k = {{"api.anthropic.com", 443, "Anthropic API (official)", true}};
+    return k;
+}
+
+QString networkModeName(NetworkMode m) {
+    switch (m) {
+        case NetworkMode::LocalOnly: return "local";
+        case NetworkMode::ApprovedRemote: return "remote";
+        default: return "offline";
+    }
+}
+
+PolicyDecision evaluateEndpoint(const QString& raw, const NetworkSettings& s) {
+    if (raw.size() > kMaxEndpointUrlLength) return refuse("net.too_long", QString("endpoint URL longer than %1 characters").arg(kMaxEndpointUrlLength));
+    const QUrl u(raw, QUrl::StrictMode);
+    if (raw.isEmpty() || !u.isValid() || u.host().isEmpty()) return refuse("net.bad_url", "endpoint URL is empty or invalid");
+    const QString scheme = u.scheme().toLower();
+    if (scheme != "http" && scheme != "https") return refuse("net.scheme", "only http(s) endpoints are supported");
+    if (s.mode == NetworkMode::Offline) return refuse("net.offline", "networking is off (offline mode); choose a network mode in the Models panel");
+    if (!u.userInfo().isEmpty()) return refuse("net.userinfo", "credentials in the URL are not allowed");
+    const QString host = aceHost(u.host());
+    const QString written = rawHostOf(raw);
+    // MG-170: IP literals must be written canonically (no integer, hex, octal, short or padded forms) and IPv4
+    // addresses embedded in IPv6 are refused, so no spelling of an address can surprise the policy.
+    QHostAddress lit;
+    const bool isLiteral = lit.setAddress(host);
+    if (isLiteral) {
+        if (written != host) return refuse("net.noncanonical_address", "IP addresses must be written in their canonical form");
+        if (isMappedV4(lit)) return refuse("net.mapped_address", "IPv4-mapped IPv6 addresses are not allowed");
+    } else if (written.contains('%')) {
+        return refuse("net.bad_url", "percent-encoded host names are not allowed");
+    }
+    if (isLoopbackHost(host)) return {true, "net.ok_loopback", "loopback endpoint on this machine", u};
+    const int port = u.port(scheme == "https" ? 443 : 80);
+    // MG-170: a private-network endpoint is allowed only when the user approved exactly this address and port.
+    if (isLiteral && isPrivateLanLiteral(lit)) {
+        for (const auto& p : s.localProfiles)
+            if (normaliseHost(p.host) == host && p.port == port)
+                return {true, "net.ok_local_profile", "approved local-network profile (" + p.label + ")", u};
+    }
+    if (s.mode == NetworkMode::LocalOnly)
+        return refuse("net.local_only", "local-only mode accepts loopback endpoints (127.0.0.1, ::1 or localhost) and approved local-network profiles only");
+    // Approved-remote: HTTPS to an exactly allowlisted host and port; no private or special-purpose IP literals.
+    if (scheme != "https") return refuse("net.scheme", "remote providers require HTTPS");
+    if (isLiteral && isNonPublicLiteral(lit)) return refuse("net.private_address", "private, link-local or special-purpose addresses are not allowed for remote providers");
+    bool hostListed = false;
+    for (const auto& e : s.allowlist) {
+        if (aceHost(e.host) != host) continue;
+        hostListed = true;
+        if (e.port == port) return {true, "net.ok_allowlisted", "allowlisted HTTPS provider (" + e.label + ")", u};
+    }
+    if (hostListed) return refuse("net.port", QString("port %1 is not allowlisted for %2").arg(port).arg(host));
+    return refuse("net.not_allowlisted", "host '" + host + "' is not in your provider allowlist");
+}
+
+HostResolver systemHostResolver() {
+    return [](const QString& host) { return QHostInfo::fromName(host).addresses(); };
+}
+
+PolicyDecision checkResolvedAddresses(const PolicyDecision& d, const QList<QHostAddress>& addresses) {
+    if (!d.allowed) return d;
+    QHostAddress lit;
+    if (lit.setAddress(d.url.host())) return d;  // literal: nothing to resolve
+    if (addresses.isEmpty()) return refuse("net.dns_failed", "the host name could not be resolved");
+    const bool loopbackName = d.code == "net.ok_loopback";
+    for (const auto& a : addresses) {
+        const bool bad = loopbackName ? !a.isLoopback() || isMappedV4(a) : isNonPublicAddress(a);
+        if (bad)
+            return refuse("net.resolved_private", loopbackName ? QStringLiteral("a loopback name resolved to an address outside this machine")
+                                                                : QStringLiteral("the host name resolved to a private or special-purpose address"));
+    }
+    return d;
+}
+
+NetworkSettings loadNetworkSettings(QSettings& st) {
+    NetworkSettings n;
+    const QString mode = st.value("network/mode").toString();
+    if (mode == "local") n.mode = NetworkMode::LocalOnly;
+    else if (mode == "remote") n.mode = NetworkMode::ApprovedRemote;
+    else if (!mode.isEmpty() && mode != "offline") return {};  // invalid -> offline, empty
+    const QByteArray raw = st.value("network/allowlist").toString().toUtf8();
+    if (!raw.isEmpty()) {
+        QJsonParseError pe;
+        const auto doc = QJsonDocument::fromJson(raw, &pe);
+        if (pe.error != QJsonParseError::NoError || !doc.isArray()) return {};
+        for (const auto& v : doc.array()) {
+            const auto o = v.toObject();
+            AllowlistEntry e{normaliseHost(o["host"].toString()), o["port"].toInt(443), o["label"].toString(), o["known"].toBool()};
+            if (e.host.isEmpty() || e.port < 1 || e.port > 65535) return {};
+            n.allowlist.push_back(e);
+        }
+    }
+    const QByteArray rawProfiles = st.value("network/localProfiles").toString().toUtf8();
+    if (!rawProfiles.isEmpty()) {
+        QJsonParseError pe;
+        const auto doc = QJsonDocument::fromJson(rawProfiles, &pe);
+        if (pe.error != QJsonParseError::NoError || !doc.isArray()) return {};
+        for (const auto& v : doc.array()) {
+            const auto o = v.toObject();
+            LocalProfile p{normaliseHost(o["host"].toString()), o["port"].toInt(0), o["label"].toString()};
+            if (p.host.isEmpty() || p.port < 1 || p.port > 65535) return {};
+            n.localProfiles.push_back(p);
+        }
+    }
+    return n;
+}
+
+void saveNetworkSettings(QSettings& st, const NetworkSettings& n) {
+    QJsonArray arr;
+    for (const auto& e : n.allowlist)
+        arr.append(QJsonObject{{"host", normaliseHost(e.host)}, {"port", e.port}, {"label", e.label}, {"known", e.known}});
+    QJsonArray profiles;
+    for (const auto& p : n.localProfiles) profiles.append(QJsonObject{{"host", normaliseHost(p.host)}, {"port", p.port}, {"label", p.label}});
+    st.setValue("network/mode", networkModeName(n.mode));
+    st.setValue("network/allowlist", QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
+    st.setValue("network/localProfiles", QString::fromUtf8(QJsonDocument(profiles).toJson(QJsonDocument::Compact)));
+}
+
+}  // namespace mg::qt

@@ -1,0 +1,41 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/src/CMakeLists.txt
+  json.cpp
+  project.cpp
+  random.cpp
+  score.cpp
+  time.cpp
+  validate.cpp
+  smf.cpp
+  harmony.cpp
+  scales_chords.cpp
+  voice_counterpoint_instruments.cpp
+  catalog.cpp
+  math_engines.cpp
+  melody.cpp
+  rhythm_arrangement.cpp
+  song.cpp
+  ai.cpp
+  analysis.cpp
+  listening.cpp
+  evolution.cpp
+  lab.cpp
+  Generating Code...
+  Compiling...
+  audio.cpp
+  package.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  main.cpp
+  main.cpp
+  catalog_tool.cpp
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\src\Debug\midigenesis.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  Building Custom Rule C:/GIT/MidiGenesis/CMakeLists.txt

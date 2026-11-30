@@ -1,0 +1,32 @@
+﻿revision 8e2c2badde987232f214315d8f2f52d53a29b104 + working tree (MG-268 red phase: tests, declarations and phrase-helper refactor before implementation)
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  metric_development.cpp
+  metric_form.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_voice.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a44911bbfdb06deb1/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_expressive
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a44911bbfdb06deb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a44911bbfdb06deb1/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_expressive.cpp
+  Generating Code...
+test_metric_expressive.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::computeExpressiveDescriptors(struct mg::Composition const &)" (?computeExpressiveDescriptors@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricExpressive::registered(void)" (?registered@TestMetricExpressive@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_expressive.vcxproj]
+mg_core.lib(metric_registry.obj) : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricSpec,class std::allocator<struct mg::analysis::MetricSpec> > __cdecl mg::analysis::detail::expressiveSpecs(void)" (?expressiveSpecs@detail@analysis@mg@@YA?AV?$vector@UMetricSpec@analysis@mg@@V?$allocator@UMetricSpec@analysis@mg@@@std@@@std@@XZ) referenced in function "class std::vector<struct mg::analysis::MetricSpec,class std::allocator<struct mg::analysis::MetricSpec> > __cdecl mg::analysis::`anonymous namespace'::buildRegistry(void)" (?buildRegistry@?A0xeea8872a@analysis@mg@@YA?AV?$vector@UMetricSpec@analysis@mg@@V?$allocator@UMetricSpec@analysis@mg@@@std@@@std@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_expressive.vcxproj]
+mg_core.lib(metric_registry.obj) : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::detail::computeExpressiveMetrics(struct mg::Composition const &)" (?computeExpressiveMetrics@detail@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@3@@Z) referenced in function "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::computeExtendedMetrics(struct mg::Composition const &)" (?computeExtendedMetrics@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@2@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_expressive.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\Debug\test_metric_expressive.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_expressive.vcxproj]
+
+exit code: 1

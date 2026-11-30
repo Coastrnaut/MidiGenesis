@@ -1,0 +1,10 @@
+2026-11-30T06:51:43.8280346Z transportPreview                         exit=0
+2026-11-30T06:51:44.1494618Z accessibilitySmoke                       exit=1
+2026-11-30T06:51:44.1544551Z ********* Start testing of TestStudio *********
+2026-11-30T06:51:44.1545673Z Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-llp64 shared (dynamic) debug build; by MSVC 2022), windows server2022
+2026-11-30T06:51:44.1546715Z PASS   : TestStudio::initTestCase()
+2026-11-30T06:51:44.1547259Z QWARN  : TestStudio::accessibilitySmoke() QFontDatabase: Cannot find font directory D:/a/MidiGenesis/Qt/6.8.3/msvc2022_64/lib/fonts.
+2026-11-30T06:51:44.1548646Z Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+2026-11-30T06:51:44.1549191Z FAIL!  : TestStudio::accessibilitySmoke() '!name.isEmpty()' returned FALSE. (QTableCornerButton )
+2026-11-30T06:51:44.1549524Z D:\a\MidiGenesis\MidiGenesis\tests\gui\test_studio.cpp(418) : failure location
+2026-11-30T06:51:44.1549847Z PASS   : TestStudio::cleanupTestCase()

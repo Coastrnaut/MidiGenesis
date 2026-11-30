@@ -1,0 +1,89 @@
+Test project C:/GIT/MidiGenesis/build/windows-msvc
+      Start  1: core.standalone
+ 1/43 Test  #1: core.standalone ..................   Passed    0.02 sec
+      Start  2: cli.version
+ 2/43 Test  #2: cli.version ......................   Passed    0.02 sec
+      Start  3: cli.usage_exit_code
+ 3/43 Test  #3: cli.usage_exit_code ..............   Passed    0.00 sec
+      Start  4: test_ai
+ 4/43 Test  #4: test_ai ..........................   Passed    0.04 sec
+      Start  5: test_analysis
+ 5/43 Test  #5: test_analysis ....................   Passed    0.12 sec
+      Start  6: test_audio_listening
+ 6/43 Test  #6: test_audio_listening .............   Passed    0.06 sec
+      Start  7: test_catalog
+ 7/43 Test  #7: test_catalog .....................   Passed    0.05 sec
+      Start  8: test_core_model
+ 8/43 Test  #8: test_core_model ..................   Passed    0.03 sec
+      Start  9: test_edit
+ 9/43 Test  #9: test_edit ........................   Passed    0.03 sec
+      Start 10: test_evolution
+10/43 Test #10: test_evolution ...................   Passed    0.39 sec
+      Start 11: test_export
+11/43 Test #11: test_export ......................   Passed    1.01 sec
+      Start 12: test_generators
+12/43 Test #12: test_generators ..................   Passed    0.04 sec
+      Start 13: test_lab
+13/43 Test #13: test_lab .........................   Passed    0.06 sec
+      Start 14: test_math
+14/43 Test #14: test_math ........................   Passed    0.03 sec
+      Start 15: test_midi
+15/43 Test #15: test_midi ........................   Passed    0.05 sec
+      Start 16: test_project
+16/43 Test #16: test_project .....................   Passed    0.05 sec
+      Start 17: test_song
+17/43 Test #17: test_song ........................   Passed    0.10 sec
+      Start 18: test_theory
+18/43 Test #18: test_theory ......................   Passed    0.03 sec
+      Start 19: test_extensions
+19/43 Test #19: test_extensions ..................   Passed    0.08 sec
+      Start 20: test_llm_client
+20/43 Test #20: test_llm_client ..................   Passed    3.37 sec
+      Start 21: test_playback_library
+21/43 Test #21: test_playback_library ............   Passed    0.41 sec
+      Start 22: test_sandbox
+22/43 Test #22: test_sandbox .....................   Passed    8.38 sec
+      Start 23: test_worker_host
+23/43 Test #23: test_worker_host .................   Passed    0.94 sec
+      Start 24: test_studio
+24/43 Test #24: test_studio ......................   Passed    1.02 sec
+      Start 25: studio.startup
+25/43 Test #25: studio.startup ...................   Passed    0.38 sec
+      Start 26: policy.qt_abi
+26/43 Test #26: policy.qt_abi ....................   Passed    0.02 sec
+      Start 27: policy.repo_hygiene
+27/43 Test #27: policy.repo_hygiene ..............   Passed    0.16 sec
+      Start 28: governance.ledger_validator
+28/43 Test #28: governance.ledger_validator ......   Passed    2.01 sec
+      Start 30: oracle.rng_reference
+30/43 Test #30: oracle.rng_reference .............   Passed    0.02 sec
+      Start 31: oracle.export_bundle
+31/43 Test #31: oracle.export_bundle .............   Passed    0.06 sec
+      Start 32: cli.generate
+32/43 Test #32: cli.generate .....................   Passed    0.03 sec
+      Start 33: cli.validate_generated
+33/43 Test #33: cli.validate_generated ...........   Passed    0.01 sec
+      Start 34: cli.analyze
+34/43 Test #34: cli.analyze ......................   Passed    0.04 sec
+      Start 35: cli.render
+35/43 Test #35: cli.render .......................   Passed    1.51 sec
+      Start 36: cli.export
+36/43 Test #36: cli.export .......................   Passed    1.66 sec
+      Start 37: cli.reproduce
+37/43 Test #37: cli.reproduce ....................   Passed    0.02 sec
+      Start 38: cli.catalog
+38/43 Test #38: cli.catalog ......................   Passed    0.01 sec
+      Start 39: cli.prompt
+39/43 Test #39: cli.prompt .......................   Passed    0.01 sec
+      Start 40: cli.batch
+40/43 Test #40: cli.batch ........................   Passed    0.04 sec
+      Start 41: cli.bad_preset
+41/43 Test #41: cli.bad_preset ...................   Passed    0.01 sec
+      Start 42: cli.missing_file
+42/43 Test #42: cli.missing_file .................   Passed    0.01 sec
+      Start 43: oracle.cli_bundle
+43/43 Test #43: oracle.cli_bundle ................   Passed    0.10 sec
+
+100% tests passed out of 43
+
+Total Test time (real) =  23.43 sec

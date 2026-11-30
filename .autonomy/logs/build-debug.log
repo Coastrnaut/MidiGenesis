@@ -1,0 +1,87 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  -- GLOB mismatch!
+  The following files were added:
+    +C:/GIT/MidiGenesis/include/midigenesis/core/fs.h
+  1>Checking Build System
+  CMake is re-running because C:/GIT/MidiGenesis/build/windows-msvc/CMakeFiles/generate.stamp is out-of-date.
+    the file 'C:/GIT/MidiGenesis/build/windows-msvc/CMakeFiles/cmake.verify_globs'
+    is newer than 'C:/GIT/MidiGenesis/build/windows-msvc/CMakeFiles/generate.stamp.depend'
+    result='-1'
+  -- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+  -- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+  -- Configuring done (0.2s)
+  -- Generating done (1.2s)
+  -- Build files have been written to: C:/GIT/MidiGenesis/build/windows-msvc
+  1>Automatic MOC and UIC for target mg_core
+  project.cpp
+  random.cpp
+  smf.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/src/qt/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/src/CMakeLists.txt
+  1>Automatic MOC and UIC for target core_standalone_check
+  1>Automatic MOC and UIC for target test_project
+  1>Automatic MOC and UIC for target test_core_model
+  1>Automatic MOC and UIC for target test_midi
+  1>Automatic MOC and UIC for target midigenesis
+  1>Automatic MOC and UIC for target mg_qtsupport
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/src/qt/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/src/qt/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  main.cpp
+  mocs_compilation_Debug.cpp
+  main.cpp
+  mocs_compilation_Debug.cpp
+  version.cpp
+  Generating Code...
+  Generating Code...
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\core_standalone_check.exe
+  Generating Code...
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis.exe
+  Building Custom Rule C:/GIT/MidiGenesis/src/gui/CMakeLists.txt
+  1>Automatic MOC and UIC for target mg_gui
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/src/gui/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_project.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/src/gui/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_core_model.cpp
+  mocs_compilation_Debug.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_midi.cpp
+  mainwindow.cpp
+  Generating Code...
+  Generating Code...
+  test_project.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_project.exe
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_core_model.exe
+  Generating Code...
+  Generating Code...
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_midi.exe
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\gui\Debug\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/src/gui/CMakeLists.txt
+  1>Automatic MOC and UIC for target midigenesis_studio
+  Building Custom Rule C:/GIT/MidiGenesis/src/gui/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/src/gui/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  main.cpp
+  Generating Code...
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis_studio.exe
+  Building Custom Rule C:/GIT/MidiGenesis/CMakeLists.txt

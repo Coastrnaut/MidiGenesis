@@ -1,0 +1,93 @@
+﻿# command: cmake --build --preset windows-msvc-release -j 24
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\sample_extension.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\adversarial_worker.exe
+  semantic.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  1>Automatic MOC and UIC for target mgl_core_check
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\core_standalone_check.exe
+  1>
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_midi.exe
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_core_model.exe
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_audio_listening.exe
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_theory.exe
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_catalog.exe
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_edit.exe
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_generators.exe
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_lab.exe
+  test_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_export.exe
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_visual.exe
+  1>
+  1>
+  1>
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_campaign.exe
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_evolution.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\midigenesis.exe
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_analysis.exe
+  1>
+  mgl_check.cpp
+  1>Automatic MOC and UIC for target test_mgl_semantic
+  1>
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\src\gui\Release\mg_gui.lib
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_ai.exe
+  1>
+  1>
+  1>
+  1>
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_extensions.exe
+  1>
+  1>
+  test_mgl_lexer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_mgl_lexer.exe
+  1>
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\catalog_tool.exe
+  test_mgl_parser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_mgl_parser.exe
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_sandbox.exe
+  test_mgl_ast.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_mgl_ast.exe
+  test_math.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_math.exe
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\bench_tool.exe
+  1>
+  test_security.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_security.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_worker_host.exe
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_llm_client.exe
+  1>
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_studio.exe
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_playback_library.exe
+  test_project.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_project.exe
+  test_song.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_song.exe
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\midigenesis_studio.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\mgl_core_check.exe
+  test_mgl_semantic.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_mgl_semantic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Release\test_mgl_semantic.exe
+# exit code: 0

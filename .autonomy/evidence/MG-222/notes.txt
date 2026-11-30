@@ -1,0 +1,10 @@
+﻿MG-222 constrained melody search - gate evidence notes
+base revision: 3d853a4cc524c836559a03f33bcaeefeabcf94a7 (feature changes uncommitted at run time; committed as feat(mg-222))
+host: DESKTOP Windows; MSVC + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing melody_search.h)
+debug: debug-build.log exit 0; debug-ctest.log 58/59 pass
+release: release-build.log exit 0; release-ctest.log 58/59 pass
+core (Qt-free): core-build.log exit 0; core-ctest.log 30/30 pass
+only failure: test_studio modelManagerNoNetworkAndGating asserts engineCount()==118 (tests/gui/test_studio.cpp:316); registry now truthfully holds 125. tests/gui is outside this feature's write scope; integration owner must update the expected count. Not masked.
+baseline: tests/fixtures/catalog_baseline_118.json (frozen copy of pre-change docs/catalog/fixtures.json, git blob 27d23afb) - 118/118 fingerprints unchanged (test_melody_search::baselineFingerprintsUnchanged, test_catalog)
+checklists: requirements.md 16/16; search.md reviewer-owned 0/21 reviewed (autonomous run, proceeded under standing instruction)

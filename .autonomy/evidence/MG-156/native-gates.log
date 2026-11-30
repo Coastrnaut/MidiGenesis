@@ -1,0 +1,9 @@
+﻿# MG-156 native gates  utc=2026-11-30T08:32:37Z  base_revision=4332a781c6c2ba2688c775a1d5dee6c96fc23306 (working tree includes the feature changes)
+configure-debug exit=0 sha256=5882fc74dd459b80f2dadcfd7f8a1671e7aa7c81252f8bc4ea09858676c032dc 
+build-debug exit=0 sha256=20ba919d20cebe2dea98ee1e96e0c9dcf005371cd32b7263ecf23f5c5a2a784d 
+ctest-debug exit=0 sha256=dc985d88cb1b6ad53ecb890c0fb0a0f67c6a17e4938a685d18ffa0dfa77d5e82 100% tests passed out of 97
+build-release exit=0 sha256=6b61459eb8f2138ef17447362eadc4ae01f08acf6a463dfab217ed1ddab9d5f3 
+ctest-release exit=0 sha256=1a1a7702d0a441220c46b815fbfe3a7391b27e9e5a3cdf39571dd3089cde2e0b 100% tests passed out of 97
+configure-core exit=0 sha256=d7753ae884a8a97d6a5b47422c79824ebd3644151700dc3a500359ad257d28f2 
+build-core exit=0 sha256=260b94fc9c5c8e456d7b907444cbe6c94066ce1453e3633b56392e6e1d6ccb96 
+ctest-core exit=0 sha256=15bc1ef79286d4b52eaa40e8c31caf43dcd4602cd71172009616c4dd4055c810 100% tests passed out of 46

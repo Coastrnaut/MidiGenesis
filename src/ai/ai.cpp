@@ -1,0 +1,512 @@
+// Optional AI layer core contracts (MG-061, MG-064..MG-067, MG-069, MG-076).
+#include "midigenesis/ai/ai.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <regex>
+#include <set>
+#include <sstream>
+
+#include "midigenesis/core/validate.h"
+
+namespace mg::ai {
+
+using theory::pc;
+
+namespace {
+std::string lower(std::string s) { for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c))); return s; }
+bool engineIdValid(const std::string& e) {
+    if (e.empty() || e.size() > 64) return false;
+    for (char c : e) if (!(std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == ':' || c == '-' || c == '.')) return false;
+    if (e.rfind("llm:", 0) == 0 || e.rfind("neural:", 0) == 0) return true;
+    return gen::GeneratorRegistry::builtin().contains(e);
+}
+// Extract the first balanced JSON object from free text (models often wrap JSON in prose or code fences).
+std::optional<std::string> firstJsonObject(const std::string& s) {
+    std::size_t start = s.find('{');
+    while (start != std::string::npos) {
+        int depth = 0;
+        bool inStr = false, esc = false;
+        for (std::size_t i = start; i < s.size(); ++i) {
+            char c = s[i];
+            if (inStr) { if (esc) esc = false; else if (c == '\\') esc = true; else if (c == '"') inStr = false; continue; }
+            if (c == '"') inStr = true;
+            else if (c == '{') ++depth;
+            else if (c == '}' && --depth == 0) return s.substr(start, i - start + 1);
+        }
+        start = s.find('{', start + 1);
+    }
+    return std::nullopt;
+}
+}  // namespace
+
+// ---------------- MG-061 ----------------
+int SongPlan::totalBars() const { int b = 0; for (const auto& s : sections) b += s.bars; return b; }
+
+Json planToJson(const SongPlan& p) {
+    Json j = Json::object();
+    j["title"] = p.title;
+    j["genre"] = p.genre;
+    j["tempo"] = p.tempo;
+    Json key = Json::object(); key["tonic"] = p.key.tonic; key["scale"] = p.key.scale; j["key"] = key;
+    j["meter"] = Json(JsonArray{Json(p.meterNumerator), Json(p.meterDenominator)});
+    j["mood"] = p.mood;
+    Json th = Json::array(); for (const auto& t : p.themes) th.push(t); j["themes"] = th;
+    Json secs = Json::array();
+    for (const auto& s : p.sections) {
+        Json e = Json::object(); e["label"] = s.label; e["type"] = s.type; e["bars"] = s.bars; e["energy"] = s.energy;
+        if (!s.harmony.empty()) e["harmony"] = s.harmony;
+        secs.push(e);
+    }
+    j["sections"] = secs;
+    Json tr = Json::array();
+    for (const auto& t : p.tracks) {
+        Json e = Json::object(); e["role"] = roleName(t.role); e["engine"] = t.engine;
+        if (!t.instrument.empty()) e["instrument"] = t.instrument;
+        if (!t.notes.empty()) e["notes"] = t.notes;
+        tr.push(e);
+    }
+    j["tracks"] = tr;
+    j["provenance"] = p.provenance;
+    return j;
+}
+
+Result<SongPlan> planFromJson(const Json& j) {
+    using R = Result<SongPlan>;
+    if (!j.isObject()) return R::fail("plan.not_object", "plan must be a JSON object");
+    SongPlan p;
+    if (!j["title"].isString()) return R::fail("plan.title", "title must be a string");
+    p.title = j["title"].asString().substr(0, 200);
+    if (!j["genre"].isString() || !gen::findPreset(j["genre"].asString())) return R::fail("plan.genre", "genre must be a known preset id");
+    p.genre = j["genre"].asString();
+    if (!j["tempo"].isNumber() || j["tempo"].asDouble() < 40 || j["tempo"].asDouble() > 200) return R::fail("plan.tempo", "tempo must be 40..200");
+    p.tempo = j["tempo"].asDouble();
+    const Json& key = j["key"];
+    if (!key["tonic"].isInt() || key["tonic"].asInt() < 0 || key["tonic"].asInt() > 11 || !key["scale"].isString() || !theory::findScale(key["scale"].asString()))
+        return R::fail("plan.key", "key needs tonic 0..11 and a known scale");
+    p.key = {static_cast<int>(key["tonic"].asInt()), key["scale"].asString()};
+    if (j.contains("meter")) {
+        const auto& m = j["meter"].asArray();
+        if (m.size() != 2 || !m[0].isInt() || !m[1].isInt()) return R::fail("plan.meter", "meter must be [numerator, denominator]");
+        int n = static_cast<int>(m[0].asInt()), d = static_cast<int>(m[1].asInt());
+        if (n < 1 || n > 16 || (d != 2 && d != 4 && d != 8 && d != 16)) return R::fail("plan.meter", "unsupported meter");
+        p.meterNumerator = n; p.meterDenominator = d;
+    }
+    p.mood = j["mood"].asString().substr(0, 100);
+    for (const auto& t : j["themes"].asArray()) if (t.isString()) p.themes.push_back(t.asString().substr(0, 200));
+    const auto& secs = j["sections"].asArray();
+    if (secs.empty() || secs.size() > 64) return R::fail("plan.sections", "1..64 sections required");
+    for (const auto& s : secs) {
+        PlanSection ps;
+        if (!s["label"].isString() || s["label"].asString().empty() || s["label"].asString().size() > 64) return R::fail("plan.section", "section label required");
+        ps.label = s["label"].asString();
+        ps.type = s["type"].asString(ps.label);
+        if (!s["bars"].isInt() || s["bars"].asInt() < 1 || s["bars"].asInt() > 512) return R::fail("plan.section", "section bars must be 1..512");
+        ps.bars = static_cast<int>(s["bars"].asInt());
+        double e = s["energy"].asDouble(0.5);
+        if (!(e >= 0 && e <= 1)) return R::fail("plan.section", "section energy must be 0..1");
+        ps.energy = e;
+        ps.harmony = s["harmony"].asString().substr(0, 400);
+        p.sections.push_back(ps);
+    }
+    if (p.totalBars() > 2048) return R::fail("plan.too_long", "plan exceeds 2048 bars");
+    const auto& tracks = j["tracks"].asArray();
+    if (tracks.empty() || tracks.size() > 16) return R::fail("plan.tracks", "1..16 tracks required");
+    for (const auto& t : tracks) {
+        TrackPlan tp;
+        auto role = roleFromName(t["role"].asString());
+        if (!role) return R::fail("plan.track", "unknown track role '" + t["role"].asString() + "'");
+        tp.role = role.value();
+        tp.engine = t["engine"].asString();
+        if (!engineIdValid(tp.engine)) return R::fail("plan.engine", "unknown or unsafe engine id '" + tp.engine + "'");
+        tp.instrument = t["instrument"].asString();
+        if (!tp.instrument.empty() && !theory::findInstrument(tp.instrument)) return R::fail("plan.instrument", "unknown instrument '" + tp.instrument + "'");
+        tp.notes = t["notes"].asString().substr(0, 400);
+        p.tracks.push_back(tp);
+    }
+    p.provenance = j["provenance"].asString();
+    return p;
+}
+
+Result<SongPlan> planFromText(const std::string& text) {
+    auto obj = firstJsonObject(text);
+    if (!obj) return Result<SongPlan>::fail("plan.no_json", "response contains no JSON object");
+    Json::Limits lim; lim.maxBytes = 256 * 1024; lim.maxDepth = 16;
+    auto j = Json::parse(*obj, lim);
+    if (!j) return Result<SongPlan>::fail("plan.bad_json", j.error().message);
+    return planFromJson(j.value());
+}
+
+ProviderResponse MockProvider::complete(const std::string&, const std::string& user) {
+    ++calls_;
+    lastUser_ = user;
+    if (responses_.empty()) return {"", "mock", false, "no scripted response"};
+    return {responses_[static_cast<std::size_t>(std::min<int>(calls_, static_cast<int>(responses_.size())) - 1)], "mock", true, ""};
+}
+
+std::string planSystemPrompt() {
+    std::string presets;
+    for (const auto& p : gen::genrePresets()) presets += (presets.empty() ? "" : ", ") + p.id;
+    return "You plan original music for a local MIDI composition engine. Reply with ONE JSON object only, no prose. Schema: "
+           "{\"title\":string,\"genre\":one of [" + presets + "],\"tempo\":40-200,\"key\":{\"tonic\":0-11,\"scale\":\"major\"|\"minor\"|mode},"
+           "\"meter\":[n,d],\"mood\":string,\"themes\":[string],\"sections\":[{\"label\":string,\"type\":string,\"bars\":1-512,\"energy\":0-1}],"
+           "\"tracks\":[{\"role\":drums|bass|piano|lead|pad|strings|arpeggio|guitar|winds|brass|chords,\"engine\":catalog strategy id}]}. "
+           "Never imitate named artists or reproduce existing songs.";
+}
+
+Result<SongPlan> requestPlan(PlanProvider& provider, const std::string& prompt, int maxAttempts, RetryReport* report) {
+    RetryReport local;
+    RetryReport& rep = report ? *report : local;
+    std::string lastError;
+    for (int a = 1; a <= std::max(1, maxAttempts); ++a) {
+        rep.attempts = a;
+        std::string user = prompt;
+        if (!lastError.empty()) user += "\n\nYour previous reply was rejected (" + lastError + "). Reply with valid JSON only.";
+        auto resp = provider.complete(planSystemPrompt(), user);
+        if (!resp.ok) { lastError = "provider error: " + resp.error; rep.failures.push_back(lastError); continue; }
+        auto plan = planFromText(resp.text);
+        if (!plan) { lastError = plan.error().message; rep.failures.push_back(lastError); continue; }
+        SongPlan p = plan.value();
+        p.provenance = provider.isMock() ? "mock" : "llm:" + resp.model + "@" + provider.name();
+        return p;
+    }
+    return Result<SongPlan>::fail("plan.retries_exhausted", "no valid plan after " + std::to_string(rep.attempts) + " attempts: " + lastError);
+}
+
+Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed, FallbackReport* report) {
+    FallbackReport local;
+    FallbackReport& rep = report ? *report : local;
+    ConstraintSet c = compilePrompt(prompt);
+    if (provider) {
+        auto p = requestPlan(*provider, prompt, maxAttempts, &rep.retries);
+        if (p) { rep.usedProvider = true; rep.note = "plan from " + p.value().provenance; return p; }
+        rep.note = "provider failed (" + p.error().message + "); algorithmic fallback";
+    } else {
+        rep.note = "no provider configured; algorithmic planner";
+    }
+    return planFromConstraints(c, seed);
+}
+
+// ---------------- MG-064 ----------------
+ConstraintSet compilePrompt(const std::string& prompt) {
+    ConstraintSet c;
+    std::string s = lower(prompt);
+    if (s.empty()) return c;
+    const std::vector<std::pair<std::string, std::string>> genres = {
+        {"progressive trance", "progressive_trance"}, {"progressive rock", "progressive_rock"}, {"prog rock", "progressive_rock"}, {"piano solo", "piano_solo"},
+        {"solo piano", "piano_solo"}, {"synthwave", "synthwave"}, {"retrowave", "synthwave"}, {"trance", "progressive_trance"}, {"techno", "techno"},
+        {"ambient", "ambient"}, {"orchestral", "classical"}, {"classical", "classical"}, {"cinematic", "cinematic"}, {"film score", "cinematic"},
+        {"jazz", "jazz"}, {"rock", "progressive_rock"}, {"experimental", "experimental"}};
+    std::size_t bestPos = std::string::npos;
+    for (const auto& [kw, id] : genres) {
+        auto pos = s.find(kw);
+        if (pos != std::string::npos && (bestPos == std::string::npos || pos < bestPos)) { bestPos = pos; c.genre = id; }
+    }
+    if (c.genre) c.explicitChoices.push_back("genre=" + *c.genre);
+    std::smatch m;
+    if (std::regex_search(s, m, std::regex(R"((\d{2,3}(?:\.\d+)?)\s*bpm)"))) { c.tempo = std::stod(m[1]); c.explicitChoices.push_back("tempo"); }
+    // keys
+    std::regex keyRe(R"(\b([a-g])\s*(#|sharp|b|flat)?\s*(major|minor|dorian|phrygian|lydian|mixolydian|aeolian|locrian)\b)");
+    std::vector<KeySignature> keys;
+    for (auto it = std::sregex_iterator(s.begin(), s.end(), keyRe); it != std::sregex_iterator(); ++it) {
+        std::string note(1, static_cast<char>(std::toupper(static_cast<unsigned char>((*it)[1].str()[0]))));
+        std::string acc = (*it)[2].str();
+        if (acc == "#" || acc == "sharp") note += "#";
+        else if (acc == "b" || acc == "flat") note += "b";
+        auto p = theory::pitchClassFromName(note);
+        if (p) keys.push_back({p.value(), (*it)[3].str()});
+    }
+    if (!keys.empty()) { c.key = keys.front(); c.explicitChoices.push_back("key"); }
+    if (keys.size() > 1) c.conflicts.push_back("several keys requested; using the first (" + theory::spellPitchClass(keys[0].tonic, false) + " " + keys[0].scale + ")");
+    if (std::regex_search(s, m, std::regex(R"((\d+(?:\.\d+)?)\s*(?:minutes|minute|mins|min)\b)"))) c.durationSeconds = std::stod(m[1]) * 60.0;
+    else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) c.durationSeconds = std::stod(m[1]);
+    if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2]));
+    else if (s.find("waltz") != std::string::npos) c.meter = std::make_pair(3, 4);
+    const std::vector<std::pair<std::string, TrackRole>> inst = {
+        {"piano", TrackRole::Piano}, {"keys", TrackRole::Piano}, {"strings", TrackRole::Strings}, {"arpeggio", TrackRole::Arpeggio}, {"arp", TrackRole::Arpeggio},
+        {"bass", TrackRole::Bass}, {"drum", TrackRole::Drums}, {"percussion", TrackRole::Drums}, {"pad", TrackRole::Pad}, {"lead", TrackRole::Lead},
+        {"guitar", TrackRole::Guitar}, {"brass", TrackRole::Brass}, {"trumpet", TrackRole::Brass}, {"horn", TrackRole::Brass}, {"flute", TrackRole::Winds},
+        {"woodwind", TrackRole::Winds}, {"chords", TrackRole::Chords}};
+    for (const auto& [kw, role] : inst)
+        if (s.find(kw) != std::string::npos && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end()) c.instruments.push_back(role);
+    for (const char* mood : {"dark", "bright", "happy", "sad", "calm", "energetic", "melancholic", "uplifting", "tense", "dreamy", "nostalgic", "epic"})
+        if (s.find(mood) != std::string::npos) { c.mood = mood; break; }
+    if (s.find("experimental") != std::string::npos || s.find("adventurous") != std::string::npos || s.find("wild") != std::string::npos) c.creativity = 0.85;
+    if (s.find("conservative") != std::string::npos || s.find("traditional") != std::string::npos) c.creativity = 0.2;
+    if (s.find("very complex") != std::string::npos) c.complexity = 0.9;
+    else if (s.find("complex") != std::string::npos) c.complexity = 0.8;
+    else if (s.find("simple") != std::string::npos) c.complexity = 0.2;
+    if (c.genre && c.tempo) {
+        auto p = gen::findPreset(*c.genre);
+        if (p && (*c.tempo < p.value().tempoMin * 0.9 || *c.tempo > p.value().tempoMax * 1.1))
+            c.conflicts.push_back("tempo " + std::to_string(static_cast<int>(*c.tempo)) + " BPM is unusual for " + *c.genre + " (" +
+                                  std::to_string(static_cast<int>(p.value().tempoMin)) + "-" + std::to_string(static_cast<int>(p.value().tempoMax)) + "); explicit choice kept");
+    }
+    if (c.mood && *c.mood == "calm" && c.tempo && *c.tempo > 150) c.conflicts.push_back("calm mood requested with a fast tempo");
+    if (c.tempo && (*c.tempo < 40 || *c.tempo > 200)) c.conflicts.push_back("tempo outside 40-200 BPM");
+    return c;
+}
+
+// ---------------- MG-065 ----------------
+namespace {
+std::string defaultStrategyFor(TrackRole r) {
+    switch (r) {
+        case TrackRole::Drums: return "drums_rock";
+        case TrackRole::Bass: return "bass_root_fifth";
+        case TrackRole::Piano: case TrackRole::Chords: return "comp_block";
+        case TrackRole::Pad: return "pad_voice_led";
+        case TrackRole::Strings: return "pad_voice_led";
+        case TrackRole::Arpeggio: return "arp_up";
+        case TrackRole::Guitar: return "comp_broken";
+        case TrackRole::Brass: return "comp_block";
+        case TrackRole::Winds: return "contour_arch";
+        default: return "contour_arch";
+    }
+}
+}  // namespace
+
+Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed) {
+    std::string genre = c.genre.value_or("progressive_trance");
+    auto presetR = gen::findPreset(genre);
+    if (!presetR) return presetR.error();
+    const auto& preset = presetR.value();
+    SongPlan p;
+    p.title = "Untitled";
+    p.genre = genre;
+    p.tempo = std::clamp(c.tempo.value_or(preset.tempoDefault), 40.0, 200.0);
+    p.key = c.key.value_or(preset.defaultKey);
+    if (c.meter) { p.meterNumerator = c.meter->first; p.meterDenominator = c.meter->second; }
+    p.mood = c.mood.value_or("");
+    auto form = gen::formTemplate(preset.form).value();
+    int templateBars = 0;
+    for (auto& f : form) templateBars += f.bars;
+    int target = templateBars;
+    if (c.durationSeconds) {
+        double beatsPerBar = p.meterNumerator * 4.0 / p.meterDenominator;
+        target = std::max(static_cast<int>(form.size()), static_cast<int>(std::lround(*c.durationSeconds * p.tempo / 60.0 / beatsPerBar)));
+    }
+    int assigned = 0;
+    for (std::size_t i = 0; i < form.size(); ++i) {
+        int bars = i + 1 == form.size() ? target - assigned : std::max(1, static_cast<int>(std::lround(double(form[i].bars) * target / templateBars)));
+        if (i + 1 < form.size() && assigned + bars > target - static_cast<int>(form.size() - i - 1)) bars = std::max(1, target - assigned - static_cast<int>(form.size() - i - 1));
+        assigned += bars;
+        p.sections.push_back({form[i].label, form[i].type, std::max(1, bars), form[i].energy, ""});
+    }
+    std::set<TrackRole> wanted(c.instruments.begin(), c.instruments.end());
+    for (const auto& rs : preset.roles)
+        if (wanted.empty() || wanted.count(rs.role) || rs.role == TrackRole::Drums || rs.role == TrackRole::Bass || rs.role == TrackRole::Lead || rs.role == TrackRole::Pad)
+            p.tracks.push_back({rs.role, rs.strategy, rs.instrument, ""});
+    for (TrackRole r : c.instruments)
+        if (std::none_of(p.tracks.begin(), p.tracks.end(), [&](const TrackPlan& t) { return t.role == r; })) p.tracks.push_back({r, defaultStrategyFor(r), "", "added from prompt"});
+    p.themes = {"main theme: seed-derived 6-note motif recurring in high-energy sections (seed " + std::to_string(seed) + ")"};
+    if (c.creativity > 0.7) p.themes.push_back("adventurous variation: wider transformations");
+    p.provenance = "algorithmic";
+    return p;
+}
+
+gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed) {
+    gen::ComposeRequest r;
+    r.title = p.title;
+    r.preset = p.genre;
+    r.tempo = p.tempo;
+    r.key = p.key;
+    r.meterNumerator = p.meterNumerator;
+    r.meterDenominator = p.meterDenominator;
+    for (const auto& s : p.sections) r.sections.push_back({s.label, s.type, s.bars, s.energy});
+    for (const auto& t : p.tracks) {
+        r.roles.push_back(t.role);
+        if (gen::GeneratorRegistry::builtin().contains(t.engine)) r.strategyOverride[t.role] = t.engine;
+    }
+    r.seed = seed;
+    return r;
+}
+
+std::vector<PhraseRequest> phraseRequests(const SongPlan& p) {
+    std::vector<PhraseRequest> out;
+    for (std::size_t ti = 0; ti < p.tracks.size(); ++ti) {
+        int bar = 0;
+        for (std::size_t si = 0; si < p.sections.size(); ++si) {
+            const auto& s = p.sections[si];
+            out.push_back({static_cast<int>(ti), static_cast<int>(si), bar, s.bars, p.tracks[ti].role,
+                           roleName(p.tracks[ti].role) + " for " + s.type + " at energy " + std::to_string(s.energy).substr(0, 4)});
+            bar += s.bars;
+        }
+    }
+    return out;
+}
+
+// ---------------- MG-066 ----------------
+Result<PhraseValidation> parsePhraseJson(const std::string& text, const PhraseRequest& req, const TimeMap& tm, int low, int high) {
+    using R = Result<PhraseValidation>;
+    auto obj = firstJsonObject(text);
+    if (!obj) return R::fail("phrase.no_json", "response contains no JSON object");
+    Json::Limits lim; lim.maxBytes = 512 * 1024; lim.maxDepth = 8;
+    auto j = Json::parse(*obj, lim);
+    if (!j) return R::fail("phrase.bad_json", j.error().message);
+    if (!j.value()["notes"].isArray()) return R::fail("phrase.schema", "missing notes array");
+    const auto& notes = j.value()["notes"].asArray();
+    if (notes.size() > 4096) return R::fail("phrase.too_many", "too many notes");
+    PhraseValidation v;
+    Tick base = tm.barToTick(req.startBar), len = tm.barToTick(req.startBar + req.bars) - base;
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        const auto& n = notes[i];
+        std::string why;
+        if (!n["start"].isInt() || !n["duration"].isInt() || !n["pitch"].isInt() || !n["velocity"].isInt()) why = "non-integer field";
+        else if (n["start"].asInt() < 0 || n["duration"].asInt() <= 0 || n["start"].asInt() + n["duration"].asInt() > len) why = "outside phrase";
+        else if (n["pitch"].asInt() < std::max(0, low) || n["pitch"].asInt() > std::min(127, high)) why = "pitch out of range";
+        else if (n["velocity"].asInt() < 1 || n["velocity"].asInt() > 127) why = "velocity out of range";
+        if (!why.empty()) { v.rejected.push_back("note " + std::to_string(i) + ": " + why); continue; }
+        v.notes.push_back({0, base + n["start"].asInt(), n["duration"].asInt(), static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
+    }
+    return v;
+}
+
+Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, StableId trackId, const PhraseRequest& req,
+                                              const std::string& fallbackStrategy, int maxAttempts) {
+    using R = Result<PhraseOutcome>;
+    Track* t = c.findTrack(trackId);
+    if (!t) return R::fail("phrase.no_track", "unknown track");
+    if (t->locked) return R::fail("phrase.locked", "track is locked; regeneration refused");
+    // Hard limits are the instrument's playable range (orchestration lanes are only arrangement guidance).
+    const auto& inst = theory::defaultInstrumentFor(t->role);
+    int low = inst.low, high = inst.high;
+    Tick a = c.timeMap.barToTick(req.startBar), b = c.timeMap.barToTick(req.startBar + req.bars);
+    auto replaceRegion = [&](const std::vector<Note>& fresh) {
+        std::vector<Note> kept;
+        for (const auto& n : t->notes) if (n.locked || n.start < a || n.start >= b) kept.push_back(n);
+        for (auto n : fresh) { n.id = c.allocateId(); kept.push_back(n); }
+        t->notes = std::move(kept);
+        t->sortEvents();
+    };
+    PhraseOutcome out;
+    std::string chords;
+    for (const auto& ch : c.chords) if (ch.start >= a && ch.start < b) chords += ch.symbol + " ";
+    std::string user = "Write a " + req.instruction + ". Bars: " + std::to_string(req.bars) + ", PPQ " + std::to_string(c.timeMap.ppq()) +
+                       ", key " + theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + ", chords: " + chords +
+                       ". Pitch range " + std::to_string(low) + "-" + std::to_string(high) +
+                       ". Reply only {\"notes\":[{\"start\":ticks from phrase start,\"duration\":ticks,\"pitch\":int,\"velocity\":int}]}.";
+    for (int i = 1; i <= std::max(1, maxAttempts); ++i) {
+        auto resp = p.complete("You write short original MIDI phrases as JSON. No prose.", user);
+        if (!resp.ok) { out.log.push_back("attempt " + std::to_string(i) + ": provider error " + resp.error); continue; }
+        auto parsed = parsePhraseJson(resp.text, req, c.timeMap, low, high);
+        if (!parsed || parsed.value().notes.empty()) {
+            out.log.push_back("attempt " + std::to_string(i) + ": " + (parsed ? "no valid notes" : parsed.error().message));
+            continue;
+        }
+        replaceRegion(parsed.value().notes);
+        out.usedModel = true;
+        out.engine = p.isMock() ? "mock" : "llm:" + resp.model;
+        for (const auto& r : parsed.value().rejected) out.log.push_back("rejected " + r);
+        return out;
+    }
+    gen::StrategyInput in;
+    in.ctx.timeMap = c.timeMap;
+    in.ctx.key = c.key;
+    in.ctx.chords = c.chords;
+    in.role = t->role;
+    in.startBar = req.startBar;
+    in.bars = req.bars;
+    in.low = low;
+    in.high = high;
+    auto notes = gen::GeneratorRegistry::builtin().run(fallbackStrategy, in, RandomStream(c.seed).substream("phrase-fallback"));
+    if (!notes) return notes.error();
+    replaceRegion(notes.value());
+    out.engine = fallbackStrategy;
+    out.log.push_back("model output unusable; deterministic fallback " + fallbackStrategy);
+    return out;
+}
+
+// ---------------- MG-067 ----------------
+Result<CriticReport> parseCriticJson(const std::string& text, const Composition& c, const std::string& source) {
+    using R = Result<CriticReport>;
+    auto obj = firstJsonObject(text);
+    if (!obj) return R::fail("critic.no_json", "critic reply contains no JSON object");
+    auto j = Json::parse(*obj);
+    if (!j) return R::fail("critic.bad_json", j.error().message);
+    if (!j.value()["issues"].isArray()) return R::fail("critic.schema", "missing issues array");
+    static const std::set<std::string> cats = {"melody", "harmony", "rhythm", "arrangement", "dynamics", "form", "texture", "other"};
+    CriticReport rep;
+    rep.source = source;
+    int total = c.totalBars();
+    for (const auto& i : j.value()["issues"].asArray()) {
+        CriticIssue ci;
+        ci.section = i["section"].asString();
+        ci.startBar = static_cast<int>(i["startBar"].asInt(-1));
+        ci.bars = static_cast<int>(i["bars"].asInt(0));
+        ci.category = i["category"].asString();
+        ci.severity = i["severity"].asDouble(-1);
+        ci.explanation = i["explanation"].asString().substr(0, 1000);
+        ci.proposal = i["proposal"].asString().substr(0, 1000);
+        if (!cats.count(ci.category) || !(ci.severity >= 0 && ci.severity <= 1) || ci.bars < 1 || ci.explanation.empty())
+            return R::fail("critic.schema", "invalid critic issue (category/severity/bars/explanation)");
+        if (ci.startBar < 0 || ci.startBar >= total) continue;  // localized outside the song: dropped
+        rep.issues.push_back(ci);
+        if (rep.issues.size() >= 100) break;
+    }
+    return rep;
+}
+
+std::string summarizeForCritic(const Composition& c) {
+    std::ostringstream os;
+    os << "title: " << c.title << "\ntempo: " << c.timeMap.bpmAt(0) << " BPM\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << c.key.scale << "\nsections:\n";
+    for (const auto& s : c.sections) {
+        os << "- " << s.label << " (" << s.type << ") bars " << s.startBar << "-" << s.startBar + s.bars << " energy " << s.energy << " chords:";
+        Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+        int n = 0;
+        for (const auto& ch : c.chords) if (ch.start >= a && ch.start < b && n++ < 16) os << " " << ch.roman;
+        os << "\n";
+    }
+    os << "tracks:\n";
+    for (const auto& t : c.tracks) {
+        int lo = 127, hi = 0;
+        for (const auto& n : t.notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
+        os << "- " << t.name << " [" << roleName(t.role) << "] notes " << t.notes.size() << " range " << lo << "-" << hi << " density/section:";
+        for (const auto& s : c.sections) os << " " << static_cast<int>(gen::sectionDensity(c, t, s) * 10) / 10.0;
+        os << "\n";
+    }
+    std::string out = os.str();
+    if (out.size() > 19000) out.resize(19000);
+    return out;
+}
+
+// ---------------- MG-076 ----------------
+bool OfflineAvailability::available(EngineKind kind, const std::string& engine) const {
+    if (kind == EngineKind::Neural || kind == EngineKind::LLM) return false;
+    return gen::GeneratorRegistry::builtin().contains(engine);
+}
+
+Result<std::vector<RouteDecision>> routeEngines(const std::vector<EngineChoice>& choices, const EngineAvailability& avail) {
+    std::vector<RouteDecision> out;
+    const auto& reg = gen::GeneratorRegistry::builtin();
+    for (const auto& c : choices) {
+        if (avail.available(c.kind, c.engine)) { out.push_back({c.role, c.engine, c.engine, c.kind, false, "available"}); continue; }
+        if (c.fallback.empty() || !reg.contains(c.fallback))
+            return Result<std::vector<RouteDecision>>::fail("router.no_fallback", "engine '" + c.engine + "' unavailable and no valid deterministic fallback for " + roleName(c.role));
+        // MG-138: specialized neural engines were removed in round 2; legacy requests use their deterministic fallback.
+        const bool legacyNeural = c.kind == EngineKind::Neural || c.engine.rfind("neural:", 0) == 0;
+        out.push_back({c.role, c.engine, c.fallback, EngineKind::Procedural, true,
+                       legacyNeural ? "legacy neural engine removed (round 2)" : "engine unavailable offline"});
+    }
+    return out;
+}
+
+Result<Composition> composeRouted(const gen::ComposeRequest& base, const std::vector<EngineChoice>& choices, const EngineAvailability& avail,
+                                  std::vector<RouteDecision>* decisions) {
+    auto routes = routeEngines(choices, avail);
+    if (!routes) return routes.error();
+    gen::ComposeRequest r = base;
+    for (const auto& d : routes.value()) {
+        if (d.actualKind == EngineKind::Neural || d.actualKind == EngineKind::LLM)
+            return Result<Composition>::fail("router.unsupported", "neural/LLM engines run through the optional worker host, not the core composer");
+        r.strategyOverride[d.role] = d.actual;
+    }
+    auto c = gen::composeSong(r);
+    if (!c) return c;
+    for (const auto& d : routes.value())
+        c.value().metadata["route." + roleName(d.role)] = d.requested + " -> " + d.actual + (d.fellBack ? " (fallback: " + d.reason + ")" : "");
+    if (decisions) *decisions = routes.value();
+    return c;
+}
+
+}  // namespace mg::ai

@@ -1,0 +1,25 @@
+MG-230 canonic and fugal forms - gate evidence notes
+base revision: b0efbd8 (source_revision in the gate manifest; MG-230 changes uncommitted at gate time, committed as feat(mg-230))
+host: Windows 11; MSVC (Visual Studio 18 2026 generator) + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing canonic_forms.h; exit code 1)
+gate run 20261130T091252Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; flat copies here):
+  configure exit 0; debug build exit 0; debug ctest 108/108 pass (test_canonic_forms 20.6 s in Debug)
+  release build exit 0; release ctest 108/108 pass (test_canonic_forms 1.1 s)
+  core configure/build exit 0; core ctest 48/48 pass (Qt-free)
+  an earlier gate run was stopped by me before completion to add the converge task T016; its partial logs were deleted, not used.
+acceptance: 6 forms x 5 seeds x 4 contexts (D minor 4/4, E major 3/4, D minor 6/8, G major without harmony):
+  shared rules (diatonic, register, melodic intervals, ambitus <= 16, beat consonance, no same-pitch collisions,
+  no parallel perfects) and each form's interval/time relationship oracle hold; >= 3 distinct outputs per 5 seeds;
+  oracle matrix: each oracle fails for the 5 other forms and for canon_at_octave, mirror_canon, crab_canon
+  (first-fit voice separation) on at least one seed/context; typed errors; locked chords read-only.
+implementation findings (fixed before the gate, recorded in the spec clarifications):
+  - stretto entries 0/-3/-7 with a reversed second group were infeasible (overlap constraints force fourths or
+    parallel fifths); entries are now 0/-3/-6 (equal spacing) in the same order in every group;
+  - the search bound 200,000 x 12 attempts spent up to 45 s in Debug on 6/8 diminution; now 20,000 nodes x 48
+    attempts (random restarts) plus an O(1) point lookup; suite 20 s in Debug.
+timing (catalog fixture, one run): Release <= 1 ms, Debug <= 35 ms per strategy (timing-*.txt).
+baseline: 118/118 frozen fingerprints unchanged (test); docs/catalog/fixtures.json diff removes only the count line
+  (MG-222..229 fixtures unchanged).
+catalog: 177 -> 183; docs/catalog regenerated with catalog_tool; engines.md, tutorial.md and README.md line 75 -> 183.
+checklists: requirements.md 16/16 (spec quality); canonic.md reviewer-owned 0/28 (left for the lead reviewer).
+convergence: one LOW finding (exposition end-rule assertion) appended as T016 and implemented.

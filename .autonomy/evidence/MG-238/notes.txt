@@ -1,0 +1,28 @@
+MG-238 dynamical systems research - gate evidence notes
+source revision: 278de90 (feat(mg-238) commit; source_revision in the gate manifest, worktree_dirty false)
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6.11.1 msvc2022_64
+red phase: red-phase-build.log (C1083 missing dynamical_systems.h; exit code 1)
+gate run 20261130T124259Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; console in gate-console.log):
+  configure exit 0; debug build exit 0; debug ctest 161/161 pass (test_dynamical_systems 32.97 s in Debug)
+  release build exit 0; release ctest 161/161 pass (test_dynamical_systems 2.37 s)
+  core configure/build exit 0; core ctest 84/84 pass (Qt-free)
+numeric references: Rossler/Thomas vs a test-local RK4 at dt/10 (40 samples, <= 1e-4); Thomas cyclic permutation
+  bit-exact (16 starts x 64 samples); Rossler equilibrium <= 1e-9; Ikeda vs std::complex form (<= 1e-9, 20 iterates)
+  and Jacobian determinant 0.81 by central differences (<= 1e-5); tent orbits 2->4 (q 5), 2->4->6 (q 7), independent
+  piecewise formula, real tent map (|x q - p| <= 1e-6, 20 steps), eventual periodicity; circle map K = 0 rotation,
+  strictly increasing lift and advance < 1 for all Omega/starts (400 steps), period-2 lock from 0; standard map K = 0
+  shear, independent implementation (<= 1e-9, 20 iterates), area preservation (det 1 within 1e-5).
+acceptance: generic rules (span, register, half-beat grid, velocity, distinct pitch, <= 2 notes per onset) and each
+  mapping property hold for 6 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, 12-semitone register, no harmony),
+  >= 2 distinct outputs per 5 seeds; matrix: each property fails for the other five and for rossler_melody,
+  lorenz_two_voice, logistic_melody, tent_map_rhythm, henon_melody, poisson_onsets; typed errors (1 bar, span 11,
+  1025 bars = 8200 steps, unknown id); locked chords read-only.
+research: S088-S094 added to sources.json / source-register.md (Crossref bibliographic records; verification level
+  "bibliographic record", claims limited accordingly) and summarised in round2-musical-intelligence.md; register
+  totals line now 94 sources (it still read 86 after S087 was added in MG-145); research_check OK.
+determinism: per-platform only (double precision, fixed evaluation order); not claimed bit-exact across compilers.
+baseline: 118/118 frozen fingerprints unchanged (test); docs/catalog/fixtures.json diff adds only ds_* and the count.
+catalog: 226 -> 232; docs/catalog regenerated with catalog_tool; engines.md, tutorial.md, README.md line 75 -> 232.
+checklists: requirements.md 16/16 (spec quality); dynamics.md reviewer-owned 0/20 (left for the lead reviewer).
+convergence: T015 appended and done (spec edge case: a Rossler spike is omitted when the upper zone has no chord tone).
+not done: no mutation run; no listening.

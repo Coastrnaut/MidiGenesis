@@ -1,0 +1,185 @@
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.4s)
+-- Generating done (2.5s)
+-- Build files have been written to: C:/GIT/MidiGenesis/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target adversarial_worker
+  1>
+  1>Automatic MOC and UIC for target mock_worker
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_core.lib
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\sample_extension.exe
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\mock_worker.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\adversarial_worker.exe
+  1>Automatic MOC and UIC for target catalog_tool
+  1>Automatic MOC and UIC for target test_export
+  1>Automatic MOC and UIC for target test_campaign
+  1>Automatic MOC and UIC for target test_lab
+  1>Automatic MOC and UIC for target test_evolution
+  1>Automatic MOC and UIC for target test_generators
+  1>Automatic MOC and UIC for target core_standalone_check
+  1>Automatic MOC and UIC for target test_edit
+  1>Automatic MOC and UIC for target test_audio_listening
+  1>Automatic MOC and UIC for target test_core_model
+  1>Automatic MOC and UIC for target test_ai
+  1>
+  1>Automatic MOC and UIC for target test_analysis
+  1>Automatic MOC and UIC for target test_catalog
+  1>
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis.exe
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\core_standalone_check.exe
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_lab.exe
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_evolution.exe
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_generators.exe
+  1>Automatic MOC and UIC for target test_midi
+  1>Automatic MOC and UIC for target test_extensions
+  1>Automatic MOC and UIC for target test_llm_client
+  1>Automatic MOC and UIC for target bench_tool
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_core_model.exe
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_campaign.exe
+  1>Automatic MOC and UIC for target test_worker_host
+  1>Automatic MOC and UIC for target test_math
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_edit.exe
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_catalog.exe
+  1>Automatic MOC and UIC for target test_playback_library
+  1>Automatic MOC and UIC for target test_song
+  1>Automatic MOC and UIC for target test_sandbox
+  1>Automatic MOC and UIC for target test_security
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\bench_tool.exe
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_analysis.exe
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_audio_listening.exe
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_extensions.exe
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_llm_client.exe
+  1>
+  test_export.cpp
+  test_song.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_song.exe
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_sandbox.exe
+  test_ai.cpp
+  test_math.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_math.exe
+  test_security.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_security.exe
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_midi.exe
+  1>Automatic MOC and UIC for target test_project
+  1>Automatic MOC and UIC for target test_theory
+  1>Automatic MOC and UIC for target test_visual
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\gui\Debug\mg_gui.lib
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_playback_library.exe
+  1>
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_theory.exe
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis_studio.exe
+  test_project.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_project.exe
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_visual.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\catalog_tool.exe
+  test_worker_host.cpp
+  1>Automatic MOC and UIC for target test_studio
+  test_studio.cpp
+C:\GIT\MidiGenesis\tests\qt\test_worker_host.cpp(75,24): error C3861: 'listManifestEntries': identifier not found [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_worker_host.vcxproj]
+C:\GIT\MidiGenesis\tests\qt\test_worker_host.cpp(80,9): error C2660: 'mg::qt::checkManifest': function does not take 1 arguments [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_worker_host.vcxproj]
+      C:\GIT\MidiGenesis\include\midigenesis\qt\worker.h(62,18):
+      see declaration of 'mg::qt::checkManifest'
+      C:\GIT\MidiGenesis\tests\qt\test_worker_host.cpp(80,9):
+      while trying to match the argument list '(QString)'
+  
+C:\GIT\MidiGenesis\tests\qt\test_worker_host.cpp(91,24): error C3861: 'listManifestEntries': identifier not found [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_worker_host.vcxproj]
+C:\GIT\MidiGenesis\tests\qt\test_worker_host.cpp(94,30): error C3312: no callable 'begin' function found for type '<error>' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_worker_host.vcxproj]
+C:\GIT\MidiGenesis\tests\qt\test_worker_host.cpp(94,30): error C3312: no callable 'end' function found for type '<error>' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_worker_host.vcxproj]
+C:\GIT\MidiGenesis\tests\qt\test_worker_host.cpp(94,26): error C2530: 'e': references must be initialized [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_worker_host.vcxproj]
+C:\GIT\MidiGenesis\tests\qt\test_worker_host.cpp(94,26): error C3531: 'e': a symbol whose type contains 'auto' must have an initializer [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_worker_host.vcxproj]
+C:\GIT\MidiGenesis\tests\qt\test_worker_host.cpp(94,28): error C2143: syntax error: missing ';' before ':' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_worker_host.vcxproj]
+C:\GIT\MidiGenesis\tests\qt\test_worker_host.cpp(94,37): error C2143: syntax error: missing ';' before ')' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_worker_host.vcxproj]
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(318,9): error C2039: 'manifestEntryCount': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_ai.exe
+  test_export.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_export.exe
+FFFFFFFF
+======================================================================
+FAIL: test_adapter_class_in_header (__main__.ScopeCheckTest.test_adapter_class_in_header)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 45, in test_adapter_class_in_header
+    self.violates("include/midigenesis/y.h", "class NeuralAdapter;\n", "neuraladapter")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 32, in violates
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\scope_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_clean_tree_passes (__main__.ScopeCheckTest.test_clean_tree_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 38, in test_clean_tree_passes
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\scope_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_excluded_and_allowlisted_paths_pass (__main__.ScopeCheckTest.test_excluded_and_allowlisted_paths_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 62, in test_excluded_and_allowlisted_paths_pass
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\scope_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_identifier_with_tokenize_prefix_is_not_a_false_positive (__main__.ScopeCheckTest.test_identifier_with_tokenize_prefix_is_not_a_false_positive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 68, in test_identifier_with_tokenize_prefix_is_not_a_false_positive
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\scope_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_manifest_entry (__main__.ScopeCheckTest.test_manifest_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 51, in test_manifest_entry
+    self.violates("models/manifests/extra.json", '{"name": "Magenta RealTime"}\n', "magenta")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 32, in violates
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\scope_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_model_name_in_source (__main__.ScopeCheckTest.test_model_name_in_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 42, in test_model_name_in_source
+    self.violates("src/x.cpp", "// uses Text2midi here\n", "text2midi")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 32, in violates
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\scope_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_tokenizer_call (__main__.ScopeCheckTest.test_tokenizer_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 48, in test_tokenizer_call
+    self.violates("src/z.cpp", "mg::ai::TokenizerConfig cfg; auto back = detokenize(t, cfg);\n", "tokenizerconfig")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 32, in violates
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\scope_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_user_docs (__main__.ScopeCheckTest.test_user_docs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 54, in test_user_docs
+    self.violates("docs/guides/g.md", "Try MIDI-GPT for infill.\n", "midi-gpt")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_scope_check.py", line 32, in violates
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\scope_check.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.194s
+
+FAILED (failures=8)

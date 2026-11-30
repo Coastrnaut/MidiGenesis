@@ -1,0 +1,55 @@
+{
+ "schema": "midigenesis.composition",
+ "schemaVersion": 1,
+ "title": "Rich fixture",
+ "seed": 3,
+ "nextId": 100,
+ "key": {"tonic": 0, "scale": "major"},
+ "time": {
+  "ppq": 480,
+  "tempos": [{"tick": 0, "microsPerQuarter": 500000}, {"tick": 3840, "microsPerQuarter": 400000}],
+  "meters": [{"bar": 0, "numerator": 4, "denominator": 4}, {"bar": 3, "numerator": 3, "denominator": 4}]
+ },
+ "keyChanges": [{"bar": 3, "key": {"tonic": 7, "scale": "major"}}],
+ "sections": [
+  {"label": "intro part", "type": "intro", "startBar": 0, "bars": 2, "energy": 0.3, "tension": 0.2, "locked": false},
+  {"label": "B", "type": "chorus", "startBar": 3, "bars": 2, "energy": 0.8, "tension": 0.6, "locked": true}
+ ],
+ "chords": [
+  {"start": 0, "duration": 3840, "symbol": "C", "roman": "", "root": 0, "pitchClasses": [0, 4, 7], "bass": -1, "locked": false},
+  {"start": 5760, "duration": 720, "symbol": "Am", "roman": "", "root": 9, "pitchClasses": [9, 0, 4], "bass": -1, "locked": false},
+  {"start": 6480, "duration": 720, "symbol": "F", "roman": "", "root": 5, "pitchClasses": [5, 9, 0], "bass": -1, "locked": false},
+  {"start": 7200, "duration": 1440, "symbol": "G", "roman": "", "root": 7, "pitchClasses": [7, 11, 2], "bass": -1, "locked": true}
+ ],
+ "motifs": [{"id": "m1", "degrees": [0, 2], "durations": [480, 480], "provenance": "hand-written"}],
+ "tracks": [
+  {"id": 1, "name": "LEAD", "role": "lead", "channel": 0, "program": 81, "engine": "", "locked": false, "muted": false, "solo": false,
+   "notes": [
+    [10, 0, 480, 72, 100, 0, false, ""],
+    [11, 480, 320, 74, 90, 0, false, ""],
+    [12, 800, 160, 76, 90, 1, false, ""],
+    [13, 960, 960, 77, 90, 0, true, ""],
+    [14, 1000, 100, 77, 60, 0, false, ""],
+    [15, 5760, 1440, 69, 80, 0, false, "m1"],
+    [16, 9600, 480, 127, 127, 0, false, ""]
+   ],
+   "controls": [
+    [0, 0, 81, 0],
+    [0, 1, 7, 100],
+    [1920, 2, 0, -4096],
+    [1920, 2, 0, 2000],
+    [3000, 3, 50, 0],
+    [4000, 4, 60, 30],
+    [5760, 0, 40, 0]
+   ]},
+  {"id": 2, "name": "bass!", "role": "bass", "channel": 1, "program": 33, "engine": "", "locked": false, "muted": true, "solo": false,
+   "notes": [
+    [20, 0, 1920, 0, 1, 0, false, ""],
+    [21, 7200, 1440, 36, 70, 2, false, ""]
+   ],
+   "controls": []},
+  {"id": 3, "name": "TRACK", "role": "pad", "channel": 2, "program": 89, "engine": "pad_voice_led", "locked": true, "muted": false, "solo": false,
+   "notes": [], "controls": []}
+ ],
+ "metadata": {"origin": "hand-written MG-158 fixture"}
+}

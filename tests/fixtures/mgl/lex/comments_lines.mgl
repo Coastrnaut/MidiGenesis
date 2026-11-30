@@ -1,0 +1,6 @@
+// leading line comment
+MGL 1 // trailing comment
+/* block
+   comment spanning lines with é and /* not nested */ TRACK
+/**/SECTION/* inline */INTRO 16 BARS
+   	TRACK x2 // tab before TRACK counts as one column

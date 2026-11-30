@@ -1,0 +1,93 @@
+﻿revision b0efbd8be7e20243ae5c7809353f0d5c720e039b + working tree (MG-269 red phase: tests, declarations, metric_tool and oracle before implementation)
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/src/CMakeLists.txt
+  1>Automatic MOC and UIC for target mg_core
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/src/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  json.cpp
+  project.cpp
+  random.cpp
+  score.cpp
+  time.cpp
+  validate.cpp
+  smf.cpp
+  scales_chords.cpp
+  voice_counterpoint_instruments.cpp
+  catalog.cpp
+  counterpoint_expansion.cpp
+  edit.cpp
+  harmonic_progressions.cpp
+  math_engines.cpp
+  melodic_expectation.cpp
+  melody.cpp
+  melody_search.cpp
+  motif_transforms.cpp
+  phrase_architecture.cpp
+  Generating Code...
+  Compiling...
+  rhythm_arrangement.cpp
+  song.cpp
+  tonal_motion.cpp
+  voice_leading.cpp
+  ai.cpp
+  analysis.cpp
+  listening.cpp
+  metric_development.cpp
+  metric_expressive.cpp
+  metric_form.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_voice.cpp
+  Generating Code...
+  Compiling...
+  campaign.cpp
+  evolution.cpp
+  lab.cpp
+  audio.cpp
+  package.cpp
+  visual.cpp
+  arrangement.cpp
+  ast_json.cpp
+  diagnostic.cpp
+  format.cpp
+  lexer.cpp
+  motif.cpp
+  notation.cpp
+  parser.cpp
+  patch.cpp
+  semantic.cpp
+  timeline.cpp
+  Generating Code...
+  harmony.cpp
+  harmony.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_audio
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_audio.cpp
+  Generating Code...
+test_metric_audio.obj : error LNK2019: unresolved external symbol "struct mg::audio::RenderOptions __cdecl mg::analysis::audioPreviewOptions(void)" (?audioPreviewOptions@analysis@mg@@YA?AURenderOptions@audio@2@XZ) referenced in function "private: void __cdecl TestMetricAudio::registered(void)" (?registered@TestMetricAudio@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_metric_audio.vcxproj]
+test_metric_audio.obj : error LNK2019: unresolved external symbol "struct mg::analysis::PcmClip __cdecl mg::analysis::pcmFromBuffer(struct mg::audio::Buffer const &)" (?pcmFromBuffer@analysis@mg@@YA?AUPcmClip@12@AEBUBuffer@audio@2@@Z) referenced in function "private: void __cdecl TestMetricAudio::wavRoundTrip(void)" (?wavRoundTrip@TestMetricAudio@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_metric_audio.vcxproj]
+test_metric_audio.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::analysis::PcmClip> __cdecl mg::analysis::previewPcm(struct mg::Composition const &)" (?previewPcm@analysis@mg@@YA?AV?$Result@UPcmClip@analysis@mg@@@2@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricAudio::renderFailure(void)" (?renderFailure@TestMetricAudio@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_metric_audio.vcxproj]
+test_metric_audio.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::analysis::PcmClip> __cdecl mg::analysis::decodePcm16Wav(class std::vector<unsigned char,class std::allocator<unsigned char> > const &)" (?decodePcm16Wav@analysis@mg@@YA?AV?$Result@UPcmClip@analysis@mg@@@2@AEBV?$vector@EV?$allocator@E@std@@@std@@@Z) referenced in function "private: void __cdecl TestMetricAudio::badWav(void)" (?badWav@TestMetricAudio@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_metric_audio.vcxproj]
+test_metric_audio.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::computeAudioDescriptors(struct mg::analysis::PcmClip const &)" (?computeAudioDescriptors@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUPcmClip@12@@Z) referenced in function "private: void __cdecl TestMetricAudio::analyticSine(void)" (?analyticSine@TestMetricAudio@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_metric_audio.vcxproj]
+test_metric_audio.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::computeAudioPreviewDescriptors(struct mg::Composition const &)" (?computeAudioPreviewDescriptors@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricAudio::explanationNamesInstrumentSet(void)" (?explanationNamesInstrumentSet@TestMetricAudio@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_metric_audio.vcxproj]
+mg_core.lib(metric_registry.obj) : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricSpec,class std::allocator<struct mg::analysis::MetricSpec> > __cdecl mg::analysis::detail::audioSpecs(void)" (?audioSpecs@detail@analysis@mg@@YA?AV?$vector@UMetricSpec@analysis@mg@@V?$allocator@UMetricSpec@analysis@mg@@@std@@@std@@XZ) referenced in function "class std::vector<struct mg::analysis::MetricSpec,class std::allocator<struct mg::analysis::MetricSpec> > __cdecl mg::analysis::`anonymous namespace'::buildRegistry(void)" (?buildRegistry@?A0x2f881d25@analysis@mg@@YA?AV?$vector@UMetricSpec@analysis@mg@@V?$allocator@UMetricSpec@analysis@mg@@@std@@@std@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_metric_audio.vcxproj]
+mg_core.lib(metric_registry.obj) : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::detail::computeAudioMetrics(struct mg::Composition const &)" (?computeAudioMetrics@detail@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@3@@Z) referenced in function "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::computeExtendedMetrics(struct mg::Composition const &)" (?computeExtendedMetrics@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@2@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_metric_audio.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\Debug\test_metric_audio.exe : fatal error LNK1120: 8 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_metric_audio.vcxproj]
+
+exit code: 1
+

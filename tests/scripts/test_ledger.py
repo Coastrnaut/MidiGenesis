@@ -1,0 +1,125 @@
+"""MG-006 acceptance: validator rejects skipped dependency, fake pass, stale source and missing evidence."""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOL = ROOT / "scripts" / "ledger.py"
+
+
+def run(ledger: Path, *args: str) -> subprocess.CompletedProcess:
+    env = dict(os.environ, MG_LEDGER_PATH=str(ledger))
+    return subprocess.run([sys.executable, "-I", str(TOOL), *args], cwd=ROOT, env=env, capture_output=True, text=True)
+
+
+class LedgerValidatorTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.ledger = self.tmp / "ledger.json"
+        shutil.copy(ROOT / ".autonomy" / "ledger.json", self.ledger)
+        self.d = json.loads(self.ledger.read_text(encoding="utf-8"))
+        for f in self.d["features"]:  # start from a pristine all-pending ledger
+            f.update(state="pending", checks=[], evidence=[], source_revision=None, divergence=None, blocker=None)
+        self.head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        self.log = ROOT / ".autonomy" / "evidence" / "_selftest.log"
+        self.log.parent.mkdir(parents=True, exist_ok=True)
+        self.log.write_bytes(b"selftest evidence\n")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        self.log.unlink(missing_ok=True)
+
+    def write(self):
+        self.ledger.write_text(json.dumps(self.d), encoding="utf-8")
+
+    def good_check(self, **over):
+        c = {"name": "test-debug", "command": "ctest", "exit_code": 0, "log": ".autonomy/evidence/_selftest.log",
+             "log_sha256": hashlib.sha256(self.log.read_bytes()).hexdigest(), "kind": "native-windows"}
+        c.update(over)
+        return c
+
+    def make_pass(self, idx, **over):
+        f = self.d["features"][idx]
+        f.update(state="pass", checks=[self.good_check()], source_revision=self.head)
+        f.update(over)
+        return f
+
+    def validate(self):
+        self.write()
+        return run(self.ledger, "validate")
+
+    def test_pristine_valid(self):
+        self.assertEqual(self.validate().returncode, 0)
+
+    def test_valid_pass_chain(self):
+        self.make_pass(0)
+        self.make_pass(1)
+        r = self.validate()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_rejects_skipped_dependency(self):
+        self.make_pass(1)  # MG-002 pass while MG-001 pending
+        r = self.validate()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("skipped dependency", r.stdout)
+
+    def test_divergence_note_allows_independent_work(self):
+        self.d["features"][0].update(state="blocked", blocker="tool missing")
+        self.make_pass(1, divergence="independent of MG-001 build output")
+        self.assertEqual(self.validate().returncode, 0)
+
+    def test_rejects_fake_pass_without_checks(self):
+        self.make_pass(0, checks=[])
+        self.assertIn("fake pass", self.validate().stdout)
+
+    def test_rejects_mock_only_pass(self):
+        self.make_pass(0, checks=[self.good_check(kind="mock")])
+        self.assertIn("mock-only", self.validate().stdout)
+
+    def test_rejects_failed_check(self):
+        self.make_pass(0, checks=[self.good_check(exit_code=1)])
+        self.assertIn("exit_code 1", self.validate().stdout)
+
+    def test_rejects_missing_evidence(self):
+        self.make_pass(0, checks=[self.good_check(log=".autonomy/evidence/nope.log")])
+        self.assertIn("missing evidence", self.validate().stdout)
+
+    def test_rejects_tampered_evidence(self):
+        self.make_pass(0, checks=[self.good_check(log_sha256="0" * 64)])
+        self.assertIn("hash mismatch", self.validate().stdout)
+
+    def test_rejects_stale_or_unknown_source(self):
+        r2 = next(i for i, f in enumerate(self.d["features"]) if f["id"] == "MG-137")
+        self.make_pass(r2, source_revision="1234567890abcdef1234567890abcdef12345678")
+        self.assertIn("does not exist", self.validate().stdout)
+
+    def test_rejects_blocked_without_blocker(self):
+        self.d["features"][3]["state"] = "blocked"
+        self.assertIn("requires blocker", self.validate().stdout)
+
+    def test_rejects_real_validation_pass_with_mock(self):
+        f = self.d["features"][62]  # MG-063 has a real-validation sub-gate
+        f["real_validation"].update(state="pass", evidence=[{"kind": "mock"}])
+        self.assertIn("real_validation pass requires", self.validate().stdout)
+
+    def test_rejects_missing_ids(self):
+        self.d["features"].pop()
+        last = self.d["features"][-1]["id"]
+        expected_last = f"MG-{int(last.split('-')[1]) + 1:03d}"
+        self.assertIn(f"MG-001..{expected_last}", self.validate().stdout)
+
+    def test_set_refuses_and_preserves_state(self):
+        self.write()
+        r = run(self.ledger, "set", "MG-005", "pass")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(json.loads(self.ledger.read_text(encoding="utf-8"))["features"][4]["state"], "pending")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

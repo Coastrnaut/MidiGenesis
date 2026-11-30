@@ -1,0 +1,15 @@
+{
+    "benchmark": "compose_reference_160_bars",
+    "build": "Release",
+    "engine": "algorithmic (CPU, single thread)",
+    "notes_last_run": 6981,
+    "timing": {
+        "max": 9.0617,
+        "min": 8.3033,
+        "n": 10,
+        "p50": 8.6301,
+        "p95": 9.0617,
+        "unit": "ms"
+    }
+}
+

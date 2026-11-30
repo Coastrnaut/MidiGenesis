@@ -1,0 +1,585 @@
+// MG-097, MG-098, MG-100..MG-104, MG-106 rendering and production export.
+#include "midigenesis/export/package.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <filesystem>
+#include <set>
+#include <sstream>
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
+
+namespace mg::exporter {
+
+namespace fs = std::filesystem;
+using theory::pc;
+
+// ---------------- MG-097 ----------------
+std::vector<ScheduledEvent> schedule(const Composition& c, int sampleRate) {
+    std::vector<ScheduledEvent> ev;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes) {
+            auto s0 = static_cast<std::size_t>(std::llround(c.timeMap.tickToSeconds(n.start) * sampleRate));
+            auto s1 = static_cast<std::size_t>(std::llround(c.timeMap.tickToSeconds(n.end()) * sampleRate));
+            if (s1 <= s0) s1 = s0 + 1;
+            ev.push_back({s0, true, t.channel, n.pitch, n.velocity, n.id});
+            ev.push_back({s1, false, t.channel, n.pitch, 0, n.id});
+        }
+    std::stable_sort(ev.begin(), ev.end(), [](const ScheduledEvent& a, const ScheduledEvent& b) {
+        if (a.sample != b.sample) return a.sample < b.sample;
+        if (a.noteOn != b.noteOn) return !a.noteOn;  // offs first
+        if (a.channel != b.channel) return a.channel < b.channel;
+        return a.pitch < b.pitch;
+    });
+    return ev;
+}
+
+// ---------------- MG-098 ----------------
+Result<std::vector<SoundFontEntry>> parseSoundFontManifest(const std::string& text) {
+    using R = Result<std::vector<SoundFontEntry>>;
+    auto j = Json::parse(text);
+    if (!j || !j.value().isObject()) return R::fail("soundfont.bad_manifest", "manifest is not a JSON object");
+    std::vector<SoundFontEntry> out;
+    for (const auto& e : j.value()["soundfonts"].asArray()) {
+        SoundFontEntry s{e["name"].asString(), e["file"].asString(), e["license"].asString(), e["sha256"].asString(), e["approved"].asBool(), e["approver"].asString()};
+        if (s.name.empty()) return R::fail("soundfont.bad_entry", "entry without name");
+        if (s.approved && (s.license.empty() || s.license == "unknown" || s.sha256.size() != 64 || s.approver.empty() || s.file.empty()))
+            return R::fail("soundfont.bad_entry", "approved SoundFont '" + s.name + "' lacks file, license, sha256 or approver");
+        out.push_back(s);
+    }
+    return out;
+}
+
+BackendChoice chooseBackend(const std::vector<SoundFontEntry>& sfs, bool libPresent) {
+    BackendChoice c;
+    c.backend = std::make_unique<OscillatorBackend>();
+    bool approved = std::any_of(sfs.begin(), sfs.end(), [](const SoundFontEntry& s) { return s.approved; });
+    if (!approved) c.reason = "no approved SoundFont; fallback to original oscillator instruments";
+    else if (!libPresent) c.reason = "FluidSynth library not present; fallback to original oscillator instruments";
+    else c.reason = "FluidSynth backend not built into this release (license review pending, MG-133); fallback to original oscillator instruments";
+    return c;
+}
+
+// ---------------- MG-100 ----------------
+Result<WavReport> renderWav(const Composition& c, const std::string& path, const audio::RenderOptions& opt, const SynthBackend* backend) {
+    OscillatorBackend fallback;
+    const SynthBackend& b = backend ? *backend : static_cast<const SynthBackend&>(fallback);
+    auto buf = b.render(c, opt);
+    if (!buf) return buf.error();
+    auto bytes = audio::encodeWav16(buf.value());
+    if (auto st = midi::writeFileAtomic(path, bytes); !st) return st.error();
+    auto d = audio::describe(buf.value());
+    return WavReport{path, buf.value().sampleRate, buf.value().seconds(), d.peakDbfs, d.clippedSamples, b.name()};
+}
+
+// ---------------- MG-101 ----------------
+std::vector<Variation> defaultVariations() {
+    return {{"alternative_melody", TrackRole::Lead, "motif_sequence_up"}, {"alternative_bass", TrackRole::Bass, "bass_walking"},
+            {"alternative_arrangement", TrackRole::Pad, "pad_evolving_sparse"}};
+}
+
+Result<Composition> makeVariation(const Composition& base, const Variation& v, std::uint64_t seed) {
+    Composition c = base;
+    Track* t = nullptr;
+    for (auto& x : c.tracks) if (x.role == v.role) { t = &x; break; }
+    if (!t) return Result<Composition>::fail("variation.no_role", "composition has no " + roleName(v.role) + " track");
+    if (t->locked) return Result<Composition>::fail("variation.locked", "track is locked");
+    gen::Context ctx;
+    ctx.timeMap = c.timeMap; ctx.key = c.key; ctx.chords = c.chords;
+    int lo = 127, hi = 0;
+    for (auto& n : t->notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
+    const auto& inst = theory::defaultInstrumentFor(t->role);
+    if (lo > hi) { lo = inst.low; hi = inst.high; }
+    std::vector<Note> fresh;
+    for (auto& n : t->notes) if (n.locked) fresh.push_back(n);
+    RandomStream root(seed);
+    int idx = 0;
+    std::vector<Section> secs = c.sections;
+    if (secs.empty()) secs.push_back({"all", "all", 0, std::max(1, c.totalBars()), 0.5, 0.5, false});
+    for (const auto& s : secs) {
+        gen::StrategyInput in;
+        in.ctx = ctx; in.role = t->role; in.startBar = s.startBar; in.bars = s.bars;
+        in.low = std::max(inst.low, lo - 3); in.high = std::min(inst.high, std::max(hi + 3, in.low + 12));
+        auto notes = gen::GeneratorRegistry::builtin().run(v.strategy, in, root.substream("var" + std::to_string(idx++)));
+        if (!notes) return notes.error();
+        for (auto n : notes.value()) { n.id = c.allocateId(); fresh.push_back(n); }
+    }
+    t->notes = std::move(fresh);
+    t->engine = v.strategy;
+    t->sortEvents();
+    c.metadata["variation"] = v.name;
+    return c;
+}
+
+std::string safeFileName(const std::string& raw) {
+    std::string s;
+    for (char ch : raw) {
+        unsigned char u = static_cast<unsigned char>(ch);
+        if (u < 32 || ch == '<' || ch == '>' || ch == ':' || ch == '"' || ch == '/' || ch == '\\' || ch == '|' || ch == '?' || ch == '*') s += '_';
+        else s += ch;
+    }
+    for (std::size_t p; (p = s.find("..")) != std::string::npos;) s.erase(p, 2);
+    std::string collapsed;
+    for (char ch : s) if (!(ch == '_' && !collapsed.empty() && collapsed.back() == '_')) collapsed += ch;
+    s = collapsed;
+    while (!s.empty() && (s.front() == '_' || s.front() == '.' || s.front() == ' ')) s.erase(s.begin());
+    while (!s.empty() && (s.back() == '_' || s.back() == '.' || s.back() == ' ')) s.pop_back();
+    if (s.size() > 100) s.resize(100);
+    if (s.empty()) return "untitled";
+    std::string base = s.substr(0, s.find('.'));
+    std::string upper;
+    for (char ch : base) upper += static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    static const std::set<std::string> reserved = {"CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+                                                   "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"};
+    if (reserved.count(upper)) s = "_" + s;
+    return s;
+}
+
+// ---------------- MG-102 ----------------
+namespace {
+std::string xmlEscape(const std::string& s) {
+    std::string o;
+    for (char ch : s) {
+        switch (ch) {
+            case '&': o += "&amp;"; break;
+            case '<': o += "&lt;"; break;
+            case '>': o += "&gt;"; break;
+            case '"': o += "&quot;"; break;
+            default: o += ch;
+        }
+    }
+    return o;
+}
+struct Pitch { char step; int alter; int octave; };
+Pitch spell(int midi, bool flats) {
+    static const char sharpStep[12] = {'C', 'C', 'D', 'D', 'E', 'F', 'F', 'G', 'G', 'A', 'A', 'B'};
+    static const int sharpAlt[12] = {0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0};
+    static const char flatStep[12] = {'C', 'D', 'D', 'E', 'E', 'F', 'G', 'G', 'A', 'A', 'B', 'B'};
+    static const int flatAlt[12] = {0, -1, 0, -1, 0, 0, -1, 0, -1, 0, -1, 0};
+    int p = pc(midi);
+    return {flats ? flatStep[p] : sharpStep[p], flats ? flatAlt[p] : sharpAlt[p], midi / 12 - 1};
+}
+std::string typeFor(Tick dur, int div, bool& dotted) {
+    struct T { double q; const char* name; };
+    static const T types[] = {{4, "whole"}, {2, "half"}, {1, "quarter"}, {0.5, "eighth"}, {0.25, "16th"}, {0.125, "32nd"}, {0.0625, "64th"}};
+    double q = double(dur) / div;
+    for (const auto& t : types) { if (std::abs(q - t.q * 1.5) < 1e-9) { dotted = true; return t.name; } }
+    dotted = false;
+    for (const auto& t : types) if (q >= t.q - 1e-9) return t.name;
+    return "64th";
+}
+int fifthsFor(const KeySignature& k) {
+    static const int sf[12] = {0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5};
+    bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor";
+    return sf[pc(minor ? k.tonic + 3 : k.tonic)];
+}
+}  // namespace
+
+Result<MusicXmlReport> toMusicXml(const Composition& c) {
+    MusicXmlReport rep;
+    const int div = c.timeMap.ppq();
+    int bars = std::max(1, c.totalBars());
+    bool flats = theory::keyPrefersFlats(c.key.tonic, c.key.scale);
+    std::set<std::string> unsupported;
+    std::ostringstream x;
+    x << "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
+      << "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">\n"
+      << "<score-partwise version=\"4.0\">\n<work><work-title>" << xmlEscape(c.title) << "</work-title></work>\n"
+      << "<identification><encoding><software>MidiGenesis " << MIDIGENESIS_VERSION << "</software></encoding></identification>\n<part-list>\n";
+    std::vector<const Track*> parts;
+    for (const auto& t : c.tracks) {
+        if (t.notes.empty()) continue;
+        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) { unsupported.insert("percussion tracks are not exported to MusicXML"); continue; }
+        parts.push_back(&t);
+    }
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+        std::string id = "P" + std::to_string(i + 1);
+        std::string nm = parts[i]->name.empty() ? roleName(parts[i]->role) : parts[i]->name;
+        x << "<score-part id=\"" << id << "\"><part-name>" << xmlEscape(nm) << "</part-name><score-instrument id=\"" << id << "-I1\"><instrument-name>" << xmlEscape(nm)
+          << "</instrument-name></score-instrument><midi-instrument id=\"" << id << "-I1\"><midi-channel>" << parts[i]->channel + 1 << "</midi-channel><midi-program>"
+          << parts[i]->program + 1 << "</midi-program></midi-instrument></score-part>\n";
+    }
+    x << "</part-list>\n";
+    for (std::size_t pi = 0; pi < parts.size(); ++pi) {
+        const Track& t = *parts[pi];
+        std::vector<int> pitches;
+        for (auto& n : t.notes) pitches.push_back(n.pitch);
+        std::nth_element(pitches.begin(), pitches.begin() + static_cast<std::ptrdiff_t>(pitches.size() / 2), pitches.end());
+        bool bass = pitches[pitches.size() / 2] < 55;
+        for (auto& n : t.notes) if (n.start % std::max(1, div / 8) != 0) { unsupported.insert("microtiming quantized to 1/32 notes"); break; }
+        if (!t.controls.empty()) unsupported.insert("controllers (CC, pitch bend, aftertouch) not represented");
+        unsupported.insert("note velocities not represented (no dynamics markings exported)");
+        // Build note groups by onset (quantized to 1/32), clipped to the next onset for notation.
+        Tick q = std::max(1, div / 8);
+        std::map<Tick, std::vector<const Note*>> groups;
+        for (const auto& n : t.notes) groups[(n.start + q / 2) / q * q].push_back(&n);
+        struct Ev { Tick start, dur; std::vector<int> pitches; Articulation art; };
+        std::vector<Ev> evs;
+        for (auto it = groups.begin(); it != groups.end(); ++it) {
+            Tick dur = 0;
+            for (auto* n : it->second) dur = std::max(dur, std::max<Tick>(q, (n->duration + q / 2) / q * q));
+            auto nx = std::next(it);
+            if (nx != groups.end() && it->first + dur > nx->first) { dur = nx->first - it->first; unsupported.insert("overlapping notes in one part truncated for notation"); }
+            std::vector<int> ps;
+            for (auto* n : it->second) ps.push_back(n->pitch);
+            std::sort(ps.begin(), ps.end());
+            ps.erase(std::unique(ps.begin(), ps.end()), ps.end());
+            evs.push_back({it->first, dur, ps, it->second.front()->articulation});
+        }
+        x << "<part id=\"P" << pi + 1 << "\">\n";
+        std::size_t ei = 0;
+        Tick carryStart = -1, carryDur = 0;
+        std::vector<int> carryP;
+        Articulation carryArt = Articulation::Normal;
+        for (int b = 0; b < bars; ++b) {
+            Tick m0 = c.timeMap.barToTick(b), m1 = c.timeMap.barToTick(b + 1);
+            auto meter = c.timeMap.meterAtBar(b);
+            x << "<measure number=\"" << b + 1 << "\">\n";
+            bool meterChange = b == 0 || c.timeMap.meterAtBar(b - 1).numerator != meter.numerator || c.timeMap.meterAtBar(b - 1).denominator != meter.denominator;
+            if (meterChange) {
+                x << "<attributes>";
+                if (b == 0) x << "<divisions>" << div << "</divisions><key><fifths>" << fifthsFor(c.key) << "</fifths><mode>" << (fifthsFor(c.key) == fifthsFor({c.key.tonic, "major"}) ? "major" : "minor") << "</mode></key>";
+                x << "<time><beats>" << meter.numerator << "</beats><beat-type>" << meter.denominator << "</beat-type></time>";
+                if (b == 0) x << "<clef><sign>" << (bass ? "F" : "G") << "</sign><line>" << (bass ? 4 : 2) << "</line></clef>";
+                x << "</attributes>\n";
+            }
+            if (b == 0 && pi == 0) x << "<direction placement=\"above\"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>" << static_cast<int>(std::lround(c.timeMap.bpmAt(0)))
+                                     << "</per-minute></metronome></direction-type><sound tempo=\"" << static_cast<int>(std::lround(c.timeMap.bpmAt(0))) << "\"/></direction>\n";
+            Tick cursor = m0;
+            auto emitRest = [&](Tick dur) {
+                bool dot;
+                std::string ty = typeFor(dur, div, dot);
+                x << "<note><rest/><duration>" << dur << "</duration><voice>1</voice><type>" << ty << "</type>" << (dot ? "<dot/>" : "") << "</note>\n";
+            };
+            auto emitNotes = [&](Tick dur, const std::vector<int>& ps, bool tieStop, bool tieStart, Articulation art) {
+                bool dot;
+                std::string ty = typeFor(dur, div, dot);
+                for (std::size_t k = 0; k < ps.size(); ++k) {
+                    auto sp = spell(ps[k], flats);
+                    x << "<note>" << (k ? "<chord/>" : "") << "<pitch><step>" << sp.step << "</step>";
+                    if (sp.alter) x << "<alter>" << sp.alter << "</alter>";
+                    x << "<octave>" << sp.octave << "</octave></pitch><duration>" << dur << "</duration>";
+                    if (tieStop) x << "<tie type=\"stop\"/>";
+                    if (tieStart) x << "<tie type=\"start\"/>";
+                    x << "<voice>1</voice><type>" << ty << "</type>" << (dot ? "<dot/>" : "");
+                    std::string notations;
+                    if (tieStop) notations += "<tied type=\"stop\"/>";
+                    if (tieStart) notations += "<tied type=\"start\"/>";
+                    if (k == 0) {
+                        if (art == Articulation::Staccato) notations += "<articulations><staccato/></articulations>";
+                        else if (art == Articulation::Accent) notations += "<articulations><accent/></articulations>";
+                        else if (art == Articulation::Tenuto) notations += "<articulations><tenuto/></articulations>";
+                        else if (art == Articulation::Marcato) notations += "<articulations><strong-accent/></articulations>";
+                        else if (art == Articulation::Legato) unsupported.insert("legato articulation not represented");
+                    }
+                    if (!notations.empty()) x << "<notations>" << notations << "</notations>";
+                    x << "</note>\n";
+                }
+            };
+            if (carryStart >= 0) {
+                Tick d = std::min(carryDur, m1 - m0);
+                emitNotes(d, carryP, true, carryDur > d, carryArt);
+                cursor = m0 + d;
+                carryDur -= d;
+                if (carryDur <= 0) carryStart = -1;
+            }
+            while (ei < evs.size() && evs[ei].start < m1) {
+                Ev& e = evs[ei];
+                if (e.start < cursor) { ++ei; continue; }
+                if (e.start > cursor) emitRest(e.start - cursor);
+                Tick inBar = std::min(e.dur, m1 - e.start);
+                bool crosses = e.dur > inBar;
+                emitNotes(inBar, e.pitches, false, crosses, e.art);
+                if (crosses) { carryStart = m1; carryDur = e.dur - inBar; carryP = e.pitches; carryArt = Articulation::Normal; }
+                cursor = e.start + inBar;
+                ++ei;
+            }
+            if (cursor < m1 && carryStart < 0) emitRest(m1 - cursor);
+            else if (cursor < m1 && carryStart >= 0) emitRest(m1 - cursor);
+            x << "</measure>\n";
+        }
+        x << "</part>\n";
+    }
+    x << "</score-partwise>\n";
+    rep.xml = x.str();
+    rep.parts = static_cast<int>(parts.size());
+    rep.measures = bars;
+    rep.unsupported.assign(unsupported.begin(), unsupported.end());
+    return rep;
+}
+
+std::vector<std::string> checkMusicXmlStructure(const std::string& xml) {
+    std::vector<std::string> problems;
+    std::vector<std::string> stack;
+    std::set<std::string> scoreParts;
+    bool sawPartList = false, sawRoot = false;
+    int expectedMeasure = 0;
+    bool inNote = false, noteHasDuration = false, noteIsChordOrGrace = false;
+    std::string currentPart;
+    bool firstMeasureHasDivisions = false;
+    std::size_t p = 0;
+    auto attr = [](const std::string& tag, const std::string& name) {
+        auto k = tag.find(name + "=\"");
+        if (k == std::string::npos) return std::string();
+        auto e = tag.find('"', k + name.size() + 2);
+        return tag.substr(k + name.size() + 2, e - k - name.size() - 2);
+    };
+    while ((p = xml.find('<', p)) != std::string::npos) {
+        auto e = xml.find('>', p);
+        if (e == std::string::npos) { problems.push_back("unterminated tag"); break; }
+        std::string tag = xml.substr(p + 1, e - p - 1);
+        p = e + 1;
+        if (tag.empty() || tag[0] == '?' || tag[0] == '!') continue;
+        bool closing = tag[0] == '/';
+        bool selfClosing = tag.back() == '/';
+        std::string name = tag.substr(closing ? 1 : 0);
+        name = name.substr(0, name.find_first_of(" /"));
+        if (!closing) {
+            if (stack.empty()) { if (name != "score-partwise") problems.push_back("root must be score-partwise"); sawRoot = true; }
+            if (name == "part-list") sawPartList = true;
+            if (name == "score-part") scoreParts.insert(attr(tag, "id"));
+            if (name == "part") {
+                if (!sawPartList) problems.push_back("part before part-list");
+                currentPart = attr(tag, "id");
+                if (!scoreParts.count(currentPart)) problems.push_back("part '" + currentPart + "' not declared in part-list");
+                expectedMeasure = 1;
+                firstMeasureHasDivisions = false;
+            }
+            if (name == "measure") {
+                if (attr(tag, "number") != std::to_string(expectedMeasure)) problems.push_back("measure numbering not sequential in part " + currentPart);
+                ++expectedMeasure;
+            }
+            if (name == "divisions" && expectedMeasure == 2) firstMeasureHasDivisions = true;
+            if (name == "note") { inNote = true; noteHasDuration = false; noteIsChordOrGrace = false; }
+            if (inNote && name == "duration") noteHasDuration = true;
+            if (inNote && name == "grace") noteIsChordOrGrace = true;
+            if (!selfClosing) stack.push_back(name);
+        } else {
+            if (stack.empty() || stack.back() != name) { problems.push_back("mismatched closing tag </" + name + ">"); return problems; }
+            stack.pop_back();
+            if (name == "note") { if (!noteHasDuration && !noteIsChordOrGrace) problems.push_back("note without duration"); inNote = false; }
+            if (name == "measure" && expectedMeasure == 2 && !firstMeasureHasDivisions) problems.push_back("first measure lacks divisions in part " + currentPart);
+        }
+    }
+    if (!sawRoot) problems.push_back("empty document");
+    if (!stack.empty()) problems.push_back("unclosed elements");
+    if (!sawPartList) problems.push_back("part-list missing");
+    return problems;
+}
+
+// ---------------- MG-106 ----------------
+namespace {
+Json requestJsonImpl(const gen::ComposeRequest& r) {
+    Json j = Json::object();
+    j["title"] = r.title; j["preset"] = r.preset; j["seed"] = static_cast<std::int64_t>(r.seed); j["humanize"] = r.humanize;
+    if (r.tempo) j["tempo"] = *r.tempo;
+    if (r.key) { Json k = Json::object(); k["tonic"] = r.key->tonic; k["scale"] = r.key->scale; j["key"] = k; }
+    j["meter"] = Json(JsonArray{Json(r.meterNumerator), Json(r.meterDenominator)});
+    j["form"] = r.form;
+    Json secs = Json::array();
+    for (const auto& s : r.sections) { Json e = Json::object(); e["label"] = s.label; e["type"] = s.type; e["bars"] = s.bars; e["energy"] = s.energy; secs.push(e); }
+    j["sections"] = secs;
+    Json roles = Json::array(); for (auto ro : r.roles) roles.push(roleName(ro)); j["roles"] = roles;
+    Json ov = Json::object(); for (auto& [ro, s] : r.strategyOverride) ov[roleName(ro)] = s; j["strategyOverride"] = ov;
+    return j;
+}
+gen::ComposeRequest requestFromImpl(const Json& j) {
+    gen::ComposeRequest r;
+    r.title = j["title"].asString("Untitled"); r.preset = j["preset"].asString(); r.seed = static_cast<std::uint64_t>(j["seed"].asInt()); r.humanize = j["humanize"].asBool(true);
+    if (j.contains("tempo")) r.tempo = j["tempo"].asDouble();
+    if (j.contains("key")) r.key = KeySignature{static_cast<int>(j["key"]["tonic"].asInt()), j["key"]["scale"].asString()};
+    if (j["meter"].size() == 2) { r.meterNumerator = static_cast<int>(j["meter"].asArray()[0].asInt()); r.meterDenominator = static_cast<int>(j["meter"].asArray()[1].asInt()); }
+    r.form = j["form"].asString();
+    for (const auto& s : j["sections"].asArray()) r.sections.push_back({s["label"].asString(), s["type"].asString(), static_cast<int>(s["bars"].asInt()), s["energy"].asDouble()});
+    for (const auto& ro : j["roles"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.roles.push_back(x.value()); }
+    for (const auto& [k, v] : j["strategyOverride"].asObject()) { auto x = roleFromName(k); if (x) r.strategyOverride[x.value()] = v.asString(); }
+    return r;
+}
+}  // namespace
+
+Json requestToJson(const gen::ComposeRequest& r) { return requestJsonImpl(r); }
+gen::ComposeRequest requestFromJson(const Json& j) { return requestFromImpl(j); }
+
+Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* request, const std::map<std::string, std::string>& environment) {
+    Json j = Json::object();
+    j["schema"] = "midigenesis.reproducibility";
+    j["engineVersion"] = std::string("midigenesis ") + MIDIGENESIS_VERSION;
+    const auto& reg = gen::GeneratorRegistry::builtin();
+    std::string catalogKey;
+    for (const auto& s : reg.list(true)) catalogKey += s.id + "@" + std::to_string(s.version) + ";";
+    j["catalog"] = Json(JsonObject{{"strategies", Json(static_cast<std::int64_t>(reg.size()))}, {"sha256", Json(sha256Hex(catalogKey))}});
+    if (request) j["request"] = requestJsonImpl(*request);
+    Json engines = Json::object();
+    bool deterministic = request != nullptr;
+    std::vector<std::string> missing;
+    for (const auto& t : c.tracks) {
+        engines[t.name] = t.engine;
+        if (t.engine.rfind("neural:", 0) == 0 || t.engine.rfind("llm:", 0) == 0 || t.engine.find("mock") != std::string::npos) deterministic = false;
+        else if (!reg.contains(t.engine) && t.engine != "import") missing.push_back(t.engine);
+    }
+    j["engines"] = engines;
+    j["deterministic"] = deterministic && missing.empty();
+    Json miss = Json::array(); for (auto& m : missing) miss.push(m); j["missingAssets"] = miss;
+    Json env = Json::object();
+#ifdef _MSC_VER
+    env["compiler"] = "MSVC " + std::to_string(_MSC_FULL_VER);
+#endif
+    for (const auto& [k, v] : environment) env[k] = v;
+    j["environment"] = env;
+    auto lin = c.metadata.find("lineage");
+    j["lineage"] = lin == c.metadata.end() ? std::string("direct") : lin->second;
+    j["midiSha256"] = sha256Hex(midi::writeSmf(midi::compositionToSmf(c)));
+    j["dependencies"] = "see docs/licenses/dependencies.json";
+    return j;
+}
+
+ReproCheck reproduce(const Json& m, const std::string& expected) {
+    ReproCheck r;
+    bool neural = false;
+    for (const auto& [k, v] : m["engines"].asObject())
+        if (v.asString().rfind("neural:", 0) == 0 || v.asString().rfind("llm:", 0) == 0) neural = true;
+    for (const auto& a : m["missingAssets"].asArray()) r.missingAssets.push_back(a.asString());
+    if (!m["deterministic"].asBool() || neural) { r.reason = "neural/LLM or mock engines are nondeterministic; exact reproduction is not expected"; return r; }
+    if (!r.missingAssets.empty()) { r.reason = "missing assets: cannot reproduce"; return r; }
+    if (!m.contains("request")) { r.reason = "no compose request recorded"; return r; }
+    r.deterministic = true;
+    auto c = gen::composeSong(requestFromImpl(m["request"]));
+    if (!c) { r.reason = "re-composition failed: " + c.error().message; return r; }
+    std::string got = sha256Hex(midi::writeSmf(midi::compositionToSmf(c.value())));
+    r.identical = got == expected;
+    r.reason = r.identical ? "identical canonical MIDI" : "MIDI differs (expected " + expected.substr(0, 12) + ", got " + got.substr(0, 12) + ")";
+    return r;
+}
+
+// ---------------- MG-103 ----------------
+namespace {
+std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti) {
+    Composition one = c;
+    one.tracks = {c.tracks[ti]};
+    return midi::writeSmf(midi::compositionToSmf(one));
+}
+}  // namespace
+
+Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt) {
+    using R = Result<BundleResult>;
+    std::string safe = safeFileName(name);
+    fs::path parent = pathFromUtf8(parentDir);
+    std::error_code ec;
+    if (!fs::is_directory(parent, ec)) return R::fail("bundle.no_parent", "parent directory does not exist");
+    fs::path finalDir = parent / pathFromUtf8(safe);
+    fs::path staging = parent / pathFromUtf8(safe + ".partial");
+    fs::remove_all(staging, ec);
+    fs::create_directories(staging / "tracks", ec);
+    fs::create_directories(staging / "variations", ec);
+    if (ec) return R::fail("bundle.io", "cannot create staging directory");
+    Json files = Json::object();
+    std::vector<std::string> written;
+    bool injected = false;
+    auto cleanup = [&] { std::error_code e2; fs::remove_all(staging, e2); };
+    auto writeBytes = [&](const std::string& rel, const std::vector<std::uint8_t>& bytes) -> Status {
+        if (injected) return Status::fail("bundle.injected", "simulated failure");
+        auto st = midi::writeFileAtomic(pathToUtf8(staging / pathFromUtf8(rel)), bytes);
+        if (!st) return st;
+        files[rel] = sha256Hex(bytes);
+        written.push_back(rel);
+        if (!opt.failAfterFile.empty() && rel == opt.failAfterFile) { injected = true; return Status::fail("bundle.injected", "simulated failure after " + rel); }
+        return okStatus();
+    };
+    auto writeText = [&](const std::string& rel, const std::string& text) { return writeBytes(rel, std::vector<std::uint8_t>(text.begin(), text.end())); };
+#define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return _st.error(); } } while (0)
+    MG_TRY(writeBytes("full_composition.mid", midi::writeSmf(midi::compositionToSmf(c))));
+    Json chords = Json::array();
+    for (const auto& ch : c.chords) { Json e = Json::object(); e["start"] = static_cast<std::int64_t>(ch.start); e["duration"] = static_cast<std::int64_t>(ch.duration); e["symbol"] = ch.symbol; e["roman"] = ch.roman; chords.push(e); }
+    Json chordDoc = Json::object(); chordDoc["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale; chordDoc["ppq"] = c.timeMap.ppq(); chordDoc["chords"] = chords;
+    MG_TRY(writeText("chord_progression.json", chordDoc.dump(1) + "\n"));
+    MG_TRY(writeText("composition.json", toJson(c).dump(1) + "\n"));
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        char idx[8]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
+        MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i)));
+    }
+    if (opt.includeVariations)
+        for (const auto& v : defaultVariations()) {
+            auto var = makeVariation(c, v, opt.variationSeed);
+            if (!var) continue;  // role absent or locked: skipped (recorded below)
+            MG_TRY(writeBytes("variations/" + v.name + ".mid", midi::writeSmf(midi::compositionToSmf(var.value()))));
+        }
+    Json structure = Json::object();
+    Json secs = Json::array();
+    for (const auto& s : c.sections) { Json e = Json::object(); e["label"] = s.label; e["type"] = s.type; e["startBar"] = s.startBar; e["bars"] = s.bars; e["energy"] = s.energy; secs.push(e); }
+    structure["sections"] = secs;
+    Json motifs = Json::array(); for (auto& m : c.motifs) motifs.push(m.id); structure["motifs"] = motifs;
+    structure["bars"] = c.totalBars();
+    structure["seconds"] = c.timeMap.tickToSeconds(c.endTick());
+    MG_TRY(writeText("musical_structure.json", structure.dump(1) + "\n"));
+    MG_TRY(writeText("generation_settings.json", reproducibilityManifest(c, request).dump(1) + "\n"));
+    auto metrics = analysis::computeMetrics(c);
+    Json q = Json::object();
+    Json ms = Json::array();
+    for (auto& m : metrics) { Json e = Json::object(); e["id"] = m.id; e["value"] = m.value; e["confidence"] = m.confidence; e["unknown"] = m.unknown; e["explanation"] = m.explanation; ms.push(e); }
+    q["metrics"] = ms;
+    analysis::WeightProfile w = opt.weights;
+    if (w.weights.empty()) { auto p = c.metadata.find("preset"); auto wp = analysis::weightProfileFor(p == c.metadata.end() ? "" : p->second); if (wp) w = wp.value(); }
+    auto comp = analysis::compositeScore(metrics, w);
+    q["composite"] = Json(JsonObject{{"profile", Json(w.name)}, {"score", Json(comp.score)}, {"coverage", Json(comp.coverage)}});
+    analysis::GateConfig gc;
+    auto gate = analysis::hardGate(c, gc);
+    q["hardGatePassed"] = gate.passed;
+    q["disclaimer"] = "Metrics are explained estimates, not aesthetic judgements; no originality or noninfringement guarantee.";
+    if (opt.includeMusicXml) {
+        auto mx = toMusicXml(c);
+        if (mx) {
+            Json uns = Json::array(); for (auto& u : mx.value().unsupported) uns.push(u);
+            q["musicxmlUnsupported"] = uns;
+        }
+    }
+    MG_TRY(writeText("quality_report.json", q.dump(1) + "\n"));
+    Json audioInfo = Json::object();
+    if (opt.renderAudio) {
+        auto buf = audio::render(c, opt.audio);
+        if (!buf) { cleanup(); return buf.error(); }
+        MG_TRY(writeBytes("preview.wav", audio::encodeWav16(buf.value())));
+        audioInfo["sampleRate"] = buf.value().sampleRate;
+        audioInfo["seconds"] = buf.value().seconds();
+        audioInfo["instrumentSet"] = audio::kInstrumentSetId;
+    }
+    if (opt.includeMusicXml) {
+        auto mx = toMusicXml(c);
+        if (!mx) { cleanup(); return mx.error(); }
+        MG_TRY(writeText("score.musicxml", mx.value().xml));
+    }
+    std::size_t notes = 0;
+    for (auto& t : c.tracks) notes += t.notes.size();
+    Json manifest = Json::object();
+    manifest["schema"] = "midigenesis.bundle";
+    manifest["title"] = c.title;
+    manifest["ppq"] = c.timeMap.ppq();
+    manifest["tempoBpm"] = c.timeMap.bpmAt(0);
+    manifest["noteCount"] = static_cast<std::int64_t>(notes);
+    manifest["audio"] = audioInfo;
+    manifest["files"] = files;
+    std::string manText = manifest.dump(1) + "\n";
+    {
+        auto st = midi::writeFileAtomic(pathToUtf8(staging / "manifest.json"), std::vector<std::uint8_t>(manText.begin(), manText.end()));
+        if (!st) { cleanup(); return st.error(); }
+    }
+#undef MG_TRY
+    // Atomic swap: keep the previous bundle until the new one is in place.
+    fs::path old = parent / pathFromUtf8(safe + ".previous");
+    fs::remove_all(old, ec);
+    bool hadOld = fs::exists(finalDir, ec);
+    if (hadOld) { fs::rename(finalDir, old, ec); if (ec) { cleanup(); return R::fail("bundle.swap", "cannot move existing bundle aside"); } }
+    fs::rename(staging, finalDir, ec);
+    if (ec) {
+        if (hadOld) { std::error_code e3; fs::rename(old, finalDir, e3); }
+        cleanup();
+        return R::fail("bundle.swap", "cannot move new bundle into place; previous bundle restored");
+    }
+    if (hadOld) fs::remove_all(old, ec);
+    written.push_back("manifest.json");
+    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText)};
+}
+
+}  // namespace mg::exporter

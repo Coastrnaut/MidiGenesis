@@ -1,0 +1,42 @@
+{
+ "bestCandidateId": "c4-1",
+ "bestLineage": [
+  "parent c1-1",
+  "mutation phrase: regenerated bass in section 0 with bass_octave"
+ ],
+ "bestMidiSha256": "81263c5a8e93a8aa68b98b79ba7e9f3e0309395f9ac4f7cdb3ac13bc7fb6ec9b",
+ "bestPerGeneration": [
+  0.7428680627773531,
+  0.743049495337669,
+  0.743049495337669,
+  0.743049495337669,
+  0.7497402875934144,
+  0.7497402875934144,
+  0.7497402875934144,
+  0.7497402875934144,
+  0.7497402875934144,
+  0.7497402875934144
+ ],
+ "bestScore": 0.7497402875934144,
+ "evolutionSeed": 1,
+ "generationsRun": 9,
+ "id": "trance-1",
+ "request": {
+  "form": "",
+  "humanize": true,
+  "meter": [
+   4,
+   4
+  ],
+  "preset": "progressive_trance",
+  "roles": [],
+  "sections": [],
+  "seed": 2026,
+  "strategyOverride": {},
+  "title": "trance-1"
+ },
+ "schema": "midigenesis.campaign-job",
+ "stopReason": "stagnation",
+ "wallSeconds": 16.5069075,
+ "weightProfile": "progressive_trance"
+}

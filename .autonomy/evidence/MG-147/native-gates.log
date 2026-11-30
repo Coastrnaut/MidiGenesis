@@ -1,0 +1,9 @@
+﻿# MG-147 native gates  utc=2026-11-30T06:14:38Z  base_revision=3d853a4cc524c836559a03f33bcaeefeabcf94a7 (working tree includes the feature changes)
+configure-debug exit=0 sha256=fc020591ac1099f86ca1879425ba3e5594f6756e71c591d3c87ebbe58e73510e 
+build-debug exit=0 sha256=3d33bfdb12bfadceefebb087bab01b8c4fb446c1e8e25b6c4a3e602259b643b8 
+ctest-debug exit=0 sha256=a0ba573ca0d269e2d9027244a06a3a86de9881b52e94dffaf208e31073c291aa 100% tests passed out of 60
+build-release exit=0 sha256=2e1b04c5d548aa9ab744250b2c6394b756eb491c8c59e99a8d5b0794cc059a64 
+ctest-release exit=0 sha256=85a8be64003d907687189b659845ab59f7fd599eed2aa0e7066c8faef2f0fecd 100% tests passed out of 60
+configure-core exit=0 sha256=9b3febeb0b32f8a1dea647b502e212e856fb49355545436cbf82676f244b3071 
+build-core exit=0 sha256=664272de1e7caa9382872533e1b4f034b3843d7d4d1bba3f13c8c6728fe80d91 
+ctest-core exit=0 sha256=6a613f6480e9136e52c9ad812d5b171caa1946ad79064709da68bc5a74139720 100% tests passed out of 31

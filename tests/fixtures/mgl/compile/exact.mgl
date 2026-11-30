@@ -1,0 +1,15 @@
+MGL 1
+// MG-157 generator-free compile fixture: every note, chord and section is computable by hand (see oracle.json).
+COMPOSITION "Exact Study"
+PPQ 96
+TEMPO 100
+KEY C_MAJOR
+METER 4/4
+METER 3/4 AT BAR 3
+SECTION A 2 BARS
+SECTION B 1 BARS
+HARMONY { C | G | F; LOCK BAR 2 }
+THEME T { MOTIF C5 R E5; RHYTHM 1/4 1/8 3/8 }
+TRACK MEL { ROLE lead; THEME T; CHANNEL 1; PROGRAM 0 }
+TRACK PAD { ROLE pad; SECTIONS B; PROGRAM 89 }
+PATCH TRACK MEL BARS 3..3 { NOTE G4 AT BAR 3 BEAT 3 LENGTH 1/4 VELOCITY 100 }

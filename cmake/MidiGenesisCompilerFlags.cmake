@@ -1,0 +1,23 @@
+# Reproducible compiler flags (MG-004). Applied per target through mg_apply_flags().
+function(mg_apply_flags target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE
+            /W4 /permissive- /utf-8 /Zc:__cplusplus /Zc:preprocessor /EHsc /bigobj /Brepro
+            /wd4251)
+        if(MIDIGENESIS_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE /WX)
+        endif()
+        target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+        get_target_property(_type ${target} TYPE)
+        if(_type STREQUAL "EXECUTABLE" OR _type STREQUAL "SHARED_LIBRARY" OR _type STREQUAL "MODULE_LIBRARY")
+            target_link_options(${target} PRIVATE /Brepro)
+        elseif(_type STREQUAL "STATIC_LIBRARY")
+            set_property(TARGET ${target} APPEND PROPERTY STATIC_LIBRARY_OPTIONS /Brepro)
+        endif()
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+        if(MIDIGENESIS_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE -Werror)
+        endif()
+    endif()
+endfunction()

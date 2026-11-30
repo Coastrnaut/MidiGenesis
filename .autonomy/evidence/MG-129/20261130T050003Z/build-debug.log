@@ -1,0 +1,81 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>Automatic MOC and UIC for target mock_worker
+  1>Automatic MOC and UIC for target adversarial_worker
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\sample_extension.exe
+  campaign.cpp
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\mock_worker.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\adversarial_worker.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target catalog_tool
+  1>Automatic MOC and UIC for target test_audio_listening
+  1>Automatic MOC and UIC for target midigenesis
+  1>Automatic MOC and UIC for target test_generators
+  1>
+  1>Automatic MOC and UIC for target test_lab
+  1>Automatic MOC and UIC for target test_export
+  1>Automatic MOC and UIC for target test_edit
+  1>Automatic MOC and UIC for target test_evolution
+  1>Automatic MOC and UIC for target test_analysis
+  1>Automatic MOC and UIC for target test_core_model
+  1>Automatic MOC and UIC for target test_catalog
+  1>Automatic MOC and UIC for target test_visual
+  1>Automatic MOC and UIC for target test_ai
+  1>Automatic MOC and UIC for target core_standalone_check
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  1>Automatic MOC and UIC for target test_campaign
+  1>Automatic MOC and UIC for target bench_tool
+  1>Automatic MOC and UIC for target test_midi
+  1>Automatic MOC and UIC for target test_llm_client
+  1>
+  1>Automatic MOC and UIC for target test_extensions
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\catalog_tool.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\core_standalone_check.exe
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\gui\Debug\mg_gui.lib
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_generators.exe
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_core_model.exe
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_lab.exe
+  test_export.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_export.exe
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_evolution.exe
+  main.cpp
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_ai.exe
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_edit.exe
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_analysis.exe
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_catalog.exe
+  1>Automatic MOC and UIC for target test_project
+  1>Automatic MOC and UIC for target test_math
+  1>Automatic MOC and UIC for target test_playback_library
+  1>Automatic MOC and UIC for target test_song
+  1>Automatic MOC and UIC for target test_worker_host
+  1>Automatic MOC and UIC for target test_sandbox
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\bench_tool.exe
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_audio_listening.exe
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_llm_client.exe
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_extensions.exe
+  1>Automatic MOC and UIC for target test_studio
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_midi.exe
+  test_math.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_math.exe
+  test_song.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_song.exe
+  1>Automatic MOC and UIC for target test_security
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_worker_host.exe
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_visual.exe
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_playback_library.exe
+  test_project.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_project.exe
+  1>
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_sandbox.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis_studio.exe
+  mocs_compilation_Debug.cpp
+  test_campaign.cpp
+  1>Automatic MOC and UIC for target test_theory
+  test_security.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_security.exe
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_studio.exe
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_theory.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis.exe
+  Generating Code...
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_campaign.exe

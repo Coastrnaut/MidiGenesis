@@ -1,0 +1,8 @@
+{
+  "schema": "midigenesis.batch",
+  "items": [
+    {"name": "batch jazz", "preset": "jazz", "seed": 1, "form": "a1:4,a2:4,b:4,a3:4"},
+    {"name": "batch techno", "preset": "techno", "seed": 2, "form": "intro:4,drop:8,outro:4"},
+    {"name": "../escape attempt", "preset": "ambient", "seed": 3, "form": "a:4,b:4"}
+  ]
+}

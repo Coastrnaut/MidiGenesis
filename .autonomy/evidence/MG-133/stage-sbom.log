@@ -1,0 +1,7 @@
+﻿# python -I scripts/sbom.py --package <main checkout>/build/stage (MG-123 staged package)
+SBOM .autonomy\evidence\MG-133\stage.spdx.json: 12 packages, 172 files, 2 unresolved
+UNRESOLVED (no license mapping or failed review):
+  bin/D3Dcompiler_47.dll: shipped file has no license mapping
+  bin/opengl32sw.dll: shipped file has no license mapping
+HOLD DISTRIBUTION: resolve every item above (owner review, notice entry, license rule) or remove it from the package.
+exit code: 1

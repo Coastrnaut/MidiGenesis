@@ -1,0 +1,28 @@
+MG-241 stochastic phrase design - gate evidence notes
+source revision: 996f2f2 (feat(mg-241) commit; source_revision in the gate manifest, worktree_dirty false)
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6.11.1 msvc2022_64
+red phase: red-phase-build.log (C1083 missing stochastic_phrases.h; exit code 1)
+gate run 20261130T135213Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; console in gate-console.log):
+  configure exit 0; debug build exit 0; debug ctest 164/164 pass (test_stochastic_phrases 1.15 s in Debug)
+  release build exit 0; release ctest 164/164 pass (test_stochastic_phrases 0.09 s)
+  core configure/build exit 0; core ctest 84/84 pass (Qt-free)
+sampler oracles: feasibility sets on a 5-state example equal the hand-computed sets and exhaustive enumeration of all
+  successor sequences; 50 sampled paths satisfy all constraints; impossible constraints (unreachable in one step,
+  empty target) -> stochastic.infeasible; grammar: 20 000 S and R strings all in the finite language, frequencies
+  within 0.02 of 1/3, 1/6, 1/6, 1/12, 1/4 and 1/2, 1/2; renewal weights {4,3,2,1}, {1,4,1,2}, {0,3,3,2} and duration
+  weights {3,1,2} within 0.02, zero weights never drawn; walk persistence 0.75 +- 0.02 over 20 000 single steps;
+  reflection keeps a 3-state walk inside. Statistical checks use fixed seeds (deterministic).
+acceptance: generic rules (span, register, diatonic, grid, monophonic, velocity) and each structural property hold for
+  5 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, 12-semitone register, no harmony), >= 2 distinct outputs per
+  5 seeds; matrix: each property fails for the other four and for random_walk_melody, markov_order1, poisson_onsets,
+  brownian_bridge_melody, chord_tone_weighted, is_prime_gap_rhythm; typed errors (1 bar, span 11, 1025 bars = 8200
+  steps, a seven-pitch register for the grammar, unknown id); locked chords read-only.
+no corpus: every weight and rule is a constant in src/generators/stochastic_phrases.cpp and listed in spec/research;
+  no data file added (fixtures.json diff adds only sp_* entries and the count).
+research: S106-S109 added (Crossref bibliographic records; claims limited accordingly); register totals 109;
+  research_check OK.
+baseline: 118/118 frozen fingerprints unchanged (test).
+catalog: 242 -> 247; docs/catalog regenerated with catalog_tool; engines.md, tutorial.md, README.md line 75 -> 247.
+checklists: requirements.md 16/16 (spec quality); stochastic.md reviewer-owned 0/18 (left for the lead reviewer).
+convergence: T016 appended and done (grammar infeasible with seven scale pitches; other four succeed).
+not done: no mutation run; no listening.

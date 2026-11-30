@@ -1,0 +1,44 @@
+{
+ "bestCandidateId": "c5-5",
+ "bestLineage": [
+  "parent c0-12",
+  "crossover with c4-18",
+  "mutation rhythm: shifted 22 onsets in bass"
+ ],
+ "bestMidiSha256": "0ebdf95afd39b5abdc420be00db9c1952abbd2832ae707705e4fda69ed8a2d91",
+ "bestPerGeneration": [
+  0.6975437184056622,
+  0.6985404167875104,
+  0.6985404167875104,
+  0.6985404167875104,
+  0.6985404167875104,
+  0.7007047356493241,
+  0.7007047356493241,
+  0.7007047356493241,
+  0.7007047356493241,
+  0.7007047356493241,
+  0.7007047356493241
+ ],
+ "bestScore": 0.7007047356493241,
+ "evolutionSeed": 2,
+ "generationsRun": 10,
+ "id": "techno-1",
+ "request": {
+  "form": "",
+  "humanize": true,
+  "meter": [
+   4,
+   4
+  ],
+  "preset": "techno",
+  "roles": [],
+  "sections": [],
+  "seed": 7,
+  "strategyOverride": {},
+  "title": "techno-1"
+ },
+ "schema": "midigenesis.campaign-job",
+ "stopReason": "stagnation",
+ "wallSeconds": 4.2981755,
+ "weightProfile": "techno"
+}

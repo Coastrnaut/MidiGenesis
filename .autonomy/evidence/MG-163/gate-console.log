@@ -1,0 +1,17 @@
+﻿[run ] cmake --preset windows-msvc
+[ ok ] configure exit=0 (4.8s)
+[run ] cmake --build --preset windows-msvc-debug -j 24
+[ ok ] build-debug exit=0 (3.7s)
+[run ] ctest --preset windows-msvc-debug
+[ ok ] test-debug exit=0 (478s)
+[run ] cmake --build --preset windows-msvc-release -j 24
+[ ok ] build-release exit=0 (7.7s)
+[run ] ctest --preset windows-msvc-release
+[ ok ] test-release exit=0 (260.9s)
+[run ] cmake --preset windows-msvc-core
+[ ok ] core-configure exit=0 (0.8s)
+[run ] cmake --build --preset windows-msvc-core-debug -j 24
+[ ok ] core-build exit=0 (5.6s)
+[run ] ctest --preset windows-msvc-core-debug
+[ ok ] core-test exit=0 (266.3s)
+All steps passed. Manifest: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\.autonomy\evidence\MG-163\20261130T110135Z\manifest.json

@@ -1,0 +1,30 @@
+﻿# MG-156 red phase: format.h + LexResult.comments + test_mgl_format.cpp + fixtures + mgl_check step written; src/mgl/format.cpp absent, lexer does not count comments
+# source revision: 4332a781c6c2ba2688c775a1d5dee6c96fc23306 (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_format mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (3.2s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  lexer.cpp
+  parser.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_format
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_format.cpp
+  Generating Code...
+test_mgl_format.obj : error LNK2019: unresolved external symbol "struct mg::mgl::FormatResult __cdecl mg::mgl::formatText(struct mg::mgl::Document const &)" (?formatText@mgl@mg@@YA?AUFormatResult@12@AEBUDocument@12@@Z) referenced in function "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl `anonymous namespace'::formatOk(struct mg::mgl::Document const &)" (?formatOk@?A0xec7f2fd7@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUDocument@mgl@mg@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_format.vcxproj]
+test_mgl_format.obj : error LNK2019: unresolved external symbol "struct mg::mgl::FormatResult __cdecl mg::mgl::formatSource(class std::basic_string_view<char,struct std::char_traits<char> >,enum mg::mgl::OutputForm,struct mg::mgl::ParseLimits const &)" (?formatSource@mgl@mg@@YA?AUFormatResult@12@V?$basic_string_view@DU?$char_traits@D@std@@@std@@W4OutputForm@12@AEBUParseLimits@12@@Z) referenced in function "private: void __cdecl TestMglFormat::goldenReferencePlan(void)" (?goldenReferencePlan@TestMglFormat@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_format.vcxproj]
+test_mgl_format.obj : error LNK2019: unresolved external symbol "public: static struct mg::mgl::MigrationRegistry const & __cdecl mg::mgl::MigrationRegistry::builtin(void)" (?builtin@MigrationRegistry@mgl@mg@@SAAEBU123@XZ) referenced in function "private: void __cdecl TestMglFormat::legacyPlansMigrate(void)" (?legacyPlansMigrate@TestMglFormat@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_format.vcxproj]
+test_mgl_format.obj : error LNK2019: unresolved external symbol "struct mg::mgl::VersionInfo __cdecl mg::mgl::detectVersion(class mg::Json const &,int)" (?detectVersion@mgl@mg@@YA?AUVersionInfo@12@AEBVJson@2@H@Z) referenced in function "private: void __cdecl TestMglFormat::legacyPlansMigrate(void)" (?legacyPlansMigrate@TestMglFormat@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_format.vcxproj]
+test_mgl_format.obj : error LNK2019: unresolved external symbol "struct mg::mgl::MigrationResult __cdecl mg::mgl::migrateJson(class mg::Json const &,struct mg::mgl::MigrationRegistry const &,int)" (?migrateJson@mgl@mg@@YA?AUMigrationResult@12@AEBVJson@2@AEBUMigrationRegistry@12@H@Z) referenced in function "private: void __cdecl TestMglFormat::legacyPlansMigrate(void)" (?legacyPlansMigrate@TestMglFormat@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_format.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\Debug\test_mgl_format.exe : fatal error LNK1120: 5 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_format.vcxproj]
+# exit=1

@@ -1,0 +1,27 @@
+﻿# MG-148 red phase: lexer.h + tests + golden fixtures written, src/mgl/lexer.cpp absent
+# source revision: 884be84747f157cd666db57eda39afdb5d66db81 (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_lexer mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (2.6s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_lexer
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_lexer.cpp
+  Generating Code...
+test_mgl_lexer.obj : error LNK2019: unresolved external symbol "struct mg::mgl::LexResult __cdecl mg::mgl::lex(class std::basic_string_view<char,struct std::char_traits<char> >,struct mg::mgl::LexLimits const &)" (?lex@mgl@mg@@YA?AULexResult@12@V?$basic_string_view@DU?$char_traits@D@std@@@std@@AEBULexLimits@12@@Z) referenced in function "private: void __cdecl TestMglLexer::goldenCases(void)" (?goldenCases@TestMglLexer@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_lexer.vcxproj]
+test_mgl_lexer.obj : error LNK2019: unresolved external symbol "char const * __cdecl mg::mgl::tokenKindName(enum mg::mgl::TokenKind)" (?tokenKindName@mgl@mg@@YAPEBDW4TokenKind@12@@Z) referenced in function "private: void __cdecl TestMglLexer::valuesAndKeywords(void)" (?valuesAndKeywords@TestMglLexer@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_lexer.vcxproj]
+test_mgl_lexer.obj : error LNK2019: unresolved external symbol "bool __cdecl mg::mgl::isKeyword(class std::basic_string_view<char,struct std::char_traits<char> >)" (?isKeyword@mgl@mg@@YA_NV?$basic_string_view@DU?$char_traits@D@std@@@std@@@Z) referenced in function "private: void __cdecl TestMglLexer::valuesAndKeywords(void)" (?valuesAndKeywords@TestMglLexer@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_lexer.vcxproj]
+test_mgl_lexer.obj : error LNK2019: unresolved external symbol "class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > const & __cdecl mg::mgl::keywords(void)" (?keywords@mgl@mg@@YAAEBV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@XZ) referenced in function "private: void __cdecl TestMglLexer::valuesAndKeywords(void)" (?valuesAndKeywords@TestMglLexer@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_lexer.vcxproj]
+test_mgl_lexer.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::mgl::dumpTokens(class std::vector<struct mg::mgl::Token,class std::allocator<struct mg::mgl::Token> > const &)" (?dumpTokens@mgl@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV?$vector@UToken@mgl@mg@@V?$allocator@UToken@mgl@mg@@@std@@@4@@Z) referenced in function "private: void __cdecl TestMglLexer::goldenCases(void)" (?goldenCases@TestMglLexer@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_lexer.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Debug\test_mgl_lexer.exe : fatal error LNK1120: 5 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_lexer.vcxproj]
+# exit code: 1

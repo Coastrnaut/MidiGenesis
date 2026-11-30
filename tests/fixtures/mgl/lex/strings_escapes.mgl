@@ -1,0 +1,4 @@
+COMPOSITION "Original Study"
+COMPOSITION "quote \" backslash \\ tab \t newline \n cr \r"
+COMPOSITION "unicode \u{E9}t\u{E9} \u{1F3B5} raw été ♪"
+COMPOSITION ""

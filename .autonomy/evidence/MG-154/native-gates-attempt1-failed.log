@@ -1,0 +1,4 @@
+﻿# MG-154 native gates  utc=2026-11-30T08:07:40Z  base_revision=eefa84bae5d398f41defc39cedd05f1b82f7ec6f (working tree includes the feature changes)
+configure-debug exit=0 sha256=5882fc74dd459b80f2dadcfd7f8a1671e7aa7c81252f8bc4ea09858676c032dc 
+build-debug exit=0 sha256=74ef500947347d6ca91ab410809393dc55e905a2b349b69b8446e9717ba20f36 
+ctest-debug exit=8 sha256=aa7d56df0a057b1deb2652583ed0c7396de73237b0824d6d7b2774021f02761b 99% tests passed, 1 tests failed out of 95

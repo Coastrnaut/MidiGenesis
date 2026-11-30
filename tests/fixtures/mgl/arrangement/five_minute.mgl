@@ -1,0 +1,30 @@
+MGL 1
+// MG-154 reference plan: five minutes (150 bars of 4/4 at 120 BPM = 300 s), seven tracks in seven distinct roles,
+// section-specific strategies, density, instrumentation and energy ramps. Original plan; no copied material.
+COMPOSITION "Five minute reference"
+PPQ 480
+TEMPO 120
+METER 4/4
+KEY D_MINOR
+SECTION INTRO 8 BARS { TYPE intro; ENERGY 0.2 TO 0.4; TENSION 0.2 }
+SECTION VERSE_A 32 BARS { TYPE verse; ENERGY 0.5; TENSION 0.4 }
+SECTION CHORUS_A 24 BARS { TYPE chorus; ENERGY 0.8; TENSION 0.6 }
+SECTION BRIDGE 16 BARS { TYPE bridge; ENERGY 0.4 TO 0.9; TENSION 0.8 }
+SECTION VERSE_B 32 BARS { TYPE verse; ENERGY 0.6 }
+SECTION CHORUS_B 24 BARS { TYPE chorus; ENERGY 0.9 }
+SECTION OUTRO 14 BARS { TYPE outro; ENERGY 0.5 TO 0.1 }
+HARMONY main { i | VI | III | VII }
+
+TRACK DRUMS { ROLE drums; ENGINE drums_rock; DENSITY 0.6
+  IN INTRO { MUTE }
+  IN CHORUS_A { DENSITY 0.9 }
+  IN CHORUS_B { DENSITY 0.95 } }
+TRACK BASS { ROLE bass; ENGINE bass_octave; INSTRUMENT electric_bass; FOLLOW HARMONY; REGISTER D2..D3 }
+TRACK PIANO { ROLE piano; ENGINE comp_block; INSTRUMENT acoustic_piano; SECTIONS VERSE_A, BRIDGE, VERSE_B, OUTRO }
+TRACK LEAD { ROLE lead; ENGINE contour_arch; INSTRUMENT synth_lead; DENSITY 0.5; PARAM rest = 0.2
+  SECTIONS VERSE_A, CHORUS_A, VERSE_B, CHORUS_B
+  IN CHORUS_A { DENSITY 0.9; PARAM density = 3 }
+  IN CHORUS_B { DENSITY 0.9; VARIATION 0.4; ENGINE contour_wave } }
+TRACK PAD { ROLE pad; ENGINE pad_voice_led; INSTRUMENT synth_pad }
+TRACK STRINGS { ROLE strings; INSTRUMENT cello; CHANNEL 12; PROGRAM 48 }
+TRACK ARP { ROLE arpeggio; ENGINE arp_up; SECTIONS CHORUS_A, BRIDGE, CHORUS_B }

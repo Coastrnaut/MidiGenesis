@@ -1,0 +1,31 @@
+﻿revision 93910b3aaa87d8bb112ae41069c022c5facde1d6 + working tree (MG-265 red phase: tests and declarations before implementation)
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>Automatic MOC and UIC for target mg_core
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_voice.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a44911bbfdb06deb1/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_texture
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a44911bbfdb06deb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a44911bbfdb06deb1/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_texture.cpp
+  Generating Code...
+test_metric_texture.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::computeTextureDescriptors(struct mg::Composition const &)" (?computeTextureDescriptors@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricTexture::neutralDescriptorsAndStyles(void)" (?neutralDescriptorsAndStyles@TestMetricTexture@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_texture.vcxproj]
+test_metric_texture.obj : error LNK2019: unresolved external symbol "class std::vector<double,class std::allocator<double> > __cdecl mg::analysis::textureDensityCurve(struct mg::Composition const &)" (?textureDensityCurve@analysis@mg@@YA?AV?$vector@NV?$allocator@N@std@@@std@@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricTexture::densityArcAndCurve(void)" (?densityArcAndCurve@TestMetricTexture@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_texture.vcxproj]
+mg_core.lib(metric_registry.obj) : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricSpec,class std::allocator<struct mg::analysis::MetricSpec> > __cdecl mg::analysis::detail::textureSpecs(void)" (?textureSpecs@detail@analysis@mg@@YA?AV?$vector@UMetricSpec@analysis@mg@@V?$allocator@UMetricSpec@analysis@mg@@@std@@@std@@XZ) referenced in function "class std::vector<struct mg::analysis::MetricSpec,class std::allocator<struct mg::analysis::MetricSpec> > __cdecl mg::analysis::`anonymous namespace'::buildRegistry(void)" (?buildRegistry@?A0xeea8872a@analysis@mg@@YA?AV?$vector@UMetricSpec@analysis@mg@@V?$allocator@UMetricSpec@analysis@mg@@@std@@@std@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_texture.vcxproj]
+mg_core.lib(metric_registry.obj) : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::detail::computeTextureMetrics(struct mg::Composition const &)" (?computeTextureMetrics@detail@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@3@@Z) referenced in function "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::computeExtendedMetrics(struct mg::Composition const &)" (?computeExtendedMetrics@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@2@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_texture.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\Debug\test_metric_texture.exe : fatal error LNK1120: 4 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a44911bbfdb06deb1\build\windows-msvc\tests\test_metric_texture.vcxproj]
+
+exit code: 1

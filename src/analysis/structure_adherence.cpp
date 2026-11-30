@@ -1,0 +1,265 @@
+// MG-271 structure adherence (see structure_adherence.h). Sections are matched by order; every item carries a
+// hard/soft category and an exact region. Key estimates use the existing Krumhansl-Schmuckler estimator
+// (Krumhansl & Kessler 1982; Temperley 1999 on its limits) on the section's own notes, which is why the
+// estimate is soft and the declared key hard. Read-only; Qt-free.
+#include "midigenesis/analysis/structure_adherence.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+
+#include "midigenesis/analysis/analysis.h"
+#include "midigenesis/theory/theory.h"
+
+namespace mg::analysis {
+
+namespace {
+bool pitched(const Track& t) { return t.role != TrackRole::Drums && t.role != TrackRole::Percussion; }
+std::string family(const std::string& s) {
+    if (s == "minor" || s == "aeolian" || s == "harmonic_minor" || s == "melodic_minor") return "minor";
+    if (s == "major" || s == "ionian") return "major";
+    return s;
+}
+bool sameKey(const KeySignature& a, const KeySignature& b) { return a.tonic == b.tonic && family(a.scale) == family(b.scale); }
+std::string keyText(const KeySignature& k) { return theory::spellPitchClass(k.tonic, false) + " " + k.scale; }
+std::string num(double v) {
+    char b[32];
+    std::snprintf(b, sizeof b, "%.3f", v);
+    return b;
+}
+
+struct Ctx {
+    const Composition& c;
+    std::vector<Section> sections;  // sorted by start bar
+    int totalBars = 0;
+};
+
+AdherenceRegion sectionRegion(const Ctx& x, std::size_t i) {
+    const Section& s = x.sections[i];
+    AdherenceRegion r;
+    r.sectionIndex = static_cast<int>(i);
+    r.section = s.label;
+    r.startBar = s.startBar;
+    r.endBar = s.startBar + s.bars;
+    r.startTick = x.c.timeMap.barToTick(r.startBar);
+    r.endTick = x.c.timeMap.barToTick(r.endBar);
+    return r;
+}
+AdherenceRegion songRegion(const Ctx& x) {
+    AdherenceRegion r;
+    r.startBar = 0;
+    r.endBar = std::max(1, x.totalBars);
+    r.startTick = 0;
+    r.endTick = std::max(x.c.endTick(), x.c.timeMap.barToTick(r.endBar));
+    return r;
+}
+// Region over offending notes of one track: bars of the first and last onset (+1), ticks first start .. last end.
+AdherenceRegion notesRegion(const Ctx& x, AdherenceRegion base, int track, const std::vector<const Note*>& notes) {
+    base.track = track;
+    Tick s = notes.front()->start, e = notes.front()->end();
+    for (const Note* n : notes) {
+        s = std::min(s, n->start);
+        e = std::max(e, n->end());
+        base.noteIds.push_back(n->id);
+    }
+    base.startTick = s;
+    base.endTick = e;
+    Tick lastOnset = s;
+    for (const Note* n : notes) lastOnset = std::max(lastOnset, n->start);
+    base.startBar = x.c.timeMap.tickToBar(s).bar;
+    base.endBar = x.c.timeMap.tickToBar(lastOnset).bar + 1;
+    return base;
+}
+bool inRange(const Note& n, Tick a, Tick b) { return n.duration > 0 && n.start >= a && n.start < b; }
+}  // namespace
+
+Result<StructureAdherenceReport> evaluateStructureAdherence(const StructureRequest& q, const Composition& c) {
+    using R = Result<StructureAdherenceReport>;
+    auto bad = [](const std::string& m) { return R::fail("adherence.bad_request", m); };
+    if (!(q.energyTolerance >= 0.0)) return bad("energy tolerance must be >= 0");
+    if (q.durationSeconds && !(*q.durationSeconds > 0.0)) return bad("duration must be > 0 seconds");
+    for (int pc : q.excludedPitchClasses) if (pc < 0 || pc > 11) return bad("excluded pitch classes must be 0..11");
+    for (const auto& s : q.sections) {
+        if (s.bars && *s.bars < 1) return bad("section bars must be >= 1");
+        if (s.energy && !(*s.energy >= 0.0 && *s.energy <= 1.0)) return bad("section energy must be 0..1");
+    }
+
+    Ctx x{c, c.sections, 0};
+    std::stable_sort(x.sections.begin(), x.sections.end(), [](const Section& a, const Section& b) { return a.startBar < b.startBar; });
+    for (const auto& s : x.sections) x.totalBars = std::max(x.totalBars, s.startBar + s.bars);
+    x.totalBars = std::max(x.totalBars, c.timeMap.tickToBar(std::max<Tick>(0, c.endTick() - 1)).bar + 1);
+
+    StructureAdherenceReport rep;
+    auto add = [&](std::string constraint, bool hard, bool ok, std::string req, std::string act, AdherenceRegion reg) {
+        rep.items.push_back({std::move(constraint), hard, ok, std::move(req), std::move(act), std::move(reg)});
+    };
+
+    // relative energy: density per composition section / max density
+    std::vector<double> density(x.sections.size(), 0.0);
+    double maxDensity = 0.0;
+    for (std::size_t i = 0; i < x.sections.size(); ++i) {
+        auto reg = sectionRegion(x, i);
+        std::size_t count = 0;
+        for (const auto& t : c.tracks) for (const auto& n : t.notes) if (inRange(n, reg.startTick, reg.endTick)) ++count;
+        density[i] = x.sections[i].bars > 0 ? double(count) / x.sections[i].bars : 0.0;
+        maxDensity = std::max(maxDensity, density[i]);
+    }
+
+    int requestedBar = 0;
+    for (std::size_t i = 0; i < q.sections.size(); ++i) {
+        const SectionRequest& sr = q.sections[i];
+        const int reqBars = sr.bars.value_or(i < x.sections.size() ? x.sections[i].bars : 1);
+        if (i >= x.sections.size()) {
+            AdherenceRegion r;
+            r.sectionIndex = static_cast<int>(i);
+            r.section = sr.label;
+            r.startBar = requestedBar;
+            r.endBar = requestedBar + reqBars;
+            r.startTick = c.timeMap.barToTick(r.startBar);
+            r.endTick = c.timeMap.barToTick(r.endBar);
+            add("section.exists", true, false, "section " + std::to_string(i + 1) + (sr.label.empty() ? "" : " '" + sr.label + "'"),
+                "missing (composition has " + std::to_string(x.sections.size()) + " sections)", r);
+            requestedBar += reqBars;
+            continue;
+        }
+        requestedBar += reqBars;
+        const Section& sec = x.sections[i];
+        const AdherenceRegion reg = sectionRegion(x, i);
+        if (!sr.label.empty()) add("section.label", false, sr.label == sec.label, sr.label, sec.label, reg);
+        if (sr.bars) add("section.bars", true, *sr.bars == sec.bars, std::to_string(*sr.bars), std::to_string(sec.bars), reg);
+        if (sr.energy) {
+            if (maxDensity <= 0.0) add("section.energy", false, false, num(*sr.energy), "no notes", reg);
+            else {
+                double rel = density[i] / maxDensity;
+                add("section.energy", false, std::abs(rel - *sr.energy) <= q.energyTolerance + 1e-12, num(*sr.energy),
+                    num(rel) + " (density " + num(density[i]) + " notes/bar)", reg);
+            }
+        }
+        for (TrackRole role : sr.requiredRoles) {
+            bool present = false;
+            for (const auto& t : c.tracks)
+                if (t.role == role) for (const auto& n : t.notes) if (inRange(n, reg.startTick, reg.endTick)) present = true;
+            add("section.required_role", true, present, roleName(role) + " plays", present ? "present" : "absent", reg);
+        }
+        for (TrackRole role : sr.excludedRoles) {
+            bool any = false;
+            for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+                if (c.tracks[ti].role != role) continue;
+                std::vector<const Note*> off;
+                for (const auto& n : c.tracks[ti].notes) if (inRange(n, reg.startTick, reg.endTick)) off.push_back(&n);
+                if (off.empty()) continue;
+                any = true;
+                add("section.excluded_role", true, false, roleName(role) + " silent", std::to_string(off.size()) + " notes",
+                    notesRegion(x, reg, static_cast<int>(ti), off));
+            }
+            if (!any) add("section.excluded_role", true, true, roleName(role) + " silent", "silent", reg);
+        }
+        if (sr.motifReturn) {
+            bool back = false;
+            for (const auto& t : c.tracks) for (const auto& n : t.notes) if (n.motifId == *sr.motifReturn && inRange(n, reg.startTick, reg.endTick)) back = true;
+            add("section.motif_return", false, back, "motif " + *sr.motifReturn, back ? "returns" : "absent", reg);
+        }
+        if (sr.key) {
+            KeySignature declared = c.key;
+            int best = -1;
+            for (const auto& kc : c.keyChanges) if (kc.bar <= sec.startBar && kc.bar >= best) { best = kc.bar; declared = kc.key; }
+            add("section.key", true, sameKey(declared, *sr.key), keyText(*sr.key), keyText(declared) + " (declared)", reg);
+            Composition part = c;
+            bool any = false;
+            for (auto& t : part.tracks) {
+                std::vector<Note> kept;
+                for (const auto& n : t.notes) if (inRange(n, reg.startTick, reg.endTick)) { kept.push_back(n); if (pitched(t)) any = true; }
+                t.notes = std::move(kept);
+            }
+            if (!any) add("section.key_estimate", false, false, keyText(*sr.key), "no pitched notes", reg);
+            else {
+                auto est = estimateKey(part);
+                add("section.key_estimate", false, sameKey(est.key, *sr.key), keyText(*sr.key),
+                    keyText(est.key) + " (estimated, r = " + num(est.correlation) + ")", reg);
+            }
+        }
+    }
+
+    const AdherenceRegion whole = songRegion(x);
+    if (q.durationSeconds) {
+        double secs = c.timeMap.tickToSeconds(c.endTick());
+        double barSecs = c.timeMap.tickToSeconds(c.timeMap.ticksPerBar(0));
+        add("song.duration", true, std::abs(secs - *q.durationSeconds) <= barSecs + 1e-6, num(*q.durationSeconds) + " s", num(secs) + " s", whole);
+    }
+    for (TrackRole role : q.requiredRoles) {
+        bool present = std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) {
+            return t.role == role && std::any_of(t.notes.begin(), t.notes.end(), [](const Note& n) { return n.duration > 0; });
+        });
+        add("song.required_role", true, present, roleName(role) + " plays", present ? "present" : "absent", whole);
+    }
+    for (TrackRole role : q.excludedRoles) {
+        bool any = false;
+        for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+            if (c.tracks[ti].role != role) continue;
+            std::vector<const Note*> off;
+            for (const auto& n : c.tracks[ti].notes) if (n.duration > 0) off.push_back(&n);
+            if (off.empty()) continue;
+            any = true;
+            add("song.excluded_role", true, false, roleName(role) + " silent", std::to_string(off.size()) + " notes", notesRegion(x, whole, static_cast<int>(ti), off));
+        }
+        if (!any) add("song.excluded_role", true, true, roleName(role) + " silent", "silent", whole);
+    }
+    if (!q.excludedPitchClasses.empty()) {
+        std::string req = "no pitch class";
+        for (int pc : q.excludedPitchClasses) req += " " + theory::spellPitchClass(pc, false);
+        bool any = false;
+        for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
+            if (!pitched(c.tracks[ti])) continue;
+            std::vector<const Note*> off;
+            for (const auto& n : c.tracks[ti].notes)
+                if (n.duration > 0 && std::find(q.excludedPitchClasses.begin(), q.excludedPitchClasses.end(), ((n.pitch % 12) + 12) % 12) != q.excludedPitchClasses.end())
+                    off.push_back(&n);
+            if (off.empty()) continue;
+            any = true;
+            add("song.excluded_pitch_class", true, false, req, std::to_string(off.size()) + " notes", notesRegion(x, whole, static_cast<int>(ti), off));
+        }
+        if (!any) add("song.excluded_pitch_class", true, true, req, "none", whole);
+    }
+
+    double total = 0, ok = 0;
+    for (const auto& i : rep.items) {
+        double w = i.hard ? 2.0 : 1.0;
+        total += w;
+        if (i.satisfied) ok += w;
+        else (i.hard ? rep.hardViolations : rep.softViolations)++;
+    }
+    rep.score = total > 0 ? ok / total : 1.0;
+    return rep;
+}
+
+StructureRequest structureRequestFromPlan(const ai::SongPlan& p) {
+    StructureRequest r;
+    for (const auto& s : p.sections) {
+        SectionRequest sr;
+        sr.label = s.label;
+        sr.bars = s.bars;
+        sr.energy = std::clamp(s.energy, 0.0, 1.0);
+        r.sections.push_back(sr);
+    }
+    if (!r.sections.empty()) r.sections.front().key = p.key;
+    for (const auto& t : p.tracks)
+        if (std::find(r.requiredRoles.begin(), r.requiredRoles.end(), t.role) == r.requiredRoles.end()) r.requiredRoles.push_back(t.role);
+    return r;
+}
+
+StructureRequest structureRequestFromCompose(const gen::ComposeRequest& q) {
+    StructureRequest r;
+    for (const auto& s : q.sections) {
+        SectionRequest sr;
+        sr.label = s.label;
+        sr.bars = s.bars;
+        sr.energy = std::clamp(s.energy, 0.0, 1.0);
+        r.sections.push_back(sr);
+    }
+    if (q.key && !r.sections.empty()) r.sections.front().key = *q.key;
+    for (TrackRole role : q.roles)
+        if (std::find(r.requiredRoles.begin(), r.requiredRoles.end(), role) == r.requiredRoles.end()) r.requiredRoles.push_back(role);
+    return r;
+}
+
+}  // namespace mg::analysis

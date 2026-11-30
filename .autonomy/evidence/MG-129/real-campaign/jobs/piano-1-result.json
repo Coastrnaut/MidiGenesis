@@ -1,0 +1,45 @@
+{
+ "bestCandidateId": "c11-11",
+ "bestLineage": [
+  "parent c8-0",
+  "mutation octave: octave shift of 69 notes in Right hand"
+ ],
+ "bestMidiSha256": "2e0aa4184d929a8d7227672fc54951abe19da5bc2624af29f0e9da4261111ebd",
+ "bestPerGeneration": [
+  0.6147637098401543,
+  0.6161498905347681,
+  0.629851735936307,
+  0.629851735936307,
+  0.6367961803807514,
+  0.6367961803807514,
+  0.6483702544548255,
+  0.6529998840844551,
+  0.6529998840844551,
+  0.6529998840844551,
+  0.6570904189511833,
+  0.6582982379939201,
+  0.6582982379939201
+ ],
+ "bestScore": 0.6582982379939201,
+ "evolutionSeed": 8,
+ "generationsRun": 12,
+ "id": "piano-1",
+ "request": {
+  "form": "",
+  "humanize": true,
+  "meter": [
+   4,
+   4
+  ],
+  "preset": "piano_solo",
+  "roles": [],
+  "sections": [],
+  "seed": 29,
+  "strategyOverride": {},
+  "title": "piano-1"
+ },
+ "schema": "midigenesis.campaign-job",
+ "stopReason": "generations",
+ "wallSeconds": 1.3734045,
+ "weightProfile": "piano_solo"
+}

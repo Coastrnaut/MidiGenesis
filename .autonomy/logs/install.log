@@ -1,0 +1,115 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\core_standalone_check.exe
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midigenesis.exe
+  1>
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\midigenesis_studio.exe
+  1>
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_core_model.exe
+  1>
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_midi.exe
+  1>
+  test_project.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Release\test_project.exe
+  1>
+  -- Install configuration: "Release"
+  -- Installing: C:/GIT/MidiGenesis/out/install/windows-msvc/bin/midigenesis.exe
+  -- Installing: C:/GIT/MidiGenesis/out/install/windows-msvc/share/midigenesis/LICENSE
+  -- Installing: C:/GIT/MidiGenesis/out/install/windows-msvc/share/midigenesis/README.md
+  -- Installing: C:/GIT/MidiGenesis/out/install/windows-msvc/bin/midigenesis_studio.exe
+  -- Writing C:/GIT/MidiGenesis/out/install/windows-msvc/bin/qt.conf
+  -- Running Qt deploy tool for C:/GIT/MidiGenesis/build/windows-msvc/Release/midigenesis_studio.exe in working directory 'C:/GIT/MidiGenesis/out/install/windows-msvc'
+  'C:/Qt/6.11.1/msvc2022_64/bin/windeployqt.exe' 'C:/GIT/MidiGenesis/build/windows-msvc/Release/midigenesis_studio.exe' '--dir' '.' '--libdir' 'bin' '--plugindir' 'plugins' '--qml-deploy-dir' 'qml' '--translationdir' 'translations' '--force' '--qtpaths' 'C:/Qt/6.11.1/msvc2022_64/bin/qtpaths6.exe'
+  C:\GIT\MidiGenesis\build\windows-msvc\Release\midigenesis_studio.exe 64 bit, release executable
+  Adding in plugin type generic for module: Qt6Gui
+  Adding Qt6Network for qtuiotouchplugin.dll from plugin type: generic
+  Adding in plugin type iconengines for module: Qt6Gui
+  Adding Qt6Svg for qsvgicon.dll from plugin type: iconengines
+  Adding in plugin type imageformats for module: Qt6Gui
+  Adding in plugin type networkinformation for module: Qt6Network
+  Adding in plugin type platforms for module: Qt6Gui
+  Adding in plugin type styles for module: Qt6Widgets
+  Adding in plugin type tls for module: Qt6Network
+  Skipping plugin qopensslbackend.dll. Use -force-openssl or specify -openssl-root if you want to use it.
+  Performing additional pass of finding Qt plugins due to updated Qt module list: Qt6Core Qt6Gui Qt6Network Qt6Svg Qt6Widgets
+  Adding in plugin type generic for module: Qt6Gui
+  Adding in plugin type iconengines for module: Qt6Gui
+  Adding in plugin type imageformats for module: Qt6Gui
+  Adding in plugin type networkinformation for module: Qt6Network
+  Adding in plugin type platforms for module: Qt6Gui
+  Adding in plugin type styles for module: Qt6Widgets
+  Adding in plugin type tls for module: Qt6Network
+  Skipping plugin qopensslbackend.dll. Use -force-openssl or specify -openssl-root if you want to use it.
+  Direct dependencies: Qt6Core Qt6Gui Qt6Widgets
+  All dependencies   : Qt6Core Qt6Gui Qt6Widgets
+  To be deployed     : Qt6Core Qt6Gui Qt6Network Qt6Svg Qt6Widgets
+EXEC : warning : Cannot find Visual Studio installation directory, VCINSTALLDIR is not set. [C:\GIT\MidiGenesis\build\windows-msvc\INSTALL.vcxproj]
+  Skipping system library C:/WINDOWS/system32/icuuc.dll
+  Updating Qt6Core.dll.
+  Updating Qt6Gui.dll.
+  Updating Qt6Network.dll.
+  Updating Qt6Svg.dll.
+  Updating Qt6Widgets.dll.
+  Updating opengl32sw.dll.
+  Updating D3Dcompiler_47.dll.
+  Updating dxcompiler.dll.
+  Updating dxil.dll.
+  Creating directory C:/GIT/MidiGenesis/out/install/windows-msvc/plugins/generic.
+  Updating qtuiotouchplugin.dll.
+  Creating directory C:/GIT/MidiGenesis/out/install/windows-msvc/plugins/iconengines.
+  Updating qsvgicon.dll.
+  Creating directory C:/GIT/MidiGenesis/out/install/windows-msvc/plugins/imageformats.
+  Updating qgif.dll.
+  Updating qico.dll.
+  Updating qjpeg.dll.
+  Updating qsvg.dll.
+  Creating directory C:/GIT/MidiGenesis/out/install/windows-msvc/plugins/networkinformation.
+  Updating qnetworklistmanager.dll.
+  Creating directory C:/GIT/MidiGenesis/out/install/windows-msvc/plugins/platforms.
+  Updating qwindows.dll.
+  Creating directory C:/GIT/MidiGenesis/out/install/windows-msvc/plugins/styles.
+  Updating qmodernwindowsstyle.dll.
+  Creating directory C:/GIT/MidiGenesis/out/install/windows-msvc/plugins/tls.
+  Updating qcertonlybackend.dll.
+  Updating qschannelbackend.dll.
+  Creating translations...
+  Creating qt_ar.qm...
+  Creating qt_bg.qm...
+  Creating qt_ca.qm...
+  Creating qt_cs.qm...
+  Creating qt_da.qm...
+  Creating qt_de.qm...
+  Creating qt_en.qm...
+  Creating qt_es.qm...
+  Creating qt_fa.qm...
+  Creating qt_fi.qm...
+  Creating qt_fr.qm...
+  Creating qt_gd.qm...
+  Creating qt_he.qm...
+  Creating qt_hr.qm...
+  Creating qt_hu.qm...
+  Creating qt_it.qm...
+  Creating qt_ja.qm...
+  Creating qt_ka.qm...
+  Creating qt_ko.qm...
+  Creating qt_lg.qm...
+  Creating qt_lv.qm...
+  Creating qt_nl.qm...
+  Creating qt_nn.qm...
+  Creating qt_pl.qm...
+  Creating qt_pt_BR.qm...
+  Creating qt_ru.qm...
+  Creating qt_sk.qm...
+  Creating qt_sv.qm...
+  Creating qt_tr.qm...
+  Creating qt_uk.qm...
+  Creating qt_zh_CN.qm...
+  Creating qt_zh_TW.qm...

@@ -1,0 +1,55 @@
+﻿{
+    "schema":  "midigenesis.campaign-determinism-check",
+    "source":  "final-campaign_report.json vs reference-campaign_report.json",
+    "allEqual":  true,
+    "jobs":  [
+                 {
+                     "id":  "trance-1",
+                     "interruptedThenResumed":  "81263c5a8e93a8aa68b98b79ba7e9f3e0309395f9ac4f7cdb3ac13bc7fb6ec9b",
+                     "uninterrupted":  "81263c5a8e93a8aa68b98b79ba7e9f3e0309395f9ac4f7cdb3ac13bc7fb6ec9b",
+                     "equal":  true
+                 },
+                 {
+                     "id":  "techno-1",
+                     "interruptedThenResumed":  "0ebdf95afd39b5abdc420be00db9c1952abbd2832ae707705e4fda69ed8a2d91",
+                     "uninterrupted":  "0ebdf95afd39b5abdc420be00db9c1952abbd2832ae707705e4fda69ed8a2d91",
+                     "equal":  true
+                 },
+                 {
+                     "id":  "synthwave-1",
+                     "interruptedThenResumed":  "287a0bd4a758805de3f580b23b7ffb8c2fe20c59e749fc2b17b3064a6357da5b",
+                     "uninterrupted":  "287a0bd4a758805de3f580b23b7ffb8c2fe20c59e749fc2b17b3064a6357da5b",
+                     "equal":  true
+                 },
+                 {
+                     "id":  "ambient-1",
+                     "interruptedThenResumed":  "f66bca453decb43186ea5529f0901d810166aba771713e79273a66aef0c3fbec",
+                     "uninterrupted":  "f66bca453decb43186ea5529f0901d810166aba771713e79273a66aef0c3fbec",
+                     "equal":  true
+                 },
+                 {
+                     "id":  "jazz-1",
+                     "interruptedThenResumed":  "470b3b91b70a01ef71b310d00f5ea2a0ae071476ada72ee38e772ecd8a39f109",
+                     "uninterrupted":  "470b3b91b70a01ef71b310d00f5ea2a0ae071476ada72ee38e772ecd8a39f109",
+                     "equal":  true
+                 },
+                 {
+                     "id":  "classical-1",
+                     "interruptedThenResumed":  "821477a34cde68d51a980da563848f8fbb7f1a54c0a6029a213133d64a0e275f",
+                     "uninterrupted":  "821477a34cde68d51a980da563848f8fbb7f1a54c0a6029a213133d64a0e275f",
+                     "equal":  true
+                 },
+                 {
+                     "id":  "cinematic-1",
+                     "interruptedThenResumed":  "75794ebe30d61f422c91d03870e5932caf0b9a8e13fa4dea2fd043bc22262e7d",
+                     "uninterrupted":  "75794ebe30d61f422c91d03870e5932caf0b9a8e13fa4dea2fd043bc22262e7d",
+                     "equal":  true
+                 },
+                 {
+                     "id":  "piano-1",
+                     "interruptedThenResumed":  "2e0aa4184d929a8d7227672fc54951abe19da5bc2624af29f0e9da4261111ebd",
+                     "uninterrupted":  "2e0aa4184d929a8d7227672fc54951abe19da5bc2624af29f0e9da4261111ebd",
+                     "equal":  true
+                 }
+             ]
+}

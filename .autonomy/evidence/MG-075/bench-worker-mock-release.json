@@ -1,0 +1,16 @@
+{
+    "benchmark": "worker_protocol_roundtrip",
+    "build": "Release",
+    "mock": true,
+    "note": "Measures JSON-lines IPC overhead with the mock worker only; says nothing about model inference speed.",
+    "timing": {
+        "max": 244.2,
+        "min": 44.1,
+        "n": 200,
+        "p50": 53.7,
+        "p95": 65.4,
+        "unit": "us"
+    },
+    "worker": "mock-worker"
+}
+

@@ -1,0 +1,81 @@
+{
+  "alignment": {
+    "firstNonSilentFrame": 1,
+    "maxErrorSamples": 1.0,
+    "method": "sample = round(TimeMap.tickToSeconds(tick) * sampleRate); first onset verified against first non-silent rendered frame",
+    "points": [
+      {
+        "kind": "first_onset",
+        "label": "",
+        "sample": 0,
+        "seconds": 0.0,
+        "tick": 0
+      },
+      {
+        "kind": "section_start",
+        "label": "intro",
+        "sample": 0,
+        "seconds": 0.0,
+        "tick": 0
+      },
+      {
+        "kind": "section_start",
+        "label": "verse",
+        "sample": 423360,
+        "seconds": 9.6,
+        "tick": 7680
+      },
+      {
+        "kind": "section_start",
+        "label": "chorus",
+        "sample": 1270080,
+        "seconds": 28.8,
+        "tick": 23040
+      },
+      {
+        "kind": "section_start",
+        "label": "outro",
+        "sample": 2116800,
+        "seconds": 48.0,
+        "tick": 38400
+      }
+    ],
+    "toleranceSamples": 1
+  },
+  "audio": {
+    "bitsPerSample": 16,
+    "channels": 2,
+    "file": "preview.wav",
+    "frames": 2584260,
+    "instrumentSet": "midigenesis-osc-v1",
+    "sampleRate": 44100,
+    "seconds": 58.6
+  },
+  "files": {
+    "composition.mid": "c84b50ee1b334de9e1ae80fe689f174195674c611e3c85a85abe3b51a9a6e208",
+    "preview.wav": "c5ae6fa941cf5b913d3f5e11e2745aa0e02a5bbda6ae92be7046ef53f48ac1e5",
+    "visual_events.json": "190a1831fc82be3c623e1cb0cf97d3e0a9b8660abbe87834a3f4abc7c166919c"
+  },
+  "integrations": {
+    "note": "Interchange consumed only by the bundled sample adapter (tests/oracles/visual_adapter.py).",
+    "projectm": "not_performed",
+    "visualcore": "not_performed"
+  },
+  "midi": {
+    "endTick": 46080,
+    "file": "composition.mid",
+    "ppq": 480
+  },
+  "schema": "midigenesis.av-manifest",
+  "title": "Untitled",
+  "version": 1,
+  "video": {
+    "encoded": false,
+    "note": "No video is encoded. visual_events.json is procedural metadata for an external renderer."
+  },
+  "visual": {
+    "file": "visual_events.json",
+    "schema": "midigenesis.visual-events",
+    "version": 1
+  }
+}

@@ -1,0 +1,91 @@
+FFFFFFFF
+======================================================================
+FAIL: test_altered_evidence_byte (__main__.BaselineCheckTest.test_altered_evidence_byte)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 82, in test_altered_evidence_byte
+    self.assertFails("EVIDENCE-HASH")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 46, in assertFails
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\baseline_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_changed_check (__main__.BaselineCheckTest.test_changed_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 62, in test_changed_check
+    self.assertFails("HISTORY MG-077")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 46, in assertFails
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\baseline_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_changed_state (__main__.BaselineCheckTest.test_changed_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 57, in test_changed_state
+    self.assertFails("HISTORY MG-050")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 46, in assertFails
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\baseline_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_clean_copy_passes (__main__.BaselineCheckTest.test_clean_copy_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 51, in test_clean_copy_passes
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\baseline_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_deleted_evidence (__main__.BaselineCheckTest.test_deleted_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 91, in test_deleted_evidence
+    self.assertFails("EVIDENCE-MISSING")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 46, in assertFails
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\baseline_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_inserted_record (__main__.BaselineCheckTest.test_inserted_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 75, in test_inserted_record
+    self.assertFails("MG-020")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 46, in assertFails
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\baseline_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_removed_record (__main__.BaselineCheckTest.test_removed_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 67, in test_removed_record
+    self.assertFails("MG-012")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 46, in assertFails
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\baseline_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_truncated_evidence (__main__.BaselineCheckTest.test_truncated_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 87, in test_truncated_evidence
+    self.assertFails("EVIDENCE-HASH")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_baseline_check.py", line 46, in assertFails
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 2 != 1 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\baseline_check.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.303s
+
+FAILED (failures=8)

@@ -1,0 +1,180 @@
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.7s)
+-- Generating done (2.5s)
+-- Build files have been written to: C:/GIT/MidiGenesis/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_core.lib
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\adversarial_worker.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\core_standalone_check.exe
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\catalog_tool.exe
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_audio_listening.exe
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_lab.exe
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_campaign.exe
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_core_model.exe
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_analysis.exe
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_ai.exe
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_evolution.exe
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_generators.exe
+  test_export.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_export.exe
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_catalog.exe
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_edit.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_llm_client
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_midi.exe
+  test_security.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_security.exe
+  test_math.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_math.exe
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_visual.exe
+  test_project.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_project.exe
+  test_song.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_song.exe
+  1>
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\bench_tool.exe
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_playback_library.exe
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_worker_host.exe
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\gui\Debug\mg_gui.lib
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_extensions.exe
+  1>Automatic MOC and UIC for target test_netpolicy
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_theory.exe
+  1>Automatic MOC and UIC for target test_studio
+  1>
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_sandbox.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  test_llm_client.cpp
+  1>
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\midigenesis_studio.exe
+  test_studio.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_netpolicy.cpp
+C:\GIT\MidiGenesis\tests\qt\test_llm_client.cpp(53,50): error C2039: 'network': is not a member of 'mg::qt::LlmEndpointConfig' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_llm_client.vcxproj]
+      C:\GIT\MidiGenesis\include\midigenesis\qt\llm.h(13,8):
+      see declaration of 'mg::qt::LlmEndpointConfig'
+  
+C:\GIT\MidiGenesis\tests\qt\test_llm_client.cpp(53,65): error C2653: 'NetworkMode': is not a class or namespace name [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_llm_client.vcxproj]
+C:\GIT\MidiGenesis\tests\qt\test_llm_client.cpp(53,78): error C2065: 'LocalOnly': undeclared identifier [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_llm_client.vcxproj]
+C:\GIT\MidiGenesis\tests\qt\test_netpolicy.cpp(9,1): error C1083: Cannot open include file: 'midigenesis/qt/netpolicy.h': No such file or directory [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_netpolicy.vcxproj]
+  Generating Code...
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(326,9): error C2039: 'networkSettings': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(326,9): error C3083: 'NetworkMode': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(326,9): error C2039: 'Offline': is not a member of 'mg::qt' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\include\midigenesis\qt\llm.h(11,11):
+      see declaration of 'mg::qt'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(326,9): error C2065: 'Offline': undeclared identifier [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(329,13): error C2039: 'setNetworkMode': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(329,32): error C3083: 'NetworkMode': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(329,45): error C2039: 'LocalOnly': is not a member of 'mg::qt' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\include\midigenesis\qt\llm.h(11,11):
+      see declaration of 'mg::qt'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(329,45): error C2065: 'LocalOnly': undeclared identifier [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(332,31): error C2665: 'mg::gui::ModelManager::ModelManager': no overloaded function could convert all the argument types [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(141,5):
+      could be 'mg::gui::ModelManager::ModelManager(const QString &,QWidget *)'
+          C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(332,31):
+          'mg::gui::ModelManager::ModelManager(const QString &,QWidget *)': cannot convert argument 2 from 'QString' to 'QWidget *'
+              C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(332,95):
+              No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+      C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(332,31):
+      while trying to match the argument list '(QString, QString)'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(333,13): error C2039: 'networkSettings': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(333,13): error C3083: 'NetworkMode': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(333,13): error C2039: 'LocalOnly': is not a member of 'mg::qt' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\include\midigenesis\qt\llm.h(11,11):
+      see declaration of 'mg::qt'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(333,13): error C2065: 'LocalOnly': undeclared identifier [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(335,13): error C2039: 'addKnownProvider': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(336,9): error C2039: 'networkSettings': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(337,9): error C2039: 'addCustomHost': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(338,9): error C2039: 'addCustomHost': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(339,9): error C2039: 'networkSettings': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(340,13): error C2039: 'removeAllowlistEntry': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(341,9): error C2039: 'networkSettings': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(342,13): error C2039: 'setNetworkMode': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(342,32): error C3083: 'NetworkMode': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(342,45): error C2039: 'Offline': is not a member of 'mg::qt' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\include\midigenesis\qt\llm.h(11,11):
+      see declaration of 'mg::qt'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(342,45): error C2065: 'Offline': undeclared identifier [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(566,21): error C2039: 'setNetworkMode': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\panels.h(138,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(566,40): error C3083: 'NetworkMode': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(566,53): error C2039: 'LocalOnly': is not a member of 'mg::qt' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\include\midigenesis\qt\llm.h(11,11):
+      see declaration of 'mg::qt'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(566,53): error C2065: 'LocalOnly': undeclared identifier [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]

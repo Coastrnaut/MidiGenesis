@@ -1,0 +1,237 @@
+// MGL construct coverage catalog (MG-164): documented semantics and realization of every construct of MGL version 1.
+#include "midigenesis/mgl/coverage.h"
+
+#include "midigenesis/core/score.h"
+#include "midigenesis/theory/theory.h"
+
+namespace mg::mgl {
+
+const char* constructKindName(ConstructKind k) {
+    switch (k) {
+        case ConstructKind::Statement: return "statement";
+        case ConstructKind::Field: return "field";
+        case ConstructKind::Value: return "value";
+        case ConstructKind::Notation: return "notation";
+    }
+    return "field";
+}
+
+const char* realizationName(Realization r) {
+    switch (r) {
+        case Realization::Compiled: return "compiled";
+        case Realization::Validated: return "validated";
+        case Realization::Recorded: return "recorded";
+    }
+    return "compiled";
+}
+
+namespace {
+using K = ConstructKind;
+using R = Realization;
+
+ConstructInfo c(const char* id, K kind, const char* json, const char* text, const char* semantics, R r, const char* since,
+                std::vector<std::string> aliases = {}) {
+    return ConstructInfo{id, kind, json, text, semantics, r, since, std::move(aliases)};
+}
+
+std::string upper(std::string s) {
+    for (auto& ch : s) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+    return s;
+}
+
+std::vector<ConstructInfo> build() {
+    std::vector<ConstructInfo> v;
+    // ---- document ----
+    v.push_back(c("document.version", K::Statement, "/mgl_version", "MGL 1", "Declares language version 1; required and first; other versions are refused (mgl.parse.unsupported_version, mgl.schema.unsupported_version) or migrated explicitly.", R::Validated, "MG-147"));
+    v.push_back(c("document.title", K::Statement, "/title", "COMPOSITION \"Title\"", "Free-text title (1..256 UTF-8 bytes), copied to the composition title; inert data.", R::Compiled, "MG-147"));
+    v.push_back(c("document.ppq", K::Statement, "/ppq", "PPQ 960", "Ticks per quarter note of the compiled score (default 480).", R::Compiled, "MG-147"));
+    v.push_back(c("document.pickup", K::Statement, "/pickup", "PICKUP 1/4", "Anacrusis: a bar 0 of the given length before bar 1; sections still start at bar 1.", R::Compiled, "MG-151"));
+    v.push_back(c("document.key", K::Statement, "/key", "KEY D_MINOR", "Tonic and mode of the composition; roman numerals resolve in it.", R::Compiled, "MG-147"));
+    v.push_back(c("tempo.bpm", K::Statement, "/tempos/*/bpm", "TEMPO 128", "Tempo in quarter notes per minute from the start of the piece (or from its position).", R::Compiled, "MG-147", {"TEMPO 128 BPM"}));
+    v.push_back(c("tempo.at", K::Field, "/tempos/*/at", "TEMPO 140 AT BAR 17", "Places a tempo change at a bar position (MIDI microsecond resolution).", R::Compiled, "MG-151"));
+    v.push_back(c("position.beat", K::Field, "/tempos/*/at/beat", "AT BAR 5 BEAT 5/2", "1-based rational beat inside the bar (beat 1 = downbeat, the default).", R::Compiled, "MG-151", {"AT BAR 5"}));
+    v.push_back(c("meter.signature", K::Statement, "/meters/*/numerator", "METER 6/8", "Time signature numerator/denominator from the start (or from its bar).", R::Compiled, "MG-147"));
+    v.push_back(c("meter.bar", K::Field, "/meters/*/bar", "METER 7/8 AT BAR 9", "Bar at which a meter change starts.", R::Compiled, "MG-151"));
+    // ---- sections ----
+    v.push_back(c("section.declaration", K::Statement, "/sections/*/name", "SECTION VERSE 16 BARS", "Declares a named section; sections tile the form in order from bar 1 and become composition sections.", R::Compiled, "MG-147"));
+    v.push_back(c("section.bars", K::Field, "/sections/*/bars", "SECTION VERSE 16 BARS", "Length of the section in bars.", R::Compiled, "MG-147"));
+    v.push_back(c("section.type", K::Field, "/sections/*/type", "{ TYPE CHORUS }", "Form function (intro, verse, chorus, ...) stored on the composition section.", R::Compiled, "MG-147", {"TYPE chorus"}));
+    v.push_back(c("section.energy", K::Field, "/sections/*/energy", "{ ENERGY 0.8 }", "Target energy 0..1 stored on the section and passed to engines that have an energy parameter.", R::Compiled, "MG-147"));
+    v.push_back(c("section.energy_to", K::Field, "/sections/*/energy_to", "{ ENERGY 0.2 TO 0.6 }", "End of a linear energy ramp; engines still receive the start energy.", R::Recorded, "MG-154"));
+    v.push_back(c("section.tension", K::Field, "/sections/*/tension", "{ TENSION 0.4 }", "Target harmonic tension 0..1 stored on the composition section.", R::Compiled, "MG-147"));
+    v.push_back(c("section.harmony", K::Field, "/sections/*/harmony", "{ HARMONY verse_prog }", "Harmony progression realized over this section (tiled to its length).", R::Compiled, "MG-147"));
+    // ---- harmony ----
+    v.push_back(c("harmony.declaration", K::Statement, "/harmonies/*/name", "HARMONY main { ... }", "Declares a named chord progression (default name main); its chords become composition chord events.", R::Compiled, "MG-147", {"HARMONY { ... }"}));
+    v.push_back(c("harmony.bar", K::Field, "/harmonies/*/bars/*", "Dm | Bb", "One harmony bar; bars are separated by |.", R::Compiled, "MG-147"));
+    v.push_back(c("harmony.split_bar", K::Field, "/harmonies/*/bars/*/*", "Bb Gm", "Several chords in one bar split it into equal parts.", R::Compiled, "MG-147"));
+    v.push_back(c("harmony.chord_symbol", K::Notation, "/harmonies/*/bars/*/*=symbol", "C/E", "Chord symbol: root, quality suffix and optional slash bass.", R::Compiled, "MG-147"));
+    v.push_back(c("harmony.roman_numeral", K::Notation, "/harmonies/*/bars/*/*=numeral", "V7/V", "Roman numeral resolved in the key in force (document key or latest modulation).", R::Compiled, "MG-152"));
+    v.push_back(c("harmony.repeat_group", K::Field, "/harmonies/*/bars/*/repeat", "[ F | C ] x2", "Repeats a group of bars; groups nest up to 8 levels in text.", R::Compiled, "MG-147"));
+    v.push_back(c("cadence.bar", K::Field, "/harmonies/*/cadences/*/bar", "CADENCE HALF AT BAR 4", "Harmony bar where a cadence goal is checked against its last two chords when both are roman numerals (default: the last bar); mismatches give mgl.harm.cadence_mismatch.", R::Validated, "MG-152"));
+    v.push_back(c("modulation.key", K::Field, "/harmonies/*/modulations/*/key", "MODULATE A_MINOR AT BAR 9", "Key in force from the modulation bar for roman numerals.", R::Compiled, "MG-152"));
+    v.push_back(c("modulation.bar", K::Field, "/harmonies/*/modulations/*/bar", "MODULATE A_MINOR AT BAR 9", "Harmony bar at which the modulation takes effect.", R::Compiled, "MG-152"));
+    v.push_back(c("harmony.lock", K::Field, "/harmonies/*/locks/*", "LOCK BARS 2..3", "Marks harmony bars as locked chord events; recompiles and patches never change them.", R::Compiled, "MG-152", {"LOCK BAR 2"}));
+    // ---- themes ----
+    v.push_back(c("theme.declaration", K::Statement, "/themes/*/name", "THEME MAIN { ... }", "Declares a named melodic theme; engine-less tracks tile it.", R::Compiled, "MG-147"));
+    v.push_back(c("theme.from", K::Field, "/themes/*/from", "THEME B FROM A { ... }", "Derives a theme from another theme's material (then its own transforms apply).", R::Compiled, "MG-147"));
+    v.push_back(c("theme.motif", K::Field, "/themes/*/motif", "MOTIF D5 F5 A5", "Pitch sequence of the theme in scientific pitch notation.", R::Compiled, "MG-147"));
+    v.push_back(c("theme.motif_rest", K::Value, "/themes/*/motif/*=r", "MOTIF D5 R F5", "A rest in the motif.", R::Compiled, "MG-147"));
+    v.push_back(c("theme.rhythm", K::Field, "/themes/*/rhythm", "RHYTHM 1/4 1/8 1/8", "Durations, one per motif item (rests included); without RHYTHM every item is a quarter note.", R::Compiled, "MG-147"));
+    v.push_back(c("theme.intervals", K::Field, "/themes/*/intervals/start", "INTERVALS D5 2 -1", "Interval motif: start pitch, then signed semitone steps from the previous sounding pitch.", R::Compiled, "MG-153"));
+    v.push_back(c("theme.interval_step", K::Field, "/themes/*/intervals/steps/*", "INTERVALS D5 2 -1", "Signed step -127..127 relative to the previous sounding pitch.", R::Compiled, "MG-153"));
+    v.push_back(c("theme.interval_rest", K::Value, "/themes/*/intervals/steps/*=r", "INTERVALS D5 2 R -1", "A rest inside an interval motif (the next step is relative to the last sounding pitch).", R::Compiled, "MG-153"));
+    v.push_back(c("transform.semitones", K::Field, "/themes/*/transforms/*/semitones", "TRANSFORM TRANSPOSE 5", "Transposition amount in semitones.", R::Compiled, "MG-153"));
+    v.push_back(c("transform.axis", K::Field, "/themes/*/transforms/*/axis", "TRANSFORM INVERT F#4", "Mirror pitch of an inversion.", R::Compiled, "MG-153"));
+    v.push_back(c("transform.factor", K::Field, "/themes/*/transforms/*/factor", "TRANSFORM AUGMENT 3/2", "Positive rational duration factor of augmentation or diminution.", R::Compiled, "MG-153"));
+    v.push_back(c("transform.range", K::Field, "/themes/*/transforms/*/from", "TRANSFORM FRAGMENT 1..2", "1-based inclusive item range kept by a fragment.", R::Compiled, "MG-153"));
+    // ---- phrases ----
+    v.push_back(c("phrase.declaration", K::Statement, "/phrases/*/name", "PHRASE A { ... }", "Declares a phrase from themes, phrases and rests; engine-less tracks play it with THEME <phrase> (MG-164).", R::Compiled, "MG-153"));
+    v.push_back(c("phrase.ref", K::Field, "/phrases/*/items/*/ref", "PHRASE A { MAIN }", "Places a theme or phrase in the phrase.", R::Compiled, "MG-153"));
+    v.push_back(c("phrase.item_transform", K::Field, "/phrases/*/items/*/transforms", "PHRASE A { MAIN TRANSPOSE 5 }", "Transforms applied to one referenced item.", R::Compiled, "MG-153"));
+    v.push_back(c("phrase.rest", K::Field, "/phrases/*/items/*/rest", "PHRASE A { REST 1/4 }", "Silence of the given duration inside the phrase.", R::Compiled, "MG-153"));
+    // ---- tracks ----
+    v.push_back(c("track.declaration", K::Statement, "/tracks/*/name", "TRACK LEAD { ... }", "Declares a composition track.", R::Compiled, "MG-147"));
+    v.push_back(c("track.engine", K::Field, "/tracks/*/engine", "ENGINE bass_octave", "Registered generator strategy that writes the track's notes per active section.", R::Compiled, "MG-147"));
+    v.push_back(c("track.follow_target", K::Field, "/tracks/*/follow/target", "FOLLOW HARMONY main", "Names the harmony or track followed (FOLLOW HARMONY without a name means main); unknown targets and follow cycles are errors (engines follow the plan harmony regardless).", R::Validated, "MG-147"));
+    v.push_back(c("track.register_low", K::Field, "/tracks/*/register/low", "REGISTER D2..D3", "Lowest pitch generated notes may use.", R::Compiled, "MG-147"));
+    v.push_back(c("track.register_high", K::Field, "/tracks/*/register/high", "REGISTER D2..D3", "Highest pitch generated notes may use.", R::Compiled, "MG-147"));
+    v.push_back(c("track.theme", K::Field, "/tracks/*/theme", "THEME MAIN", "Theme or phrase an engine-less track tiles from each active section start (ignored with an ENGINE).", R::Compiled, "MG-147"));
+    v.push_back(c("track.variation", K::Field, "/tracks/*/variation", "VARIATION 0.35", "Requested variation 0..1; not yet passed to engines.", R::Recorded, "MG-147"));
+    v.push_back(c("track.param", K::Field, "/tracks/*/params/*", "PARAM rest = 0.2", "Named engine parameter, validated against the engine's parameter contract and passed to it.", R::Compiled, "MG-147"));
+    v.push_back(c("track.sections", K::Field, "/tracks/*/sections", "SECTIONS INTRO, VERSE", "Sections in which the track plays (default: all).", R::Compiled, "MG-147"));
+    v.push_back(c("track.channel", K::Field, "/tracks/*/channel", "CHANNEL 2", "MIDI channel 1..16 (human numbering).", R::Compiled, "MG-147"));
+    v.push_back(c("track.program", K::Field, "/tracks/*/program", "PROGRAM 33", "General MIDI program 0..127.", R::Compiled, "MG-147"));
+    v.push_back(c("track.instrument", K::Field, "/tracks/*/instrument", "INSTRUMENT cello", "Instrument catalog entry: default program and playable range for engines.", R::Compiled, "MG-154"));
+    v.push_back(c("track.density", K::Field, "/tracks/*/density", "DENSITY 0.6", "Arrangement density 0..1: keeps an evenly spread share of each engine cell's notes (MG-164).", R::Compiled, "MG-154"));
+    v.push_back(c("override.section", K::Field, "/tracks/*/overrides/*/section", "IN CHORUS { ... }", "Section to which a track override applies.", R::Compiled, "MG-154"));
+    v.push_back(c("override.engine", K::Field, "/tracks/*/overrides/*/engine", "IN CHORUS { ENGINE bass_walking }", "Engine used in that section only.", R::Compiled, "MG-154"));
+    v.push_back(c("override.density", K::Field, "/tracks/*/overrides/*/density", "IN CHORUS { DENSITY 0.9 }", "Density in that section only (MG-164).", R::Compiled, "MG-154"));
+    v.push_back(c("override.param", K::Field, "/tracks/*/overrides/*/params/*", "IN CHORUS { PARAM rest = 0.5 }", "Engine parameter merged over the track's parameters in that section.", R::Compiled, "MG-154"));
+    v.push_back(c("override.variation", K::Field, "/tracks/*/overrides/*/variation", "IN CHORUS { VARIATION 0.4 }", "Variation in that section only; not yet passed to engines.", R::Recorded, "MG-154"));
+    v.push_back(c("override.mute", K::Field, "/tracks/*/overrides/*/mute", "IN INTRO { MUTE }", "Silences the track in that section.", R::Compiled, "MG-154"));
+    // ---- patches ----
+    v.push_back(c("patch.region", K::Statement, "/patches/*/track", "PATCH TRACK LEAD BARS 2..3 { ... }", "Exact edits of a composition track inside bars a..b; all-or-nothing; locked material refused.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.pitch", K::Field, "/patches/*/ops/*/pitch", "NOTE C#5 ...", "Pitch of an exact note.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.at", K::Field, "/patches/*/ops/*/at", "NOTE C5 AT BAR 2 BEAT 3/2", "Position of a note, controller or bend event.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.length", K::Field, "/patches/*/ops/*/length", "NOTE C5 AT BAR 2 LENGTH 1/8", "Exact duration of a note.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.velocity_arg", K::Field, "/patches/*/ops/*/velocity", "NOTE C5 AT BAR 2 LENGTH 1/8 VELOCITY 96", "Velocity 1..127 of a note, or the new velocity of a VELOCITY operation.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.controller", K::Field, "/patches/*/ops/*/controller", "CC 64 = 127 AT BAR 3", "Controller number 0..127 of a CC event.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.value", K::Field, "/patches/*/ops/*/value", "BEND -200 AT BAR 3", "Controller value 0..127, or pitch bend -8192..8191.", R::Compiled, "MG-155"));
+    // ---- notations ----
+    v.push_back(c("notation.duration", K::Notation, "duration", "1/4", "Fraction of a whole note; terms 1..65536, reduced denominator a power of two.", R::Compiled, "MG-147"));
+    v.push_back(c("notation.dots", K::Notation, "duration=dots", "1/4.", "Each dot adds half of the previous value (at most two).", R::Compiled, "MG-147"));
+    v.push_back(c("notation.tuplet", K::Notation, "duration=tuplet", "1/8t3:2", "Tuplet ratio: actual notes in the time of normal ones.", R::Compiled, "MG-147", {"1/8t", "1/8t3"}));
+    v.push_back(c("notation.pitch", K::Notation, "pitch", "F#4", "Scientific pitch notation, C4 = MIDI 60; spelling preserved.", R::Compiled, "MG-147"));
+
+    // ---- enumerated values (each distinct semantics; the enumerated field itself is not counted) ----
+    auto values = [&](const char* group, const char* json, const char* textPrefix, R r, const char* since,
+                      std::initializer_list<std::pair<const char*, const char*>> items) {
+        for (const auto& [value, meaning] : items)
+            v.push_back(ConstructInfo{std::string(group) + "." + value, K::Value, std::string(json) + "=" + value,
+                                      std::string(textPrefix) + upper(value), meaning, r, since, {std::string(textPrefix) + value}});
+    };
+    values("development", "/themes/*/development", "DEVELOPMENT ", R::Recorded, "MG-147",
+           {{"none", "Intent: use the theme as written."},
+            {"sequential", "Intent: restate the theme at successive transpositions."},
+            {"inversion", "Intent: mirror the intervals."},
+            {"retrograde", "Intent: play the theme backwards."},
+            {"retrograde_inversion", "Intent: mirrored intervals played backwards."},
+            {"augmentation", "Intent: lengthen durations."},
+            {"diminution", "Intent: shorten durations."},
+            {"fragmentation", "Intent: develop an opening fragment."}});
+    values("voicing", "/harmonies/*/voicing", "VOICING ", R::Recorded, "MG-152",
+           {{"close", "Intent: chord tones within one octave."},
+            {"open", "Intent: chord tones spread beyond an octave."},
+            {"drop2", "Intent: second-highest voice dropped an octave."},
+            {"drop3", "Intent: third-highest voice dropped an octave."},
+            {"spread", "Intent: wide spacing across registers."}});
+    values("cadence", "/harmonies/*/cadences/*/type", "CADENCE ", R::Validated, "MG-152",
+           {{"authentic", "The cadence bar must move dominant to tonic (mgl.harm.cadence_mismatch otherwise)."},
+            {"half", "The cadence bar must end on the dominant."},
+            {"plagal", "The cadence bar must move subdominant to tonic."},
+            {"deceptive", "The cadence bar must move dominant to a chord other than the tonic."}});
+    values("transform", "/themes/*/transforms/*/op", "TRANSFORM ", R::Compiled, "MG-153",
+           {{"transpose", "Shifts every pitch by SEMITONES."},
+            {"invert", "Mirrors pitches around AXIS."},
+            {"retrograde", "Reverses the order of items."},
+            {"augment", "Multiplies durations by FACTOR."},
+            {"diminish", "Divides durations by FACTOR."},
+            {"fragment", "Keeps items FROM..TO."}});
+    values("patch_op", "/patches/*/ops/*/op", "", R::Compiled, "MG-155",
+           {{"clear", "Removes notes, controllers or both inside the region."},
+            {"note", "Adds one exact note."},
+            {"velocity", "Sets the velocity of every unlocked note in the region."},
+            {"articulation", "Sets the articulation of every unlocked note in the region."},
+            {"cc", "Adds one controller event."},
+            {"bend", "Adds one pitch-bend event."}});
+    values("clear_target", "/patches/*/ops/*/target", "CLEAR ", R::Compiled, "MG-155",
+           {{"notes", "CLEAR removes notes only."}, {"controls", "CLEAR removes controller and bend events only."}, {"all", "CLEAR removes notes and controls (text CLEAR without a target)."}});
+    values("articulation", "/patches/*/ops/*/articulation", "ARTICULATION ", R::Compiled, "MG-155",
+           {{"normal", "Default articulation."},
+            {"staccato", "Detached, shortened note."},
+            {"legato", "Connected to the next note."},
+            {"accent", "Emphasized attack."},
+            {"tenuto", "Held for its full value."},
+            {"marcato", "Strongly accented."}});
+    values("follow", "/tracks/*/follow/kind", "FOLLOW ", R::Validated, "MG-147",
+           {{"harmony", "The target must name a declared harmony (mgl.sem.unknown_reference otherwise)."},
+            {"track", "The target must name another track; follow cycles are errors (mgl.sem.cycle)."}});
+    // Track roles: score roles with role defaults (instrument program/range, drum channel 10), validated against TrackRole.
+    for (int i = 0; i <= static_cast<int>(TrackRole::Other); ++i) {
+        const auto role = static_cast<TrackRole>(i);
+        const std::string name = roleName(role);
+        const auto& inst = theory::defaultInstrumentFor(role);
+        std::string meaning = "Score track role '" + name + "'; default instrument " + inst.name + " (GM program " + std::to_string(inst.program) + ")";
+        if (role == TrackRole::Drums || role == TrackRole::Percussion) meaning += "; MIDI channel 10 and program 0 by default";
+        meaning += "; engines declare which roles they suit.";
+        v.push_back(ConstructInfo{"role." + name, K::Value, "/tracks/*/role=" + name, "ROLE " + upper(name), meaning, R::Compiled, "MG-147", {"ROLE " + name}});
+    }
+    return v;
+}
+}  // namespace
+
+const std::vector<ConstructInfo>& constructCatalog() {
+    static const std::vector<ConstructInfo> catalog = build();
+    return catalog;
+}
+
+const ConstructInfo* findConstruct(const std::string& id) {
+    for (const auto& e : constructCatalog()) if (e.id == id) return &e;
+    return nullptr;
+}
+
+std::size_t countedConstructs() {
+    std::size_t n = 0;
+    for (const auto& e : constructCatalog()) n += e.realization != Realization::Recorded;
+    return n;
+}
+
+std::string coverageMatrix() {
+    std::size_t compiled = 0, validated = 0, recorded = 0;
+    for (const auto& e : constructCatalog()) {
+        compiled += e.realization == Realization::Compiled;
+        validated += e.realization == Realization::Validated;
+        recorded += e.realization == Realization::Recorded;
+    }
+    auto esc = [](const std::string& s) {
+        std::string r;
+        for (char ch : s) { if (ch == '|') r += "\\|"; else r += ch; }
+        return r;
+    };
+    std::string out = "# MGL 1 construct coverage matrix\n\n";
+    out += "Generated by `midigenesis mgl coverage` (MG-164) from the core catalog. " + std::to_string(constructCatalog().size()) +
+           " constructs: " + std::to_string(compiled) + " compiled, " + std::to_string(validated) + " validated, " + std::to_string(recorded) +
+           " recorded. Counted (compiled + validated): " + std::to_string(countedConstructs()) +
+           ". Aliases are listed and never counted; enumerated fields count their values. Every row is exercised by "
+           "tests/unit/test_mgl_coverage.cpp.\n\n";
+    out += "| id | kind | realization | text | JSON identity | semantics | since | aliases |\n|---|---|---|---|---|---|---|---|\n";
+    for (const auto& e : constructCatalog()) {
+        std::string al;
+        for (const auto& a : e.aliases) al += (al.empty() ? "" : ", ") + ("`" + esc(a) + "`");
+        out += "| " + e.id + " | " + constructKindName(e.kind) + " | " + realizationName(e.realization) + " | `" + esc(e.text) + "` | `" + esc(e.json) +
+               "` | " + esc(e.semantics) + " | " + e.since + " | " + al + " |\n";
+    }
+    return out;
+}
+
+}  // namespace mg::mgl

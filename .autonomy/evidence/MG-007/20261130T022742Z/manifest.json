@@ -1,0 +1,45 @@
+﻿{
+    "feature":  "MG-007",
+    "run_id":  "20261130T022742Z",
+    "source_revision":  "e154bf0dd9a5275a3441a8241b8ba361a88521f4",
+    "worktree_dirty":  false,
+    "kind":  "native-windows",
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.26300.0",
+                        "machine":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+                        "cmake":  "cmake version 4.4.0",
+                        "git":  "git version 2.55.0.windows.3",
+                        "powershell":  "5.1.26100.9818",
+                        "cxx_compiler":  null,
+                        "qt6_dir":  "Qt6_DIR:PATH=C:/Qt/6.11.1/msvc2022_64/lib/cmake/Qt6"
+                    },
+    "steps":  [
+                  {
+                      "name":  "preflight",
+                      "command":  "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preflight.ps1",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-007/20261130T022742Z/preflight.log",
+                      "log_sha256":  "df19b9100ffd33ec59f77a26f0c625563a84e253f602b9b318222bd2d8266be4",
+                      "duration_s":  0.52,
+                      "finished_utc":  "2026-11-30T02:27:43.2264912Z"
+                  },
+                  {
+                      "name":  "fail-probe",
+                      "command":  "cmd /c exit 7",
+                      "exit_code":  7,
+                      "log":  ".autonomy/evidence/MG-007/20261130T022742Z/fail-probe.log",
+                      "log_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "duration_s":  0.03,
+                      "finished_utc":  "2026-11-30T02:27:43.2758698Z"
+                  },
+                  {
+                      "name":  "ledger",
+                      "command":  "python -I scripts/ledger.py validate",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-007/20261130T022742Z/ledger.log",
+                      "log_sha256":  "cabe2205c283e5306e42b86eb92e864c734446d846d87731bca2748754d67d7b",
+                      "duration_s":  0.14,
+                      "finished_utc":  "2026-11-30T02:27:43.9038166Z"
+                  }
+              ]
+}

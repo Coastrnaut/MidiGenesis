@@ -1,0 +1,45 @@
+{
+ "bestCandidateId": "c9-8",
+ "bestLineage": [
+  "parent c8-8",
+  "mutation arrangement: thinned drums by 57 notes in section 5"
+ ],
+ "bestMidiSha256": "287a0bd4a758805de3f580b23b7ffb8c2fe20c59e749fc2b17b3064a6357da5b",
+ "bestPerGeneration": [
+  0.6730419517317114,
+  0.6730419517317114,
+  0.6736290123811454,
+  0.6755045023840097,
+  0.6755045023840097,
+  0.6755045023840097,
+  0.6758126191249064,
+  0.6758548137805965,
+  0.6773790518468097,
+  0.6781089069846676,
+  0.6781089069846676,
+  0.6781089069846676,
+  0.6781089069846676
+ ],
+ "bestScore": 0.6781089069846676,
+ "evolutionSeed": 3,
+ "generationsRun": 12,
+ "id": "synthwave-1",
+ "request": {
+  "form": "",
+  "humanize": true,
+  "meter": [
+   4,
+   4
+  ],
+  "preset": "synthwave",
+  "roles": [],
+  "sections": [],
+  "seed": 11,
+  "strategyOverride": {},
+  "title": "synthwave-1"
+ },
+ "schema": "midigenesis.campaign-job",
+ "stopReason": "generations",
+ "wallSeconds": 16.4622158,
+ "weightProfile": "synthwave"
+}

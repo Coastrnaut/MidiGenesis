@@ -1,0 +1,13 @@
+********* Start testing of TestCanonicForms *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestCanonicForms::initTestCase()
+QINFO  : TestCanonicForms::timingOnCatalogFixture() timing cnf_delayed_canon: 0 ms
+QINFO  : TestCanonicForms::timingOnCatalogFixture() timing cnf_interval_canon: 0 ms
+QINFO  : TestCanonicForms::timingOnCatalogFixture() timing cnf_diminution_canon: 0 ms
+QINFO  : TestCanonicForms::timingOnCatalogFixture() timing cnf_augmentation_canon: 0 ms
+QINFO  : TestCanonicForms::timingOnCatalogFixture() timing cnf_stretto: 0 ms
+QINFO  : TestCanonicForms::timingOnCatalogFixture() timing cnf_fugal_exposition: 1 ms
+PASS   : TestCanonicForms::timingOnCatalogFixture()
+PASS   : TestCanonicForms::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 6ms
+********* Finished testing of TestCanonicForms *********

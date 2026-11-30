@@ -1,0 +1,34 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  metric_pitch.cpp
+  metric_registry.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a294d65e9bdf6786d/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_interval
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a294d65e9bdf6786d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a294d65e9bdf6786d/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_interval.cpp
+  Generating Code...
+  test_metric_interval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\Debug\test_metric_interval.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\src\Debug\mg_core.lib
+  1>Automatic MOC and UIC for target test_metric_pitch
+  test_metric_pitch.cpp
+  test_metric_pitch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\Debug\test_metric_pitch.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\Debug\metric_tool.exe
+1/2 Test #16: test_metric_interval .............***Failed    0.04 sec
+2/2 Test #41: oracle.metric_families ...........***Failed  Required regular expression not found. Regex=[fixtures, 0 mismatches
+0% tests passed, 2 tests failed out of 2

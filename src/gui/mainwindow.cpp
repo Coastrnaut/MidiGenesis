@@ -1,0 +1,515 @@
+#include "mainwindow.h"
+
+#include <QAction>
+#include <algorithm>
+#include <QApplication>
+#include <QCloseEvent>
+#include <QDir>
+#include <QDockWidget>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QInputDialog>
+#include <QLabel>
+#include <QMenuBar>
+#include <QMessageBox>
+#include <QSettings>
+#include <QSplitter>
+#include <QStandardPaths>
+#include <QStatusBar>
+#include <QStyleFactory>
+#include <QTimer>
+
+#include "midigenesis/ai/ai.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/qt/llm.h"
+
+namespace mg::gui {
+
+MainWindow::MainWindow(QWidget* parent) : MainWindow(Options{}, parent) {}
+
+MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent), opt_(opt) {
+    setObjectName("MidiGenesisMainWindow");
+    setWindowTitle("MidiGenesis Studio");
+    setAccessibleName(tr("MidiGenesis Studio"));
+    QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    QDir().mkpath(dataDir);
+    if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";
+    if (opt_.libraryPath.isEmpty()) opt_.libraryPath = dataDir + "/library.sqlite";
+    if (opt_.manifestDir.isEmpty()) opt_.manifestDir = QCoreApplication::applicationDirPath() + "/models/manifests";
+    if (opt_.extensionDir.isEmpty()) opt_.extensionDir = QCoreApplication::applicationDirPath() + "/extensions";
+    build();
+    resize(1400, 900);
+}
+
+MainWindow::~MainWindow() = default;
+
+std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
+    auto w = std::make_unique<MainWindow>(opt);
+    w->show();
+    // Offer to restore an interrupted session once the window is up; the smoke test must stay non-interactive.
+    if (!smokeTest) QTimer::singleShot(0, w.get(), [p = w.get()] {
+        if (p->checkRecovery()) p->statusBar()->showMessage(tr("Restored the last autosaved state from the recovery journal."));
+    });
+    return w;
+}
+
+QString MainWindow::settingsPath() const { return opt_.settingsFile; }
+
+void MainWindow::build() {
+    doc_ = new StudioDocument(this);
+    doc_->setJournalPath(opt_.journalPath);
+    timeline_ = new TimelineWidget(doc_, this);
+    roll_ = new PianoRollWidget(doc_, this);
+    auto* split = new QSplitter(Qt::Vertical, this);
+    split->addWidget(timeline_);
+    split->addWidget(roll_);
+    split->setStretchFactor(1, 3);
+    setCentralWidget(split);
+    auto dock = [this](QWidget* w, const QString& title, const QString& name, Qt::DockWidgetArea area) {
+        auto* d = new QDockWidget(title, this);
+        d->setObjectName(name);
+        d->setWidget(w);
+        d->setAccessibleName(title);
+        addDockWidget(area, d);
+        return d;
+    };
+    tracks_ = new TrackPanel(doc_, this);
+    chords_ = new ChordEditor(doc_, this);
+    quality_ = new QualityDashboard(doc_, this);
+    variations_ = new VariationBrowser(doc_, this);
+    evaluation_ = new EvaluationPanel(doc_, this);  // MG-276
+    jobs_ = new JobManager(this);
+    models_ = new ModelManager(opt_.manifestDir, opt_.settingsFile, this);
+    library_ = std::make_unique<qt::LibraryDb>();
+    if (library_->open(opt_.libraryPath).ok()) { library_->markInterruptedJobs(); libraryPanel_ = new LibraryPanel(library_.get(), this); }
+    dock(tracks_, tr("Tracks"), "dockTracks", Qt::LeftDockWidgetArea);
+    dock(chords_, tr("Chords"), "dockChords", Qt::RightDockWidgetArea);
+    auto* q = dock(quality_, tr("Quality"), "dockQuality", Qt::BottomDockWidgetArea);
+    auto* v = dock(variations_, tr("Variations"), "dockVariations", Qt::BottomDockWidgetArea);
+    auto* j = dock(jobs_, tr("Jobs"), "dockJobs", Qt::BottomDockWidgetArea);
+    auto* m = dock(models_, tr("Models"), "dockModels", Qt::RightDockWidgetArea);
+    tabifyDockWidget(q, v);
+    tabifyDockWidget(v, j);
+    tabifyDockWidget(j, dock(evaluation_, tr("Evaluation"), "dockEvaluation", Qt::BottomDockWidgetArea));  // MG-276
+    j->raise();  // keep the pre-MG-276 visible tab; the evaluation panel computes only when shown
+    if (libraryPanel_) {
+        tabifyDockWidget(m, dock(libraryPanel_, tr("Library"), "dockLibrary", Qt::RightDockWidgetArea));
+        connect(libraryPanel_, &LibraryPanel::openRequested, this, [this](const QString& p) { openLibraryEntry(p); });
+    }
+    mgl_ = new MglEditorPanel(doc_, this);  // MG-162: plan editor; applies through doc_ (one undo step), never bypasses locks
+    tabifyDockWidget(m, dock(mgl_, tr("MGL plan"), "dockMgl", Qt::RightDockWidgetArea));
+    if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
+    else m->raise();
+    connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
+    player_ = new qt::PreviewPlayer(this);
+    connect(doc_, &StudioDocument::changed, this, [this] {
+        if (player_->isPlaying()) player_->stop();  // never keep playing stale material
+        playerStale_ = true;
+        setWindowTitle(QString("MidiGenesis Studio - %1%2").arg(QString::fromStdString(doc_->comp().title), doc_->dirty() ? " *" : ""));
+        if (roll_->track() == 0 && !doc_->comp().tracks.empty()) roll_->setTrack(doc_->comp().tracks.front().id);
+    });
+    statusBar()->showMessage(tr("Ready. Offline algorithmic engine; no network used."));
+    autosave_ = new QTimer(this);
+    connect(autosave_, &QTimer::timeout, this, [this] { if (doc_->dirty()) doc_->autosave(); });
+    if (opt_.autosaveMs > 0) autosave_->start(opt_.autosaveMs);
+    closeDecider_ = [this] {
+        auto b = QMessageBox::question(this, tr("Unsaved changes"), tr("Save changes before closing?"), QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+        return b == QMessageBox::Save ? 0 : b == QMessageBox::Discard ? 1 : 2;
+    };
+    recoveryDecider_ = [this] { return QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?")) == QMessageBox::Yes; };
+    buildMenus();
+}
+
+void MainWindow::buildMenus() {
+    auto act = [this](QMenu* menu, const QString& text, const QString& name, QKeySequence ks, std::function<void()> fn) {
+        auto* a = menu->addAction(text);
+        a->setObjectName(name);
+        if (!ks.isEmpty()) a->setShortcut(ks);
+        connect(a, &QAction::triggered, this, fn);
+        return a;
+    };
+    auto* file = menuBar()->addMenu(tr("&File"));
+    act(file, tr("&New"), "actionNew", QKeySequence::New, [this] { doc_->setComposition(Composition{}, tr("New")); doc_->detachPath(); });
+    act(file, tr("&Open..."), "actionOpen", QKeySequence::Open, [this] {
+        QString p = QFileDialog::getOpenFileName(this, tr("Open project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+        if (!p.isEmpty()) openProject(p);
+    });
+    act(file, tr("&Save"), "actionSave", QKeySequence::Save, [this] {
+        QString p = doc_->path().isEmpty() ? QFileDialog::getSaveFileName(this, tr("Save project"), QString(), tr("MidiGenesis projects (*.mgproj)")) : doc_->path();
+        if (!p.isEmpty()) saveProjectAs(p);
+    });
+    act(file, tr("Export &bundle..."), "actionExportBundle", QKeySequence(), [this] {
+        QString dir = QFileDialog::getExistingDirectory(this, tr("Export production bundle into"));
+        if (dir.isEmpty()) return;
+        exportBundleTo(dir, QString::fromStdString(doc_->comp().title));
+    });
+    file->addSeparator();
+    act(file, tr("&Quit"), "actionQuit", QKeySequence::Quit, [this] { close(); });
+    auto* edit = menuBar()->addMenu(tr("&Edit"));
+    act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this] { doc_->undo(); });
+    act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this] { doc_->redo(); });
+    auto* gen = menuBar()->addMenu(tr("&Generate"));
+    act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
+        CompositionWizard w(this);
+        configureWizard(w);
+        if (w.exec() != QDialog::Accepted) return;
+        if (w.planWithLlm()) {
+            QString title = w.promptText().left(60);
+            composeWithLocalLlm(w.promptText(), w.seed(), title.isEmpty() ? QString("Untitled") : title);
+        } else {
+            composeAsync(w.request());
+        }
+    });
+    act(gen, tr("&Regenerate selection"), "actionRegenerate", QKeySequence(Qt::CTRL | Qt::Key_R), [this] {
+        auto st = regenerateSelection(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
+        statusBar()->showMessage(st ? tr("Selection regenerated") : QString::fromStdString(st.error().message));
+    });
+    act(gen, tr("Make &variations"), "actionMakeVariations", QKeySequence(), [this] {
+        auto st = makeVariations(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
+        if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));
+    });
+    auto* tools = menuBar()->addMenu(tr("&Tools"));
+    act(tools, tr("&Extensions..."), "actionExtensions", QKeySequence(), [this] {
+        auto* d = extensionsDialog();
+        d->rescan();
+        d->show();
+        d->raise();
+        d->activateWindow();
+    });
+    act(tools, tr("&Generate into selected track (extension)"), "actionGenerateExtension", QKeySequence(), [this] {
+        QStringList ids = enabledExtensionIds();
+        if (ids.isEmpty()) { statusBar()->showMessage(tr("No extension is enabled. Enable one in Tools > Extensions first.")); return; }
+        QString id = ids.front();
+        if (ids.size() > 1) {
+            bool ok = false;
+            id = QInputDialog::getItem(this, tr("Generate with extension"), tr("Extension"), ids, 0, false, &ok);
+            if (!ok) return;
+        }
+        auto st = generateFromExtension(id);
+        statusBar()->showMessage(st ? tr("Generated into the selection with extension %1").arg(id) : QString::fromStdString(st.error().message));
+    });
+    auto* transport = menuBar()->addMenu(tr("&Transport"));
+    act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this] { togglePlayback(); });
+    act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this] { stopPlayback(); });
+    auto* view = menuBar()->addMenu(tr("&View"));
+    act(view, tr("Light theme"), "actionThemeLight", QKeySequence(), [this] { applyTheme("light"); });
+    act(view, tr("Dark theme"), "actionThemeDark", QKeySequence(), [this] { applyTheme("dark"); });
+    act(view, tr("High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); });
+    auto* rm = act(view, tr("Reduce motion"), "actionReducedMotion", QKeySequence(), [this] { setReducedMotion(!reducedMotion_); });
+    rm->setCheckable(true);
+    act(view, tr("Save layout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
+    auto* help = menuBar()->addMenu(tr("&Help"));
+    act(help, tr("&About"), "actionAbout", QKeySequence(), [this] {
+        QMessageBox::about(this, tr("About MidiGenesis"), tr("MidiGenesis %1 — local-first algorithmic MIDI composition. MIT licensed.").arg(MIDIGENESIS_VERSION));
+    });
+}
+
+void MainWindow::togglePlayback() {
+    if (player_->isPlaying()) { player_->pause(); statusBar()->showMessage(tr("Paused")); return; }
+    if (playerStale_) {
+        const auto& c = doc_->comp();
+        bool anySolo = std::any_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.solo; });
+        bool audible = std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return !t.notes.empty() && !t.muted && (!anySolo || t.solo); });
+        if (!audible) { statusBar()->showMessage(tr("Nothing to preview: no unmuted track has notes")); return; }
+        auto st = player_->load(c);  // offline synth render; respects mute/solo
+        if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
+        playerStale_ = false;
+    }
+    auto st = player_->play(opt_.audioDevice);
+    statusBar()->showMessage(st ? tr("Playing preview (original oscillator synth)") : QString::fromStdString(st.error().message));
+}
+
+void MainWindow::stopPlayback() {
+    player_->stop();
+    statusBar()->showMessage(tr("Stopped"));
+}
+
+void MainWindow::saveLayout() {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    s->setValue("window/geometry", saveGeometry());
+    s->setValue("window/state", saveState());
+    s->setValue("ui/theme", theme_);
+    s->setValue("ui/reducedMotion", reducedMotion_);
+    s->sync();
+}
+
+bool MainWindow::restoreLayout() {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    bool ok = restoreGeometry(s->value("window/geometry").toByteArray()) && restoreState(s->value("window/state").toByteArray());
+    applyTheme(s->value("ui/theme", "light").toString());
+    setReducedMotion(s->value("ui/reducedMotion", false).toBool());
+    return ok;
+}
+
+void MainWindow::applyTheme(const QString& name) {
+    QPalette p = QStyleFactory::create("Fusion") ? QStyleFactory::create("Fusion")->standardPalette() : QApplication::palette();
+    if (name == "dark") {
+        p.setColor(QPalette::Window, QColor(37, 37, 38)); p.setColor(QPalette::WindowText, Qt::white);
+        p.setColor(QPalette::Base, QColor(30, 30, 30)); p.setColor(QPalette::Text, Qt::white);
+        p.setColor(QPalette::Button, QColor(53, 53, 53)); p.setColor(QPalette::ButtonText, Qt::white);
+        p.setColor(QPalette::Highlight, QColor(42, 130, 218)); p.setColor(QPalette::HighlightedText, Qt::black);
+    } else if (name == "high-contrast") {
+        p.setColor(QPalette::Window, Qt::black); p.setColor(QPalette::WindowText, Qt::white);
+        p.setColor(QPalette::Base, Qt::black); p.setColor(QPalette::Text, Qt::yellow);
+        p.setColor(QPalette::Button, Qt::black); p.setColor(QPalette::ButtonText, Qt::white);
+        p.setColor(QPalette::Highlight, Qt::cyan); p.setColor(QPalette::HighlightedText, Qt::black);
+        p.setColor(QPalette::Mid, Qt::white);
+    }
+    setPalette(p);
+    for (auto* w : findChildren<QWidget*>()) w->setPalette(p);
+    theme_ = name == "dark" || name == "high-contrast" ? name : "light";
+}
+
+void MainWindow::setReducedMotion(bool on) {
+    reducedMotion_ = on;
+    QApplication::setEffectEnabled(Qt::UI_AnimateMenu, !on);
+    QApplication::setEffectEnabled(Qt::UI_AnimateCombo, !on);
+    QApplication::setEffectEnabled(Qt::UI_AnimateTooltip, !on);
+    setAnimated(!on);
+    if (auto* a = findChild<QAction*>("actionReducedMotion")) a->setChecked(on);
+}
+
+bool MainWindow::checkRecovery() {
+    if (!doc_->hasRecovery()) return false;
+    if (recoveryDecider_ && recoveryDecider_()) return doc_->recover().ok();
+    doc_->clearJournal();
+    return false;
+}
+
+Status MainWindow::openProject(const QString& path) {
+    auto st = doc_->load(path);
+    statusBar()->showMessage(st ? tr("Opened %1").arg(path) : tr("Could not open project: %1").arg(QString::fromStdString(st.error().message)));
+    return st;
+}
+
+QString MainWindow::statusText() const { return statusBar()->currentMessage(); }
+
+int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn) {
+    auto result = std::make_shared<Composition>();
+    int id = jobs_->start(name, [fn = std::move(fn), result](JobContext ctx) -> QString {
+        ctx.progress->store(5);
+        auto c = fn(ctx);
+        if (ctx.cancel->load()) return "cancelled";
+        if (!c) return QString::fromStdString(c.error().message);
+        *result = c.value();
+        ctx.progress->store(100);
+        return QString();
+    });
+    connect(jobs_, &JobManager::jobFinished, this, [this, id, result](int jid, const QString& state) {
+        if (jid != id) return;
+        if (state == "done") doc_->setComposition(*result, tr("Compose"));  // only a completed job touches the document
+        QString msg = tr("Compose %1").arg(state);
+        auto prov = result->metadata.find("planProvenance");
+        if (state == "done" && prov != result->metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
+        statusBar()->showMessage(msg);
+    });
+    return id;
+}
+
+int MainWindow::composeAsync(const gen::ComposeRequest& req) {
+    return startComposeJob(tr("Compose %1").arg(QString::fromStdString(req.preset)), [req](JobContext) -> Result<Composition> {
+        auto c = gen::composeSong(req);
+        if (!c) return c;
+        Composition out = c.value();
+        out.metadata["request"] = exporter::requestToJson(req).dump();  // like `midigenesis generate --project`
+        return out;
+    });
+}
+
+void MainWindow::configureWizard(CompositionWizard& w) const {
+    auto cfg = models_->approvedLlm();
+    w.setLocalLlmAvailable(cfg.has_value(), cfg ? cfg->baseUrl : tr("Disabled: %1.").arg(models_->llmGateReason()));
+}
+
+int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, const QString& title) {
+    auto cfg = models_->approvedLlm();
+    if (!cfg) {  // gate: nothing is constructed and no network object exists
+        statusBar()->showMessage(tr("Local LLM planning unavailable: %1").arg(models_->llmGateReason()));
+        return -1;
+    }
+    const std::string p = prompt.toStdString(), t = title.toStdString();
+    return startComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed](JobContext ctx) -> Result<Composition> {
+        qt::OpenAiCompatibleProvider provider(c);
+        ai::FallbackReport rep;
+        auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
+        if (!plan) return plan.error();
+        ctx.progress->store(40);
+        auto req = ai::requestFromPlan(plan.value(), seed);
+        if (!t.empty()) req.title = t;
+        if (req.title.empty()) req.title = "Untitled";
+        auto comp = gen::composeSong(req);
+        if (!comp) return comp;
+        Composition out = comp.value();
+        out.metadata["request"] = exporter::requestToJson(req).dump();
+        // Provenance label: an LLM plan is never presented as algorithmic output and vice versa.
+        out.metadata["planProvenance"] = rep.usedProvider ? (plan.value().provenance.empty() ? "llm:" + provider.name() : plan.value().provenance) : std::string("algorithmic");
+        out.metadata["planNote"] = rep.note;
+        return out;
+    });
+}
+
+Status MainWindow::makeVariations(std::uint64_t seed) {
+    const Composition& base = doc_->comp();
+    std::vector<evo::Candidate> cands;
+    QStringList skipped;
+    auto preset = base.metadata.find("preset");
+    auto prof = analysis::weightProfileFor(preset == base.metadata.end() ? "progressive_trance" : preset->second);
+    std::uint64_t s = seed;
+    for (const auto& v : exporter::defaultVariations()) {
+        auto r = exporter::makeVariation(base, v, s);
+        if (!r) { skipped << QString::fromStdString(v.name + ": " + r.error().message); ++s; continue; }
+        evo::Candidate k;
+        k.id = v.name;
+        k.seed = s++;
+        k.comp = r.value();
+        k.comp.metadata.erase("request");  // a variation is not reproducible from the original request alone
+        k.comp.metadata["lineage"] = "variation " + v.name + " (" + roleName(v.role) + " via " + v.strategy + ", seed " + std::to_string(k.seed) + ")";
+        k.score = prof ? analysis::compositeScore(analysis::computeMetrics(k.comp), prof.value()).score : 0.0;
+        k.lineage = {"current document", "regenerate " + roleName(v.role) + " with " + v.strategy};
+        cands.push_back(std::move(k));
+    }
+    const auto n = cands.size();
+    variations_->setCandidates(std::move(cands));
+    if (n == 0) return Status::fail("ui.no_variations", "no variations possible: " + skipped.join("; ").toStdString());
+    if (auto* dockV = findChild<QDockWidget*>("dockVariations")) { dockV->show(); dockV->raise(); }
+    statusBar()->showMessage(tr("%1 variations ready in the Variations panel%2").arg(n).arg(skipped.isEmpty() ? QString() : tr(" (skipped: %1)").arg(skipped.join("; "))));
+    return okStatus();
+}
+
+void MainWindow::indexInLibrary(const QString& path, const QString& status) {
+    if (!libraryPanel_ || !library_) return;
+    const Composition& c = doc_->comp();
+    qt::LibraryEntry e;
+    e.title = QString::fromStdString(c.title.empty() ? std::string("Untitled") : c.title);
+    auto preset = c.metadata.find("preset");
+    if (preset != c.metadata.end()) e.preset = QString::fromStdString(preset->second);
+    if (auto req = doc_->composeRequest()) { e.seed = static_cast<qint64>(req->seed); if (e.preset.isEmpty()) e.preset = QString::fromStdString(req->preset); }
+    auto prof = analysis::weightProfileFor(e.preset.isEmpty() ? "progressive_trance" : e.preset.toStdString());
+    if (prof && !c.tracks.empty()) e.score = analysis::compositeScore(analysis::computeMetrics(c), prof.value()).score;
+    e.path = path;
+    e.status = status;
+    auto r = library_->upsertByPath(e);
+    if (!r) statusBar()->showMessage(tr("Library not updated: %1").arg(QString::fromStdString(r.error().message)));
+    libraryPanel_->refresh();
+}
+
+Status MainWindow::saveProjectAs(const QString& path) {
+    auto st = doc_->save(path);
+    statusBar()->showMessage(st ? tr("Saved %1").arg(path) : QString::fromStdString(st.error().message));
+    if (st) indexInLibrary(QDir::cleanPath(path), "saved");
+    return st;
+}
+
+Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name, const exporter::BundleOptions& bo) {
+    auto req = doc_->composeRequest();  // recorded so `midigenesis reproduce` can verify studio exports
+    auto r = exporter::exportBundle(doc_->comp(), req ? &*req : nullptr, parentDir.toStdString(), name.toStdString(), bo);
+    if (!r) { statusBar()->showMessage(QString::fromStdString(r.error().message)); return r.error(); }
+    QString dir = QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)));
+    indexInLibrary(doc_->path().isEmpty() ? dir + "/composition.json" : QDir::cleanPath(doc_->path()), "exported");
+    statusBar()->showMessage(tr("Exported to %1%2").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)")));
+    return okStatus();
+}
+
+Status MainWindow::openLibraryEntry(const QString& path) {
+    if (path.endsWith(".mgproj", Qt::CaseInsensitive)) return openProject(path);
+    auto text = readText(path.toStdString(), 256u * 1024u * 1024u);
+    Status st = okStatus();
+    if (!text) st = text.error();
+    else {
+        auto j = Json::parse(text.value());
+        if (!j) st = j.error();
+        else {
+            auto c = compositionFromJson(j.value());
+            if (!c) st = c.error();
+            else {
+                doc_->setComposition(c.value(), tr("Open from library"));
+                doc_->detachPath();  // bundle material: Save asks for a project location
+            }
+        }
+    }
+    statusBar()->showMessage(st ? tr("Opened %1").arg(path) : tr("Could not open library entry: %1").arg(QString::fromStdString(st.error().message)));
+    return st;
+}
+
+ExtensionsDialog* MainWindow::extensionsDialog() {
+    if (!extDialog_) extDialog_ = new ExtensionsDialog(&extHost_, opt_.extensionDir, this);
+    return extDialog_;
+}
+
+QStringList MainWindow::enabledExtensionIds() {
+    QStringList ids;
+    auto* d = extensionsDialog();
+    for (int i = 0; i < d->rows(); ++i) if (extHost_.enabled(d->idAt(i))) ids << d->idAt(i);
+    return ids;
+}
+
+Status MainWindow::generateFromExtension(const QString& id) {
+    if (!extHost_.enabled(id)) return Status::fail("extension.not_enabled", "extension '" + id.toStdString() + "' is not enabled; enable it in Tools > Extensions");
+    Tick a = timeline_->selectionStart(), b = timeline_->selectionEnd();
+    if (b <= a) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
+    StableId trackId = roll_->track();
+    if (!trackId) return Status::fail("ui.no_track", "select a track first");
+    int low = 48, high = 84;
+    for (const auto& t : doc_->comp().tracks) {
+        if (t.id != trackId) continue;
+        if (t.locked) return Status::fail("ui.locked", "the selected track is locked");
+        if (!t.notes.empty()) {
+            auto [mn, mx] = std::minmax_element(t.notes.begin(), t.notes.end(), [](const Note& x, const Note& y) { return x.pitch < y.pitch; });
+            low = mn->pitch;
+            high = std::max(mx->pitch, low + 12);
+        }
+    }
+    auto notes = extHost_.generate(id, a, b, low, std::min(high, 127));
+    if (!notes) return notes.error();
+    if (notes.value().empty()) return Status::fail("extension.empty", "the extension returned no valid notes for this range");
+    QString err;
+    bool ok = doc_->apply(tr("Extension %1 into selection").arg(id), [&](Composition& c) {
+        Track* t = nullptr;
+        for (auto& x : c.tracks) if (x.id == trackId) t = &x;
+        if (!t) return Status::fail("ui.no_track", "track not found");
+        if (t->locked) return Status::fail("ui.locked", "the selected track is locked");
+        // unlocked notes starting in the range are replaced; locked notes are kept
+        std::erase_if(t->notes, [&](const Note& n) { return !n.locked && n.start >= a && n.start < b; });
+        for (Note n : notes.value()) { n.id = c.allocateId(); t->notes.push_back(n); }
+        std::stable_sort(t->notes.begin(), t->notes.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
+        return okStatus();
+    }, &err);
+    return ok ? okStatus() : Status::fail("ui.extension", err.toStdString());
+}
+
+Status MainWindow::regenerateSelection(std::uint64_t seed) {
+    Tick a = timeline_->selectionStart(), b = timeline_->selectionEnd();
+    if (b <= a) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
+    if (!roll_->track()) return Status::fail("ui.no_track", "select a track first");
+    const auto& tm = doc_->comp().timeMap;
+    edit::RegenSpec spec;
+    spec.tracks = {roll_->track()};
+    spec.startBar = tm.tickToBar(a).bar;
+    auto eb = tm.tickToBar(b);
+    spec.endBar = eb.bar + (eb.tickInBar > 0 ? 1 : 0);
+    spec.seed = seed;
+    QString err;
+    bool ok = doc_->apply(tr("Regenerate bars %1-%2").arg(spec.startBar + 1).arg(spec.endBar), [&](Composition& c) {
+        auto r = edit::regenerateRegion(c, spec);
+        return r ? okStatus() : Status(r.error());
+    }, &err);
+    return ok ? okStatus() : Status::fail("ui.regen", err.toStdString());
+}
+
+void MainWindow::closeEvent(QCloseEvent* e) {
+    if (doc_->dirty() && closeDecider_) {
+        int d = closeDecider_();
+        if (d == 2) { e->ignore(); return; }
+        if (d == 0) {
+            QString p = doc_->path();
+            if (p.isEmpty()) p = QFileDialog::getSaveFileName(this, tr("Save project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+            if (p.isEmpty() || !doc_->save(p)) { e->ignore(); return; }
+        }
+    }
+    doc_->clearJournal();  // clean shutdown
+    saveLayout();
+    e->accept();
+}
+
+}  // namespace mg::gui

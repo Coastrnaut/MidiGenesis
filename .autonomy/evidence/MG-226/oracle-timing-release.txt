@@ -1,0 +1,20 @@
+********* Start testing of TestVoiceLeading *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestVoiceLeading::initTestCase()
+QINFO  : TestVoiceLeading::exhaustiveOracleOnSmallProblems() oracle cases vl_shortest_path: 40
+QINFO  : TestVoiceLeading::exhaustiveOracleOnSmallProblems() oracle cases vl_assignment_motion: 40
+QINFO  : TestVoiceLeading::exhaustiveOracleOnSmallProblems() oracle cases vl_common_tone: 37
+QINFO  : TestVoiceLeading::exhaustiveOracleOnSmallProblems() oracle cases vl_contrary_outer: 38
+QINFO  : TestVoiceLeading::exhaustiveOracleOnSmallProblems() oracle cases vl_register_aware: 20
+QINFO  : TestVoiceLeading::exhaustiveOracleOnSmallProblems() oracle cases vl_spacing_targets: 20
+PASS   : TestVoiceLeading::exhaustiveOracleOnSmallProblems()
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_shortest_path: 0 ms
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_assignment_motion: 0 ms
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_common_tone: 0 ms
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_contrary_outer: 0 ms
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_register_aware: 0 ms
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_spacing_targets: 0 ms
+PASS   : TestVoiceLeading::timingOnCatalogFixture()
+PASS   : TestVoiceLeading::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 29ms
+********* Finished testing of TestVoiceLeading *********

@@ -1,0 +1,6 @@
+HARMONY { Dm | Bb | F | C }
+HARMONY verse { F#m7 | C/E Am | G7(#11) | Bbsus4 | Cmaj7 | Ab/Eb | C+ }
+MOTIF D5 F#4 Bb-1 G##9 Abb0 R
+REGISTER D2..D3
+KEY D_MINOR
+KEY F#_HARMONIC_MINOR

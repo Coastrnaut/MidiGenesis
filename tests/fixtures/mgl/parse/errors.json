@@ -1,0 +1,23 @@
+[
+  {"name": "missing_header", "input": "TEMPO 120", "expect": ["mgl.parse.missing_header@1:1"]},
+  {"name": "unsupported_version", "input": "MGL 2\nTEMPO 120", "expect": ["mgl.parse.unsupported_version@1:5"]},
+  {"name": "unknown_statement", "input": "MGL 1\nSONG \"x\"\nTEMPO 120", "expect": ["mgl.parse.unexpected_token@2:1"]},
+  {"name": "lowercase_keyword", "input": "MGL 1\ntrack A { }", "expect": ["mgl.parse.unexpected_token@2:1"]},
+  {"name": "missing_number", "input": "MGL 1\nTEMPO BPM", "expect": ["mgl.parse.expected@2:7"]},
+  {"name": "bad_pitch", "input": "MGL 1\nTHEME T { MOTIF H4 }", "expect": ["mgl.parse.bad_pitch@2:17"]},
+  {"name": "bad_chord", "input": "MGL 1\nHARMONY { X7 }", "expect": ["mgl.parse.bad_chord@2:11"]},
+  {"name": "bad_duration", "input": "MGL 1\nTHEME T { RHYTHM 1/3 }", "expect": ["mgl.parse.bad_duration@2:18"]},
+  {"name": "bad_beat", "input": "MGL 1\nTEMPO 90 AT BAR 2 BEAT 0", "expect": ["mgl.parse.bad_beat@2:24"]},
+  {"name": "meter_with_dots", "input": "MGL 1\nMETER 4/4.", "expect": ["mgl.parse.bad_meter@2:7"]},
+  {"name": "pickup_third", "input": "MGL 1\nPICKUP 1/3", "expect": ["mgl.parse.bad_duration@2:8"]},
+  {"name": "duplicate_composition", "input": "MGL 1\nCOMPOSITION \"a\"\nCOMPOSITION \"b\"", "expect": ["mgl.parse.duplicate_statement@3:1"]},
+  {"name": "duplicate_engine", "input": "MGL 1\nTRACK A { ENGINE x; ENGINE y }", "expect": ["mgl.parse.duplicate_item@2:21"]},
+  {"name": "unclosed_block", "input": "MGL 1\nTRACK A { ENGINE x\nTEMPO 120", "expect": ["mgl.parse.unclosed_block@2:9"]},
+  {"name": "unclosed_at_eof", "input": "MGL 1\nTHEME T { MOTIF C4", "expect": ["mgl.parse.unclosed_block@2:9"]},
+  {"name": "bad_repeat", "input": "MGL 1\nHARMONY { [ C ] x0 }", "expect": ["mgl.parse.bad_repeat@2:17"]},
+  {"name": "bad_key_tonic", "input": "MGL 1\nKEY H_MINOR", "expect": ["mgl.parse.bad_key@2:5"]},
+  {"name": "bad_key_no_mode", "input": "MGL 1\nKEY D", "expect": ["mgl.parse.bad_key@2:5"]},
+  {"name": "unknown_development", "input": "MGL 1\nTHEME T { DEVELOPMENT spiral }", "expect": ["mgl.parse.bad_enum@2:23"]},
+  {"name": "lex_and_parse_errors", "input": "MGL 1\nTEMPO $ 120\nSONG", "expect": ["mgl.lex.unexpected_char@2:7", "mgl.parse.unexpected_token@3:1"]},
+  {"name": "multi_error", "input": "MGL 1\nTEMPO x\nKEY 5\nSONG\nTRACK A { CHANNEL y }", "expect": ["mgl.parse.expected@2:7", "mgl.parse.bad_key@3:5", "mgl.parse.unexpected_token@4:1", "mgl.parse.expected@5:19"]}
+]

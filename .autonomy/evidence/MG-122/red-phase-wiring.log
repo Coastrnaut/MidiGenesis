@@ -1,0 +1,175 @@
+﻿# MG-122 wiring gaps red phase (MG-122 recovery startup, MG-114 variations, MG-118 library, MG-103/106 export request, MG-062..066 LLM gating, MG-120 extensions)
+# command: cmake --build --preset windows-msvc-debug -j 24 --target test_studio  (exit 1: new tests reference unimplemented studio wiring)
+
+CMake is re-running because C:/GIT/MidiGenesis/.claude/worktrees/agent-abcde0b63e0481b72/build/windows-msvc/tests/CMakeFiles/generate.stamp is out-of-date.
+  the file 'C:/GIT/MidiGenesis/.claude/worktrees/agent-abcde0b63e0481b72/tests/CMakeLists.txt'
+  is newer than 'C:/GIT/MidiGenesis/.claude/worktrees/agent-abcde0b63e0481b72/build/windows-msvc/tests/CMakeFiles/generate.stamp.depend'
+  result='-1'
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.4s)
+-- Generating done (3.5s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-abcde0b63e0481b72/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-abcde0b63e0481b72/CMakeLists.txt
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-abcde0b63e0481b72/CMakeLists.txt
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-abcde0b63e0481b72/CMakeLists.txt
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\Debug\sample_extension.exe
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\src\gui\Debug\mg_gui.lib
+  1>Automatic MOC and UIC for target test_studio
+  mocs_compilation_Debug.cpp
+  test_studio.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(434,38): error C2039: 'launch': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(434,38): error C3861: 'launch': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(442,30): error C2039: 'launch': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(442,30): error C3861: 'launch': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(474,9): error C2039: 'saveProjectAs': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(476,9): error C2039: 'pathAt': is not a member of 'mg::gui::LibraryPanel' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\panels.h(142,7):
+      see declaration of 'mg::gui::LibraryPanel'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(481,9): error C2039: 'exportBundleTo': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(485,22): error C2039: 'openRow': is not a member of 'mg::gui::LibraryPanel' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\panels.h(142,7):
+      see declaration of 'mg::gui::LibraryPanel'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(490,9): error C2039: 'exportBundleTo': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(499,9): error C2039: 'composeRequest': is not a member of 'mg::gui::StudioDocument' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\document.h(13,7):
+      see declaration of 'mg::gui::StudioDocument'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(501,9): error C2039: 'saveProjectAs': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(503,9): error C2039: 'composeRequest': is not a member of 'mg::gui::StudioDocument' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\document.h(13,7):
+      see declaration of 'mg::gui::StudioDocument'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(505,9): error C2039: 'composeRequest': is not a member of 'mg::gui::StudioDocument' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\document.h(13,7):
+      see declaration of 'mg::gui::StudioDocument'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(508,9): error C2039: 'exportBundleTo': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(526,13): error C2039: 'approvedLlm': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\panels.h(125,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(528,15): error C2039: 'configureWizard': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(529,13): error C2039: 'llmCheck': is not a member of 'mg::gui::CompositionWizard' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\panels.h(29,7):
+      see declaration of 'mg::gui::CompositionWizard'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(530,13): error C2039: 'llmCheck': is not a member of 'mg::gui::CompositionWizard' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\panels.h(29,7):
+      see declaration of 'mg::gui::CompositionWizard'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(531,13): error C2039: 'composeWithLocalLlm': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(545,9): error C2039: 'approvedLlm': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\panels.h(125,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(547,11): error C2039: 'configureWizard': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(548,9): error C2039: 'llmCheck': is not a member of 'mg::gui::CompositionWizard' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\panels.h(29,7):
+      see declaration of 'mg::gui::CompositionWizard'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(549,35): error C2039: 'testConnection': is not a member of 'mg::gui::ModelManager' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\panels.h(125,7):
+      see declaration of 'mg::gui::ModelManager'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(552,20): error C2039: 'composeWithLocalLlm': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(566,11): error C2039: 'extensionDir': is not a member of 'mg::gui::MainWindow::Options' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(20,12):
+      see declaration of 'mg::gui::MainWindow::Options'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(567,25): error C2039: 'extensionDir': is not a member of 'mg::gui::MainWindow::Options' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(20,12):
+      see declaration of 'mg::gui::MainWindow::Options'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(568,9): error C2039: 'extensionDir': is not a member of 'mg::gui::MainWindow::Options' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(20,12):
+      see declaration of 'mg::gui::MainWindow::Options'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(568,9): error C2352: 'QFile::copy': a call of a non-static member function requires an object [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\Qt\6.11.1\msvc2022_64\include\QtCore\qfile.h(243,10):
+      see declaration of 'QFile::copy'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(569,9): error C2039: 'extensionDir': is not a member of 'mg::gui::MainWindow::Options' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(20,12):
+      see declaration of 'mg::gui::MainWindow::Options'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(569,9): error C2352: 'QFile::copy': a call of a non-static member function requires an object [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\Qt\6.11.1\msvc2022_64\include\QtCore\qfile.h(243,10):
+      see declaration of 'QFile::copy'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(570,25): error C2039: 'extensionDir': is not a member of 'mg::gui::MainWindow::Options' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(20,12):
+      see declaration of 'mg::gui::MainWindow::Options'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(572,23): error C2039: 'extensionDir': is not a member of 'mg::gui::MainWindow::Options' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(20,12):
+      see declaration of 'mg::gui::MainWindow::Options'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(579,23): error C2039: 'extensionsDialog': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(580,9): error C3536: 'dlg': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(582,19): error C2737: 'sample': const object must be initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(586,9): error C2039: 'extensionHost': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(595,9): error C2039: 'generateFromExtension': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(597,9): error C2039: 'extensionHost': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\tests\gui\test_studio.cpp(609,9): error C2039: 'extensionHost': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-abcde0b63e0481b72\src\gui\mainwindow.h(17,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+  Generating Code...

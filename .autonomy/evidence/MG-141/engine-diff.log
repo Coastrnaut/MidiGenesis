@@ -1,0 +1,2 @@
+git diff 6de8bf2 deedd7ba129ae7e3f53ced9793a8dbd05a600f38 -- src/{generators,analysis,core,midi,theory} include/midigenesis/{generators,analysis,core,midi,theory}
+lines: 0 (empty diff = HEAD engines equal round-1 snapshot)

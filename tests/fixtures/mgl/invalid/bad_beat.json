@@ -1,0 +1,12 @@
+{
+  "mgl_version": 1,
+  "tempos": [
+    {
+      "at": {
+        "bar": 2,
+        "beat": "0"
+      },
+      "bpm": 100
+    }
+  ]
+}

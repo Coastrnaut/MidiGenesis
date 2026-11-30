@@ -1,0 +1,33 @@
+{
+    "generated_utc":  "2026-11-30T02:25:37.1347199Z",
+    "ok":  true,
+    "problems":  [
+
+                 ],
+    "os":  "Microsoft Windows NT 10.0.26300.0",
+    "visual_studio":  {
+                          "path":  "C:\\Program Files\\Microsoft Visual Studio\\18\\Community",
+                          "version":  "18.11.3",
+                          "name":  "Visual Studio Community 2026"
+                      },
+    "msvc_toolset":  "14.51.36231",
+    "windows_sdks":  [
+                         "10.0.26100.0"
+                     ],
+    "cmake":  "cmake version 4.4.0",
+    "git":  "git version 2.55.0.windows.3",
+    "qt_kits":  [
+                    {
+                        "path":  "C:\\Qt\\6.11.1\\msvc2022_64",
+                        "abi":  "msvc-x64",
+                        "windeployqt":  true
+                    }
+                ],
+    "gpus":  [
+                 "Microsoft Remote Display Adapter",
+                 "NVIDIA RTX A6000"
+             ],
+    "optional_gpu_note":  "GPU is optional; the core requires none.",
+    "wsl_used":  false,
+    "disk_free_gb":  2292
+}

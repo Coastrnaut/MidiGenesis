@@ -1,0 +1,138 @@
+#pragma once
+// Canonical score: notes, controllers, tracks, sections, chords, motifs, composition (MG-012, MG-013).
+#include <cstdint>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/time.h"
+
+namespace mg {
+
+using StableId = std::uint64_t;
+
+enum class Articulation : std::uint8_t { Normal, Staccato, Legato, Accent, Tenuto, Marcato };
+
+struct Note {
+    StableId id = 0;
+    Tick start = 0;
+    Tick duration = 0;
+    int pitch = 60;     // 0..127
+    int velocity = 90;  // 1..127
+    Articulation articulation = Articulation::Normal;
+    bool locked = false;
+    std::string motifId;  // optional: which motif instance produced this note
+    Tick end() const { return start + duration; }
+    bool operator==(const Note&) const = default;
+};
+
+enum class ControlType : std::uint8_t { ProgramChange, ControlChange, PitchBend, ChannelPressure, PolyPressure };
+
+struct ControlEvent {
+    Tick tick = 0;
+    ControlType type = ControlType::ControlChange;
+    int a = 0;  // program / controller / poly key
+    int b = 0;  // value (CC, pressure); pitch bend: -8192..8191
+    bool operator==(const ControlEvent&) const = default;
+};
+
+enum class TrackRole : std::uint8_t {
+    Drums, Bass, Piano, Lead, Pad, Strings, Arpeggio, Guitar, Winds, Brass, Chords, Percussion, Other
+};
+std::string roleName(TrackRole r);
+Result<TrackRole> roleFromName(const std::string& s);
+inline constexpr int kPercussionChannel = 9;  // GM channel 10, zero-indexed
+
+enum class OverlapPolicy : std::uint8_t { Allow, TruncatePrevious, Reject };
+
+struct Track {
+    StableId id = 0;
+    std::string name;
+    TrackRole role = TrackRole::Other;
+    int channel = 0;   // 0..15
+    int program = 0;   // GM program 0..127
+    std::string engine;  // generator/engine that produced this track
+    bool locked = false;
+    bool muted = false;
+    bool solo = false;
+    std::vector<Note> notes;
+    std::vector<ControlEvent> controls;
+    void sortEvents();
+    bool operator==(const Track&) const = default;
+};
+
+struct Section {
+    std::string label;   // e.g. "intro", "build", "theme"
+    std::string type;    // intro/verse/chorus/bridge/build/breakdown/climax/outro/custom
+    int startBar = 0;
+    int bars = 0;
+    double energy = 0.5;  // 0..1 target
+    double tension = 0.5; // 0..1 target
+    bool locked = false;
+    bool operator==(const Section&) const = default;
+};
+
+struct ChordEvent {
+    Tick start = 0;
+    Tick duration = 0;
+    std::string symbol;  // e.g. "Dm7"
+    std::string roman;   // e.g. "i7"
+    int root = 0;        // pitch class
+    std::vector<int> pitchClasses;
+    int bass = -1;       // pitch class of bass, -1 = root
+    bool locked = false;
+    bool operator==(const ChordEvent&) const = default;
+};
+
+struct MotifDef {
+    std::string id;
+    std::vector<int> degrees;   // scale-degree offsets
+    std::vector<Tick> durations;
+    std::string provenance;     // generator + seed
+    bool operator==(const MotifDef&) const = default;
+};
+
+struct KeySignature {
+    int tonic = 0;                // pitch class 0..11
+    std::string scale = "major";  // scale name from theory library
+    bool operator==(const KeySignature&) const = default;
+};
+
+struct KeyChange {
+    int bar = 0;
+    KeySignature key;
+    bool operator==(const KeyChange&) const = default;
+};
+
+inline constexpr int kSchemaVersion = 1;
+
+struct Composition {
+    int schemaVersion = kSchemaVersion;
+    std::string title = "Untitled";
+    TimeMap timeMap{480};
+    KeySignature key;
+    std::vector<KeyChange> keyChanges;
+    std::vector<Section> sections;
+    std::vector<ChordEvent> chords;
+    std::vector<MotifDef> motifs;
+    std::vector<Track> tracks;
+    std::uint64_t seed = 0;
+    std::map<std::string, std::string> metadata;
+    StableId nextId = 1;
+
+    StableId allocateId() { return nextId++; }
+    int totalBars() const;
+    Tick endTick() const;  // max(note end, section end)
+    Track* findTrack(StableId id);
+    const Track* findTrackByRole(TrackRole r) const;
+};
+
+// Serialization (deterministic, versioned).
+Json toJson(const Composition& c);
+Result<Composition> compositionFromJson(const Json& j);
+// Upgrades older documents to the current schema; refuses unknown/newer versions.
+Result<Json> migrateCompositionJson(const Json& j);
+
+}  // namespace mg

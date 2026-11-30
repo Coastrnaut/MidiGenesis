@@ -1,0 +1,73 @@
+#pragma once
+// MGL compiler (MG-157). Contract: specs/157-mg-157-mgl-compiler/contracts/compiler.md and mgl-ast-v1.md §9.6.
+// Compiles a validated plan into the score of record (mg::Composition) with the existing stages (semantic validation,
+// timeline, arrangement skeleton, harmony, motifs, patches) and the registered generators; the source map holds only
+// stable ids, plan paths and text locations, never a second copy of the score. Same canonical plan + seed => identical
+// composition and canonical MIDI. A base composition can be given to recompile without breaking its locks.
+// Part of mg_core: no Qt, no I/O.
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/score.h"
+#include "midigenesis/generators/song.h"
+#include "midigenesis/mgl/ast.h"
+#include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/patch.h"
+
+namespace mg::gen { class GeneratorRegistry; }
+
+namespace mg::mgl {
+
+inline constexpr const char* kCompilerId = "mgl-compile-1";
+
+struct CompileLimits {
+    std::size_t maxNotes = 1'000'000;
+};
+
+struct CompileOptions {
+    std::uint64_t seed = 1;
+    const gen::GeneratorRegistry* registry = nullptr;  // null = gen::GeneratorRegistry::builtin()
+    const Composition* base = nullptr;  // optional: recompile over this composition, preserving its locks (never modified)
+    CompileLimits limits;
+};
+
+enum class SourceKind { Track, Section, Chord, Notes };
+std::string sourceKindName(SourceKind k);  // track | section | chord | notes
+
+struct SourceMapEntry {
+    SourceKind kind = SourceKind::Notes;
+    std::string scorePath;  // "/tracks/i", "/sections/j", "/chords/k" (notes: the track path)
+    std::string astPath;    // "/tracks/i", "/sections/j", "/harmonies/h", "/patches/p"; empty for retained base material
+    SourceLocation location;
+    std::string origin;   // engine id, "theme:<name>", "harmony:<name>", "patch", "base_lock", "plan"
+    std::string section;  // section name (notes of a cell), else empty
+    std::vector<StableId> noteIds;  // ascending (kind Notes only)
+};
+
+struct SourceMap {
+    std::vector<SourceMapEntry> entries;
+    const SourceMapEntry* forNote(StableId id) const;
+};
+
+struct CompileResult {
+    std::optional<Composition> composition;  // set iff no error diagnostics
+    std::vector<Diagnostic> diagnostics;     // errors, warnings and notes of every stage
+    SourceMap sourceMap;
+    PatchReport patchReport;
+    bool ok() const { return composition.has_value(); }
+};
+
+CompileResult compile(const Document& doc, const CompileOptions& options = {});
+
+struct RequestProjection {
+    gen::ComposeRequest request;
+    std::vector<Diagnostic> diagnostics;  // notes mgl.compile.request_lossy (and any validation errors)
+};
+
+// Nearest existing song request for the plan; every intent the request cannot carry is reported. Never generates.
+RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed = 1);
+
+}  // namespace mg::mgl

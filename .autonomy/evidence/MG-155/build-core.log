@@ -1,0 +1,25 @@
+﻿# command: cmake --build --preset windows-msvc-core-debug -j 24
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\Debug\sample_extension.exe
+  arrangement.cpp
+  ast_json.cpp
+  lexer.cpp
+  motif.cpp
+  notation.cpp
+  parser.cpp
+  patch.cpp
+  semantic.cpp
+  timeline.cpp
+  Generating Code...
+  harmony.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\src\Debug\mg_core.lib
+  mgl_check.cpp
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\src\Debug\midigenesis.exe
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+# exit=0

@@ -1,0 +1,12 @@
+{
+  "mgl_version": 1,
+  "tracks": [
+    {
+      "follow": {
+        "kind": "url",
+        "target": "x"
+      },
+      "name": "A"
+    }
+  ]
+}

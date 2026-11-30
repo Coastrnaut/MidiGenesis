@@ -1,0 +1,21 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_style.cpp
+  metric_voice.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a698a932ba2dd3cbd\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a698a932ba2dd3cbd/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_tension
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a698a932ba2dd3cbd/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a698a932ba2dd3cbd/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_tension.cpp
+  Generating Code...
+test_metric_tension.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::TensionWindow,class std::allocator<struct mg::analysis::TensionWindow> > __cdecl mg::analysis::tonalTensionCurve(struct mg::Composition const &)" (?tonalTensionCurve@analysis@mg@@YA?AV?$vector@UTensionWindow@analysis@mg@@V?$allocator@UTensionWindow@analysis@mg@@@std@@@std@@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricTension::cadenceRiseAndFallAllKeys(void)" (?cadenceRiseAndFallAllKeys@TestMetricTension@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a698a932ba2dd3cbd\build\windows-msvc\tests\test_metric_tension.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a698a932ba2dd3cbd\build\windows-msvc\Debug\test_metric_tension.exe : fatal error LNK1120: 1 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a698a932ba2dd3cbd\build\windows-msvc\tests\test_metric_tension.vcxproj]

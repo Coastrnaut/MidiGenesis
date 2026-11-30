@@ -1,0 +1,539 @@
+// `midigenesis mgl ...` (MG-161): validate, format, compile, inspect, revision, patch and decompile MGL plans with the shared
+// core library. Never links Qt or opens the network (architecture rule cli-core-only, ADR 0006).
+// Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation/refusal, 6 generation/export (mg::mgl::cliExitCode).
+#include <charconv>
+#include <cstdint>
+#include <filesystem>
+#include <iostream>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/decompiler.h"
+#include "midigenesis/mgl/coverage.h"
+#include "midigenesis/mgl/examples.h"
+#include "midigenesis/mgl/exit_codes.h"
+#include "midigenesis/mgl/schema.h"
+#include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/preview.h"
+#include "midigenesis/mgl/robustness.h"
+#include "midigenesis/mgl/transaction.h"
+
+using namespace mg;
+using mg::mgl::CliExit;
+
+namespace {
+
+constexpr std::size_t kMaxInputBytes = 16u * 1024u * 1024u;
+
+int code(CliExit e) { return static_cast<int>(e); }
+
+int usage(const std::string& why = {}) {
+    if (!why.empty()) std::cerr << "error: " << why << "\n";
+    std::cerr << "usage:\n"
+                 "  midigenesis mgl validate PLAN\n"
+                 "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
+                 "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
+                 "  midigenesis mgl inspect PLAN [--base FILE.mgproj]\n"
+                 "  midigenesis mgl revision PLAN PROJECT.mgproj\n"
+                 "  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
+                 "  midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]\n"
+                 "  midigenesis mgl schema [--out FILE]\n"
+                 "  midigenesis mgl examples [--out FILE]\n"
+                 "  midigenesis mgl coverage [--out FILE]\n"
+                 "  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...\n";
+    return code(CliExit::Usage);
+}
+
+struct Args {
+    std::vector<std::string> positional;
+    std::map<std::string, std::string> values;
+    std::set<std::string> flags;
+    std::string error;
+    bool has(const std::string& k) const { return values.count(k) > 0 || flags.count(k) > 0; }
+    std::string get(const std::string& k) const { auto it = values.find(k); return it == values.end() ? std::string() : it->second; }
+};
+
+Args parseArgs(int argc, char** argv, int from, const std::set<std::string>& valued, const std::set<std::string>& boolean) {
+    Args a;
+    for (int i = from; i < argc; ++i) {
+        const std::string s = argv[i];
+        if (s.rfind("--", 0) != 0) { a.positional.push_back(s); continue; }
+        const std::string k = s.substr(2);
+        if (boolean.count(k)) { a.flags.insert(k); continue; }
+        if (!valued.count(k)) { a.error = "unknown option --" + k; return a; }
+        if (i + 1 >= argc) { a.error = "option --" + k + " needs a value"; return a; }
+        a.values[k] = argv[++i];
+    }
+    return a;
+}
+
+void printDiagnostics(const std::string& file, const std::vector<mgl::Diagnostic>& ds) {
+    for (const auto& d : ds) std::cerr << file << ": " << mgl::formatDiagnostic(d) << "\n";
+}
+
+Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds) {
+    Json a = Json::array();
+    for (const auto& d : ds) {
+        Json e = Json::object();
+        e["severity"] = mgl::severityName(d.severity);
+        e["code"] = d.code;
+        e["message"] = d.message;
+        if (!d.path.empty()) e["path"] = d.path;
+        if (d.location.known()) { e["line"] = d.location.line; e["column"] = d.location.column; }
+        if (!d.hint.empty()) e["hint"] = d.hint;
+        a.push(e);
+    }
+    return a;
+}
+
+std::optional<std::string> readInput(const std::string& path, int& exitCode) {
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(pathFromUtf8(path), ec)) {
+        std::cerr << "error: cannot read '" << path << "' (no such file)\n";
+        exitCode = code(CliExit::Io);
+        return std::nullopt;
+    }
+    auto text = readText(path, kMaxInputBytes);
+    if (!text) {
+        std::cerr << "error: cannot read '" << path << "': " << text.error().message << "\n";
+        exitCode = code(CliExit::Io);
+        return std::nullopt;
+    }
+    return text.value();
+}
+
+bool looksLikeJson(const std::string& s) {
+    std::size_t i = s.rfind("\xEF\xBB\xBF", 0) == 0 ? 3 : 0;
+    while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\r' || s[i] == '\n')) ++i;
+    return i < s.size() && s[i] == '{';
+}
+
+// MGL text, or JSON migrated to the current version (MG-156).
+std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode) {
+    auto text = readInput(path, exitCode);
+    if (!text) return std::nullopt;
+    std::vector<mgl::Diagnostic> ds;
+    std::optional<mgl::Document> doc;
+    if (looksLikeJson(*text)) {
+        auto j = Json::parse(*text);
+        if (!j.ok()) {
+            mgl::Diagnostic d;
+            d.code = "mgl.schema.json_parse";
+            d.message = j.error().message;
+            ds.push_back(d);
+        } else {
+            auto m = mgl::migrateJson(j.value());
+            ds.insert(ds.end(), m.diagnostics.begin(), m.diagnostics.end());
+            if (m.ok()) {
+                auto l = mgl::fromJson(*m.json);
+                ds.insert(ds.end(), l.diagnostics.begin(), l.diagnostics.end());
+                doc = l.document;
+            }
+        }
+    } else {
+        auto r = mgl::parseText(*text);
+        ds = r.diagnostics;
+        doc = r.document;
+    }
+    printDiagnostics(path, ds);
+    if (!doc) {
+        CliExit e = mgl::cliExitCode(ds);
+        if (e == CliExit::Ok) e = CliExit::Parse;
+        exitCode = code(e);
+    }
+    return doc;
+}
+
+std::optional<Composition> loadComposition(const std::string& path, int& exitCode) {
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(pathFromUtf8(path), ec)) {
+        std::cerr << "error: cannot read '" << path << "' (no such file)\n";
+        exitCode = code(CliExit::Io);
+        return std::nullopt;
+    }
+    auto c = loadProject(path);
+    if (!c) {
+        std::cerr << path << ": error [" << c.error().code << "] " << c.error().message << "\n";
+        exitCode = code(c.error().code.rfind("io.", 0) == 0 ? CliExit::Io : CliExit::Parse);
+        return std::nullopt;
+    }
+    return c.value();
+}
+
+std::optional<std::uint64_t> parseSeed(const std::string& s) {
+    std::uint64_t v = 0;
+    auto [p, ec] = std::from_chars(s.data(), s.data() + s.size(), v);
+    if (ec != std::errc() || p != s.data() + s.size() || s.empty()) return std::nullopt;
+    return v;
+}
+
+bool endsWith(const std::string& s, const std::string& suffix) { return s.size() >= suffix.size() && s.compare(s.size() - suffix.size(), suffix.size(), suffix) == 0; }
+
+int writeText(const std::string& path, const std::string& text) {
+    auto st = writeTextAtomic(path, text, false);
+    if (!st) {
+        std::cerr << "error: cannot write '" << path << "': " << st.error().message << "\n";
+        return code(CliExit::Io);
+    }
+    return 0;
+}
+
+// Canonical plan text, or canonical JSON when `json`; formatting failures are generation errors (6).
+std::optional<std::string> planText(const mgl::Document& d, bool json, const std::string& label, int& exitCode) {
+    if (json) return mgl::dumpCanonical(d);
+    auto f = mgl::formatText(d);
+    if (!f.ok()) {
+        printDiagnostics(label, f.diagnostics);
+        exitCode = code(CliExit::Generation);
+        return std::nullopt;
+    }
+    return *f.text;
+}
+
+int cmdValidate(const Args& a) {
+    if (a.positional.size() != 1) return usage("validate takes exactly one PLAN");
+    int ec = 0;
+    auto doc = loadPlan(a.positional[0], ec);
+    if (!doc) return ec;
+    auto r = mgl::previewCompile(*doc);
+    printDiagnostics(a.positional[0], r.diagnostics);
+    if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
+    std::size_t warnings = 0, notes = 0;
+    for (const auto& d : r.diagnostics) {
+        warnings += d.severity == mgl::Severity::Warning;
+        notes += d.severity == mgl::Severity::Note;
+    }
+    std::cout << "ok " << a.positional[0] << " warnings=" << warnings << " notes=" << notes << "\n";
+    return 0;
+}
+
+int cmdFormat(const Args& a) {
+    if (a.positional.size() != 1) return usage("format takes exactly one PLAN");
+    if (a.has("check") && a.has("out")) return usage("--check and --out cannot be combined");
+    int ec = 0;
+    auto text = readInput(a.positional[0], ec);
+    if (!text) return ec;
+    auto f = mgl::formatSource(*text, a.has("json") ? mgl::OutputForm::Json : mgl::OutputForm::Text);
+    printDiagnostics(a.positional[0], f.diagnostics);
+    if (!f.ok()) return code(mgl::cliExitCode(f.diagnostics));
+    if (a.has("check")) {
+        std::string normalized = *text;
+        std::erase(normalized, '\r');
+        if (normalized != *f.text) {
+            std::cerr << a.positional[0] << ": not canonical (run: midigenesis mgl format " << a.positional[0] << " --out FILE)\n";
+            return code(CliExit::Validation);
+        }
+        std::cout << "canonical " << a.positional[0] << "\n";
+        return 0;
+    }
+    if (a.has("out")) return writeText(a.get("out"), *f.text);
+    std::cout << *f.text;
+    return 0;
+}
+
+Json sourceMapJson(const mgl::SourceMap& m) {
+    Json a = Json::array();
+    for (const auto& e : m.entries) {
+        Json j = Json::object();
+        j["kind"] = mgl::sourceKindName(e.kind);
+        j["scorePath"] = e.scorePath;
+        j["astPath"] = e.astPath;
+        j["origin"] = e.origin;
+        if (!e.section.empty()) j["section"] = e.section;
+        if (e.location.known()) { j["line"] = e.location.line; j["column"] = e.location.column; }
+        if (e.kind == mgl::SourceKind::Notes) {
+            Json ids = Json::array();
+            for (auto id : e.noteIds) ids.push(Json(static_cast<std::int64_t>(id)));
+            j["noteIds"] = ids;
+        }
+        a.push(j);
+    }
+    Json root = Json::object();
+    root["schema"] = "midigenesis.mgl.sourcemap";
+    root["version"] = 1;
+    root["entries"] = a;
+    return root;
+}
+
+int cmdCompile(const Args& a) {
+    if (a.positional.size() != 1) return usage("compile takes exactly one PLAN");
+    if (!a.has("out")) return usage("compile needs --out FILE.mid");
+    mgl::CompileOptions o;
+    if (a.has("seed")) {
+        auto s = parseSeed(a.get("seed"));
+        if (!s) return usage("--seed must be a decimal integer 0..18446744073709551615");
+        o.seed = *s;
+    }
+    int ec = 0;
+    std::optional<Composition> base;
+    if (a.has("base")) {
+        base = loadComposition(a.get("base"), ec);
+        if (!base) return ec;
+        o.base = &*base;
+    }
+    auto doc = loadPlan(a.positional[0], ec);
+    if (!doc) return ec;
+    auto r = mgl::compile(*doc, o);
+    printDiagnostics(a.positional[0], r.diagnostics);
+    if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
+    const Composition& c = *r.composition;
+    auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));
+    if (!st) {
+        std::cerr << "error: cannot write '" << a.get("out") << "': " << st.error().message << "\n";
+        return code(CliExit::Io);
+    }
+    if (a.has("project")) {
+        auto ps = saveProject(a.get("project"), c);
+        if (!ps) {
+            std::cerr << "error: cannot write '" << a.get("project") << "': " << ps.error().message << "\n";
+            return code(CliExit::Io);
+        }
+    }
+    if (a.has("source-map"))
+        if (int w = writeText(a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n")) return w;
+    std::size_t notes = 0;
+    for (const auto& t : c.tracks) notes += t.notes.size();
+    std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << " notes=" << notes << " bars=" << c.totalBars() << " seed=" << o.seed << "\n";
+    return 0;
+}
+
+Json previewJson(const mgl::PreviewReport& r) {
+    Json root = Json::object();
+    root["ok"] = r.ok;
+    const auto& e = r.estimate;
+    Json est = Json::object();
+    est["bars"] = e.bars;
+    est["ticks"] = static_cast<std::int64_t>(e.ticks);
+    est["seconds"] = e.seconds;
+    est["tracks"] = static_cast<std::int64_t>(e.tracks);
+    est["sections"] = static_cast<std::int64_t>(e.sections);
+    est["activeCells"] = static_cast<std::int64_t>(e.activeCells);
+    est["engineCells"] = static_cast<std::int64_t>(e.engineCells);
+    est["themeCells"] = static_cast<std::int64_t>(e.themeCells);
+    est["mutedCells"] = static_cast<std::int64_t>(e.mutedCells);
+    est["chords"] = static_cast<std::int64_t>(e.chords);
+    est["patchOps"] = static_cast<std::int64_t>(e.patchOps);
+    est["themeNotes"] = static_cast<std::int64_t>(e.themeNotes);
+    est["engineNoteUpperBound"] = static_cast<std::int64_t>(e.engineNoteUpperBound);
+    est["noteUpperBound"] = static_cast<std::int64_t>(e.noteUpperBound);
+    est["withinLimits"] = e.withinLimits;
+    root["estimate"] = est;
+    Json ch = Json::array();
+    for (const auto& c : r.changes) {
+        Json j = Json::object();
+        j["kind"] = c.kind;
+        if (!c.detail.empty()) j["detail"] = c.detail;
+        if (!c.track.empty()) j["track"] = c.track;
+        if (!c.section.empty()) j["section"] = c.section;
+        if (!c.engine.empty()) j["engine"] = c.engine;
+        if (c.end > c.start) { j["start"] = static_cast<std::int64_t>(c.start); j["end"] = static_cast<std::int64_t>(c.end); }
+        if (c.count) j["count"] = static_cast<std::int64_t>(c.count);
+        if (!c.path.empty()) j["path"] = c.path;
+        ch.push(j);
+    }
+    root["changes"] = ch;
+    if (!r.planPaths.empty()) {
+        Json p = Json::array();
+        for (const auto& s : r.planPaths) p.push(Json(s));
+        root["planPaths"] = p;
+    }
+    if (!r.revision.empty()) root["revision"] = r.revision;
+    root["diagnostics"] = diagnosticsJson(r.diagnostics);
+    return root;
+}
+
+int cmdInspect(const Args& a) {
+    if (a.positional.size() != 1) return usage("inspect takes exactly one PLAN");
+    int ec = 0;
+    std::optional<Composition> base;
+    mgl::PreviewOptions o;
+    if (a.has("base")) {
+        base = loadComposition(a.get("base"), ec);
+        if (!base) return ec;
+        o.base = &*base;
+    }
+    auto doc = loadPlan(a.positional[0], ec);
+    if (!doc) return ec;
+    auto r = mgl::previewCompile(*doc, o);
+    printDiagnostics(a.positional[0], r.diagnostics);
+    std::cout << previewJson(r).dump(2) << "\n";
+    return code(mgl::cliExitCode(r.diagnostics));
+}
+
+std::optional<mgl::Project> loadProjectPair(const std::string& plan, const std::string& project, int& ec) {
+    auto doc = loadPlan(plan, ec);
+    if (!doc) return std::nullopt;
+    auto score = loadComposition(project, ec);
+    if (!score) return std::nullopt;
+    return mgl::Project{std::move(*doc), std::move(*score)};
+}
+
+int cmdRevision(const Args& a) {
+    if (a.positional.size() != 2) return usage("revision takes PLAN and PROJECT");
+    int ec = 0;
+    auto p = loadProjectPair(a.positional[0], a.positional[1], ec);
+    if (!p) return ec;
+    std::cout << mgl::revisionOf(*p) << "\n";
+    return 0;
+}
+
+int cmdPatch(const Args& a) {
+    if (a.positional.size() != 3) return usage("patch takes PLAN, PROJECT and PATCH");
+    const bool dry = a.has("dry-run");
+    const bool outs = a.has("out-plan") && a.has("out-project");
+    if (dry == outs || (dry && (a.has("out-plan") || a.has("out-project"))))
+        return usage("patch needs either --dry-run or both --out-plan and --out-project");
+    int ec = 0;
+    auto p = loadProjectPair(a.positional[0], a.positional[1], ec);
+    if (!p) return ec;
+    auto text = readInput(a.positional[2], ec);
+    if (!text) return ec;
+    auto tx = mgl::loadTransactionJson(*text);
+    printDiagnostics(a.positional[2], tx.diagnostics);
+    if (!tx.ok()) return code(CliExit::Parse);
+    if (dry) {
+        auto r = mgl::previewTransaction(*p, *tx.transaction);
+        printDiagnostics(a.positional[2], r.diagnostics);
+        std::cout << previewJson(r).dump(2) << "\n";
+        return code(mgl::cliExitCode(r.diagnostics));
+    }
+    auto r = mgl::applyTransaction(*p, *tx.transaction);
+    printDiagnostics(a.positional[2], r.diagnostics);
+    if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
+    auto planOut = planText(p->plan, endsWith(a.get("out-plan"), ".json"), a.get("out-plan"), ec);
+    if (!planOut) return ec;
+    if (int w = writeText(a.get("out-plan"), *planOut)) return w;
+    if (auto ps = saveProject(a.get("out-project"), p->score); !ps) {
+        std::cerr << "error: cannot write '" << a.get("out-project") << "': " << ps.error().message << "\n";
+        return code(CliExit::Io);
+    }
+    Json receipt = Json::object();
+    receipt["ok"] = true;
+    receipt["beforeRevision"] = r.beforeRevision;
+    receipt["afterRevision"] = r.afterRevision;
+    receipt["notesAdded"] = static_cast<std::int64_t>(r.diff.notesAdded.size());
+    receipt["notesRemoved"] = static_cast<std::int64_t>(r.diff.notesRemoved.size());
+    receipt["notesModified"] = static_cast<std::int64_t>(r.diff.notesModified.size());
+    receipt["chordsChanged"] = static_cast<std::int64_t>(r.diff.chordsChanged.size());
+    Json tracks = Json::array();
+    for (const auto& t : r.diff.tracksChanged) tracks.push(Json(t));
+    receipt["tracksChanged"] = tracks;
+    Json paths = Json::array();
+    for (const auto& s : r.diff.planPaths) paths.push(Json(s));
+    receipt["planPaths"] = paths;
+    std::cout << receipt.dump(2) << "\n";
+    return 0;
+}
+
+int cmdDecompile(const Args& a) {
+    if (a.positional.size() != 1) return usage("decompile takes exactly one FILE.mid or FILE.mgproj");
+    const std::string& in = a.positional[0];
+    int ec = 0;
+    mgl::DecompileResult r;
+    if (endsWith(in, ".mgproj")) {
+        auto c = loadComposition(in, ec);
+        if (!c) return ec;
+        r = mgl::decompile(*c);
+    } else {
+        std::error_code fec;
+        if (!std::filesystem::is_regular_file(pathFromUtf8(in), fec)) {
+            std::cerr << "error: cannot read '" << in << "' (no such file)\n";
+            return code(CliExit::Io);
+        }
+        auto bytes = midi::readFileBytes(in);
+        if (!bytes) {
+            std::cerr << "error: cannot read '" << in << "': " << bytes.error().message << "\n";
+            return code(CliExit::Io);
+        }
+        r = mgl::decompileMidi(bytes.value());
+    }
+    printDiagnostics(in, r.diagnostics);
+    if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
+    auto text = planText(*r.document, a.has("json"), in, ec);
+    if (!text) return ec;
+    if (a.has("out")) return writeText(a.get("out"), *text);
+    std::cout << *text;
+    return 0;
+}
+
+// MG-163: generated artifacts (pinned JSON schema, model-facing reference); no inputs, no options besides --out.
+int cmdGenerated(const Args& a, const std::string& name, const std::string& text) {
+    if (!a.positional.empty()) return usage(name + " takes no positional arguments");
+    if (!a.flags.empty() || a.values.size() > (a.has("out") ? 1u : 0u)) return usage(name + " accepts only --out FILE");
+    if (a.has("out")) return writeText(a.get("out"), text);
+    std::cout << text;
+    return 0;
+}
+
+// MG-166: seeded robustness campaign over the given plans (text or JSON); exit 5 when any finding is reported.
+int cmdFuzz(const Args& a) {
+    if (a.positional.empty()) return usage("fuzz needs at least one PLAN");
+    if (!a.flags.empty()) return usage("fuzz accepts only --seed, --iterations and PLAN files");
+    for (const auto& [k, v] : a.values)
+        if (k != "seed" && k != "iterations") return usage("fuzz does not accept --" + k);
+    mgl::FuzzOptions o;
+    if (a.has("seed")) {
+        auto s = parseSeed(a.get("seed"));
+        if (!s) return usage("--seed must be a decimal integer 0..18446744073709551615");
+        o.seed = *s;
+    }
+    if (a.has("iterations")) {
+        auto n = parseSeed(a.get("iterations"));
+        if (!n || *n == 0 || *n > 1000000) return usage("--iterations must be 1..1000000");
+        o.iterations = static_cast<std::size_t>(*n);
+    }
+    std::vector<std::string> seeds;
+    for (const auto& path : a.positional) {
+        int ec = 0;
+        auto text = readInput(path, ec);
+        if (!text) return ec;
+        seeds.push_back(std::move(*text));
+    }
+    const auto r = mgl::fuzzInputs(seeds, o);
+    Json out = Json::object();
+    out["seed"] = Json(o.seed);
+    out["iterations"] = Json(static_cast<std::uint64_t>(o.iterations));
+    out["cases"] = Json(static_cast<std::uint64_t>(r.cases));
+    out["parsed"] = Json(static_cast<std::uint64_t>(r.parsed));
+    out["compiled"] = Json(static_cast<std::uint64_t>(r.compiled));
+    out["refused"] = Json(static_cast<std::uint64_t>(r.refused));
+    out["max_case_seconds"] = Json(r.maxCaseSeconds);
+    out["findings"] = Json(static_cast<std::uint64_t>(r.findings.size()));
+    std::cout << out.dump(2) << "\n";
+    for (const auto& f : r.findings)
+        std::cerr << "finding " << f.kind << " in " << f.stage << " #" << f.index << ": " << mgl::sanitizeText(f.detail) << "\n";
+    return r.ok() ? 0 : code(CliExit::Validation);
+}
+
+}  // namespace
+
+// Entry for `midigenesis mgl ...`; argv[1] is "mgl".
+int runMglCommand(int argc, char** argv) {
+    if (argc < 3) return usage("missing subcommand");
+    const std::string sub = argv[2];
+    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations"};
+    const std::set<std::string> boolean = {"json", "check", "dry-run"};
+    Args a = parseArgs(argc, argv, 3, valued, boolean);
+    if (!a.error.empty()) return usage(a.error);
+    if (sub == "validate") return cmdValidate(a);
+    if (sub == "format") return cmdFormat(a);
+    if (sub == "compile") return cmdCompile(a);
+    if (sub == "inspect") return cmdInspect(a);
+    if (sub == "revision") return cmdRevision(a);
+    if (sub == "patch") return cmdPatch(a);
+    if (sub == "decompile") return cmdDecompile(a);
+    if (sub == "schema") return cmdGenerated(a, "schema", mgl::mglSchemaText());
+    if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReference());
+    if (sub == "coverage") return cmdGenerated(a, "coverage", mgl::coverageMatrix());
+    if (sub == "fuzz") return cmdFuzz(a);
+    return usage("unknown subcommand '" + sub + "'");
+}

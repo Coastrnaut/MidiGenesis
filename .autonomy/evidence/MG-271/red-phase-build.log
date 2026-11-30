@@ -1,0 +1,32 @@
+revision 06bcf06a70fcd1eb64eff8ab3c3f98d530e7fddd + working tree (MG-271 red phase: tests, header, metric_tool adherence command and oracle before implementation)
+> cmake --build --preset windows-msvc-debug --target test_structure_adherence
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_structure_adherence
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_structure_adherence.cpp
+  Generating Code...
+test_structure_adherence.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::analysis::StructureAdherenceReport> __cdecl mg::analysis::evaluateStructureAdherence(struct mg::analysis::StructureRequest const &,struct mg::Composition const &)" (?evaluateStructureAdherence@analysis@mg@@YA?AV?$Result@UStructureAdherenceReport@analysis@mg@@@2@AEBUStructureRequest@12@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestStructureAdherence::badRequest(void)" (?badRequest@TestStructureAdherence@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_structure_adherence.vcxproj]
+test_structure_adherence.obj : error LNK2019: unresolved external symbol "struct mg::analysis::StructureRequest __cdecl mg::analysis::structureRequestFromPlan(struct mg::ai::SongPlan const &)" (?structureRequestFromPlan@analysis@mg@@YA?AUStructureRequest@12@AEBUSongPlan@ai@2@@Z) referenced in function "private: void __cdecl TestStructureAdherence::fromPlan(void)" (?fromPlan@TestStructureAdherence@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_structure_adherence.vcxproj]
+test_structure_adherence.obj : error LNK2019: unresolved external symbol "struct mg::analysis::StructureRequest __cdecl mg::analysis::structureRequestFromCompose(struct mg::gen::ComposeRequest const &)" (?structureRequestFromCompose@analysis@mg@@YA?AUStructureRequest@12@AEBUComposeRequest@gen@2@@Z) referenced in function "private: void __cdecl TestStructureAdherence::composedPieceHasNoHardViolation(void)" (?composedPieceHasNoHardViolation@TestStructureAdherence@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_structure_adherence.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\Debug\test_structure_adherence.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_structure_adherence.vcxproj]
+
+exit code: 1
+> cmake --build --preset windows-msvc-debug --target metric_tool
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\src\Debug\mg_core.lib
+  1>Automatic MOC and UIC for target metric_tool
+  metric_tool.cpp
+metric_tool.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::analysis::StructureAdherenceReport> __cdecl mg::analysis::evaluateStructureAdherence(struct mg::analysis::StructureRequest const &,struct mg::Composition const &)" (?evaluateStructureAdherence@analysis@mg@@YA?AV?$Result@UStructureAdherenceReport@analysis@mg@@@2@AEBUStructureRequest@12@AEBUComposition@2@@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\metric_tool.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\Debug\metric_tool.exe : fatal error LNK1120: 1 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\metric_tool.vcxproj]
+
+exit code: 1

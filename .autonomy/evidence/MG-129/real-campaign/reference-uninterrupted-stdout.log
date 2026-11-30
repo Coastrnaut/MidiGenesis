@@ -1,0 +1,9 @@
+job trance-1 done 1/8 score=0.74974 generations=9 wall_s=16.3508 best_sha256=81263c5a8e93a8aa68b98b79ba7e9f3e0309395f9ac4f7cdb3ac13bc7fb6ec9b
+job techno-1 done 2/8 score=0.700705 generations=10 wall_s=4.37026 best_sha256=0ebdf95afd39b5abdc420be00db9c1952abbd2832ae707705e4fda69ed8a2d91
+job synthwave-1 done 3/8 score=0.678109 generations=12 wall_s=16.3654 best_sha256=287a0bd4a758805de3f580b23b7ffb8c2fe20c59e749fc2b17b3064a6357da5b
+job ambient-1 done 4/8 score=0.887712 generations=12 wall_s=1.41693 best_sha256=f66bca453decb43186ea5529f0901d810166aba771713e79273a66aef0c3fbec
+job jazz-1 done 5/8 score=0.748027 generations=12 wall_s=2.4618 best_sha256=470b3b91b70a01ef71b310d00f5ea2a0ae071476ada72ee38e772ecd8a39f109
+job classical-1 done 6/8 score=0.74502 generations=12 wall_s=1.71074 best_sha256=821477a34cde68d51a980da563848f8fbb7f1a54c0a6029a213133d64a0e275f
+job cinematic-1 done 7/8 score=0.765261 generations=12 wall_s=4.15154 best_sha256=75794ebe30d61f422c91d03870e5932caf0b9a8e13fa4dea2fd043bc22262e7d
+job piano-1 done 8/8 score=0.658298 generations=12 wall_s=1.38812 best_sha256=2e0aa4184d929a8d7227672fc54951abe19da5bc2624af29f0e9da4261111ebd
+campaign status=complete stop=complete completed=8/8 ran=8 wall_s=48.2288 cpu_user_s=46.6094 cpu_kernel_s=0.796875 cpu_source=GetProcessTimes total_wall_s=48.2288 sessions=1

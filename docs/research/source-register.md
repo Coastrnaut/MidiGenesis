@@ -1,0 +1,1165 @@
+# MG-140 Research source register
+
+Access date for every entry: 2026-11-30. Machine-readable source of truth: [sources.json](sources.json);
+validate with `python -I scripts/research_check.py` (CTest `governance.research_register`). Initial survey and
+implementation contracts: [round2-musical-intelligence.md](round2-musical-intelligence.md).
+
+## Method and honesty statement
+
+- Four parallel verification passes by category (theory/cognition; rhythm/MIR/evaluation; algorithmic
+  composition; official specifications/legal) on 2026-11-30. Each source was confirmed by live
+  retrieval of a DOI/Crossref/Semantic Scholar/library record, publisher or official page, repository page
+  or full text. The recorded verification level bounds what is claimed: bibliographic-only entries carry no
+  content claims beyond scope; second-hand content is marked as such.
+- Claims are paraphrased in our own words; no PDFs, copyrighted text, code or corpora are committed.
+  Several publisher sites returned HTTP 403 to automated fetches, hence Crossref/Semantic Scholar fallback.
+- Candidates that could not be verified are excluded and listed at the end; nothing was invented.
+- Published findings are kept separate from proposed MidiGenesis decisions ("Decision" lines are our design
+  proposals, to be tested; they are not claims made by the sources).
+- Living documents (Anthropic, MCP, LM Studio, Microsoft, Qt) must be re-verified at the implementing feature.
+
+## Totals
+
+111 verified sources; 139 features mapped to sources and
+26 with an explicit "No external source needed" rationale (165/165);
+15 excluded candidates.
+
+## Downstream findings that change plans
+
+- **MCP (MG-182/MG-184):** current revision 2026-07-28 has no `initialize` handshake (per-request `_meta`
+  protocol version, mandatory `server/discover`, error -32022); 2025-11-25 and earlier are "legacy". Plan a
+  dual-era stdio server and fetch the legacy pages before implementing the fallback (S075).
+- **Claude API (MG-168):** current `anthropic-version` 2026-10-21 rejects `temperature`, `top_p`, `top_k`;
+  `Authorization: Bearer` is primary and `x-api-key` a legacy fallback; the reference page and overview page
+  disagree on whether the version header is required - pin and contract-test it (S065, S066).
+- **Structured outputs (MG-173):** schema subset excludes numeric/length bounds, `oneOf`, recursion; enforce
+  those in core post-validation (S068).
+- **Licences:** IDyOM (GPL-3.0), jSymbolic (GPLv3), FMP notebooks (CC BY-NC-SA), mgeval (no licence), OEIS
+  (CC BY-SA) must not be copied or bundled; reimplement from published definitions.
+- **Opposing evidence:** expectation and tension are style/culture dependent (S006, S018) and not purely
+  harmonic (S009); objective metrics do not establish quality (S032, S041, S042, S063); Turing-style tests are
+  not valid quality measures (S034).
+- **Owner actions:** obtain the MIDI Association RP-001/GM1 documents (not downloaded), approve any MusicXML XSD
+  vendoring.
+
+## Sources by category
+
+
+### Music theory (7)
+
+**S001** Johann Joseph Fux; trans. and ed. Alfred Mann with John Edmunds (1965). *The Study of Counterpoint: From Johann Joseph Fux's Gradus ad Parnassum*. W. W. Norton (Norton Library N277), ISBN 978-0-393-00277-5; original Latin 1725. No DOI; <https://wwnorton.co.uk/books/9780393002775-the-study-of-counterpoint>. Accessed 2026-11-30; verification: bibliographic record (Publisher listing wwnorton.co.uk; WorldCat OCLC 494781).
+
+- Claim (whole work (species chapters not inspected)): Graded species pedagogy: cantus firmus plus added voices, each species with its own consonance, motion and dissonance rules.
+- Limitations / opposing findings: Prescriptive pedagogy for one historical vocal style, not a perceptual model; partial translation.
+- Provenance / licence: 1725 original public domain; Mann translation copyrighted - rules encoded in own words only.
+- Decision: Species counterpoint (1st-5th) as an explicit toggleable rule set with rule IDs so critics can cite violated rules; fixtures with planted parallel fifths/octaves, unprepared dissonance, voice crossing.
+- Informs: MG-204, MG-210, MG-216, MG-229, MG-230, MG-261
+
+**S007** Fred Lerdahl; Carol L. Krumhansl (2007). *Modeling Tonal Tension*. Music Perception 24(4):329-366. DOI 10.1525/mp.2007.24.4.329; <https://doi.org/10.1525/mp.2007.24.4.329>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1525/mp.2007.24.4.329).
+
+- Claim (abstract): Tonal tension modelled from prolongational structure, pitch-space distance, surface dissonance and melodic attraction, compared with listener tension ratings.
+- Limitations / opposing findings: Western tonal music; prolongational input needs analyst judgment; non-harmonic factors also drive tension (S009).
+- Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
+- Decision: Tonal tension proxy (pitch-space distance + surface dissonance + attraction, phrase-level hierarchy) labelled 'tonal tension proxy', not emotion; test rise on dominant before PAC and fall on tonic.
+- Informs: MG-216, MG-227, MG-228, MG-245, MG-262
+
+**S008** Fred Lerdahl (2001). *Tonal Pitch Space*. Oxford University Press, ISBN 978-0-19-505834-5. DOI 10.1093/acprof:oso/9780195178296.001.0001; <https://doi.org/10.1093/acprof:oso/9780195178296.001.0001>. Accessed 2026-11-30; verification: bibliographic record (Crossref bibliographic query (book DOI and chapters 'Diatonic Space' pp. 41-88, 'Paths in Pitch Space' pp. 89-141)).
+
+- Claim (chapters 'Diatonic Space' (pp. 41-88), 'Paths in Pitch Space' (pp. 89-141)): Quantitative basic-space model giving distances between pitches, chords and keys relative to a tonic; basis of the later tension model.
+- Limitations / opposing findings: Western tonal; distances theory-derived, partially validated; formula pages not checked.
+- Provenance / licence: Copyrighted book; bibliographic citation and own-words paraphrase only.
+- Decision: Chord/region distance function as harmonic-distance core for tension proxy and modulation planner; fixture values for I-V, I-IV, I-ii hand-computed from the model.
+- Informs: MG-152, MG-188, MG-206, MG-227, MG-228, MG-260, MG-262
+
+**S010** Dorien Herremans; Elaine Chew (2016). *Tension ribbons: Quantifying and visualising tonal tension*. Proc. TENOR 2016, Cambridge UK, vol. 2, pp. 8-18. No DOI; <https://dorienherremans.com/content/tension-ribbons-quantifying-and-visualising-tonal-tension>. Accessed 2026-11-30; verification: abstract (Author page fetched; abstract via QMRO/CORE search listings).
+
+- Claim (abstract (PDF fetch failed; section numbers unconfirmed)): Three spiral-array tension measures: cloud diameter, cloud momentum and tensile strain, visualised as ribbons over the score.
+- Limitations / opposing findings: Few illustrative examples, no listener validation seen; pitch-only.
+- Provenance / licence: Copyrighted conference paper; no code licence found; independent implementation only.
+- Decision: Cloud diameter, momentum and tensile strain as three separate tonal descriptors with separate curves; chromatic vs diatonic fixtures.
+- Informs: MG-216, MG-245, MG-260, MG-262, MG-276
+
+**S012** Elaine Chew (2014). *Mathematical and Computational Modeling of Tonality: Theory and Applications*. Springer (Int. Series in Operations Research & Management Science). DOI 10.1007/978-1-4614-9475-1; <https://doi.org/10.1007/978-1-4614-9475-1>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1007/978-1-4614-9475-1 and chapter records).
+
+- Claim (chapters 'The Spiral Array' (pp. 41-60), 'Determining Key Boundaries' (pp. 95-107)): Spiral array places pitches, chords and keys in one 3-D space; applied to key finding and key-boundary segmentation.
+- Limitations / opposing findings: Western tonal; weights need tuning (sensitivity chapter pp. 193-222).
+- Provenance / licence: Copyrighted book; bibliographic citation and own-words paraphrase only.
+- Decision: Spiral-array embedding (centre of effect) for key finding and modulation segmentation beside key profiles; modulating C->G fixture compared with profile correlation.
+- Informs: MG-228, MG-258, MG-260, MG-262
+
+**S014** Dmitri Tymoczko (2006). *The Geometry of Musical Chords*. Science 313(5783):72-74. DOI 10.1126/science.1126287; <https://doi.org/10.1126/science.1126287>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1126/science.1126287).
+
+- Claim (abstract): Chords are points in orbifolds and voice leadings are line segments; efficient voice leading between similar chords relates to near-symmetry.
+- Limitations / opposing findings: Theoretical geometry, not a perceptual study.
+- Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
+- Decision: Voice-leading size as minimal-displacement assignment (permutation/octave invariant) as main optimisation term; brute-force small-chord oracle.
+- Informs: MG-188, MG-206, MG-226, MG-227, MG-261
+
+**S017** William E. Caplin (1998). *Classical Form: A Theory of Formal Functions for the Instrumental Music of Haydn, Mozart, and Beethoven*. Oxford University Press, ISBN 0-19-510480-3. DOI 10.1093/oso/9780195104806.001.0001; <https://doi.org/10.1093/oso/9780195104806.001.0001>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1093/oso/9780195104806.001.0001 and chapter records).
+
+- Claim (chapters 'Sentence' (pp. 35-48), 'Period' (pp. 49-58)): Formal functions (beginning, middle, end); sentence (presentation, continuation, cadential) and period (antecedent, consequent) theme types defined by harmony and cadence.
+- Limitations / opposing findings: Limited to Haydn, Mozart, Beethoven; other styles are extrapolation.
+- Provenance / licence: Copyrighted book; bibliographic citation and own-words paraphrase only. Terms used as concepts with own definitions.
+- Decision: Phrase architecture templates scoped 'classical-style': 8-bar sentence 2+2+4 with cadence, 8-bar period 4+4 HC then PAC; test cadence at bar 8 and basic-idea repetition.
+- Informs: MG-153, MG-214, MG-224, MG-227, MG-244, MG-251, MG-266, MG-267
+
+
+### Music cognition and expectation (9)
+
+**S002** David Huron (2001). *Tone and Voice: A Derivation of the Rules of Voice-Leading from Perceptual Principles*. Music Perception 19(1):1-64. DOI 10.1525/mp.2001.19.1.1; <https://doi.org/10.1525/mp.2001.19.1.1>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1525/mp.2001.19.1.1).
+
+- Claim (abstract): Most traditional Western voice-leading rules follow from a small set of perceptual principles treated as axioms; auxiliary principles distinguish polyphony, homophony and close harmony.
+- Limitations / opposing findings: Western practice and mostly Western-listener evidence; auxiliary principles are stylistic options.
+- Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
+- Decision: Voice-leading cost terms derived from perceptual principles (pitch proximity, no crossing/shared parts, part independence) with texture style switches; unit test each term on chord-pair fixtures.
+- Informs: MG-208, MG-210, MG-216, MG-226, MG-229, MG-234, MG-261
+
+**S003** David Huron (2006). *Sweet Anticipation: Music and the Psychology of Expectation*. MIT Press (Bradford), Cambridge MA. DOI 10.7551/mitpress/6575.001.0001; <https://doi.org/10.7551/mitpress/6575.001.0001>. Accessed 2026-11-30; verification: bibliographic record (TAMU library record listing the DOI; MIT Press bookstore listing; Empirical Musicology Review 2007 review).
+
+- Claim (publisher description and review summary): ITPRA theory: expectation-related feelings arise from imagination, tension, prediction, reaction and appraisal responses exploited by cadence, syncopation, meter and climax.
+- Limitations / opposing findings: Broad, partly speculative; mostly Western examples; no calibrated emotion measure.
+- Provenance / licence: Copyrighted book; bibliographic citation and own-words paraphrase only.
+- Decision: Expectation/surprise curves are reported as predictability proxies, never as felt emotion; ITPRA terms only as descriptive tags in critic text.
+- Informs: MG-205, MG-216, MG-224, MG-225, MG-245
+
+**S004** Eugene Narmour (1990). *The Analysis and Cognition of Basic Melodic Structures: The Implication-Realization Model*. University of Chicago Press, ISBN 978-0-226-56845-4. No DOI; <https://librarycatalog.ecu.edu/catalog/443136>. Accessed 2026-11-30; verification: bibliographic record (ECU catalog record; content confirmed via full-text review: M. S. Royal, Music Theory Online 1.6 (1995)).
+
+- Claim (per Royal review paras [8]-[17], [28]-[30]): Unclosed melodic intervals imply continuations classified by interval size and registral direction (process, duplication, reversal); closure suppresses implication.
+- Limitations / opposing findings: Reviewer notes weak Gestalt grounding of reversal, ignored tempo, learned schemas may dominate; see S005, S006.
+- Provenance / licence: Copyrighted book; bibliographic citation and own-words paraphrase only. MTO review paraphrased only.
+- Decision: I-R descriptors (registral direction, intervallic difference, registral return, proximity, closure) as interval features; full set for analysis display, reduced model (S005) as default scorer.
+- Informs: MG-189, MG-205, MG-216, MG-224, MG-225, MG-259
+
+**S005** E. Glenn Schellenberg (1997). *Simplifying the Implication-Realization Model of Melodic Expectancy*. Music Perception 14(3):295-318. DOI 10.2307/40285723; <https://doi.org/10.2307/40285723>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.2307/40285723).
+
+- Claim (abstract): A reduced I-R model with fewer predictors fits listener expectancy ratings better, and a two-factor version (pitch proximity, pitch reversal) loses no predictive power.
+- Limitations / opposing findings: Fitted to Western listener datasets; fixed rules cannot model enculturation (S006, S018).
+- Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
+- Decision: Two-factor proximity+reversal model as deterministic baseline melodic-expectation scorer behind an interface replaceable by a corpus model; compare both on shared fixtures.
+- Informs: MG-189, MG-205, MG-225, MG-259
+
+**S006** Marcus T. Pearce (2018). *Statistical learning and probabilistic prediction in music cognition: mechanisms of stylistic enculturation*. Annals of the New York Academy of Sciences 1423(1):378-395. DOI 10.1111/nyas.13654; <https://doi.org/10.1111/nyas.13654>. Accessed 2026-11-30; verification: full text (https://pmc.ncbi.nlm.nih.gov/articles/PMC6849749/).
+
+- Claim (sections 'IDyOM', 'Statistical learning in musical enculturation', 'Conclusions'): Listeners acquire style regularities by statistical learning and predict probabilistically; IDyOM simulates expectation, segmentation and cross-cultural differences.
+- Limitations / opposing findings: Correlational evidence; IDyOM handles symbolic monophony; boundary detection often weaker than rule models; expectation is style/culture dependent.
+- Provenance / licence: Article CC BY 4.0. IDyOM software GPL-3.0 (github.com/mtpearce/idyom) - no linking or porting; clean-room reimplementation of the published method only.
+- Decision: Optional clean-room variable-order n-gram melodic model trained only on user/project-owned material; report information content as corpus-relative predictability naming the corpus; test that one melody scores differently under two corpora.
+- Informs: MG-204, MG-205, MG-216, MG-225, MG-258, MG-259
+
+**S009** Morwaread M. Farbood (2012). *A Parametric, Temporal Model of Musical Tension*. Music Perception 29(4):387-428. DOI 10.1525/mp.2012.29.4.387; <https://doi.org/10.1525/mp.2012.29.4.387>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1525/mp.2012.29.4.387).
+
+- Claim (abstract): Harmony, pitch height, expectation, dynamics, tempo and syncopation all contribute to perceived tension; a trend-salience model with a moving window fits continuous ratings well.
+- Limitations / opposing findings: Opposing finding to harmony-only tension; limited stimuli; free parameters.
+- Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
+- Decision: Keep tonal tension separate from a composite narrative-energy curve (dynamics, register, density, tempo); never present tonal-only curve as overall tension; fixture with dynamics change under constant harmony.
+- Informs: MG-213, MG-216, MG-244, MG-245, MG-262
+
+**S015** Carol L. Krumhansl (1990). *Cognitive Foundations of Musical Pitch*. Oxford University Press (Oxford Psychology Series 17). DOI 10.1093/acprof:oso/9780195148367.001.0001; <https://doi.org/10.1093/acprof:oso/9780195148367.001.0001>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1093/acprof:oso/9780195148367.001.0001 and chapter records).
+
+- Claim (chapters 'Quantifying tonal hierarchies and key distances' (pp. 16-49), 'A key-finding algorithm based on tonal hierarchies' (pp. 77-110)): Probe-tone ratings yield tonal-hierarchy key profiles used in a correlation-based key-finding algorithm.
+- Limitations / opposing findings: Western listeners and contexts; the book itself treats non-Western/atonal hierarchies separately (pp. 240-270).
+- Provenance / licence: Copyrighted book; bibliographic citation and own-words paraphrase only. Published profile numbers cited, not claimed culture-free.
+- Decision: Krumhansl-Schmuckler key finding (24 rotated profiles) as baseline key descriptor reporting correlation as confidence; scale/cadence/modulation fixtures.
+- Informs: MG-152, MG-228, MG-258, MG-260
+
+**S016** David Temperley (2001). *The Cognition of Basic Musical Structures*. MIT Press, ISBN 0-262-20134-8. No DOI; <https://penguinrandomhouse.com/books/659042/the-cognition-of-basic-musical-structures-by-david-temperley>. Accessed 2026-11-30; verification: publisher page (Distributor listing fetched; reviews indexed in Crossref (10.1525/mp.2005.23.2.189)).
+
+- Claim (publisher description; key chapter (number unconfirmed)): Preference-rule systems infer meter, phrase, streams, spelling, harmony and key; key chapter refines Krumhansl-Schmuckler and handles modulation.
+- Limitations / opposing findings: Hand-set weights; tuned on common-practice music.
+- Provenance / licence: Copyrighted book; bibliographic citation and own-words paraphrase only. Melisma software licence not checked - not reusable by assumption.
+- Decision: Analyzers as weighted preference-rule scoring with named weights so the theorist role can explain choices; spelling/key regression fixtures.
+- Informs: MG-204, MG-228, MG-258, MG-260, MG-261
+
+**S018** Carol L. Krumhansl; Pekka Toivanen; Tuomas Eerola; Petri Toiviainen; Topi Jarvinen; Jukka Louhivuori (2000). *Cross-cultural music cognition: cognitive methodology applied to North Sami yoiks*. Cognition 76(1):13-58. DOI 10.1016/S0010-0277(00)00068-8; <https://doi.org/10.1016/S0010-0277(00)00068-8>. Accessed 2026-11-30; verification: abstract (Europe PMC record PMID 10822042).
+
+- Claim (abstract): Listener groups with different enculturation differed in melodic continuation judgments for yoiks; corpus-trained models reproduced corpus-specific tone statistics.
+- Limitations / opposing findings: Small corpus (18 yoiks); opposing evidence against culture-free expectation weights.
+- Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
+- Decision: Expectation and key-profile weights are style parameters with Western common practice only as named default; critic attaches a style-assumption note; pentatonic profile test changes rankings.
+- Informs: MG-152, MG-204, MG-215, MG-216, MG-225, MG-250, MG-258
+
+
+### Rhythm, groove and expressive performance (9)
+
+**S019** H. Christopher Longuet-Higgins; Christopher S. Lee (1984). *The Rhythmic Interpretation of Monophonic Music*. Music Perception 1(4):424-441. DOI 10.2307/40285271; <https://doi.org/10.2307/40285271>. Accessed 2026-11-30; verification: bibliographic record (Semantic Scholar record; Scilit record).
+
+- Claim (primary text not read; secondary summaries (Fitch & Rosenfeld 2007)): Origin of the LHL syncopation measure: metrical-hierarchy weights, syncopation when a rest/tie falls on a stronger position than the preceding onset (as summarised by later literature).
+- Limitations / opposing findings: Monophonic, needs declared meter, duple-oriented weights; validation questioned in later literature.
+- Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
+- Decision: LHL syncopation as reference rhythmic-complexity descriptor per voice against declared meter; all-on-beat = 0 fixture and hand-computed off-beat fixture.
+- Informs: MG-190, MG-207, MG-231, MG-263, MG-275
+
+**S020** Maria A. G. Witek; Eric F. Clarke; Mikkel Wallentin; Morten L. Kringelbach; Peter Vuust (2014). *Syncopation, Body-Movement and Pleasure in Groove Music*. PLOS ONE 9(4):e94446. DOI 10.1371/journal.pone.0094446; <https://doi.org/10.1371/journal.pone.0094446>. Accessed 2026-11-30; verification: full text (https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0094446).
+
+- Claim (Abstract; Results 'Predictor Contributions'; Discussion para 1): Ratings of wanting to move and pleasure for 50 funk drum breaks follow an inverted U over syncopation, medium syncopation highest.
+- Limitations / opposing findings: Self-report only, single genre, uncontrolled playback, 66 participants.
+- Provenance / licence: CC BY 4.0 text.
+- Decision: Syncopation target is a genre-conditioned band with middle optimum, never maximised; fixtures low/medium/high scored highest at medium under groove profile.
+- Informs: MG-207, MG-215, MG-216, MG-232, MG-250, MG-273, MG-274
+
+**S021** Godfried T. Toussaint (2005). *The Euclidean Algorithm Generates Traditional Musical Rhythms*. Proc. BRIDGES 2005 Renaissance Banff, pp. 47-56. No DOI; <https://archive.bridgesmathart.org/2005/bridges2005-47.html>. Accessed 2026-11-30; verification: abstract (https://archive.bridgesmathart.org/2005/bridges2005-47.html).
+
+- Claim (abstract): Euclid's algorithm structure distributes k onsets as evenly as possible over n pulses and reproduces many traditional timelines.
+- Limitations / opposing findings: Evenness is not stylistic fit; rotations distinct; not a perceptual study.
+- Provenance / licence: No licence stated - treat text as copyrighted; algorithm is published (2005).
+- Decision: E(k,n,rotation) primitive; tests onset count k, gaps differ by at most 1, reviewed small-case strings (e.g. E(3,8) tresillo up to rotation).
+- Informs: MG-187, MG-190, MG-209, MG-231, MG-232, MG-233, MG-236, MG-237, MG-243
+
+**S022** F. Gomez; A. Melvin; D. Rappaport; G. T. Toussaint (2005). *Mathematical Measures of Syncopation*. Proc. BRIDGES 2005, pp. 73-84. No DOI; <https://archive.bridgesmathart.org/2005/bridges2005-73.html>. Accessed 2026-11-30; verification: abstract (https://archive.bridgesmathart.org/2005/bridges2005-73.html).
+
+- Claim (abstract): Proposes the weighted note-to-beat distance syncopation measure and compares it with other measures on rhythms from several traditions.
+- Limitations / opposing findings: Corpus comparison without listeners; single-voice timelines.
+- Provenance / licence: No licence stated - copyrighted; formula implemented independently.
+- Decision: Catalog carries LHL and WNBD and reports both plus their rank correlation; calibration chooses per genre.
+- Informs: MG-263, MG-273, MG-275, MG-287
+
+**S023** W. Tecumseh Fitch; Andrew J. Rosenfeld (2007). *Perception and Production of Syncopated Rhythms*. Music Perception 25(1):43-58. DOI 10.1525/mp.2007.25.1.43; <https://doi.org/10.1525/mp.2007.25.1.43>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1525/mp.2007.25.1.43).
+
+- Claim (abstract): Highly syncopated rhythms often caused listeners to reset the felt pulse and were reproduced and remembered worse.
+- Limitations / opposing findings: Lab tapping tasks, small rhythm set, no groove/pleasure ratings.
+- Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
+- Decision: Critic flags patterns implying pulse reset; localiser tests whether a shifted downbeat explains onsets better; fixture re-interpreted at lower score.
+- Informs: MG-207, MG-216, MG-263, MG-272
+
+**S024** Guy Madison (2006). *Experiencing Groove Induced by Music: Consistency and Phenomenology*. Music Perception 24(2):201-208. DOI 10.1525/mp.2006.24.2.201; <https://doi.org/10.1525/mp.2006.24.2.201>. Accessed 2026-11-30; verification: bibliographic record (Semantic Scholar record; abstract via search snippets).
+
+- Claim (abstract (search snippet)): Defines groove as the urge to move and reports considerable inter-listener agreement over 64 recordings.
+- Limitations / opposing findings: Audio recordings; agreement does not identify causal features.
+- Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
+- Decision: Listening-test groove items use this operational wording and report per-item rater agreement.
+- Informs: MG-264, MG-284, MG-285
+
+**S025** Petr Janata; Stefan T. Tomic; Jason M. Haberman (2012). *Sensorimotor coupling in music and the psychology of the groove*. Journal of Experimental Psychology: General 141(1):54-75. DOI 10.1037/a0024208; <https://doi.org/10.1037/a0024208>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1037/a0024208; https://zenodo.org/record/997607).
+
+- Claim (abstract): Groove is broadly understood as a pleasurable drive to move, rated reliably, and associated with easier sensorimotor coupling.
+- Limitations / opposing findings: Young adult sample, commercial excerpts, correlational.
+- Provenance / licence: APA copyright; Zenodo author copy CC BY-NC 4.0.
+- Decision: Cross-track groove descriptor measures shared-pulse coherence (inter-track onset alignment), not raw density.
+- Informs: MG-208, MG-232, MG-234, MG-264, MG-285
+
+**S026** Anders Friberg; Roberto Bresin; Johan Sundberg (2006). *Overview of the KTH rule system for musical performance*. Advances in Cognitive Psychology 2(2-3):145-161. DOI 10.2478/v10053-008-0052-x; <https://doi.org/10.2478/v10053-008-0052-x>. Accessed 2026-11-30; verification: abstract (Semantic Scholar record; DOAJ listing).
+
+- Claim (abstract): A set of combinable performance rules (phrasing, micro-timing, grooves, articulation, tension, ensemble timing, noise) renders a score expressively; limitations discussed.
+- Limitations / opposing findings: Mainly Western-tuned; rule combination heuristic.
+- Provenance / licence: Open access CC BY-NC-ND; Director Musices software licence not checked - rules implemented from descriptions, no code.
+- Decision: Expression as stack of independently weighted deterministic rules with quantity parameter; all quantities 0 must be byte-identical identity.
+- Informs: MG-212, MG-248, MG-268
+
+**S027** Neil P. McAngus Todd (1992). *The dynamics of dynamics: A model of musical expression*. Journal of the Acoustical Society of America 91(6):3540-3550. DOI 10.1121/1.402843; <https://doi.org/10.1121/1.402843>. Accessed 2026-11-30; verification: bibliographic record (Semantic Scholar record; abstract summaries via search).
+
+- Claim (abstract (secondary summaries)): Phrase-level dynamics modelled as crescendo-decrescendo arches tied to phrase structure and coupled to tempo.
+- Limitations / opposing findings: Coupling may be style-specific; later work found the model incomplete.
+- Provenance / licence: Copyright Acoustical Society of America.
+- Decision: Phrase-arch velocity/tempo curve with switchable coupling (off by default for non-classical profiles); 4-bar phrase peak and boundary-return fixture.
+- Informs: MG-212, MG-248, MG-268
+
+
+### MIR, self-similarity and symbolic feature sets (5)
+
+**S013** Christopher Harte; Mark Sandler; Martin Gasser (2006). *Detecting harmonic change in musical audio*. Proc. 1st ACM Workshop on Audio and Music Computing Multimedia (AMCMM '06), pp. 21-26. DOI 10.1145/1178723.1178727; <https://doi.org/10.1145/1178723.1178727>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1145/1178723.1178727; content via search snippets).
+
+- Claim (not confirmed beyond abstract-level descriptions): Chroma projected to a 6-D tonal centroid; distance between neighbouring centroids gives a harmonic change function whose peaks mark chord changes.
+- Limitations / opposing findings: Audio method; symbolic use is our adaptation; later work reports improvements.
+- Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
+- Decision: Per-beat 6-D tonal centroid from MIDI pitch-class weights and harmonic-change curve, labelled 'adapted from an audio method'; block-chord fixture with known change points.
+- Informs: MG-258, MG-260, MG-262, MG-266
+
+**S028** Jonathan Foote (2000). *Automatic audio segmentation using a measure of audio novelty*. Proc. IEEE ICME 2000, New York, pp. 452-455. DOI 10.1109/ICME.2000.869637; <https://doi.org/10.1109/ICME.2000.869637>. Accessed 2026-11-30; verification: bibliographic record (FMP bibtex record (audiolabs-erlangen.de); doi.org resolves (HTTP 302) to IEEE Xplore document 869637).
+
+- Claim (method as described in FMP notebook C4S4 / FMP book section 4.4.1): Boundaries appear as checkerboard blocks in a self-similarity matrix; correlating a tapered checkerboard kernel along the diagonal gives a novelty curve.
+- Limitations / opposing findings: Audio-oriented; feature- and kernel-size dependent; detects but does not label repeats.
+- Provenance / licence: IEEE copyright.
+- Decision: Symbolic bar-feature SSM with checkerboard novelty, kernel sizes in bars, O(B^2) capped; AABA fixture peaks at section changes.
+- Informs: MG-214, MG-266, MG-269, MG-276
+
+**S029** Meinard Muller (2021). *Fundamentals of Music Processing: Using Python and Jupyter Notebooks (2nd ed.)*. Springer, ISBN 978-3-030-69807-2. DOI 10.1007/978-3-030-69808-9; <https://doi.org/10.1007/978-3-030-69808-9>. Accessed 2026-11-30; verification: publisher page (https://www.audiolabs-erlangen.de/fau/professor/mueller/bookFMP ; FMP licence page C0).
+
+- Claim (section 4.4.1 (via notebook C4S4)): Textbook and notebooks covering representations, structure analysis (self-similarity, novelty), tempo and beat.
+- Limitations / opposing findings: Audio-centric; symbolic adaptation required.
+- Provenance / licence: Book copyright Springer; FMP notebooks CC BY-NC-SA 4.0 - no text/figures copied; libfmp reported MIT; reimplement in C++.
+- Decision: Algorithm reference for SSM, novelty and recurrence; no FMP text or figures in repository.
+- Informs: MG-266, MG-269, MG-275
+
+**S030** Hao-Wen Dong; Ke Chen; Julian McAuley; Taylor Berg-Kirkpatrick (2020). *MusPy: A Toolkit for Symbolic Music Generation*. Proc. 21st ISMIR 2020 (arXiv:2008.01951). DOI 10.48550/arXiv.2008.01951; <https://doi.org/10.48550/arXiv.2008.01951>. Accessed 2026-11-30; verification: abstract (https://arxiv.org/abs/2008.01951 ; https://github.com/salu133445/muspy ; metrics documentation).
+
+- Claim (abstract; metrics documentation page): Open-source library whose metrics include pitch range, pitch-class entropy, scale consistency, polyphony, empty-beat rate, drum-pattern and groove consistency.
+- Limitations / opposing findings: Groove consistency assumes constant meter, undefined for <2 bars; metrics not perceptually validated.
+- Provenance / licence: Software MIT; reimplemented in C++ with attribution, no code copied.
+- Decision: Compatible C++ definitions with explicit NaN/single-bar handling; repeated-bar groove consistency 1.0 fixture.
+- Informs: MG-192, MG-257, MG-258, MG-263, MG-265, MG-275
+
+**S031** Cory McKay; Julie E. Cumming; Ichiro Fujinaga (2018). *jSymbolic 2.2: Extracting Features from Symbolic Music for use in Musicological and MIR Research*. Proc. 19th ISMIR 2018, Paris. No DOI; <https://ismir2018.ismir.net/doc/pdfs/26_Paper.pdf>. Accessed 2026-11-30; verification: abstract (Search results quoting abstract; https://jmir.sourceforge.net/jSymbolic.html ; SourceForge project licence).
+
+- Claim (abstract): Extractor with 246 unique features across pitch, melody/intervals, chords, rhythm, instrumentation, texture and dynamics.
+- Limitations / opposing findings: Descriptive, many correlated features.
+- Provenance / licence: jMIR/jSymbolic GPLv3 - not linked or copied; reimplement from published definitions only.
+- Decision: Feature list used as coverage checklist for the descriptor catalog; correlated-feature audit before weighting.
+- Informs: MG-257, MG-258, MG-259, MG-263, MG-265, MG-275
+
+
+### Evaluation of generative music and human studies (14)
+
+**S032** Li-Chia Yang; Alexander Lerch (2020). *On the evaluation of generative models in music*. Neural Computing and Applications 32:4773-4784. DOI 10.1007/s00521-018-3849-7; <https://doi.org/10.1007/s00521-018-3849-7>. Accessed 2026-11-30; verification: abstract (Semantic Scholar record; Georgia Tech lab summary).
+
+- Claim (abstract / author summary): Absolute feature statistics plus intra-set and inter-set distance distributions compared by KL divergence and overlapped area.
+- Limitations / opposing findings: Authors state it does not measure creativity or aesthetic quality and does not replace listening.
+- Provenance / licence: Springer copyright; mgeval reference code has no licence file - not copied.
+- Decision: Generator-vs-reference comparisons report intra/inter-set distributions with overlap and KL, labelled 'similarity to reference' never 'quality'; identical-set overlap ~1 fixture.
+- Informs: MG-141, MG-192, MG-253, MG-275, MG-276, MG-286
+
+**S033** Alexander Lerch; Claire Arthur; Nick Bryan-Kinns; Corey Ford; Qianyi Sun; Ashvala Vinay (2025). *Survey on the Evaluation of Generative Models in Music*. ACM Computing Surveys 58 (pp. 1-36). DOI 10.1145/3769106; <https://doi.org/10.1145/3769106>. Accessed 2026-11-30; verification: abstract (Semantic Scholar record; https://arxiv.org/abs/2506.05104).
+
+- Claim (abstract): Interdisciplinary review of evaluation targets (output vs use), methods and metrics, weighing subjective/objective and qualitative/quantitative approaches.
+- Limitations / opposing findings: Survey; does not quantify metric-human agreement.
+- Provenance / licence: Open access CC BY (per Semantic Scholar).
+- Decision: Every reported number declares target (output vs use), method type and metric limits; checklist for MG-145 protocol.
+- Informs: MG-141, MG-145, MG-192, MG-287, MG-290, MG-291
+
+**S034** Christopher Ariza (2009). *The Interrogator as Critic: The Turing Test and the Evaluation of Generative Music Systems*. Computer Music Journal 33(2):48-70. DOI 10.1162/comj.2009.33.2.48; <https://doi.org/10.1162/comj.2009.33.2.48>. Accessed 2026-11-30; verification: bibliographic record (Semantic Scholar record; Project MUSE first-page excerpt via search).
+
+- Claim (opening excerpt): Human-or-machine listener surveys are not valid Turing tests and are often uncritically accepted as success evidence.
+- Limitations / opposing findings: Conceptual critique; full text not read.
+- Provenance / licence: MIT Press copyright.
+- Decision: Blind protocol does not use human-vs-machine discrimination as quality; rated attributes and paired preference instead.
+- Informs: MG-145, MG-284, MG-285
+
+**S035** Anna Jordanous (2012). *A Standardised Procedure for Evaluating Creative Systems: Computational Creativity Evaluation Based on What it is to be Creative*. Cognitive Computation 4(3):246-279. DOI 10.1007/s12559-012-9156-1; <https://doi.org/10.1007/s12559-012-9156-1>. Accessed 2026-11-30; verification: abstract (Semantic Scholar record; Springer abstract via search).
+
+- Claim (abstract): SPECS: define creativity for the system, derive standards, then test against them; demonstrated on improvisation systems.
+- Limitations / opposing findings: Domain-specific, partly subjective definitions.
+- Provenance / licence: Springer copyright.
+- Decision: Human studies pre-register their criteria per genre/task before data collection.
+- Informs: MG-145, MG-216, MG-285
+
+**S036** Kat Agres; Jamie Forth; Geraint A. Wiggins (2016). *Evaluation of Musical Creativity and Musical Metacreation Systems*. ACM Computers in Entertainment 14(3), article 3. DOI 10.1145/2967506; <https://doi.org/10.1145/2967506>. Accessed 2026-11-30; verification: abstract (Semantic Scholar record).
+
+- Claim (abstract): Creativity claims are rarely tested objectively; recommends evaluation via audience perception/cognition/affect and internal evaluation mechanisms.
+- Limitations / opposing findings: Position/review paper; no single validated metric.
+- Provenance / licence: ACM copyright.
+- Decision: Critic is an internal feedback mechanism whose scores are validated against listener data, never self-certified.
+- Informs: MG-216, MG-219, MG-283, MG-287
+
+**S037** ITU-R (2015). *Recommendation ITU-R BS.1534-3: Method for the subjective assessment of intermediate quality level of audio systems (MUSHRA)*. ITU Radiocommunication Sector, BS Series. No DOI; <https://www.itu.int/rec/R-REC-BS.1534>. Accessed 2026-11-30; verification: official page (https://www.itu.int/rec/R-REC-BS.1534).
+
+- Claim (recommendation page version table): Official in-force method for subjective assessment of intermediate audio quality (versions 2001-2015).
+- Limitations / opposing findings: Reference-based codec/system quality method; method details not read; not a composition-quality method.
+- Provenance / licence: ITU copyright; cite, do not reproduce.
+- Decision: MUSHRA-style design only for render comparisons with a reference; composition uses reference-free ratings and paired comparison.
+- Informs: MG-145, MG-269, MG-284, MG-294
+
+**S038** ITU-R (2015). *Recommendation ITU-R BS.1116-3: Methods for the subjective assessment of small impairments in audio systems*. ITU-R BS Series. No DOI; <https://www.itu.int/rec/R-REC-BS.1116>. Accessed 2026-11-30; verification: official page (https://www.itu.int/rec/R-REC-BS.1116).
+
+- Claim (recommendation page): Official in-force method for detecting small audio impairments.
+- Limitations / opposing findings: Small-impairment method, not musical preference.
+- Provenance / licence: ITU copyright.
+- Decision: Used only for audio-path render/regression differences, never for composition evaluation.
+- Informs: MG-269, MG-284, MG-294
+
+**S039** Ralph Allan Bradley; Milton E. Terry (1952). *Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons*. Biometrika 39(3/4):324-345. DOI 10.2307/2334029; <https://doi.org/10.2307/2334029>. Accessed 2026-11-30; verification: bibliographic record (Scilit and bibliographic records via search (JSTOR 2334029)).
+
+- Claim (bibliographic record (model statement is the standard form)): Origin of the Bradley-Terry paired-comparison model with latent item worths.
+- Limitations / opposing findings: Assumes independent comparisons, one latent scale, no ties/rater effects without extensions.
+- Provenance / licence: Biometrika Trust/OUP copyright; model is mathematics.
+- Decision: Paired preferences fitted with deterministic MM Bradley-Terry with confidence intervals; synthetic known-worth recovery fixture.
+- Informs: MG-274, MG-283, MG-285, MG-286
+
+**S040** Andrew F. Hayes; Klaus Krippendorff (2007). *Answering the Call for a Standard Reliability Measure for Coding Data*. Communication Methods and Measures 1(1):77-89. DOI 10.1080/19312450709336664; <https://doi.org/10.1080/19312450709336664>. Accessed 2026-11-30; verification: abstract (Semantic Scholar record; abstract fragments via search).
+
+- Claim (abstract): Proposes Krippendorff's alpha as standard inter-coder reliability for any number of raters, missing data and measurement levels.
+- Limitations / opposing findings: Acceptability thresholds not confirmed in this source - not cited to it.
+- Provenance / licence: Taylor & Francis copyright.
+- Decision: Human studies report Krippendorff's alpha with level matched to scale; perfect-agreement alpha=1 fixture.
+- Informs: MG-284, MG-285, MG-287
+
+**S041** Zongyu Yin; Federico Reuben; Susan Stepney; Tom Collins (2023). *Deep learning's shallow gains: a comparative evaluation of algorithms for automatic music generation*. Machine Learning 112:1785-1822. DOI 10.1007/s10994-023-06309-w; <https://doi.org/10.1007/s10994-023-06309-w>. Accessed 2026-11-30; verification: abstract (Semantic Scholar record).
+
+- Claim (abstract): In blind ratings by 50 knowledgeable listeners the best deep model was equivalent to a non-deep Markov method and all systems were rated below human music.
+- Limitations / opposing findings: Classical idioms only, 50 participants, short excerpts.
+- Provenance / licence: Open access CC BY.
+- Decision: Benchmarks include simple non-neural baselines and human-composed controls and use equivalence testing; six rating dimensions as starting questionnaire.
+- Informs: MG-141, MG-284, MG-285, MG-286, MG-291
+
+**S042** Lucas Theis; Aaron van den Oord; Matthias Bethge (2015). *A note on the evaluation of generative models*. arXiv:1511.01844 (stat.ML). DOI 10.48550/arXiv.1511.01844; <https://doi.org/10.48550/arXiv.1511.01844>. Accessed 2026-11-30; verification: abstract (https://arxiv.org/abs/1511.01844).
+
+- Claim (abstract): Log-likelihood, Parzen estimates and perceived sample quality are largely independent; evaluate on the intended application.
+- Limitations / opposing findings: Image examples; transfer to music inferred.
+- Provenance / licence: arXiv non-exclusive licence.
+- Decision: No single objective metric serves as quality proxy in the release gate unless MG-287 shows listener correlation; otherwise diagnostic only.
+- Informs: MG-273, MG-287, MG-291
+
+**S063** Bob L. Sturm; Oded Ben-Tal; Una Monaghan; Nick Collins; Dorien Herremans; Elaine Chew; Gaetan Hadjeres; Emmanuel Deruty; Francois Pachet (2019). *Machine learning research that matters for music creation: A case study*. Journal of New Music Research 48(1):36-55. DOI 10.1080/09298215.2018.1515233; <https://doi.org/10.1080/09298215.2018.1515233>. Accessed 2026-11-30; verification: abstract (Kingston University repository record; author page).
+
+- Claim (abstract): Generation research is judged by metrics or listening tests rather than practitioner usefulness; practitioner collaboration and a concert yielded lessons.
+- Limitations / opposing findings: Opposing view: technical novelty and benchmarks do not show creative usefulness.
+- Provenance / licence: Taylor & Francis copyright.
+- Decision: Discovery-lab and diversity results reported as candidates for audition, never quality claims; diversity/constraint metrics separate from any musical-value statement.
+- Informs: MG-219, MG-253, MG-255, MG-279, MG-281, MG-290
+
+
+**S110** Hyndman, R. J.; Fan, Y. (1996). *Sample Quantiles in Statistical Packages*. The American Statistician 50(4):361-365. DOI 10.1080/00031305.1996.10473566; <https://doi.org/10.1080/00031305.1996.10473566>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1080/00031305.1996.10473566).
+
+- Claim (title/scope; text not read): statistical packages use several sample quantile definitions; definition 7 interpolates linearly between order statistics at position (n - 1)p.
+- Limitations / opposing findings: Only the Crossref record was verified; the formula is the standard statement of definition 7, cross-checked against Python `statistics.quantiles(method="inclusive")` by the MG-273 oracle. Statistics method paper; says nothing about musical targets.
+- Provenance / licence: ASA / Taylor & Francis article; cited, not reproduced.
+- Decision: MG-273 calibration bands use definition-7 quantiles of calibration-split values of original synthetic reference pieces; descriptive bands, never quality targets.
+- Informs: MG-273
+
+
+### Algorithmic, constrained and evolutionary composition (20)
+
+**S011** Dorien Herremans; Elaine Chew (2019). *MorpheuS: generating structured music with constrained patterns and tension*. IEEE Transactions on Affective Computing 10(4):510-523 (early access 2017). DOI 10.1109/TAFFC.2017.2737984; <https://doi.org/10.1109/TAFFC.2017.2737984>. Accessed 2026-11-30; verification: full text (https://ar5iv.labs.arxiv.org/html/1812.04832 (arXiv version)).
+
+- Claim (sections 3-6 (model, patterns, optimisation, VNS), 7.3, 8): Variable neighbourhood search assigns pitches to a template rhythm to match a target spiral-array tension profile while detected repeated patterns are hard constraints.
+- Limitations / opposing findings: Section 7.3: drift toward template, weak playability, expert criticism of development and cadences; no formal listening test.
+- Provenance / licence: Copyrighted IEEE article; arXiv non-exclusive licence; no code licence stated - independent implementation only.
+- Decision: Generation mode 'target tension curve + repetition constraints': repeats hard, curve fit soft in local search, plus template-similarity penalty; test declared repeats kept and curve within tolerance.
+- Informs: MG-228, MG-244, MG-245, MG-262, MG-266, MG-267, MG-280
+
+**S043** Jose David Fernandez; Francisco Vico (2013). *AI Methods in Algorithmic Composition: A Comprehensive Survey*. Journal of Artificial Intelligence Research 48:513-582. DOI 10.1613/jair.3908; <https://doi.org/10.1613/jair.3908>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1613/jair.3908; JAIR abstract page).
+
+- Claim (abstract): Surveys algorithmic composition organised by AI method families: grammars, probabilistic, neural, rule-based, constraint, evolutionary.
+- Limitations / opposing findings: No empirical comparison; coverage ends 2013.
+- Provenance / licence: JAIR/author copyright.
+- Decision: Each generator declares one primary method family in metadata; catalog test asserts every generator has a family tag.
+- Informs: MG-187, MG-203, MG-252, MG-254, MG-255
+
+**S044** Dorien Herremans; Ching-Hua Chuan; Elaine Chew (2017). *A Functional Taxonomy of Music Generation Systems*. ACM Computing Surveys 50(5), article 69. DOI 10.1145/3108242; <https://doi.org/10.1145/3108242>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1145/3108242; https://arxiv.org/abs/1812.04186).
+
+- Claim (abstract): Classifies generation systems by musical function served rather than technique.
+- Limitations / opposing findings: Taxonomic, no evaluation.
+- Provenance / licence: ACM copyright; arXiv preprint licence.
+- Decision: Tool schema carries a 'function' field separate from method family; planner selects tools by function tag.
+- Informs: MG-183, MG-187, MG-203, MG-252, MG-254, MG-255
+
+**S045** Francois Pachet; Pierre Roy (2011). *Markov constraints: steerable generation of Markov sequences*. Constraints 16(2):148-172. DOI 10.1007/s10601-010-9101-4; <https://doi.org/10.1007/s10601-010-9101-4>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1007/s10601-010-9101-4; Semantic Scholar record).
+
+- Claim (abstract): Treats Markov generation as constraint satisfaction with Markov constraints and propagators so user constraints steer output at extra cost.
+- Limitations / opposing findings: Search cost grows with constraints.
+- Provenance / licence: OA copy CC BY-NC per Semantic Scholar.
+- Decision: Context only; constraint-steered Markov generation is not implemented.
+- Informs: MG-187, MG-222, MG-241, MG-299
+
+**S046** Alexandre Papadopoulos; Pierre Roy; Francois Pachet (2014). *Avoiding Plagiarism in Markov Sequence Generation*. Proc. AAAI 2014, 28(1):2731-2737. DOI 10.1609/aaai.v28i1.9126; <https://doi.org/10.1609/aaai.v28i1.9126>. Accessed 2026-11-30; verification: abstract (mlanthology record with abstract; ojs.aaai.org search hit).
+
+- Claim (abstract): A MaxOrder global constraint caps the length of chunks copied from the corpus, enforced via an automaton with arc consistency.
+- Limitations / opposing findings: Controls literal copying only, not transposed/rhythmic similarity.
+- Provenance / licence: AAAI copyright.
+- Decision: Originality check measures longest common substring on interval and rhythm sequences against reference material with configurable threshold; planted copy detected at threshold+1.
+- Informs: MG-165, MG-222, MG-241, MG-270
+
+**S047** Torsten Anders; Eduardo R. Miranda (2011). *Constraint programming systems for modeling music theories and composition*. ACM Computing Surveys 43(4), article 30. DOI 10.1145/1978802.1978809; <https://doi.org/10.1145/1978802.1978809>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1145/1978802.1978809).
+
+- Claim (bibliographic only): Survey of constraint programming systems for music theory and composition (scope from title/venue only).
+- Limitations / opposing findings: Content not read; closed access.
+- Provenance / licence: ACM copyright.
+- Decision: Background for constrained search; specific constraint categories must be confirmed with library access before citing content.
+- Informs: MG-222, MG-280
+
+**S048** Kemal Ebcioglu (1988). *An Expert System for Harmonizing Four-Part Chorales*. Computer Music Journal 12(3):43-51. DOI 10.2307/3680335; <https://doi.org/10.2307/3680335>. Accessed 2026-11-30; verification: bibliographic record (Crossref bibliographic query).
+
+- Claim (bibliographic; method via secondary sources): CHORAL rule-based chorale harmoniser using generate-and-test with backtracking (method per secondary abstracts).
+- Limitations / opposing findings: Rule counts differ between sources; style-specific.
+- Provenance / licence: MIT Press copyright; rules not copied.
+- Decision: Voice-leading checks as hard constraints with backtracking; fixed-progression regression with no parallel perfect intervals and voices in range.
+- Informs: MG-222, MG-226, MG-246, MG-280
+
+**S049** John A. Biles (1994). *GenJam: A Genetic Algorithm for Generating Jazz Solos*. Proc. ICMC 1994, pp. 131-137. No DOI; <https://quod.lib.umich.edu/i/icmc/bbp2372.1994.033>. Accessed 2026-11-30; verification: abstract (Search results for the Michigan ICMC archive record; hosted full-text snippet).
+
+- Claim (abstract/introduction (snippet)): Hierarchical populations of melodic ideas mapped through chord-implied scales, with human mentor feedback as fitness.
+- Limitations / opposing findings: Interactive fitness bottleneck noted in later literature.
+- Provenance / licence: ICMA/author copyright.
+- Decision: Default fitness from deterministic critic scores; optional human ratings cached by genome hash; fixed seed+critic reproduces population history.
+- Informs: MG-193, MG-277, MG-278, MG-281, MG-282
+
+**S050** Eduardo Reck Miranda; John Al Biles (eds.) (2007). *Evolutionary Computer Music*. Springer London, ISBN 978-1-84628-599-8. DOI 10.1007/978-1-84628-600-1; <https://doi.org/10.1007/978-1-84628-600-1>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1007/978-1-84628-600-1).
+
+- Claim (bibliographic only): Edited volume on evolutionary computation in music (scope only).
+- Limitations / opposing findings: Content not read.
+- Provenance / licence: Springer copyright.
+- Decision: Background for mutation/crossover/fitness design; no numeric parameters taken from it.
+- Informs: MG-193, MG-277, MG-278, MG-279, MG-282
+
+**S051** Gerhard Nierhaus (2009). *Algorithmic Composition: Paradigms of Automated Music Generation*. Springer Vienna, ISBN 978-3-211-75539-6. DOI 10.1007/978-3-211-75540-2; <https://doi.org/10.1007/978-3-211-75540-2>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1007/978-3-211-75540-2).
+
+- Claim (bibliographic only): Monograph on algorithmic composition paradigms (scope only).
+- Limitations / opposing findings: Content not read.
+- Provenance / licence: Springer copyright.
+- Decision: Background reference for generator catalog taxonomy alongside S043.
+- Informs: MG-187, MG-252, MG-255
+
+**S058** Richard Cohn (1992). *Transpositional Combination of Beat-Class Sets in Steve Reich's Phase-Shifting Music*. Perspectives of New Music 30(2):146-177. DOI 10.2307/3090631; <https://doi.org/10.2307/3090631>. Accessed 2026-11-30; verification: bibliographic record (Crossref bibliographic query).
+
+- Claim (bibliographic; content second-hand): Analyses beat-class sets formed by canonic lines in phase-shifting works (per secondary description).
+- Limitations / opposing findings: Specific repertoire; must not reproduce those patterns.
+- Provenance / licence: Copyrighted; no copied works.
+- Decision: Phase tool represents patterns as beat-class sets mod n and reports union/intersection per offset; offset n == offset 0 test; original seed patterns only.
+- Informs: MG-236, MG-237, MG-243, MG-244
+
+**S059** Steve Reich (2002). *Writings on Music, 1965-2000 (contains 'Music as a Gradual Process', 1968)*. Oxford University Press, ISBN 0-19-511171-0. No DOI; <https://academic.oup.com/book/27047>. Accessed 2026-11-30; verification: bibliographic record (Library catalogue records via search; Oxford Academic chapter pages).
+
+- Claim (bibliographic only): Collection containing the 1968 essay on audible gradual process (scope only).
+- Limitations / opposing findings: Editor not confirmed from fetched record.
+- Provenance / licence: Copyrighted book; bibliographic citation and own-words paraphrase only.
+- Decision: Phase/additive processes are audible and deterministic with parameters shown in UI and stored in project.
+- Informs: MG-243, MG-244
+
+**S062** Francisco Braga; Gilberto Bernardes; Roger B. Dannenberg; Nuno Correia (2025). *Algorithmic Composition Using Narrative Structure and Tension*. Proc. IJCAI-25, AI Arts & Creativity track, pp. 10045-10053. DOI 10.24963/ijcai.2025/1116; <https://doi.org/10.24963/ijcai.2025/1116>. Accessed 2026-11-30; verification: abstract (https://www.ijcai.org/proceedings/2025/1116 ; Crossref API record api.crossref.org/works/10.24963/ijcai.2025/1116).
+
+- Claim (abstract): Leitmotifs for characters, grammars for harmony and evolutionary search fitting tension to a narrative arc; small listener study reported good alignment.
+- Limitations / opposing findings: Small evaluation; folk-tale material; tension model details unverified.
+- Provenance / licence: IJCAI copyright; no code licence confirmed.
+- Decision: Narrative energy as user-editable per-section target curve scored by distance in critic-guided evolution; motifs bound to named roles; monotone-target correlation test.
+- Informs: MG-153, MG-214, MG-223, MG-244, MG-245, MG-281
+
+**S101** Leonhard Euler (1741). *Solutio problematis ad geometriam situs pertinentis*. Commentarii academiae scientiarum Petropolitanae 8:128-140 (presented 1736); Euler Archive E53. No DOI; <https://scholarlycommons.pacific.edu/euler-works/53/>. Accessed 2026-11-30; verification: official page (Euler Archive record https://scholarlycommons.pacific.edu/euler-works/53/ (title, original source citation Commentarii vol. 8 pp. 128-140, published 1741)).
+
+**S111** Deb, K.; Pratap, A.; Agarwal, S.; Meyarivan, T. (2002). *A fast and elitist multiobjective genetic algorithm: NSGA-II*. IEEE Transactions on Evolutionary Computation 6(2):182-197. DOI 10.1109/4235.996017; <https://doi.org/10.1109/4235.996017>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1109/4235.996017).
+
+- Claim (title/scope; text not read): fast non-dominated sorting into Pareto fronts and a crowding distance preferring less crowded solutions within a front.
+- Limitations / opposing findings: Only the Crossref record was verified; standard definitions used and checked by an independent brute-force oracle (MG-274). Optimisation method; says nothing about musical preference.
+- Provenance / licence: IEEE article; cited, not reproduced; own implementation.
+- Decision: MG-274 ranks candidates by non-dominated fronts with crowding distance as tie-breaker; weights order only within a front; unknown objectives incomparable by default.
+- Informs: MG-274
+
+
+- Claim (Euler Archive bibliographic record; the Latin text was not read): Euler's solution of the Königsberg bridges problem, the origin of the degree condition for traversing every edge exactly once (per title and standard attribution).
+- Limitations / opposing findings: Record-level verification only; the full characterisation (connected graph with all degrees even has a closed traversal) is completed by Hierholzer (S102), stated from standard usage.
+- Provenance / licence: 1741 original public domain; archive page cited, nothing reproduced.
+- Decision: MG-240: Eulerian traversal fails with graph.not_eulerian on odd degrees; the Königsberg multigraph is a test fixture.
+- Informs: MG-240
+
+**S102** Carl Hierholzer; Chr. Wiener (1873). *Ueber die Möglichkeit, einen Linienzug ohne Wiederholung und ohne Unterbrechung zu umfahren*. Mathematische Annalen 6(1):30-32. DOI 10.1007/BF01442866; <https://doi.org/10.1007/BF01442866>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1007/BF01442866).
+
+- Claim (Crossref record; article text not read): On the possibility of traversing a line system without repetition or interruption: the constructive proof underlying Hierholzer's algorithm for Eulerian circuits (per title and standard attribution).
+- Limitations / opposing findings: Bibliographic record only; the stack-based algorithm used is the standard textbook form, not taken from the paper.
+- Provenance / licence: Springer; 1873 work; nothing reproduced.
+- Decision: MG-240 eulerianCircuit (Hierholzer, insertion-ordered edges) and gc_eulerian_phrase over K5.
+- Informs: MG-240
+
+**S103** E. W. Dijkstra (1959). *A note on two problems in connexion with graphs*. Numerische Mathematik 1(1):269-271. DOI 10.1007/BF01386390; <https://doi.org/10.1007/BF01386390>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1007/BF01386390).
+
+- Claim (Crossref record; article text not read): Shortest paths and minimum spanning trees in graphs with non-negative edge lengths (Dijkstra's algorithm), per standard attribution.
+- Limitations / opposing findings: Bibliographic record only; the O(n^2) form with a smaller-predecessor tie-break is an MG-240 choice.
+- Provenance / licence: Springer copyright; algorithm implemented independently.
+- Decision: MG-240 shortestPath and gc_path_motif; tested against brute-force path enumeration.
+- Informs: MG-240
+
+**S104** R. C. Prim (1957). *Shortest Connection Networks And Some Generalizations*. Bell System Technical Journal 36(6):1389-1401. DOI 10.1002/j.1538-7305.1957.tb01515.x; <https://doi.org/10.1002/j.1538-7305.1957.tb01515.x>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1002/j.1538-7305.1957.tb01515.x).
+
+- Claim (Crossref record; article text not read): Grows a minimum connection network (spanning tree) by repeatedly adding the nearest vertex (Prim's algorithm), per standard attribution.
+- Limitations / opposing findings: Bibliographic record only.
+- Provenance / licence: Wiley/AT&T copyright; algorithm implemented independently.
+- Decision: MG-240 primOrder and gc_spanning_tree_form (bar order = Prim addition order).
+- Informs: MG-240
+
+**S105** Joseph B. Kruskal (1956). *On the shortest spanning subtree of a graph and the traveling salesman problem*. Proceedings of the American Mathematical Society 7(1):48-50. DOI 10.1090/S0002-9939-1956-0078686-7; <https://doi.org/10.1090/S0002-9939-1956-0078686-7>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1090/S0002-9939-1956-0078686-7).
+
+- Claim (Crossref record; article text not read): Minimum spanning tree by adding edges in order of length while avoiding cycles (Kruskal's algorithm), per standard attribution.
+- Limitations / opposing findings: Bibliographic record only; used as an independent test oracle, not in the generator.
+- Provenance / licence: AMS copyright; algorithm implemented independently in the test.
+- Decision: MG-240 tests: Kruskal weight equals the weight of the tree grown in Prim order.
+- Informs: MG-240
+
+**S108** T. L. Booth; R. A. Thompson (1973). *Applying Probability Measures to Abstract Languages*. IEEE Transactions on Computers C-22(5):442-450. DOI 10.1109/T-C.1973.223746; <https://doi.org/10.1109/T-C.1973.223746>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1109/T-C.1973.223746).
+
+- Claim (Crossref record; article text not read): Probability measures on languages generated by grammars with weighted (probabilistic) productions, per title and standard attribution of probabilistic context-free grammars.
+- Limitations / opposing findings: Bibliographic record only; the MG-241 grammar is an original five-rule grammar with a finite language, so consistency questions treated in the literature do not arise.
+- Provenance / licence: IEEE copyright; nothing reproduced.
+- Decision: MG-241 sp_weighted_grammar; tests check language membership and exact string probabilities within 0.02.
+- Informs: MG-241
+
+
+### Stochastic and mathematical generation (22)
+
+**S052** Iannis Xenakis (1992). *Formalized Music: Thought and Mathematics in Composition (revised edition)*. Pendragon Press, ISBN 0-945193-24-6. No DOI; <https://is.jamu.cz/publication/9354?lang=en>. Accessed 2026-11-30; verification: bibliographic record (Library catalogue records via search).
+
+- Claim (bibliographic only): Historical basis for probability-distribution-driven composition (scope only).
+- Limitations / opposing findings: Inconsistent ISBNs between printings; content not read here.
+- Provenance / licence: Copyrighted book; bibliographic citation and own-words paraphrase only.
+- Decision: Cited as historical basis of stochastic phrase parameters; implementation uses own seeded distributions.
+- Informs: MG-238, MG-241
+
+**S053** Przemyslaw Prusinkiewicz (1986). *Score generation with L-systems*. Proc. ICMC 1986, The Hague, pp. 455-457. No DOI; <https://www.algorithmicbotany.org/papers/score.icmc86.html>. Accessed 2026-11-30; verification: abstract (https://www.algorithmicbotany.org/papers/score.icmc86.html).
+
+- Claim (abstract): Scores generated by interpreting L-system strings musically, paralleling turtle graphics.
+- Limitations / opposing findings: Exponential string growth; quality depends on mapping.
+- Provenance / licence: Author copyright; no code.
+- Decision: L-system generator with iteration and max-length caps and declared symbol mapping; expanded length matches analytic count; byte-identical output.
+- Informs: MG-187, MG-240, MG-244
+
+**S054** Dave Burraston; Ernest Edmonds (2005). *Cellular automata in generative electronic music and sonic art: a historical and technical review*. Digital Creativity 16(3):165-185. DOI 10.1080/14626260500370882; <https://doi.org/10.1080/14626260500370882>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1080/14626260500370882; UTS repository record).
+
+- Claim (abstract/keywords): Reviews uses of cellular automata in electronic music: structure, MIDI sequencing and synthesis.
+- Limitations / opposing findings: Review only; closed access.
+- Provenance / licence: Taylor & Francis copyright.
+- Decision: CA generator with explicit mapping modes (cell->pitch/step/velocity) as separate unit-tested pure functions.
+- Informs: MG-187, MG-239, MG-255
+
+**S055** Richard F. Voss; John Clarke (1975). *'1/f noise' in music and speech*. Nature 258(5533):317-318. DOI 10.1038/258317a0; <https://doi.org/10.1038/258317a0>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1038/258317a0; Semantic Scholar (green OA eScholarship)).
+
+- Claim (bibliographic; content via secondary summaries): Loudness and pitch fluctuations in music show approximately 1/f spectra.
+- Limitations / opposing findings: Pleasingness claims belong to a 1978 paper not verified here; generality questioned.
+- Provenance / licence: Nature copyright.
+- Decision: Seeded 1/f noise source beside white/brown for phrase parameters; spectral slope tested within a tolerance band; no 'sounds better' claim.
+- Informs: MG-238, MG-241, MG-242
+
+**S056** Stephen Wolfram (1983). *Statistical mechanics of cellular automata*. Reviews of Modern Physics 55(3):601-644. DOI 10.1103/RevModPhys.55.601; <https://doi.org/10.1103/RevModPhys.55.601>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1103/RevModPhys.55.601).
+
+- Claim (bibliographic only): Standard reference for elementary cellular automata (scope only; rule-numbering detail not confirmed from the page).
+- Limitations / opposing findings: Content not read.
+- Provenance / licence: APS copyright; rule numbering is a mathematical convention.
+- Decision: Elementary rules 0-255; golden first-N generations of rules 30, 90, 110 from a single cell with fixed boundaries computed and reviewed independently.
+- Informs: MG-238, MG-239
+
+**S057** John E. Pearson (1993). *Complex Patterns in a Simple System*. Science 261(5118):189-192. DOI 10.1126/science.261.5118.189; <https://doi.org/10.1126/science.261.5118.189>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1126/science.261.5118.189; arXiv patt-sol/9304003).
+
+- Claim (abstract): Gray-Scott reaction-diffusion simulation yields many irregular spatiotemporal patterns depending on parameters.
+- Limitations / opposing findings: Parameter-sensitive; floating-point determinism risk.
+- Provenance / licence: AAAS copyright; equations not copyrightable.
+- Decision: Fixed grid/timestep explicit Euler in double precision, fixed evaluation order, quantised before musical mapping; test quantised hash after K steps.
+- Informs: MG-238, MG-239, MG-242
+
+**S088** O. E. Rössler (1976). *An equation for continuous chaos*. Physics Letters A 57(5):397-398. DOI 10.1016/0375-9601(76)90101-8; <https://doi.org/10.1016/0375-9601(76)90101-8>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1016/0375-9601(76)90101-8).
+
+- Claim (Crossref record (title, author, volume, issue, pages); article text not read): Introduces a three-variable continuous flow with a single nonlinearity that shows chaotic behaviour (the Rössler system), per title and the standard attribution of the equations.
+- Limitations / opposing findings: Only the bibliographic record was verified; the parameter values a = b = 0.2, c = 5.7 used by MG-238 are the values common in later literature and were not confirmed from the article text.
+- Provenance / licence: Elsevier copyright; equations are mathematics, implemented independently; nothing reproduced.
+- Decision: MG-238 integrates the Rössler flow with fixed-step RK4 (dt 0.02) and maps x to a scale line and z spikes to accents; checked against a dt/10 reference integration.
+- Informs: MG-238
+
+**S089** René Thomas (1999). *Deterministic chaos seen in terms of feedback circuits: analysis, synthesis, "labyrinth chaos"*. International Journal of Bifurcation and Chaos 9(10):1889-1905. DOI 10.1142/S0218127499001383; <https://doi.org/10.1142/S0218127499001383>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1142/S0218127499001383).
+
+- Claim (Crossref record; article text not read): Analyses chaos through feedback circuits and presents cyclically symmetric systems ('labyrinth chaos'); the flow dx/dt = sin y - b x (and cyclic permutations) is attributed to this line of work.
+- Limitations / opposing findings: Bibliographic record only; the damping value b = 0.208186 is a commonly used chaotic value, not confirmed from the article.
+- Provenance / licence: World Scientific copyright; equations implemented independently.
+- Decision: MG-238 uses the cyclic symmetry as an exact test (permuted initial state gives the permuted orbit) and maps the dominant coordinate to one of three register thirds.
+- Informs: MG-238
+
+**S090** Kensuke Ikeda (1979). *Multiple-valued stationary state and its instability of the transmitted light by a ring cavity system*. Optics Communications 30(2):257-261. DOI 10.1016/0030-4018(79)90090-7; <https://doi.org/10.1016/0030-4018(79)90090-7>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1016/0030-4018(79)90090-7).
+
+- Claim (Crossref record; article text not read): Origin of the ring-cavity model from which the Ikeda map is derived (instability of transmitted light in a ring cavity), per title.
+- Limitations / opposing findings: Bibliographic record only; the planar map with parameter u used in MG-238 is the later simplified form (S091).
+- Provenance / licence: Elsevier copyright; nothing reproduced.
+- Decision: Cited as the origin of the Ikeda map in MG-238; the implemented form follows S091.
+- Informs: MG-238
+
+**S091** S. M. Hammel; C. K. R. T. Jones; J. V. Moloney (1985). *Global dynamical behavior of the optical field in a ring cavity*. Journal of the Optical Society of America B 2(4):552. DOI 10.1364/JOSAB.2.000552; <https://doi.org/10.1364/JOSAB.2.000552>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1364/JOSAB.2.000552).
+
+- Claim (Crossref record; article text not read): Studies the global dynamics of the ring-cavity optical field map; the planar map x' = 1 + u (x cos t - y sin t), y' = u (x sin t + y cos t), t = 0.4 - 6 / (1 + x^2 + y^2) is commonly attributed to this paper.
+- Limitations / opposing findings: Bibliographic record only; the attribution of the exact constants (0.4, 6) follows common secondary usage and was not confirmed from the text.
+- Provenance / licence: Optica (OSA) copyright; equations implemented independently.
+- Decision: MG-238 iterates this map with u = 0.9; tests check a complex-number formulation and the constant Jacobian determinant u^2.
+- Informs: MG-238
+
+**S092** Robert M. May (1976). *Simple mathematical models with very complicated dynamics*. Nature 261(5560):459-467. DOI 10.1038/261459a0; <https://doi.org/10.1038/261459a0>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1038/261459a0).
+
+- Claim (Crossref record; article text not read): Review arguing that simple one-dimensional nonlinear difference equations can show very complicated dynamics (scope from title and venue).
+- Limitations / opposing findings: Bibliographic record only; no specific statement about the tent map is claimed from the article. The exact rational tent-map orbit used by MG-238 is elementary and proved in the feature research notes.
+- Provenance / licence: Nature copyright; nothing reproduced.
+- Decision: Background for one-dimensional maps in MG-238 (tent map on exact rationals).
+- Informs: MG-238
+
+**S093** M. Høgh Jensen; Per Bak; Tomas Bohr (1983). *Complete Devil's Staircase, Fractal Dimension, and Universality of Mode-Locking Structure in the Circle Map*. Physical Review Letters 50(21):1637-1639. DOI 10.1103/PhysRevLett.50.1637; <https://doi.org/10.1103/PhysRevLett.50.1637>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1103/PhysRevLett.50.1637).
+
+- Claim (Crossref record; article text not read): Mode locking in the circle map forms a complete devil's staircase at the critical coupling (per title).
+- Limitations / opposing findings: Bibliographic record only; MG-238 uses K = 0.95 < 1 (below critical), so only the general mode-locking idea is relied on, plus elementary monotonicity of the lift for K < 1.
+- Provenance / licence: APS copyright; equations implemented independently.
+- Decision: MG-238 places onsets where the circle-map lift passes an integer; tests check rigid rotation for K = 0, monotonicity and a period-2 lock.
+- Informs: MG-238
+
+**S094** Boris V. Chirikov (1979). *A universal instability of many-dimensional oscillator systems*. Physics Reports 52(5):263-379. DOI 10.1016/0370-1573(79)90023-1; <https://doi.org/10.1016/0370-1573(79)90023-1>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1016/0370-1573(79)90023-1).
+
+- Claim (Crossref record; article text not read): Review of instability in oscillator systems; the standard map p' = p + K sin theta, theta' = theta + p' is attributed to this work.
+- Limitations / opposing findings: Bibliographic record only; the map definition follows standard usage.
+- Provenance / licence: Elsevier copyright; equations implemented independently.
+- Decision: MG-238 iterates the standard map on the torus; tests check the K = 0 shear and area preservation (Jacobian determinant 1).
+- Informs: MG-238
+
+**S095** P. Gray; S. K. Scott (1984). *Autocatalytic reactions in the isothermal, continuous stirred tank reactor*. Chemical Engineering Science 39(6):1087-1097. DOI 10.1016/0009-2509(84)87017-7; <https://doi.org/10.1016/0009-2509(84)87017-7>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1016/0009-2509(84)87017-7).
+
+- Claim (Crossref record (title, authors, volume, issue, pages); article text not read; the reaction scheme is named in the full title of the record): Studies autocatalytic kinetics in a continuous stirred tank reactor; the cubic autocatalysis A + 2B -> 3B with decay B -> C underlies the reaction terms u v^2, feed F (1 - u) and loss (F + k) v of the Gray-Scott model (attribution per standard usage).
+- Limitations / opposing findings: Bibliographic record only; the spatial reaction-diffusion patterns are from later work (S057); MG-239 uses an integer fixed-point ring 'inspired' by these terms and does not claim to reproduce published patterns.
+- Provenance / licence: Elsevier copyright; equations are mathematics, implemented independently; nothing reproduced.
+- Decision: MG-239 ra_gray_scott_rhythm: fixed-point ring (S = 4096) with these reaction terms, reseeded when it dies out; tested by hand-computed steps and a real-arithmetic reference.
+- Informs: MG-239
+
+**S096** J. M. Greenberg; S. P. Hastings (1978). *Spatial Patterns for Discrete Models of Diffusion in Excitable Media*. SIAM Journal on Applied Mathematics 34(3):515-523. DOI 10.1137/0134040; <https://doi.org/10.1137/0134040>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1137/0134040).
+
+- Claim (Crossref record; article text not read): Discrete (cellular) models of excitable media with resting, excited and refractory states (the Greenberg-Hastings model), per title and standard attribution.
+- Limitations / opposing findings: Bibliographic record only; the number of refractory states (three) and the threshold-1 nearest-neighbour rule on a ring are MG-239 choices.
+- Provenance / licence: SIAM copyright; rule implemented independently.
+- Decision: MG-239 ra_excitable_ring: excitable medium on a ring of scale pitches with a pacemaker; tested by the closed-form first wave.
+- Informs: MG-239
+
+**S097** Tommaso Toffoli; Norman Margolus (1990). *Invertible cellular automata: A review*. Physica D: Nonlinear Phenomena 45(1-3):229-253. DOI 10.1016/0167-2789(90)90185-R; <https://doi.org/10.1016/0167-2789(90)90185-R>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1016/0167-2789(90)90185-R).
+
+- Claim (Crossref record; article text not read): Review of invertible (reversible) cellular automata; the second-order construction x(t+1) = f(x(t)) XOR x(t-1), attributed to Fredkin, makes any rule invertible (attribution per standard usage).
+- Limitations / opposing findings: Bibliographic record only; the second-order construction is stated from standard usage, not confirmed from the text.
+- Provenance / licence: Elsevier copyright; nothing reproduced.
+- Decision: MG-239 ra_reversible_palindrome: forward half, exact backward retrograde; tests check exact recovery over 40 generations for rules 30, 90, 110, 150.
+- Informs: MG-239
+
+**S098** Maury Bramson; David Griffeath (1989). *Flux and Fixation in Cyclic Particle Systems*. The Annals of Probability 17(1):26-45. DOI 10.1214/aop/1176991492; <https://doi.org/10.1214/aop/1176991492>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1214/aop/1176991492).
+
+- Claim (Crossref record; article text not read): Cyclic particle systems in which a site of type s is overtaken by a neighbour of type s + 1 (mod n) can show flux or fixation depending on the number of types, per title and standard attribution.
+- Limitations / opposing findings: Bibliographic record only; the paper concerns stochastic systems on infinite lattices; MG-239 uses the deterministic synchronous ring variant and makes no flux/fixation claim.
+- Provenance / licence: Institute of Mathematical Statistics copyright; rule implemented independently.
+- Decision: MG-239 ra_cyclic_waves: deterministic cyclic CA on the bar ring; fixation is allowed and stated as silent bars.
+- Informs: MG-239
+
+**S099** Robert Fisch; Janko Gravner; David Griffeath (1991). *Threshold-range scaling of excitable cellular automata*. Statistics and Computing 1(1):23-39. DOI 10.1007/BF01890834; <https://doi.org/10.1007/BF01890834>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1007/BF01890834).
+
+- Claim (Crossref record; article text not read): Studies excitable and cyclic cellular automata parameterised by threshold and neighbourhood range, per title.
+- Limitations / opposing findings: Bibliographic record only; MG-239 uses only threshold 1 and range 1 on a one-dimensional ring.
+- Provenance / licence: Springer copyright; nothing reproduced.
+- Decision: Background for the cyclic and excitable rules in MG-239.
+- Informs: MG-239
+
+**S100** Renato E. Mirollo; Steven H. Strogatz (1990). *Synchronization of Pulse-Coupled Biological Oscillators*. SIAM Journal on Applied Mathematics 50(6):1645-1662. DOI 10.1137/0150098; <https://doi.org/10.1137/0150098>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1137/0150098).
+
+- Claim (Crossref record; article text not read): Pulse-coupled oscillators that fire and kick each other can synchronise (per title); absorption of oscillators pushed past threshold is the standard mechanism attributed to this model.
+- Limitations / opposing findings: Bibliographic record only; the synchronisation theorem assumes a concave state function, whereas MG-239 uses linear integer phases, so no synchronisation guarantee is claimed.
+- Provenance / licence: SIAM copyright; model implemented independently.
+- Decision: MG-239 ra_coupled_cells: three integer oscillators with additive pulses and absorption; tested by hand-computed firing steps.
+- Informs: MG-239
+
+**S106** S. Goldstein (1951). *On diffusion by discontinuous movements, and on the telegraph equation*. The Quarterly Journal of Mechanics and Applied Mathematics 4(2):129-156. DOI 10.1093/qjmam/4.2.129; <https://doi.org/10.1093/qjmam/4.2.129>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1093/qjmam/4.2.129).
+
+- Claim (Crossref record; article text not read): Diffusion by discontinuous movements with persistence of direction (a correlated random walk) and its connection to the telegraph equation, per title and standard attribution.
+- Limitations / opposing findings: Bibliographic record only; MG-241 uses a discrete persistent walk on scale steps (keep direction with probability 3/4) with reflecting boundaries.
+- Provenance / licence: Oxford University Press copyright; model implemented independently.
+- Decision: MG-241 sp_correlated_walk; tests check single steps and a persistence rate of 3/4 within 0.02 over 20000 steps.
+- Informs: MG-241
+
+**S107** Walter L. Smith (1958). *Renewal Theory and its Ramifications*. Journal of the Royal Statistical Society Series B 20(2):243-284. DOI 10.1111/j.2517-6161.1958.tb00294.x; <https://doi.org/10.1111/j.2517-6161.1958.tb00294.x>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1111/j.2517-6161.1958.tb00294.x).
+
+- Claim (Crossref record; article text not read): Survey of renewal theory: processes of events separated by independent, identically distributed intervals (scope from title and venue).
+- Limitations / opposing findings: Bibliographic record only; MG-241 uses a discrete renewal process with three original interval distributions on 1-4 half beats.
+- Provenance / licence: Royal Statistical Society / Oxford University Press copyright; nothing reproduced.
+- Decision: MG-241 sp_renewal_rhythm; tests check interval support and declared weights within 0.02.
+- Informs: MG-241
+
+**S109** Shun-Zheng Yu (2010). *Hidden semi-Markov models*. Artificial Intelligence 174(2):215-243. DOI 10.1016/j.artint.2009.11.011; <https://doi.org/10.1016/j.artint.2009.11.011>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1016/j.artint.2009.11.011).
+
+- Claim (Crossref record; article text not read): Review of hidden semi-Markov models, in which each state has an explicit duration distribution (scope from title and venue).
+- Limitations / opposing findings: Bibliographic record only; MG-241 uses only the idea of state-dependent explicit durations, with no hidden states, inference or learning.
+- Provenance / licence: Elsevier copyright; nothing reproduced.
+- Decision: MG-241 sp_duration_conditioned: chord tones 2-4 half beats (weights 3, 1, 2), non-chord tones one half beat by step.
+- Informs: MG-241
+
+
+### Orchestration and texture (2)
+
+**S060** Stephen McAdams; Meghan Goodchild; Kit Soden (2022). *A Taxonomy of Orchestral Grouping Effects Derived from Principles of Auditory Perception*. Music Theory Online 28(3). DOI 10.30535/mto.28.3.6; <https://doi.org/10.30535/mto.28.3.6>. Accessed 2026-11-30; verification: full text (https://mtosmt.org/issues/mto.22.28.3/mto.22.28.3.mcadams.html).
+
+- Claim (section 'Taxonomy of Orchestral Grouping Effects (TOGE)'): Orchestration effects grouped as concurrent (blend vs heterogeneity), sequential (stream integration/segregation, stratification) and segmental (timbral contrasts, antiphony, boundaries).
+- Limitations / opposing findings: Western orchestral practice; MIDI only approximates timbre/register effects.
+- Provenance / licence: Copyright Society for Music Theory; paraphrase only.
+- Decision: Orchestrator labels each texture assignment blend/stratify/contrast; tests: stratify gives non-overlapping registers, contrast changes family at boundaries.
+- Informs: MG-154, MG-191, MG-211, MG-213, MG-235, MG-246, MG-247, MG-249, MG-251
+
+**S061** David Huron (1989). *Voice Denumerability in Polyphonic Music of Homogeneous Timbres*. Music Perception 6(4):361-382. DOI 10.2307/40285438; <https://doi.org/10.2307/40285438>. Accessed 2026-11-30; verification: bibliographic record (Semantic Scholar record; secondary report Frontiers in Psychology 2021 (10.3389/fpsyg.2021.608684)).
+
+- Claim (secondary report): Voice-counting errors rise sharply above three concurrent homogeneous voices (as reported by a later peer-reviewed study).
+- Limitations / opposing findings: Homogeneous timbre only; figures second-hand.
+- Provenance / licence: UC Press copyright.
+- Decision: Texture checker warns (soft) above 3 same-family independent lines; 3 vs 4-voice fixtures.
+- Informs: MG-211, MG-235, MG-246, MG-247, MG-265
+
+
+### Provider API documentation (living documents) (10)
+
+**S065** Anthropic (living document). *Messages API reference: Create a Message*. Claude Platform Docs (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/messages>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/api/messages (first 100k characters read)).
+
+- Claim ('Create a Message' > Headers; Body parameters): Body requires model, messages and max_tokens with optional system, tools, tool_choice, stream, stop_sequences, output_config, thinking, metadata and others.
+- Limitations / opposing findings: Living document; page marks anthropic-version optional, conflicting with the overview page (S066); response schema not reached in portion read.
+- Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
+- Decision: Request DTO from required trio plus allowlisted optional fields; serializer contract test rejects unknown fields; re-verify at MG-168.
+- Informs: MG-143, MG-167, MG-168, MG-173, MG-174
+
+**S066** Anthropic (living document (current version 2026-10-21)). *API overview and API versions*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/api/overview>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/api/overview ; https://platform.claude.com/docs/en/api/versioning).
+
+- Claim (Overview > Authentication, Response headers; Versioning > Version history): POST https://api.anthropic.com/v1/messages with anthropic-version (e.g. 2026-10-21) and JSON content type; Authorization Bearer primary with x-api-key legacy fallback; version 2026-10-21 rejects temperature/top_p/top_k; new enum variants may appear within a version.
+- Limitations / opposing findings: Versions change; workspace headers may be needed; Bedrock differs.
+- Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
+- Decision: Pin the version string in one constant with an outgoing-header contract test; one auth header; log request-id redacting keys; tolerate unknown enum values; re-verify at MG-168/MG-298.
+- Informs: MG-143, MG-167, MG-168, MG-169, MG-180, MG-181, MG-298
+
+**S067** Anthropic (living document). *Handling stop reasons*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons).
+
+- Claim (stop_reason value list): stop_reason values end_turn, max_tokens, stop_sequence, tool_use, pause_turn, refusal and model_context_window_exceeded; refusal carries stop_details.
+- Limitations / opposing findings: New values may be added within a version.
+- Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
+- Decision: Enum of seven values plus Unknown; truncation outcomes never auto-applied; refusal surfaced; golden-response test per value.
+- Informs: MG-168, MG-173, MG-177, MG-181
+
+**S068** Anthropic (living document). *Structured outputs*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/build-with-claude/structured-outputs>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/build-with-claude/structured-outputs (first 100k of 113k characters)).
+
+- Claim ('How it works'; 'JSON Schema limitations'): JSON outputs via output_config.format json_schema; supported subset includes types, enum/const, anyOf/allOf, $ref/$defs, required, additionalProperties false; unsupported include recursion, oneOf, not, numeric and length bounds, returning 400.
+- Limitations / opposing findings: Model-specific support; schema cached up to 24h; syntactic validity is not semantic correctness.
+- Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
+- Decision: Local schema linter rejects unsupported keywords before sending; numeric/length bounds enforced in core post-validation; no user content in schema enums; one test per rejected keyword.
+- Informs: MG-163, MG-168, MG-173, MG-174, MG-179, MG-271
+
+**S069** Anthropic (living document). *Tool use overview; Strict tool use*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview ; https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use).
+
+- Claim ('How tool use works'; Strict > 'How it works', 'Availability'): Tools have name, description, input_schema; tool_use blocks answered by tool_result blocks; strict true guarantees schema-conformant input; tool_choice supports disable_parallel_tool_use.
+- Limitations / opposing findings: Same schema subset as S068; tool definitions cost tokens.
+- Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
+- Decision: All tools emitted strict with additionalProperties false and still validated in core; parallel tool use disabled initially; recorded tool_use->tool_result->end_turn round-trip fixture.
+- Informs: MG-168, MG-174, MG-183, MG-199, MG-218
+
+**S070** Anthropic (living document). *Streaming messages*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/build-with-claude/streaming>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/build-with-claude/streaming).
+
+- Claim ('Event types'; 'Content block delta types'; 'Error recovery'): stream true yields SSE events message_start, content_block_start/delta/stop, message_delta, message_stop, ping and error; in-stream overloaded_error corresponds to 529.
+- Limitations / opposing findings: New event types may be added.
+- Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
+- Decision: SSE parser ignores unknown events, accumulates input_json deltas parsed at block stop, treats error events as failure without applying partial output; cancellation aborts socket; fuzz + recorded-stream fixtures.
+- Informs: MG-168, MG-175, MG-177
+
+**S071** Anthropic (living document). *Errors; Rate limits*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/api/errors>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/api/errors ; https://platform.claude.com/docs/en/api/rate-limits).
+
+- Claim (Errors > HTTP errors, Retries; Rate limits > spend cap, Response headers): HTTP errors 400-529 with typed error bodies and request_id; retry-after on 429; spend-cap 429 without retry-after; anthropic-ratelimit-* headers; usage includes input/output/cache token counts.
+- Limitations / opposing findings: Tier limits change; do not hard-code limits.
+- Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
+- Decision: Retry policy: 429 only with retry-after (capped), never on spend-limit code; 529/500 bounded jittered backoff honouring x-should-retry; no 4xx retry; budget from actual usage; table-driven tests.
+- Informs: MG-168, MG-176, MG-177, MG-180, MG-220
+
+**S072** Anthropic (living document). *API and data retention*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/manage-claude/api-and-data-retention>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/manage-claude/api-and-data-retention).
+
+- Claim ('How Anthropic approaches data retention'; 'Model-specific data retention requirements'; 'Retention regardless of arrangement'): Retained data not used for training without permission; content not retained by default except listed covered models with 30-day retention; structured-output schemas cached up to 24h; flagged content may be kept up to 2 years; ZDR by arrangement.
+- Limitations / opposing findings: Policy may change; consumer vs commercial differ; linked privacy articles not fetched.
+- Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
+- Decision: Consent dialog and privacy page restate these facts in own words with access date, warn for covered models, re-verified each release.
+- Informs: MG-144, MG-171, MG-173, MG-179, MG-292
+
+**S074** Anthropic (living document). *Pricing*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/about-claude/pricing>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/about-claude/pricing).
+
+- Claim ('Model pricing'; 'Tool use pricing'): API billed per million tokens with separate input, cache write/hit and output rates; tool definitions add input tokens; rates vary by model.
+- Limitations / opposing findings: Prices change; not recorded.
+- Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
+- Decision: No shipped price constants: user-editable rate table defaulting to unknown, combined with actual usage tokens, labelled estimate.
+- Informs: MG-172, MG-176, MG-220, MG-292
+
+**S078** LM Studio (Element Labs) (living document). *LM Studio OpenAI Compatibility Endpoints; Structured Output*. lmstudio.ai/docs. No DOI; <https://lmstudio.ai/docs/developer/openai-compat>. Accessed 2026-11-30; verification: official page (https://lmstudio.ai/docs/developer/openai-compat ; https://lmstudio.ai/docs/developer/openai-compat/structured-output).
+
+- Claim ('Supported endpoints'; Structured Output page): Endpoints include GET /v1/models and POST /v1/chat/completions; examples use http://localhost:1234/v1; response_format json_schema supported with model-dependent reliability.
+- Limitations / opposing findings: Port shown in examples only; strict semantics undocumented; small models may fail structured output.
+- Provenance / licence: LM Studio documentation, proprietary.
+- Decision: Editable default endpoint http://127.0.0.1:1234/v1 restricted to loopback; always validate content in core; probe /v1/models; never label local output as Claude; smoke tests opt-in.
+- Informs: MG-139, MG-167, MG-170, MG-178, MG-181
+
+
+### Protocols (2)
+
+**S075** Model Context Protocol project (2026 (revision 2026-07-28)). *Model Context Protocol Specification, revision 2026-07-28*. modelcontextprotocol.io. No DOI; <https://modelcontextprotocol.io/specification/2026-07-28>. Accessed 2026-11-30; verification: official page (/specification/latest; /2026-07-28/basic/lifecycle; /basic/transports; /basic/transports/stdio; /server/tools).
+
+- Claim (Versioning; stdio; Tools sections): JSON-RPC 2.0 messages; no initialize handshake - per-request _meta protocolVersion and mandatory server/discover, unsupported version error -32022; 2025-11-25 and earlier are legacy; stdio newline-delimited, no non-MCP stdout, logs to stderr; tools/list and tools/call with inputSchema, optional outputSchema and structuredContent; tool-name charset rule.
+- Limitations / opposing findings: New breaking revision; many hosts may still be legacy; extensions opt-in.
+- Provenance / licence: Spec contributions Apache-2.0, docs CC-BY-4.0, some older MIT (repository LICENSE).
+- Decision: Dual-era stdio server (2026-07-28 and legacy 2025-11-25) with supported versions in one constant; -32022 contract test; stdout-purity test; tool-name regex in registry; structuredContent validated; stdin-close exit test.
+- Informs: MG-143, MG-182, MG-183, MG-184, MG-185, MG-186, MG-194, MG-196, MG-197, MG-198, MG-199, MG-200, MG-201, MG-299
+
+**S077** JSON-RPC Working Group (2010). *JSON-RPC 2.0 Specification*. jsonrpc.org. No DOI; <https://www.jsonrpc.org/specification>. Accessed 2026-11-30; verification: official page (https://www.jsonrpc.org/specification).
+
+- Claim (Request object; Notification; Error object; Batch): jsonrpc must be '2.0'; requests without id are notifications; standard error codes -32700/-32600/-32601/-32602/-32603; empty batch is invalid.
+- Limitations / opposing findings: Stable; MCP restricts usage per revision.
+- Provenance / licence: Copyright JSON-RPC Working Group; use/copy permitted with notice; document unmodified.
+- Decision: JSON-RPC codec against these codes; fuzz malformed JSON, missing method and notification no-reply; batch handling decided per MCP revision.
+- Informs: MG-182, MG-184, MG-199
+
+
+### File-format specifications (3)
+
+**S079** W3C Music Notation Community Group; ed. Michael Good (2021). *MusicXML 4.0 (Final Community Group Report)*. W3C Community Group report (w3.org). No DOI; <https://www.w3.org/2021/06/musicxml40/>. Accessed 2026-11-30; verification: official page (https://www.w3.org/2021/06/musicxml40/).
+
+- Claim ('Status of this document'; 'File Listings'): Final Community Group Report, not a W3C Standard; provides XSDs (musicxml.xsd, xlink.xsd, xml.xsd, container.xsd, opus.xsd, sounds.xsd) and catalog.
+- Limitations / opposing findings: Community report, not Recommendation.
+- Provenance / licence: W3C Community Final Specification Agreement; copyright the Contributors.
+- Decision: Vendor XSD set with licence notice only after owner approval; CI XSD validation with offline catalog; FSA in third-party notices.
+- Informs: MG-142, MG-143, MG-157, MG-158, MG-195, MG-295, MG-299
+
+**S085** MIDI Association (living page (spec file v1.0 96-1-4)). *Standard MIDI Files Specification (RP-001) download page*. midi.org. No DOI; <https://midi.org/standard-midi-files-specification>. Accessed 2026-11-30; verification: official page (https://midi.org/standard-midi-files-specification).
+
+- Claim (page body): Official page offering RP-001 Standard MIDI Files Specification (file v1-0 96-1-4) with download and member sign-up links.
+- Limitations / opposing findings: Technical content (chunks, formats, running status, meta events) not verified - PDF not downloaded; download terms ambiguous.
+- Provenance / licence: MIDI Association document; obtain only by owner download, never commit.
+- Decision: Owner action: obtain RP-001 and record hash in local ignored cache before MIDI production work relies on new clauses; existing independent-parser tests remain the oracle.
+- Informs: MG-151, MG-155, MG-157, MG-158, MG-195, MG-295
+
+**S086** MIDI Association (living page). *General MIDI specifications page*. midi.org. No DOI; <https://midi.org/general-midi>. Accessed 2026-11-30; verification: official page (https://midi.org/general-midi).
+
+- Claim (page body): Official page listing GM1, GM2 and GM Lite documents; GM1 defines a minimum General MIDI System configuration.
+- Limitations / opposing findings: Program/percussion tables not verified from the page; download terms as S085.
+- Provenance / licence: MIDI Association document; not committed.
+- Decision: GM mapping tables remain independently maintained with tests; owner to obtain GM1 document to confirm drum map before MG-233/MG-295 extensions.
+- Informs: MG-209, MG-233, MG-294, MG-295
+
+**S087** Nosek, B. A.; Ebersole, C. R.; DeHaven, A. C.; Mellor, D. T. (2018). *The preregistration revolution*. Proceedings of the National Academy of Sciences 115(11):2600-2606. DOI 10.1073/pnas.1708274114; <https://doi.org/10.1073/pnas.1708274114>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1073/pnas.1708274114).
+
+- Claim (title/thesis; text not read): Preregistering hypotheses and the analysis plan before observing outcomes distinguishes confirmatory from exploratory research.
+- Limitations / opposing findings: Only the Crossref record was verified (publisher page returned 403); general empirical-science argument, not music-specific.
+- Provenance / licence: PNAS article; cited, not reproduced.
+- Decision: MG-145 freezes hypotheses, outcomes, arms and analysis before round-2 tuning; changes only as new versions with rationale.
+- Informs: MG-145, MG-285, MG-287
+
+
+### Security and credential storage (5)
+
+**S076** Model Context Protocol project (2026). *MCP Security Best Practices (revision 2026-07-28)*. modelcontextprotocol.io. No DOI; <https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices>. Accessed 2026-11-30; verification: official page (https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices).
+
+- Claim ('Local MCP Server Compromise'; 'State Handle Hijacking'; 'SSRF'): Local servers should prefer stdio; one-click local setup must show the exact command and get consent; state handles are not authentication and should be random and user-bound; SSRF guidance for URLs.
+- Limitations / opposing findings: Much OAuth/HTTP content less relevant to stdio-only server.
+- Provenance / licence: Apache-2.0 spec content.
+- Decision: Stdio only, no listener; 128-bit random workspace handles bound to workspace; host docs show exact command; items added to threat model.
+- Informs: MG-144, MG-170, MG-184, MG-185, MG-196, MG-198
+
+**S080** Microsoft (living document). *Windows Credential Manager API: CredWriteW, CredReadW, CREDENTIALW*. Microsoft Learn. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credwritew>. Accessed 2026-11-30; verification: official page (credwritew, credreadw and ns-wincred-credentialw pages).
+
+- Claim (Syntax, Parameters, Remarks; CREDENTIALW Members): CredWriteW creates or replaces a credential by TargetName/Type; CredReadW returns ERROR_NOT_FOUND when missing and must be freed with CredFree; generic blob max 5*512 bytes; persist session/local machine/enterprise.
+- Limitations / opposing findings: Tied to logon session; network logons lack credential sets.
+- Provenance / licence: Microsoft Learn terms of use.
+- Decision: Keys as CRED_TYPE_GENERIC 'MidiGenesis/<provider>' with LOCAL_MACHINE persistence (no roaming); reject >2560 bytes; RAII CredFree and buffer zeroing; dedicated test target name.
+- Informs: MG-144, MG-169, MG-172
+
+**S081** Microsoft (living document). *CryptProtectData function (dpapi.h)*. Microsoft Learn. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata>. Accessed 2026-11-30; verification: official page (https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
+
+- Claim (Parameters; Remarks): DPAPI encrypts a blob typically decryptable only by the same user logon on the same machine, adds integrity; LOCAL_MACHINE widens access; output freed with LocalFree.
+- Limitations / opposing findings: Roaming profiles; prompt-struct flow deprecated.
+- Provenance / licence: Microsoft Learn terms of use.
+- Decision: DPAPI only as fallback/at-rest encryption of audit data; never LOCAL_MACHINE; UI forbidden flag.
+- Informs: MG-144, MG-169, MG-180
+
+**S083** OWASP Cheat Sheet Series (living document). *OWASP Server-Side Request Forgery Prevention Cheat Sheet*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
+
+- Claim ('Cases'; 'Deny-list (Last Resort)'): Use allowlists for known destinations, disable redirects, resolve and validate every IP against DNS rebinding; deny-lists as last resort including mapped addresses.
+- Limitations / opposing findings: Server-side oriented; adapted to a desktop client.
+- Provenance / licence: CC BY-SA 4.0.
+- Decision: Fixed HTTPS allowlist for api.anthropic.com; local endpoint must resolve to loopback after normalisation; redirects disabled; tests with hex/octal/mapped encodings.
+- Informs: MG-139, MG-144, MG-170, MG-171
+
+**S084** R. Fielding; M. Nottingham; J. Reschke (eds.) (2022). *RFC 9110: HTTP Semantics*. RFC Editor / IETF (STD 97). DOI 10.17487/rfc9110; <https://doi.org/10.17487/rfc9110>. Accessed 2026-11-30; verification: official page (https://www.rfc-editor.org/rfc/rfc9110.html ; Crossref API record api.crossref.org/works/10.17487/RFC9110).
+
+- Claim (Section 15.4 'Redirection 3xx'): Clients may follow redirects automatically but should take care with unsafe methods, should drop origin-bound credentials on redirect and detect cycles.
+- Limitations / opposing findings: Client behaviour implementation-defined.
+- Provenance / licence: IETF Trust Legal Provisions.
+- Decision: Provider calls never follow redirects; if ever enabled strip auth headers cross-origin; test no auth leak on 307 to another host.
+- Informs: MG-139, MG-144, MG-169, MG-170
+
+
+### Legal and licence sources (3)
+
+**S064** OEIS Foundation Inc. (living document). *The OEIS End-User License Agreement*. oeis.org. No DOI; <https://oeis.org/wiki/The_OEIS_End-User_License_Agreement>. Accessed 2026-11-30; verification: official page (https://oeis.org/wiki/The_OEIS_End-User_License_Agreement).
+
+- Claim (EULA page): OEIS content is CC BY-SA 4.0 with attribution to the OEIS; non-share-alike use requires arrangement.
+- Limitations / opposing findings: Share-alike could conflict with bundling in an MIT distribution.
+- Provenance / licence: CC BY-SA 4.0.
+- Decision: No OEIS data bundled; sequences computed by own code; A-numbers only as attributed links; packaging check rejects b-files.
+- Informs: MG-237, MG-252, MG-299
+
+**S073** Anthropic (effective 2025-06-17 as shown). *Commercial Terms of Service*. anthropic.com/legal. No DOI; <https://www.anthropic.com/legal/commercial-terms>. Accessed 2026-11-30; verification: official page (https://www.anthropic.com/legal/commercial-terms).
+
+- Claim (Section B 'Customer Content'): Section B states Anthropic may not train models on Customer Content from the Services.
+- Limitations / opposing findings: Legal text, not legal advice; user's own agreement governs; Usage Policy not fetched.
+- Provenance / licence: Anthropic legal terms, proprietary.
+- Decision: App ships no key; user brings own key under own agreement; settings link to terms without restating them as guarantees.
+- Informs: MG-172, MG-179, MG-299
+
+**S082** The Qt Company (living document). *Qt: Obligations of the LGPL*. qt.io. No DOI; <https://www.qt.io/licensing/open-source-lgpl-obligations>. Accessed 2026-11-30; verification: official page (https://www.qt.io/licensing/open-source-lgpl-obligations).
+
+- Claim ('Developing with LGPL'): LGPL use requires providing Qt source (or offer), enabling relinking (dynamic linking recommended), installation information under LGPLv3, licence text and notice.
+- Limitations / opposing findings: Vendor summary, not the licence or legal advice.
+- Provenance / licence: The Qt Company website content.
+- Decision: Ship Qt as DLLs, include LGPLv3/GPLv3 texts and notices, document source access, CI packaging check for licence files.
+- Informs: MG-142, MG-299
+
+
+## Feature-to-evidence map (MG-137..MG-301)
+
+| Feature | Sources or rationale |
+|---|---|
+| MG-137 | No external source needed: baseline reconciliation is an internal evidence audit of the round-1 ledger; evidence is the repository history (MG-137 checker). |
+| MG-138 | No external source needed: scope migration removing specialized neural model work follows the owner's product decision in autocreator.md section 1, not external literature. |
+| MG-139 | S078, S083, S084 |
+| MG-140 | No external source needed: this feature is the research register itself; its evidence is sources.json and scripts/research_check.py. |
+| MG-141 | S032, S033, S041 |
+| MG-142 | S079, S082 |
+| MG-143 | S065, S066, S075, S079 |
+| MG-144 | S072, S076, S080, S081, S083, S084 |
+| MG-145 | S033, S034, S035, S037, S087 |
+| MG-146 | No external source needed: roadmap gate audit reconciles internal ledger, specs and evidence only. |
+| MG-147 | No external source needed: the MGL design contract is an original project language defined by autocreator.md section 2; no external grammar is adopted. |
+| MG-148 | No external source needed: lexical grammar of the original MGL syntax; standard compiler engineering, no specific external source required. |
+| MG-149 | No external source needed: parser and AST for the original MGL; standard recursive-descent engineering verified by project fixtures. |
+| MG-150 | No external source needed: semantic validation of MGL against the project's own registry and lock model. |
+| MG-151 | S085 |
+| MG-152 | S008, S015, S018 |
+| MG-153 | S017, S062 |
+| MG-154 | S060 |
+| MG-155 | S085 |
+| MG-156 | No external source needed: canonical formatter for the project's own syntax. |
+| MG-157 | S079, S085 |
+| MG-158 | S079, S085 |
+| MG-159 | No external source needed: MGL patches reuse the project's transactional revision and lock semantics. |
+| MG-160 | No external source needed: preview/dry run is an internal compilation mode of existing engines. |
+| MG-161 | No external source needed: MGL CLI extends the existing headless CLI. |
+| MG-162 | No external source needed: studio editor is internal Qt UI over existing models. |
+| MG-163 | S068 |
+| MG-164 | No external source needed: MGL coverage measures the project's own registry coverage. |
+| MG-165 | S046 |
+| MG-166 | No external source needed: MGL robustness is fuzzing/negative testing of the project's own parser. |
+| MG-167 | S065, S066, S078 |
+| MG-168 | S065, S066, S067, S068, S069, S070, S071 |
+| MG-169 | S066, S080, S081, S084 |
+| MG-170 | S076, S078, S083, S084 |
+| MG-171 | S072, S083 |
+| MG-172 | S073, S074, S080 |
+| MG-173 | S065, S067, S068, S072 |
+| MG-174 | S065, S068, S069 |
+| MG-175 | S070 |
+| MG-176 | S071, S074 |
+| MG-177 | S067, S070, S071 |
+| MG-178 | S078 |
+| MG-179 | S068, S072, S073 |
+| MG-180 | S066, S071, S081 |
+| MG-181 | S066, S067, S078 |
+| MG-182 | S075, S077 |
+| MG-183 | S044, S069, S075 |
+| MG-184 | S075, S076, S077 |
+| MG-185 | S075, S076 |
+| MG-186 | S075 |
+| MG-187 | S021, S043, S044, S045, S051, S053, S054 |
+| MG-188 | S008, S014 |
+| MG-189 | S004, S005 |
+| MG-190 | S019, S021 |
+| MG-191 | S060 |
+| MG-192 | S030, S032, S033 |
+| MG-193 | S049, S050 |
+| MG-194 | S075 |
+| MG-195 | S079, S085 |
+| MG-196 | S075, S076 |
+| MG-197 | S075 |
+| MG-198 | S075, S076 |
+| MG-199 | S069, S075, S077 |
+| MG-200 | S075 |
+| MG-201 | S075 |
+| MG-202 | No external source needed: composition state is an internal immutable data model over the existing canonical score. |
+| MG-203 | S043, S044 |
+| MG-204 | S001, S006, S016, S018 |
+| MG-205 | S003, S004, S005, S006 |
+| MG-206 | S008, S014 |
+| MG-207 | S019, S020, S023 |
+| MG-208 | S002, S025 |
+| MG-209 | S021, S086 |
+| MG-210 | S001, S002 |
+| MG-211 | S060, S061 |
+| MG-212 | S026, S027 |
+| MG-213 | S009, S060 |
+| MG-214 | S017, S028, S062 |
+| MG-215 | S018, S020 |
+| MG-216 | S001, S002, S003, S004, S006, S007, S009, S010, S018, S020, S023, S035, S036 |
+| MG-217 | No external source needed: revision specialist proposes typed transactional patches defined by the project (MG-159/MG-194). |
+| MG-218 | S069 |
+| MG-219 | S036, S063 |
+| MG-220 | S071, S074 |
+| MG-221 | No external source needed: composer session UI is internal Qt presentation of session state. |
+| MG-222 | S045, S046, S047, S048 |
+| MG-223 | S062 |
+| MG-224 | S003, S004, S017 |
+| MG-225 | S003, S004, S005, S006, S018 |
+| MG-226 | S002, S014, S048 |
+| MG-227 | S007, S008, S014, S017 |
+| MG-228 | S007, S008, S011, S012, S015, S016 |
+| MG-229 | S001, S002 |
+| MG-230 | S001 |
+| MG-231 | S019, S021 |
+| MG-232 | S020, S021, S025 |
+| MG-233 | S021, S086 |
+| MG-234 | S002, S025 |
+| MG-235 | S060, S061 |
+| MG-236 | S021, S058 |
+| MG-237 | S021, S058, S064 |
+| MG-238 | S052, S055, S056, S057, S088, S089, S090, S091, S092, S093, S094 |
+| MG-239 | S054, S056, S057, S095, S096, S097, S098, S099, S100 |
+| MG-240 | S053, S101, S102, S103, S104, S105 |
+| MG-241 | S045, S046, S052, S055, S106, S107, S108, S109 |
+| MG-242 | S055, S057 |
+| MG-243 | S021, S058, S059 |
+| MG-244 | S009, S011, S017, S053, S058, S059, S062 |
+| MG-245 | S003, S007, S009, S010, S011, S062 |
+| MG-246 | S048, S060, S061 |
+| MG-247 | S060, S061 |
+| MG-248 | S026, S027 |
+| MG-249 | S060 |
+| MG-250 | S018, S020 |
+| MG-251 | S017, S060 |
+| MG-252 | S043, S044, S051, S064 |
+| MG-253 | S032, S063 |
+| MG-254 | S043, S044 |
+| MG-255 | S043, S044, S051, S054, S063 |
+| MG-256 | No external source needed: generator UX exposes the project's registry in GUI/CLI. |
+| MG-257 | S030, S031 |
+| MG-258 | S006, S012, S013, S015, S016, S018, S030, S031 |
+| MG-259 | S004, S005, S006, S031 |
+| MG-260 | S008, S010, S012, S013, S015, S016 |
+| MG-261 | S001, S002, S014, S016 |
+| MG-262 | S007, S008, S009, S010, S011, S012, S013 |
+| MG-263 | S019, S022, S023, S030, S031 |
+| MG-264 | S024, S025 |
+| MG-265 | S030, S031, S061 |
+| MG-266 | S011, S013, S017, S028, S029 |
+| MG-267 | S011, S017 |
+| MG-268 | S026, S027 |
+| MG-269 | S028, S029, S037, S038 |
+| MG-270 | S046 |
+| MG-271 | S068 |
+| MG-272 | S023 |
+| MG-273 | S020, S022, S042, S110 |
+| MG-274 | S020, S039, S111 |
+| MG-275 | S019, S022, S029, S030, S031, S032 |
+| MG-276 | S010, S028, S032 |
+| MG-277 | S049, S050 |
+| MG-278 | S049, S050 |
+| MG-279 | S050, S063 |
+| MG-280 | S011, S047, S048 |
+| MG-281 | S049, S062, S063 |
+| MG-282 | S049, S050 |
+| MG-283 | S036, S039 |
+| MG-284 | S024, S034, S037, S038, S040, S041 |
+| MG-285 | S024, S025, S034, S035, S039, S040, S041, S087 |
+| MG-286 | S032, S039, S041 |
+| MG-287 | S022, S033, S036, S040, S042, S087 |
+| MG-288 | No external source needed: musical regression library is built from the project's own original fixtures. |
+| MG-289 | No external source needed: performance profiling measures the project's own binaries on the owner's host. |
+| MG-290 | S033, S063 |
+| MG-291 | S033, S041, S042 |
+| MG-292 | S072, S074 |
+| MG-293 | No external source needed: composer workbench is internal UI integration of existing features. |
+| MG-294 | S037, S038, S086 |
+| MG-295 | S079, S085, S086 |
+| MG-296 | No external source needed: VisualCore/projectM interchange extends the project's own visual-event export; any external format must be researched when that optional feature is scheduled. |
+| MG-297 | No external source needed: offline release regression reruns the project's own test suites. |
+| MG-298 | S066 |
+| MG-299 | S045, S064, S073, S075, S079, S082 |
+| MG-300 | No external source needed: documentation and samples are original project material (no copied songs). |
+| MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |
+
+## Excluded candidates (not counted)
+
+| Candidate | Reason |
+|---|---|
+| Pearce (2005) PhD thesis, City University London | Not located in this pass; Pearce 2018 (S006) used instead. |
+| Pearce & Wiggins (2001) AISB evaluation framework paper | No record of the paper or proceedings pages found. |
+| Horner & Goldberg (1991) GA computer-assisted composition, ICGA | Not searched in time; replaced by S050. |
+| Goodchild & McAdams (2018) Perceptual processes in orchestration (Oxford Handbook) | DOI only in a secondary list; preprint unreadable; S060 used. |
+| Voss & Clarke (1978) JASA 63:258 (1/f music pleasingness) | Not verified; pleasingness claim therefore not made. |
+| Bjorklund SNS timing paper (Euclidean algorithm origin) | Not verified. |
+| Miranda CAMUS cellular automata work | Not verified. |
+| MCP revision 2025-11-25 (legacy) pages | Not fetched separately; must be fetched before implementing legacy initialize fallback (MG-182). |
+| Anthropic Usage Policy and privacy.claude.com retention articles | Linked from S072 but not fetched. |
+| SMF RP-001 and GM1 technical content | Requires downloading MIDI Association PDFs (owner action); only pages S085/S086 verified. |
+| Initial survey R10: Recent advances in music generation (Artif. Intell. Review 2026) | Not re-verified in the MG-140 pass; remains in the initial survey only. |
+| Initial survey R11: Constraining Generative Models survey (IJCAI 2026) | Not re-verified in the MG-140 pass. |
+| Initial survey R12: Pachet research notes page | Not re-verified; primary papers S045/S046 used instead. |
+| Initial survey R19: Briot, Hadjeres & Pachet, Deep Learning Techniques for Music Generation | Not re-verified; out of active scope (no neural training). |
+| Initial survey R20: Empirical study on perception of AI-generated music (CIKM 2022) | Not re-verified in the MG-140 pass. |

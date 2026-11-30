@@ -1,0 +1,70 @@
+Test project C:/GIT/MidiGenesis/build/windows-msvc
+      Start  2: cli.version
+ 1/13 Test  #2: cli.version ......................   Passed    0.02 sec
+      Start  3: cli.usage_exit_code
+ 2/13 Test  #3: cli.usage_exit_code ..............   Passed    0.01 sec
+      Start 31: cli.generate
+ 3/13 Test #31: cli.generate .....................***Failed  Required regular expression not found. Regex=[bars=160
+]  0.01 sec
+midigenesis 0.1.0
+usage:
+  midigenesis --version
+  midigenesis validate <file.mid>
+
+      Start 32: cli.validate_generated
+Failed test dependencies: cli.generate
+ 4/13 Test #32: cli.validate_generated ...........***Not Run   0.00 sec
+      Start 33: cli.analyze
+Failed test dependencies: cli.generate
+ 5/13 Test #33: cli.analyze ......................***Not Run   0.00 sec
+      Start 34: cli.render
+Failed test dependencies: cli.generate
+ 6/13 Test #34: cli.render .......................***Not Run   0.00 sec
+      Start 35: cli.export
+Failed test dependencies: cli.generate
+ 7/13 Test #35: cli.export .......................***Not Run   0.00 sec
+      Start 36: cli.reproduce
+Failed test dependencies: cli.export
+ 8/13 Test #36: cli.reproduce ....................***Not Run   0.00 sec
+      Start 37: cli.catalog
+ 9/13 Test #37: cli.catalog ......................***Failed  Required regular expression not found. Regex=[118 strategies
+]  0.01 sec
+midigenesis 0.1.0
+usage:
+  midigenesis --version
+  midigenesis validate <file.mid>
+
+      Start 38: cli.prompt
+10/13 Test #38: cli.prompt .......................***Failed    0.01 sec
+midigenesis 0.1.0
+usage:
+  midigenesis --version
+  midigenesis validate <file.mid>
+
+      Start 39: cli.batch
+11/13 Test #39: cli.batch ........................***Failed    0.01 sec
+midigenesis 0.1.0
+usage:
+  midigenesis --version
+  midigenesis validate <file.mid>
+
+      Start 40: cli.bad_preset
+12/13 Test #40: cli.bad_preset ...................   Passed    0.01 sec
+      Start 41: cli.missing_file
+13/13 Test #41: cli.missing_file .................   Passed    0.01 sec
+
+31% tests passed, 9 tests failed out of 13
+
+Total Test time (real) =   0.11 sec
+
+The following tests FAILED:
+	 31 - cli.generate (Failed)
+	 32 - cli.validate_generated (Not Run)
+	 33 - cli.analyze (Not Run)
+	 34 - cli.render (Not Run)
+	 35 - cli.export (Not Run)
+	 36 - cli.reproduce (Not Run)
+	 37 - cli.catalog (Failed)
+	 38 - cli.prompt (Failed)
+	 39 - cli.batch (Failed)
+Errors while running CTest

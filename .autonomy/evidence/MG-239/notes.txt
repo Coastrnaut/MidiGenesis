@@ -1,0 +1,33 @@
+MG-239 reaction-diffusion and automata - gate evidence notes
+source revision: ad5729a (feat(mg-239) commit; source_revision in the gate manifest, worktree_dirty false)
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6.11.1 msvc2022_64
+red phase: red-phase-build.log (C1083 missing reaction_automata.h; exit code 1)
+gate run 20261130T130827Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; console in gate-console.log):
+  configure exit 0; debug build exit 0; debug ctest 162/162 pass (test_reaction_automata 3.93 s in Debug)
+  release build exit 0; release ctest 162/162 pass (test_reaction_automata 0.26 s)
+  core configure/build exit 0; core ctest 84/84 pass (Qt-free)
+reference steps (hand-computed, values in test comments): one Gray-Scott update of u = (4096, 2048, 4096),
+  v = (0, 1024, 0) -> u (3686, 2800, 3686), v (102, 855, 102); first excitable wave on 9 cells from cell 4
+  ({4}, {3,5}, {2,6}, {1,7}, {0,8}, then rest); rule 90 x(1) = {2,4}, x(2) = {1,3,5} from {3} on 8 cells; rules 30,
+  150, 110 first generation from one cell; cyclic n = 3 (0,1,2,0,0,2) -> (1,2,0,0,0,0); coupled period 4, coupling 1,
+  phases (0,1,3) -> firings {2}, {0,1}, {2}, {}, {0,1,2}, ..., synchronised (absorption).
+independent implementations: integer Gray-Scott (bit-exact, ring sizes 6/8/12 x all seeds x 16 bars); real-arithmetic
+  Gray-Scott within 0.02 of full scale over 20 updates (0.0097 measured in planning: floor division biases low);
+  closed-form first excitable wave for rings 7, 8, 10, 16; second-order reversibility over 40 generations for rules
+  30/90/110/150 (forward equals an independent first-order rule XOR, backward recovers every generation); cyclic
+  update vs independent rule and "advance by at most one state" (3 n x 20 starts x 30 steps); coupled replay
+  (2 couplings x 30 starts x 64 steps); first Gray-Scott bar sounds for ring sizes 4..16 and every seed cell.
+acceptance: generic rules (span, register, grid, velocity, distinct pitch, <= 4 notes per onset) and each mapping
+  property hold for 5 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, 12-semitone register, no harmony),
+  >= 2 distinct outputs per 5 seeds; matrix: each property fails for the other four and for ca_rule30_rhythm,
+  ca_rule90_texture, ca_rule110_melody, ca_rule184_pulse, life_texture, polyrhythm_layers; typed errors (1 bar,
+  span 11, 1025 bars = 8200 steps, unknown id); locked chords read-only.
+research: S095-S100 added (Crossref bibliographic records; claims limited accordingly); register totals 100;
+  research_check OK. Mirollo-Strogatz synchronisation theorem explicitly NOT claimed for linear integer phases.
+baseline: 118/118 frozen fingerprints unchanged (test); docs/catalog/fixtures.json diff adds only ra_* and the count.
+catalog: 232 -> 237; docs/catalog regenerated with catalog_tool; engines.md, tutorial.md, README.md line 75 -> 237.
+checklists: requirements.md 16/16 (spec quality); automata.md reviewer-owned 0/20 (left for the lead reviewer).
+convergence: T016 appended and done (first Gray-Scott bar sounds for ring sizes 4..16).
+deviation recorded: spec tolerance for the real-arithmetic Gray-Scott reference changed from 0.002 to 0.02 during
+  planning after measuring 0.0097 (before any implementation code; reason in spec US1).
+not done: no mutation run; no listening.

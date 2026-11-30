@@ -1,0 +1,79 @@
+{
+  "schema": "midigenesis.ci-run-evidence",
+  "version": 1,
+  "run_id": 46370442125,
+  "head_sha": "69a7a84c86b8f6be17cff806122faecf50776aae",
+  "workflow": "windows-ci",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/Coastrnaut/MidiGenesis/actions/runs/46370442125",
+  "steps": [
+    {
+      "job": "build-test",
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Run actions/checkout@v4",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Install Qt 6.8 (MSVC x64, cached)",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Configure",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Build Debug",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Test Debug (headless)",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Diagnose test_studio per function (MG-142)",
+      "conclusion": "skipped"
+    },
+    {
+      "job": "build-test",
+      "name": "Build Release",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Test Release (headless)",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Upload test logs",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Post Install Qt 6.8 (MSVC x64, cached)",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Post Run actions/checkout@v4",
+      "conclusion": "success"
+    },
+    {
+      "job": "build-test",
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "raw_sha256": "e3bee3514a84b676b4bade9047bb0304238c01226cf660338752ccfb3182597b",
+  "recorded_by": "scripts/ci_evidence.py"
+}

@@ -1,0 +1,327 @@
+// MG-168: Claude Messages API adapter contract tests. Every exchange is with a 127.0.0.1 mock server whose
+// bodies are hand-written in the shapes documented by the official API reference (verified 2026-11-30, see
+// specs/168-mg-168-claude-messages-api/research.md). No real network call, no real key: the key below is a
+// fake. A real Claude call is MG-181 and is not claimed here.
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QtTest>
+
+#include "../support/mock_http_server.h"
+#include "midigenesis/qt/claude.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::qt;
+using mgtest::MockHttpServer;
+
+namespace {
+const char* kFakeKey = "test-key-not-real-0000";
+
+ClaudeConfig cfgFor(const QString& base, int timeoutMs = 3000) {
+    ClaudeConfig c;
+    c.baseUrl = base;
+    c.model = "claude-test-model";
+    c.timeoutMs = timeoutMs;
+    c.maxTokens = 1024;
+    c.network.mode = NetworkMode::LocalOnly;  // the mock is loopback; the default stays Offline
+    c.credential = [] { return std::optional<QString>(QString::fromLatin1(kFakeKey)); };
+    c.consent = [] { return true; };  // MG-171: these protocol tests opt in explicitly
+    return c;
+}
+QString baseOf(const MockHttpServer& s) { return QString("http://127.0.0.1:%1").arg(s.port()); }
+
+StructuredRequest req() {
+    StructuredRequest r;
+    r.system = "You are a careful music assistant.";
+    r.turns = {{"user", "Suggest a chord."}};
+    r.maxTokens = 200;
+    return r;
+}
+
+QByteArray message(const QJsonArray& content, const QString& stop, const QJsonObject& extra = {}) {
+    QJsonObject o{{"id", "msg_01"}, {"type", "message"}, {"role", "assistant"}, {"model", "claude-test-model"},
+                  {"content", content}, {"stop_reason", stop}, {"stop_sequence", QJsonValue::Null},
+                  {"usage", QJsonObject{{"input_tokens", 25}, {"output_tokens", 9}, {"cache_creation_input_tokens", 3},
+                                        {"cache_read_input_tokens", 4}}}};
+    for (auto it = extra.begin(); it != extra.end(); ++it) o[it.key()] = it.value();
+    return QJsonDocument(o).toJson(QJsonDocument::Compact);
+}
+QJsonObject textBlock(const QString& t) { return {{"type", "text"}, {"text", t}}; }
+
+QByteArray errorBody(const QString& type, const QString& msg, const QString& code = {}) {
+    QJsonObject err{{"type", type}, {"message", msg}};
+    if (!code.isEmpty()) err["details"] = QJsonObject{{"error_code", code}};
+    return QJsonDocument(QJsonObject{{"type", "error"}, {"error", err}, {"request_id", "req_err_1"}}).toJson(QJsonDocument::Compact);
+}
+
+std::vector<std::string> g_failureTexts;  // every failure description seen; checked for the key at the end
+void remember(const StructuredResponse& r) { g_failureTexts.push_back(describeFailure(r.failure)); }
+}  // namespace
+
+class TestClaudeMessages : public QObject {
+    Q_OBJECT
+private slots:
+    void requestContract();
+    void successParsing();
+    void stopReasons();
+    void refusalIsAFailure();
+    void errorTable();
+    void refusalsBeforeAnyConnection();
+    void httpsRuleAtPolicyLevel();
+    void malformedBodies();
+    void redirectTimeoutCancel();
+    void capabilities();
+    void keyNeverInFailureText();
+};
+
+void TestClaudeMessages::requestContract() {
+    MockHttpServer srv;
+    srv.body = message(QJsonArray{textBlock("C major")}, "end_turn");
+    ClaudeMessagesProvider p(cfgFor(baseOf(srv)));
+    auto r = req();
+    JsonObject schema;
+    schema["type"] = Json("object");
+    r.tools.push_back({"suggest_chord", "Suggest one chord", Json(schema), true});
+    r.outputSchema = Json(schema);
+    auto resp = p.send(r);
+    remember(resp);
+    QVERIFY2(resp.ok, describeFailure(resp.failure).c_str());
+    QVERIFY(srv.lastRequest.startsWith("POST /v1/messages HTTP/1.1"));
+    QCOMPARE(srv.lastHeader("anthropic-version"), QByteArray("2026-10-21"));
+    QCOMPARE(QByteArray(kAnthropicApiVersion), QByteArray("2026-10-21"));
+    QCOMPARE(srv.lastHeader("authorization"), QByteArray("Bearer ") + kFakeKey);
+    QVERIFY(srv.lastHeader("x-api-key").isEmpty());
+    QVERIFY(srv.lastHeader("content-type").startsWith("application/json"));
+    const auto body = QJsonDocument::fromJson(srv.lastBody()).object();
+    QCOMPARE(body["model"].toString(), QString("claude-test-model"));
+    QCOMPARE(body["max_tokens"].toInt(), 200);
+    QCOMPARE(body["system"].toString(), QString("You are a careful music assistant."));
+    const auto msg0 = body["messages"].toArray()[0].toObject();
+    QCOMPARE(msg0["role"].toString(), QString("user"));
+    QCOMPARE(msg0["content"].toArray()[0].toObject()["type"].toString(), QString("text"));
+    QCOMPARE(msg0["content"].toArray()[0].toObject()["text"].toString(), QString("Suggest a chord."));
+    const auto tool = body["tools"].toArray()[0].toObject();
+    QCOMPARE(tool["name"].toString(), QString("suggest_chord"));
+    QCOMPARE(tool["description"].toString(), QString("Suggest one chord"));
+    QCOMPARE(tool["input_schema"].toObject()["type"].toString(), QString("object"));
+    QCOMPARE(tool["strict"].toBool(), true);
+    QCOMPARE(body["output_config"].toObject()["format"].toObject()["type"].toString(), QString("json_schema"));
+    QCOMPARE(body["output_config"].toObject()["format"].toObject()["schema"].toObject()["type"].toString(), QString("object"));
+    for (const char* banned : {"temperature", "top_p", "top_k", "stream"}) QVERIFY2(!body.contains(banned), banned);
+    // The selected model is always the configured one; there is no built-in default.
+    QVERIFY(ClaudeConfig().model.isEmpty());
+}
+
+void TestClaudeMessages::successParsing() {
+    MockHttpServer srv;
+    QJsonObject tool{{"type", "tool_use"}, {"id", "toolu_01"}, {"name", "suggest_chord"}, {"input", QJsonObject{{"root", "C"}, {"quality", "maj7"}}}};
+    QJsonObject thinking{{"type", "thinking"}, {"thinking", ""}, {"signature", "sig"}};
+    srv.body = message(QJsonArray{thinking, textBlock("Try "), textBlock("Cmaj7."), tool}, "tool_use");
+    srv.extraHeaders = "request-id: req_header_42\r\n";
+    ClaudeMessagesProvider p(cfgFor(baseOf(srv)));
+    auto r = p.send(req());
+    remember(r);
+    QVERIFY2(r.ok, describeFailure(r.failure).c_str());
+    QCOMPARE(r.text, std::string("Try Cmaj7."));
+    QCOMPARE(r.toolCalls.size(), std::size_t(1));
+    QCOMPARE(r.toolCalls[0].id, std::string("toolu_01"));
+    QCOMPARE(r.toolCalls[0].name, std::string("suggest_chord"));
+    QCOMPARE(r.toolCalls[0].input["quality"].asString(), std::string("maj7"));
+    QCOMPARE(r.stopReason, StopReason::ToolUse);
+    QVERIFY(r.usage.reported);
+    QCOMPARE(r.usage.inputTokens, std::int64_t(25));
+    QCOMPARE(r.usage.outputTokens, std::int64_t(9));
+    QCOMPARE(r.usage.cacheCreationInputTokens, std::int64_t(3));
+    QCOMPARE(r.usage.cacheReadInputTokens, std::int64_t(4));
+    QCOMPARE(r.model, std::string("claude-test-model"));
+    QCOMPARE(r.requestId, std::string("req_header_42"));
+    QCOMPARE(r.providerKind, ProviderKind::Claude);
+    QVERIFY(!r.isMock);
+}
+
+void TestClaudeMessages::stopReasons() {
+    struct Row { const char* raw; StopReason expected; };
+    const Row rows[] = {{"end_turn", StopReason::EndTurn},       {"max_tokens", StopReason::MaxTokens},
+                        {"stop_sequence", StopReason::StopSequence}, {"tool_use", StopReason::ToolUse},
+                        {"pause_turn", StopReason::PauseTurn},     {"model_context_window_exceeded", StopReason::ContextWindowExceeded},
+                        {"a_future_reason", StopReason::Unknown}};
+    for (const auto& row : rows) {
+        auto r = parseMessagesResponse(message(QJsonArray{textBlock("x")}, row.raw));
+        QVERIFY2(r.ok, row.raw);
+        QCOMPARE(r.stopReason, row.expected);
+        QCOMPARE(r.stopReasonRaw, std::string(row.raw));
+    }
+}
+
+void TestClaudeMessages::refusalIsAFailure() {
+    QJsonObject details{{"type", "refusal"}, {"category", "cyber"}, {"explanation", "declined"}};
+    auto r = parseMessagesResponse(message(QJsonArray{textBlock("partial")}, "refusal", QJsonObject{{"stop_details", details}}));
+    remember(r);
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.kind, FailureKind::Refusal);
+    QVERIFY(!r.failure.retryable);
+    QCOMPARE(r.stopReason, StopReason::Refusal);
+    QVERIFY(r.text.empty());
+    QVERIFY(r.failure.message.find("cyber") != std::string::npos);
+}
+
+void TestClaudeMessages::errorTable() {
+    struct Row { int status; QString type; QString code; QByteArray headers; FailureKind kind; bool retry; int retryAfterMs; bool jsonBody; };
+    const QList<Row> rows = {
+        {400, "invalid_request_error", {}, {}, FailureKind::InvalidRequest, false, -1, true},
+        {401, "authentication_error", {}, {}, FailureKind::Authentication, false, -1, true},
+        {402, "billing_error", {}, {}, FailureKind::SpendLimit, false, -1, true},
+        {403, "permission_error", {}, {}, FailureKind::Permission, false, -1, true},
+        {404, "not_found_error", {}, {}, FailureKind::NotFound, false, -1, true},
+        {413, "request_too_large", {}, {}, FailureKind::InvalidRequest, false, -1, true},
+        {429, "rate_limit_error", {}, "retry-after: 7\r\n", FailureKind::RateLimited, true, 7000, true},
+        {429, "rate_limit_error", "enforced_spend_limit_reached", {}, FailureKind::SpendLimit, false, -1, true},
+        {500, "api_error", {}, {}, FailureKind::ServerError, true, -1, true},
+        {500, "api_error", {}, "x-should-retry: false\r\n", FailureKind::ServerError, false, -1, true},
+        {504, "timeout_error", {}, {}, FailureKind::Timeout, true, -1, true},
+        {529, "overloaded_error", {}, {}, FailureKind::Overloaded, true, -1, true},
+        {503, {}, {}, {}, FailureKind::ServerError, true, -1, false},
+    };
+    for (const auto& row : rows) {
+        MockHttpServer srv;
+        srv.status = row.status;
+        srv.reason = "ERR";
+        srv.extraHeaders = row.headers;
+        srv.body = row.jsonBody ? errorBody(row.type, "mock error message", row.code) : QByteArray("<html>gateway</html>");
+        ClaudeMessagesProvider p(cfgFor(baseOf(srv)));
+        auto r = p.send(req());
+        remember(r);
+        const QByteArray label = QByteArray::number(row.status) + " " + row.type.toUtf8() + " " + row.code.toUtf8();
+        QVERIFY2(!r.ok, label.constData());
+        QVERIFY2(r.failure.kind == row.kind, (label + " kind " + QByteArray::fromStdString(failureKindName(r.failure.kind))).constData());
+        QVERIFY2(r.failure.retryable == row.retry, label.constData());
+        QCOMPARE(r.failure.retryAfterMs, row.retryAfterMs);
+        QCOMPARE(r.failure.httpStatus, row.status);
+        if (row.jsonBody) {
+            QCOMPARE(r.requestId, std::string("req_err_1"));
+            QVERIFY(r.failure.message.find(row.type.toStdString()) != std::string::npos);
+        }
+    }
+}
+
+void TestClaudeMessages::refusalsBeforeAnyConnection() {
+    MockHttpServer srv;
+    srv.body = message(QJsonArray{textBlock("x")}, "end_turn");
+    auto expect = [&](ClaudeConfig c, FailureKind k) {
+        ClaudeMessagesProvider p(std::move(c));
+        auto r = p.send(req());
+        remember(r);
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.kind, k);
+    };
+    auto offline = cfgFor(baseOf(srv));
+    offline.network = NetworkSettings{};  // default: Offline
+    expect(offline, FailureKind::Offline);
+    auto noKey = cfgFor(baseOf(srv));
+    noKey.credential = [] { return std::optional<QString>(); };
+    expect(noKey, FailureKind::CredentialMissing);
+    auto blankKey = cfgFor(baseOf(srv));
+    blankKey.credential = [] { return std::optional<QString>(QString("   ")); };
+    expect(blankKey, FailureKind::CredentialMissing);
+    auto nullSource = cfgFor(baseOf(srv));
+    nullSource.credential = nullptr;
+    expect(nullSource, FailureKind::CredentialMissing);
+    auto noModel = cfgFor(baseOf(srv));
+    noModel.model.clear();
+    expect(noModel, FailureKind::InvalidRequest);
+    ClaudeConfig official;  // official base, approved-remote but nothing allowlisted
+    official.model = "claude-test-model";
+    official.network.mode = NetworkMode::ApprovedRemote;
+    official.credential = [] { return std::optional<QString>(QString::fromLatin1(kFakeKey)); };
+    expect(official, FailureKind::PolicyRefused);
+    QTest::qWait(200);
+    QCOMPARE(srv.connections, 0);
+}
+
+void TestClaudeMessages::httpsRuleAtPolicyLevel() {
+    NetworkSettings s;
+    s.mode = NetworkMode::ApprovedRemote;
+    s.allowlist = knownProviderEntries();
+    QVERIFY(evaluateEndpoint(QString(kAnthropicApiBase) + "/v1/messages", s).allowed);
+    const auto plain = evaluateEndpoint("http://api.anthropic.com/v1/messages", s);
+    QVERIFY(!plain.allowed);
+    QCOMPARE(plain.code, QString("net.scheme"));
+    QVERIFY(!evaluateEndpoint("https://api.anthropic.com.evil.example/v1/messages", s).allowed);
+}
+
+void TestClaudeMessages::malformedBodies() {
+    const QList<QByteArray> bodies = {
+        "not json",
+        R"({"type":"error_like","content":[]})",
+        R"({"type":"message","role":"assistant","stop_reason":"end_turn"})",
+        message(QJsonArray{QJsonObject{{"type", "tool_use"}, {"name", "x"}, {"input", QJsonObject{}}}}, "tool_use"),
+        message(QJsonArray{QJsonObject{{"type", "tool_use"}, {"id", "t"}, {"name", "x"}, {"input", "str"}}}, "tool_use"),
+    };
+    for (const auto& b : bodies) {
+        MockHttpServer srv;
+        srv.body = b;
+        ClaudeMessagesProvider p(cfgFor(baseOf(srv)));
+        auto r = p.send(req());
+        remember(r);
+        QVERIFY2(!r.ok, b.left(60).constData());
+        QCOMPARE(r.failure.kind, FailureKind::MalformedResponse);
+    }
+}
+
+void TestClaudeMessages::redirectTimeoutCancel() {
+    MockHttpServer target;
+    target.body = message(QJsonArray{textBlock("x")}, "end_turn");
+    MockHttpServer redirecting;
+    redirecting.status = 307;
+    redirecting.reason = "Temporary Redirect";
+    redirecting.extraHeaders = "Location: " + baseOf(target).toUtf8() + "/v1/messages\r\n";
+    ClaudeMessagesProvider p(cfgFor(baseOf(redirecting)));
+    auto r = p.send(req());
+    remember(r);
+    QCOMPARE(r.failure.kind, FailureKind::PolicyRefused);
+    QCOMPARE(r.failure.code, std::string("net.redirect"));
+    MockHttpServer silent;
+    silent.silent = true;
+    ClaudeMessagesProvider slow(cfgFor(baseOf(silent), 300));
+    auto rt = slow.send(req());
+    remember(rt);
+    QCOMPARE(rt.failure.kind, FailureKind::Timeout);
+    ClaudeMessagesProvider c(cfgFor(baseOf(silent), 10000));
+    c.cancel();
+    auto rc = c.send(req());
+    remember(rc);
+    QCOMPARE(rc.failure.kind, FailureKind::Cancelled);
+    QTest::qWait(200);
+    QCOMPARE(target.connections, 0);
+}
+
+void TestClaudeMessages::capabilities() {
+    ClaudeMessagesProvider p(cfgFor("http://127.0.0.1:1"));
+    const auto c = p.capabilities();
+    QCOMPARE(c.kind, ProviderKind::Claude);
+    QVERIFY(c.remote && c.requiresCredential && c.requiresConsent && c.toolUse && c.structuredOutput && c.systemPrompt);
+    QCOMPARE(c.maxOutputTokens, 1024);
+    QCOMPARE(p.name(), std::string("claude@127.0.0.1:1"));
+    QVERIFY(!p.isMock());
+}
+
+void TestClaudeMessages::keyNeverInFailureText() {
+    // A buggy or hostile server echoes the key in its error message and request id.
+    MockHttpServer echo;
+    echo.status = 401;
+    echo.reason = "Unauthorized";
+    echo.extraHeaders = QByteArray("request-id: req_") + kFakeKey + "\r\n";
+    echo.body = errorBody("authentication_error", QString("bad key ") + kFakeKey);
+    ClaudeMessagesProvider p(cfgFor(baseOf(echo)));
+    auto r = p.send(req());
+    remember(r);
+    QCOMPARE(r.failure.kind, FailureKind::Authentication);
+    QVERIFY(r.failure.message.find("[REDACTED]") != std::string::npos);
+    QVERIFY(r.requestId.find(kFakeKey) == std::string::npos);
+    QVERIFY(g_failureTexts.size() >= 20);
+    for (const auto& t : g_failureTexts) QVERIFY2(t.find(kFakeKey) == std::string::npos, t.c_str());
+}
+
+QTEST_GUILESS_MAIN(TestClaudeMessages)
+#include "test_claude_messages.moc"

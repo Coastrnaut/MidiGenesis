@@ -1,0 +1,6 @@
+﻿# rev a087072d4276fcf9510d084221fa1e274321ad35
+# cmd: python -I scripts/research_check.py
+categories: algorithmic=13, api-spec=10, cognition=9, evaluation=12, format-spec=3, legal-license=3, math-stochastic=6, mir-features=5, orchestration=2, protocol=2, rhythm=9, security=5, theory=7
+verification: abstract=30, bibliographic record=25, full text=4, official page=25, publisher page=2
+OK: 86 sources, 165/165 features covered (139 by source, 26 by rationale)
+# exit: 0

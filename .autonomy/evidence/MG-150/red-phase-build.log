@@ -1,0 +1,25 @@
+﻿# MG-150 red phase: semantic.h + tests + fixtures written, src/mgl/semantic.cpp absent
+# source revision: 422697424012c8e9c7396891b04693aacfb5f225 (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_semantic mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (2.4s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_semantic
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_semantic.cpp
+  Generating Code...
+test_mgl_semantic.obj : error LNK2019: unresolved external symbol "struct mg::mgl::SemanticResult __cdecl mg::mgl::validateSemantics(struct mg::mgl::Document const &,struct mg::mgl::SemanticOptions const &)" (?validateSemantics@mgl@mg@@YA?AUSemanticResult@12@AEBUDocument@12@AEBUSemanticOptions@12@@Z) referenced in function "private: void __cdecl TestMglSemantic::validFixturesHaveNoErrors(void)" (?validFixturesHaveNoErrors@TestMglSemantic@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_semantic.vcxproj]
+test_mgl_semantic.obj : error LNK2019: unresolved external symbol "class mg::Result<int> __cdecl mg::mgl::pitchToMidi(class std::basic_string_view<char,struct std::char_traits<char> >)" (?pitchToMidi@mgl@mg@@YA?AV?$Result@H@2@V?$basic_string_view@DU?$char_traits@D@std@@@std@@@Z) referenced in function "private: void __cdecl TestMglSemantic::pitchToMidiTable(void)" (?pitchToMidiTable@TestMglSemantic@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_semantic.vcxproj]
+test_mgl_semantic.obj : error LNK2019: unresolved external symbol "class std::optional<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > __cdecl mg::mgl::nearestName(class std::basic_string_view<char,struct std::char_traits<char> >,class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > const &)" (?nearestName@mgl@mg@@YA?AV?$optional@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@V?$basic_string_view@DU?$char_traits@D@std@@@4@AEBV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@4@@Z) referenced in function "private: void __cdecl TestMglSemantic::suggestionsAreActionable(void)" (?suggestionsAreActionable@TestMglSemantic@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_semantic.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Debug\test_mgl_semantic.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_semantic.vcxproj]
+# exit code: 1

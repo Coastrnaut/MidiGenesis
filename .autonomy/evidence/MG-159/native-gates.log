@@ -1,0 +1,9 @@
+# MG-159 native gates  utc=2026-11-30T09:32:05Z  base_revision=1338da31f9860d4785980fd98244524531bd306e (working tree includes the feature changes)  run=20261130T092553Z
+configure exit=0 sha256=a280ef7efec8feb2fb3a70a2aa2eebfd2f85c587488f0c2001b19feaabe769ca 
+build-debug exit=0 sha256=50af19741df370afb09f6d82283850c929220691705aac00701e9bff52b926cf 
+test-debug exit=0 sha256=d5e7e3d2bd2f8909237b510a633791c99979a3d23365f73d586960e6a16ee1fb 100% tests passed out of 110
+build-release exit=0 sha256=b0cb90eb740f1e8b4b0551dca90cf15367ca8409a3a8419cc006d23f9a247ca7 
+test-release exit=0 sha256=691456309494d7c7064ecbc341a5e243630c0af27708116afba6d3cd5cfaa5d7 100% tests passed out of 110
+core-configure exit=0 sha256=6ec74a9a0a4c41f259cc634854b528b991a33ca6ae090e22c387b88f6056c3a5 
+core-build exit=0 sha256=09a682a9f6233d63a0f8e51ba099aab2e20a3b413eba6947457b87c73c081d7e 
+core-test exit=0 sha256=e736740a8d4d36a380218d9ed87fc3ffd3c5229a29d13d8befd50093f38eb238 100% tests passed out of 48

@@ -1,0 +1,4 @@
+﻿# python -I scripts/sbom.py (repository source only)
+SBOM .autonomy\evidence\MG-133\source.spdx.json: 9 packages, 88 files, 0 unresolved
+No unresolved items: every inventoried file maps to a license rule. License facts only; this does not clear notice/source-offer obligations (see docs/licenses/review-register.md).
+exit code: 0

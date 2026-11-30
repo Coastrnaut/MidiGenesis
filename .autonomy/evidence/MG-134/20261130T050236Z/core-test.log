@@ -1,0 +1,57 @@
+Test project C:/GIT/MidiGenesis/build/windows-msvc-core
+      Start  1: core.standalone
+ 1/27 Test  #1: core.standalone ..................   Passed    0.02 sec
+      Start  2: cli.version
+ 2/27 Test  #2: cli.version ......................   Passed    0.02 sec
+      Start  3: cli.usage_exit_code
+ 3/27 Test  #3: cli.usage_exit_code ..............   Passed    0.00 sec
+      Start  4: policy.qt_abi
+ 4/27 Test  #4: policy.qt_abi ....................   Passed    0.01 sec
+      Start  5: policy.repo_hygiene
+ 5/27 Test  #5: policy.repo_hygiene ..............   Passed    0.63 sec
+      Start  6: governance.ledger_validator
+ 6/27 Test  #6: governance.ledger_validator ......   Passed    2.00 sec
+      Start  8: governance.sbom
+ 8/27 Test  #8: governance.sbom ..................   Passed    1.83 sec
+      Start  9: oracle.rng_reference
+ 9/27 Test  #9: oracle.rng_reference .............   Passed    0.02 sec
+      Start 10: cli.generate
+10/27 Test #10: cli.generate .....................   Passed    0.19 sec
+      Start 11: cli.validate_generated
+11/27 Test #11: cli.validate_generated ...........   Passed    0.06 sec
+      Start 12: cli.analyze
+12/27 Test #12: cli.analyze ......................   Passed    0.19 sec
+      Start 13: cli.render
+13/27 Test #13: cli.render .......................   Passed    9.79 sec
+      Start 14: cli.export
+14/27 Test #14: cli.export .......................   Passed   11.41 sec
+      Start 15: cli.reproduce
+15/27 Test #15: cli.reproduce ....................   Passed    0.14 sec
+      Start 16: cli.catalog
+16/27 Test #16: cli.catalog ......................   Passed    0.01 sec
+      Start 17: cli.prompt
+17/27 Test #17: cli.prompt .......................   Passed    0.02 sec
+      Start 18: cli.batch
+18/27 Test #18: cli.batch ........................   Passed    0.13 sec
+      Start 19: cli.bad_preset
+19/27 Test #19: cli.bad_preset ...................   Passed    0.01 sec
+      Start 20: cli.missing_file
+20/27 Test #20: cli.missing_file .................   Passed    0.01 sec
+      Start 21: cli.campaign_clean
+21/27 Test #21: cli.campaign_clean ...............   Passed    0.01 sec
+      Start 22: cli.campaign_interrupted
+22/27 Test #22: cli.campaign_interrupted .........   Passed    0.08 sec
+      Start 23: cli.campaign_resume
+23/27 Test #23: cli.campaign_resume ..............   Passed    0.09 sec
+      Start 24: cli.campaign_resume_missing
+24/27 Test #24: cli.campaign_resume_missing ......   Passed    0.01 sec
+      Start 25: oracle.cli_bundle
+25/27 Test #25: oracle.cli_bundle ................   Passed    0.10 sec
+      Start 26: e2e.reference_song
+26/27 Test #26: e2e.reference_song ...............   Passed    0.05 sec
+      Start 27: oracle.visual_fixture
+27/27 Test #27: oracle.visual_fixture ............   Passed    0.05 sec
+
+100% tests passed out of 27
+
+Total Test time (real) =  27.51 sec

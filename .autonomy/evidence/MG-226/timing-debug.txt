@@ -1,0 +1,13 @@
+********* Start testing of TestVoiceLeading *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) debug build; by MSVC 2022), windows 11
+PASS   : TestVoiceLeading::initTestCase()
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_shortest_path: 1 ms
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_assignment_motion: 6 ms
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_common_tone: 10 ms
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_contrary_outer: 3 ms
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_register_aware: 2 ms
+QINFO  : TestVoiceLeading::timingOnCatalogFixture() timing vl_spacing_targets: 2 ms
+PASS   : TestVoiceLeading::timingOnCatalogFixture()
+PASS   : TestVoiceLeading::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 34ms
+********* Finished testing of TestVoiceLeading *********

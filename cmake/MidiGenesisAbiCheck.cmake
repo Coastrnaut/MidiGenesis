@@ -1,0 +1,15 @@
+# Qt kit ABI policy (MG-002, MG-003). Usable from configure and from `cmake -P` tests.
+# mg_check_qt_abi(<prefix> <qt-version> <result-var>) sets result to "OK", "WARN:<msg>" or "FAIL:<msg>".
+function(mg_check_qt_abi prefix version out)
+    set(_r "OK")
+    if(version VERSION_LESS 6.5)
+        set(_r "FAIL:Qt ${version} is older than the required 6.5")
+    elseif(prefix MATCHES "[Mm]in[Gg][Ww]|llvm-mingw")
+        set(_r "FAIL:MinGW Qt kit '${prefix}' is ABI-incompatible with MSVC")
+    elseif(prefix MATCHES "msvc20[0-9][0-9](/|$)" OR prefix MATCHES "_32$|win32")
+        set(_r "FAIL:32-bit Qt kit '${prefix}' is not supported (x64 required)")
+    elseif(NOT prefix MATCHES "msvc20[0-9][0-9]_64")
+        set(_r "WARN:Qt kit '${prefix}' is not a standard msvc20xx_64 kit; verify ABI")
+    endif()
+    set(${out} "${_r}" PARENT_SCOPE)
+endfunction()

@@ -1,0 +1,26 @@
+﻿# MG-157 red phase: compiler.h + test_mgl_compiler.cpp + fixtures (tests/fixtures/mgl/compile/) + mgl_check step written; src/mgl/compiler.cpp absent
+# source revision: b0efbd8be7e20243ae5c7809353f0d5c720e039b (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_compiler mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (5.4s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d2d4b6b5aacb7bc/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d2d4b6b5aacb7bc/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_compiler
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d2d4b6b5aacb7bc/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d2d4b6b5aacb7bc/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_compiler.cpp
+  Generating Code...
+test_mgl_compiler.obj : error LNK2019: unresolved external symbol "public: struct mg::mgl::SourceMapEntry const * __cdecl mg::mgl::SourceMap::forNote(unsigned __int64)const " (?forNote@SourceMap@mgl@mg@@QEBAPEBUSourceMapEntry@23@_K@Z) referenced in function "void __cdecl `anonymous namespace'::checkSourceMap(struct mg::mgl::CompileResult const &,struct mg::mgl::Document const &)" (?checkSourceMap@?A0x5fa27c8b@@YAXAEBUCompileResult@mgl@mg@@AEBUDocument@34@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\tests\test_mgl_compiler.vcxproj]
+test_mgl_compiler.obj : error LNK2019: unresolved external symbol "struct mg::mgl::CompileResult __cdecl mg::mgl::compile(struct mg::mgl::Document const &,struct mg::mgl::CompileOptions const &)" (?compile@mgl@mg@@YA?AUCompileResult@12@AEBUDocument@12@AEBUCompileOptions@12@@Z) referenced in function "struct mg::mgl::CompileResult __cdecl `anonymous namespace'::compileOk(struct mg::mgl::Document const &,unsigned __int64,struct mg::Composition const *)" (?compileOk@?A0x5fa27c8b@@YA?AUCompileResult@mgl@mg@@AEBUDocument@34@_KPEBUComposition@4@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\tests\test_mgl_compiler.vcxproj]
+test_mgl_compiler.obj : error LNK2019: unresolved external symbol "struct mg::mgl::RequestProjection __cdecl mg::mgl::toComposeRequest(struct mg::mgl::Document const &,unsigned __int64)" (?toComposeRequest@mgl@mg@@YA?AURequestProjection@12@AEBUDocument@12@_K@Z) referenced in function "private: void __cdecl TestMglCompiler::requestProjection(void)" (?requestProjection@TestMglCompiler@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\tests\test_mgl_compiler.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\Debug\test_mgl_compiler.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\tests\test_mgl_compiler.vcxproj]
+# exit=1

@@ -1,0 +1,28 @@
+﻿# MG-171 red phase: consent tests written before consent.h and consentdialog.h exist. HEAD 7337c9dc29cb35312da0be9a2fc1442bdba5ae27
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (5.1s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ffdc374208595e2/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ffdc374208595e2\build\windows-msvc\Debug\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ffdc374208595e2\build\windows-msvc\Debug\sample_extension.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ffdc374208595e2\build\windows-msvc\Debug\adversarial_worker.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ffdc374208595e2\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ffdc374208595e2\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ffdc374208595e2/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_consent
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ffdc374208595e2/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ffdc374208595e2/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_consent.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ffdc374208595e2\tests\qt\test_consent.cpp(9,1): error C1083: Cannot open include file: 'midigenesis/qt/consent.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ffdc374208595e2\build\windows-msvc\tests\test_consent.vcxproj]
+  Generating Code...
+exit code: 1

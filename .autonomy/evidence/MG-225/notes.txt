@@ -1,0 +1,12 @@
+﻿MG-225 melodic expectation - gate evidence notes
+base revision: a223b15d956aec2c9f2a6322c297203eb3075eea (MG-224 committed; MG-225 committed as feat(mg-225))
+host: Windows; MSVC + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing melodic_expectation.h)
+debug: debug-build.log exit 0; debug-ctest.log 61/62 pass
+release: release-build.log exit 0; release-ctest.log 61/62 pass
+core (Qt-free): core-ctest.log 30/30 pass
+independent review: independent-review.md (separate reviewer agent, read-only; agent review, not human); 4 SHOULD-FIX fixed, notes dispositioned; no originality findings
+implementation findings: realisation threshold 0.6 alone also matched beam_search_melody, so the IR variant adds a no-three-repeats rule and a measured mean target 0.77 (beam ~0.75); controlled surprise needed resolvable-surprise checks in a one-octave register
+only failure: test_studio modelManagerNoNetworkAndGating asserts engineCount()==118 (tests/gui/test_studio.cpp:316); actual 150. Out of write scope; not masked.
+baseline: 118/118 frozen fingerprints unchanged; MG-222..224 fixtures unchanged (catalog diff adds entries only)
+checklists: requirements.md 16/16; expectation.md reviewer-owned 0/15 reviewed (autonomous run)

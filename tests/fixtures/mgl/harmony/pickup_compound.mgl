@@ -1,0 +1,9 @@
+MGL 1
+// MG-152 fixture: pickup in 6/8, a harmony shorter than its section (cycles), a secondary dominant, two harmonies.
+PICKUP 1/8
+KEY G_MAJOR
+METER 6/8
+SECTION A 4 BARS
+SECTION B 2 BARS { HARMONY tail }
+HARMONY main { I | V7/V | V ; LOCK BAR 1; CADENCE HALF }
+HARMONY tail { IV | I ; CADENCE PLAGAL }

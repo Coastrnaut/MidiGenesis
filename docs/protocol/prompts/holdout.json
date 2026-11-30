@@ -1,0 +1,87 @@
+{
+  "schema": "midigenesis.prompts",
+  "set": "holdout",
+  "note": "Original prompts written for MidiGenesis (MG-145); no lyrics, artist names or song titles.",
+  "prompts": [
+    {
+      "id": "P031",
+      "text": "A brooding nocturne in C-sharp minor with wide left-hand arpeggios",
+      "hints": {
+        "genre": "romantic",
+        "tempo": 58
+      }
+    },
+    {
+      "id": "P032",
+      "text": "Energetic drum and bass break in F minor with a deep sub-bass line",
+      "hints": {
+        "genre": "dnb",
+        "tempo": 172
+      }
+    },
+    {
+      "id": "P033",
+      "text": "Country two-step in A major with twangy lead and shuffle rhythm",
+      "hints": {
+        "genre": "country",
+        "tempo": 108
+      }
+    },
+    {
+      "id": "P034",
+      "text": "Mysterious puzzle-game theme in D dorian with pizzicato and celesta",
+      "hints": {
+        "genre": "game",
+        "tempo": 98
+      }
+    },
+    {
+      "id": "P035",
+      "text": "Triumphant orchestral finale in C major that recalls the opening motif",
+      "hints": {
+        "genre": "cinematic",
+        "tempo": 112
+      }
+    },
+    {
+      "id": "P036",
+      "text": "Smooth neo-soul groove in B-flat with extended chords and laid-back drums",
+      "hints": {
+        "genre": "soul",
+        "tempo": 78
+      }
+    },
+    {
+      "id": "P037",
+      "text": "A rainy-day piano miniature in G minor with a short coda in major",
+      "hints": {
+        "genre": "piano",
+        "tempo": 74
+      }
+    },
+    {
+      "id": "P038",
+      "text": "Bright ska upbeat in E-flat with horn stabs on the offbeats",
+      "hints": {
+        "genre": "ska",
+        "tempo": 150
+      }
+    },
+    {
+      "id": "P039",
+      "text": "Meditative modal drone in A aeolian with slow hand-drum pulse",
+      "hints": {
+        "genre": "meditative",
+        "tempo": 64
+      }
+    },
+    {
+      "id": "P040",
+      "text": "A playful march in F major for woodwinds with a contrasting trio section",
+      "hints": {
+        "genre": "march",
+        "tempo": 116
+      }
+    }
+  ]
+}

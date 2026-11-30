@@ -1,0 +1,20 @@
+[
+  {"name": "ppq_out_of_range", "input": "PPQ 10", "expect": ["mgl.time.ppq@/ppq"]},
+  {"name": "ppq_indivisible", "input": "PPQ 25\nMETER 3/8", "expect": ["mgl.time.ppq_indivisible@/meters/0/denominator"]},
+  {"name": "meter_at_bar_zero", "input": "METER 4/4 AT BAR 0", "expect": ["mgl.time.meter_bar@/meters/0/bar"]},
+  {"name": "pickup_too_long", "input": "PICKUP 1/1", "expect": ["mgl.time.pickup_too_long@/pickup"]},
+  {"name": "pickup_unrepresentable", "input": "PICKUP 1/8t", "expect": ["mgl.time.pickup_unrepresentable@/pickup"]},
+  {"name": "pickup_inexact", "input": "PPQ 24\nPICKUP 1/128", "expect": ["mgl.time.inexact@/pickup"]},
+  {"name": "bar_out_of_range", "input": "TEMPO 100 AT BAR 1000001", "expect": ["mgl.time.bar_range@/tempos/0/at/bar"]},
+  {"name": "beat_beyond_4_4_bar", "input": "TEMPO 100 AT BAR 3 BEAT 5", "expect": ["mgl.time.beat_out_of_bar@/tempos/0/at/beat"]},
+  {"name": "beat_beyond_3_4_bar", "input": "METER 3/4\nTEMPO 90 AT BAR 2 BEAT 4", "expect": ["mgl.time.beat_out_of_bar@/tempos/0/at/beat"]},
+  {"name": "before_pickup_start", "input": "PICKUP 1/4\nTEMPO 90 AT BAR 0 BEAT 3", "expect": ["mgl.time.before_start@/tempos/0/at"]},
+  {"name": "beat_off_grid", "input": "PPQ 24\nTEMPO 90 AT BAR 2 BEAT 8/7", "expect": ["mgl.time.inexact@/tempos/0/at/beat"]},
+  {"name": "rhythm_off_grid", "input": "PPQ 96\nTHEME T { MOTIF C4; RHYTHM 1/8t5 }", "expect": ["mgl.time.inexact@/themes/0/rhythm/0"]},
+  {"name": "tempo_after_end", "input": "SECTION A 4 BARS\nTEMPO 100 AT BAR 5", "expect": ["mgl.time.beyond_end@/tempos/0/at/bar"]},
+  {"name": "meter_after_end", "input": "SECTION A 8 BARS\nMETER 3/4 AT BAR 9", "expect": ["mgl.time.beyond_end@/meters/0/bar"]},
+  {"name": "meter_denominator_not_pow2", "input": "METER 3/5", "expect": ["mgl.time.meter_range@/meters/0/denominator"]},
+  {"name": "tempo_not_representable", "input": "TEMPO 2", "expect": ["mgl.time.tempo_range@/tempos/0/bpm"]},
+  {"name": "valid_pickup_tempo", "input": "PICKUP 1/4\nTEMPO 90 AT BAR 0 BEAT 4\nTEMPO 120 AT BAR 1", "expect": []},
+  {"name": "valid_mixed", "input": "PPQ 960\nMETER 7/8\nMETER 5/4 AT BAR 3\nTEMPO 100 AT BAR 3 BEAT 9/2\nSECTION A 4 BARS\nTHEME T { MOTIF C4 D4 E4; RHYTHM 1/8t5 1/16t 1/4.. }", "expect": []}
+]

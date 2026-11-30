@@ -1,0 +1,124 @@
+﻿{
+    "feature":  "MG-002",
+    "run_id":  "20261130T022535Z",
+    "source_revision":  "180cb96ef6417fd626e35451e895a65a2199c433",
+    "worktree_dirty":  false,
+    "kind":  "native-windows",
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.26300.0",
+                        "machine":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+                        "cmake":  "cmake version 4.4.0",
+                        "git":  "git version 2.55.0.windows.3",
+                        "powershell":  "5.1.26100.9818"
+                    },
+    "steps":  [
+                  {
+                      "name":  "preflight",
+                      "command":  "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preflight.ps1",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/preflight.log",
+                      "log_sha256":  "a9d7f25d7418258bc586d7f9598c492b23ffedc8968159b9aa0a21769292a1f8",
+                      "duration_s":  1.24,
+                      "finished_utc":  "2026-11-30T02:25:38.1915487Z"
+                  },
+                  {
+                      "name":  "configure",
+                      "command":  "cmake --preset windows-msvc",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/configure.log",
+                      "log_sha256":  "79dc74f796f858e843e072243b13d135ae65525241141416592f14d92204a973",
+                      "duration_s":  6.51,
+                      "finished_utc":  "2026-11-30T02:25:44.7356755Z"
+                  },
+                  {
+                      "name":  "build-debug",
+                      "command":  "cmake --build --preset windows-msvc-debug -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/build-debug.log",
+                      "log_sha256":  "b893c1c6cbca2338031a01abc05bd1d49b78dee5bf5b36faa16cb11a9a9f74a6",
+                      "duration_s":  18.78,
+                      "finished_utc":  "2026-11-30T02:26:03.5156203Z"
+                  },
+                  {
+                      "name":  "test-debug",
+                      "command":  "ctest --preset windows-msvc-debug",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/test-debug.log",
+                      "log_sha256":  "c461de832fc129ef36a43c45fe7c4b05feb710d05921d7fa080ca6d739d2fb46",
+                      "duration_s":  3.62,
+                      "finished_utc":  "2026-11-30T02:26:07.1445973Z"
+                  },
+                  {
+                      "name":  "build-release",
+                      "command":  "cmake --build --preset windows-msvc-release -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/build-release.log",
+                      "log_sha256":  "7e96caacbd53000155a5b43ced42453b447e122776b6f6f4352ec4c407e2650d",
+                      "duration_s":  14.72,
+                      "finished_utc":  "2026-11-30T02:26:21.8713355Z"
+                  },
+                  {
+                      "name":  "test-release",
+                      "command":  "ctest --preset windows-msvc-release",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/test-release.log",
+                      "log_sha256":  "329c79a0e94c392e530f225e04a2bea5ed733b415ed7ffcd415073645fe9dfd7",
+                      "duration_s":  3.2,
+                      "finished_utc":  "2026-11-30T02:26:25.0881492Z"
+                  },
+                  {
+                      "name":  "core-configure",
+                      "command":  "cmake --preset windows-msvc-core",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/core-configure.log",
+                      "log_sha256":  "57858f7835f53cbf4fa861456cb2242e6ae24b37c2296358a6fff4eb15669121",
+                      "duration_s":  1.58,
+                      "finished_utc":  "2026-11-30T02:26:26.6818515Z"
+                  },
+                  {
+                      "name":  "core-build",
+                      "command":  "cmake --build --preset windows-msvc-core-debug -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/core-build.log",
+                      "log_sha256":  "4b522b26d2728324babcee72ee5286855d11ef046a80c2d2b9188f8fe2e375d5",
+                      "duration_s":  11.35,
+                      "finished_utc":  "2026-11-30T02:26:38.0456684Z"
+                  },
+                  {
+                      "name":  "core-test",
+                      "command":  "ctest --preset windows-msvc-core-debug",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/core-test.log",
+                      "log_sha256":  "b55169d85e0050be7f55f2360e2446c6007fff4c98a58380f3fba178477f0793",
+                      "duration_s":  2.78,
+                      "finished_utc":  "2026-11-30T02:26:40.8222604Z"
+                  },
+                  {
+                      "name":  "install",
+                      "command":  "cmake --build --preset windows-msvc-install",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/install.log",
+                      "log_sha256":  "a3d7dd914e510810fb0452294928d1a2c77722492d0edb25b365247d72b2eba3",
+                      "duration_s":  2.48,
+                      "finished_utc":  "2026-11-30T02:26:43.3078630Z"
+                  },
+                  {
+                      "name":  "repro",
+                      "command":  "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-repro.ps1",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/repro.log",
+                      "log_sha256":  "f76e849247fcfb355b821af643fbd367a82c434af9ad88a37cf3657874894029",
+                      "duration_s":  36.92,
+                      "finished_utc":  "2026-11-30T02:27:20.2463367Z"
+                  },
+                  {
+                      "name":  "ledger",
+                      "command":  "python -I scripts/ledger.py validate",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-002/20261130T022535Z/ledger.log",
+                      "log_sha256":  "cabe2205c283e5306e42b86eb92e864c734446d846d87731bca2748754d67d7b",
+                      "duration_s":  0.13,
+                      "finished_utc":  "2026-11-30T02:27:20.3726519Z"
+                  }
+              ]
+}

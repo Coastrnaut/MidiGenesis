@@ -1,0 +1,10 @@
+{
+  "schema": "midigenesis.extension",
+  "id": "sample_extension",
+  "name": "Sample pentatonic generator",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "license": "MIT",
+  "capabilities": ["generator"],
+  "executable": "sample_extension.exe"
+}

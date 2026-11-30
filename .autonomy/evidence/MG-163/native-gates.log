@@ -1,0 +1,9 @@
+﻿# MG-163 native gates  run=20261130T110135Z  source_revision=7b94a38b078f89a25a8159ed48d1b18da507cff3 (clean worktree)
+configure exit=0 sha256=8699dd55e510e0d44e173199fb51659dc43699fca60616aa7ede31956e89a7d6 
+build-debug exit=0 sha256=d93ee04a07550151d8a9cc11391f0b5c35531e651811cb434db5313cbbe90d85 
+test-debug exit=0 sha256=af407576081c46517f35fc661c393f420204933619daf7fb8574442b895021fe 100% tests passed out of 167
+build-release exit=0 sha256=4b298d075658f01423cee04645809d99345bb42007c797401947accf3abed1bf 
+test-release exit=0 sha256=ac9fc793028d80fa99c331a349decb6467790a6e5b3489dabd4fa4a3a9d11a38 100% tests passed out of 167
+core-configure exit=0 sha256=bc53a211481837ff227fe307bf97e9cf7aede30545dad9889d45bc4faa4f6bb7 
+core-build exit=0 sha256=75d77aedc5643582434f7296a4cee5eb477d56450e0a32e4e8f48ac8b3ede7cf 
+core-test exit=0 sha256=823276e897c00c5a29dfbb16494e0c15b10f67a81b2e229d07e6f8e1a40165c8 100% tests passed out of 92

@@ -1,0 +1,36 @@
+﻿# MG-154 red phase: arrangement.h + ast.h declarations + test_mgl_arrangement.cpp + fixtures + mgl_check step written; src/mgl/arrangement.cpp absent, schema/lexer/parser not extended
+# source revision: eefa84bae5d398f41defc39cedd05f1b82f7ec6f (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_arrangement mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (3.2s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  ast_json.cpp
+  lexer.cpp
+  motif.cpp
+  notation.cpp
+  parser.cpp
+  semantic.cpp
+  timeline.cpp
+  Generating Code...
+  harmony.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_arrangement
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_arrangement.cpp
+  Generating Code...
+test_mgl_arrangement.obj : error LNK2019: unresolved external symbol "public: class std::optional<double> __cdecl mg::mgl::Arrangement::energyAtBar(int)const " (?energyAtBar@Arrangement@mgl@mg@@QEBA?AV?$optional@N@std@@H@Z) referenced in function "private: void __cdecl TestMglArrangement::plansWithoutSections(void)" (?plansWithoutSections@TestMglArrangement@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_arrangement.vcxproj]
+test_mgl_arrangement.obj : error LNK2019: unresolved external symbol "public: struct mg::mgl::ArrangementCell const * __cdecl mg::mgl::Arrangement::cell(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)const " (?cell@Arrangement@mgl@mg@@QEBAPEBUArrangementCell@23@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z) referenced in function "private: void __cdecl TestMglArrangement::referencePlanCells(void)" (?referencePlanCells@TestMglArrangement@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_arrangement.vcxproj]
+test_mgl_arrangement.obj : error LNK2019: unresolved external symbol "struct mg::mgl::ChannelAssignment __cdecl mg::mgl::assignChannels(struct mg::mgl::Document const &)" (?assignChannels@mgl@mg@@YA?AUChannelAssignment@12@AEBUDocument@12@@Z) referenced in function "private: void __cdecl TestMglArrangement::channelAssignment(void)" (?channelAssignment@TestMglArrangement@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_arrangement.vcxproj]
+test_mgl_arrangement.obj : error LNK2019: unresolved external symbol "struct mg::mgl::ArrangementResult __cdecl mg::mgl::compileArrangement(struct mg::mgl::Document const &,class mg::mgl::MusicalTimeline const &)" (?compileArrangement@mgl@mg@@YA?AUArrangementResult@12@AEBUDocument@12@AEBVMusicalTimeline@12@@Z) referenced in function "struct A0xe570763a::Compiled __cdecl `anonymous namespace'::compileOk(struct mg::mgl::Document const &)" (?compileOk@?A0xe570763a@@YA?AUCompiled@1@AEBUDocument@mgl@mg@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_arrangement.vcxproj]
+test_mgl_arrangement.obj : error LNK2019: unresolved external symbol "struct mg::Composition __cdecl mg::mgl::arrangementSkeleton(struct mg::mgl::Arrangement const &,struct mg::mgl::Document const &,class mg::mgl::MusicalTimeline const &)" (?arrangementSkeleton@mgl@mg@@YA?AUComposition@2@AEBUArrangement@12@AEBUDocument@12@AEBVMusicalTimeline@12@@Z) referenced in function "private: void __cdecl TestMglArrangement::skeletonRoundtrip(void)" (?skeletonRoundtrip@TestMglArrangement@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_arrangement.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\Debug\test_mgl_arrangement.exe : fatal error LNK1120: 5 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_arrangement.vcxproj]
+# exit=1

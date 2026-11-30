@@ -1,0 +1,20 @@
+MG-235 accompaniment textures - gate evidence notes
+source revision: 13509fb (feat(mg-235) commit; source_revision in the gate manifest, worktree_dirty false)
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6.11.1 msvc2022_64
+red phase: red-phase-build.log (C1083 missing accompaniment_textures.h; exit code 1)
+gate run 20261130T110957Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; console in gate-console.log):
+  configure exit 0; debug build exit 0; debug ctest 158/158 pass (test_accompaniment_textures 0.97 s in Debug)
+  release build exit 0; release ctest 158/158 pass
+  core configure/build exit 0; core ctest 84/84 pass (Qt-free)
+acceptance: generic rules (chord tones, zones, half-pulse grid, distinct pitches per stroke) and each stroke-layout
+  property hold for 6 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, 24-semitone register, no harmony) with >= 2
+  distinct outputs per 5 seeds; matrix: each property fails for the other five and for comp_block, comp_broken,
+  comp_ostinato, comp_comping, comp_alberti; typed errors (1 bar, span 23, unknown id); locked chords read-only.
+repertoire: no piece, transcription, recording or performer used or named as a model; no stored pattern tables;
+  no stylistic-authenticity or perceptual claim (no listening evaluation was run).
+not done: no mutation run.
+baseline: 118/118 frozen fingerprints unchanged (test); docs/catalog/fixtures.json diff adds only at_* and the count.
+catalog: 208 -> 214; docs/catalog regenerated with catalog_tool; engines.md, tutorial.md, README.md line 75 -> 214.
+checklists: requirements.md 16/16 (spec quality); accompaniment.md reviewer-owned 0/25 (left for the lead reviewer).
+convergence: T015-T017 appended (consecutive voicings and stride bass root/fifth; ostinato slot consistency;
+  broken-chord per-bar restart) and implemented as test assertions.

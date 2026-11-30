@@ -1,0 +1,60 @@
+{
+  "bundle": "C:\\Users\\rpanc\\AppData\\Local\\Temp\\tmp.Mu3TG8gRVF\\Neg",
+  "tempo_us_per_quarter": 461538,
+  "meter": [
+    4,
+    4
+  ],
+  "sections": [
+    [
+      "intro",
+      8
+    ],
+    [
+      "build1",
+      8
+    ],
+    [
+      "drop1",
+      16
+    ],
+    [
+      "breakdown",
+      8
+    ],
+    [
+      "build2",
+      8
+    ],
+    [
+      "drop2",
+      16
+    ],
+    [
+      "outro",
+      8
+    ]
+  ],
+  "roles": [
+    "drums",
+    "bass",
+    "lead",
+    "pad",
+    "arpeggio"
+  ],
+  "wav_seconds": 133.923,
+  "motif_recurrence": 0.6025641025641025,
+  "composite": 0.6715368022363973,
+  "listening_review": "pending (no human review performed)",
+  "problems": [
+    "tempo map [(0, 461538)] is not constant 128 BPM",
+    "key {'scale': 'minor', 'tonic': 9} is not D minor",
+    "sections [('intro', 8), ('build1', 8), ('drop1', 16), ('breakdown', 8), ('build2', 8), ('drop2', 16), ('outro', 8)]",
+    "bar count is not 160",
+    "duration 132.922944 != 300 s",
+    "roles ['drums', 'bass', 'lead', 'pad', 'arpeggio']",
+    "energy arc does not evolve as specified: [0.3, 0.6, 0.95, 0.35, 0.6, 0.95, 0.25]",
+    "WAV duration 133.923 s not 300 s + release tail"
+  ]
+}
+neg_exit=1

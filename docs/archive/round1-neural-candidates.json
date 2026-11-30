@@ -1,0 +1,123 @@
+{
+  "schema": "midigenesis.archived-model-candidates",
+  "version": 1,
+  "removed_by": "MG-138",
+  "note": "Historical round-1 candidate entries for specialized neural music models. Removed from active scope in round 2 (product pivot); kept verbatim for provenance. Never loaded by the application.",
+  "entries": [
+    {
+      "name": "Text2midi",
+      "kind": "text-to-midi",
+      "repo_url": "https://github.com/AMAAI-Lab/Text2midi",
+      "revision": "unknown",
+      "model_card": "unknown",
+      "code_license": "unknown",
+      "weight_license": "unknown",
+      "dataset_provenance": "unknown",
+      "intended_use": "unknown",
+      "commercial_use": "unknown",
+      "redistribution": "unknown",
+      "runtime": "unknown",
+      "files": [],
+      "default": false,
+      "bundled": false,
+      "approval": {
+        "status": "blocked",
+        "approver": null,
+        "evidence": null,
+        "reason": "Rights review not performed: exact revision, code/weight licenses and dataset provenance must be verified by the owner before any download or integration (AutoCreator §3)."
+      }
+    },
+    {
+      "name": "MIDI-LLM",
+      "kind": "text-to-midi",
+      "repo_url": "https://github.com/slSeanWU/MIDI-LLM",
+      "revision": "unknown",
+      "model_card": "unknown",
+      "code_license": "unknown",
+      "weight_license": "unknown",
+      "dataset_provenance": "unknown",
+      "intended_use": "unknown",
+      "commercial_use": "unknown",
+      "redistribution": "unknown",
+      "runtime": "unknown",
+      "files": [],
+      "default": false,
+      "bundled": false,
+      "approval": {
+        "status": "blocked",
+        "approver": null,
+        "evidence": null,
+        "reason": "Rights review not performed: exact revision, code/weight licenses and dataset provenance must be verified by the owner before any download or integration (AutoCreator §3)."
+      }
+    },
+    {
+      "name": "MIDI-GPT",
+      "kind": "symbolic-infilling",
+      "repo_url": "https://github.com/Metacreation-Lab/MIDI-GPT",
+      "revision": "unknown",
+      "model_card": "unknown",
+      "code_license": "unknown",
+      "weight_license": "unknown",
+      "dataset_provenance": "unknown",
+      "intended_use": "unknown",
+      "commercial_use": "unknown",
+      "redistribution": "unknown",
+      "runtime": "unknown",
+      "files": [],
+      "default": false,
+      "bundled": false,
+      "approval": {
+        "status": "blocked",
+        "approver": null,
+        "evidence": null,
+        "reason": "Rights review not performed: exact revision, code/weight licenses and dataset provenance must be verified by the owner before any download or integration (AutoCreator §3)."
+      }
+    },
+    {
+      "name": "Anticipatory Music Transformer",
+      "kind": "symbolic-continuation",
+      "repo_url": "https://github.com/jthickstun/anticipation",
+      "revision": "unknown",
+      "model_card": "unknown",
+      "code_license": "unknown",
+      "weight_license": "unknown",
+      "dataset_provenance": "unknown",
+      "intended_use": "unknown",
+      "commercial_use": "unknown",
+      "redistribution": "unknown",
+      "runtime": "unknown",
+      "files": [],
+      "default": false,
+      "bundled": false,
+      "approval": {
+        "status": "blocked",
+        "approver": null,
+        "evidence": null,
+        "reason": "Rights review not performed: exact revision, code/weight licenses and dataset provenance must be verified by the owner before any download or integration (AutoCreator §3)."
+      }
+    },
+    {
+      "name": "Magenta RealTime",
+      "kind": "midi-conditioned-audio",
+      "repo_url": "https://magenta.tensorflow.org/",
+      "revision": "unknown",
+      "model_card": "unknown",
+      "code_license": "unknown",
+      "weight_license": "unknown",
+      "dataset_provenance": "unknown",
+      "intended_use": "unknown",
+      "commercial_use": "unknown",
+      "redistribution": "unknown",
+      "runtime": "unknown",
+      "files": [],
+      "default": false,
+      "bundled": false,
+      "approval": {
+        "status": "blocked",
+        "approver": null,
+        "evidence": null,
+        "reason": "Rights review not performed: exact revision, code/weight licenses and dataset provenance must be verified by the owner before any download or integration (AutoCreator §3)."
+      }
+    }
+  ]
+}

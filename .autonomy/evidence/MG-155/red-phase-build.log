@@ -1,0 +1,33 @@
+﻿# MG-155 red phase: patch.h + ast.h declarations + test_mgl_patch.cpp + fixtures + mgl_check step written; src/mgl/patch.cpp absent, schema/lexer/parser not extended
+# source revision: c43a5d3aa007ad3314047666e3e9334d0339405c (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_patch mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.4s)
+-- Generating done (3.2s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  arrangement.cpp
+  ast_json.cpp
+  lexer.cpp
+  motif.cpp
+  notation.cpp
+  parser.cpp
+  semantic.cpp
+  timeline.cpp
+  Generating Code...
+  harmony.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_patch
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_patch.cpp
+  Generating Code...
+test_mgl_patch.obj : error LNK2019: unresolved external symbol "struct mg::mgl::PatchResult __cdecl mg::mgl::applyPatches(struct mg::Composition &,struct mg::mgl::Document const &,class mg::mgl::MusicalTimeline const &)" (?applyPatches@mgl@mg@@YA?AUPatchResult@12@AEAUComposition@2@AEBUDocument@12@AEBVMusicalTimeline@12@@Z) referenced in function "private: void __cdecl TestMglPatch::fixturePatchMatchesOracle(void)" (?fixturePatchMatchesOracle@TestMglPatch@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_patch.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\Debug\test_mgl_patch.exe : fatal error LNK1120: 1 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_patch.vcxproj]
+# exit=1

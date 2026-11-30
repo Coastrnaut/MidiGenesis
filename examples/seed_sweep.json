@@ -1,0 +1,10 @@
+{
+  "schema": "midigenesis.batch",
+  "items": [
+    {"name": "Ambient seed 1", "preset": "ambient", "seed": 1, "form": "a:8,b:8"},
+    {"name": "Ambient seed 2", "preset": "ambient", "seed": 2, "form": "a:8,b:8"},
+    {"name": "Ambient seed 3", "preset": "ambient", "seed": 3, "form": "a:8,b:8"},
+    {"name": "Cinematic", "preset": "cinematic", "seed": 4, "form": "intro:8,build:8,climax:8"},
+    {"name": "Experimental", "preset": "experimental", "seed": 5, "form": "a:8,b:8,c:8"}
+  ]
+}

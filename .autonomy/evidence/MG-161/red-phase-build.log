@@ -1,0 +1,18 @@
+﻿# MG-161 red phase: exit_codes.h + test_mgl_cli.cpp + cli.mgl_* CTest entries + tests/cli scripts + fixtures + main.cpp dispatch + mgl_check step written; src/mgl/exit_codes.cpp and src/cli/mgl_cli.cpp absent
+# source revision: 8f24c0590f22f440bdf8edf674d4b1e4628fc0a9 (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target midigenesis test_mgl_cli mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.4s)
+-- Generating done (4.6s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d2d4b6b5aacb7bc/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\src\Debug\mg_core.lib
+  1>Automatic MOC and UIC for target midigenesis
+  main.cpp
+main.obj : error LNK2019: unresolved external symbol "int __cdecl runMglCommand(int,char * *)" (?runMglCommand@@YAHHPEAPEAD@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\src\midigenesis.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\Debug\midigenesis.exe : fatal error LNK1120: 1 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9d2d4b6b5aacb7bc\build\windows-msvc\src\midigenesis.vcxproj]
+# exit=1

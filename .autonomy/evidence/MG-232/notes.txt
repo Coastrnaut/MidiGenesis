@@ -1,0 +1,23 @@
+MG-232 groove algorithms - gate evidence notes
+base revision: 5bb4521 (MG-231 committed; source_revision in the gate manifest); MG-232 committed on top as feat(mg-232)
+host: Windows 11; MSVC (Visual Studio 18 2026 generator) + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing groove_algorithms.h; exit code 1)
+gate run 20261130T093337Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; flat copies here):
+  configure exit 0; debug build exit 0; debug ctest 110/110 pass (test_groove_algorithms 2.46 s in Debug)
+  release build exit 0; release ctest 110/110 pass
+  core configure/build exit 0; core ctest 48/48 pass (Qt-free)
+acceptance:
+  zero amount identity: 6 approaches x 4 contexts, via the interface (index-aligned equality) and the strategy;
+  bounded timing: 6 x amounts 0.25/0.6/1.0 x 5 seeds x 4 contexts: |onset change| <= floor(amount x pulse / 3), same
+  pitch and duration, inside the span, no same-layer overlap, ghosts <= velocity 40, strategy == transform output;
+  signatures read from notes only (pulse-grid offsets, register halves, velocity bands) hold at the default amount for
+  6 x 5 seeds x 4 contexts; matrix: each fails for the other five and for groove_swing_riff and drums_breakbeat;
+  seed variety >= 2 for the seeded approaches (laid-back, push-pull and swing curve are deterministic by design);
+  reference pattern shape; off-grid input left in place by the swing curve; typed errors; locked chords read-only.
+mutation check (manual, not committed): loosening the correlated-timing clamp to 2B made timingIsBounded and the
+  correlated signature fail; source restored before the gate.
+perceptual claims: none; no listening study was run (constitution VI).
+baseline: 118/118 frozen fingerprints unchanged (test); docs/catalog/fixtures.json diff removes only the count line.
+catalog: 190 -> 196; docs/catalog regenerated with catalog_tool; engines.md, tutorial.md and README.md line 75 -> 196.
+checklists: requirements.md 16/16 (spec quality); groove.md reviewer-owned 0/25 (left for the lead reviewer).
+convergence: one LOW finding (off-grid input test) appended as T014 and implemented.

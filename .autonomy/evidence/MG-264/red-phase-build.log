@@ -1,0 +1,44 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_voice.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a698a932ba2dd3cbd\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a698a932ba2dd3cbd/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_groove
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a698a932ba2dd3cbd/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a698a932ba2dd3cbd/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_groove.cpp
+  Generating Code...
+  test_metric_groove.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a698a932ba2dd3cbd\build\windows-msvc\Debug\test_metric_groove.exe
+
+==== red phase: test run (build links; descriptors not yet registered) ====
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a698a932ba2dd3cbd/build/windows-msvc
+    Start 16: test_metric_groove
+1/1 Test #16: test_metric_groove ...............***Failed    0.05 sec
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.08 sec
+
+The following tests FAILED:
+	 16 - test_metric_groove (Failed)
+ctest : Errors while running CTest
+At line:1 char:478
++ ...  utf8 $log; ctest --preset windows-msvc-debug -R test_metric_groove - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+red phase summary: test_metric_groove.exe exit code 7 (7 failing test functions; groove family not yet registered)

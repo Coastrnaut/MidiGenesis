@@ -1,0 +1,122 @@
+#pragma once
+// Optional AI planning layer contracts (MG-061, MG-064..MG-067, MG-069, MG-076). Pure C++20, no network:
+// providers are abstract; the loopback HTTP client lives in mg_qtsupport. Mock providers test protocols only and
+// are never reported as real model results.
+#include <functional>
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/generators/song.h"
+
+namespace mg::ai {
+
+// ---------------- MG-061 plan schema and provider ----------------
+struct PlanSection { std::string label; std::string type; int bars = 8; double energy = 0.5; std::string harmony; };  // harmony: optional roman list "i VI III VII"
+struct TrackPlan { TrackRole role = TrackRole::Lead; std::string engine; std::string instrument; std::string notes; };
+struct SongPlan {
+    std::string title;
+    std::string genre;         // preset id
+    double tempo = 120;
+    KeySignature key;
+    int meterNumerator = 4, meterDenominator = 4;
+    std::vector<PlanSection> sections;
+    std::vector<TrackPlan> tracks;
+    std::string mood;
+    std::vector<std::string> themes;  // textual theme descriptions
+    std::string provenance;    // "algorithmic", "mock", or "llm:<model>@<endpoint>"
+    int totalBars() const;
+};
+Json planToJson(const SongPlan& p);
+Result<SongPlan> planFromJson(const Json& j);     // strict schema validation, typed errors
+Result<SongPlan> planFromText(const std::string& text);  // extracts the first JSON object (models may wrap it)
+
+struct ProviderResponse { std::string text; std::string model; bool ok = true; std::string error; };
+class PlanProvider {
+public:
+    virtual ~PlanProvider() = default;
+    virtual std::string name() const = 0;
+    virtual bool isMock() const = 0;
+    virtual ProviderResponse complete(const std::string& system, const std::string& user) = 0;
+};
+// Scripted mock for protocol tests: returns responses in order (repeating the last).
+class MockProvider : public PlanProvider {
+public:
+    explicit MockProvider(std::vector<std::string> responses) : responses_(std::move(responses)) {}
+    std::string name() const override { return "mock"; }
+    bool isMock() const override { return true; }
+    ProviderResponse complete(const std::string&, const std::string& user) override;
+    int calls() const { return calls_; }
+    std::string lastUser() const { return lastUser_; }
+private:
+    std::vector<std::string> responses_;
+    int calls_ = 0;
+    std::string lastUser_;
+};
+struct RetryReport { int attempts = 0; std::vector<std::string> failures; };
+Result<SongPlan> requestPlan(PlanProvider& p, const std::string& prompt, int maxAttempts, RetryReport* report = nullptr);
+std::string planSystemPrompt();  // JSON schema instructions sent to models
+// Offline-safe planning: try the provider (if any) and fall back to the deterministic algorithmic planner.
+struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; };
+struct ConstraintSet;
+Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed, FallbackReport* report = nullptr);
+
+// ---------------- MG-064 prompt compiler ----------------
+struct ConstraintSet {
+    std::optional<std::string> genre;
+    std::optional<double> tempo;
+    std::optional<KeySignature> key;
+    std::optional<double> durationSeconds;
+    std::optional<std::pair<int, int>> meter;
+    std::vector<TrackRole> instruments;
+    std::optional<std::string> mood;
+    double creativity = 0.5;   // 0 conservative .. 1 adventurous
+    double complexity = 0.5;
+    std::vector<std::string> conflicts;   // human-readable conflict flags
+    std::vector<std::string> explicitChoices;
+};
+ConstraintSet compilePrompt(const std::string& prompt);
+
+// ---------------- MG-065 hierarchical planner ----------------
+Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed);  // algorithmic, deterministic
+gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed);
+struct PhraseRequest { int track; int section; int startBar; int bars; TrackRole role; std::string instruction; };
+std::vector<PhraseRequest> phraseRequests(const SongPlan& p);
+
+// ---------------- MG-066 phrase generation with LLM ----------------
+struct PhraseValidation { std::vector<Note> notes; std::vector<std::string> rejected; };
+// Parses {"notes":[{"start":ticks,"duration":ticks,"pitch":0-127,"velocity":1-127}]} relative to the phrase start.
+Result<PhraseValidation> parsePhraseJson(const std::string& text, const PhraseRequest& req, const TimeMap& tm, int low, int high);
+// Applies an LLM phrase to a track, never touching locked tracks/notes; falls back to `fallbackStrategy` on failure.
+struct PhraseOutcome { bool usedModel = false; std::string engine; std::vector<std::string> log; };
+Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, StableId trackId, const PhraseRequest& req,
+                                              const std::string& fallbackStrategy, int maxAttempts);
+
+// ---------------- MG-067 critic ----------------
+struct CriticIssue { std::string section; int startBar = 0; int bars = 0; std::string category; double severity = 0.5; std::string explanation; std::string proposal; };
+struct CriticReport { std::vector<CriticIssue> issues; std::string source; bool isOpinion = true; };
+Result<CriticReport> parseCriticJson(const std::string& text, const Composition& c, const std::string& source);
+std::string summarizeForCritic(const Composition& c);  // compact symbolic summary sent to the critic
+
+
+// ---------------- MG-076 hybrid router ----------------
+enum class EngineKind { Rule, Procedural, Neural, LLM };
+struct EngineChoice { TrackRole role; EngineKind kind; std::string engine; std::string fallback; };
+struct RouteDecision { TrackRole role; std::string requested; std::string actual; EngineKind actualKind; bool fellBack; std::string reason; };
+class EngineAvailability {
+public:
+    virtual ~EngineAvailability() = default;
+    virtual bool available(EngineKind kind, const std::string& engine) const = 0;
+};
+class OfflineAvailability : public EngineAvailability {
+public:
+    bool available(EngineKind kind, const std::string& engine) const override;
+};
+Result<std::vector<RouteDecision>> routeEngines(const std::vector<EngineChoice>& choices, const EngineAvailability& avail);
+// Composes with routed engines (neural/LLM engines are honoured only when available, else deterministic fallback).
+Result<Composition> composeRouted(const gen::ComposeRequest& base, const std::vector<EngineChoice>& choices, const EngineAvailability& avail,
+                                  std::vector<RouteDecision>* decisions = nullptr);
+
+}  // namespace mg::ai

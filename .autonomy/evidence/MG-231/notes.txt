@@ -1,0 +1,23 @@
+MG-231 rhythm grammar - gate evidence notes
+base revision: 6a156c6 (MG-230 committed; source_revision in the gate manifest); MG-231 committed on top as feat(mg-231)
+host: Windows 11; MSVC (Visual Studio 18 2026 generator) + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing rhythm_grammar.h; exit code 1)
+gate run 20261130T092515Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; flat copies here):
+  configure exit 0; debug build exit 0; debug ctest 109/109 pass (test_rhythm_grammar 0.64 s in Debug)
+  release build exit 0; release ctest 109/109 pass
+  core configure/build exit 0; core ctest 48/48 pass (Qt-free)
+acceptance:
+  exact rational fixtures: 7 strategies x variants 1 and 2 x 4/4, 3/4, 6/8 (42 hand-written fixtures; onset compared as
+  tick x den == num x bar_ticks, plus layer and accent level), each with seeds 1 and 9;
+  grammar properties read from notes only (layer = register half, accent = velocity band) hold for 7 x 5 seeds x 4
+  contexts at the default variant, >= 2 distinct outputs per 5 seeds;
+  matrix: each property fails for the other six and for additive_meter_riff, motif_metric_displacement, hocket,
+  polyrhythm_layers, motif_metric_reinterpretation on at least one seed/context;
+  rhythm interface figure == rendered notes (start, duration, layer, accent) for variants 0..2 in 4 contexts; exact
+  velocities 68/92/112; layer pitch windows; no overlap within a layer; typed errors; locked chords read-only.
+mutation check (manual, not committed): swapping variants 1/2 in the additive builder and the cross-rhythm step made
+  rationalFixturesForFixedVariants fail as expected; source restored before the gate.
+baseline: 118/118 frozen fingerprints unchanged (test); docs/catalog/fixtures.json diff removes only the count line.
+catalog: 183 -> 190; docs/catalog regenerated with catalog_tool; engines.md, tutorial.md and README.md line 75 -> 190.
+checklists: requirements.md 16/16 (spec quality); rhythm.md reviewer-owned 0/25 (left for the lead reviewer).
+convergence: two LOW findings (exact velocities; complementary size bound) appended as T015/T016 and implemented.

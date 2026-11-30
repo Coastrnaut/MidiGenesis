@@ -1,0 +1,18 @@
+{
+  "schema": "midigenesis.campaign",
+  "version": 1,
+  "name": "MG-129 short real campaign (not overnight)",
+  "timeBudgetSeconds": 0,
+  "evolution": {"population": 32, "generations": 12, "survivors": 12, "elites": 3, "diversityWeight": 0.3,
+                "mutationRate": 0.8, "crossoverRate": 0.3, "stagnationLimit": 5},
+  "jobs": [
+    {"id": "trance-1", "preset": "progressive_trance", "seed": 2026, "evolutionSeed": 1},
+    {"id": "techno-1", "preset": "techno", "seed": 7, "evolutionSeed": 2},
+    {"id": "synthwave-1", "preset": "synthwave", "seed": 11, "evolutionSeed": 3},
+    {"id": "ambient-1", "preset": "ambient", "seed": 13, "evolutionSeed": 4},
+    {"id": "jazz-1", "preset": "jazz", "seed": 17, "evolutionSeed": 5},
+    {"id": "classical-1", "preset": "classical", "seed": 19, "evolutionSeed": 6},
+    {"id": "cinematic-1", "preset": "cinematic", "seed": 23, "evolutionSeed": 7},
+    {"id": "piano-1", "preset": "piano_solo", "seed": 29, "evolutionSeed": 8}
+  ]
+}

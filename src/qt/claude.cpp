@@ -1,0 +1,214 @@
+// MG-168 Claude Messages API adapter: request building, response and error parsing. The HTTP exchange goes
+// through guardedPostJson() in llm.cpp; this file creates no network objects.
+#include "midigenesis/qt/claude.h"
+
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QUrl>
+
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/llm.h"
+
+namespace mg::qt {
+
+using mg::ai::FailureKind;
+using mg::ai::makeFailure;
+
+namespace {
+QJsonValue toQJson(const Json& j) {
+    const auto doc = QJsonDocument::fromJson(QByteArray::fromStdString("[" + j.dump() + "]"));
+    return doc.array().isEmpty() ? QJsonValue() : doc.array().at(0);
+}
+Result<Json> objectToJson(const QJsonObject& o) { return Json::parse(QJsonDocument(o).toJson(QJsonDocument::Compact).toStdString()); }
+std::string clip(const QString& s, int n = 300) { return (s.size() > n ? s.left(n) + "..." : s).toStdString(); }
+}  // namespace
+
+ClaudeMessagesProvider::ClaudeMessagesProvider(ClaudeConfig cfg) : cfg_(std::move(cfg)) {}
+
+std::string ClaudeMessagesProvider::name() const { return "claude@" + QUrl(cfg_.baseUrl).authority().toStdString(); }
+
+mg::ai::ProviderCapabilities ClaudeMessagesProvider::capabilities() const {
+    auto c = mg::ai::claudeCapabilities();
+    c.maxOutputTokens = cfg_.maxTokens > 0 ? cfg_.maxTokens : 0;
+    return c;
+}
+
+QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString& model) {
+    QJsonArray messages;
+    for (const auto& t : req.turns)
+        messages.append(QJsonObject{{"role", QString::fromStdString(t.role)},
+                                    {"content", QJsonArray{QJsonObject{{"type", "text"}, {"text", QString::fromStdString(t.text)}}}}});
+    QJsonObject body{{"model", model}, {"max_tokens", req.maxTokens}, {"messages", messages}};
+    if (!req.system.empty()) body["system"] = QString::fromStdString(req.system);
+    if (!req.tools.empty()) {
+        QJsonArray tools;
+        for (const auto& t : req.tools)
+            tools.append(QJsonObject{{"name", QString::fromStdString(t.name)},
+                                     {"description", QString::fromStdString(t.description)},
+                                     {"input_schema", toQJson(t.inputSchema)},
+                                     {"strict", t.strict}});
+        body["tools"] = tools;
+    }
+    if (req.outputSchema)
+        body["output_config"] = QJsonObject{{"format", QJsonObject{{"type", "json_schema"}, {"schema", toQJson(*req.outputSchema)}}}};
+    // API version 2026-10-21 rejects temperature/top_p/top_k: they are never sent. Streaming is MG-175.
+    return QJsonDocument(body).toJson(QJsonDocument::Compact);
+}
+
+mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
+    mg::ai::StructuredResponse out;
+    auto malformed = [&](const std::string& m) {
+        out.ok = false;
+        out.text.clear();
+        out.toolCalls.clear();
+        out.failure = makeFailure(FailureKind::MalformedResponse, "response.malformed", m, 200);
+        return out;
+    };
+    QJsonParseError pe;
+    const auto doc = QJsonDocument::fromJson(data, &pe);
+    if (pe.error != QJsonParseError::NoError || !doc.isObject()) return malformed("invalid JSON response");
+    const auto root = doc.object();
+    if (root["type"].toString() != "message" || !root["content"].isArray()) return malformed("response is not a message with content");
+    std::string text;
+    for (const auto& v : root["content"].toArray()) {
+        const auto b = v.toObject();
+        const QString type = b["type"].toString();
+        if (type == "text") text += b["text"].toString().toStdString();
+        else if (type == "tool_use") {
+            if (!b["input"].isObject()) return malformed("tool_use input is not an object");
+            auto input = objectToJson(b["input"].toObject());
+            if (!input) return malformed("tool_use input could not be read");
+            out.toolCalls.push_back({b["id"].toString().toStdString(), b["name"].toString().toStdString(), input.value()});
+        }
+        // other block types (thinking, server tools, future types) are not user-visible text: ignored
+    }
+    if (auto f = mg::ai::validateToolCalls(out.toolCalls)) return malformed(f->message);
+    out.text = text;
+    out.stopReasonRaw = root["stop_reason"].toString().toStdString();
+    out.stopReason = mg::ai::parseStopReason(out.stopReasonRaw);
+    if (root["usage"].isObject()) {
+        const auto u = root["usage"].toObject();
+        out.usage.inputTokens = u["input_tokens"].toInteger();
+        out.usage.outputTokens = u["output_tokens"].toInteger();
+        out.usage.cacheCreationInputTokens = u["cache_creation_input_tokens"].toInteger();
+        out.usage.cacheReadInputTokens = u["cache_read_input_tokens"].toInteger();
+        out.usage.reported = true;
+    }
+    out.model = root["model"].toString().toStdString();
+    out.requestId = root["request_id"].toString().toStdString();
+    if (out.stopReason == mg::ai::StopReason::Refusal) {
+        const auto d = root["stop_details"].toObject();
+        const QString cat = d["category"].toString();
+        out.text.clear();
+        out.toolCalls.clear();
+        out.ok = false;
+        out.failure = makeFailure(FailureKind::Refusal, "claude.refusal",
+                                  cat.isEmpty() ? std::string("the model declined the request") : "the model declined the request (category: " + clip(cat, 64) + ")");
+        return out;
+    }
+    out.ok = true;
+    return out;
+}
+
+mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, const QByteArray& retryAfter, const QByteArray& shouldRetry,
+                                           std::string* requestId) {
+    FailureKind kind = mg::ai::failureKindForHttpStatus(status);
+    std::string message = "HTTP " + std::to_string(status);
+    std::string code = "http." + std::to_string(status);
+    const auto doc = QJsonDocument::fromJson(body);
+    if (doc.isObject()) {
+        const auto root = doc.object();
+        const auto err = root["error"].toObject();
+        const QString type = err["type"].toString();
+        const QString detail = err["details"].toObject()["error_code"].toString();
+        if (type == "overloaded_error") kind = FailureKind::Overloaded;
+        else if (type == "timeout_error") kind = FailureKind::Timeout;
+        else if (type == "billing_error") kind = FailureKind::SpendLimit;
+        else if (type == "rate_limit_error") kind = FailureKind::RateLimited;
+        if (detail.contains("spend_limit")) kind = FailureKind::SpendLimit;  // e.g. enforced_spend_limit_reached
+        if (!type.isEmpty()) {
+            code = "claude." + type.toStdString();
+            message = "HTTP " + std::to_string(status) + " " + clip(type, 64) + ": " + clip(err["message"].toString());
+            if (!detail.isEmpty()) message += " (" + clip(detail, 64) + ")";
+        }
+        if (requestId) *requestId = root["request_id"].toString().toStdString();
+    }
+    int retryMs = -1;
+    bool ok = false;
+    const int secs = retryAfter.trimmed().toInt(&ok);
+    if (ok && secs >= 0 && secs <= 3600) retryMs = secs * 1000;
+    auto f = makeFailure(kind, code, message, status, kind == FailureKind::SpendLimit ? -1 : retryMs);
+    const QByteArray sr = shouldRetry.trimmed().toLower();
+    if (kind != FailureKind::SpendLimit) {
+        if (sr == "false") f.retryable = false;
+        else if (sr == "true") f.retryable = true;
+    }
+    return f;
+}
+
+mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::StructuredRequest& req) {
+    using namespace mg::ai;
+    QString base = cfg_.baseUrl;
+    while (base.endsWith('/')) base.chop(1);
+    const QString url = base + "/v1/messages";
+    // MG-139: the networking policy is evaluated before any network object exists.
+    const auto decision = evaluateEndpoint(url, cfg_.network);
+    if (!decision.allowed)
+        return failedResponse(*this, makeFailure(decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused,
+                                                 decision.code.toStdString(), decision.reason.toStdString()));
+    const QString model = cfg_.model.trimmed();
+    if (model.isEmpty()) return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "claude.model_missing", "no Claude model is selected"));
+    if (auto f = validateRequest(req, capabilities())) return failedResponse(*this, *f);
+    // MG-171: no request (and no credential read) without the user's affirmative consent.
+    if (!cfg_.consent || !cfg_.consent())
+        return failedResponse(*this, makeFailure(FailureKind::ConsentRequired, "consent.required", "allow network use for this destination and model first; nothing was sent"));
+    std::optional<QString> key = cfg_.credential ? cfg_.credential() : std::nullopt;
+    if (!key || key->trimmed().isEmpty())
+        return failedResponse(*this, makeFailure(FailureKind::CredentialMissing, "claude.credential_missing", "no Claude API key is available"));
+    if (cancelled_) return failedResponse(*this, makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request"));
+    GuardedHttpRequest hr;
+    hr.url = url;
+    hr.network = cfg_.network;
+    hr.timeoutMs = cfg_.timeoutMs;
+    hr.headers = {{"anthropic-version", cfg_.apiVersion.toUtf8()},
+                  {"authorization", "Bearer " + key->trimmed().toUtf8()},
+                  {"content-type", "application/json"}};
+    hr.body = buildMessagesBody(req, model);
+    // FR-008: whatever a server echoes back, the key never leaves this function inside a failure or request id.
+    const std::string secret = key->trimmed().toStdString();
+    key.reset();
+    auto scrub = [&secret](StructuredResponse r) {
+        auto wipe = [&secret](std::string& s) {  // MG-169: explicit key plus key-like tokens and auth header forms
+            s = redactSecrets(QString::fromStdString(s), {QString::fromStdString(secret)}).toStdString();
+        };
+        wipe(r.failure.message);
+        wipe(r.failure.code);
+        wipe(r.requestId);
+        return r;
+    };
+    const auto res = guardedPostJson(hr, cancelled_);
+    hr.headers.clear();
+    std::string headerRequestId;
+    if (auto it = res.headers.find("request-id"); it != res.headers.end()) headerRequestId = it->second.toStdString();
+    if (auto f = transportFailure(res)) {
+        auto r = failedResponse(*this, *f);
+        r.requestId = headerRequestId;
+        return scrub(std::move(r));
+    }
+    auto header = [&](const char* n) { auto it = res.headers.find(n); return it == res.headers.end() ? QByteArray() : it->second; };
+    if (res.status >= 400) {
+        std::string bodyRequestId;
+        auto r = failedResponse(*this, parseMessagesError(res.status, res.body, header("retry-after"), header("x-should-retry"), &bodyRequestId));
+        r.requestId = headerRequestId.empty() ? bodyRequestId : headerRequestId;
+        return scrub(std::move(r));
+    }
+    auto out = parseMessagesResponse(res.body);
+    if (!headerRequestId.empty()) out.requestId = headerRequestId;
+    out.providerName = name();
+    out.providerKind = ProviderKind::Claude;
+    out.isMock = false;
+    return scrub(std::move(out));
+}
+
+}  // namespace mg::qt

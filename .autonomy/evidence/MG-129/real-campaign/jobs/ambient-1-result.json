@@ -1,0 +1,45 @@
+{
+ "bestCandidateId": "c12-11",
+ "bestLineage": [
+  "parent c11-13",
+  "mutation octave: octave shift of 34 notes in strings"
+ ],
+ "bestMidiSha256": "f66bca453decb43186ea5529f0901d810166aba771713e79273a66aef0c3fbec",
+ "bestPerGeneration": [
+  0.8630888016716637,
+  0.8743254744684523,
+  0.8743254744684523,
+  0.8743254744684523,
+  0.8847161861035,
+  0.8847161861035,
+  0.8847161861035,
+  0.8847161861035,
+  0.8847161861035,
+  0.8848018394118613,
+  0.8871001191517205,
+  0.8872372653569687,
+  0.8877116146372284
+ ],
+ "bestScore": 0.8877116146372284,
+ "evolutionSeed": 4,
+ "generationsRun": 12,
+ "id": "ambient-1",
+ "request": {
+  "form": "",
+  "humanize": true,
+  "meter": [
+   4,
+   4
+  ],
+  "preset": "ambient",
+  "roles": [],
+  "sections": [],
+  "seed": 13,
+  "strategyOverride": {},
+  "title": "ambient-1"
+ },
+ "schema": "midigenesis.campaign-job",
+ "stopReason": "generations",
+ "wallSeconds": 1.3815485,
+ "weightProfile": "ambient"
+}

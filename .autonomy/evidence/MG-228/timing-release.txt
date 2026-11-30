@@ -1,0 +1,13 @@
+********* Start testing of TestTonalMotion *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestTonalMotion::initTestCase()
+QINFO  : TestTonalMotion::timingOnCatalogFixture() timing tm_pivot_modulation: 0 ms
+QINFO  : TestTonalMotion::timingOnCatalogFixture() timing tm_common_tone_modulation: 0 ms
+QINFO  : TestTonalMotion::timingOnCatalogFixture() timing tm_direct_modulation: 0 ms
+QINFO  : TestTonalMotion::timingOnCatalogFixture() timing tm_sequential_modulation: 0 ms
+QINFO  : TestTonalMotion::timingOnCatalogFixture() timing tm_tonicization: 0 ms
+QINFO  : TestTonalMotion::timingOnCatalogFixture() timing tm_return_to_tonic: 0 ms
+PASS   : TestTonalMotion::timingOnCatalogFixture()
+PASS   : TestTonalMotion::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 4ms
+********* Finished testing of TestTonalMotion *********

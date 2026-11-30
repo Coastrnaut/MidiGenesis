@@ -1,0 +1,45 @@
+revision f0c5ebc2d1392a567380e3c764e3fc99f58e97e7 + working tree (MG-272 red phase: tests, header, family-dispatch declaration, metric_tool localize command and oracle before implementation)
+> cmake --build --preset windows-msvc-debug --target test_localization
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  metric_audio.cpp
+  metric_development.cpp
+  metric_expressive.cpp
+  metric_form.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_voice.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_localization
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae7e36af59a69472a/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_localization.cpp
+  Generating Code...
+test_localization.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::analysis::MetricLocalization> __cdecl mg::analysis::localizeMetric(struct mg::Composition const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,struct mg::analysis::LocalizationOptions const &)" (?localizeMetric@analysis@mg@@YA?AV?$Result@UMetricLocalization@analysis@mg@@@2@AEBUComposition@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBULocalizationOptions@12@@Z) referenced in function "private: void __cdecl TestLocalization::audioRefused(void)" (?audioRefused@TestLocalization@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_localization.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\Debug\test_localization.exe : fatal error LNK1120: 1 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\test_localization.vcxproj]
+
+exit code: 1
+> cmake --build --preset windows-msvc-debug --target metric_tool
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\src\Debug\mg_core.lib
+  1>Automatic MOC and UIC for target metric_tool
+  metric_tool.cpp
+metric_tool.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::analysis::sliceKindName(enum mg::analysis::SliceKind)" (?sliceKindName@analysis@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@W4SliceKind@12@@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\metric_tool.vcxproj]
+metric_tool.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::analysis::MetricLocalization> __cdecl mg::analysis::localizeMetric(struct mg::Composition const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,struct mg::analysis::LocalizationOptions const &)" (?localizeMetric@analysis@mg@@YA?AV?$Result@UMetricLocalization@analysis@mg@@@2@AEBUComposition@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBULocalizationOptions@12@@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\metric_tool.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\Debug\metric_tool.exe : fatal error LNK1120: 2 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ae7e36af59a69472a\build\windows-msvc\tests\metric_tool.vcxproj]
+
+exit code: 1

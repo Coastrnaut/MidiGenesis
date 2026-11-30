@@ -1,0 +1,115 @@
+﻿{
+    "feature":  "MG-134",
+    "run_id":  "20261130T050236Z",
+    "source_revision":  "dfe0c9c9f874979a65f22c966fd5b32b9a31312c",
+    "worktree_dirty":  false,
+    "kind":  "native-windows",
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.26300.0",
+                        "machine":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+                        "cmake":  "cmake version 4.4.0",
+                        "git":  "git version 2.55.0.windows.3",
+                        "powershell":  "5.1.26100.9818"
+                    },
+    "steps":  [
+                  {
+                      "name":  "preflight",
+                      "command":  "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preflight.ps1",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/preflight.log",
+                      "log_sha256":  "12b3530d30a7141747c86e0fd75d93d2346fa825463f9adfa6028bd1b2482c0c",
+                      "duration_s":  2.51,
+                      "finished_utc":  "2026-11-30T05:02:39.3950125Z"
+                  },
+                  {
+                      "name":  "configure",
+                      "command":  "cmake --preset windows-msvc",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/configure.log",
+                      "log_sha256":  "6dcb6f14bf7b5b4f2cbac164f0c8a259874f9502323702041232a19f8d0f2570",
+                      "duration_s":  4.53,
+                      "finished_utc":  "2026-11-30T05:02:43.9400000Z"
+                  },
+                  {
+                      "name":  "build-debug",
+                      "command":  "cmake --build --preset windows-msvc-debug -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/build-debug.log",
+                      "log_sha256":  "a4dd7e1611852747077003745df2402adecff863261156ee4ce6e2f4c4e590a7",
+                      "duration_s":  62.87,
+                      "finished_utc":  "2026-11-30T05:03:46.8284608Z"
+                  },
+                  {
+                      "name":  "test-debug",
+                      "command":  "ctest --preset windows-msvc-debug",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/test-debug.log",
+                      "log_sha256":  "1e257909a4d89c90eeb851592e3055382902e5b3e67dc8b968f49e2baf2ddec9",
+                      "duration_s":  60.44,
+                      "finished_utc":  "2026-11-30T05:04:47.2758032Z"
+                  },
+                  {
+                      "name":  "build-release",
+                      "command":  "cmake --build --preset windows-msvc-release -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/build-release.log",
+                      "log_sha256":  "945b8fdcd1f6d8313357d4279c06ad7133738c04a40a4daa1ecf0a1d1cda28d5",
+                      "duration_s":  132.73,
+                      "finished_utc":  "2026-11-30T05:07:00.0180290Z"
+                  },
+                  {
+                      "name":  "test-release",
+                      "command":  "ctest --preset windows-msvc-release",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/test-release.log",
+                      "log_sha256":  "2595bd5ee0cbc20700fe80848adb2c50e9929d83a65a8f4dc0ac9742bb27f3bc",
+                      "duration_s":  29.88,
+                      "finished_utc":  "2026-11-30T05:07:29.8935044Z"
+                  },
+                  {
+                      "name":  "core-configure",
+                      "command":  "cmake --preset windows-msvc-core",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/core-configure.log",
+                      "log_sha256":  "b3f8279acba783c72eb9e6c212df4c5a468a14e99b321f7e55963bf7acdc1e58",
+                      "duration_s":  1.64,
+                      "finished_utc":  "2026-11-30T05:07:31.5584250Z"
+                  },
+                  {
+                      "name":  "core-build",
+                      "command":  "cmake --build --preset windows-msvc-core-debug -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/core-build.log",
+                      "log_sha256":  "555f2847f7fb447872da1871e839755ced402a2da4b566d91139255cedbe0ca5",
+                      "duration_s":  53.31,
+                      "finished_utc":  "2026-11-30T05:08:24.8735036Z"
+                  },
+                  {
+                      "name":  "core-test",
+                      "command":  "ctest --preset windows-msvc-core-debug",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/core-test.log",
+                      "log_sha256":  "68d34c2272fc4643b58c9c0fa5b852e3e54500f9d7471df0c45bd9f86ac4d80d",
+                      "duration_s":  27.55,
+                      "finished_utc":  "2026-11-30T05:08:52.4319566Z"
+                  },
+                  {
+                      "name":  "stage",
+                      "command":  "cmd /c if exist build\\stage rmdir /s /q build\\stage \u0026 cmake --install build/windows-msvc --config Release --prefix \"%CD%\\build\\stage\"",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/stage.log",
+                      "log_sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "duration_s":  0.03,
+                      "finished_utc":  "2026-11-30T05:08:52.4793143Z"
+                  },
+                  {
+                      "name":  "package-check",
+                      "command":  "python -I scripts/check_package.py build/stage --manifest build/package-manifest.json --launch",
+                      "exit_code":  1,
+                      "log":  ".autonomy/evidence/MG-134/20261130T050236Z/package-check.log",
+                      "log_sha256":  "59cf619af91ecada2fb6b6f4e1d6c31b4c2cce398d47b8afd743e822524df0ce",
+                      "duration_s":  0.09,
+                      "finished_utc":  "2026-11-30T05:08:52.6064715Z"
+                  }
+              ]
+}

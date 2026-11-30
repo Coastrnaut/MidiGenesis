@@ -1,0 +1,38 @@
+﻿# MG-165 red phase: tests/unit/test_mgl_corpus.cpp, cli.mgl_corpus_* CTest entries and MG-165 mgl_check step written; tests/fixtures/mgl/corpus/ (plans, corpus.json) absent
+# source revision: fed7ea6bc1ea3544225ea74edfa2f3f7c8249f0c (+ uncommitted test changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_corpus; test_mgl_corpus.exe
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (5.9s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_corpus
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_corpus.cpp
+  Generating Code...
+  test_mgl_corpus.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\Debug\test_mgl_corpus.exe
+# build exit=0
+# test exit=1
+# test exit=1 (QtTest output follows)
+********* Start testing of TestMglCorpus *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) debug build; by MSVC 2022), windows 11
+PASS   : TestMglCorpus::initTestCase()
+FAIL!  : TestMglCorpus::manifestIsCompleteAndConsistent() Compared values are not the same
+   Actual   (root["version"].asInt()): 0
+   Expected (std::int64_t(1))        : 1
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\tests\unit\test_mgl_corpus.cpp(102) : failure location
+PASS   : TestMglCorpus::everyPlanValidatesCleanly()
+PASS   : TestMglCorpus::songsLastFiveMinutesAndExercisesAreShort()
+PASS   : TestMglCorpus::everyPlanCompilesAndReproducesItsPin()
+PASS   : TestMglCorpus::originalityGuards()
+PASS   : TestMglCorpus::cleanupTestCase()
+Totals: 6 passed, 1 failed, 0 skipped, 0 blacklisted, 27ms
+********* Finished testing of TestMglCorpus *********

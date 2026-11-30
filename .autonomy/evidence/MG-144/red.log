@@ -1,0 +1,203 @@
+FFFFFFFFFFFFFFFFFFFFFF
+======================================================================
+FAIL: test_allowlist_needs_justification (__main__.ThreatCheckTest.test_allowlist_needs_justification)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_bad_category (__main__.ThreatCheckTest.test_bad_category)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_bad_scale (__main__.ThreatCheckTest.test_bad_scale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_clean_passes (__main__.ThreatCheckTest.test_clean_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_commented_and_string_ignored (__main__.ThreatCheckTest.test_commented_and_string_ignored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_duplicate_id (__main__.ThreatCheckTest.test_duplicate_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_gui_not_scanned (__main__.ThreatCheckTest.test_gui_not_scanned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_implemented_without_tests (__main__.ThreatCheckTest.test_implemented_without_tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_missing_area_coverage (__main__.ThreatCheckTest.test_missing_area_coverage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_missing_category_coverage (__main__.ThreatCheckTest.test_missing_category_coverage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_missing_field (__main__.ThreatCheckTest.test_missing_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_missing_test_function_named (__main__.ThreatCheckTest.test_missing_test_function_named)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_missing_test_named (__main__.ThreatCheckTest.test_missing_test_named)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_model_shows_weakest_status (__main__.ThreatCheckTest.test_model_shows_weakest_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_planned_feature_missing (__main__.ThreatCheckTest.test_planned_feature_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_planned_needs_valid_feature (__main__.ThreatCheckTest.test_planned_needs_valid_feature)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_seeded_raw_socket (__main__.ThreatCheckTest.test_seeded_raw_socket)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_seeded_shell_call (__main__.ThreatCheckTest.test_seeded_shell_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_seeded_unallowlisted_process (__main__.ThreatCheckTest.test_seeded_unallowlisted_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_stale_model (__main__.ThreatCheckTest.test_stale_model)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_too_few_entries (__main__.ThreatCheckTest.test_too_few_entries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_unused_allowlist_entry (__main__.ThreatCheckTest.test_unused_allowlist_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_threat_check.py", line 44, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\threat_check.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.523s
+
+FAILED (failures=22)

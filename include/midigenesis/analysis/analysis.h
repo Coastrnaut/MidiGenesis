@@ -1,0 +1,75 @@
+#pragma once
+// Evaluation (MG-077..MG-086): hard validation gate, explained metrics, prompt adherence, originality screening
+// and composite scores. Metrics are explained estimates, not aesthetic truth.
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/ai.h"
+#include "midigenesis/core/validate.h"
+
+namespace mg::analysis {
+
+// ---------------- MG-077 hard gate ----------------
+struct GateConfig {
+    std::vector<TrackRole> requiredRoles;
+    std::optional<int> exactBars;               // song length in bars
+    bool enforceInstrumentRanges = true;
+    std::vector<TrackRole> rangeExceptions;     // artistic exceptions: roles allowed outside instrument range
+    const Composition* lockReference = nullptr; // locked tracks/notes must be identical to this reference
+    ValidationOptions validation;
+};
+struct GateResult { bool passed = false; std::vector<Diagnostic> diagnostics; };
+GateResult hardGate(const Composition& c, const GateConfig& cfg);
+
+// ---------------- MG-078..MG-083 metrics ----------------
+enum class MetricCategory { Harmony, Melody, Rhythm, Arrangement, LongForm, Expression };
+std::string categoryName(MetricCategory c);
+struct MetricResult {
+    std::string id;
+    MetricCategory category;
+    double value = 0.0;       // normalized 0..1, higher = more of the measured property (not necessarily "better")
+    double confidence = 0.0;  // 0..1, based on how much material was measured
+    bool unknown = false;     // insufficient data: must not be scored as zero
+    std::string explanation;
+};
+struct MetricInfo { std::string id; MetricCategory category; std::string description; };
+const std::vector<MetricInfo>& metricCatalog();  // >= 30 named metrics
+std::vector<MetricResult> computeMetrics(const Composition& c);
+std::optional<MetricResult> findMetric(const std::vector<MetricResult>& r, const std::string& id);
+
+// Utility used by metrics and adherence: Krumhansl-Schmuckler key estimate.
+struct KeyEstimate { KeySignature key; double correlation; };
+KeyEstimate estimateKey(const Composition& c);
+
+// ---------------- MG-084 prompt adherence ----------------
+struct AdherenceItem { std::string constraint; std::string requested; std::string actual; bool hard; bool satisfied; };
+struct AdherenceReport { std::vector<AdherenceItem> items; double score = 0.0; bool hardViolations = false; };
+AdherenceReport promptAdherence(const ai::ConstraintSet& requested, const Composition& c);
+
+// ---------------- MG-085 originality ----------------
+struct Fingerprint { std::vector<std::uint64_t> grams; std::string source; };
+struct ReferenceCorpus {
+    std::vector<Fingerprint> items;
+    Status add(const std::string& source, const std::string& provenance, const std::vector<Note>& melody);  // refuses unapproved provenance
+};
+Fingerprint fingerprint(const std::vector<Note>& melody, int n = 6, const std::string& source = "");
+struct OriginalityMatch { std::string source; std::string track; double overlap; };
+struct OriginalityReport { std::vector<OriginalityMatch> matches; double maxOverlap = 0.0; bool flagged = false; std::string disclaimer; };
+OriginalityReport screenOriginality(const Composition& c, const ReferenceCorpus& corpus, double flagThreshold = 0.35);
+
+// ---------------- MG-086 composite ----------------
+struct WeightProfile { std::string name; std::map<std::string, double> weights; std::map<std::string, double> targets; };
+const std::vector<WeightProfile>& genreWeightProfiles();
+Result<WeightProfile> weightProfileFor(const std::string& genre);
+struct CompositeScore {
+    double score = 0.0;            // 0..1 over known metrics only
+    double coverage = 0.0;         // fraction of positive weight that was scorable
+    std::vector<std::string> excluded;  // unknown metrics (not counted as zero)
+    std::vector<std::pair<std::string, double>> contributions;
+};
+// With targets, a metric scores 1 - |value - target|; without, the raw value is used.
+CompositeScore compositeScore(const std::vector<MetricResult>& metrics, const WeightProfile& profile);
+
+}  // namespace mg::analysis

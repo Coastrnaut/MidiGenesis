@@ -1,0 +1,22 @@
+MG-228 tonal motion - gate evidence notes
+base revision: 0ed8fcc (MG-227 committed); MG-228 committed on top as feat(mg-228)
+host: Windows 11; MSVC (Visual Studio 18 2026 generator) + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing tonal_motion.h; exit code 1)
+configure: configure.log exit 0
+debug: debug-build.log exit 0; debug-ctest.log 95/95 pass
+release: release-build.log exit 0; release-ctest.log 95/95 pass
+core (Qt-free): core-configure.log, core-build.log exit 0; core-ctest.log 46/46 pass
+plan tests: 6 strategies x 5 seeds x 4 contexts (D minor 4/4, E major 3/4, D minor 6/8, G major 10 bars without
+  harmony): contiguous key segments, one cadence boundary per key segment at its final tonic with V/V7 -> I,
+  segment chords diatonic (raised leading tone in dominants; applied dominant inside the tonicization region),
+  home opening, strategy rule, and the rendered notes equal the planned chords.
+rule matrix: each of the six rules fails for every other tm_* strategy on at least one seed/context (SC-002).
+  The hp_* comparison mentioned in task T002 does not apply: hp_* outputs carry no tonal plan, and the rules are
+  defined over plans (convergence task T012).
+MG-227 change: renderer made public as prog::renderHarmonicMap with an optional extra objective; rng consumption
+  unchanged, verified by unchanged hp_* fixtures (catalog diff removes only the count line) and test_harmonic_progressions.
+timing (catalog fixture, one run): Release < 1 ms each; Debug 1-2 ms (timing-release.txt, timing-debug.txt).
+baseline: 118/118 frozen fingerprints unchanged; MG-222..227 fixtures unchanged
+catalog: 164 -> 170; docs/catalog regenerated with catalog_tool; docs/guides engines.md and tutorial.md updated to 170.
+not updated (outside write scope): README.md line 75 still says "All 150 strategies".
+checklists: requirements.md 16/16 (spec quality); tonal.md reviewer-owned 0/23 (left for the lead reviewer)

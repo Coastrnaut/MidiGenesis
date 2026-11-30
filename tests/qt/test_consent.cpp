@@ -1,0 +1,254 @@
+// MG-171 network consent: no outbound request before an affirmative opt-in; revoking cancels the request in
+// flight and every queued request. All traffic goes to 127.0.0.1 mock servers with a fake key.
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QtTest>
+
+#include "../support/mock_http_server.h"
+#include "midigenesis/qt/claude.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/llm.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::qt;
+using mgtest::MockHttpServer;
+
+namespace {
+ClaudeConfig claudeFor(const MockHttpServer& s, int timeoutMs = 3000) {
+    ClaudeConfig c;
+    c.baseUrl = QString("http://127.0.0.1:%1").arg(s.port());
+    c.model = "claude-test-model";
+    c.timeoutMs = timeoutMs;
+    c.network.mode = NetworkMode::LocalOnly;
+    c.credential = [] { return std::optional<QString>(QStringLiteral("test-key-not-real-0000")); };
+    c.consent = [] { return true; };  // the ConsentGatedProvider under test supplies the gate
+    return c;
+}
+ConsentRequest consentFor(const ClaudeMessagesProvider& p, const MockHttpServer& s) {
+    ConsentRequest r;
+    r.providerName = QString::fromStdString(p.name());
+    r.destination = QString("http://127.0.0.1:%1").arg(s.port());
+    r.dataCategories = defaultDataCategories();
+    r.model = "claude-test-model";
+    r.maxOutputTokensPerRequest = 256;
+    r.maxRequestsPerSession = 5;
+    r.costNote = "Billed by the provider per token; no estimate available";
+    return r;
+}
+StructuredRequest req(int maxTokens = 64) {
+    StructuredRequest r;
+    r.turns = {{"user", "hello"}};
+    r.maxTokens = maxTokens;
+    return r;
+}
+const QByteArray kOk = R"({"type":"message","role":"assistant","model":"claude-test-model","content":[{"type":"text","text":"ok"}],"stop_reason":"end_turn"})";
+}  // namespace
+
+class TestConsent : public QObject {
+    Q_OBJECT
+private slots:
+    void noRequestBeforeOptIn();
+    void directProviderRequiresConsent();
+    void sessionGrantIsNotPersisted();
+    void persistentGrantSurvivesAndRevokes();
+    void consentIsPerDestinationAndModel();
+    void limitsAreEnforced();
+    void revokeCancelsInFlightAndQueuedWork();
+    void localProvidersNeedNoConsent();
+    void descriptionShowsEverything();
+};
+
+void TestConsent::noRequestBeforeOptIn() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = kOk;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    ConsentStore store(d.filePath("s.ini"));
+    ConsentGatedProvider gated(claude, store, consentFor(claude, srv));
+    auto r = gated.send(req());
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.kind, FailureKind::ConsentRequired);
+    QVERIFY(!r.failure.retryable);
+    QTest::qWait(150);
+    QCOMPARE(srv.connections, 0);
+    store.grant(gated.request(), ConsentScope::Session);
+    QVERIFY(gated.send(req()).ok);
+    QCOMPARE(srv.connections, 1);
+}
+
+// Without the gate wrapper, the adapters themselves refuse remote use until consent exists.
+void TestConsent::directProviderRequiresConsent() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = kOk;
+    ConsentStore store(d.filePath("s.ini"));
+    ClaudeConfig cfg = claudeFor(srv);
+    cfg.consent = nullptr;  // no consent source at all
+    {
+        ClaudeMessagesProvider none(cfg);
+        auto r = none.send(req());
+        QCOMPARE(r.failure.kind, FailureKind::ConsentRequired);
+        QCOMPARE(r.failure.code, std::string("consent.required"));
+    }
+    ClaudeMessagesProvider probe(cfg);
+    const auto cr = consentFor(probe, srv);
+    cfg.consent = consentCheckFor(store, cr);
+    ClaudeMessagesProvider bound(cfg);
+    QCOMPARE(bound.send(req()).failure.kind, FailureKind::ConsentRequired);
+    QTest::qWait(150);
+    QCOMPARE(srv.connections, 0);
+    store.grant(cr, ConsentScope::Session);
+    auto ok = bound.send(req());
+    QVERIFY2(ok.ok, describeFailure(ok.failure).c_str());
+    QCOMPARE(srv.connections, 1);
+    store.revoke(cr);
+    QCOMPARE(bound.send(req()).failure.kind, FailureKind::ConsentRequired);
+    QCOMPARE(srv.connections, 1);
+    // A remote OpenAI-compatible endpoint is gated the same way; loopback endpoints are not.
+    LlmEndpointConfig remote;
+    remote.baseUrl = "https://llm.example.org/v1";
+    remote.model = "m";
+    remote.network.mode = NetworkMode::ApprovedRemote;
+    remote.network.allowlist.push_back({"llm.example.org", 443, "compatible", false});
+    OpenAiCompatibleProvider compat(remote);
+    QCOMPARE(compat.send(req()).failure.kind, FailureKind::ConsentRequired);
+    LlmEndpointConfig local;
+    local.baseUrl = srv.url();
+    local.model = "m";
+    local.network.mode = NetworkMode::LocalOnly;
+    OpenAiCompatibleProvider loop(local);
+    QVERIFY(loop.send(req()).failure.kind != FailureKind::ConsentRequired);
+}
+
+void TestConsent::sessionGrantIsNotPersisted() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    const auto cr = consentFor(claude, srv);
+    {
+        ConsentStore s(d.filePath("s.ini"));
+        s.grant(cr, ConsentScope::Session);
+        QCOMPARE(s.grantFor(cr), ConsentScope::Session);
+    }
+    ConsentStore again(d.filePath("s.ini"));  // a new session
+    QCOMPARE(again.grantFor(cr), ConsentScope::None);
+}
+
+void TestConsent::persistentGrantSurvivesAndRevokes() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    const auto cr = consentFor(claude, srv);
+    {
+        ConsentStore s(d.filePath("s.ini"));
+        s.grant(cr, ConsentScope::Persistent);
+    }
+    ConsentStore again(d.filePath("s.ini"));
+    QCOMPARE(again.grantFor(cr), ConsentScope::Persistent);
+    QFile f(d.filePath("s.ini"));
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    QVERIFY(!f.readAll().contains("test-key-not-real"));  // consent records hold no secrets
+    again.revoke(cr);
+    QCOMPARE(again.grantFor(cr), ConsentScope::None);
+    ConsentStore third(d.filePath("s.ini"));
+    QCOMPARE(third.grantFor(cr), ConsentScope::None);
+    third.grant(cr, ConsentScope::Persistent);
+    third.revokeAll();
+    QCOMPARE(ConsentStore(d.filePath("s.ini")).grantFor(cr), ConsentScope::None);
+}
+
+void TestConsent::consentIsPerDestinationAndModel() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    ConsentStore store(d.filePath("s.ini"));
+    auto cr = consentFor(claude, srv);
+    store.grant(cr, ConsentScope::Session);
+    auto otherModel = cr;
+    otherModel.model = "another-model";
+    QCOMPARE(store.grantFor(otherModel), ConsentScope::None);
+    auto otherHost = cr;
+    otherHost.destination = "https://llm.example.org:443";
+    QCOMPARE(store.grantFor(otherHost), ConsentScope::None);
+}
+
+void TestConsent::limitsAreEnforced() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.body = kOk;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    ConsentStore store(d.filePath("s.ini"));
+    auto cr = consentFor(claude, srv);
+    cr.maxRequestsPerSession = 2;
+    ConsentGatedProvider gated(claude, store, cr);
+    store.grant(cr, ConsentScope::Session);
+    QCOMPARE(gated.send(req(1000)).failure.kind, FailureKind::LimitExceeded);  // above 256 consented tokens
+    QVERIFY(gated.send(req()).ok);
+    QVERIFY(gated.send(req()).ok);
+    QCOMPARE(gated.send(req()).failure.kind, FailureKind::LimitExceeded);
+    QCOMPARE(srv.connections, 2);
+}
+
+void TestConsent::revokeCancelsInFlightAndQueuedWork() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    srv.silent = true;  // the first request stays in flight until it is cancelled
+    ClaudeMessagesProvider claude(claudeFor(srv, 20000));
+    ConsentStore store(d.filePath("s.ini"));
+    ConsentGatedProvider gated(claude, store, consentFor(claude, srv));
+    store.grant(gated.request(), ConsentScope::Persistent);
+    ProviderWorkQueue queue(gated);
+    std::vector<StructuredResponse> results;
+    for (int i = 0; i < 3; ++i) queue.enqueue(req(), [&](const StructuredResponse& r) { results.push_back(r); });
+    QCOMPARE(queue.pending(), 3);
+    QTimer::singleShot(300, [&] { store.revoke(gated.request()); });
+    QElapsedTimer t;
+    t.start();
+    queue.runAll();
+    QVERIFY2(t.elapsed() < 2300, qPrintable(QString::number(t.elapsed())));  // aborted within 2 s of the revocation at 300 ms (SC-002)
+    QCOMPARE(results.size(), std::size_t(3));
+    QCOMPARE(results[0].failure.kind, FailureKind::Cancelled);
+    QCOMPARE(results[1].failure.kind, FailureKind::ConsentRequired);
+    QCOMPARE(results[2].failure.kind, FailureKind::ConsentRequired);
+    QCOMPARE(results[1].failure.code, std::string("consent.revoked"));
+    QCOMPARE(srv.connections, 1);
+    QCOMPARE(srv.requests.size(), 1);
+    QCOMPARE(store.grantFor(gated.request()), ConsentScope::None);
+    QVERIFY(gated.revoked());
+}
+
+void TestConsent::localProvidersNeedNoConsent() {
+    QTemporaryDir d;
+    ConsentStore store(d.filePath("s.ini"));
+    ScriptedModelProvider local("local-mock", localCompatibleCapabilities(false), {});
+    ConsentRequest cr;
+    cr.providerName = "local-mock";
+    cr.destination = "http://127.0.0.1:1234";
+    ConsentGatedProvider gated(local, store, cr);
+    // Not refused for consent (the empty script makes it a malformed mock reply instead).
+    QCOMPARE(gated.send(req()).failure.kind, FailureKind::MalformedResponse);
+    ScriptedModelProvider remoteMock("claude-mock", claudeCapabilities(), {});
+    ConsentGatedProvider gatedRemote(remoteMock, store, cr);
+    QCOMPARE(gatedRemote.send(req()).failure.kind, FailureKind::ConsentRequired);
+    QCOMPARE(remoteMock.calls(), 0);
+}
+
+void TestConsent::descriptionShowsEverything() {
+    ConsentRequest cr;
+    cr.providerName = "claude@api.anthropic.com";
+    cr.destination = "https://api.anthropic.com:443";
+    cr.dataCategories = defaultDataCategories();
+    cr.model = "user-selected-model";
+    cr.maxOutputTokensPerRequest = 2048;
+    cr.maxRequestsPerSession = 20;
+    cr.costNote = "Billed per token by the provider";
+    const QString s = describeConsentRequest(cr);
+    for (const QString& part : {QString("https://api.anthropic.com:443"), QString("user-selected-model"), QString("2048"), QString("20 requests"),
+                                QString("Billed per token"), defaultDataCategories().front()})
+        QVERIFY2(s.contains(part), qPrintable(part));
+    QVERIFY(defaultDataCategories().join(" ").contains("no audio"));
+}
+
+QTEST_GUILESS_MAIN(TestConsent)
+#include "test_consent.moc"

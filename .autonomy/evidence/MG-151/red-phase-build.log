@@ -1,0 +1,30 @@
+﻿# MG-151 red phase: timeline.h + tests + fixtures written, src/mgl/timeline.cpp absent
+# source revision: 5a65c34afcd1053334de743c3be85fea7ef7c398 (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_time mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (3.0s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_time
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4e5c2c396632e70f/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_time.cpp
+  Generating Code...
+test_mgl_time.obj : error LNK2019: unresolved external symbol "public: class mg::Result<__int64> __cdecl mg::mgl::MusicalTimeline::barStart(int)const " (?barStart@MusicalTimeline@mgl@mg@@QEBA?AV?$Result@_J@3@H@Z) referenced in function "private: void __cdecl TestMglTime::exhaustiveTickRoundtrip(void)" (?exhaustiveTickRoundtrip@TestMglTime@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_time.vcxproj]
+test_mgl_time.obj : error LNK2019: unresolved external symbol "public: class mg::Result<__int64> __cdecl mg::mgl::MusicalTimeline::ticksPerBar(int)const " (?ticksPerBar@MusicalTimeline@mgl@mg@@QEBA?AV?$Result@_J@3@H@Z) referenced in function "private: void __cdecl TestMglTime::gridPositionRoundtrip(void)" (?gridPositionRoundtrip@TestMglTime@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_time.vcxproj]
+test_mgl_time.obj : error LNK2019: unresolved external symbol "public: class mg::Result<__int64> __cdecl mg::mgl::MusicalTimeline::ticksPerBeat(int)const " (?ticksPerBeat@MusicalTimeline@mgl@mg@@QEBA?AV?$Result@_J@3@H@Z) referenced in function "private: void __cdecl TestMglTime::positionTable(void)" (?positionTable@TestMglTime@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_time.vcxproj]
+test_mgl_time.obj : error LNK2019: unresolved external symbol "public: class mg::Result<__int64> __cdecl mg::mgl::MusicalTimeline::positionToTick(struct mg::mgl::BeatPosition const &)const " (?positionToTick@MusicalTimeline@mgl@mg@@QEBA?AV?$Result@_J@3@AEBUBeatPosition@23@@Z) referenced in function "__int64 __cdecl `anonymous namespace'::tickOf(class mg::mgl::MusicalTimeline const &,int,struct mg::Rational)" (?tickOf@?A0x2dc790f5@@YA_JAEBVMusicalTimeline@mgl@mg@@HURational@4@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_time.vcxproj]
+test_mgl_time.obj : error LNK2019: unresolved external symbol "public: class mg::Result<struct mg::mgl::BeatPosition> __cdecl mg::mgl::MusicalTimeline::tickToPosition(__int64)const " (?tickToPosition@MusicalTimeline@mgl@mg@@QEBA?AV?$Result@UBeatPosition@mgl@mg@@@3@_J@Z) referenced in function "private: void __cdecl TestMglTime::positionTable(void)" (?positionTable@TestMglTime@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_time.vcxproj]
+test_mgl_time.obj : error LNK2019: unresolved external symbol "public: class mg::Result<__int64> __cdecl mg::mgl::MusicalTimeline::durationToTicks(struct mg::mgl::Duration const &)const " (?durationToTicks@MusicalTimeline@mgl@mg@@QEBA?AV?$Result@_J@3@AEBUDuration@23@@Z) referenced in function "private: void __cdecl TestMglTime::durationTable(void)" (?durationTable@TestMglTime@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_time.vcxproj]
+test_mgl_time.obj : error LNK2019: unresolved external symbol "public: class mg::TimeMap __cdecl mg::mgl::MusicalTimeline::timeMap(void)const " (?timeMap@MusicalTimeline@mgl@mg@@QEBA?AVTimeMap@3@XZ) referenced in function "private: void __cdecl TestMglTime::pickupRepresentation(void)" (?pickupRepresentation@TestMglTime@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_time.vcxproj]
+test_mgl_time.obj : error LNK2019: unresolved external symbol "struct mg::mgl::TimelineResult __cdecl mg::mgl::buildTimeline(struct mg::mgl::Document const &)" (?buildTimeline@mgl@mg@@YA?AUTimelineResult@12@AEBUDocument@12@@Z) referenced in function "class mg::mgl::MusicalTimeline __cdecl `anonymous namespace'::timelineOk(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?timelineOk@?A0x2dc790f5@@YA?AVMusicalTimeline@mgl@mg@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_time.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\Debug\test_mgl_time.exe : fatal error LNK1120: 8 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a4e5c2c396632e70f\build\windows-msvc\tests\test_mgl_time.vcxproj]
+# exit code: 1

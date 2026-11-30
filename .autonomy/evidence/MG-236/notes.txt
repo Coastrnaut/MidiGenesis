@@ -1,0 +1,30 @@
+MG-236 arpeggio extensions - gate evidence notes
+source revision: 34e3f4d (feat(mg-236) commit; source_revision in the gate manifest, worktree_dirty false)
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6.11.1 msvc2022_64
+red phase: red-phase-build.log (C1083 missing arpeggio_extensions.h; exit code 1)
+gate run 20261130T112939Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; console in gate-console.log):
+  configure exit 0; debug build exit 0; debug ctest 159/159 pass (test_arpeggio_extensions 2.98 s in Debug)
+  release build exit 0; release ctest 159/159 pass
+  core configure/build exit 0; core ctest 84/84 pass (Qt-free)
+acceptance: generic rules and each order/duration property hold for 6 strategies x 5 seeds x 5 contexts (4/4, 3/4,
+  6/8, 24-semitone register, no harmony) with >= 2 distinct outputs per 5 seeds; a mixed triad/seventh progression
+  keeps the generic rules and chord tones; matrix: each property fails for the other five and for arp_up, arp_down,
+  arp_updown, arp_downup, arp_converge, arp_diverge, arp_random, arp_evolving; typed errors; locked chords read-only.
+semantic distinctness (round-1 audit follow-up): order-aware descriptor (signed interval classes, direction-run
+  lengths, inter-onset steps, notes per onset; blocks normalised), catalog fixture, seed 2026; largest cosine per new
+  strategy against all arp_* and the other new strategies (all below the audit's 0.98 threshold):
+    ax_pendulum_skip         0.8364 (vs ax_rhythmic_mask)
+    ax_alternating_inversion 0.9716 (vs arp_up)          <- closest pair, margin 0.008
+    ax_rhythmic_mask         0.9024 (vs ax_alternating_inversion)
+    ax_register_exchange     0.9658 (vs ax_interleaved_sets)
+    ax_interleaved_sets      0.9658 (vs ax_register_exchange)
+    ax_phase_shift           0.6794 (vs ax_register_exchange)
+  limitation: single fixture input; the property matrix (5 contexts x 5 seeds) is the primary distinctness evidence.
+  The round-1 audit's order-insensitive profile was not recomputed for the new strategies.
+test bug fixed during implementation: the alternating-inversion oracle first compared the bass interval above the
+  root (3 vs 4 semitones differ between minor and major chords) instead of the inversion rank; corrected to rank.
+not done: no mutation run; no listening evaluation (no perceptual claim made).
+baseline: 118/118 frozen fingerprints unchanged (test); docs/catalog/fixtures.json diff adds only ax_* and the count.
+catalog: 214 -> 220; docs/catalog regenerated with catalog_tool; engines.md, tutorial.md, README.md line 75 -> 220.
+checklists: requirements.md 16/16 (spec quality); arpeggio.md reviewer-owned 0/23 (left for the lead reviewer).
+convergence: T015 appended (seventh-chord context for generic rules) and implemented.

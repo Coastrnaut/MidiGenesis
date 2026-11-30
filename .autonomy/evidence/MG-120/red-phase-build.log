@@ -1,0 +1,32 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>Automatic MOC and UIC for target mock_worker
+  Building Custom Rule C:/GIT/MidiGenesis/CMakeLists.txt
+  1>Automatic MOC and UIC for target adversarial_worker
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_core.lib
+  1>Automatic MOC and UIC for target sample_extension
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\mock_worker.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\adversarial_worker.exe
+  Building Custom Rule C:/GIT/MidiGenesis/CMakeLists.txt
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  sample_extension.cpp
+  Generating Code...
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\sample_extension.exe
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_extensions
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_extensions.cpp
+  Generating Code...
+test_extensions.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::qt::ExtensionManifest,class std::allocator<struct mg::qt::ExtensionManifest> > __cdecl mg::qt::discoverExtensions(class QString const &)" (?discoverExtensions@qt@mg@@YA?AV?$vector@UExtensionManifest@qt@mg@@V?$allocator@UExtensionManifest@qt@mg@@@std@@@std@@AEBVQString@@@Z) referenced in function "private: void __cdecl TestExtensions::discoveryValidationAndExplicitEnable(void)" (?discoveryValidationAndExplicitEnable@TestExtensions@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_extensions.vcxproj]
+test_extensions.obj : error LNK2019: unresolved external symbol "public: class mg::Result<struct mg::Unit> __cdecl mg::qt::ExtensionHost::enable(struct mg::qt::ExtensionManifest const &)" (?enable@ExtensionHost@qt@mg@@QEAA?AV?$Result@UUnit@mg@@@3@AEBUExtensionManifest@23@@Z) referenced in function "private: void __cdecl TestExtensions::discoveryValidationAndExplicitEnable(void)" (?discoveryValidationAndExplicitEnable@TestExtensions@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_extensions.vcxproj]
+test_extensions.obj : error LNK2019: unresolved external symbol "public: void __cdecl mg::qt::ExtensionHost::disable(class QString const &)" (?disable@ExtensionHost@qt@mg@@QEAAXAEBVQString@@@Z) referenced in function "private: void __cdecl TestExtensions::discoveryValidationAndExplicitEnable(void)" (?discoveryValidationAndExplicitEnable@TestExtensions@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_extensions.vcxproj]
+test_extensions.obj : error LNK2019: unresolved external symbol "public: bool __cdecl mg::qt::ExtensionHost::enabled(class QString const &)const " (?enabled@ExtensionHost@qt@mg@@QEBA_NAEBVQString@@@Z) referenced in function "private: void __cdecl TestExtensions::discoveryValidationAndExplicitEnable(void)" (?discoveryValidationAndExplicitEnable@TestExtensions@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_extensions.vcxproj]
+test_extensions.obj : error LNK2019: unresolved external symbol "public: class mg::Result<class std::vector<struct mg::Note,class std::allocator<struct mg::Note> > > __cdecl mg::qt::ExtensionHost::generate(class QString const &,__int64,__int64,int,int)" (?generate@ExtensionHost@qt@mg@@QEAA?AV?$Result@V?$vector@UNote@mg@@V?$allocator@UNote@mg@@@std@@@std@@@3@AEBVQString@@_J1HH@Z) referenced in function "private: void __cdecl TestExtensions::discoveryValidationAndExplicitEnable(void)" (?discoveryValidationAndExplicitEnable@TestExtensions@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_extensions.vcxproj]
+C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_extensions.exe : fatal error LNK1120: 5 unresolved externals [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_extensions.vcxproj]

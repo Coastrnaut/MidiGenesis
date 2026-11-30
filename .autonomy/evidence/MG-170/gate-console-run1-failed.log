@@ -1,0 +1,11 @@
+﻿[run ] cmake --preset windows-msvc
+[ ok ] configure exit=0 (6.3s)
+[run ] cmake --build --preset windows-msvc-debug -j 24
+[ ok ] build-debug exit=0 (2.3s)
+[run ] ctest --preset windows-msvc-debug
+[ ok ] test-debug exit=0 (473.7s)
+[run ] cmake --build --preset windows-msvc-release -j 24
+[ ok ] build-release exit=0 (23.8s)
+[run ] ctest --preset windows-msvc-release
+[FAIL] test-release exit=8 (266.4s)
+Gate failed at 'test-release'. Resume after fixing: powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-170 -Resume 20261130T113956Z

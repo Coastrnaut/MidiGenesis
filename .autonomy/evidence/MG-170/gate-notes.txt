@@ -1,0 +1,12 @@
+﻿MG-170 gate run notes (agent, 2026-11-30)
+
+Run 20261130T113956Z FAILED at test-release: test_credentials crashed (SegFault) in Release only.
+Root cause: incremental-build staleness, not a product defect. include/midigenesis/qt/netpolicy.h had been
+installed with Copy-Item, which preserved an mtime older than the Release test_credentials.obj compiled during
+the MG-169 gate (06:28), so MSBuild did not recompile that object after NetworkSettings gained localProfiles.
+The stale object disagreed with mg_qtsupport on the ClaudeConfig layout (credential source read as empty, then
+an access violation). The crash also left four uniquely named MidiGenesis/test/<uuid> credentials in the
+Credential Manager; they were deleted with cmdkey /delete and cmdkey /list shows no MidiGenesis entries.
+Fix: every source modified in this session was touched to the current time (no content change, tree clean) and
+the full gate was re-run on the same revision e4e6fae: run 20261130T115424Z passed all steps (release
+test_credentials.obj rebuilt 07:03). Both runs are kept as evidence.

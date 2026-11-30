@@ -1,0 +1,38 @@
+﻿# rev a087072d4276fcf9510d084221fa1e274321ad35
+# cmd: python -I tests/scripts/test_research_check.py
+python.exe : test_bad_access_date (__main__.ResearchCheckTest.test_bad_access_date) ... ok
+At line:1 char:568
++ ... log"; $o2 = & python -I tests/scripts/test_research_check.py *>&1 | O ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_bad_access...ss_date) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_bad_category (__main__.ResearchCheckTest.test_bad_category) ... ok
+test_bad_id_format (__main__.ResearchCheckTest.test_bad_id_format) ... ok
+test_bad_verification_level (__main__.ResearchCheckTest.test_bad_verification_level) ... ok
+test_clearance_claim_in_source (__main__.ResearchCheckTest.test_clearance_claim_in_source) ... ok
+test_committed_register_passes (__main__.ResearchCheckTest.test_committed_register_passes) ... ok
+test_duplicate_doi (__main__.ResearchCheckTest.test_duplicate_doi) ... ok
+test_duplicate_id (__main__.ResearchCheckTest.test_duplicate_id) ... ok
+test_empty_required_field (__main__.ResearchCheckTest.test_empty_required_field) ... ok
+test_feature_references_missing_source (__main__.ResearchCheckTest.test_feature_references_missing_source) ... ok
+test_feature_without_source_or_rationale (__main__.ResearchCheckTest.test_feature_without_source_or_rationale) ... ok
+test_informs_inconsistent_with_map (__main__.ResearchCheckTest.test_informs_inconsistent_with_map) ... ok
+test_invalid_json_exit_2 (__main__.ResearchCheckTest.test_invalid_json_exit_2) ... ok
+test_malformed_doi (__main__.ResearchCheckTest.test_malformed_doi) ... ok
+test_missing_file_exit_2 (__main__.ResearchCheckTest.test_missing_file_exit_2) ... ok
+test_missing_required_field (__main__.ResearchCheckTest.test_missing_required_field) ... ok
+test_too_few_sources (__main__.ResearchCheckTest.test_too_few_sources) ... ok
+test_uncovered_feature (__main__.ResearchCheckTest.test_uncovered_feature) ... ok
+test_unknown_feature_in_informs (__main__.ResearchCheckTest.test_unknown_feature_in_informs) ... ok
+test_unknown_feature_key (__main__.ResearchCheckTest.test_unknown_feature_key) ... ok
+test_unmodified_copy_passes (__main__.ResearchCheckTest.test_unmodified_copy_passes) ... ok
+test_url_with_whitespace (__main__.ResearchCheckTest.test_url_with_whitespace) ... ok
+test_url_without_scheme (__main__.ResearchCheckTest.test_url_without_scheme) ... ok
+test_wrong_schema_version (__main__.ResearchCheckTest.test_wrong_schema_version) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 1.686s
+
+OK
+# exit: 0

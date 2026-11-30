@@ -1,0 +1,45 @@
+{
+ "bestCandidateId": "c8-14",
+ "bestLineage": [
+  "parent c5-2",
+  "mutation rhythm: shifted 14 onsets in drums"
+ ],
+ "bestMidiSha256": "470b3b91b70a01ef71b310d00f5ea2a0ae071476ada72ee38e772ecd8a39f109",
+ "bestPerGeneration": [
+  0.7445661872883481,
+  0.7445661872883481,
+  0.7445661872883481,
+  0.744973611996587,
+  0.7479354802695809,
+  0.7479354802695809,
+  0.7479354802695809,
+  0.7479354802695809,
+  0.7480273076341355,
+  0.7480273076341355,
+  0.7480273076341355,
+  0.7480273076341355,
+  0.7480273076341355
+ ],
+ "bestScore": 0.7480273076341355,
+ "evolutionSeed": 5,
+ "generationsRun": 12,
+ "id": "jazz-1",
+ "request": {
+  "form": "",
+  "humanize": true,
+  "meter": [
+   4,
+   4
+  ],
+  "preset": "jazz",
+  "roles": [],
+  "sections": [],
+  "seed": 17,
+  "strategyOverride": {},
+  "title": "jazz-1"
+ },
+ "schema": "midigenesis.campaign-job",
+ "stopReason": "generations",
+ "wallSeconds": 2.3823223,
+ "weightProfile": "jazz"
+}

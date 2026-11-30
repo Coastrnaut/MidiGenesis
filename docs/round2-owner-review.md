@@ -1,0 +1,126 @@
+# Round-2 owner review
+
+Generated from `.autonomy/ledger.json` by `python scripts/ledger.py owner-review --write` (MG-146).
+Do not edit by hand; CTest `governance.owner_review` fails when this file is stale.
+
+## Blocked features
+
+| Feature | Name | Blocker |
+|---|---|---|
+| MG-008 | Continuous integration | Real CI execution requires pushing to GitHub; push/publication not authorized by owner. Workflow .github/workflows/windows-ci.yml committed but never run; install-qt-action pinned by tag (SHA pin unverified offline). |
+| MG-010 | Withdrawn feature | Withdrawn by owner decision. |
+| MG-102 | MusicXML export | Formal MusicXML XSD validation not performed: the official MusicXML 4.0 XSD is not available offline. Implemented and passing: well-formedness, structural partwise checks, known fixtures, unsupported-feature report. |
+| MG-128 | End-to-end hybrid composition | No language or neural model is approved, installed or configured: all models/manifests/candidates.json entries are blocked pending owner license review, and no loopback LLM endpoint was configured by the owner. Actual model identity and runtime therefore cannot be recorded. The offline fallback is validated (test_llm_client offlineFallback, test_ai planWithFallback, cli.prompt). |
+| MG-135 | Release candidate | Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation). |
+| MG-222 | Constrained melody search | Withdrawn 2026-11-30 by owner decision: the constrained-search strategies were removed from the catalog; owner to decide whether to re-scope this feature. |
+
+## Real-validation sub-gates awaiting the owner
+
+| Feature | Scope | State | Owner action / note |
+|---|---|---|---|
+| MG-063 | real local Qwen run | blocked | No local LLM endpoint configured/authorized by the owner; real recorded plan run pending |
+| MG-070 | real Text2midi inference | blocked | Rights review (code/weights/dataset) not performed; no weights approved or downloaded |
+| MG-071 | real MIDI-LLM inference | blocked | Rights review (code/weights/dataset) not performed; no weights approved or downloaded |
+| MG-072 | real MIDI-GPT inference | blocked | Rights review (code/weights/dataset) not performed; no weights approved or downloaded |
+| MG-073 | real anticipatory model inference | blocked | Rights review (code/weights/dataset) not performed; no weights approved or downloaded |
+| MG-074 | real Magenta audio preview | blocked | Rights review (code/weights/dataset) not performed; no weights approved or downloaded |
+| MG-075 | installed native backend benchmark | blocked | No approved inference backend installed (no CUDA toolkit/onnxruntime/torch); only OS onnxruntime.dll present, not evaluated |
+| MG-092 | real rendered audio comparison | pending | Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed |
+| MG-093 | human blind listening | blocked | No human blind listening performed; requires human participants (owner action) |
+| MG-098 | approved SoundFont + FluidSynth | blocked | FluidSynth (LGPL-2.1+) not installed/approved and no approved SoundFont; oscillator fallback in use |
+| MG-099 | real audio device smoke | pending | Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending |
+| MG-104 | observed DAW imports | blocked | No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending |
+| MG-119 | manual accessibility review | pending | Manual accessibility walkthrough (screen reader + keyboard-only) not yet performed by a person; automated QtTest smoke passes. |
+| MG-123 | clean Windows VM launch | pending | Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action). |
+| MG-127 | human listening review | pending | Human listening review not performed. |
+| MG-128 | real model hybrid run | pending | not started |
+| MG-129 | real overnight campaign | pending | Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed. |
+| MG-130 | real VisualCore/projectM integration | blocked | No VisualCore or projectM installation; real integration not performed. |
+| MG-135 | clean machine install | pending | not started |
+| MG-142 | real CI and MusicXML validation | blocked | Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made. |
+| MG-181 | real Claude and local Qwen run | pending | not started |
+| MG-201 | real Claude MCP client session | pending | not started |
+| MG-285 | human blind listening | pending | not started |
+| MG-286 | real model and human comparison | pending | not started |
+| MG-287 | human metric validation | pending | not started |
+| MG-294 | real speaker and approved instrument validation | pending | not started |
+| MG-295 | actual DAW import | pending | not started |
+| MG-296 | real VisualCore/projectM integration | pending | not started |
+| MG-298 | real authorized Claude smoke | pending | not started |
+| MG-299 | clean Windows VM | pending | not started |
+
+## Autonomous decisions recorded in the ledger
+
+Divergence notes and notes that record autonomous or lead-session decisions. The owner may revisit any of them.
+
+- MG-140 (Research intake and source registry): note: 86 verified sources (docs/research/sources.json, source-register.md); 165/165 active features mapped (139 by source, 26 by rationale); 15 unverifiable candidates excluded. Owner actions: MIDI Association RP-001/GM1 documents, MusicXML XSD.
+- MG-140 (Research intake and source registry): note: Spec text revised 2026-11-30 (wording cleanup by owner decision); re-gate pending.
+- MG-141 (Musical benchmark baseline): divergence: MG-140 temporarily back to pending after a spec wording revision (2026-11-30); its implementation is unchanged and is re-gated with the post-rewrite gate.
+- MG-142 (CI and XSD closure): note: Hosted CI green (run 46370442125); XSD validation blocked on owner approval (real_validation=blocked)
+- MG-143 (Revised architecture contracts): divergence: Independent of MG-142 (CI/XSD closure, waiting on a hosted CI run and owner XSD approval): architecture rules and checker are local governance tooling.
+- MG-144 (Security threat model): divergence: MG-142 awaits a green CI run (runner-only accessibilitySmoke failure on Qt 6.8.3, fix in progress); MG-144 is independent of CI evidence
+- MG-145 (Experimental protocol): note: Preregistration v1 frozen by lead session (not owner approval); human evidence pending (owner-run MG-284/285)
+- MG-147 (MGL design contract): divergence: MG-145/146 pending; MGL track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-148 (Lexical grammar): divergence: MG-145/146 pending; MGL track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-149 (Parser and AST): divergence: MG-145/146 pending; MGL track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-150 (Semantic validation): divergence: MG-145/146 pending; MGL track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-151 (Time and duration): divergence: MG-145/146 pending; MGL track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-152 (Harmony language): divergence: MG-146 pending; MGL track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-153 (Motif language): divergence: MG-146 pending; MGL track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-154 (Arrangement language): divergence: MG-146 pending; MGL track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-155 (Exact note directives): divergence: MG-146 pending; MGL track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-156 (Canonical formatter): divergence: MG-146 pending; MGL track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-157 (MGL compiler): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-158 (MGL decompiler): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-159 (MGL patches): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-160 (MGL preview and dry run): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-161 (MGL CLI): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-162 (MGL studio editor): divergence: Developed in parallel with provider MG-167..171 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-166) records MG-162..166 together.
+- MG-163 (MGL schema tooling): divergence: Developed in parallel with provider MG-167..171 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-166) records MG-162..166 together.
+- MG-164 (MGL coverage): divergence: Developed in parallel with provider MG-167..171 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-166) records MG-162..166 together.
+- MG-165 (MGL corpus): divergence: Developed in parallel with provider MG-167..171 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-166) records MG-162..166 together.
+- MG-166 (MGL robustness): divergence: Developed in parallel with provider MG-167..171 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-166) records MG-162..166 together.
+- MG-167 (Provider abstraction): divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).
+- MG-168 (Claude Messages API): divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).
+- MG-169 (Secure API credentials): divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).
+- MG-170 (Endpoint policy): divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).
+- MG-171 (Network consent): divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).
+- MG-222 (Constrained melody search): divergence: MG-145..221 pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-223 (Motivic transformation library): divergence: MG-145..221 pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-224 (Phrase architecture): divergence: MG-145..221 pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-225 (Melodic expectation): divergence: MG-145..221 pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-226 (Voice-leading optimization): divergence: MG-146..221 partly pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-227 (Harmonic progressions): divergence: MG-146..221 partly pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-228 (Tonal motion): divergence: MG-146..221 partly pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-229 (Counterpoint expansion): divergence: MG-146..221 partly pending; strategy track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-230 (Canonic and fugal forms): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-231 (Rhythm grammar): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-232 (Groove algorithms): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-233 (Percussion composition): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-234 (Bass interaction): divergence: Developed in parallel with MGL MG-157..166 and provider MG-167..171 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-237 run 20261130T121431Z) records MG-234..237 together.
+- MG-235 (Accompaniment textures): divergence: Developed in parallel with MGL MG-157..166 and provider MG-167..171 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-237 run 20261130T121431Z) records MG-234..237 together.
+- MG-236 (Arpeggio extensions): divergence: Developed in parallel with MGL MG-157..166 and provider MG-167..171 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-237 run 20261130T121431Z) records MG-234..237 together.
+- MG-237 (Integer sequence research): divergence: Developed in parallel with MGL MG-157..166 and provider MG-167..171 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-237 run 20261130T121431Z) records MG-234..237 together.
+- MG-238 (Dynamical systems research): divergence: Developed in a parallel agent worktree; one clean merged-main gate (MG-240) records MG-238..240.
+- MG-239 (Reaction-diffusion and automata): divergence: Developed in a parallel agent worktree; one clean merged-main gate (MG-240) records MG-238..240.
+- MG-240 (Graph-based composition): divergence: Developed in a parallel agent worktree; one clean merged-main gate (MG-240) records MG-238..240.
+- MG-257 (Metric baseline audit): divergence: Independent of pending MG-142..MG-256: analysis-only additions in mg_core (metric registry and families); baseline 39 metrics frozen and unchanged (core.metric_baseline, benchmark.round1_baseline).
+- MG-258 (Pitch statistics): divergence: Independent of pending MG-142..MG-256: analysis-only additions in mg_core (metric registry and families); baseline 39 metrics frozen and unchanged (core.metric_baseline, benchmark.round1_baseline).
+- MG-259 (Interval descriptors): divergence: Independent of pending MG-142..MG-256: analysis-only additions in mg_core (metric registry and families); baseline 39 metrics frozen and unchanged (core.metric_baseline, benchmark.round1_baseline).
+- MG-260 (Harmonic descriptors): divergence: Independent of pending MG-142..MG-256: analysis-only additions in mg_core (metric registry and families); baseline 39 metrics frozen and unchanged (core.metric_baseline, benchmark.round1_baseline).
+- MG-261 (Voice-leading descriptors): divergence: MG-145..260 partly pending; metrics track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-262 (Tonal tension descriptors): divergence: MG-145..260 partly pending; metrics track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-262 (Tonal tension descriptors): note: Spec text revised 2026-11-30 (wording cleanup by owner decision); re-gate pending.
+- MG-263 (Rhythmic descriptors): divergence: MG-145..260 partly pending; metrics track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-264 (Cross-track groove descriptors): divergence: MG-145..260 partly pending; metrics track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-265 (Texture descriptors): divergence: MG-145..260 partly pending; metrics track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-266 (Form and recurrence metrics): divergence: MG-145..260 partly pending; metrics track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-266 (Form and recurrence metrics): note: Spec text revised 2026-11-30 (wording cleanup by owner decision); re-gate pending.
+- MG-267 (Development metrics): divergence: MG-145..260 partly pending; metrics track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-268 (Expressive descriptors): divergence: MG-145..260 partly pending; metrics track implemented in parallel worktree (disjoint files), merged and gated on main
+- MG-269 (Audio preview descriptors): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-270 (Originality and diversity): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-271 (Prompt and structure adherence): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+- MG-272 (Metric localization): divergence: parallel track implemented in a disjoint worktree, merged and gated on main; intermediate features pending
+
+Totals: 6 blocked feature(s), 30 real-validation sub-gate(s) awaiting the owner, 69 recorded decision(s).

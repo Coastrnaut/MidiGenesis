@@ -1,0 +1,15 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  metric_registry.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a294d65e9bdf6786d/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_pitch
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a294d65e9bdf6786d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a294d65e9bdf6786d/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_pitch.cpp
+  Generating Code...
+test_metric_pitch.obj : error LNK2019: unresolved external symbol "class std::optional<double> __cdecl mg::analysis::registerHistogramDistance(struct mg::Composition const &,struct mg::Composition const &)" (?registerHistogramDistance@analysis@mg@@YA?AV?$optional@N@std@@AEBUComposition@2@0@Z) referenced in function "private: void __cdecl TestMetricPitch::registerShiftJsd(void)" (?registerShiftJsd@TestMetricPitch@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\tests\test_metric_pitch.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\Debug\test_metric_pitch.exe : fatal error LNK1120: 1 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\tests\test_metric_pitch.vcxproj]

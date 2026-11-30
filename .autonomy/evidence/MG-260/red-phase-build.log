@@ -1,0 +1,19 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a294d65e9bdf6786d/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_harmonic
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a294d65e9bdf6786d/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a294d65e9bdf6786d/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_metric_harmonic.cpp
+  Generating Code...
+test_metric_harmonic.obj : error LNK2019: unresolved external symbol "struct mg::analysis::HarmonicSettings __cdecl mg::analysis::harmonicSettingsFrom(struct mg::Composition const &)" (?harmonicSettingsFrom@analysis@mg@@YA?AUHarmonicSettings@12@AEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMetricHarmonic::chordToneDurationAndIntentionalTensions(void)" (?chordToneDurationAndIntentionalTensions@TestMetricHarmonic@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\tests\test_metric_harmonic.vcxproj]
+test_metric_harmonic.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::analysis::MetricValue,class std::allocator<struct mg::analysis::MetricValue> > __cdecl mg::analysis::computeHarmonicDescriptors(struct mg::Composition const &,struct mg::analysis::HarmonicSettings const &)" (?computeHarmonicDescriptors@analysis@mg@@YA?AV?$vector@UMetricValue@analysis@mg@@V?$allocator@UMetricValue@analysis@mg@@@std@@@std@@AEBUComposition@2@AEBUHarmonicSettings@12@@Z) referenced in function "private: void __cdecl TestMetricHarmonic::chordToneDurationAndIntentionalTensions(void)" (?chordToneDurationAndIntentionalTensions@TestMetricHarmonic@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\tests\test_metric_harmonic.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\Debug\test_metric_harmonic.exe : fatal error LNK1120: 2 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a294d65e9bdf6786d\build\windows-msvc\tests\test_metric_harmonic.vcxproj]

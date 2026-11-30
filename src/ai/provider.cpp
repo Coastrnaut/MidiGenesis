@@ -1,0 +1,259 @@
+// MG-167 provider contract: offline and scripted providers, request/response validation, failure taxonomy.
+#include "midigenesis/ai/provider.h"
+
+#include <set>
+
+namespace mg::ai {
+
+std::string providerKindName(ProviderKind k) {
+    switch (k) {
+        case ProviderKind::LocalCompatible: return "local-compatible";
+        case ProviderKind::Claude: return "claude";
+        case ProviderKind::Mock: return "mock";
+        default: return "offline";
+    }
+}
+
+ProviderCapabilities offlineCapabilities() { return {}; }
+
+ProviderCapabilities localCompatibleCapabilities(bool remote) {
+    ProviderCapabilities c;
+    c.kind = ProviderKind::LocalCompatible;
+    c.remote = remote;
+    c.toolUse = true;
+    c.structuredOutput = true;
+    c.systemPrompt = true;
+    c.requiresConsent = remote;
+    return c;
+}
+
+ProviderCapabilities claudeCapabilities() {
+    ProviderCapabilities c;
+    c.kind = ProviderKind::Claude;
+    c.remote = true;
+    c.toolUse = true;
+    c.structuredOutput = true;
+    c.systemPrompt = true;
+    c.requiresCredential = true;
+    c.requiresConsent = true;
+    return c;
+}
+
+StopReason parseStopReason(std::string_view v) {
+    if (v.empty()) return StopReason::None;
+    if (v == "end_turn") return StopReason::EndTurn;
+    if (v == "max_tokens") return StopReason::MaxTokens;
+    if (v == "stop_sequence") return StopReason::StopSequence;
+    if (v == "tool_use") return StopReason::ToolUse;
+    if (v == "pause_turn") return StopReason::PauseTurn;
+    if (v == "refusal") return StopReason::Refusal;
+    if (v == "model_context_window_exceeded") return StopReason::ContextWindowExceeded;
+    return StopReason::Unknown;  // new values may appear within an API version
+}
+
+StopReason stopReasonFromFinishReason(std::string_view v) {
+    if (v.empty()) return StopReason::None;
+    if (v == "stop") return StopReason::EndTurn;
+    if (v == "length") return StopReason::MaxTokens;
+    if (v == "tool_calls" || v == "function_call") return StopReason::ToolUse;
+    if (v == "content_filter") return StopReason::Refusal;
+    return StopReason::Unknown;
+}
+
+std::string stopReasonName(StopReason r) {
+    switch (r) {
+        case StopReason::EndTurn: return "end_turn";
+        case StopReason::MaxTokens: return "max_tokens";
+        case StopReason::StopSequence: return "stop_sequence";
+        case StopReason::ToolUse: return "tool_use";
+        case StopReason::PauseTurn: return "pause_turn";
+        case StopReason::Refusal: return "refusal";
+        case StopReason::ContextWindowExceeded: return "model_context_window_exceeded";
+        case StopReason::Unknown: return "unknown";
+        default: return "none";
+    }
+}
+
+std::string failureKindName(FailureKind k) {
+    switch (k) {
+        case FailureKind::Offline: return "offline";
+        case FailureKind::PolicyRefused: return "policy_refused";
+        case FailureKind::ConsentRequired: return "consent_required";
+        case FailureKind::CredentialMissing: return "credential_missing";
+        case FailureKind::InvalidRequest: return "invalid_request";
+        case FailureKind::Authentication: return "authentication";
+        case FailureKind::Permission: return "permission";
+        case FailureKind::NotFound: return "not_found";
+        case FailureKind::RateLimited: return "rate_limited";
+        case FailureKind::SpendLimit: return "spend_limit";
+        case FailureKind::Overloaded: return "overloaded";
+        case FailureKind::ServerError: return "server_error";
+        case FailureKind::Timeout: return "timeout";
+        case FailureKind::Cancelled: return "cancelled";
+        case FailureKind::Network: return "network";
+        case FailureKind::MalformedResponse: return "malformed_response";
+        case FailureKind::Refusal: return "refusal";
+        case FailureKind::Unsupported: return "unsupported";
+        case FailureKind::RemoteFallbackRefused: return "remote_fallback_refused";
+        case FailureKind::LimitExceeded: return "limit_exceeded";
+        default: return "none";
+    }
+}
+
+bool isRetryable(FailureKind k) {
+    return k == FailureKind::RateLimited || k == FailureKind::Overloaded || k == FailureKind::ServerError || k == FailureKind::Timeout ||
+           k == FailureKind::Network;
+}
+
+FailureKind failureKindForHttpStatus(int s) {
+    switch (s) {
+        case 401: return FailureKind::Authentication;
+        case 402: return FailureKind::SpendLimit;  // billing_error
+        case 403: return FailureKind::Permission;
+        case 404: return FailureKind::NotFound;
+        case 408: return FailureKind::Timeout;
+        case 429: return FailureKind::RateLimited;
+        case 504: return FailureKind::Timeout;
+        case 529: return FailureKind::Overloaded;
+        default: break;
+    }
+    if (s >= 500) return FailureKind::ServerError;
+    if (s >= 400) return FailureKind::InvalidRequest;
+    return FailureKind::MalformedResponse;  // a non-error status reported as a failure is unexpected
+}
+
+ProviderFailure makeFailure(FailureKind kind, std::string code, std::string message, int httpStatus, int retryAfterMs) {
+    ProviderFailure f;
+    f.kind = kind;
+    f.code = std::move(code);
+    f.message = std::move(message);
+    f.httpStatus = httpStatus;
+    f.retryable = isRetryable(kind);
+    f.retryAfterMs = retryAfterMs;
+    return f;
+}
+
+std::string describeFailure(const ProviderFailure& f) {
+    if (f.kind == FailureKind::None) return {};
+    return "[" + failureKindName(f.kind) + "] " + f.code + ": " + f.message;
+}
+
+namespace {
+bool validToolName(const std::string& n) {
+    if (n.empty() || n.size() > 64) return false;
+    for (char ch : n)
+        if (!((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-')) return false;
+    return true;
+}
+}  // namespace
+
+std::optional<ProviderFailure> validateRequest(const StructuredRequest& r, const ProviderCapabilities& c) {
+    auto invalid = [](const std::string& m) { return makeFailure(FailureKind::InvalidRequest, "request.invalid", m); };
+    auto unsupported = [](const std::string& m) { return makeFailure(FailureKind::Unsupported, "request.unsupported", m); };
+    if (r.turns.empty()) return invalid("the request has no conversation turns");
+    if (r.maxTokens <= 0) return invalid("maximum output tokens must be positive");
+    if (r.turns.front().role != "user") return invalid("the first turn must be a user turn");
+    for (const auto& t : r.turns)
+        if (t.role != "user" && t.role != "assistant") return invalid("turn roles must be user or assistant");
+    std::set<std::string> names;
+    for (const auto& t : r.tools) {
+        if (!validToolName(t.name)) return invalid("tool names must match [A-Za-z0-9_-]{1,64}");
+        if (!t.inputSchema.isObject()) return invalid("tool input schemas must be JSON objects");
+        if (!names.insert(t.name).second) return invalid("duplicate tool name");
+    }
+    if (r.outputSchema && !r.outputSchema->isObject()) return invalid("the output schema must be a JSON object");
+    if (!r.tools.empty() && !c.toolUse) return unsupported("this provider does not support tool use");
+    if (r.outputSchema && !c.structuredOutput) return unsupported("this provider does not support structured output");
+    if (!r.system.empty() && !c.systemPrompt && c.kind != ProviderKind::Offline) return unsupported("this provider does not accept a system prompt");
+    if (c.maxOutputTokens > 0 && r.maxTokens > c.maxOutputTokens) return invalid("maximum output tokens exceed the provider limit");
+    return std::nullopt;
+}
+
+std::optional<ProviderFailure> validateToolCalls(const std::vector<ToolCall>& calls) {
+    std::set<std::string> ids;
+    for (const auto& tc : calls) {
+        if (tc.id.empty() || tc.name.empty()) return makeFailure(FailureKind::MalformedResponse, "response.tool_call", "tool call without id or name");
+        if (!tc.input.isObject()) return makeFailure(FailureKind::MalformedResponse, "response.tool_call", "tool call input is not a JSON object");
+        if (!ids.insert(tc.id).second) return makeFailure(FailureKind::MalformedResponse, "response.tool_call", "duplicate tool call id");
+    }
+    return std::nullopt;
+}
+
+StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f) {
+    StructuredResponse r;
+    r.ok = false;
+    r.providerName = p.name();
+    r.providerKind = p.capabilities().kind;
+    r.isMock = p.isMock();
+    r.failure = std::move(f);
+    return r;
+}
+
+StructuredResponse OfflineProvider::send(const StructuredRequest&) {
+    return failedResponse(*this, makeFailure(FailureKind::Offline, "provider.offline", "no model provider is enabled; MidiGenesis works offline"));
+}
+
+ScriptedModelProvider::ScriptedModelProvider(std::string name, ProviderCapabilities caps, std::vector<StructuredResponse> script)
+    : name_(std::move(name)), caps_(caps), script_(std::move(script)) {}
+
+StructuredResponse ScriptedModelProvider::send(const StructuredRequest& req) {
+    if (auto f = validateRequest(req, caps_)) return failedResponse(*this, *f);
+    if (cancelled_) return failedResponse(*this, makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request"));
+    last_ = req;
+    StructuredResponse r = script_.empty() ? StructuredResponse{} : script_[std::min<std::size_t>(static_cast<std::size_t>(calls_), script_.size() - 1)];
+    ++calls_;
+    if (script_.empty()) r.failure = makeFailure(FailureKind::MalformedResponse, "mock.empty_script", "mock has no scripted responses");
+    if (r.failure.kind == FailureKind::None) {
+        if (auto f = validateToolCalls(r.toolCalls)) r.failure = *f;
+    }
+    r.ok = r.failure.kind == FailureKind::None;
+    if (!r.ok) {
+        r.text.clear();
+        r.toolCalls.clear();
+    }
+    r.providerName = name_;
+    r.providerKind = caps_.kind;
+    r.isMock = true;
+    return r;
+}
+
+ModelPlanProvider::ModelPlanProvider(ModelProvider& p, std::string model, int maxTokens) : p_(p), model_(std::move(model)), maxTokens_(maxTokens) {}
+
+ProviderResponse ModelPlanProvider::complete(const std::string& system, const std::string& user) {
+    StructuredRequest req;
+    req.model = model_;
+    req.system = system;
+    req.turns = {{"user", user}};
+    req.maxTokens = maxTokens_;
+    if (!p_.capabilities().systemPrompt) {  // fold the system text into the user turn for providers without one
+        req.system.clear();
+        req.turns.front().text = system + "\n\n" + user;
+    }
+    auto r = p_.send(req);
+    lastFailure_ = r.failure;
+    ProviderResponse out;
+    out.ok = r.ok;
+    out.text = r.text;
+    out.model = r.model.empty() ? model_ : r.model;
+    out.error = r.ok ? std::string() : describeFailure(r.failure);
+    return out;
+}
+
+StructuredResponse sendWithLocalFallback(ModelProvider& primary, ModelProvider* fallback, const StructuredRequest& req) {
+    if (fallback && fallback->capabilities().remote)
+        return failedResponse(primary, makeFailure(FailureKind::RemoteFallbackRefused, "fallback.remote",
+                                                   "a remote provider cannot be used as a fallback; choose it explicitly instead"));
+    auto r = primary.send(req);
+    if (r.ok || !fallback) return r;
+    return fallback->send(req);
+}
+
+Result<SongPlan> planWithModelFallback(ModelProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed,
+                                       FallbackReport* report) {
+    if (!provider) return planWithFallback(nullptr, prompt, maxAttempts, seed, report);
+    const int cap = provider->capabilities().maxOutputTokens;
+    ModelPlanProvider adapter(*provider, std::string(), cap > 0 ? cap : 4096);
+    return planWithFallback(&adapter, prompt, maxAttempts, seed, report);
+}
+
+}  // namespace mg::ai

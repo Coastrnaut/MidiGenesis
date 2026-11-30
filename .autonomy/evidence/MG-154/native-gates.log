@@ -1,0 +1,9 @@
+﻿# MG-154 native gates  utc=2026-11-30T08:11:12Z  base_revision=eefa84bae5d398f41defc39cedd05f1b82f7ec6f (working tree includes the feature changes)
+configure-debug exit=0 sha256=9cfb3fab5ae252e80eb875ab5343d632515698a036d520137dd963bcf3fc001b 
+build-debug exit=0 sha256=626060bfa97ae6368063c12f6748eb6baff88341a731c3b52e7b2033e21f7ad8 
+ctest-debug exit=0 sha256=1eefb6ffb95f6912f3e30780a6409f1901d49b79a4f569cc6e08396c85e75470 100% tests passed out of 95
+build-release exit=0 sha256=4d10511391360aada72d457c7b26bd1e74e0853da5ad7f11e1826b11c8d82a61 
+ctest-release exit=0 sha256=b5e5e996dde60476f1fec6a332b5a66448b40c76c43f91071ac8bdabef1df0f5 100% tests passed out of 95
+configure-core exit=0 sha256=d7753ae884a8a97d6a5b47422c79824ebd3644151700dc3a500359ad257d28f2 
+build-core exit=0 sha256=141a703552d6e07d6619b920881b7d4444ba233a89c745fe8fffed70e68117db 
+ctest-core exit=0 sha256=8603ed97b0f8acfe88e0396621739d36086831db2c9428fd23236ff1f862119d 100% tests passed out of 46

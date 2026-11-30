@@ -1,0 +1,53 @@
+{
+  "schema": "midigenesis.preregistration",
+  "version": 1,
+  "predecessor": null,
+  "rationale": "Initial preregistration for round-2 evaluation (MG-145), written before any round-2 tuning feature (MG-273 onward). Frozen by the lead session under the owner's standing autonomous instruction; not an owner approval. The owner may supersede it with version 2.",
+  "hypotheses": [
+    {"id": "H1", "statement": "On holdout prompts, the round-2 offline system (A1) ends more sections with a cadence formula than the round-1 reference engine (A0).", "outcomes": ["O1", "O2"]},
+    {"id": "H2", "statement": "A1 follows the planned energy arc more closely than A0.", "outcomes": ["O3"]},
+    {"id": "H3", "statement": "Removing critique iteration (A2) or MGL planning (A3) from A1 lowers the primary conformance outcomes.", "outcomes": ["O1", "O3"]},
+    {"id": "H4", "statement": "Blinded listeners rate A1 as more coherent than A0 (owner-run study; no result until MG-285 supplies it).", "outcomes": ["O6"]}
+  ],
+  "outcomes": [
+    {"id": "O1", "kind": "metric", "metric": "harmony.cadence_coverage", "primary": true, "direction": "higher"},
+    {"id": "O2", "kind": "metric", "metric": "longform.final_resolution", "primary": false, "direction": "higher"},
+    {"id": "O3", "kind": "metric", "metric": "longform.energy_arc_fit", "primary": true, "direction": "higher"},
+    {"id": "O4", "kind": "metric", "metric": "melody.phrase_development", "primary": false, "direction": "higher"},
+    {"id": "O5", "kind": "metric", "metric": "interval.gap_fill", "primary": false, "direction": "higher"},
+    {"id": "O6", "kind": "human", "scale": "R1", "primary": true},
+    {"id": "O7", "kind": "human", "scale": "R2", "primary": false}
+  ],
+  "human_scales": [
+    {"id": "R1", "question": "How coherent does this piece sound as a whole?", "levels": 7},
+    {"id": "R2", "question": "How well does this piece match its written description?", "levels": 7}
+  ],
+  "arms": [
+    {"id": "A0", "kind": "baseline", "description": "Round-1 reference engine and presets as frozen in docs/benchmarks/round1-baseline.json"},
+    {"id": "A1", "kind": "system", "description": "Round-2 offline deterministic system (MGL planning, round-2 strategies, critique iteration), no network"},
+    {"id": "A2", "kind": "ablation", "reference": "A1", "changes": ["critique iteration disabled"], "description": "A1 without critique iteration"},
+    {"id": "A3", "kind": "ablation", "reference": "A1", "changes": ["MGL planning replaced by direct preset strategy selection"], "description": "A1 without MGL planning"},
+    {"id": "A4", "kind": "system", "description": "A1 with the optional Claude provider as planner; runs only with owner consent, credentials and budget (MG-167..181); results pending until then"}
+  ],
+  "comparisons": ["A1 vs A0", "A2 vs A1", "A3 vs A1", "A4 vs A1"],
+  "blinding": {
+    "anonymisation": "Each stimulus file gets a random code from a seeded shuffle; the code-to-arm key is stored separately and opened only after ratings are locked.",
+    "ordering": "Stimulus order is randomised independently per rater; no two consecutive stimuli share a prompt.",
+    "renderer": "All arms are rendered with the same offline renderer and General MIDI program map, trimmed to the same length and loudness-matched before listening."
+  },
+  "sample_size": {"min_pairs_per_comparison": 30, "seeds": 3, "note": "10 holdout prompts x 3 seeds = 30 paired observations per comparison. Planning default, not a power analysis; MG-285 must justify the human-study size."},
+  "analysis": {
+    "test": "Wilcoxon signed-rank on paired (prompt, seed) differences",
+    "alpha": 0.05,
+    "correction": "Holm step-down across all primary-outcome comparisons: sort p ascending, reject H(i) while p(i) <= alpha / (m - i + 1)",
+    "effect_size": "matched-pairs rank-biserial correlation",
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 20261130,
+    "secondary": "Secondary outcomes are reported with effect sizes and CIs but are exploratory and not used for claims.",
+    "unknown_values": "Metric values reported as unknown are excluded pairwise and counted in the report."
+  },
+  "prompts": {"tuning": "prompts/tuning.json", "holdout": "prompts/holdout.json", "min_total": 40, "min_holdout_fraction": 0.25,
+              "split": "Holdout = the last 10 prompts in authoring order, fixed before any tuning."},
+  "holdout_sha256": "c7073c6f4bda59e35523c32dd3fc3ee1298c7980b3ffb1e550783cc13e5fc6c4",
+  "tuning_paths": ["docs/protocol/tuning", "src/generators", "include/midigenesis/generators", "docs/catalog"]
+}

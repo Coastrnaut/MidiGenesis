@@ -1,0 +1,2366 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "MidiGenesis-0.1.0-source",
+  "documentNamespace": "https://spdx.org/spdxdocs/midigenesis-0.1.0-538abf3cea4da0a8f54211861e23e7b4",
+  "creationInfo": {
+    "created": "2026-11-30T04:41:09Z",
+    "creators": [
+      "Tool: midigenesis-sbom.py-1"
+    ],
+    "comment": "License facts only."
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package-midigenesis-source",
+      "name": "MidiGenesis",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": true,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "supplier": "Organization: MidiGenesis contributors",
+      "primaryPackagePurpose": "SOURCE",
+      "comment": "Original MidiGenesis source, MIT (LICENSE). Vendored algorithms are original implementations: SHA-256 (src/core/project.cpp); xoshiro256** / SplitMix64 (src/core/random.cpp)",
+      "packageVerificationCode": {
+        "packageVerificationCodeValue": "03f2863c8b94a761ff5fd10f3586618021735d6d"
+      },
+      "hasFiles": [
+        "SPDXRef-File-.-CMakeLists.txt",
+        "SPDXRef-File-.-CMakePresets.json",
+        "SPDXRef-File-.-LICENSE",
+        "SPDXRef-File-.-cmake-MidiGenesisAbiCheck.cmake",
+        "SPDXRef-File-.-cmake-MidiGenesisCompilerFlags.cmake",
+        "SPDXRef-File-.-cmake-MidiGenesisInstall.cmake",
+        "SPDXRef-File-.-cmake-MidiGenesisQt.cmake",
+        "SPDXRef-File-.-include-midigenesis-ai-ai.h",
+        "SPDXRef-File-.-include-midigenesis-analysis-analysis.h",
+        "SPDXRef-File-.-include-midigenesis-analysis-listening.h",
+        "SPDXRef-File-.-include-midigenesis-core-fs.h",
+        "SPDXRef-File-.-include-midigenesis-core-json.h",
+        "SPDXRef-File-.-include-midigenesis-core-project.h",
+        "SPDXRef-File-.-include-midigenesis-core-random.h",
+        "SPDXRef-File-.-include-midigenesis-core-result.h",
+        "SPDXRef-File-.-include-midigenesis-core-score.h",
+        "SPDXRef-File-.-include-midigenesis-core-time.h",
+        "SPDXRef-File-.-include-midigenesis-core-validate.h",
+        "SPDXRef-File-.-include-midigenesis-evolution-evolution.h",
+        "SPDXRef-File-.-include-midigenesis-evolution-lab.h",
+        "SPDXRef-File-.-include-midigenesis-export-audio.h",
+        "SPDXRef-File-.-include-midigenesis-export-package.h",
+        "SPDXRef-File-.-include-midigenesis-generators-edit.h",
+        "SPDXRef-File-.-include-midigenesis-generators-generators.h",
+        "SPDXRef-File-.-include-midigenesis-generators-math.h",
+        "SPDXRef-File-.-include-midigenesis-generators-song.h",
+        "SPDXRef-File-.-include-midigenesis-midi-smf.h",
+        "SPDXRef-File-.-include-midigenesis-qt-extensions.h",
+        "SPDXRef-File-.-include-midigenesis-qt-library.h",
+        "SPDXRef-File-.-include-midigenesis-qt-llm.h",
+        "SPDXRef-File-.-include-midigenesis-qt-playback.h",
+        "SPDXRef-File-.-include-midigenesis-qt-sandbox.h",
+        "SPDXRef-File-.-include-midigenesis-qt-version.h",
+        "SPDXRef-File-.-include-midigenesis-qt-worker.h",
+        "SPDXRef-File-.-include-midigenesis-theory-theory.h",
+        "SPDXRef-File-.-plugins-sample-extension-extension.json",
+        "SPDXRef-File-.-plugins-sample-extension-sample-extension.cpp",
+        "SPDXRef-File-.-scripts-check-repro.ps1",
+        "SPDXRef-File-.-scripts-check-package.py",
+        "SPDXRef-File-.-scripts-ledger.py",
+        "SPDXRef-File-.-scripts-preflight.ps1",
+        "SPDXRef-File-.-scripts-run-gates.ps1",
+        "SPDXRef-File-.-scripts-sbom.py",
+        "SPDXRef-File-.-scripts-speckit-feature.py",
+        "SPDXRef-File-.-src-CMakeLists.txt",
+        "SPDXRef-File-.-src-ai-ai.cpp",
+        "SPDXRef-File-.-src-analysis-analysis.cpp",
+        "SPDXRef-File-.-src-analysis-listening.cpp",
+        "SPDXRef-File-.-src-cli-main.cpp",
+        "SPDXRef-File-.-src-core-json.cpp",
+        "SPDXRef-File-.-src-core-project.cpp",
+        "SPDXRef-File-.-src-core-random.cpp",
+        "SPDXRef-File-.-src-core-score.cpp",
+        "SPDXRef-File-.-src-core-time.cpp",
+        "SPDXRef-File-.-src-core-validate.cpp",
+        "SPDXRef-File-.-src-evolution-evolution.cpp",
+        "SPDXRef-File-.-src-evolution-lab.cpp",
+        "SPDXRef-File-.-src-export-audio.cpp",
+        "SPDXRef-File-.-src-export-package.cpp",
+        "SPDXRef-File-.-src-generators-catalog.cpp",
+        "SPDXRef-File-.-src-generators-edit.cpp",
+        "SPDXRef-File-.-src-generators-math-engines.cpp",
+        "SPDXRef-File-.-src-generators-melody.cpp",
+        "SPDXRef-File-.-src-generators-rhythm-arrangement.cpp",
+        "SPDXRef-File-.-src-generators-song.cpp",
+        "SPDXRef-File-.-src-gui-CMakeLists.txt",
+        "SPDXRef-File-.-src-gui-document.cpp",
+        "SPDXRef-File-.-src-gui-document.h",
+        "SPDXRef-File-.-src-gui-editors.cpp",
+        "SPDXRef-File-.-src-gui-editors.h",
+        "SPDXRef-File-.-src-gui-main.cpp",
+        "SPDXRef-File-.-src-gui-mainwindow.cpp",
+        "SPDXRef-File-.-src-gui-mainwindow.h",
+        "SPDXRef-File-.-src-gui-panels.cpp",
+        "SPDXRef-File-.-src-gui-panels.h",
+        "SPDXRef-File-.-src-midi-smf.cpp",
+        "SPDXRef-File-.-src-qt-CMakeLists.txt",
+        "SPDXRef-File-.-src-qt-extensions.cpp",
+        "SPDXRef-File-.-src-qt-library.cpp",
+        "SPDXRef-File-.-src-qt-llm.cpp",
+        "SPDXRef-File-.-src-qt-playback.cpp",
+        "SPDXRef-File-.-src-qt-sandbox.cpp",
+        "SPDXRef-File-.-src-qt-version.cpp",
+        "SPDXRef-File-.-src-qt-worker.cpp",
+        "SPDXRef-File-.-src-theory-harmony.cpp",
+        "SPDXRef-File-.-src-theory-scales-chords.cpp",
+        "SPDXRef-File-.-src-theory-voice-counterpoint-instruments.cpp"
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-Visual-Studio-2026-Community-MSVC-v14.51-cl-19.51",
+      "name": "Visual Studio 2026 Community (MSVC v14.51, cl 19.51)",
+      "versionInfo": "18.11.3",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-Microsoft-Visual-Studio-license-build-tool-not-redistributed",
+      "licenseDeclared": "LicenseRef-Microsoft-Visual-Studio-license-build-tool-not-redistributed",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: build"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-Windows-SDK",
+      "name": "Windows SDK",
+      "versionInfo": "10.0.26100.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-Microsoft-SDK-license",
+      "licenseDeclared": "LicenseRef-Microsoft-SDK-license",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: build"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-CMake",
+      "name": "CMake",
+      "versionInfo": "4.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: build"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-Git",
+      "name": "Git",
+      "versionInfo": "2.55.0.windows.3",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "GPL-2.0-only",
+      "licenseDeclared": "GPL-2.0-only",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: development"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-GitHub-Spec-Kit-specify-cli",
+      "name": "GitHub Spec Kit (specify-cli)",
+      "versionInfo": "1.2.4",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: development process only, not shipped"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-tool-Python",
+      "name": "Python",
+      "versionInfo": "3.12",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "PSF-2.0",
+      "licenseDeclared": "PSF-2.0",
+      "copyrightText": "NOASSERTION",
+      "comment": "Not shipped. Scope: development scripts and independent test oracles only; never required by the product"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-qt",
+      "name": "Qt",
+      "versionInfo": "6.11.1 msvc2022_64",
+      "downloadLocation": "https://download.qt.io/official_releases/qt/",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LGPL-3.0-only",
+      "licenseDeclared": "LGPL-3.0-only",
+      "copyrightText": "NOASSERTION",
+      "supplier": "Organization: The Qt Company",
+      "primaryPackagePurpose": "LIBRARY",
+      "comment": "Modules linked: Core, Gui, Widgets, Network, Multimedia, Sql, Test, Concurrent. LGPL-3.0-only (dynamic linking; relinking permitted by shipping Qt as separate DLLs) \u2014 or commercial Qt"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-msvc",
+      "name": "Microsoft Visual C++ Redistributable",
+      "versionInfo": "14.51",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "LicenseRef-MSVC-Redistributable",
+      "licenseDeclared": "LicenseRef-MSVC-Redistributable",
+      "copyrightText": "NOASSERTION",
+      "supplier": "Organization: Microsoft Corporation",
+      "primaryPackagePurpose": "LIBRARY"
+    }
+  ],
+  "files": [
+    {
+      "SPDXID": "SPDXRef-File-.-CMakeLists.txt",
+      "fileName": "./CMakeLists.txt",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "23b4c2c9f313375248b04dd86e9c0962d58069ea"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9bde01cd061d4581f794c6757d1a74f8e07057d45c80c50cf760177ae0dc9c19"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-CMakePresets.json",
+      "fileName": "./CMakePresets.json",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "f8addd4a076d8f5ec63b41cb96900bb68b1cd7bf"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "83eaea4768eb89f27de24d628a878ddd1f4fccb7d0393bbcfa49260838e0f781"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-LICENSE",
+      "fileName": "./LICENSE",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "042c821db029fe49b12483642c7cff93dc42a052"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8f771bb19e1aae66eeec32b9e68510db91fc69e91cb5729e1b1051927aae5e0a"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-cmake-MidiGenesisAbiCheck.cmake",
+      "fileName": "./cmake/MidiGenesisAbiCheck.cmake",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "dec8acd4a2c4be096e9251d2b84d97c3da454ded"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1064fbf7513207a1d3b8b8e6bd92c70b059bf9ee13283b9332dd1ac79e7063a7"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-cmake-MidiGenesisCompilerFlags.cmake",
+      "fileName": "./cmake/MidiGenesisCompilerFlags.cmake",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "b78c977fbc2a7b3b5ad73c377130c02a183ace9a"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "55326f8e14af034754895dce3492837e6c1e34a0b37ccd3f3868b5fb3406b6fd"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-cmake-MidiGenesisInstall.cmake",
+      "fileName": "./cmake/MidiGenesisInstall.cmake",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "136162d9bc39e7e2213293dcf7ce714763c8d123"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5b9c92e77e683e73bb556c24ebab0ed4956a6e4edcf291378310430736d5f721"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-cmake-MidiGenesisQt.cmake",
+      "fileName": "./cmake/MidiGenesisQt.cmake",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "4884cb3404a6f7c4fe015f0c8187e146cc6ca6ac"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "fb3362548c51fb51d2a3a87ec057d6b4f33ceaddacf1d963876d14f7482bd3c3"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-ai-ai.h",
+      "fileName": "./include/midigenesis/ai/ai.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "524e573fc5b5ac99bbdfcde1b1ae9eebd60b2baa"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a2d63bb7546c147a8dc67f1dde23f501da73bdc27e8dad1af5d4d19598f5d464"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-analysis-analysis.h",
+      "fileName": "./include/midigenesis/analysis/analysis.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "c52322c63216e90e65a090147c250ccc209b15b6"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "02dfdaf38ad1c1b98b5fa6575a1b6ba6de19cbea1bad313fbaac12087ba17386"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-analysis-listening.h",
+      "fileName": "./include/midigenesis/analysis/listening.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "ced82f58f961e986b7cd90206588cd49802c91f8"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cea0246bd8a471558f041a118eb6d55297f8173da435d1c04bed3762b4dec7a6"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-core-fs.h",
+      "fileName": "./include/midigenesis/core/fs.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "1fdb008536b3f92ea607648ede4bc4c80838dc87"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7f6a1c39cccc30f9155c7e3b7e7d7b4f1feee83bce2153a74dff1137d26c571a"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-core-json.h",
+      "fileName": "./include/midigenesis/core/json.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "8d3ab83c3463acace445164a21f6a51963514152"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4a3eb6a8156c8d299b3f1f6b93bea3caac30220e04291f16f60c125ccc171022"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-core-project.h",
+      "fileName": "./include/midigenesis/core/project.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "e72f22166bcc209f0a2c3b905c3d5e1bcda76c97"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0f3721f51a5b178d1603471a315a1270f627e95b4d914f8fa2c65bda50293ff9"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-core-random.h",
+      "fileName": "./include/midigenesis/core/random.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "cecee02e79993dd2adda97939604097d6c17704d"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cfc3ca9cd32a7be6d70333dc59df483d9a8a180679fe50d899620215bdbb2cb0"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-core-result.h",
+      "fileName": "./include/midigenesis/core/result.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "78cb80c913a24f573790cef8c6ac5b1e45678a41"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "958f92b383dc8153e301cdcca2ccf5578cbf63cfb89acc3adb99ef3392c7f4fe"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-core-score.h",
+      "fileName": "./include/midigenesis/core/score.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "9cff0a686b0561a51ffe427ee566f4f6a566ca3c"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "263ee8631c4546ea3aeda6be36fbe6a1a8a9db6e452564dbb87907d05412b405"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-core-time.h",
+      "fileName": "./include/midigenesis/core/time.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "9be3a700e1da88e1a7b2801d7313adb4e90bff78"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "488becc350a0c706a27ddc02205757fa588cf03b67d0df1c81694c58233859e1"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-core-validate.h",
+      "fileName": "./include/midigenesis/core/validate.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "7a1aaf85f70db43d6b4f46f5d245c687bd1598fa"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c7c8cb65cc289982d5d69cfba9f8278d2500131a04f584787f6efcad9adeb25d"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-evolution-evolution.h",
+      "fileName": "./include/midigenesis/evolution/evolution.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "f385484ebaefb5a2cbb648cf7e77f28a72d776f4"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ef441df8c50d2f2100b4a47c10a90849948022a02fafcde801b95064441c502c"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-evolution-lab.h",
+      "fileName": "./include/midigenesis/evolution/lab.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "1376ed57826bd90cd6c1605b0f8b73121cb84c2c"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a0625e2fd36167bf31d5c42016b68e47a51de588d8c5e57c50af80cc36fda8fc"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-export-audio.h",
+      "fileName": "./include/midigenesis/export/audio.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "b7acad695f0d6d0b71f41068da3cbfefe3108954"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5b73a49b2c6863922a723b249e1e5c163cd9325c6084d7b77eee082d2ac088c1"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-export-package.h",
+      "fileName": "./include/midigenesis/export/package.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "33126714cd9adafe1121e82cb600cd140953d4a2"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "65069017b97e2b13b4ae550b7ccce3a201bfe98a256de38e58abf9ed22dcca86"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-generators-edit.h",
+      "fileName": "./include/midigenesis/generators/edit.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "ee66e776c70e105c632d1ee4bf92c033fe7476a0"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cba88b6a7faf40ce0db7fe1125e8de89884dac9b2b629fd2f3b92bd8e3e6729c"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-generators-generators.h",
+      "fileName": "./include/midigenesis/generators/generators.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "268cfaffb4dc81eedce70e73c3e2ac3cc92455d7"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "62141cbf0de336690d8cf430166bf435bfe8402fa2e692efc53da9c789529d32"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-generators-math.h",
+      "fileName": "./include/midigenesis/generators/math.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "79e5cd0bc4163dcf4a11eef39dfdec130b968507"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "35f707a15d5888835c99ef4e97bfa2d594bbb9e1b413d26e3ca70b7d08610621"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-generators-song.h",
+      "fileName": "./include/midigenesis/generators/song.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "94ec05f642163aaeceb25e6928538210bac68d0b"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6bf40ff6ac8950bd87b81040b454b99177aa740ab89731a43ad50523f4de3233"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-midi-smf.h",
+      "fileName": "./include/midigenesis/midi/smf.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "98fce5e938d435e670dfa9bad605fd6c7314eee9"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "eb447b88f352b613952f35372cfafd3c6d6962130aeb1a340a4173f48e292551"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-qt-extensions.h",
+      "fileName": "./include/midigenesis/qt/extensions.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "85be3816eddfdc3bfed8d5e17d8df2d3719471aa"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "025b8c04ce403ee2b9b14b479ba9eaa26b220862793fecfdedcfdd849ec002ef"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-qt-library.h",
+      "fileName": "./include/midigenesis/qt/library.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "4fe26d7890cfa1490ae22e95a47cd8abc9bdd95b"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8ffbbff4f55ae225fbf38287ffa3c933395b00b1dd1920f058fe039edc0a4363"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-qt-llm.h",
+      "fileName": "./include/midigenesis/qt/llm.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "4d9406ee63de415907957d0f985091068a0762f1"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6d34f947cc3147dc503adb8d2de4e84f38f76cce1c9fbe701eb7c272890b43e2"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-qt-playback.h",
+      "fileName": "./include/midigenesis/qt/playback.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "70d4cf20c6dc1c42be4a9feeb5c8f02ee27df4c8"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b7dbe70108cf262ce8611c9517412d676be7df366e1412255d8b74f90a29dc95"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-qt-sandbox.h",
+      "fileName": "./include/midigenesis/qt/sandbox.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "7ef4be065ea662f8b78984bc62e8eaf5934ff01e"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4481768a1359bd528de427372d62377cbd68d9c8c5071d679580599883a7370a"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-qt-version.h",
+      "fileName": "./include/midigenesis/qt/version.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "1951eb76d3488a6c0c815acab254ddc1dc2b9bf7"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c202f870cf7befadadb4a16130fd710618b27e0e37890b134a05e708c710a07b"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-qt-worker.h",
+      "fileName": "./include/midigenesis/qt/worker.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "2921b2b0756d0a777e6686507781df5d19350638"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "52795f0324a1c5b3b2eac1e03652f1445772833d21969e2c32067c40027b7f3d"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-include-midigenesis-theory-theory.h",
+      "fileName": "./include/midigenesis/theory/theory.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "e550204de3363d067f23f5cf2f17757bd6517cd4"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8e81ffcd4d88a3c1b88dbfebc6950e633329dd535f761fd448d50d26f895d3c6"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-plugins-sample-extension-extension.json",
+      "fileName": "./plugins/sample_extension/extension.json",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "6030e92463c319d941ff131da59b9602921ab3a4"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4d3cafe21565a998169c415fbc831ebdc61b8a524a431ac96d2794575536a2f0"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-plugins-sample-extension-sample-extension.cpp",
+      "fileName": "./plugins/sample_extension/sample_extension.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "283b31e95db13d0753cd93a9ca5d3b9eb2f9bb59"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b434f34c4699dc48182ee221c230c2b91dd2f5a4c7e838fb07b36eeadc9b150b"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-scripts-check-repro.ps1",
+      "fileName": "./scripts/check-repro.ps1",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "4005d3b0e19d2a027b37e01ed33ebbd57bba2e7d"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ab70b3972d04fa0583cddb1f154d19d83b0795fc7ffdc792c964b68f3b4b4256"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-scripts-check-package.py",
+      "fileName": "./scripts/check_package.py",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "8269399ee29cea784ec139afba00f2338116e168"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "260d8323efaf8228db56cf6ab1a6043663308cedff273edaccabc34979eee8fa"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-scripts-ledger.py",
+      "fileName": "./scripts/ledger.py",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "0ff00b034e9ee9548714a806d112c89d3d8536ee"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1457743f5cf48960cb4d10022098b384a8c8b0924f86f834cb76e4826e3421a9"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-scripts-preflight.ps1",
+      "fileName": "./scripts/preflight.ps1",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "a1ff5c8a8388d56eebdb37e1debd432ca4e933d5"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "53e86a19cf6975084570691cb2d34259c8adb56d045427c53d2e1555fc844b42"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-scripts-run-gates.ps1",
+      "fileName": "./scripts/run-gates.ps1",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3e49f03e79f4b81518cbcad29fbc3880701d547c"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e0455b9f31b11f279d7e2e80dfff67452773de845b6916da065e0f5b9a233345"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-scripts-sbom.py",
+      "fileName": "./scripts/sbom.py",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "712b929fe15a09bf901881725e0cb882d73a819c"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f42877e641a53978cfb729e3255ef15bd1ac9be1d80082fc11cc0ea43e0f027a"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-scripts-speckit-feature.py",
+      "fileName": "./scripts/speckit_feature.py",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "ca2082a06c5791b1377c623bf4bbfda4ae556023"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b34decaed323ad4c84ea6fdb47c9551a1ab8fce5f6de579e0dd5aa5d8bfe0adf"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-CMakeLists.txt",
+      "fileName": "./src/CMakeLists.txt",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "299180cc0f1abbfc7e7eab56d7a1b860a7e3df17"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6cdc94e27eae482020ac79f8155ae901b0eae917c63b42f9ce7e5e7cd05a3f1e"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-ai-ai.cpp",
+      "fileName": "./src/ai/ai.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "b7cc5a42745d31d2f797051b5a54db898ed56bae"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e08e94d47432c88697eaf7b43d9ddd7db44358e3cd037d1630a9d0640553c0c0"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-analysis-analysis.cpp",
+      "fileName": "./src/analysis/analysis.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "863ff6928e94eef687b4af953644095ed5a74e14"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6fa84530fd2542df8e99bb7f2d86e948cf2f8637a55f937d0b99eb51bb87bc85"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-analysis-listening.cpp",
+      "fileName": "./src/analysis/listening.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "6c2a300ec5a2d1ebfafa8e045055a614758f124c"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f093c133f145cb8972d0d8b9351a96caee39854a6484a48a72b778177fd55970"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-cli-main.cpp",
+      "fileName": "./src/cli/main.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "d05230b736b0011064b8a40b5357f213f88f6a6e"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5e04b52324b14ea805cac4590dbedfa36b2e9f89b5d3a19101d9f38386d312b6"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-core-json.cpp",
+      "fileName": "./src/core/json.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3314638cdbcb0ad16524c8d3e87cfaf128050a7d"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "69ea9a1d41e5bf71287e6713d446eb3cd0fc595266454a96f9d537e33225f276"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-core-project.cpp",
+      "fileName": "./src/core/project.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "be9c8a127e3b24606283af8fbc3048a3fcee5fd6"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3bdf76b63540ea70938bff91dcd281076263fce54a24528c53b3f25bcfdc2b56"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-core-random.cpp",
+      "fileName": "./src/core/random.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "7b072f8ef4fb580bddb7bdacb00e1eab31473c33"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d79a7df8d4ac3cb75e8068cfb8ffacb78ae97da0e42cec3b505e07d518bfdb7d"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-core-score.cpp",
+      "fileName": "./src/core/score.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "8d60b4ea0d659536f58ac32f348559a2fa68176e"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ad0ed40e1d1615eb080198ba7f43f8770b568afe2dbaa07a2b5d6ecb95cf31b6"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-core-time.cpp",
+      "fileName": "./src/core/time.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "c970811f8b51c45543d02d4c748d2748accd6fd0"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8d3285253956b1652d69a36aa6f7d41a4931aeff3ba798d20d630e703423a0a8"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-core-validate.cpp",
+      "fileName": "./src/core/validate.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "44158c4f51d7fb83e2251b2516bfbaff7152941f"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3c84fe100eb8146a7e1c58acd0db70b6cacce9383a744596e90902855ba618b1"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-evolution-evolution.cpp",
+      "fileName": "./src/evolution/evolution.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "7a644dd787ea32adeb511a2709babf990f83f5ed"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "74aa474a4d5ae1ca6712efb20ccbc6693366d195571b25291dfffad4f1aa8639"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-evolution-lab.cpp",
+      "fileName": "./src/evolution/lab.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "26e0ca0507fa9249b941bd88dd47e2c47df74b4e"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6fcdc1ee3bb2da300e0d9c729e02a085362d716525f1b958791caf2f2d470e1e"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-export-audio.cpp",
+      "fileName": "./src/export/audio.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "f40581a87b6ffbd3d495fde02e2881962d1266cf"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5035218ab75d6ca417a149a8a1959254011ae3b33a89e319652a6ee7f29689b8"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-export-package.cpp",
+      "fileName": "./src/export/package.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "5b5d49e0682dc3093a5c5834545bdf029479476f"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5cfb9fabdacc9449033b63e82ced4d09125f270071b04e58680153b9f2015500"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-generators-catalog.cpp",
+      "fileName": "./src/generators/catalog.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "f2c54e63a6b25cd0e957efc9c21439aa71ef2d58"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "42cdc2050fe5f805017d636ae3b264d79b7dc09ff1a05b1a0580bf81db21cd6a"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-generators-edit.cpp",
+      "fileName": "./src/generators/edit.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "53bdd5b20bc5502d3f9684dbf15593217115ce53"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "17ac0fd53d6cf35f63c2ae33ecdcd9569ed4ce94b8859ae8df5031c542e06627"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-generators-math-engines.cpp",
+      "fileName": "./src/generators/math_engines.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "c99001c42e89840c4068aa412e12caa1ae9b58fb"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e06f9045fd05fccb579f09995a382f280d4fa125fc22df11345830f807e1a528"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-generators-melody.cpp",
+      "fileName": "./src/generators/melody.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "9d388a077ed0e1e30b4c3b795d1097d7c1261e38"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "19b387d9cd6b37162b0d7798012cf1198ef5da816114084a84586a57c6d740cb"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-generators-rhythm-arrangement.cpp",
+      "fileName": "./src/generators/rhythm_arrangement.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "50e378ebd069088fc34984975b5db054e6ee11f4"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9f2d8048cf80edd52a94cd4b0386fa03743f08887897b3e6fd6f2bc2eb86fd8c"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-generators-song.cpp",
+      "fileName": "./src/generators/song.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3c3e75dcda31d4d7b16113a8a68a6f375fd37e25"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "60621960fae1b6d0d24a3cb5d3ae3b522d2c441ae5dae475c7b722f98e1380a5"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-gui-CMakeLists.txt",
+      "fileName": "./src/gui/CMakeLists.txt",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "1a34fe56a93660fcb853c20dee1a5fab2c9d19d1"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e6d5f40d6ee165677db1450a480e739edec3a993e9e207dfd3f602a3d672d1d2"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-gui-document.cpp",
+      "fileName": "./src/gui/document.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "afda986fdb34753b8e8347ca1261280d9eba9f5a"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2e68d4bb19c523c02dca11432dccfabf5b63570582d707dbef2b805e3e50c531"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-gui-document.h",
+      "fileName": "./src/gui/document.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "9dc61a2ba96129e73b485a44acaf677f5a2b4475"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "db9b5d6804ee436dd66576614bca20902b040d6a762adca65aaecfb3ca2dffba"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-gui-editors.cpp",
+      "fileName": "./src/gui/editors.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "7d7955335a4d3952be210bd2a91d8e1c49b67a03"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "53aef1fd8f5605b2d5b6c17d54f927b2d8e18027fa545e011f3f5e9fa16ae778"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-gui-editors.h",
+      "fileName": "./src/gui/editors.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "2de4480f465f86afa3d6559082b874fd42189151"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4c6948a95242680443590abfeadc576c9ed4fa424eedf64a0f4b4fbeb5064301"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-gui-main.cpp",
+      "fileName": "./src/gui/main.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "9f0064fdddf1cefea24883e4d98805ec92a5e756"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "756411ddcd1a8eb0d4ed0ec490e19950404d74d31ef07e2985262fa2d39d6862"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-gui-mainwindow.cpp",
+      "fileName": "./src/gui/mainwindow.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "768da93a83b011d9b2f44cd5620b76404f3a613a"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f82c07755afcd34e076545e55dd80b9a8fa856d0d02e95e12658b5af8e42a789"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-gui-mainwindow.h",
+      "fileName": "./src/gui/mainwindow.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "864484f47605ccb1b9ae8388b818821c387c46ee"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b56285f0c749c442be0ec1e19a7aa6d6af201876864fcfda6401e69ee07b60e8"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-gui-panels.cpp",
+      "fileName": "./src/gui/panels.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3f07c426671c8c6b0feff0d983df92551f6e887b"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b3e6a9d196bc7fd32fc8cba42f2b8d7da53d34ce204bf0d15f365ee26442d061"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-gui-panels.h",
+      "fileName": "./src/gui/panels.h",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "f27e5bb30c93424e51a0832bf0832cc4b6b142dc"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f5e6b1203ea56b1f61274d60946ac9432827f4493b687be2dadf67de0b9c51ee"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-midi-smf.cpp",
+      "fileName": "./src/midi/smf.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "e7e8c8f4a11e3cbf0f9952460d5dce31fd0c36fd"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "464a1eac38001f6d100a9ba94c1c2f2ff49f54b6701d0287208692ebee6c6bb1"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-qt-CMakeLists.txt",
+      "fileName": "./src/qt/CMakeLists.txt",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "29356fbb92006b9e31c1a49602238a40c155cbde"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bd131943bacb02be93b97e8d2f01244744b7a13aec112e7beb68bc03e6e9714a"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-qt-extensions.cpp",
+      "fileName": "./src/qt/extensions.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "9b6beb9239064b331c6386c8fa75b695063cc7e3"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "81efd4a2f86ca18f11ef6a97e9a8c27c937d7d565b90470e23c46c5e8030c38d"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-qt-library.cpp",
+      "fileName": "./src/qt/library.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "625bcf03ed300aca1a87e7090fddd49085046b21"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "04572ae5fdf587c598a4a8da68c55872f586d050d3a089b69ea344751b910ba3"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-qt-llm.cpp",
+      "fileName": "./src/qt/llm.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "18d3cd20a41423d15ab8b47e713ac761e8060677"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b51616a61df8f5f1f97652ef3afa7a2b15d5df34c8151579c317473032d2f0a3"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-qt-playback.cpp",
+      "fileName": "./src/qt/playback.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "5a8d6bb1385d59504b3ca85f0247651a83792d0b"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cc45bf51b0da2f67063e02c0caaedbea0c194be4aec3a0663edae07da81432fa"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-qt-sandbox.cpp",
+      "fileName": "./src/qt/sandbox.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "420f3010e387bc2498d9390711033ebd0fc6f9a6"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f53d321ec8b507771a5110b5f83ce04061b22abf0cc3851a5ad7280d72bdc075"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-qt-version.cpp",
+      "fileName": "./src/qt/version.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "aa024f64f09f513fe36d6d72d6ea4365714742c5"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ff1227b4d058599c8b37bc84c06fe8437f60257a2aa0a26ea17d40aa6fb88881"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-qt-worker.cpp",
+      "fileName": "./src/qt/worker.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "e87cf95bea19fb7902d61f7450063c31c9364c28"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8f72099a5e995341c9fcf6d68537ed28c134d9903b93d713a922da36aff7a9c5"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-theory-harmony.cpp",
+      "fileName": "./src/theory/harmony.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "64ec7ff5962eb6f5b3d80e1e0f9819c8c30dd40a"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "30fdf6990454fb9c58632d11ffaa75bbc5224de178cd5a5e7eac91dacad6ec26"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-theory-scales-chords.cpp",
+      "fileName": "./src/theory/scales_chords.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3a1ac924b442480731d26c16dbeaaa5e07d5046b"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2a7b8f12aa4dec256b9087da84d2d2f6be68b3a100ee9c39b506c311f7d7889d"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-.-src-theory-voice-counterpoint-instruments.cpp",
+      "fileName": "./src/theory/voice_counterpoint_instruments.cpp",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "9b25708d69f29a9eb0431aee3f12442a8c55dd33"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1d11c64cfc876335733e4182014c2b42dcbe2c6eff86427e082fb03fb6364667"
+        }
+      ],
+      "licenseConcluded": "MIT",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-CMakeLists.txt"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-CMakePresets.json"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-LICENSE"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-cmake-MidiGenesisAbiCheck.cmake"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-cmake-MidiGenesisCompilerFlags.cmake"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-cmake-MidiGenesisInstall.cmake"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-cmake-MidiGenesisQt.cmake"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-ai-ai.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-analysis-analysis.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-analysis-listening.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-core-fs.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-core-json.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-core-project.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-core-random.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-core-result.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-core-score.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-core-time.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-core-validate.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-evolution-evolution.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-evolution-lab.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-export-audio.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-export-package.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-generators-edit.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-generators-generators.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-generators-math.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-generators-song.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-midi-smf.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-qt-extensions.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-qt-library.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-qt-llm.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-qt-playback.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-qt-sandbox.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-qt-version.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-qt-worker.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-include-midigenesis-theory-theory.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-plugins-sample-extension-extension.json"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-plugins-sample-extension-sample-extension.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-scripts-check-repro.ps1"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-scripts-check-package.py"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-scripts-ledger.py"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-scripts-preflight.ps1"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-scripts-run-gates.ps1"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-scripts-sbom.py"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-scripts-speckit-feature.py"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-CMakeLists.txt"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-ai-ai.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-analysis-analysis.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-analysis-listening.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-cli-main.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-core-json.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-core-project.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-core-random.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-core-score.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-core-time.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-core-validate.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-evolution-evolution.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-evolution-lab.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-export-audio.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-export-package.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-generators-catalog.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-generators-edit.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-generators-math-engines.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-generators-melody.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-generators-rhythm-arrangement.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-generators-song.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-gui-CMakeLists.txt"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-gui-document.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-gui-document.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-gui-editors.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-gui-editors.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-gui-main.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-gui-mainwindow.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-gui-mainwindow.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-gui-panels.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-gui-panels.h"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-midi-smf.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-qt-CMakeLists.txt"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-qt-extensions.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-qt-library.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-qt-llm.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-qt-playback.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-qt-sandbox.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-qt-version.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-qt-worker.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-theory-harmony.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-theory-scales-chords.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-.-src-theory-voice-counterpoint-instruments.cpp"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-Visual-Studio-2026-Community-MSVC-v14.51-cl-19.51",
+      "relationshipType": "BUILD_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-Windows-SDK",
+      "relationshipType": "BUILD_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-CMake",
+      "relationshipType": "BUILD_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-Git",
+      "relationshipType": "DEV_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-GitHub-Spec-Kit-specify-cli",
+      "relationshipType": "DEV_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-tool-Python",
+      "relationshipType": "DEV_TOOL_OF",
+      "relatedSpdxElement": "SPDXRef-Package-midigenesis-source"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-qt"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-midigenesis-source",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-msvc"
+    }
+  ],
+  "hasExtractedLicensingInfos": [
+    {
+      "licenseId": "LicenseRef-MSVC-Redistributable",
+      "name": "Microsoft Visual C++ Redistributable terms",
+      "extractedText": "Microsoft Visual C++ runtime files redistributed under the Microsoft Visual Studio license terms for distributable code (see the Visual Studio license and its redistribution list)."
+    },
+    {
+      "licenseId": "LicenseRef-Microsoft-SDK-license",
+      "name": "Microsoft SDK license",
+      "extractedText": "Microsoft SDK license"
+    },
+    {
+      "licenseId": "LicenseRef-Microsoft-Visual-Studio-license-build-tool-not-redistributed",
+      "name": "Microsoft Visual Studio license (build tool, not redistributed except VC++ runtime per Microsoft redistribution terms)",
+      "extractedText": "Microsoft Visual Studio license (build tool, not redistributed except VC++ runtime per Microsoft redistribution terms)"
+    }
+  ]
+}

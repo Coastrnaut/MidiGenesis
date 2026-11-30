@@ -1,0 +1,22 @@
+MG-234 bass interaction - gate evidence notes
+source revision: 1a1ff14 (feat(mg-234) commit; source_revision in the gate manifest, worktree_dirty false)
+host: Windows 11; MSVC (presets windows-msvc / windows-msvc-core); Qt 6.11.1 msvc2022_64
+red phase: red-phase-build.log (C1083 missing bass_interaction.h; exit code 1)
+gate run 20261130T104931Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; console in gate-console.log):
+  configure exit 0; debug build exit 0; debug ctest 157/157 pass (test_bass_interaction 0.89 s in Debug)
+  release build exit 0; release ctest 157/157 pass
+  core configure/build exit 0; core ctest 84/84 pass (Qt-free)
+earlier run 20261130T103251Z was discarded: an untracked MG-235 test file written into tests/unit during the gate was
+  picked up by the CMake glob during build-release and reported "Not Run" in test-release (exit 8); the file was moved
+  out and the full gate was rerun from scratch on the same revision (run above).
+acceptance: guide lead equals the test's independent derivation; generic rules and each structural property hold for
+  6 strategies x 5 seeds x 5 contexts (4/4, 3/4, 6/8, 15-semitone register, no harmony) plus a 2/4 check, with >= 2
+  distinct outputs per 5 seeds; matrix: each property fails for the other five and for bass_walking, bass_pedal,
+  bass_syncopated, bass_root_fifth, tresillo_bass; three supplied leads obey the per-move contrary rule; typed errors
+  (1 bar, span 14, empty/unsorted/overlapping lead, unknown id); locked chords read-only.
+not done: no mutation run; no listening evaluation (no perceptual claim made).
+baseline: 118/118 frozen fingerprints unchanged (test); docs/catalog/fixtures.json diff adds only bi_* and the count.
+catalog: 202 -> 208; docs/catalog regenerated with catalog_tool; engines.md, tutorial.md, README.md line 75 -> 208.
+checklists: requirements.md 16/16 (spec quality); bass.md reviewer-owned 0/26 (left for the lead reviewer).
+convergence: T016-T018 appended (2/4 call-response cap - spec amended; 2/4 walk check; fill-count and response
+  duration assertions) and implemented.

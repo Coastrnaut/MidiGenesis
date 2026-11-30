@@ -1,0 +1,278 @@
+#pragma once
+// Music Genesis Language (MGL) AST, version 1 (MG-147). Contract: specs/147-mg-147-mgl-design-contract/
+// contracts/mgl-ast-v1.md.
+//
+// The AST is a composition *plan* (intent and structure). It deliberately stores no note or controller
+// events: mg::Composition remains the only score of record and the compile target (MG-157). Time values
+// are exact mg::Rational quantities converted to mg::Tick with an explicit meter/PPQ (MG-151).
+// Part of mg_core: no Qt, no network, no filesystem access.
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/time.h"
+#include "midigenesis/mgl/diagnostic.h"
+
+namespace mg::mgl {
+
+inline constexpr int kMglVersion = 1;
+inline constexpr std::size_t kMaxIdentifierLength = 64;
+inline constexpr std::size_t kMaxTitleBytes = 256;
+inline constexpr std::size_t kMaxChordLength = 32;
+inline constexpr std::int64_t kMaxDurationTerm = 65536;  // numerator/denominator/tuplet terms
+
+// ---------------- value notations (contract §2) ----------------
+
+// Note value as a fraction of a whole note, with optional dots and tuplet ratio.
+// value = num/den * (2 - 2^-dots) * tupletNormal/tupletActual.
+struct Duration {
+    std::int64_t num = 1;
+    std::int64_t den = 4;
+    int dots = 0;            // 0..2
+    int tupletActual = 0;    // 0 = no tuplet; e.g. 3 for a triplet
+    int tupletNormal = 0;    // e.g. 2 for a triplet
+    Rational value() const;
+    std::string toString() const;  // canonical: reduced fraction, explicit "tA:N"
+    // Accepts "N/D", dots, and tuplet suffix "t", "tA" or "tA:N"; fraction is reduced.
+    static Result<Duration> parse(std::string_view text);
+    bool operator==(const Duration&) const = default;
+};
+
+// 1-based bar (0 = pickup bar when the document declares a pickup) and 1-based rational beat.
+struct BeatPosition {
+    int bar = 1;
+    Rational beat{1, 1};
+    bool operator==(const BeatPosition& o) const { return bar == o.bar && beat == o.beat; }
+};
+
+bool isIdentifier(std::string_view s);    // [A-Za-z_][A-Za-z0-9_]*, 1..64
+bool isEnumWord(std::string_view s);      // lowercase identifier
+bool isPitchName(std::string_view s);     // [A-G](#|##|b|bb)?(-1|[0-9])
+bool isPitchClassName(std::string_view s);  // [A-G](#|b)?
+bool isChordSymbol(std::string_view s);   // root + suffix + optional /bass, <= 32 chars
+// MG-152: [b|#](I..VII|i..vii) + suffix chars [A-Za-z0-9+] + optional /numeral, <= 32 chars (syntax only;
+// the theory library decides whether the suffix is a known quality).
+bool isRomanNumeral(std::string_view s);
+bool isValidUtf8(std::string_view s);     // strict: no overlongs, surrogates or code points > U+10FFFF
+Result<Rational> parseBeat(std::string_view s);  // "N" or "N/D", positive
+std::string beatToString(const Rational& r);     // "1", "5/2"
+
+// ---------------- plan nodes ----------------
+
+struct KeySpec {
+    std::string tonic;  // pitch class name, e.g. "D", "F#", "Bb"
+    std::string mode;   // lowercase scale name, e.g. "minor", "dorian"
+    SourceLocation loc;
+};
+
+struct TempoStmt {
+    double bpm = 120.0;
+    std::optional<BeatPosition> at;
+    SourceLocation loc;
+};
+
+struct MeterStmt {
+    int numerator = 4;
+    int denominator = 4;
+    std::optional<int> bar;  // 1-based bar where the meter starts; unset = from the start
+    SourceLocation loc;
+};
+
+struct SectionStmt {
+    std::string name;
+    int bars = 0;
+    std::optional<std::string> type;
+    std::optional<double> energy;
+    std::optional<double> tension;
+    std::optional<std::string> harmony;
+    std::optional<double> energyTo;  // MG-154: linear ramp from `energy` to this value over the section
+    SourceLocation loc;
+};
+
+// One harmony bar (one or more chord symbols sharing the bar) or a repeat group of bars.
+struct HarmonyBar {
+    std::vector<std::string> chords;  // non-empty for a plain bar
+    std::vector<HarmonyBar> group;    // non-empty for a group
+    int repeat = 1;                   // group only
+    SourceLocation loc;
+    bool isGroup() const { return !group.empty(); }
+};
+
+// MG-152 harmony intent. Bar numbers are harmony-relative (1-based over the expanded progression).
+struct CadenceGoal {
+    std::string type;        // authentic | half | plagal | deceptive
+    std::optional<int> bar;  // unset = last bar of the harmony
+};
+
+struct Modulation {
+    std::string tonic;  // pitch class name
+    std::string mode;   // lowercase scale name
+    int bar = 1;
+};
+
+struct LockRange {
+    int from = 1;
+    int to = 1;
+};
+
+struct HarmonyStmt {
+    std::string name = "main";
+    std::vector<HarmonyBar> bars;       // chord symbols or roman numerals (MG-152)
+    std::optional<std::string> voicing;  // close | open | drop2 | drop3 | spread (MG-152)
+    std::vector<CadenceGoal> cadences;   // MG-152
+    std::vector<Modulation> modulations; // MG-152
+    std::vector<LockRange> locks;        // MG-152
+    SourceLocation loc;
+};
+
+inline constexpr const char* kRest = "r";
+
+// MG-153 motif transform. Required arguments per op: transpose: semitones; invert: axis; augment/diminish: factor;
+// fragment: from, to (1-based, inclusive); retrograde: none. Argument presence is a semantic rule (mgl.motif.argument).
+struct MotifTransform {
+    std::string op;  // transpose | invert | retrograde | augment | diminish | fragment
+    std::optional<int> semitones;
+    std::optional<std::string> axis;  // pitch name
+    std::optional<Rational> factor;   // positive rational
+    std::optional<int> from;
+    std::optional<int> to;
+    bool operator==(const MotifTransform&) const = default;
+};
+
+// MG-153 interval motif: start pitch, then signed semitone steps from the previous sounding pitch (nullopt = rest).
+struct IntervalMotif {
+    std::string start;
+    std::vector<std::optional<int>> steps;  // >= 1
+};
+
+struct ThemeStmt {
+    std::string name;
+    std::optional<std::string> from;
+    std::vector<std::string> motif;    // pitch names or "r"
+    std::vector<Duration> rhythm;
+    std::optional<std::string> development;
+    std::optional<IntervalMotif> intervals;   // MG-153
+    std::vector<MotifTransform> transforms;   // MG-153, applied in order
+    SourceLocation loc;
+};
+
+// MG-153 phrase item: exactly one of `ref` (theme or phrase, optionally transformed) or `rest`.
+struct PhraseItem {
+    std::optional<std::string> ref;
+    std::optional<Duration> rest;
+    std::vector<MotifTransform> transforms;
+};
+
+struct PhraseStmt {
+    std::string name;
+    std::vector<PhraseItem> items;  // >= 1
+    SourceLocation loc;
+};
+
+enum class FollowKind { Harmony, Track };
+
+struct FollowSpec {
+    FollowKind kind = FollowKind::Harmony;
+    std::string target;
+};
+
+// MG-154 section-specific strategy of a track (applies only to `section`).
+struct SectionOverride {
+    std::string section;
+    std::optional<std::string> engine;
+    std::optional<double> density;      // 0..1
+    std::map<std::string, double> params;  // merged over the track's params
+    std::optional<double> variation;    // 0..1
+    bool mute = false;
+};
+
+struct TrackStmt {
+    std::string name;
+    std::optional<std::string> instrument;  // MG-154: instrument catalog name
+    std::optional<double> density;          // MG-154: arrangement density 0..1 (not an engine parameter)
+    std::vector<SectionOverride> overrides; // MG-154
+    std::optional<std::string> engine;
+    std::optional<std::string> role;
+    std::optional<FollowSpec> follow;
+    std::optional<std::string> registerLow;
+    std::optional<std::string> registerHigh;
+    std::optional<std::string> theme;
+    std::optional<double> variation;
+    std::map<std::string, double> params;
+    std::vector<std::string> sections;
+    std::optional<int> channel;  // 1..16 (human numbering)
+    std::optional<int> program;  // 0..127
+    SourceLocation loc;
+};
+
+// MG-155 exact note directive. Arguments per op (others must be absent, mgl.patch.argument):
+// clear: target? (notes|controls|all, default all); note: pitch, at, length, velocity?, articulation?;
+// velocity: velocity; articulation: articulation; cc: controller, value, at; bend: value, at.
+struct PatchOp {
+    std::string op;  // clear | note | velocity | articulation | cc | bend
+    std::optional<std::string> target;
+    std::optional<std::string> pitch;
+    std::optional<BeatPosition> at;
+    std::optional<Duration> length;
+    std::optional<int> velocity;
+    std::optional<std::string> articulation;
+    std::optional<int> controller;
+    std::optional<int> value;
+    SourceLocation loc;
+};
+
+struct PatchStmt {
+    std::string track;  // composition track name
+    int from = 1;       // MGL bars, inclusive
+    int to = 1;
+    std::vector<PatchOp> ops;  // >= 1
+    SourceLocation loc;
+};
+
+struct Document {
+    int version = kMglVersion;
+    std::optional<std::string> title;
+    std::optional<int> ppq;
+    std::optional<Duration> pickup;
+    std::optional<KeySpec> key;
+    std::vector<TempoStmt> tempos;
+    std::vector<MeterStmt> meters;
+    std::vector<SectionStmt> sections;
+    std::vector<HarmonyStmt> harmonies;
+    std::vector<ThemeStmt> themes;
+    std::vector<PhraseStmt> phrases;  // MG-153
+    std::vector<TrackStmt> tracks;
+    std::vector<PatchStmt> patches;   // MG-155
+    SourceLocation loc;       // document start (text: the MGL header)
+    SourceLocation titleLoc;  // text: the COMPOSITION statement (not serialized)
+};
+
+// ---------------- JSON form ----------------
+
+struct LoadLimits {
+    std::size_t maxBytes = 1u << 20;  // 1 MiB
+    int maxDepth = 32;
+    std::size_t maxElements = 100000;
+    std::size_t maxDiagnostics = 100;
+};
+
+struct LoadResult {
+    std::optional<Document> document;  // set only when no error diagnostics
+    std::vector<Diagnostic> diagnostics;
+    bool ok() const { return document.has_value(); }
+};
+
+LoadResult loadJson(std::string_view text, const LoadLimits& limits = {});
+LoadResult fromJson(const Json& j, const LoadLimits& limits = {});
+Json toJson(const Document& d);
+std::string dumpCanonical(const Document& d);  // toJson(d).dump(2) + "\n"
+// Canonical equality (ignores source locations).
+bool sameAst(const Document& a, const Document& b);
+
+}  // namespace mg::mgl

@@ -1,0 +1,7 @@
+MGL 1
+COMPOSITION "Four cadences"
+KEY F_MAJOR
+TEMPO 76
+SECTION A 8 BARS { HARMONY cad }
+HARMONY cad { ii | V7 | I | IV | I | vi | V | I; CADENCE AUTHENTIC }
+TRACK CHOIR { ENGINE pad_voice_led; ROLE PAD }

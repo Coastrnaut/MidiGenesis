@@ -1,0 +1,25 @@
+MG-233 percussion composition - gate evidence notes
+base revision: 1cd8a3e (MG-232 committed; source_revision in the gate manifest); MG-233 committed on top as feat(mg-233)
+host: Windows 11; MSVC (Visual Studio 18 2026 generator) + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing percussion_composition.h; exit code 1)
+gate run 20261130T094159Z (scripts/run-gates.ps1, 8 steps, all exit 0; manifest.json there; flat copies here):
+  configure exit 0; debug build exit 0; debug ctest 111/111 pass (test_percussion_composition 0.90 s in Debug)
+  release build exit 0; release ctest 111/111 pass
+  core configure/build exit 0; core ctest 48/48 pass (Qt-free)
+GM mapping:
+  kitMap() (17 entries) equals a GM percussion table written independently in the test and the existing gm::
+  constants for the 10 shared keys; every hit of 6 strategies x 5 seeds x 4 contexts uses a key from its strategy's
+  documented set, inside 35..81, on the step grid, duration step/2, one hit per key per step; a Drums-role track is
+  assigned channel index 9 (MIDI channel 10) by the existing assignChannels.
+  NOT verified against the official GM1 document (register source S086 limitation; document not obtained). This is
+  an owner action, not a claimed pass.
+acceptance: structural properties read from notes hold for 6 x 5 seeds x 4 contexts (4/4, 3/4, 6/8, no harmony)
+  with >= 2 distinct outputs per 5 seeds; matrix: each fails for the other five and for drums_breakbeat, drums_rock,
+  euclid_drum_layers; typed errors (1 bar, register 60-91, unknown id); locked chords read-only.
+mutation check (manual, not committed): reversing the tom order and changing the hi-mid tom key to 49 made
+  kitMapMatchesIndependentGmTable and the tom-fill property fail; source restored before the gate.
+convergence: two LOW findings (fill crescendo; ghost velocity band) appended as T015/T016 and implemented; the first
+  ghost assertion wrongly included base snares on odd steps in 3/4 (test bug) and was corrected before the gate.
+baseline: 118/118 frozen fingerprints unchanged (test); docs/catalog/fixtures.json diff removes only the count line.
+catalog: 196 -> 202; docs/catalog regenerated with catalog_tool; engines.md, tutorial.md and README.md line 75 -> 202.
+checklists: requirements.md 16/16 (spec quality); percussion.md reviewer-owned 0/25 (left for the lead reviewer).

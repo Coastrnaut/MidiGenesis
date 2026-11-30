@@ -1,0 +1,7 @@
+# MG-152 T019 performance evidence (convergence task)
+# command: test_mgl_harmony.exe largePlanPerformance (1024-bar plan, 4/4 then 7/8 from bar 300, 1280 chord spans incl. validation + timeline)
+Debug   QINFO  : TestMglHarmony::largePlanPerformance() 1024-bar realization: 51 ms   (earlier run in the same session: 49 ms)
+Release QINFO  : TestMglHarmony::largePlanPerformance() 1024-bar realization: 2 ms
+# Plan target: < 50 ms in Debug. Observed Debug times straddle the target (49-51 ms) on this shared machine; Release is 2 ms.
+# The test asserts < 2000 ms deliberately: a tight Debug wall-clock bound would be flaky under parallel ctest load.
+# Honest status: Release meets the target with a wide margin; Debug sits at the target, not clearly under it.

@@ -1,0 +1,45 @@
+{
+ "bestCandidateId": "c12-9",
+ "bestLineage": [
+  "parent c11-0",
+  "mutation phrase: regenerated piano in section 1 with comp_alberti"
+ ],
+ "bestMidiSha256": "821477a34cde68d51a980da563848f8fbb7f1a54c0a6029a213133d64a0e275f",
+ "bestPerGeneration": [
+  0.7064730808505534,
+  0.7064730808505534,
+  0.7188584788995752,
+  0.7188584788995752,
+  0.7188584788995752,
+  0.7188584788995752,
+  0.7188584788995752,
+  0.7284806009183242,
+  0.7284806009183242,
+  0.7300579483119326,
+  0.7361947664127912,
+  0.7414030997461245,
+  0.7450204499134194
+ ],
+ "bestScore": 0.7450204499134194,
+ "evolutionSeed": 6,
+ "generationsRun": 12,
+ "id": "classical-1",
+ "request": {
+  "form": "",
+  "humanize": true,
+  "meter": [
+   4,
+   4
+  ],
+  "preset": "classical",
+  "roles": [],
+  "sections": [],
+  "seed": 19,
+  "strategyOverride": {},
+  "title": "classical-1"
+ },
+ "schema": "midigenesis.campaign-job",
+ "stopReason": "generations",
+ "wallSeconds": 1.6785319,
+ "weightProfile": "classical"
+}

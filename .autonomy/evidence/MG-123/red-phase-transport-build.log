@@ -1,0 +1,48 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\gui\Debug\mg_gui.lib
+  1>Automatic MOC and UIC for target test_studio
+  test_studio.cpp
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(34,7): error C2039: 'audioDevice': is not a member of 'mg::gui::MainWindow::Options' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\mainwindow.h(18,12):
+      see declaration of 'mg::gui::MainWindow::Options'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(307,9): error C2039: 'player': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\mainwindow.h(15,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(308,9): error C2039: 'player': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\mainwindow.h(15,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(309,11): error C2039: 'player': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\mainwindow.h(15,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(311,9): error C2039: 'player': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\mainwindow.h(15,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(312,9): error C2039: 'player': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\mainwindow.h(15,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(314,9): error C2039: 'player': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\mainwindow.h(15,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(315,9): error C2039: 'player': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\mainwindow.h(15,7):
+      see declaration of 'mg::gui::MainWindow'
+  
+C:\GIT\MidiGenesis\tests\gui\test_studio.cpp(320,9): error C2039: 'player': is not a member of 'mg::gui::MainWindow' [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_studio.vcxproj]
+      C:\GIT\MidiGenesis\src\gui\mainwindow.h(15,7):
+      see declaration of 'mg::gui::MainWindow'
+  

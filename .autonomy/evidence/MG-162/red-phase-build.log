@@ -1,0 +1,27 @@
+﻿# MG-162 red phase: include/midigenesis/mgl/editor.h + src/gui/mgl_editor.h declared; tests/unit/test_mgl_editor_support.cpp, tests/gui/test_mgl_editor.cpp, mgl_check MG-162 step and MainWindow::mglEditor() accessor written; src/mgl/editor.cpp and src/gui/mgl_editor.cpp absent
+# source revision: c27001ee516fcd21afb59112083ca0038dec98df (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_editor_support test_mgl_editor mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.4s)
+-- Generating done (6.6s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_editor_support
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_editor_support.cpp
+  Generating Code...
+test_mgl_editor_support.obj : error LNK2019: unresolved external symbol "struct mg::mgl::LineHighlight __cdecl mg::mgl::highlightLine(class std::basic_string_view<char,struct std::char_traits<char> >,bool)" (?highlightLine@mgl@mg@@YA?AULineHighlight@12@V?$basic_string_view@DU?$char_traits@D@std@@@std@@_N@Z) referenced in function "private: void __cdecl TestMglEditorSupport::highlightsTokenKinds(void)" (?highlightsTokenKinds@TestMglEditorSupport@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_editor_support.vcxproj]
+test_mgl_editor_support.obj : error LNK2019: unresolved external symbol "struct mg::mgl::CompletionResult __cdecl mg::mgl::completeAt(class std::basic_string_view<char,struct std::char_traits<char> >,unsigned __int64,class mg::gen::GeneratorRegistry const *)" (?completeAt@mgl@mg@@YA?AUCompletionResult@12@V?$basic_string_view@DU?$char_traits@D@std@@@std@@_KPEBVGeneratorRegistry@gen@2@@Z) referenced in function "struct mg::mgl::CompletionResult __cdecl `anonymous namespace'::at(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?at@?A0xdf6c1a19@@YA?AUCompletionResult@mgl@mg@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_editor_support.vcxproj]
+test_mgl_editor_support.obj : error LNK2019: unresolved external symbol "struct mg::mgl::PlanCheck __cdecl mg::mgl::checkPlan(class std::basic_string_view<char,struct std::char_traits<char> >,struct mg::Composition const *)" (?checkPlan@mgl@mg@@YA?AUPlanCheck@12@V?$basic_string_view@DU?$char_traits@D@std@@@std@@PEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMglEditorSupport::checkPlanMatchesCliPipeline(void)" (?checkPlanMatchesCliPipeline@TestMglEditorSupport@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_editor_support.vcxproj]
+test_mgl_editor_support.obj : error LNK2019: unresolved external symbol "bool __cdecl mg::mgl::compositionHasLocks(struct mg::Composition const &)" (?compositionHasLocks@mgl@mg@@YA_NAEBUComposition@2@@Z) referenced in function "private: void __cdecl TestMglEditorSupport::detectsLocks(void)" (?detectsLocks@TestMglEditorSupport@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_editor_support.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\Debug\test_mgl_editor_support.exe : fatal error LNK1120: 4 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_editor_support.vcxproj]
+# exit=1

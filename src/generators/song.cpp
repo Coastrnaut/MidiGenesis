@@ -1,0 +1,289 @@
+// MG-060 genre presets and deterministic song engine.
+#include "midigenesis/generators/song.h"
+
+#include <algorithm>
+#include <cmath>
+#include <set>
+
+#include "midigenesis/core/validate.h"
+
+namespace mg::gen {
+
+using theory::pc;
+
+const std::vector<GenrePreset>& genrePresets() {
+    using T = TrackRole;
+    static const std::vector<GenrePreset> p = {
+        {"progressive_trance", "Progressive trance", "Driving four-on-the-floor electronic form with long builds, a recurring lead theme and a climactic final section.",
+         128, 138, 128, {2, "minor"}, "progressive_trance", "trance", 2,
+         {{T::Drums, "drums_four_on_floor", "", 0.4}, {T::Bass, "bass_octave", "", 0.3}, {T::Piano, "comp_block", "electric_piano", 0.5},
+          {T::Lead, "contour_arch", "synth_lead", 0.5}, {T::Strings, "pad_voice_led", "strings", 0.55}, {T::Pad, "pad_evolving_sparse", "", 0.0},
+          {T::Arpeggio, "arp_updown", "", 0.5}},
+         "straight", 0.0, {0.3, 0.4, 0.2, 12, 0.5}, {"tempo 128-138 BPM", "minor key, i-VI-III-VII colour", "16-48 bar sections, energy peak in climax", "kick on every beat, off-beat octave bass"}},
+        {"techno", "Techno", "Hypnotic, repetitive and percussive; sparse harmony, pedal bass, mechanical patterns evolving by layering.",
+         125, 135, 130, {9, "minor"}, "edm_short", "modal", 4,
+         {{T::Drums, "drums_four_on_floor", "", 0.3}, {T::Bass, "bass_pedal", "", 0.3}, {T::Lead, "euclidean_melody", "square_lead", 0.6},
+          {T::Pad, "drone_fifths", "", 0.0}, {T::Arpeggio, "ca_rule30_rhythm", "arp_synth", 0.5}},
+         "mpc_58", 0.5, {0.2, 0.3, 0.1, 8, 0.2}, {"tempo 125-135 BPM", "static modal harmony, 4-bar chords", "Euclidean and automaton-driven riffs", "minimal humanization"}},
+        {"ambient", "Ambient", "Slow, spacious, consonant textures with drones, swells and sparse melodic fragments; no drums.",
+         60, 80, 70, {0, "major"}, "ambient_arc", "ambient", 4,
+         {{T::Pad, "ambient_texture", "", 0.0}, {T::Strings, "pad_voice_led", "strings", 0.3}, {T::Piano, "comp_broken", "acoustic_piano", 0.4},
+          {T::Lead, "pink_noise_melody", "flute", 0.5}, {T::Bass, "drone_fifths", "synth_bass", 0.0}},
+         "straight", 0.0, {0.6, 0.5, 0.4, 25, 0.8}, {"tempo 60-80 BPM", "consonant major harmony, 4-bar chords", "low note density", "no percussion"}},
+        {"synthwave", "Synthwave", "Retro synthesizer pop: backbeat drums, octave bass, bright arpeggios and wide pads in a minor key.",
+         84, 118, 100, {4, "minor"}, "pop", "pop", 2,
+         {{T::Drums, "drums_rock", "", 0.4}, {T::Bass, "bass_octave", "", 0.3}, {T::Lead, "contour_wave", "synth_lead", 0.5},
+          {T::Pad, "pad_voice_led", "", 0.0}, {T::Arpeggio, "arp_up", "", 0.45}, {T::Chords, "comp_comping", "electric_piano", 0.5}},
+         "straight", 0.0, {0.3, 0.4, 0.2, 10, 0.5}, {"tempo 84-118 BPM", "verse/chorus form", "eighth-note octave bass", "16th arpeggios"}},
+        {"classical", "Classical (ABA)", "Ternary form with functional harmony, Alberti accompaniment, a lyrical upper line and a supporting bass.",
+         72, 120, 96, {7, "major"}, "classical_aba", "classical", 2,
+         {{T::Piano, "comp_alberti", "acoustic_piano", 0.0}, {T::Lead, "motif_sequence_up", "violin", 0.0}, {T::Strings, "pad_voice_led", "strings", 0.4},
+          {T::Bass, "bass_root_fifth", "cello", 0.0}},
+         "straight", 0.0, {0.4, 0.5, 0.3, 15, 0.7}, {"tempo 72-120 BPM", "functional cadences per section", "Alberti figuration", "motivic sequences"}},
+        {"cinematic", "Cinematic", "Slow-building orchestral textures: sustained strings, brass chords, pedal bass and an augmented recurring motif.",
+         70, 100, 84, {0, "minor"}, "cinematic", "classical", 2,
+         {{T::Strings, "pad_voice_led", "strings", 0.0}, {T::Brass, "comp_block", "brass_section", 0.55}, {T::Pad, "ambient_texture", "", 0.0},
+          {T::Drums, "drums_half_time", "", 0.55}, {T::Bass, "bass_pedal", "cello", 0.0}, {T::Lead, "motif_augmentation_cycle", "french_horn", 0.3}},
+         "straight", 0.0, {0.4, 0.5, 0.3, 15, 0.8}, {"tempo 70-100 BPM", "rising energy to a single climax", "half-time percussion", "augmented motif statements"}},
+        {"jazz", "Jazz (AABA)", "32-bar AABA form with ii-V-I harmony, walking bass, comping piano, swung ride and a chord-tone melody.",
+         100, 180, 140, {5, "major"}, "jazz_aaba", "jazz", 2,
+         {{T::Drums, "drums_ambient_pulse", "", 0.0}, {T::Bass, "bass_walking", "electric_bass", 0.0}, {T::Piano, "comp_comping", "acoustic_piano", 0.0},
+          {T::Lead, "chord_tone_weighted", "trumpet", 0.0}},
+         "swing_8th", 1.0, {0.5, 0.5, 0.3, 15, 0.4}, {"tempo 100-180 BPM", "ii-V-I grammar with secondary dominants", "walking bass", "2:1 swing"}},
+        {"progressive_rock", "Progressive rock", "Rock band textures with additive-meter riffs, modal harmony, motivic sequences and a solo section.",
+         90, 150, 120, {9, "minor"}, "rock", "modal", 2,
+         {{T::Drums, "drums_rock", "", 0.3}, {T::Bass, "tresillo_bass", "electric_bass", 0.3}, {T::Guitar, "additive_meter_riff", "clean_guitar", 0.4},
+          {T::Lead, "motif_sequence_up", "synth_lead", 0.5}, {T::Chords, "comp_block", "electric_piano", 0.3}},
+         "straight", 0.0, {0.4, 0.5, 0.2, 12, 0.5}, {"tempo 90-150 BPM", "dorian modal harmony", "3+3+2 additive riffs", "solo section"}},
+        {"piano_solo", "Piano solo", "Solo piano in ternary form: flowing accompaniment figures under an arching right-hand melody.",
+         60, 110, 84, {3, "major"}, "classical_aba", "classical", 2,
+         {{T::Piano, "comp_alberti", "acoustic_piano", 0.0, "Left hand"}, {T::Lead, "contour_arch", "acoustic_piano", 0.0, "Right hand"}},
+         "straight", 0.0, {0.5, 0.6, 0.3, 18, 0.8}, {"tempo 60-110 BPM", "two-hand texture", "functional harmony", "expressive dynamics"}},
+        {"experimental", "Experimental", "Mathematical textures: chaotic melodies, automaton harmonies, Euclidean percussion and number-sequence bass.",
+         70, 140, 100, {0, "dorian"}, "ambient_arc", "modal", 2,
+         {{T::Lead, "lorenz_melody", "synth_lead", 0.3}, {T::Arpeggio, "ca_rule90_texture", "arp_synth", 0.3}, {T::Drums, "euclid_drum_layers", "", 0.3},
+          {T::Bass, "recaman_melody", "synth_bass", 0.0}, {T::Pad, "life_texture", "", 0.0}},
+         "straight", 0.0, {0.2, 0.3, 0.2, 10, 0.3}, {"tempo 70-140 BPM", "chaos and automata as source material", "Euclidean percussion", "dorian modal colour"}},
+    };
+    return p;
+}
+
+Result<GenrePreset> findPreset(const std::string& id) {
+    for (const auto& p : genrePresets())
+        if (p.id == id) return p;
+    return Result<GenrePreset>::fail("song.unknown_preset", "unknown genre preset '" + id + "'");
+}
+
+double sectionDensity(const Composition& c, const Track& t, const Section& s) {
+    Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+    auto n = std::count_if(t.notes.begin(), t.notes.end(), [&](const Note& x) { return x.start >= a && x.start < b; });
+    return s.bars > 0 ? double(n) / s.bars : 0.0;
+}
+
+namespace {
+bool minorish(const std::string& s) {
+    return s == "minor" || s == "aeolian" || s == "harmonic_minor" || s == "melodic_minor" || s == "dorian" || s == "phrygian";
+}
+}  // namespace
+
+Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report) {
+    using R = Result<Composition>;
+    auto presetR = findPreset(req.preset);
+    if (!presetR) return presetR.error();
+    const GenrePreset& preset = presetR.value();
+    ComposeReport localReport;
+    ComposeReport& rep = report ? *report : localReport;
+    double tempo = req.tempo.value_or(preset.tempoDefault);
+    if (!(tempo >= 40 && tempo <= 200)) return R::fail("song.bad_tempo", "tempo must be within 40..200 BPM");
+    if (tempo < preset.tempoMin || tempo > preset.tempoMax) rep.notes.push_back("tempo outside the preset's typical range (allowed)");
+    KeySignature key = req.key.value_or(preset.defaultKey);
+    if (!theory::findScale(key.scale) || key.tonic < 0 || key.tonic > 11) return R::fail("song.bad_key", "invalid key");
+
+    Composition c;
+    c.title = req.title;
+    c.seed = req.seed;
+    c.key = key;
+    try {
+        TimeMap tm(480);
+        tm.setTempo(0, tempo);
+        tm.setMeter(0, req.meterNumerator, req.meterDenominator);
+        c.timeMap = tm;
+    } catch (const std::exception& e) {
+        return R::fail("song.bad_meter", e.what());
+    }
+    std::string formSpec = req.form.empty() ? preset.form : req.form;
+    auto form = formSpec.find(':') != std::string::npos ? parseForm(formSpec) : formTemplate(formSpec);
+    if (!req.sections.empty()) {
+        for (const auto& s : req.sections)
+            if (s.bars <= 0 || s.bars > 2048 || s.label.empty()) return R::fail("song.bad_form", "explicit sections need labels and 1..2048 bars");
+        form = req.sections;
+        formSpec = "explicit";
+    }
+    if (!form) return form.error();
+    if (auto st = planSections(c, form.value()); !st) return st.error();
+
+    // Roles
+    std::vector<RoleSpec> roles;
+    if (req.roles.empty()) roles = preset.roles;
+    else
+        for (TrackRole r : req.roles) {
+            auto it = std::find_if(preset.roles.begin(), preset.roles.end(), [&](const RoleSpec& s) { return s.role == r; });
+            if (it != preset.roles.end()) { roles.push_back(*it); continue; }
+            auto ov = req.strategyOverride.find(r);
+            if (ov == req.strategyOverride.end()) return R::fail("song.role_unavailable", "preset '" + preset.id + "' offers no " + roleName(r) + " role (give a strategy override)");
+            roles.push_back({r, ov->second, "", 0.3});
+        }
+    const auto& reg = GeneratorRegistry::builtin();
+    for (auto& rs : roles) {
+        auto ov = req.strategyOverride.find(rs.role);
+        if (ov != req.strategyOverride.end()) rs.strategy = ov->second;
+        if (!reg.contains(rs.strategy)) return R::fail("song.unknown_strategy", "unknown strategy '" + rs.strategy + "'");
+    }
+
+    RandomStream root(req.seed);
+    // Harmony per section
+    auto harmonyRng = root.substream("harmony");
+    auto grammar = theory::grammarFor(preset.grammar, minorish(key.scale));
+    for (std::size_t si = 0; si < c.sections.size(); ++si) {
+        const auto& s = c.sections[si];
+        int bpc = s.bars % preset.barsPerChord == 0 ? preset.barsPerChord : 1;
+        theory::ProgressionRequest pr;
+        pr.bars = s.bars;
+        pr.barsPerChord = bpc;
+        bool last = si + 1 == c.sections.size();
+        pr.endCadence = last ? theory::Cadence::Authentic : (s.type == "build" || s.type == "rise") ? theory::Cadence::Half : theory::Cadence::Authentic;
+        if (s.bars / bpc < 2) pr.endCadence = theory::Cadence::None;
+        auto prog = theory::generateProgression(grammar, pr, harmonyRng);
+        if (!prog) {
+            std::string why = prog.error().message;  // capture before retrying (prog is overwritten)
+            pr.endCadence = theory::Cadence::None;
+            prog = theory::generateProgression(grammar, pr, harmonyRng);
+            if (!prog) return prog.error();
+            rep.notes.push_back("section " + s.label + ": cadence relaxed (" + why + ")");
+        }
+        int bar = s.startBar;
+        for (const auto& step : prog.value()) {
+            auto chord = theory::romanToChord(step.roman, key);
+            if (!chord) return chord.error();
+            ChordEvent e;
+            e.start = c.timeMap.barToTick(bar);
+            e.duration = c.timeMap.barToTick(bar + step.bars) - e.start;
+            e.roman = step.roman;
+            e.symbol = chord.value().symbol(theory::keyPrefersFlats(key.tonic, key.scale));
+            e.root = chord.value().root;
+            e.pitchClasses = chord.value().pitchClasses();
+            c.chords.push_back(e);
+            bar += step.bars;
+        }
+    }
+    Context ctx;
+    ctx.timeMap = c.timeMap;
+    ctx.key = key;
+    ctx.chords = c.chords;
+
+    // Main theme and where it recurs
+    auto themeRng = root.substream("theme");
+    Motif theme = makeMotif(themeRng, 6, c.timeMap.ticksPerBeat(0), "theme");
+    c.motifs.push_back(toMotifDef(theme, "song-engine theme seed=" + std::to_string(req.seed)));
+    std::vector<std::string> themeSections;
+    for (const auto& s : c.sections)
+        if (s.energy >= 0.75 || s.type == "breakdown" || s.type == "a" || s.type == "chorus" || s.type == "bloom") themeSections.push_back(s.label);
+    if (themeSections.size() < 3)
+        for (const auto& s : c.sections)
+            if (std::find(themeSections.begin(), themeSections.end(), s.label) == themeSections.end() && themeSections.size() < 3) themeSections.push_back(s.label);
+    int themeTrack = -1;
+    for (std::size_t i = 0; i < roles.size(); ++i)
+        if (roles[i].role == TrackRole::Lead) { themeTrack = static_cast<int>(i); break; }
+    if (themeTrack < 0)
+        for (std::size_t i = 0; i < roles.size(); ++i)
+            if (roles[i].role != TrackRole::Drums && roles[i].role != TrackRole::Bass) { themeTrack = static_cast<int>(i); break; }
+
+    auto lanes = defaultLanes();
+    for (std::size_t ri = 0; ri < roles.size(); ++ri) {
+        const RoleSpec& rs = roles[ri];
+        auto inst = rs.instrument.empty() ? theory::defaultInstrumentFor(rs.role) : theory::findInstrument(rs.instrument).value();
+        int low = inst.low, high = inst.high;
+        for (const auto& l : lanes)
+            if (l.role == rs.role) { int lo = std::max(low, l.low), hi = std::min(high, l.high); if (hi - lo >= 12) { low = lo; high = hi; } }
+        Track t;
+        t.role = rs.role;
+        t.name = rs.name.empty() ? roleName(rs.role) : rs.name;
+        t.program = rs.role == TrackRole::Drums ? 0 : inst.program;
+        t.engine = rs.strategy;
+        auto info = reg.info(rs.strategy).value();
+        for (std::size_t si = 0; si < c.sections.size(); ++si) {
+            const auto& s = c.sections[si];
+            if (s.energy < rs.minEnergy) continue;
+            StrategyInput in;
+            in.ctx = ctx;
+            in.role = rs.role;
+            in.startBar = s.startBar;
+            in.bars = s.bars;
+            in.low = low;
+            in.high = high;
+            for (const auto& p : info.params) {
+                if (p.name == "energy") in.params["energy"] = std::clamp(s.energy, p.min, p.max);
+                if (p.name == "density") in.params["density"] = std::clamp(std::round(1.0 + s.energy * 2.0), p.min, p.max);
+            }
+            auto notes = reg.run(rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
+            if (!notes) return R::fail(notes.error().code, rs.strategy + " in section " + s.label + ": " + notes.error().message);
+            for (auto n : notes.value()) {
+                n.velocity = std::clamp(static_cast<int>(std::lround(n.velocity * (0.75 + 0.35 * s.energy))), 1, 127);
+                t.notes.push_back(n);
+            }
+        }
+        if (static_cast<int>(ri) == themeTrack) {
+            auto recurRng = root.substream("recurrence");
+            int tonicPitch = (low + high) / 2;
+            auto rec = recurTheme(theme, c.sections, themeSections, ctx, tonicPitch, recurRng);
+            if (!rec) return rec.error();
+            for (const auto& inst2 : rec.value().instances) {
+                Tick span = 0;
+                for (auto d : theme.durations) span += d;
+                span *= 2;  // augmented statements are twice as long
+                t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= inst2.start && n.start < inst2.start + span; }), t.notes.end());
+            }
+            for (auto n : rec.value().notes) {
+                while (n.pitch > high && n.pitch - 12 >= low) n.pitch -= 12;
+                while (n.pitch < low && n.pitch + 12 <= high) n.pitch += 12;
+                t.notes.push_back(n);
+            }
+            rep.notes.push_back("theme " + theme.id + " recurs in " + std::to_string(rec.value().instances.size()) + " sections");
+        }
+        rep.engines[t.name] = rs.strategy;
+        c.tracks.push_back(std::move(t));
+    }
+    orchestrate(c.tracks, lanes, c.timeMap);
+
+    // Groove and humanization
+    Tick songEnd = c.timeMap.barToTick(c.totalBars());
+    auto groove = findGroove(preset.groove);
+    for (auto& t : c.tracks) {
+        std::stable_sort(t.notes.begin(), t.notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+        if (groove && preset.grooveAmount > 0) t.notes = applyGroove(t.notes, groove.value(), preset.grooveAmount, ctx);
+        if (req.humanize && t.role != TrackRole::Drums) {
+            auto hr = root.substream("humanize:" + t.name);
+            t.notes = humanize(t.notes, preset.humanize, c.timeMap, hr);
+        }
+        for (auto& n : t.notes) {
+            n.start = std::clamp<Tick>(n.start, 0, songEnd - 1);
+            n.duration = std::max<Tick>(1, std::min(n.duration, songEnd - n.start));
+        }
+    }
+    if (auto st = assignChannels(c); !st) return st.error();
+    for (auto& t : c.tracks) {
+        t.id = c.allocateId();
+        for (auto& n : t.notes) n.id = c.allocateId();
+        t.sortEvents();
+    }
+    c.metadata["generator"] = std::string("midigenesis ") + MIDIGENESIS_VERSION;
+    c.metadata["preset"] = preset.id;
+    c.metadata["form"] = formSpec;
+    c.metadata["engine"] = "algorithmic";
+    for (const auto& [k, v] : rep.engines) c.metadata["engine." + k] = v;
+    auto diags = validateComposition(c);
+    if (hasErrors(diags)) return R::fail("song.invalid", "generated composition failed validation:\n" + formatDiagnostics(diags));
+    return c;
+}
+
+}  // namespace mg::gen

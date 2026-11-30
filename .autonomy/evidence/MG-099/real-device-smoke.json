@@ -1,0 +1,11 @@
+{
+    "benchmark": "real_default_output_smoke",
+    "build": "Release",
+    "bytesConsumed": 142404,
+    "device": "Remote Audio",
+    "deviceFound": true,
+    "error": "",
+    "note": "API-level smoke on the real default output device; audibility was not confirmed by a human.",
+    "started": true
+}
+

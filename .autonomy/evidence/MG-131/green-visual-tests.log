@@ -1,0 +1,204 @@
+﻿UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 18
+    Start 18: test_visual
+
+18: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-a736a416ace237db8\build\windows-msvc\Debug\test_visual.exe
+18: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/tests
+18: Environment variables: 
+18:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Users\rpanc\bin
+18:  C:\Program Files\Git\mingw64\bin
+18:  C:\Program Files\Git\usr\local\bin
+18:  C:\Program Files\Git\usr\bin
+18:  C:\Program Files\Git\usr\bin
+18:  C:\Program Files\Git\mingw64\bin
+18:  C:\Program Files\Git\usr\bin
+18:  C:\Users\rpanc\bin
+18:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+18:  C:\WINDOWS\system32
+18:  C:\WINDOWS
+18:  C:\WINDOWS\System32\Wbem
+18:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+18:  C:\WINDOWS\System32\OpenSSH
+18:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+18:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+18:  C:\Program Files\Git\cmd
+18:  C:\Program Files\CMake\bin
+18:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+18:  C:\Development\ghidra_12.2_PUBLIC\support
+18:  C:\Development\craft-anything
+18:  C:\Program Files\GitHub CLI
+18:  C:\Program Files\dotnet
+18:  C:\Program Files\WSL
+18:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts
+18:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+18:  C:\Users\rpanc\AppData\Local\Programs\Python\Launcher
+18:  C:\Users\rpanc\.cargo\bin
+18:  C:\Users\rpanc\.local\bin
+18:  C:\Users\rpanc\AppData\Local\hermes\bin
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+18:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+18:  C:\Users\rpanc\.lmstudio\bin
+18:  C:\Users\rpanc\AppData\Local\hermes\node
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+18:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+18:  C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+18:  C:\AMDDesignTools\2026.1\Vivado\bin
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+18:  C:\Users\rpanc\.dotnet\tools
+18:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+18:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+18:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+18:  C:\Program Files\Git\mingw64\bin
+18:  C:\Program Files\GitHub CLI
+18:  C:\Program Files\Git\usr\bin\vendor_perl
+18:  C:\Program Files\Git\usr\bin\core_perl
+18:  QT_QPA_PLATFORM=offscreen
+18:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+18: Test timeout computed to be: 10000000
+1/4 Test #18: test_visual ......................   Passed    3.54 sec
+test 29
+    Start 29: oracle.visual_fixture
+
+29: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/oracles/visual_adapter.py" "fixture" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/fixtures/visual_events_v1.json"
+29: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/tests
+29: Test timeout computed to be: 10000000
+29: fixture ok: v1 beats=16 sections=2 onsets=22 frames@30=281
+2/4 Test #29: oracle.visual_fixture ............   Passed    0.06 sec
+test 30
+    Start 30: oracle.visual_av
+
+30: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/oracles/visual_adapter.py" "av" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/artifacts/AV_ref"
+30: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/tests
+30: Test timeout computed to be: 10000000
+30: av ok: wav 44100 Hz 2584260 frames, 5 alignment points, onsets=1043, frames@30=1728
+3/4 Test #30: oracle.visual_av .................   Passed    0.07 sec
+test 31
+    Start 31: oracle.visual_av_delayed
+
+31: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/oracles/visual_adapter.py" "av" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/artifacts/AV_ref_delayed"
+31: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/tests
+31: Test timeout computed to be: 10000000
+31: av ok: wav 48000 Hz 496001 frames, 3 alignment points, onsets=10, frames@30=281
+4/4 Test #31: oracle.visual_av_delayed .........   Passed    0.08 sec
+
+The following tests passed:
+	test_visual
+	oracle.visual_fixture
+	oracle.visual_av
+	oracle.visual_av_delayed
+
+100% tests passed out of 4
+
+Total Test time (real) =   3.75 sec
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 18
+    Start 18: test_visual
+
+18: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-a736a416ace237db8\build\windows-msvc\Release\test_visual.exe
+18: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/tests
+18: Environment variables: 
+18:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Users\rpanc\bin
+18:  C:\Program Files\Git\mingw64\bin
+18:  C:\Program Files\Git\usr\local\bin
+18:  C:\Program Files\Git\usr\bin
+18:  C:\Program Files\Git\usr\bin
+18:  C:\Program Files\Git\mingw64\bin
+18:  C:\Program Files\Git\usr\bin
+18:  C:\Users\rpanc\bin
+18:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+18:  C:\WINDOWS\system32
+18:  C:\WINDOWS
+18:  C:\WINDOWS\System32\Wbem
+18:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+18:  C:\WINDOWS\System32\OpenSSH
+18:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+18:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+18:  C:\Program Files\Git\cmd
+18:  C:\Program Files\CMake\bin
+18:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+18:  C:\Development\ghidra_12.2_PUBLIC\support
+18:  C:\Development\craft-anything
+18:  C:\Program Files\GitHub CLI
+18:  C:\Program Files\dotnet
+18:  C:\Program Files\WSL
+18:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts
+18:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+18:  C:\Users\rpanc\AppData\Local\Programs\Python\Launcher
+18:  C:\Users\rpanc\.cargo\bin
+18:  C:\Users\rpanc\.local\bin
+18:  C:\Users\rpanc\AppData\Local\hermes\bin
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+18:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+18:  C:\Users\rpanc\.lmstudio\bin
+18:  C:\Users\rpanc\AppData\Local\hermes\node
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+18:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+18:  C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+18:  C:\AMDDesignTools\2026.1\Vivado\bin
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+18:  C:\Users\rpanc\.dotnet\tools
+18:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+18:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+18:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+18:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+18:  C:\Program Files\Git\mingw64\bin
+18:  C:\Program Files\GitHub CLI
+18:  C:\Program Files\Git\usr\bin\vendor_perl
+18:  C:\Program Files\Git\usr\bin\core_perl
+18:  QT_QPA_PLATFORM=offscreen
+18:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+18: Test timeout computed to be: 10000000
+1/4 Test #18: test_visual ......................   Passed    0.80 sec
+test 29
+    Start 29: oracle.visual_fixture
+
+29: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/oracles/visual_adapter.py" "fixture" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/fixtures/visual_events_v1.json"
+29: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/tests
+29: Test timeout computed to be: 10000000
+29: fixture ok: v1 beats=16 sections=2 onsets=22 frames@30=281
+2/4 Test #29: oracle.visual_fixture ............   Passed    0.05 sec
+test 30
+    Start 30: oracle.visual_av
+
+30: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/oracles/visual_adapter.py" "av" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/artifacts/AV_ref"
+30: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/tests
+30: Test timeout computed to be: 10000000
+30: av ok: wav 44100 Hz 2584260 frames, 5 alignment points, onsets=1043, frames@30=1728
+3/4 Test #30: oracle.visual_av .................   Passed    0.08 sec
+test 31
+    Start 31: oracle.visual_av_delayed
+
+31: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/tests/oracles/visual_adapter.py" "av" "C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/artifacts/AV_ref_delayed"
+31: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-a736a416ace237db8/build/windows-msvc/tests
+31: Test timeout computed to be: 10000000
+31: av ok: wav 48000 Hz 496001 frames, 3 alignment points, onsets=10, frames@30=281
+4/4 Test #31: oracle.visual_av_delayed .........   Passed    0.07 sec
+
+The following tests passed:
+	test_visual
+	oracle.visual_fixture
+	oracle.visual_av
+	oracle.visual_av_delayed
+
+100% tests passed out of 4
+
+Total Test time (real) =   1.01 sec

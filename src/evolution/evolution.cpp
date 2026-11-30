@@ -1,0 +1,295 @@
+// MG-087..MG-091 batch candidates, selection, mutation, crossover and refinement.
+#include "midigenesis/evolution/evolution.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <numeric>
+#include <set>
+
+namespace mg::evo {
+
+using theory::pc;
+
+namespace {
+double seconds(std::chrono::steady_clock::time_point t0) { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); }
+std::size_t noteCount(const Composition& c) { std::size_t n = 0; for (auto& t : c.tracks) n += t.notes.size(); return n; }
+bool pitched(const Track& t) { return t.role != TrackRole::Drums && t.role != TrackRole::Percussion; }
+}  // namespace
+
+// ---------------- MG-087 ----------------
+BatchResult generateBatch(const gen::ComposeRequest& base, const BatchConfig& cfg, const ScoreFn& score, const std::atomic<bool>* cancel) {
+    BatchResult r;
+    auto t0 = std::chrono::steady_clock::now();
+    std::size_t total = 0;
+    for (int i = 0; i < cfg.count; ++i) {
+        if (cancel && cancel->load()) { r.cancelled = true; r.log.push_back("cancelled after " + std::to_string(i) + " candidates"); break; }
+        if (cfg.timeBudgetSeconds > 0 && seconds(t0) > cfg.timeBudgetSeconds) { r.budgetExhausted = true; r.log.push_back("time budget exhausted"); break; }
+        gen::ComposeRequest req = base;
+        req.seed = cfg.baseSeed + static_cast<std::uint64_t>(i) * 7919ull;
+        auto c = gen::composeSong(req);
+        if (!c) { r.log.push_back("candidate " + std::to_string(i) + " failed: " + c.error().message); continue; }
+        total += noteCount(c.value());
+        if (total > cfg.maxTotalNotes) { r.budgetExhausted = true; r.log.push_back("note budget exhausted"); break; }
+        Candidate cand;
+        cand.id = "c0-" + std::to_string(i);
+        cand.seed = req.seed;
+        cand.comp = std::move(c.value());
+        cand.score = score ? score(cand.comp) : 0.0;
+        cand.lineage = {"seed " + std::to_string(req.seed)};
+        r.candidates.push_back(std::move(cand));
+    }
+    return r;
+}
+
+// ---------------- MG-088 ----------------
+double genomeDistance(const Composition& a, const Composition& b) {
+    auto key = [](const Composition& c) {
+        std::set<std::uint64_t> s;
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes) s.insert((static_cast<std::uint64_t>(t.role) << 56) ^ (static_cast<std::uint64_t>(n.start / 120) << 8) ^ static_cast<std::uint64_t>(n.pitch));
+        return s;
+    };
+    auto ka = key(a), kb = key(b);
+    if (ka.empty() && kb.empty()) return 0.0;
+    std::vector<std::uint64_t> inter;
+    std::set_intersection(ka.begin(), ka.end(), kb.begin(), kb.end(), std::back_inserter(inter));
+    double uni = double(ka.size() + kb.size() - inter.size());
+    return 1.0 - double(inter.size()) / uni;
+}
+
+std::vector<std::size_t> select(const std::vector<Candidate>& pop, const SelectionConfig& cfg) {
+    std::vector<std::size_t> order(pop.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t x, std::size_t y) { return pop[x].score > pop[y].score; });
+    std::size_t want = std::min<std::size_t>(static_cast<std::size_t>(std::max(0, cfg.survivors)), pop.size());
+    std::vector<std::size_t> chosen;
+    for (std::size_t i = 0; i < std::min<std::size_t>(static_cast<std::size_t>(std::max(0, cfg.elites)), want); ++i) chosen.push_back(order[i]);
+    std::vector<bool> taken(pop.size(), false);
+    for (auto i : chosen) taken[i] = true;
+    while (chosen.size() < want) {
+        double bestVal = -1e18;
+        std::size_t best = pop.size();
+        for (std::size_t k : order) {
+            if (taken[k]) continue;
+            double d = 1.0;
+            if (cfg.diversityWeight > 0 && !chosen.empty()) { d = 1e9; for (auto s : chosen) d = std::min(d, genomeDistance(pop[k].comp, pop[s].comp)); }
+            double v = pop[k].score + (cfg.diversityWeight > 0 ? cfg.diversityWeight * d : 0.0);
+            if (v > bestVal + 1e-15) { bestVal = v; best = k; }
+        }
+        if (best == pop.size()) break;
+        taken[best] = true;
+        chosen.push_back(best);
+    }
+    return chosen;
+}
+
+// ---------------- MG-089 ----------------
+std::string mutationName(Mutation m) {
+    switch (m) {
+        case Mutation::Phrase: return "phrase";
+        case Mutation::Rhythm: return "rhythm";
+        case Mutation::Chord: return "chord";
+        case Mutation::Octave: return "octave";
+        case Mutation::Arrangement: return "arrangement";
+        default: return "instrumentation";
+    }
+}
+
+MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
+    std::vector<std::size_t> eligible;
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        const auto& t = c.tracks[i];
+        if (t.locked) continue;
+        bool needsPitch = m != Mutation::Rhythm && m != Mutation::Arrangement;
+        if (needsPitch && !pitched(t)) continue;
+        if (std::none_of(t.notes.begin(), t.notes.end(), [](const Note& n) { return !n.locked; }) && m != Mutation::Instrumentation) continue;
+        eligible.push_back(i);
+    }
+    if (m == Mutation::Chord) {
+        std::vector<std::size_t> ch;
+        for (std::size_t i = 0; i < c.chords.size(); ++i) if (!c.chords[i].locked) ch.push_back(i);
+        if (ch.empty()) return {false, "no unlocked chords"};
+        bool minor = c.key.scale == "minor" || c.key.scale == "aeolian" || c.key.scale == "dorian";
+        for (int attempt = 0; attempt < 16; ++attempt) {
+            std::size_t k = ch[static_cast<std::size_t>(rng.below(ch.size()))];
+            std::vector<std::string> romans = {c.chords[k].roman};
+            theory::SubstitutionOptions opt; opt.probability = 1.0; opt.tritone = true;
+            auto rec = theory::substitute(romans, {false}, minor, opt, rng);
+            if (rec.empty()) continue;
+            auto chord = theory::romanToChord(romans[0], c.key);
+            if (!chord) continue;
+            auto& e = c.chords[k];
+            std::string from = e.roman;
+            e.roman = romans[0];
+            e.root = chord.value().root;
+            e.symbol = chord.value().symbol(theory::keyPrefersFlats(c.key.tonic, c.key.scale));
+            e.pitchClasses = chord.value().pitchClasses();
+            return {true, "chord " + from + " -> " + e.roman + " (" + rec[0].rule + ")"};
+        }
+        return {false, "no applicable substitution"};
+    }
+    if (eligible.empty()) return {false, "only locked material eligible"};
+    std::size_t ti = eligible[static_cast<std::size_t>(rng.below(eligible.size()))];
+    Track& t = c.tracks[ti];
+    int sec = c.sections.empty() ? -1 : static_cast<int>(rng.below(c.sections.size()));
+    Tick a = sec < 0 ? 0 : c.timeMap.barToTick(c.sections[static_cast<std::size_t>(sec)].startBar);
+    Tick b = sec < 0 ? c.endTick() : c.timeMap.barToTick(c.sections[static_cast<std::size_t>(sec)].startBar + c.sections[static_cast<std::size_t>(sec)].bars);
+    const auto& inst = theory::defaultInstrumentFor(t.role);
+    switch (m) {
+        case Mutation::Phrase: {
+            gen::StrategyInput in;
+            in.ctx.timeMap = c.timeMap; in.ctx.key = c.key; in.ctx.chords = c.chords;
+            in.role = t.role;
+            in.startBar = sec < 0 ? 0 : c.sections[static_cast<std::size_t>(sec)].startBar;
+            in.bars = sec < 0 ? std::max(1, c.totalBars()) : c.sections[static_cast<std::size_t>(sec)].bars;
+            int lo = 127, hi = 0; for (auto& n : t.notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
+            in.low = std::max(inst.low, lo - 2); in.high = std::min(inst.high, std::max(hi + 2, in.low + 12));
+            std::string strat = gen::GeneratorRegistry::builtin().contains(t.engine) ? t.engine : "contour_arch";
+            auto notes = gen::GeneratorRegistry::builtin().run(strat, in, rng.substream("phrase"));
+            if (!notes || notes.value().empty()) return {false, "phrase regeneration produced nothing"};
+            std::vector<Note> kept;
+            for (auto& n : t.notes) if (n.locked || n.start < a || n.start >= b) kept.push_back(n);
+            for (auto n : notes.value()) { n.id = c.allocateId(); kept.push_back(n); }
+            t.notes = std::move(kept);
+            t.sortEvents();
+            return {true, "regenerated " + t.name + " in section " + std::to_string(sec) + " with " + strat};
+        }
+        case Mutation::Rhythm: {
+            Tick step = c.timeMap.ticksPerBeat(0) / 4;
+            int changed = 0;
+            Tick songEnd = c.timeMap.barToTick(std::max(1, c.totalBars()));
+            for (auto& n : t.notes) {
+                if (n.locked || n.start < a || n.start >= b || !rng.chance(0.3)) continue;
+                Tick s = n.start + (rng.chance(0.5) ? step : -step);
+                if (s < a || s + n.duration > songEnd || s >= b) continue;
+                n.start = s; ++changed;
+            }
+            if (!changed) return {false, "no rhythm change possible"};
+            t.sortEvents();
+            return {true, "shifted " + std::to_string(changed) + " onsets in " + t.name};
+        }
+        case Mutation::Octave: {
+            int dir = rng.chance(0.5) ? 12 : -12, changed = 0;
+            for (int pass = 0; pass < 2 && !changed; ++pass, dir = -dir)
+                for (auto& n : t.notes)
+                    if (!n.locked && n.start >= a && n.start < b && n.pitch + dir >= inst.low && n.pitch + dir <= inst.high) { n.pitch += dir; ++changed; }
+            if (!changed) return {false, "octave shift would leave the instrument range"};
+            return {true, "octave shift of " + std::to_string(changed) + " notes in " + t.name};
+        }
+        case Mutation::Arrangement: {
+            std::size_t before = t.notes.size();
+            t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return !n.locked && n.start >= a && n.start < b && rng.chance(0.5); }), t.notes.end());
+            if (t.notes.size() == before) return {false, "nothing to thin"};
+            return {true, "thinned " + t.name + " by " + std::to_string(before - t.notes.size()) + " notes in section " + std::to_string(sec)};
+        }
+        case Mutation::Instrumentation: {
+            std::vector<int> programs;
+            for (const auto& p : theory::instruments()) if (p.role == t.role && p.program != t.program) programs.push_back(p.program);
+            if (programs.empty()) programs.push_back((t.program + 1) % 128);
+            int prev = t.program;
+            t.program = programs[static_cast<std::size_t>(rng.below(programs.size()))];
+            return {true, "program " + std::to_string(prev) + " -> " + std::to_string(t.program) + " on " + t.name};
+        }
+        default: return {false, "unsupported"};
+    }
+}
+
+// ---------------- MG-090 ----------------
+Result<CrossoverResult> crossover(const Composition& a, const Composition& b, RandomStream& rng) {
+    using R = Result<CrossoverResult>;
+    if (a.sections.size() != b.sections.size() || a.tracks.size() != b.tracks.size()) return R::fail("crossover.incompatible", "parents differ in form or track count");
+    for (std::size_t i = 0; i < a.sections.size(); ++i)
+        if (a.sections[i].startBar != b.sections[i].startBar || a.sections[i].bars != b.sections[i].bars) return R::fail("crossover.incompatible", "parents have different section boundaries");
+    for (std::size_t i = 0; i < a.tracks.size(); ++i)
+        if (a.tracks[i].role != b.tracks[i].role) return R::fail("crossover.incompatible", "track roles do not align");
+    if (a.timeMap.ticksPerBar(0) != b.timeMap.ticksPerBar(0)) return R::fail("crossover.incompatible", "meters differ");
+    CrossoverResult out;
+    out.child = a;
+    for (auto& t : out.child.tracks) t.notes.clear();
+    out.child.chords.clear();
+    for (std::size_t s = 0; s < a.sections.size(); ++s) {
+        bool fromB = rng.chance(0.5);
+        const Composition& p = fromB ? b : a;
+        Tick s0 = a.timeMap.barToTick(a.sections[s].startBar), s1 = a.timeMap.barToTick(a.sections[s].startBar + a.sections[s].bars);
+        out.log.push_back("section " + a.sections[s].label + " from parent " + (fromB ? "B" : "A"));
+        for (std::size_t ti = 0; ti < p.tracks.size(); ++ti)
+            for (auto n : p.tracks[ti].notes) {
+                if (n.start < s0 || n.start >= s1) continue;
+                n.duration = std::min(n.duration, s1 - n.start);  // repair: clip at the section boundary
+                out.child.tracks[ti].notes.push_back(n);
+            }
+        for (auto ch : p.chords) {
+            if (ch.start < s0 || ch.start >= s1) continue;
+            ch.duration = std::min(ch.duration, s1 - ch.start);
+            out.child.chords.push_back(ch);
+        }
+    }
+    out.child.nextId = 1;
+    for (auto& t : out.child.tracks) {
+        t.id = out.child.allocateId();
+        for (auto& n : t.notes) n.id = out.child.allocateId();
+        t.sortEvents();
+    }
+    std::sort(out.child.chords.begin(), out.child.chords.end(), [](const ChordEvent& x, const ChordEvent& y) { return x.start < y.start; });
+    out.child.metadata["lineage"] = "crossover";
+    return out;
+}
+
+// ---------------- MG-091 ----------------
+EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& cfg, const ScoreFn& score, const std::atomic<bool>* cancel) {
+    EvolutionReport rep;
+    auto t0 = std::chrono::steady_clock::now();
+    if (cancel && cancel->load()) { rep.stopReason = "cancelled"; return rep; }
+    BatchConfig bc; bc.count = cfg.population; bc.baseSeed = cfg.seed;
+    auto pop = generateBatch(base, bc, score, cancel).candidates;
+    if (pop.empty()) { rep.stopReason = cancel && cancel->load() ? "cancelled" : "empty"; return rep; }
+    auto bestOf = [&](const std::vector<Candidate>& v) { return *std::max_element(v.begin(), v.end(), [](const Candidate& x, const Candidate& y) { return x.score < y.score; }); };
+    rep.best = bestOf(pop);
+    double initial = rep.best.score;
+    rep.bestPerGeneration.push_back(rep.best.score);
+    RandomStream rng(cfg.seed ^ 0x5eed);
+    int stagnant = 0;
+    rep.stopReason = "generations";
+    const Mutation ops[] = {Mutation::Phrase, Mutation::Rhythm, Mutation::Chord, Mutation::Octave, Mutation::Arrangement, Mutation::Instrumentation};
+    for (int g = 1; g <= cfg.generations; ++g) {
+        if (cancel && cancel->load()) { rep.stopReason = "cancelled"; break; }
+        if (cfg.timeBudgetSeconds > 0 && seconds(t0) > cfg.timeBudgetSeconds) { rep.stopReason = "budget"; break; }
+        auto keep = select(pop, cfg.selection);
+        std::vector<Candidate> next;
+        for (auto i : keep) next.push_back(pop[i]);
+        int child = 0;
+        while (static_cast<int>(next.size()) < cfg.population) {
+            const Candidate& p1 = next[static_cast<std::size_t>(rng.below(std::min<std::size_t>(next.size(), keep.size())))];
+            Candidate c;
+            c.generation = g;
+            c.id = "c" + std::to_string(g) + "-" + std::to_string(child++);
+            c.seed = p1.seed;
+            c.comp = p1.comp;
+            c.lineage = {"parent " + p1.id};
+            if (keep.size() > 1 && rng.chance(cfg.crossoverRate)) {
+                const Candidate& p2 = next[static_cast<std::size_t>(rng.below(keep.size()))];
+                auto x = crossover(p1.comp, p2.comp, rng);
+                if (x) { c.comp = std::move(x.value().child); c.lineage.push_back("crossover with " + p2.id); }
+            }
+            if (rng.chance(cfg.mutationRate)) {
+                Mutation m = ops[rng.below(6)];
+                auto r = mutate(c.comp, m, rng);
+                c.lineage.push_back(r.applied ? "mutation " + mutationName(m) + ": " + r.description : "mutation " + mutationName(m) + " rejected");
+            }
+            c.score = score ? score(c.comp) : 0.0;
+            rep.lineageLog.push_back(c.id + " <- " + c.lineage.front());
+            next.push_back(std::move(c));
+        }
+        pop = std::move(next);
+        Candidate b = bestOf(pop);
+        rep.generationsRun = g;
+        if (b.score > rep.best.score + 1e-12) { rep.best = b; stagnant = 0; } else ++stagnant;
+        rep.bestPerGeneration.push_back(rep.best.score);
+        if (stagnant >= cfg.stagnationLimit) { rep.stopReason = "stagnation"; break; }
+    }
+    rep.improved = rep.best.score > initial + 1e-12;
+    return rep;
+}
+
+}  // namespace mg::evo

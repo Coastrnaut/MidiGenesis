@@ -1,0 +1,185 @@
+FFFFFFFFFFFFFFFFFFFF
+======================================================================
+FAIL: test_1_edited_frozen_version (__main__.ProtocolCheckTest.test_1_edited_frozen_version)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_2_holdout_hash_mismatch (__main__.ProtocolCheckTest.test_2_holdout_hash_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_3a_holdout_id_leak (__main__.ProtocolCheckTest.test_3a_holdout_id_leak)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_3b_holdout_text_leak (__main__.ProtocolCheckTest.test_3b_holdout_text_leak)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_4_unknown_outcome_metric (__main__.ProtocolCheckTest.test_4_unknown_outcome_metric)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_5a_overlap_by_id (__main__.ProtocolCheckTest.test_5a_overlap_by_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_5b_overlap_by_text (__main__.ProtocolCheckTest.test_5b_overlap_by_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_6_incomplete_manifest (__main__.ProtocolCheckTest.test_6_incomplete_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_6b_manifest_unfrozen_or_unknown (__main__.ProtocolCheckTest.test_6b_manifest_unfrozen_or_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_6c_valid_manifest (__main__.ProtocolCheckTest.test_6c_valid_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_7a_machine_human_evidence (__main__.ProtocolCheckTest.test_7a_machine_human_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_7b_pending_with_results (__main__.ProtocolCheckTest.test_7b_pending_with_results)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_ablation_needs_reference_and_changes (__main__.ProtocolCheckTest.test_ablation_needs_reference_and_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_clean_passes (__main__.ProtocolCheckTest.test_clean_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_empty_prompt (__main__.ProtocolCheckTest.test_empty_prompt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_freeze_refuses_frozen (__main__.ProtocolCheckTest.test_freeze_refuses_frozen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_holdout_fraction_too_small (__main__.ProtocolCheckTest.test_holdout_fraction_too_small)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_missing_analysis_field (__main__.ProtocolCheckTest.test_missing_analysis_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_new_version_needs_predecessor_and_rationale (__main__.ProtocolCheckTest.test_new_version_needs_predecessor_and_rationale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_too_few_prompts (__main__.ProtocolCheckTest.test_too_few_prompts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_protocol_check.py", line 52, in setUp
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\protocol_check.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.472s
+
+FAILED (failures=20)

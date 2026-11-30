@@ -1,0 +1,9 @@
+﻿# MG-162 native gates  run=20261130T103724Z  source_revision=96ab5ae19ae62c270c57488743157215986506ad (clean worktree)
+configure exit=0 sha256=1115426f4d72b3c4bd55b420628d37264d6d1e5e1fe59383f95ff8f70f652080 
+build-debug exit=0 sha256=d983af8c5e30b586564fdcc3364906bd71fa9d3a8c2adf9ce14c2d62b7a13bac 
+test-debug exit=0 sha256=3f28b0dac55cdce28637d59d68b04322500094f4e8bf4c7a9511b5325807f197 100% tests passed out of 158
+build-release exit=0 sha256=8a1409d8ac3295ee4d084b45ecfbf706d4305aecfe70100710e79082ac4b2b75 
+test-release exit=0 sha256=241d013ee0f13d797e5efc04dceb101abc92bbfa41469f95f6215c470a75d68e 100% tests passed out of 158
+core-configure exit=0 sha256=4d71bc0b14d73fa10a4411716e1419f592ec62892a12caaeadbe1a005ef274ba 
+core-build exit=0 sha256=c1b42107d50f2fd6951ec2d4d667aaba87970878923713ab0a8e05df1e0d909c 
+core-test exit=0 sha256=7320b93de49d48e8effdb5574f04969f31a10642855dc19f9102fb5d51c75742 100% tests passed out of 84

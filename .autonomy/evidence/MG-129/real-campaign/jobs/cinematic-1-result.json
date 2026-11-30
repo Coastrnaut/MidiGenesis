@@ -1,0 +1,45 @@
+{
+ "bestCandidateId": "c11-17",
+ "bestLineage": [
+  "parent c7-17",
+  "mutation phrase: regenerated brass in section 1 with comp_block"
+ ],
+ "bestMidiSha256": "75794ebe30d61f422c91d03870e5932caf0b9a8e13fa4dea2fd043bc22262e7d",
+ "bestPerGeneration": [
+  0.7543410785724697,
+  0.7543410785724697,
+  0.7572606245974544,
+  0.7572606245974544,
+  0.7572606245974544,
+  0.7572606245974544,
+  0.7575045073078069,
+  0.7599095984413895,
+  0.7599095984413895,
+  0.7599095984413895,
+  0.7599095984413895,
+  0.765261148767012,
+  0.765261148767012
+ ],
+ "bestScore": 0.765261148767012,
+ "evolutionSeed": 7,
+ "generationsRun": 12,
+ "id": "cinematic-1",
+ "request": {
+  "form": "",
+  "humanize": true,
+  "meter": [
+   4,
+   4
+  ],
+  "preset": "cinematic",
+  "roles": [],
+  "sections": [],
+  "seed": 23,
+  "strategyOverride": {},
+  "title": "cinematic-1"
+ },
+ "schema": "midigenesis.campaign-job",
+ "stopReason": "generations",
+ "wallSeconds": 4.0675876,
+ "weightProfile": "cinematic"
+}

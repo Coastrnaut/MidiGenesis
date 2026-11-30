@@ -1,0 +1,21 @@
+MG-226 voice-leading optimization - gate evidence notes
+base revision: 93910b3aaa87d8bb112ae41069c022c5facde1d6 (MG-226 committed on top as feat(mg-226))
+host: Windows 11; MSVC (Visual Studio 18 2026 generator) + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing voice_leading.h; exit code 1)
+configure: configure.log exit 0
+debug: debug-build.log exit 0; debug-ctest.log 93/93 pass
+release: release-build.log exit 0; release-ctest.log 93/93 pass
+core (Qt-free): core-configure.log, core-build.log exit 0; core-ctest.log 46/46 pass
+oracle (exhaustive search over every voicing sequence, 4 chords, 24-semitone register, 5 seeds; voices 3 and 4 except
+  register/spacing which use 4): shortest_path 40, assignment_motion 40, common_tone 37, contrary_outer 38,
+  register_aware 20, spacing_targets 20 cases equal to the exhaustive minimum (oracle-timing-release.txt). The remaining
+  small cases (3 common-tone, 2 contrary) returned the typed voicelead.infeasible, which the test accepts only as that
+  typed error.
+timing (catalog fixture, one run): Release < 1 ms each; Debug 1-10 ms (timing-debug.txt). Plan goal < 100 ms met.
+finding (matrix): local optimality alone (total or bottleneck-then-total) also holds for the existing deterministic
+  pad_voice_led on triad progressions (fixture, D minor 6/8, G major sevenths); the E major 3/4 context separates
+  them, so SC-003 is checked across the four valid contexts (spec SC-003 amended). All other pairs fail on the fixture.
+baseline: 118/118 frozen fingerprints unchanged; earlier round-2 fixtures unchanged (catalog diff adds rows and the count only)
+catalog: 150 -> 156; docs/catalog regenerated with catalog_tool; docs/guides engines.md and tutorial.md updated to 156.
+not updated (outside write scope): README.md line 75 still says "All 150 strategies".
+checklists: requirements.md 16/16 (spec quality); voiceleading.md reviewer-owned 0/25 (left for the lead reviewer)

@@ -1,0 +1,15 @@
+********* Start testing of TestHarmonicProgressions *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) debug build; by MSVC 2022), windows 11
+PASS   : TestHarmonicProgressions::initTestCase()
+QINFO  : TestHarmonicProgressions::timingOnCatalogFixture() timing hp_circle_of_fifths: 1 ms
+QINFO  : TestHarmonicProgressions::timingOnCatalogFixture() timing hp_descending_thirds: 1 ms
+QINFO  : TestHarmonicProgressions::timingOnCatalogFixture() timing hp_ascending_fifths: 1 ms
+QINFO  : TestHarmonicProgressions::timingOnCatalogFixture() timing hp_pedal_point: 1 ms
+QINFO  : TestHarmonicProgressions::timingOnCatalogFixture() timing hp_modal_interchange: 1 ms
+QINFO  : TestHarmonicProgressions::timingOnCatalogFixture() timing hp_secondary_dominant_chain: 1 ms
+QINFO  : TestHarmonicProgressions::timingOnCatalogFixture() timing hp_deceptive_cadence: 1 ms
+QINFO  : TestHarmonicProgressions::timingOnCatalogFixture() timing hp_chromatic_approach: 2 ms
+PASS   : TestHarmonicProgressions::timingOnCatalogFixture()
+PASS   : TestHarmonicProgressions::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 20ms
+********* Finished testing of TestHarmonicProgressions *********

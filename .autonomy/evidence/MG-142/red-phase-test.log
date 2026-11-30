@@ -1,0 +1,38 @@
+.FFFF
+======================================================================
+FAIL: test_refuses_commit_mismatch (__main__.CiEvidenceTest.test_refuses_commit_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_ci_evidence.py", line 57, in test_refuses_commit_mismatch
+    self.assertEqual(r.returncode, 1)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_refuses_failure_and_cancelled (__main__.CiEvidenceTest.test_refuses_failure_and_cancelled)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_ci_evidence.py", line 52, in test_refuses_failure_and_cancelled
+    self.assertEqual(r.returncode, 1, c)
+AssertionError: 2 != 1 : failure
+
+======================================================================
+FAIL: test_refuses_in_progress (__main__.CiEvidenceTest.test_refuses_in_progress)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_ci_evidence.py", line 46, in test_refuses_in_progress
+    self.assertEqual(r.returncode, 1)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_success_writes_evidence (__main__.CiEvidenceTest.test_success_writes_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_ci_evidence.py", line 35, in test_success_writes_evidence
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\scripts\\ci_evidence.py': [Errno 2] No such file or directory
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.108s
+
+FAILED (failures=4)

@@ -1,0 +1,25 @@
+MG-229 counterpoint expansion - gate evidence notes
+base revision: 03bf73e (MG-228 committed); MG-229 committed on top as feat(mg-229)
+host: Windows 11; MSVC (Visual Studio 18 2026 generator) + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing counterpoint_expansion.h; exit code 1)
+configure: configure.log exit 0
+debug: debug-build.log exit 0; debug-ctest.log 96/96 pass (test_counterpoint_expansion 53 s in Debug)
+release: release-build.log exit 0; release-ctest.log 96/96 pass
+core (Qt-free): core-configure.log, core-build.log exit 0; core-ctest.log 46/46 pass
+rule tests: 7 strategies x 5 seeds x 4 contexts (D minor 4/4, E major 3/4, D minor 6/8, G major without harmony):
+  independent checker over the API voices for playable range, independence, cadence frame, weak-dissonance handling
+  and the per-style rule; notes are exactly the union of the voices; >= 3 distinct outputs per 5 seeds.
+rule matrix: each style rule fails for every other cpx_* strategy on at least one seed/context (SC-002).
+implementation findings (fixed before the gate):
+  - with the lower tonic in the middle of the lower range, the fixed voice ranges left too little room in D minor 6/8;
+    the tonic now targets mid - 5 and up to 16 fresh lower lines are tried (spec clarification updated);
+  - the invertible strategy needs voices within a ninth: it uses overlapping ranges [low, mid+5] / [mid-5, high], allows
+    a unison or octave at statement ends (unison start excluded when the statement ends on an octave, to avoid parallel
+    octaves into the inversion) and exchanges the voices either by moving the counterpoint down or the cantus up an
+    octave (seeded). A four-bar statement has few solutions; seed variety is the minimum 3 in some contexts.
+timing (catalog fixture, one run): Release and Debug < 1 ms each (timing-release.txt, timing-debug.txt).
+baseline: 118/118 frozen fingerprints unchanged; MG-222..228 fixtures unchanged (catalog diff removes only the count line)
+catalog: 170 -> 177; docs/catalog regenerated with catalog_tool; docs/guides engines.md and tutorial.md updated to 177.
+not updated (outside write scope): README.md line 75 still says "All 150 strategies".
+checklists: requirements.md 16/16 (spec quality); counterpoint.md reviewer-owned 0/22 (left for the lead reviewer)
+convergence: no findings (tasks.md unchanged by /speckit-converge).

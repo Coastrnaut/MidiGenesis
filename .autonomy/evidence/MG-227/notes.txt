@@ -1,0 +1,19 @@
+MG-227 harmonic progressions - gate evidence notes
+base revision: 1275a0b (MG-226 committed); MG-227 committed on top as feat(mg-227)
+host: Windows 11; MSVC (Visual Studio 18 2026 generator) + Qt 6.11.1 msvc2022_64; presets windows-msvc / windows-msvc-core
+red phase: red-phase-build.log (C1083 missing harmonic_progressions.h; exit code 1)
+configure: configure.log exit 0
+debug: debug-build.log exit 0; debug-ctest.log 94/94 pass
+release: release-build.log exit 0; release-ctest.log 94/94 pass
+core (Qt-free): core-configure.log, core-build.log exit 0; core-ctest.log 46/46 pass
+harmonic map tests: 8 strategies x 5 seeds x 4 contexts; the public map equals the chords decoded from the notes
+  (onset, pitch classes, bass), each strategy's rule holds, deceptive/authentic cadences confirmed by the existing
+  theory::classifyCadence; rule matrix against the other 7 plus comp_block, pad_voice_led and vl_shortest_path.
+timing (catalog fixture, one run): Release < 1 ms each; Debug 1-2 ms (timing-release.txt, timing-debug.txt).
+implementation finding: the first test run failed because the test helper iterated over
+  `info(id).value().params` of a temporary Result (dangling range-for); fixed in the test by keeping the info alive.
+  The strategies were correct.
+baseline: 118/118 frozen fingerprints unchanged; MG-222..226 fixtures unchanged (catalog diff adds rows and the count only)
+catalog: 156 -> 164; docs/catalog regenerated with catalog_tool; docs/guides engines.md and tutorial.md updated to 164.
+not updated (outside write scope): README.md line 75 still says "All 150 strategies".
+checklists: requirements.md 16/16 (spec quality); progressions.md reviewer-owned 0/24 (left for the lead reviewer)

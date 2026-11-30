@@ -1,0 +1,170 @@
+{
+ "evolution": {
+  "crossoverRate": 0.3,
+  "diversityWeight": 0.3,
+  "elites": 3,
+  "generations": 12,
+  "mutationRate": 0.8,
+  "population": 32,
+  "stagnationLimit": 5,
+  "survivors": 12
+ },
+ "jobs": [
+  {
+   "evolutionSeed": 1,
+   "id": "trance-1",
+   "request": {
+    "form": "",
+    "humanize": true,
+    "meter": [
+     4,
+     4
+    ],
+    "preset": "progressive_trance",
+    "roles": [],
+    "sections": [],
+    "seed": 2026,
+    "strategyOverride": {},
+    "title": "trance-1"
+   },
+   "weightProfile": ""
+  },
+  {
+   "evolutionSeed": 2,
+   "id": "techno-1",
+   "request": {
+    "form": "",
+    "humanize": true,
+    "meter": [
+     4,
+     4
+    ],
+    "preset": "techno",
+    "roles": [],
+    "sections": [],
+    "seed": 7,
+    "strategyOverride": {},
+    "title": "techno-1"
+   },
+   "weightProfile": ""
+  },
+  {
+   "evolutionSeed": 3,
+   "id": "synthwave-1",
+   "request": {
+    "form": "",
+    "humanize": true,
+    "meter": [
+     4,
+     4
+    ],
+    "preset": "synthwave",
+    "roles": [],
+    "sections": [],
+    "seed": 11,
+    "strategyOverride": {},
+    "title": "synthwave-1"
+   },
+   "weightProfile": ""
+  },
+  {
+   "evolutionSeed": 4,
+   "id": "ambient-1",
+   "request": {
+    "form": "",
+    "humanize": true,
+    "meter": [
+     4,
+     4
+    ],
+    "preset": "ambient",
+    "roles": [],
+    "sections": [],
+    "seed": 13,
+    "strategyOverride": {},
+    "title": "ambient-1"
+   },
+   "weightProfile": ""
+  },
+  {
+   "evolutionSeed": 5,
+   "id": "jazz-1",
+   "request": {
+    "form": "",
+    "humanize": true,
+    "meter": [
+     4,
+     4
+    ],
+    "preset": "jazz",
+    "roles": [],
+    "sections": [],
+    "seed": 17,
+    "strategyOverride": {},
+    "title": "jazz-1"
+   },
+   "weightProfile": ""
+  },
+  {
+   "evolutionSeed": 6,
+   "id": "classical-1",
+   "request": {
+    "form": "",
+    "humanize": true,
+    "meter": [
+     4,
+     4
+    ],
+    "preset": "classical",
+    "roles": [],
+    "sections": [],
+    "seed": 19,
+    "strategyOverride": {},
+    "title": "classical-1"
+   },
+   "weightProfile": ""
+  },
+  {
+   "evolutionSeed": 7,
+   "id": "cinematic-1",
+   "request": {
+    "form": "",
+    "humanize": true,
+    "meter": [
+     4,
+     4
+    ],
+    "preset": "cinematic",
+    "roles": [],
+    "sections": [],
+    "seed": 23,
+    "strategyOverride": {},
+    "title": "cinematic-1"
+   },
+   "weightProfile": ""
+  },
+  {
+   "evolutionSeed": 8,
+   "id": "piano-1",
+   "request": {
+    "form": "",
+    "humanize": true,
+    "meter": [
+     4,
+     4
+    ],
+    "preset": "piano_solo",
+    "roles": [],
+    "sections": [],
+    "seed": 29,
+    "strategyOverride": {},
+    "title": "piano-1"
+   },
+   "weightProfile": ""
+  }
+ ],
+ "name": "MG-129 short real campaign (not overnight)",
+ "schema": "midigenesis.campaign",
+ "timeBudgetSeconds": 0.0,
+ "version": 1
+}

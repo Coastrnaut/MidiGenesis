@@ -1,0 +1,25 @@
+CMake Error at C:/Qt/6.11.1/msvc2022_64/lib/cmake/Qt6Core/Qt6CoreDeploySupport.cmake:38 (message):
+  Given qt.conf path is not an absolute path: 'build/stage/bin/qt.conf'
+Call Stack (most recent call first):
+  C:/Qt/6.11.1/msvc2022_64/lib/cmake/Qt6Core/Qt6CoreDeploySupport.cmake:711 (qt6_deploy_qt_conf)
+  build/windows-msvc/.qt/deploy_midigenesis_studio_dfb77b7e8c-Release.cmake:5 (qt6_deploy_runtime_dependencies)
+  build/windows-msvc/cmake_install.cmake:84 (include)
+
+
+FAIL: missing bin/Qt6Core.dll
+FAIL: missing bin/Qt6Gui.dll
+FAIL: missing bin/Qt6Widgets.dll
+FAIL: missing bin/Qt6Multimedia.dll
+FAIL: missing bin/Qt6Network.dll
+FAIL: missing bin/Qt6Sql.dll
+FAIL: missing bin/vcruntime140.dll
+FAIL: missing bin/msvcp140.dll
+FAIL: missing bin/models/manifests/candidates.json
+FAIL: missing bin/models/manifests/soundfonts.json
+FAIL: missing bin/extensions/sample_extension/extension.json
+FAIL: missing bin/extensions/sample_extension/sample_extension.exe
+FAIL: missing plugins/platforms/qwindows*.dll
+FAIL: missing plugins/sqldrivers/qsqlite*.dll
+5 files, 2861408 bytes; launches: []; problems: 14
+
+NOTE (added after the run): this red run used a relative --prefix, which also made the Qt deploy script fail; the VC++ runtime, models, extension and notices entries were missing because of the old install rules themselves.

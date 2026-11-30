@@ -1,0 +1,50 @@
+﻿# MG-166 red phase: robustness.h and sanitizeText declared; tests/unit/test_mgl_robustness.cpp, MG-166 mgl_check step and cli.mgl_fuzz_* CTest entries written; src/mgl/robustness.cpp, sanitizeText implementation, defect fixes and CLI subcommand absent
+# source revision: 79d270b2ab514f01bb1f2412521f3a83f75eef88 (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_robustness mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (6.1s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  arrangement.cpp
+  ast_json.cpp
+  compiler.cpp
+  decompiler.cpp
+  diagnostic.cpp
+  editor.cpp
+  examples.cpp
+  exit_codes.cpp
+  format.cpp
+  lexer.cpp
+  motif.cpp
+  notation.cpp
+  parser.cpp
+  patch.cpp
+  preview.cpp
+  schema.cpp
+  semantic.cpp
+  timeline.cpp
+  transaction.cpp
+  Generating Code...
+  harmony.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_robustness
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa9a42e42997b4240/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_robustness.cpp
+  Generating Code...
+test_mgl_robustness.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::mgl::sanitizeText(class std::basic_string_view<char,struct std::char_traits<char> >,unsigned __int64)" (?sanitizeText@mgl@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_string_view@DU?$char_traits@D@std@@@4@_K@Z) referenced in function "private: void __cdecl TestMglRobustness::diagnosticsAreSanitized(void)" (?diagnosticsAreSanitized@TestMglRobustness@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_robustness.vcxproj]
+test_mgl_robustness.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::mgl::mutateInput(class std::basic_string_view<char,struct std::char_traits<char> >,class mg::RandomStream &,unsigned __int64)" (?mutateInput@mgl@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_string_view@DU?$char_traits@D@std@@@4@AEAVRandomStream@2@_K@Z) referenced in function "private: void __cdecl TestMglRobustness::mutationIsDeterministic(void)" (?mutationIsDeterministic@TestMglRobustness@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_robustness.vcxproj]
+test_mgl_robustness.obj : error LNK2019: unresolved external symbol "void __cdecl mg::mgl::checkInput(class std::basic_string_view<char,struct std::char_traits<char> >,struct mg::mgl::FuzzOptions const &,unsigned __int64,struct mg::mgl::FuzzReport &)" (?checkInput@mgl@mg@@YAXV?$basic_string_view@DU?$char_traits@D@std@@@std@@AEBUFuzzOptions@12@_KAEAUFuzzReport@12@@Z) referenced in function "private: void __cdecl TestMglRobustness::adversarialCasesFailBounded(void)" (?adversarialCasesFailBounded@TestMglRobustness@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_robustness.vcxproj]
+test_mgl_robustness.obj : error LNK2019: unresolved external symbol "struct mg::mgl::FuzzReport __cdecl mg::mgl::fuzzInputs(class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > const &,struct mg::mgl::FuzzOptions const &)" (?fuzzInputs@mgl@mg@@YA?AUFuzzReport@12@AEBV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AEBUFuzzOptions@12@@Z) referenced in function "private: void __cdecl TestMglRobustness::mutationIsDeterministic(void)" (?mutationIsDeterministic@TestMglRobustness@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_robustness.vcxproj]
+test_mgl_robustness.obj : error LNK2019: unresolved external symbol "struct mg::mgl::FuzzReport __cdecl mg::mgl::fuzzSmf(class std::vector<class std::vector<unsigned char,class std::allocator<unsigned char> >,class std::allocator<class std::vector<unsigned char,class std::allocator<unsigned char> > > > const &,struct mg::mgl::FuzzOptions const &)" (?fuzzSmf@mgl@mg@@YA?AUFuzzReport@12@AEBV?$vector@V?$vector@EV?$allocator@E@std@@@std@@V?$allocator@V?$vector@EV?$allocator@E@std@@@std@@@2@@std@@AEBUFuzzOptions@12@@Z) referenced in function "private: void __cdecl TestMglRobustness::smfFuzzCampaign(void)" (?smfFuzzCampaign@TestMglRobustness@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_robustness.vcxproj]
+test_mgl_robustness.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::mgl::AdversarialCase,class std::allocator<struct mg::mgl::AdversarialCase> > const & __cdecl mg::mgl::adversarialCases(void)" (?adversarialCases@mgl@mg@@YAAEBV?$vector@UAdversarialCase@mgl@mg@@V?$allocator@UAdversarialCase@mgl@mg@@@std@@@std@@XZ) referenced in function "private: void __cdecl TestMglRobustness::adversarialCasesFailBounded(void)" (?adversarialCasesFailBounded@TestMglRobustness@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_robustness.vcxproj]
+test_mgl_robustness.obj : error LNK2019: unresolved external symbol "bool __cdecl mg::mgl::isSanitized(struct mg::mgl::Diagnostic const &,unsigned __int64)" (?isSanitized@mgl@mg@@YA_NAEBUDiagnostic@12@_K@Z) referenced in function "private: void __cdecl TestMglRobustness::diagnosticsAreSanitized(void)" (?diagnosticsAreSanitized@TestMglRobustness@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_robustness.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\Debug\test_mgl_robustness.exe : fatal error LNK1120: 7 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa9a42e42997b4240\build\windows-msvc\tests\test_mgl_robustness.vcxproj]
+# exit=1

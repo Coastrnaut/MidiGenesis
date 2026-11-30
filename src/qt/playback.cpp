@@ -1,0 +1,135 @@
+// MG-099 preview playback transport over rendered PCM.
+#include "midigenesis/qt/playback.h"
+
+#include <QAudioDevice>
+#include <QAudioSink>
+#include <QEventLoop>
+#include <QMediaDevices>
+#include <QTimer>
+#include <cmath>
+#include <cstring>
+
+namespace mg::qt {
+
+PcmSource::PcmSource(QObject* parent) : QIODevice(parent) { open(QIODevice::ReadOnly); }
+
+void PcmSource::setPcm(QByteArray pcm, int sampleRate, int channels) {
+    pcm_ = std::move(pcm);
+    sampleRate_ = sampleRate;
+    channels_ = channels;
+    frame_ = 0;
+    loopStart_ = loopEnd_ = 0;
+}
+qint64 PcmSource::frames() const { return channels_ ? pcm_.size() / (2 * channels_) : 0; }
+void PcmSource::setPlaying(bool p) { playing_ = p; }
+void PcmSource::seekFrame(qint64 f) { frame_ = std::clamp<qint64>(f, 0, frames()); }
+void PcmSource::setLoop(qint64 s, qint64 e) {
+    loopStart_ = std::clamp<qint64>(s, 0, frames());
+    loopEnd_ = std::clamp<qint64>(e, 0, frames());
+}
+bool PcmSource::atEnd() const { return false; }  // continuous stream (silence when stopped or finished)
+qint64 PcmSource::bytesAvailable() const { return (frames() - frame_) * 2 * channels_ + QIODevice::bytesAvailable(); }
+
+qint64 PcmSource::readData(char* data, qint64 maxlen) {
+    const qint64 bpf = 2 * channels_;
+    qint64 want = (maxlen / bpf) * bpf;
+    if (!playing_ || want <= 0) { std::memset(data, 0, static_cast<std::size_t>(maxlen)); return maxlen; }
+    qint64 written = 0;
+    while (written < want) {
+        bool looping = loopEnd_ > loopStart_;
+        qint64 limit = looping ? loopEnd_ : frames();
+        if (frame_ >= limit) {
+            if (looping) { frame_ = loopStart_; continue; }
+            std::memset(data + written, 0, static_cast<std::size_t>(want - written));  // finished: silence
+            playing_ = false;
+            return want;
+        }
+        qint64 n = std::min((want - written) / bpf, limit - frame_);
+        std::memcpy(data + written, pcm_.constData() + frame_ * bpf, static_cast<std::size_t>(n * bpf));
+        written += n * bpf;
+        frame_ += n;
+    }
+    return written;
+}
+
+PreviewPlayer::PreviewPlayer(QObject* parent) : QObject(parent), source_(new PcmSource(this)) {}
+PreviewPlayer::~PreviewPlayer() { stop(); }
+
+QAudioFormat PreviewPlayer::format(int sampleRate, int channels) {
+    QAudioFormat f;
+    f.setSampleRate(sampleRate);
+    f.setChannelCount(channels);
+    f.setSampleFormat(QAudioFormat::Int16);
+    return f;
+}
+
+Status PreviewPlayer::load(const Composition& c, const audio::RenderOptions& opt) {
+    stop();
+    auto buf = audio::render(c, opt);
+    if (!buf) return buf.error();
+    QByteArray pcm(static_cast<qsizetype>(buf.value().samples.size() * 2), 0);
+    auto* out = reinterpret_cast<qint16*>(pcm.data());
+    for (std::size_t i = 0; i < buf.value().samples.size(); ++i)
+        out[i] = static_cast<qint16>(std::lround(std::clamp(double(buf.value().samples[i]), -1.0, 1.0) * 32767.0));
+    sampleRate_ = buf.value().sampleRate;
+    source_->setPcm(pcm, sampleRate_, buf.value().channels);
+    return okStatus();
+}
+
+Status PreviewPlayer::play(bool useDevice) {
+    if (source_->frames() == 0) return Status::fail("playback.empty", "nothing loaded");
+    source_->setPlaying(true);
+    if (useDevice && !sink_) {
+        QAudioDevice dev = QMediaDevices::defaultAudioOutput();
+        if (dev.isNull()) { source_->setPlaying(false); return Status::fail("playback.no_device", "no audio output device"); }
+        sink_ = new QAudioSink(dev, format(sampleRate_, 2), this);
+        sink_->start(source_);
+        if (sink_->error() != QAudio::NoError) {
+            delete sink_; sink_ = nullptr;
+            source_->setPlaying(false);
+            return Status::fail("playback.device_error", "audio output could not start");
+        }
+    }
+    emit stateChanged(true);
+    return okStatus();
+}
+
+void PreviewPlayer::pause() { source_->setPlaying(false); emit stateChanged(false); }
+
+void PreviewPlayer::stop() {
+    if (sink_) { sink_->stop(); delete sink_; sink_ = nullptr; }
+    if (source_) { source_->setPlaying(false); source_->seekFrame(0); }
+    emit stateChanged(false);
+}
+
+void PreviewPlayer::seek(double s) { source_->seekFrame(static_cast<qint64>(std::llround(std::max(0.0, s) * sampleRate_))); }
+void PreviewPlayer::setLoop(double a, double b) { source_->setLoop(static_cast<qint64>(std::llround(a * sampleRate_)), static_cast<qint64>(std::llround(b * sampleRate_))); }
+double PreviewPlayer::position() const { return double(source_->frame()) / sampleRate_; }
+double PreviewPlayer::duration() const { return double(source_->frames()) / sampleRate_; }
+bool PreviewPlayer::isPlaying() const { return source_->playing(); }
+
+DeviceSmoke smokeTestDefaultOutput(int ms) {
+    DeviceSmoke r;
+    QAudioDevice dev = QMediaDevices::defaultAudioOutput();
+    if (dev.isNull()) { r.error = "no default audio output device"; return r; }
+    r.deviceFound = true;
+    r.deviceName = dev.description();
+    Composition c;
+    c.timeMap.setTempo(0, 120);
+    Track t; t.id = c.allocateId(); t.role = TrackRole::Piano;
+    for (int i = 0; i < 4; ++i) t.notes.push_back({c.allocateId(), Tick(i) * 240, 200, 72 + i * 2, 70});
+    c.tracks.push_back(t);
+    PreviewPlayer p;
+    if (auto st = p.load(c); !st) { r.error = QString::fromStdString(st.error().message); return r; }
+    auto st = p.play(true);
+    if (!st) { r.error = QString::fromStdString(st.error().message); return r; }
+    QEventLoop loop;
+    QTimer::singleShot(ms, &loop, &QEventLoop::quit);
+    loop.exec();
+    r.bytesConsumed = p.source()->frame() * 4;
+    r.started = r.bytesConsumed > 0;
+    p.stop();
+    return r;
+}
+
+}  // namespace mg::qt

@@ -1,0 +1,17 @@
+// Text form of tests/fixtures/mgl/valid/reference_plan.json (MGL contract v1, section 3).
+// Original study plan; engine IDs are resolved against the registry by semantic validation (MG-150).
+MGL 1
+COMPOSITION "Original Study"
+TEMPO 128
+KEY D_MINOR
+METER 4/4
+SECTION INTRO 16 BARS
+SECTION BUILD 32 BARS
+SECTION THEME 32 BARS
+SECTION BREAKDOWN 16 BARS
+SECTION CLIMAX 48 BARS
+SECTION OUTRO 16 BARS
+HARMONY { Dm | Bb | F | C }
+THEME MAIN { MOTIF D5 F5 A5 G5; RHYTHM 1/4 1/8 1/8 1/2; DEVELOPMENT SEQUENTIAL }
+TRACK BASS { ENGINE bass_octave; FOLLOW HARMONY; REGISTER D2..D3 }
+TRACK LEAD { ENGINE contour_arch; THEME MAIN; VARIATION 0.35 }

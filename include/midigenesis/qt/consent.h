@@ -1,0 +1,100 @@
+#pragma once
+// Network consent (MG-171). A provider that declares requiresConsent (remote Claude, approved compatible
+// HTTPS hosts) is never contacted before the user affirmatively opted in for that exact destination, provider
+// and model, either for this session or persistently. Revoking consent cancels the request in flight and every
+// queued request. Consent records hold no secrets and no prompt text.
+#include <QString>
+#include <QStringList>
+#include <deque>
+#include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/qt/netpolicy.h"
+
+namespace mg::qt {
+
+enum class ConsentScope { None, Session, Persistent };
+
+struct ConsentRequest {
+    QString providerName;       // e.g. "claude@api.anthropic.com"
+    QString destination;        // scheme://host:port shown to the user
+    QStringList dataCategories; // what leaves the machine
+    QString model;
+    int maxOutputTokensPerRequest = 0;
+    int maxRequestsPerSession = 0;  // 0 = no limit
+    QString costNote;           // e.g. "Billed by the provider per token to your account; estimate unknown"
+};
+
+// The categories MidiGenesis sends to a model provider (never audio, files, keys or personal data).
+QStringList defaultDataCategories();
+// Stable key: provider|destination|model (consent is per destination and model).
+QString consentKey(const ConsentRequest& r);
+// Human-readable summary used by the consent dialog and logs (no secrets).
+QString describeConsentRequest(const ConsentRequest& r);
+
+class ConsentStore {
+public:
+    explicit ConsentStore(QString settingsFile = {});  // empty: per-user default settings
+    ConsentScope grantFor(const ConsentRequest& r) const;
+    void grant(const ConsentRequest& r, ConsentScope scope);  // Session: memory only; Persistent: settings consent/...
+    void revoke(const ConsentRequest& r);                      // removes session and persistent grants, notifies listeners
+    void revokeAll();
+    int addRevocationListener(std::function<void(const QString& key)> fn);
+    void removeRevocationListener(int id);
+
+private:
+    QString settingsFile_;
+    std::map<QString, ConsentScope> session_;
+    std::map<int, std::function<void(const QString&)>> listeners_;
+    int nextListener_ = 1;
+    void notify(const QString& key);
+};
+
+// The consent check to put into ClaudeConfig::consent / LlmEndpointConfig::consent: true only while a session or
+// persistent grant exists for this exact request. The store must outlive the provider.
+ConsentCheck consentCheckFor(ConsentStore& store, ConsentRequest request);
+
+// Decorator: refuses with consent_required unless a grant exists (only for providers whose capabilities say
+// requiresConsent); enforces the consented output-token and per-session request limits; on revocation cancels
+// the inner provider. A provider instance that was cancelled by a revocation must be recreated after a new grant.
+class ConsentGatedProvider : public mg::ai::ModelProvider {
+public:
+    ConsentGatedProvider(mg::ai::ModelProvider& inner, ConsentStore& store, ConsentRequest request);
+    ~ConsentGatedProvider() override;
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    mg::ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
+    void cancel() override { inner_.cancel(); }
+    bool revoked() const { return revoked_; }
+    int requestsSent() const { return sent_; }
+    const ConsentRequest& request() const { return request_; }
+
+private:
+    mg::ai::ModelProvider& inner_;
+    ConsentStore& store_;
+    ConsentRequest request_;
+    int listener_ = 0;
+    bool revoked_ = false;
+    int sent_ = 0;
+};
+
+// Sequential queue of provider requests. Each request re-checks consent just before it starts; a revocation
+// cancels the request in flight and completes every queued request with consent_required ("consent revoked").
+class ProviderWorkQueue {
+public:
+    explicit ProviderWorkQueue(ConsentGatedProvider& provider);
+    using Done = std::function<void(const mg::ai::StructuredResponse&)>;
+    void enqueue(mg::ai::StructuredRequest req, Done done);
+    int pending() const { return static_cast<int>(queue_.size()); }
+    void runAll();  // processes the queue on the calling thread
+
+private:
+    ConsentGatedProvider& provider_;
+    std::deque<std::pair<mg::ai::StructuredRequest, Done>> queue_;
+};
+
+}  // namespace mg::qt

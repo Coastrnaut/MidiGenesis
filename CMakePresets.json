@@ -1,0 +1,163 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "windows-msvc",
+      "displayName": "Windows x64 MSVC (Visual Studio, Qt 6)",
+      "description": "Native MSVC x64 multi-config build. Qt is discovered via CMAKE_PREFIX_PATH, QTDIR or the default Qt installer root.",
+      "generator": "Visual Studio 18 2026",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "binaryDir": "${sourceDir}/build/windows-msvc",
+      "installDir": "${sourceDir}/out/install/windows-msvc",
+      "cacheVariables": {
+        "MIDIGENESIS_BUILD_QT": "ON",
+        "MIDIGENESIS_BUILD_TESTS": "ON"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "windows-msvc-core",
+      "inherits": "windows-msvc",
+      "displayName": "Windows x64 MSVC core only (no Qt)",
+      "description": "Proves the composition core, CLI and core tests build without Qt, GUI or model runtimes (MG-009).",
+      "binaryDir": "${sourceDir}/build/windows-msvc-core",
+      "cacheVariables": {
+        "MIDIGENESIS_BUILD_QT": "OFF"
+      }
+    },
+    {
+      "name": "windows-msvc-vs2022",
+      "inherits": "windows-msvc",
+      "displayName": "Windows x64 MSVC (Visual Studio 2022)",
+      "description": "Same as windows-msvc for hosts or CI images with Visual Studio 2022.",
+      "generator": "Visual Studio 17 2022",
+      "binaryDir": "${sourceDir}/build/windows-msvc-vs2022"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-msvc-debug",
+      "configurePreset": "windows-msvc",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-msvc-release",
+      "configurePreset": "windows-msvc",
+      "configuration": "Release"
+    },
+    {
+      "name": "windows-msvc-core-debug",
+      "configurePreset": "windows-msvc-core",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-msvc-core-release",
+      "configurePreset": "windows-msvc-core",
+      "configuration": "Release"
+    },
+    {
+      "name": "windows-msvc-install",
+      "configurePreset": "windows-msvc",
+      "configuration": "Release",
+      "targets": [
+        "install"
+      ]
+    },
+    {
+      "name": "windows-msvc-vs2022-debug",
+      "configurePreset": "windows-msvc-vs2022",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-msvc-vs2022-release",
+      "configurePreset": "windows-msvc-vs2022",
+      "configuration": "Release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "windows-msvc-debug",
+      "configurePreset": "windows-msvc",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-release",
+      "configurePreset": "windows-msvc",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-core-debug",
+      "configurePreset": "windows-msvc-core",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-core-release",
+      "configurePreset": "windows-msvc-core",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-vs2022-debug",
+      "configurePreset": "windows-msvc-vs2022",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-vs2022-release",
+      "configurePreset": "windows-msvc-vs2022",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "timeout": 600
+      }
+    }
+  ]
+}

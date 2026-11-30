@@ -1,0 +1,55 @@
+# Windows CI (MG-008). Native MSVC x64 only; no secrets are used or required.
+# Qt is acquired explicitly from the official Qt archives by install-qt-action (pinned version) and cached.
+name: windows-ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt 6.8 (MSVC x64, cached)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+      - name: Configure
+        run: cmake --preset windows-msvc-vs2022
+      - name: Build Debug
+        run: cmake --build --preset windows-msvc-vs2022-debug -j 4
+      - name: Test Debug (headless)
+        run: ctest --preset windows-msvc-vs2022-debug --output-on-failure
+      - name: Diagnose test_studio per function (MG-142)
+        if: failure()
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $exe = "build/windows-msvc-vs2022/Debug/test_studio.exe"
+          $env:PATH = "$env:QT_ROOT_DIR\bin;$env:PATH"
+          $env:QT_PLUGIN_PATH = "$env:QT_ROOT_DIR\plugins"
+          $fns = & $exe -functions | Where-Object { $_ -match '\(\)$' } | ForEach-Object { $_.Trim().TrimEnd('(',')') }
+          foreach ($f in $fns) {
+            $log = Join-Path $env:RUNNER_TEMP "studio-$f.txt"
+            & $exe $f -o "$log,txt" | Out-Null
+            $code = $LASTEXITCODE
+            "{0,-40} exit={1}" -f $f, $code
+            if ($code -ne 0 -and (Test-Path $log)) { Get-Content $log }
+          }
+      - name: Build Release
+        run: cmake --build --preset windows-msvc-vs2022-release -j 4
+      - name: Test Release (headless)
+        run: ctest --preset windows-msvc-vs2022-release --output-on-failure
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctest-logs
+          path: build/windows-msvc-vs2022/Testing/Temporary/

@@ -1,0 +1,158 @@
+FFFFFFFFFFFFFF...
+======================================================================
+FAIL: test_01_check_not_in_manifest (__main__.Round2AuditTest.test_01_check_not_in_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 69, in test_01_check_not_in_manifest
+    self.assertRejected(FID, "not found in any recorded manifest")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_02_manifest_revision_mismatch (__main__.Round2AuditTest.test_02_manifest_revision_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 74, in test_02_manifest_revision_mismatch
+    self.assertRejected(FID, "source_revision differs")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_03_dirty_manifest (__main__.Round2AuditTest.test_03_dirty_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 79, in test_03_dirty_manifest
+    self.assertRejected(FID, "dirty worktree")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_04_missing_manifest (__main__.Round2AuditTest.test_04_missing_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 83, in test_04_missing_manifest
+    self.assertRejected(FID, "evidence manifest", "missing")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_05_stale_spec (__main__.Round2AuditTest.test_05_stale_spec)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 94, in test_05_stale_spec
+    self.assertRejected(FID, "stale evidence")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_06_missing_plan (__main__.Round2AuditTest.test_06_missing_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 99, in test_06_missing_plan
+    self.assertRejected(FID, "plan.md")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_07_unchecked_task (__main__.Round2AuditTest.test_07_unchecked_task)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 104, in test_07_unchecked_task
+    self.assertRejected(FID, "unchecked", "tasks.md")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_08_unchecked_checklist_item (__main__.Round2AuditTest.test_08_unchecked_checklist_item)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 110, in test_08_unchecked_checklist_item
+    self.assertRejected(FID, "unchecked", cl.name)
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_09_open_clarification (__main__.Round2AuditTest.test_09_open_clarification)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 115, in test_09_open_clarification
+    self.assertRejected(FID, "NEEDS CLARIFICATION")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_10_unknown_predecessor (__main__.Round2AuditTest.test_10_unknown_predecessor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 120, in test_10_unknown_predecessor
+    self.assertRejected(FID, "MG-999", "unknown")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_11_later_predecessor (__main__.Round2AuditTest.test_11_later_predecessor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 124, in test_11_later_predecessor
+    self.assertRejected(FID, "MG-145", "not earlier")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_12_predecessor_differs_from_plan (__main__.Round2AuditTest.test_12_predecessor_differs_from_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 128, in test_12_predecessor_differs_from_plan
+    self.assertRejected(FID, "differ from plan")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_13_blocked_real_validation_without_note (__main__.Round2AuditTest.test_13_blocked_real_validation_without_note)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 134, in test_13_blocked_real_validation_without_note
+    self.assertRejected("MG-181", "owner action")
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 51, in assertRejected
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : ledger valid
+
+
+======================================================================
+FAIL: test_owner_review_check_and_stale (__main__.Round2AuditTest.test_owner_review_check_and_stale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\tests\scripts\test_round2_audit.py", line 144, in test_owner_review_check_and_stale
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : usage: ledger.py [-h] {init,validate,summary,record,set,current,real} ...
+ledger.py: error: argument cmd: invalid choice: 'owner-review' (choose from init, validate, summary, record, set, current, real)
+
+
+----------------------------------------------------------------------
+Ran 17 tests in 88.146s
+
+FAILED (failures=14)

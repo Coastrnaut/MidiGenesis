@@ -1,0 +1,228 @@
+#pragma once
+// Studio panels: MG-108 wizard, MG-114 variations, MG-115 quality, MG-116 jobs, MG-117 models, MG-118 library.
+#include <QDialog>
+#include <QFutureWatcher>
+#include <QWidget>
+#include <atomic>
+#include <functional>
+#include <memory>
+#include <optional>
+
+#include "document.h"
+#include "midigenesis/analysis/analysis.h"
+#include "midigenesis/evolution/evolution.h"
+#include "midigenesis/qt/extensions.h"
+#include "midigenesis/qt/library.h"
+#include "midigenesis/qt/llm.h"
+
+class QCheckBox;
+class QComboBox;
+class QDoubleSpinBox;
+class QLabel;
+class QLineEdit;
+class QListWidget;
+class QPlainTextEdit;
+class QPushButton;
+class QSlider;
+class QSpinBox;
+class QTableWidget;
+
+namespace mg::gui {
+
+// ---------------- MG-108 ----------------
+class CompositionWizard : public QDialog {
+    Q_OBJECT
+public:
+    explicit CompositionWizard(QWidget* parent = nullptr);
+    QStringList validate() const;                 // empty = valid
+    gen::ComposeRequest request() const;
+    QString barEstimateText() const;
+    void applyPrompt();                           // compiles the prompt into the fields (explicit choices kept)
+    QPlainTextEdit* promptEdit() const { return prompt_; }
+    QComboBox* genreBox() const { return genre_; }
+    QSpinBox* tempoBox() const { return tempo_; }
+    QSpinBox* durationBox() const { return duration_; }
+    QComboBox* keyBox() const { return key_; }
+    QComboBox* scaleBox() const { return scale_; }
+    QSlider* complexitySlider() const { return complexity_; }
+    QSlider* creativitySlider() const { return creativity_; }
+    QListWidget* instrumentList() const { return instruments_; }
+    QStringList conflicts() const { return conflicts_; }
+    QString promptText() const;
+    std::uint64_t seed() const;
+    // Optional "Plan with local LLM": enabled only when the model manager reports an approved loopback endpoint.
+    void setLocalLlmAvailable(bool available, const QString& note);
+    QCheckBox* llmCheck() const { return llm_; }
+    bool planWithLlm() const;
+
+private:
+    QCheckBox* llm_;
+    QPlainTextEdit* prompt_;
+    QComboBox *genre_, *key_, *scale_;
+    QSpinBox *tempo_, *duration_, *seed_;
+    QSlider *complexity_, *creativity_;
+    QListWidget* instruments_;
+    QLabel* estimate_;
+    QStringList conflicts_;
+    void updateEstimate();
+};
+
+// ---------------- MG-114 ----------------
+class VariationBrowser : public QWidget {
+    Q_OBJECT
+public:
+    explicit VariationBrowser(StudioDocument* doc, QWidget* parent = nullptr);
+    void setCandidates(std::vector<evo::Candidate> c);
+    const std::vector<evo::Candidate>& candidates() const { return cands_; }
+    // metric-by-metric difference table (b - a)
+    std::vector<std::pair<std::string, double>> compare(std::size_t a, std::size_t b) const;
+    void useCandidate(std::size_t i);  // copies into the document as an undoable step; the candidate is untouched
+
+private:
+    StudioDocument* doc_;
+    std::vector<evo::Candidate> cands_;
+    QTableWidget* table_;
+};
+
+// ---------------- MG-115 ----------------
+class QualityDashboard : public QWidget {
+    Q_OBJECT
+public:
+    explicit QualityDashboard(StudioDocument* doc, QWidget* parent = nullptr);
+    void refresh();
+    int metricRows() const;
+    int unknownWarnings() const;
+    void setWeight(const std::string& metric, double w);   // recomputes the candidate ranking only
+    void setCandidates(std::vector<evo::Candidate>* c) { cands_ = c; rank(); }
+    std::vector<std::size_t> ranking() const { return ranking_; }
+    analysis::WeightProfile profile() const { return profile_; }
+
+private:
+    StudioDocument* doc_;
+    QTableWidget* table_;
+    analysis::WeightProfile profile_;
+    std::vector<evo::Candidate>* cands_ = nullptr;
+    std::vector<std::size_t> ranking_;
+    void rank();
+};
+
+// ---------------- MG-116 ----------------
+struct JobContext { std::atomic<bool>* cancel; std::atomic<int>* progress; };
+class JobManager : public QWidget {
+    Q_OBJECT
+public:
+    explicit JobManager(QWidget* parent = nullptr);
+    ~JobManager() override;
+    using JobFn = std::function<QString(JobContext)>;  // returns an error message ("" = success)
+    int start(const QString& name, JobFn fn, int timeoutMs = 0, int retries = 0);
+    void cancel(int id);
+    QString state(int id) const;   // queued, running, done, failed, cancelled, timeout
+    int progress(int id) const;
+    bool waitFor(int id, int ms);
+
+signals:
+    void jobFinished(int id, const QString& state);
+
+private:
+    struct Job { QString name; JobFn fn; std::shared_ptr<std::atomic<bool>> cancel; std::shared_ptr<std::atomic<int>> progress; QString state; int retries; int timeoutMs; QFutureWatcher<QString>* watcher = nullptr; };
+    std::map<int, Job> jobs_;
+    int next_ = 1;
+    QTableWidget* table_;
+    void launch(int id);
+    void refreshRow(int id);
+};
+
+// ---------------- MG-117 ----------------
+// Manifest entry that must be approved (models/manifests/*.json) before the studio may contact a local LLM.
+inline constexpr const char* kLocalLlmManifestEntry = "Local LLM endpoint";
+class ModelManager : public QWidget {
+    Q_OBJECT
+public:
+    explicit ModelManager(const QString& manifestDir, const QString& settingsFile = QString(), QWidget* parent = nullptr);
+    int engineCount() const;
+    int manifestEntryCount() const;  // rows in the read-only manifest table
+    // MG-139 provider networking: explicit, persisted mode and HTTPS allowlist (offline by default).
+    const qt::NetworkSettings& networkSettings() const { return net_; }
+    void setNetworkMode(qt::NetworkMode m);
+    void addKnownProvider(const QString& host);
+    bool addCustomHost(const QString& host, int port = 443);
+    void removeAllowlistEntry(int index);
+    QString endpointStatus() const;
+    void setEndpoint(const QString& url);
+    void setModelName(const QString& model);
+    // Set only when the user configured a loopback endpoint AND the manifest approves kLocalLlmManifestEntry.
+    std::optional<qt::LlmEndpointConfig> approvedLlm() const;
+    QString llmGateReason() const;
+    // Sends one tiny request to the approved endpoint and reports the outcome; refused (no network) otherwise.
+    QString testConnection();
+
+signals:
+    void llmAvailabilityChanged();
+
+private:
+    QString manifestDir_;
+    QString settingsFile_;
+    qt::NetworkSettings net_;
+    QComboBox* mode_ = nullptr;
+    QListWidget* allowlist_ = nullptr;
+    void persistNetwork();
+    void refreshAllowlist();
+    QTableWidget* table_;
+    QLineEdit* endpoint_;
+    QLineEdit* model_;
+    QPushButton* test_;
+    QLabel* status_;
+    QLabel* testResult_;
+    void refreshLlmGate();
+};
+
+// ---------------- MG-118 ----------------
+class LibraryPanel : public QWidget {
+    Q_OBJECT
+public:
+    LibraryPanel(qt::LibraryDb* db, QWidget* parent = nullptr);
+    void search(const QString& text);
+    int rows() const;
+    QString idAt(int row) const;
+    QString pathAt(int row) const;
+    bool deleteSelected(int row);          // asks the confirm callback first
+    void setConfirm(std::function<bool(const QString&)> f) { confirm_ = std::move(f); }
+    void toggleFavorite(int row);
+    void refresh();                        // re-runs the current search
+    void openRow(int row);                 // emits openRequested(path)
+
+signals:
+    void openRequested(const QString& path);
+
+private:
+    qt::LibraryDb* db_;
+    QLineEdit* query_;
+    QTableWidget* table_;
+    std::function<bool(const QString&)> confirm_;
+};
+
+// ---------------- MG-120 ----------------
+// Lists extensions discovered under a folder (manifests only), shows why invalid ones are refused, and starts or
+// stops an extension only on an explicit Enable/Disable.
+class ExtensionsDialog : public QDialog {
+    Q_OBJECT
+public:
+    ExtensionsDialog(qt::ExtensionHost* host, QString dir, QWidget* parent = nullptr);
+    void rescan();
+    int rows() const;
+    QString idAt(int row) const;
+    QString problemAt(int row) const;
+    Status enableRow(int row);
+    void disableRow(int row);
+    QString lastMessage() const;
+
+private:
+    qt::ExtensionHost* host_;
+    QString dir_;
+    std::vector<qt::ExtensionManifest> found_;
+    QTableWidget* table_;
+    QLabel* message_;
+    void refreshRow(int row);
+};
+
+}  // namespace mg::gui

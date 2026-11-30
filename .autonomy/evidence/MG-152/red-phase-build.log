@@ -1,0 +1,35 @@
+﻿# MG-152 red phase: harmony.h + test_mgl_harmony.cpp + fixtures + mgl_check step written; src/mgl/harmony.cpp absent, parser/lexer/schema not extended
+# source revision: 93910b3aaa87d8bb112ae41069c022c5facde1d6 (+ uncommitted test/header changes)
+# command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_mgl_harmony mgl_core_check
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (4.5s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>Automatic MOC and UIC for target mg_core
+  ast_json.cpp
+  lexer.cpp
+  notation.cpp
+  parser.cpp
+  semantic.cpp
+  timeline.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_harmony
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-adefbcd3f17585aff/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_mgl_harmony.cpp
+  Generating Code...
+test_mgl_harmony.obj : error LNK2019: unresolved external symbol "class std::vector<class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > >,class std::allocator<class std::vector<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > > > __cdecl mg::mgl::expandHarmonyBars(struct mg::mgl::HarmonyStmt const &)" (?expandHarmonyBars@mgl@mg@@YA?AV?$vector@V?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@AEBUHarmonyStmt@12@@Z) referenced in function "private: void __cdecl TestMglHarmony::placementRules(void)" (?placementRules@TestMglHarmony@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_harmony.vcxproj]
+test_mgl_harmony.obj : error LNK2019: unresolved external symbol "struct mg::mgl::HarmonyRealization __cdecl mg::mgl::realizeHarmony(struct mg::mgl::Document const &,class mg::mgl::MusicalTimeline const &)" (?realizeHarmony@mgl@mg@@YA?AUHarmonyRealization@12@AEBUDocument@12@AEBVMusicalTimeline@12@@Z) referenced in function "struct A0xa94334c2::Realized __cdecl `anonymous namespace'::realizeOk(struct mg::mgl::Document const &)" (?realizeOk@?A0xa94334c2@@YA?AURealized@1@AEBUDocument@mgl@mg@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_harmony.vcxproj]
+test_mgl_harmony.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::mgl::Document> __cdecl mg::mgl::transposeHarmony(struct mg::mgl::Document const &,int)" (?transposeHarmony@mgl@mg@@YA?AV?$Result@UDocument@mgl@mg@@@2@AEBUDocument@12@H@Z) referenced in function "private: void __cdecl TestMglHarmony::transpositionPreservesIntent(void)" (?transpositionPreservesIntent@TestMglHarmony@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_harmony.vcxproj]
+test_mgl_harmony.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::ChordEvent,class std::allocator<struct mg::ChordEvent> > __cdecl mg::mgl::toChordEvents(struct mg::mgl::HarmonyRealization const &)" (?toChordEvents@mgl@mg@@YA?AV?$vector@UChordEvent@mg@@V?$allocator@UChordEvent@mg@@@std@@@std@@AEBUHarmonyRealization@12@@Z) referenced in function "private: void __cdecl TestMglHarmony::chordEventsCarryLocks(void)" (?chordEventsCarryLocks@TestMglHarmony@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_harmony.vcxproj]
+test_mgl_harmony.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::Unit> __cdecl mg::mgl::applyHarmony(struct mg::Composition &,class std::vector<struct mg::ChordEvent,class std::allocator<struct mg::ChordEvent> > const &)" (?applyHarmony@mgl@mg@@YA?AV?$Result@UUnit@mg@@@2@AEAUComposition@2@AEBV?$vector@UChordEvent@mg@@V?$allocator@UChordEvent@mg@@@std@@@std@@@Z) referenced in function "private: void __cdecl TestMglHarmony::applyHarmonyRefusesLockedChange(void)" (?applyHarmonyRefusesLockedChange@TestMglHarmony@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_harmony.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\Debug\test_mgl_harmony.exe : fatal error LNK1120: 5 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-adefbcd3f17585aff\build\windows-msvc\tests\test_mgl_harmony.vcxproj]
+# exit=1

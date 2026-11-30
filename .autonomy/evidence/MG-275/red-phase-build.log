@@ -1,0 +1,13 @@
+﻿# Command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-debug --target test_metric_catalog metric_tool
+# MG-275 red phase (second attempt after fixing a test compile error in the first attempt): tests, metric_catalog.h, MetricSpec::source and metric_tool catalog-check exist; src/analysis/metric_catalog.cpp and the registry source/export changes do not. Source revision: 52a63b96512b0dae0d2b3d74045403630411b9ff (+ uncommitted test/header changes)
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ace89066549200fa2\build\windows-msvc\src\Debug\mg_core.lib
+  1>Automatic MOC and UIC for target test_metric_catalog
+  test_metric_catalog.cpp
+test_metric_catalog.obj : error LNK2019: unresolved external symbol "struct mg::analysis::MetricCatalogSummary __cdecl mg::analysis::metricCatalogSummary(void)" (?metricCatalogSummary@analysis@mg@@YA?AUMetricCatalogSummary@12@XZ) referenced in function "private: void __cdecl TestMetricCatalog::everyFieldPresent(void)" (?everyFieldPresent@TestMetricCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace89066549200fa2\build\windows-msvc\tests\test_metric_catalog.vcxproj]
+test_metric_catalog.obj : error LNK2019: unresolved external symbol "struct mg::analysis::MetricCatalogSummary __cdecl mg::analysis::summarizeCatalog(class std::vector<struct mg::analysis::MetricSpec,class std::allocator<struct mg::analysis::MetricSpec> > const &)" (?summarizeCatalog@analysis@mg@@YA?AUMetricCatalogSummary@12@AEBV?$vector@UMetricSpec@analysis@mg@@V?$allocator@UMetricSpec@analysis@mg@@@std@@@std@@@Z) referenced in function "private: void __cdecl TestMetricCatalog::duplicateIdCountedOnce(void)" (?duplicateIdCountedOnce@TestMetricCatalog@@AEAAXXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace89066549200fa2\build\windows-msvc\tests\test_metric_catalog.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ace89066549200fa2\build\windows-msvc\Debug\test_metric_catalog.exe : fatal error LNK1120: 2 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ace89066549200fa2\build\windows-msvc\tests\test_metric_catalog.vcxproj]
+# exit code: 1

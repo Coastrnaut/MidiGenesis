@@ -1,0 +1,8 @@
+MGL 1
+COMPOSITION "Chord loop with bass"
+KEY A_MINOR
+TEMPO 100
+SECTION LOOP 8 BARS
+HARMONY main { Am | F | C | E7 }
+TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER A1..A2 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO }

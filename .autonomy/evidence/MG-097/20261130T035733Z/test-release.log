@@ -1,0 +1,59 @@
+Test project C:/GIT/MidiGenesis/build/windows-msvc
+      Start  1: core.standalone
+ 1/28 Test  #1: core.standalone ..................   Passed    0.02 sec
+      Start  2: cli.version
+ 2/28 Test  #2: cli.version ......................   Passed    0.02 sec
+      Start  3: cli.usage_exit_code
+ 3/28 Test  #3: cli.usage_exit_code ..............   Passed    0.00 sec
+      Start  4: test_ai
+ 4/28 Test  #4: test_ai ..........................   Passed    0.05 sec
+      Start  5: test_analysis
+ 5/28 Test  #5: test_analysis ....................   Passed    0.13 sec
+      Start  6: test_audio_listening
+ 6/28 Test  #6: test_audio_listening .............   Passed    0.06 sec
+      Start  7: test_catalog
+ 7/28 Test  #7: test_catalog .....................   Passed    0.05 sec
+      Start  8: test_core_model
+ 8/28 Test  #8: test_core_model ..................   Passed    0.03 sec
+      Start  9: test_evolution
+ 9/28 Test  #9: test_evolution ...................   Passed    0.39 sec
+      Start 10: test_export
+10/28 Test #10: test_export ......................   Passed    1.00 sec
+      Start 11: test_generators
+11/28 Test #11: test_generators ..................   Passed    0.03 sec
+      Start 12: test_lab
+12/28 Test #12: test_lab .........................   Passed    0.06 sec
+      Start 13: test_math
+13/28 Test #13: test_math ........................   Passed    0.03 sec
+      Start 14: test_midi
+14/28 Test #14: test_midi ........................   Passed    0.04 sec
+      Start 15: test_project
+15/28 Test #15: test_project .....................   Passed    0.05 sec
+      Start 16: test_song
+16/28 Test #16: test_song ........................   Passed    0.10 sec
+      Start 17: test_theory
+17/28 Test #17: test_theory ......................   Passed    0.03 sec
+      Start 18: test_llm_client
+18/28 Test #18: test_llm_client ..................   Passed    3.35 sec
+      Start 19: test_playback_library
+19/28 Test #19: test_playback_library ............   Passed    0.41 sec
+      Start 20: test_sandbox
+20/28 Test #20: test_sandbox .....................   Passed    6.84 sec
+      Start 21: test_worker_host
+21/28 Test #21: test_worker_host .................   Passed    0.91 sec
+      Start 22: studio.startup
+22/28 Test #22: studio.startup ...................   Passed    0.24 sec
+      Start 23: policy.qt_abi
+23/28 Test #23: policy.qt_abi ....................   Passed    0.02 sec
+      Start 24: policy.repo_hygiene
+24/28 Test #24: policy.repo_hygiene ..............   Passed    0.16 sec
+      Start 25: governance.ledger_validator
+25/28 Test #25: governance.ledger_validator ......   Passed    1.94 sec
+      Start 27: oracle.rng_reference
+27/28 Test #27: oracle.rng_reference .............   Passed    0.02 sec
+      Start 28: oracle.export_bundle
+28/28 Test #28: oracle.export_bundle .............   Passed    0.06 sec
+
+100% tests passed out of 28
+
+Total Test time (real) =  17.02 sec

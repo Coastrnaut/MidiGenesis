@@ -1,0 +1,17 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\Debug\mock_worker.exe
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  1>Automatic MOC and UIC for target test_llm_client
+  test_llm_client.cpp
+test_llm_client.obj : error LNK2019: unresolved external symbol "class mg::Result<class QUrl> __cdecl mg::qt::validateLoopbackUrl(class QString const &)" (?validateLoopbackUrl@qt@mg@@YA?AV?$Result@VQUrl@@@2@AEBVQString@@@Z) referenced in function "private: void __cdecl TestLlmClient::loopbackOnly(void)" (?loopbackOnly@TestLlmClient@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_llm_client.vcxproj]
+test_llm_client.obj : error LNK2019: unresolved external symbol "public: __cdecl mg::qt::OpenAiCompatibleProvider::OpenAiCompatibleProvider(struct mg::qt::LlmEndpointConfig)" (??0OpenAiCompatibleProvider@qt@mg@@QEAA@ULlmEndpointConfig@12@@Z) referenced in function "private: void __cdecl TestLlmClient::loopbackOnly(void)" (?loopbackOnly@TestLlmClient@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_llm_client.vcxproj]
+test_llm_client.obj : error LNK2019: unresolved external symbol "public: virtual struct mg::ai::ProviderResponse __cdecl mg::qt::OpenAiCompatibleProvider::complete(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?complete@OpenAiCompatibleProvider@qt@mg@@UEAA?AUProviderResponse@ai@3@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z) referenced in function "private: void __cdecl TestLlmClient::loopbackOnly(void)" (?loopbackOnly@TestLlmClient@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_llm_client.vcxproj]
+test_llm_client.obj : error LNK2019: unresolved external symbol "class mg::Result<class std::vector<struct mg::qt::ModelProfile,class std::allocator<struct mg::qt::ModelProfile> > > __cdecl mg::qt::parseModelProfiles(class QByteArray const &)" (?parseModelProfiles@qt@mg@@YA?AV?$Result@V?$vector@UModelProfile@qt@mg@@V?$allocator@UModelProfile@qt@mg@@@std@@@std@@@2@AEBVQByteArray@@@Z) referenced in function "private: void __cdecl TestLlmClient::modelProfiles(void)" (?modelProfiles@TestLlmClient@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_llm_client.vcxproj]
+test_llm_client.obj : error LNK2019: unresolved external symbol "struct mg::qt::LlmEndpointConfig __cdecl mg::qt::applyProfile(struct mg::qt::LlmEndpointConfig,struct mg::qt::ModelProfile const &)" (?applyProfile@qt@mg@@YA?AULlmEndpointConfig@12@U312@AEBUModelProfile@12@@Z) referenced in function "private: void __cdecl TestLlmClient::modelProfiles(void)" (?modelProfiles@TestLlmClient@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_llm_client.vcxproj]
+C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_llm_client.exe : fatal error LNK1120: 5 unresolved externals [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_llm_client.vcxproj]

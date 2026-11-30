@@ -1,0 +1,9 @@
+﻿# MG-148 native gates  utc=2026-11-30T06:26:20Z  base_revision=884be84747f157cd666db57eda39afdb5d66db81 (working tree includes the feature changes)
+configure-debug exit=0 sha256=ba76e363e7cdb0d98a58240476925066698af7afbacb417b7f4aef1bf2314fb7 
+build-debug exit=0 sha256=ed7ef37bc762f9eefc8c059ae7287256bdb2024787582936edb04b11cb658da5 
+ctest-debug exit=0 sha256=a8ce57124f170a0848b1df6f6021061b103bc0e9dc9cac012fe16a453c9e1c09 100% tests passed out of 61
+build-release exit=0 sha256=838d88dceb15c6bebd44aecd40751e4da649321657bd4b3e01a0bed9ab9027d0 
+ctest-release exit=0 sha256=6cc9300c66a007954b01989b8c9abc37700cecd1c2925010de09ed6a08636726 100% tests passed out of 61
+configure-core exit=0 sha256=dc5e06347fcfa49c364af0471735ab2e0eb40e457f18bddc2c2a87946c00f237 
+build-core exit=0 sha256=7256fad74fd379e56b25b1160cbdcace8035d6791173a5ab505aa47cd3d97734 
+ctest-core exit=0 sha256=10aff5d52711fb0bf198c41dc0502e932186bad88422c75fc15ebb9f4297fc6e 100% tests passed out of 31

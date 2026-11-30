@@ -1,0 +1,89 @@
+﻿# MG-133 red phase: tests/scripts/test_sbom.py run before scripts/sbom.py exists
+# 2026-11-30T04:37:24Z python -I tests/scripts/test_sbom.py
+test_foreign_license_text_in_source_is_unresolved (__main__.SbomTest.test_foreign_license_text_in_source_is_unresolved) ... FAIL
+test_mapped_package_tree_passes (__main__.SbomTest.test_mapped_package_tree_passes) ... FAIL
+test_model_weights_and_soundfonts_are_never_mapped (__main__.SbomTest.test_model_weights_and_soundfonts_are_never_mapped) ... FAIL
+test_output_is_deterministic (__main__.SbomTest.test_output_is_deterministic) ... ERROR
+test_repository_mode_lists_mit_source_and_dependencies (__main__.SbomTest.test_repository_mode_lists_mit_source_and_dependencies) ... FAIL
+test_spdx_required_fields (__main__.SbomTest.test_spdx_required_fields) ... FAIL
+test_sqlite_driver_carries_sqlite_notice (__main__.SbomTest.test_sqlite_driver_carries_sqlite_notice) ... FAIL
+test_unknown_dll_is_unresolved_and_holds_distribution (__main__.SbomTest.test_unknown_dll_is_unresolved_and_holds_distribution) ... FAIL
+
+======================================================================
+ERROR: test_output_is_deterministic (__main__.SbomTest.test_output_is_deterministic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e31bb4e4890c9b\tests\scripts\test_sbom.py", line 171, in test_output_is_deterministic
+    self.assertEqual(self.out.read_bytes(), second.read_bytes())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\rpanc\\AppData\\Local\\Temp\\mg_sbom_out_kt7cdc5e\\sbom.spdx.json'
+
+======================================================================
+FAIL: test_foreign_license_text_in_source_is_unresolved (__main__.SbomTest.test_foreign_license_text_in_source_is_unresolved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e31bb4e4890c9b\tests\scripts\test_sbom.py", line 163, in test_foreign_license_text_in_source_is_unresolved
+    self.assertIn("src/copied.cpp", r.stdout)
+AssertionError: 'src/copied.cpp' not found in ''
+
+======================================================================
+FAIL: test_mapped_package_tree_passes (__main__.SbomTest.test_mapped_package_tree_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e31bb4e4890c9b\tests\scripts\test_sbom.py", line 69, in test_mapped_package_tree_passes
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab1e31bb4e4890c9b\\scripts\\sbom.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_model_weights_and_soundfonts_are_never_mapped (__main__.SbomTest.test_model_weights_and_soundfonts_are_never_mapped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e31bb4e4890c9b\tests\scripts\test_sbom.py", line 105, in test_model_weights_and_soundfonts_are_never_mapped
+    self.assertIn(rel, r.stdout)
+AssertionError: 'bin/models/weights/model.safetensors' not found in ''
+
+======================================================================
+FAIL: test_repository_mode_lists_mit_source_and_dependencies (__main__.SbomTest.test_repository_mode_lists_mit_source_and_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e31bb4e4890c9b\tests\scripts\test_sbom.py", line 144, in test_repository_mode_lists_mit_source_and_dependencies
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ab1e31bb4e4890c9b\\scripts\\sbom.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_spdx_required_fields (__main__.SbomTest.test_spdx_required_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e31bb4e4890c9b\tests\scripts\test_sbom.py", line 110, in test_spdx_required_fields
+    self.assertEqual(r.returncode, 0, r.stdout)
+AssertionError: 2 != 0 : 
+
+======================================================================
+FAIL: test_sqlite_driver_carries_sqlite_notice (__main__.SbomTest.test_sqlite_driver_carries_sqlite_notice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e31bb4e4890c9b\tests\scripts\test_sbom.py", line 84, in test_sqlite_driver_carries_sqlite_notice
+    self.assertEqual(r.returncode, 0, r.stdout)
+AssertionError: 2 != 0 : 
+
+======================================================================
+FAIL: test_unknown_dll_is_unresolved_and_holds_distribution (__main__.SbomTest.test_unknown_dll_is_unresolved_and_holds_distribution)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e31bb4e4890c9b\tests\scripts\test_sbom.py", line 93, in test_unknown_dll_is_unresolved_and_holds_distribution
+    self.assertIn("UNRESOLVED", r.stdout)
+AssertionError: 'UNRESOLVED' not found in ''
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.235s
+
+FAILED (failures=7, errors=1)
+exit code: 1

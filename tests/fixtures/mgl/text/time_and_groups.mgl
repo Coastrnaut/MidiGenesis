@@ -1,0 +1,30 @@
+// Text twin of tests/fixtures/mgl/valid/time_and_groups.json: exercises every MGL v1 statement and item form.
+MGL 1
+COMPOSITION "Time study"
+PPQ 960
+PICKUP 1/4
+TEMPO 90
+TEMPO 96.5 BPM AT BAR 9 BEAT 5/2
+TEMPO 100 AT BAR 13;
+METER 3/4
+METER 7/8 AT BAR 9
+KEY F#_DORIAN
+
+SECTION A 8 BARS { TYPE verse; ENERGY 0.4; TENSION 0.25; HARMONY verse_prog }
+SECTION B 8 BARS { TYPE CHORUS ENERGY 0.8 }
+
+HARMONY verse_prog { F#m | Bm7 E7 | [ A | C#7/G# ] x2 }
+HARMONY { [ F#m | [ D ] x2 ] x3 }
+
+THEME BASE { MOTIF F#4 R A4 C#5; RHYTHM 1/8t 1/8t3:2 2/16t 1/4. }
+THEME VAR FROM BASE { DEVELOPMENT RETROGRADE_INVERSION; }
+
+TRACK BASS {
+  ENGINE bass_octave
+  ROLE BASS
+  FOLLOW HARMONY verse_prog
+  REGISTER F#1..F#3
+  CHANNEL 2; PROGRAM 33
+  SECTIONS A, B
+}
+TRACK ECHO { ENGINE contour_arch; ROLE lead; FOLLOW TRACK BASS; THEME VAR; PARAM density = 2.5; PARAM rest = 0.2; VARIATION 0.1 }

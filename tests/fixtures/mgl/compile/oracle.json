@@ -1,0 +1,34 @@
+{
+  "_comment": "reference_midi_sha256 is a regression lock recorded from the first green run (reference.mgl, seed 2026), not an independent oracle. Hand-computed oracle for exact.mgl (MG-157). PPQ 96: 4/4 bar = 384 ticks, 3/4 bar = 288 ticks. Bars 1-2 (section A) = [0, 768), bar 3 (section B, 3/4) = [768, 1056). Theme T = C5 (72) 1/4 = 96 ticks, rest 1/8 = 48, E5 (76) 3/8 = 144; cycle 288 ticks, tiled from each section start and cut at the section end (E5 at 720 is cut to 48 ticks). The patch adds G4 (67) at bar 3 beat 3 = 768 + 2*96 = 960, 1/4 = 96 ticks, velocity 100. Ids: tracks 1 (MEL), 2 (PAD); compiled notes 3..10 in (start, pitch) order; the patch note gets 11. Harmony cycles per section: bar 1 C, bar 2 G (locked, harmony bar 2), bar 3 C (section B restarts the progression).",
+  "end_tick": 1056,
+  "sections": [
+    {"label": "A", "type": "custom", "startBar": 0, "bars": 2},
+    {"label": "B", "type": "custom", "startBar": 2, "bars": 1}
+  ],
+  "chords": [
+    {"start": 0, "duration": 384, "symbol": "C", "root": 0, "pcs": [0, 4, 7], "locked": false},
+    {"start": 384, "duration": 384, "symbol": "G", "root": 7, "pcs": [2, 7, 11], "locked": true},
+    {"start": 768, "duration": 288, "symbol": "C", "root": 0, "pcs": [0, 4, 7], "locked": false}
+  ],
+  "tracks": [
+    {"name": "MEL", "id": 1, "role": "lead", "channel": 0, "program": 0, "notes": [
+      {"id": 3, "start": 0, "duration": 96, "pitch": 72, "velocity": 90},
+      {"id": 4, "start": 144, "duration": 144, "pitch": 76, "velocity": 90},
+      {"id": 5, "start": 288, "duration": 96, "pitch": 72, "velocity": 90},
+      {"id": 6, "start": 432, "duration": 144, "pitch": 76, "velocity": 90},
+      {"id": 7, "start": 576, "duration": 96, "pitch": 72, "velocity": 90},
+      {"id": 8, "start": 720, "duration": 48, "pitch": 76, "velocity": 90},
+      {"id": 9, "start": 768, "duration": 96, "pitch": 72, "velocity": 90},
+      {"id": 10, "start": 912, "duration": 144, "pitch": 76, "velocity": 90},
+      {"id": 11, "start": 960, "duration": 96, "pitch": 67, "velocity": 100}
+    ]},
+    {"name": "PAD", "id": 2, "role": "pad", "channel": 1, "program": 89, "notes": []}
+  ],
+  "source_map": [
+    {"kind": "notes", "scorePath": "/tracks/0", "astPath": "/tracks/0", "origin": "theme:T", "section": "A", "noteIds": [3, 4, 5, 6, 7, 8]},
+    {"kind": "notes", "scorePath": "/tracks/0", "astPath": "/tracks/0", "origin": "theme:T", "section": "B", "noteIds": [9, 10]},
+    {"kind": "notes", "scorePath": "/tracks/0", "astPath": "/patches/0", "origin": "patch", "section": "", "noteIds": [11]}
+  ],
+  "notes_codes": ["mgl.compile.empty_track"],
+  "reference_midi_sha256": "34808e35f69c172caee18b04e2e52953abe862aeb0ae83f4ab4cb2241bf3359f"
+}

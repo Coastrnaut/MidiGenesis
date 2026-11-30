@@ -1,0 +1,8 @@
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 2.668s
+
+OK
+protocol clean (1 version(s), frozen [1], 30 tuning + 10 holdout prompts, human evidence pending)
+OK: 87 sources, 165/165 features covered (139 by source, 26 by rationale)
+SC-004 scan: grep for listening-result claims in docs/ and README.md (excluding docs/protocol, specs): 0 matches

@@ -1,0 +1,68 @@
+{
+ "bestJob": {
+  "id": "trance-1",
+  "score": 0.7497402875934144
+ },
+ "configSha256": "57a902e64b81644bc92379c50ba8b660b38d499459e8623be5fcc614bf2965e3",
+ "jobs": [
+  {
+   "bestMidiSha256": "81263c5a8e93a8aa68b98b79ba7e9f3e0309395f9ac4f7cdb3ac13bc7fb6ec9b",
+   "bestScore": 0.7497402875934144,
+   "generationsRun": 9,
+   "id": "trance-1",
+   "stopReason": "stagnation",
+   "wallSeconds": 16.5069075
+  },
+  {
+   "bestMidiSha256": "0ebdf95afd39b5abdc420be00db9c1952abbd2832ae707705e4fda69ed8a2d91",
+   "bestScore": 0.7007047356493241,
+   "generationsRun": 10,
+   "id": "techno-1",
+   "stopReason": "stagnation",
+   "wallSeconds": 4.2981755
+  },
+  {
+   "bestMidiSha256": "287a0bd4a758805de3f580b23b7ffb8c2fe20c59e749fc2b17b3064a6357da5b",
+   "bestScore": 0.6781089069846676,
+   "generationsRun": 12,
+   "id": "synthwave-1",
+   "stopReason": "generations",
+   "wallSeconds": 16.4622158
+  }
+ ],
+ "jobsCompleted": 3,
+ "jobsRunThisSession": 3,
+ "jobsTotal": 8,
+ "name": "MG-129 short real campaign (not overnight)",
+ "note": "Wall and CPU times are measured for this process on this machine (CPU = process user+kernel time). The engine runs on the CPU only; GPU usage is not measured here (scripts/run-campaign.ps1 samples it externally). Scores are explained metric estimates, not aesthetic judgements.",
+ "resumed": false,
+ "schema": "midigenesis.campaign-report",
+ "session": {
+  "cpuKernelSeconds": 0.671875,
+  "cpuTimeSource": "GetProcessTimes",
+  "cpuUserSeconds": 35.9375,
+  "jobsRun": 3,
+  "startedUtc": "2026-11-30T04:54:23Z",
+  "stopReason": "max_jobs",
+  "wallSeconds": 37.2760814
+ },
+ "sessions": [
+  {
+   "cpuKernelSeconds": 0.671875,
+   "cpuTimeSource": "GetProcessTimes",
+   "cpuUserSeconds": 35.9375,
+   "jobsRun": 3,
+   "startedUtc": "2026-11-30T04:54:23Z",
+   "stopReason": "max_jobs",
+   "wallSeconds": 37.2760814
+  }
+ ],
+ "status": "interrupted",
+ "stopReason": "max_jobs",
+ "totals": {
+  "cpuKernelSeconds": 0.671875,
+  "cpuUserSeconds": 35.9375,
+  "wallSeconds": 37.2760814
+ },
+ "version": 1
+}

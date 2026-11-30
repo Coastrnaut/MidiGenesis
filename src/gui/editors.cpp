@@ -1,0 +1,269 @@
+#include "editors.h"
+
+#include <QCheckBox>
+#include <QHeaderView>
+#include <QKeyEvent>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QSpinBox>
+#include <QWheelEvent>
+
+namespace mg::gui {
+
+// ---------------- MG-109 timeline ----------------
+TimelineWidget::TimelineWidget(StudioDocument* doc, QWidget* parent) : QWidget(parent), doc_(doc) {
+    setObjectName("timeline");
+    setAccessibleName(tr("Arrangement timeline"));
+    setAccessibleDescription(tr("Sections, track clips and energy arc. Drag to select bars; arrow keys move the selection."));
+    setFocusPolicy(Qt::StrongFocus);
+    setMinimumHeight(120);
+    connect(doc_, &StudioDocument::changed, this, qOverload<>(&QWidget::update));
+}
+void TimelineWidget::setPixelsPerBar(double px) { pxPerBar_ = std::clamp(px, 2.0, 400.0); update(); }
+void TimelineWidget::setScrollX(int x) { scroll_ = std::max(0, x); update(); }
+double TimelineWidget::tickToX(Tick t) const { return double(t) * pxPerBar_ / double(doc_->comp().timeMap.ticksPerBar(0)) - scroll_; }
+Tick TimelineWidget::xToTick(double x) const { return static_cast<Tick>(std::llround((x + scroll_) * double(doc_->comp().timeMap.ticksPerBar(0)) / pxPerBar_)); }
+Tick TimelineWidget::beatSnap(Tick t) const { return edit::snapTick(std::max<Tick>(0, t), doc_->comp().timeMap.ticksPerBeat(0)); }
+void TimelineWidget::setSelection(Tick a, Tick b) {
+    selA_ = std::min(a, b); selB_ = std::max(a, b);
+    emit selectionChanged(selA_, selB_);
+    update();
+}
+void TimelineWidget::paintEvent(QPaintEvent*) {
+    QPainter p(this);
+    p.fillRect(rect(), palette().base());
+    const auto& c = doc_->comp();
+    int rowH = std::max(10, (height() - 30) / std::max<int>(1, static_cast<int>(c.tracks.size())));
+    for (const auto& s : c.sections) {
+        double x0 = tickToX(c.timeMap.barToTick(s.startBar)), x1 = tickToX(c.timeMap.barToTick(s.startBar + s.bars));
+        p.setPen(palette().text().color());
+        p.drawRect(QRectF(x0, 0, x1 - x0, 16));
+        p.drawText(QRectF(x0 + 2, 0, x1 - x0, 16), Qt::AlignVCenter, QString::fromStdString(s.label));
+        p.fillRect(QRectF(x0, 16 - 14 * s.energy, x1 - x0, 2), palette().highlight());  // energy arc
+    }
+    for (std::size_t i = 0; i < c.tracks.size(); ++i)
+        for (const auto& s : c.sections) {
+            Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+            bool has = std::any_of(c.tracks[i].notes.begin(), c.tracks[i].notes.end(), [&](const Note& n) { return n.start >= a && n.start < b; });
+            if (has) p.fillRect(QRectF(tickToX(a) + 1, 20 + double(i) * rowH, tickToX(b) - tickToX(a) - 2, rowH - 2), c.tracks[i].muted ? palette().mid() : palette().button());
+        }
+    if (selB_ > selA_) p.fillRect(QRectF(tickToX(selA_), 0, tickToX(selB_) - tickToX(selA_), height()), QColor(80, 140, 255, 60));
+    for (Tick m : markers_) p.drawLine(QPointF(tickToX(m), 0), QPointF(tickToX(m), height()));
+}
+void TimelineWidget::mousePressEvent(QMouseEvent* e) { anchor_ = beatSnap(xToTick(e->position().x())); setSelection(anchor_, anchor_); }
+void TimelineWidget::mouseMoveEvent(QMouseEvent* e) { if (e->buttons() & Qt::LeftButton) setSelection(anchor_, beatSnap(xToTick(e->position().x()))); }
+void TimelineWidget::wheelEvent(QWheelEvent* e) {
+    if (e->modifiers() & Qt::ControlModifier) setPixelsPerBar(pxPerBar_ * (e->angleDelta().y() > 0 ? 1.25 : 0.8));
+    else setScrollX(scroll_ - e->angleDelta().y() / 2);
+}
+void TimelineWidget::keyPressEvent(QKeyEvent* e) {
+    Tick bar = doc_->comp().timeMap.ticksPerBar(0);
+    if (e->key() == Qt::Key_Right) setSelection(selA_ + bar, selB_ + bar);
+    else if (e->key() == Qt::Key_Left && selA_ >= bar) setSelection(selA_ - bar, selB_ - bar);
+    else if (e->key() == Qt::Key_Plus) setPixelsPerBar(pxPerBar_ * 1.25);
+    else if (e->key() == Qt::Key_Minus) setPixelsPerBar(pxPerBar_ * 0.8);
+    else QWidget::keyPressEvent(e);
+}
+
+// ---------------- MG-110 piano roll ----------------
+PianoRollWidget::PianoRollWidget(StudioDocument* doc, QWidget* parent) : QWidget(parent), doc_(doc) {
+    setObjectName("pianoRoll");
+    setAccessibleName(tr("Piano roll"));
+    setAccessibleDescription(tr("Double-click to add a note, drag to move, drag the right edge to resize, Delete to remove, arrows to move, +/- for velocity."));
+    setFocusPolicy(Qt::StrongFocus);
+    setMinimumHeight(200);
+    connect(doc_, &StudioDocument::changed, this, qOverload<>(&QWidget::update));
+}
+void PianoRollWidget::setTrack(StableId id) { track_ = id; selected_ = 0; update(); }
+QPointF PianoRollWidget::notePos(Tick t, int pitch) const { return {double(t) * pxPerTick_, double(topPitch_ - pitch) * noteH_}; }
+const Note* PianoRollWidget::hit(QPointF p, bool* nearEdge) const {
+    for (const auto& t : doc_->comp().tracks) {
+        if (t.id != track_) continue;
+        for (const auto& n : t.notes) {
+            QRectF r(notePos(n.start, n.pitch), QSizeF(double(n.duration) * pxPerTick_, noteH_));
+            if (r.contains(p)) { if (nearEdge) *nearEdge = p.x() > r.right() - 4; return &n; }
+        }
+    }
+    return nullptr;
+}
+void PianoRollWidget::applyEdit(const QString& label, const std::function<Status(Composition&)>& op) {
+    lastError_.clear();
+    doc_->apply(label, op, &lastError_);
+}
+void PianoRollWidget::paintEvent(QPaintEvent*) {
+    QPainter p(this);
+    p.fillRect(rect(), palette().base());
+    const auto& c = doc_->comp();
+    Tick beat = c.timeMap.ticksPerBeat(0);
+    p.setPen(palette().mid().color());
+    for (Tick t = 0; double(t) * pxPerTick_ < width(); t += beat) p.drawLine(QPointF(double(t) * pxPerTick_, 0), QPointF(double(t) * pxPerTick_, height()));
+    for (const auto& t : c.tracks) {
+        if (t.id != track_) continue;
+        for (const auto& n : t.notes) {
+            QRectF r(notePos(n.start, n.pitch), QSizeF(double(n.duration) * pxPerTick_, noteH_ - 1));
+            QColor col = n.locked || t.locked ? palette().mid().color() : palette().highlight().color();
+            col.setAlpha(80 + n.velocity);
+            p.fillRect(r, col);
+            if (n.id == selected_) { p.setPen(palette().text().color()); p.drawRect(r); }
+        }
+    }
+}
+void PianoRollWidget::mousePressEvent(QMouseEvent* e) {
+    setFocus();
+    bool edge = false;
+    const Note* n = hit(e->position(), &edge);
+    selected_ = n ? n->id : 0;
+    drag_ = n ? (edge ? Drag::Resize : Drag::Move) : Drag::None;
+    pressPos_ = e->position();
+    update();
+}
+void PianoRollWidget::mouseMoveEvent(QMouseEvent*) {}
+void PianoRollWidget::mouseReleaseEvent(QMouseEvent* e) {
+    if (!selected_ || drag_ == Drag::None) return;
+    QPointF d = e->position() - pressPos_;
+    StableId nid = selected_, tid = track_;
+    Tick snap = snap_;
+    if (drag_ == Drag::Move) {
+        Tick dt = static_cast<Tick>(std::llround(d.x() / pxPerTick_));
+        int dp = -static_cast<int>(std::lround(d.y() / noteH_));
+        if (dt != 0 || dp != 0) applyEdit(tr("Move note"), [=](Composition& c) { return edit::moveNote(c, tid, nid, dt, dp, snap); });
+    } else {
+        Tick dt = static_cast<Tick>(std::llround(d.x() / pxPerTick_));
+        Tick cur = 0;
+        for (auto& t : doc_->comp().tracks) if (t.id == tid) for (auto& n : t.notes) if (n.id == nid) cur = n.duration;
+        if (dt != 0) applyEdit(tr("Resize note"), [=](Composition& c) { return edit::resizeNote(c, tid, nid, cur + dt, snap); });
+    }
+    drag_ = Drag::None;
+}
+void PianoRollWidget::mouseDoubleClickEvent(QMouseEvent* e) {
+    if (!track_) return;
+    Tick start = edit::snapTick(xToTick(e->position().x()), snap_);
+    int pitch = yToPitch(e->position().y());
+    StableId tid = track_;
+    Tick len = std::max<Tick>(snap_, 120);
+    StableId newId = 0;
+    applyEdit(tr("Add note"), [&](Composition& c) {
+        auto r = edit::addNote(c, tid, start, len, pitch, 96);
+        if (!r) return Status(r.error());
+        newId = r.value();
+        return okStatus();
+    });
+    if (newId) selected_ = newId;
+}
+void PianoRollWidget::keyPressEvent(QKeyEvent* e) {
+    if (!selected_) { QWidget::keyPressEvent(e); return; }
+    StableId nid = selected_, tid = track_;
+    Tick step = std::max<Tick>(1, snap_);
+    switch (e->key()) {
+        case Qt::Key_Delete: case Qt::Key_Backspace:
+            applyEdit(tr("Delete note"), [=](Composition& c) { return edit::deleteNote(c, tid, nid); });
+            if (lastError_.isEmpty()) selected_ = 0;
+            break;
+        case Qt::Key_Left: applyEdit(tr("Move note"), [=](Composition& c) { return edit::moveNote(c, tid, nid, -step, 0, snap_); }); break;
+        case Qt::Key_Right: applyEdit(tr("Move note"), [=](Composition& c) { return edit::moveNote(c, tid, nid, step, 0, snap_); }); break;
+        case Qt::Key_Up: applyEdit(tr("Transpose note"), [=](Composition& c) { return edit::moveNote(c, tid, nid, 0, 1, 0); }); break;
+        case Qt::Key_Down: applyEdit(tr("Transpose note"), [=](Composition& c) { return edit::moveNote(c, tid, nid, 0, -1, 0); }); break;
+        case Qt::Key_Plus: case Qt::Key_Minus: {
+            int v = 0;
+            for (auto& t : doc_->comp().tracks) if (t.id == tid) for (auto& n : t.notes) if (n.id == nid) v = n.velocity;
+            int nv = std::clamp(v + (e->key() == Qt::Key_Plus ? 8 : -8), 1, 127);
+            applyEdit(tr("Velocity"), [=](Composition& c) { return edit::setVelocity(c, tid, nid, nv); });
+            break;
+        }
+        default: QWidget::keyPressEvent(e);
+    }
+}
+
+// ---------------- MG-111 chord editor ----------------
+ChordEditor::ChordEditor(StudioDocument* doc, QWidget* parent) : QTableWidget(parent), doc_(doc) {
+    setObjectName("chordEditor"); nameTableCornerButton(this);
+    setAccessibleName(tr("Chord editor"));
+    setColumnCount(3);
+    setHorizontalHeaderLabels({tr("Bar"), tr("Chord"), tr("Function")});
+    horizontalHeader()->setStretchLastSection(true);
+    connect(doc_, &StudioDocument::changed, this, &ChordEditor::refresh, Qt::QueuedConnection);  // never rebuild inside an item signal
+    connect(this, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* it) {
+        if (updating_ || it->column() != 1) return;
+        std::size_t idx = static_cast<std::size_t>(it->row());
+        std::string sym = it->text().toStdString();
+        edit::Region reg;
+        error_.clear();
+        bool ok = doc_->apply(tr("Edit chord"), [&](Composition& c) {
+            auto r = edit::setChordSymbol(c, idx, sym);
+            if (!r) return Status(r.error());
+            reg = r.value();
+            return okStatus();
+        }, &error_);
+        if (ok) { region_ = reg; emit regenerationAuthorized(reg.startBar, reg.endBar); }
+        else refresh();  // revert invalid input
+    });
+    refresh();
+}
+void ChordEditor::refresh() {
+    updating_ = true;
+    const auto& c = doc_->comp();
+    setRowCount(static_cast<int>(c.chords.size()));
+    for (int i = 0; i < rowCount(); ++i) {
+        const auto& ch = c.chords[static_cast<std::size_t>(i)];
+        auto* bar = new QTableWidgetItem(QString::number(c.timeMap.tickToBar(ch.start).bar + 1));
+        bar->setFlags(bar->flags() & ~Qt::ItemIsEditable);
+        auto* sym = new QTableWidgetItem(QString::fromStdString(ch.symbol));
+        if (ch.locked) sym->setFlags(sym->flags() & ~Qt::ItemIsEditable);
+        auto* rom = new QTableWidgetItem(QString::fromStdString(ch.roman));
+        rom->setFlags(rom->flags() & ~Qt::ItemIsEditable);
+        setItem(i, 0, bar); setItem(i, 1, sym); setItem(i, 2, rom);
+    }
+    updating_ = false;
+}
+
+// ---------------- MG-112 track controls ----------------
+TrackPanel::TrackPanel(StudioDocument* doc, QWidget* parent) : QTableWidget(parent), doc_(doc) {
+    setObjectName("trackPanel"); nameTableCornerButton(this);
+    setAccessibleName(tr("Track controls"));
+    setColumnCount(ColumnCount);
+    setHorizontalHeaderLabels({tr("Track"), tr("Role"), tr("Mute"), tr("Solo"), tr("Lock"), tr("Program"), tr("Channel")});
+    connect(doc_, &StudioDocument::changed, this, &TrackPanel::refresh, Qt::QueuedConnection);  // never delete a sender mid-signal
+    connect(this, &QTableWidget::cellClicked, this, [this](int row, int) {
+        if (row >= 0 && row < static_cast<int>(doc_->comp().tracks.size())) emit trackActivated(doc_->comp().tracks[static_cast<std::size_t>(row)].id);
+    });
+    refresh();
+}
+void TrackPanel::refresh() {
+    if (updating_) return;
+    updating_ = true;
+    const auto& c = doc_->comp();
+    setRowCount(static_cast<int>(c.tracks.size()));
+    for (int i = 0; i < rowCount(); ++i) {
+        const Track& t = c.tracks[static_cast<std::size_t>(i)];
+        StableId id = t.id;
+        setItem(i, Name, new QTableWidgetItem(QString::fromStdString(t.name)));
+        setItem(i, Role, new QTableWidgetItem(QString::fromStdString(roleName(t.role))));
+        auto mkCheck = [&](int col, bool val, const QString& name, std::function<void(Track&, bool)> setter) {
+            auto* cb = new QCheckBox(this);
+            cb->setChecked(val);
+            cb->setAccessibleName(name + " " + QString::fromStdString(t.name));
+            connect(cb, &QCheckBox::toggled, this, [this, id, setter, name](bool on) {
+                doc_->apply(name, [&](Composition& cc) { Track* x = cc.findTrack(id); if (!x) return Status::fail("ui.track", "gone"); setter(*x, on); return okStatus(); });
+            });
+            setCellWidget(i, col, cb);
+        };
+        mkCheck(Mute, t.muted, tr("Mute"), [](Track& x, bool on) { x.muted = on; });
+        mkCheck(Solo, t.solo, tr("Solo"), [](Track& x, bool on) { x.solo = on; });
+        mkCheck(Lock, t.locked, tr("Lock"), [](Track& x, bool on) { x.locked = on; });
+        auto* prog = new QSpinBox(this);
+        prog->setRange(0, 127);
+        prog->setValue(t.program);
+        prog->setAccessibleName(tr("Program") + " " + QString::fromStdString(t.name));
+        connect(prog, &QSpinBox::valueChanged, this, [this, id](int v) { doc_->apply(tr("Program"), [&](Composition& cc) { return edit::setTrackProgram(cc, id, v); }); });
+        setCellWidget(i, Program, prog);
+        auto* ch = new QSpinBox(this);
+        ch->setRange(1, 16);
+        ch->setValue(t.channel + 1);
+        ch->setAccessibleName(tr("Channel") + " " + QString::fromStdString(t.name));
+        connect(ch, &QSpinBox::valueChanged, this, [this, id](int v) { doc_->apply(tr("Channel"), [&](Composition& cc) { return edit::setTrackChannel(cc, id, v - 1); }); });
+        setCellWidget(i, Channel, ch);
+    }
+    updating_ = false;
+}
+
+}  // namespace mg::gui

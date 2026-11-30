@@ -1,0 +1,53 @@
+Test project C:/GIT/MidiGenesis/build/windows-msvc
+      Start  1: core.standalone
+ 1/25 Test  #1: core.standalone ..................   Passed    0.01 sec
+      Start  2: cli.version
+ 2/25 Test  #2: cli.version ......................   Passed    0.01 sec
+      Start  3: cli.usage_exit_code
+ 3/25 Test  #3: cli.usage_exit_code ..............   Passed    0.00 sec
+      Start  4: test_ai
+ 4/25 Test  #4: test_ai ..........................   Passed    0.22 sec
+      Start  5: test_analysis
+ 5/25 Test  #5: test_analysis ....................   Passed    0.60 sec
+      Start  6: test_audio_listening
+ 6/25 Test  #6: test_audio_listening .............   Passed    0.12 sec
+      Start  7: test_catalog
+ 7/25 Test  #7: test_catalog .....................   Passed    0.49 sec
+      Start  8: test_core_model
+ 8/25 Test  #8: test_core_model ..................   Passed    0.02 sec
+      Start  9: test_evolution
+ 9/25 Test  #9: test_evolution ...................   Passed    5.08 sec
+      Start 10: test_generators
+10/25 Test #10: test_generators ..................   Passed    0.04 sec
+      Start 11: test_lab
+11/25 Test #11: test_lab .........................   Passed    0.64 sec
+      Start 12: test_math
+12/25 Test #12: test_math ........................   Passed    0.08 sec
+      Start 13: test_midi
+13/25 Test #13: test_midi ........................   Passed    0.09 sec
+      Start 14: test_project
+14/25 Test #14: test_project .....................   Passed    0.05 sec
+      Start 15: test_song
+15/25 Test #15: test_song ........................   Passed    1.03 sec
+      Start 16: test_theory
+16/25 Test #16: test_theory ......................   Passed    0.14 sec
+      Start 17: test_llm_client
+17/25 Test #17: test_llm_client ..................   Passed    3.40 sec
+      Start 18: test_sandbox
+18/25 Test #18: test_sandbox .....................   Passed    4.41 sec
+      Start 19: test_worker_host
+19/25 Test #19: test_worker_host .................   Passed    1.04 sec
+      Start 20: studio.startup
+20/25 Test #20: studio.startup ...................   Passed    0.25 sec
+      Start 21: policy.qt_abi
+21/25 Test #21: policy.qt_abi ....................   Passed    0.01 sec
+      Start 22: policy.repo_hygiene
+22/25 Test #22: policy.repo_hygiene ..............   Passed    0.14 sec
+      Start 23: governance.ledger_validator
+23/25 Test #23: governance.ledger_validator ......   Passed    2.00 sec
+      Start 25: oracle.rng_reference
+25/25 Test #25: oracle.rng_reference .............   Passed    0.02 sec
+
+100% tests passed out of 25
+
+Total Test time (real) =  20.55 sec

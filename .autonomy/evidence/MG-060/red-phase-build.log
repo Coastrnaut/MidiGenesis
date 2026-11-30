@@ -1,0 +1,17 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\build\windows-msvc\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_song
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/tests/CMakeLists.txt
+  mocs_compilation_Debug.cpp
+  test_song.cpp
+  Generating Code...
+test_song.obj : error LNK2019: unresolved external symbol "class std::vector<struct mg::gen::GenrePreset,class std::allocator<struct mg::gen::GenrePreset> > const & __cdecl mg::gen::genrePresets(void)" (?genrePresets@gen@mg@@YAAEBV?$vector@UGenrePreset@gen@mg@@V?$allocator@UGenrePreset@gen@mg@@@std@@@std@@XZ) referenced in function "private: void __cdecl TestSong::everyPresetGeneratesValidMidi(void)" (?everyPresetGeneratesValidMidi@TestSong@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_song.vcxproj]
+test_song.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::gen::GenrePreset> __cdecl mg::gen::findPreset(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?findPreset@gen@mg@@YA?AV?$Result@UGenrePreset@gen@mg@@@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) referenced in function "private: void __cdecl TestSong::tenOriginalPresets(void)" (?tenOriginalPresets@TestSong@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_song.vcxproj]
+test_song.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::Composition> __cdecl mg::gen::composeSong(struct mg::gen::ComposeRequest const &,struct mg::gen::ComposeReport *)" (?composeSong@gen@mg@@YA?AV?$Result@UComposition@mg@@@2@AEBUComposeRequest@12@PEAUComposeReport@12@@Z) referenced in function "private: void __cdecl TestSong::deterministicForSeed(void)" (?deterministicForSeed@TestSong@@AEAAXXZ) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_song.vcxproj]
+test_song.obj : error LNK2019: unresolved external symbol "double __cdecl mg::gen::sectionDensity(struct mg::Composition const &,struct mg::Track const &,struct mg::Section const &)" (?sectionDensity@gen@mg@@YANAEBUComposition@2@AEBUTrack@2@AEBUSection@2@@Z) referenced in function "public: __cdecl `private: void __cdecl TestSong::referenceFiveMinuteFixtureSpec(void)'::`2'::<lambda_1>::operator()(char const *)const " (??R<lambda_1>@?1??referenceFiveMinuteFixtureSpec@TestSong@@AEAAXXZ@QEBA@PEBD@Z) [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_song.vcxproj]
+C:\GIT\MidiGenesis\build\windows-msvc\Debug\test_song.exe : fatal error LNK1120: 4 unresolved externals [C:\GIT\MidiGenesis\build\windows-msvc\tests\test_song.vcxproj]

@@ -1,0 +1,637 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/CMakeLists.txt
+  1>Automatic MOC and UIC for target adversarial_worker
+  1>Automatic MOC and UIC for target mock_worker
+  1>Automatic MOC and UIC for target mg_core
+  1>Automatic MOC and UIC for target sample_extension
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/CMakeLists.txt
+  mock_worker.cpp
+  adversarial_worker.cpp
+  json.cpp
+  sample_extension.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\adversarial_worker.exe
+  project.cpp
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\sample_extension.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\mock_worker.exe
+  random.cpp
+  score.cpp
+  time.cpp
+  validate.cpp
+  smf.cpp
+  scales_chords.cpp
+  voice_counterpoint_instruments.cpp
+  canonic_forms.cpp
+  catalog.cpp
+  counterpoint_expansion.cpp
+  edit.cpp
+  harmonic_progressions.cpp
+  math_engines.cpp
+  melodic_expectation.cpp
+  melody.cpp
+  melody_search.cpp
+  motif_transforms.cpp
+  phrase_architecture.cpp
+  Generating Code...
+  Compiling...
+  rhythm_arrangement.cpp
+  song.cpp
+  tonal_motion.cpp
+  voice_leading.cpp
+  ai.cpp
+  analysis.cpp
+  listening.cpp
+  metric_development.cpp
+  metric_expressive.cpp
+  metric_form.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_voice.cpp
+  Generating Code...
+  Compiling...
+  campaign.cpp
+  evolution.cpp
+  lab.cpp
+  audio.cpp
+  package.cpp
+  visual.cpp
+  arrangement.cpp
+  ast_json.cpp
+  diagnostic.cpp
+  format.cpp
+  lexer.cpp
+  motif.cpp
+  notation.cpp
+  parser.cpp
+  patch.cpp
+  semantic.cpp
+  timeline.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  harmony.cpp
+  harmony.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/qt/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_evolution
+  1>Automatic MOC and UIC for target test_metric_harmonic
+  1>Automatic MOC and UIC for target test_generators
+  1>Automatic MOC and UIC for target test_mgl_parser
+  1>Automatic MOC and UIC for target test_audio_listening
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target catalog_tool
+  1>Automatic MOC and UIC for target test_edit
+  1>Automatic MOC and UIC for target mg_qtsupport
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target baseline_tool
+  1>Automatic MOC and UIC for target test_catalog
+  1>Automatic MOC and UIC for target mgl_core_check
+  1>Automatic MOC and UIC for target midigenesis
+  1>Automatic MOC and UIC for target core_standalone_check
+  1>Automatic MOC and UIC for target test_core_model
+  1>Automatic MOC and UIC for target test_counterpoint_expansion
+  1>Automatic MOC and UIC for target test_analysis
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/qt/CMakeLists.txt
+  catalog_tool.cpp
+  baseline_tool.cpp
+  1>Automatic MOC and UIC for target test_melody_search
+  1>Automatic MOC and UIC for target test_midi
+  1>Automatic MOC and UIC for target test_metric_voice
+  mgl_check.cpp
+  main.cpp
+  main.cpp
+  1>Automatic MOC and UIC for target test_mgl_motif
+  1>Automatic MOC and UIC for target metric_tool
+  1>Automatic MOC and UIC for target test_melodic_expectation
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_ai
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/qt/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  extensions.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_format
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_campaign
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_metric_harmonic.cpp
+  test_audio_listening.cpp
+  1>Automatic MOC and UIC for target test_security
+  test_mgl_parser.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_generators.cpp
+  test_evolution.cpp
+  1>Automatic MOC and UIC for target test_metric_development
+  1>Automatic MOC and UIC for target test_mgl_arrangement
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_math
+  metric_tool.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_groove
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_canonic_forms
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_visual
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_melody_search.cpp
+  test_mgl_motif.cpp
+  1>Automatic MOC and UIC for target test_mgl_harmony
+  test_midi.cpp
+  test_melodic_expectation.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_metric_interval
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  mocs_compilation_Release.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_harmonic_progressions
+  mocs_compilation_Release.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_mgl_format.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  mocs_compilation_Release.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Generating Code...
+  test_security.cpp
+  test_mgl_arrangement.cpp
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\core_standalone_check.exe
+  1>Automatic MOC and UIC for target test_metric_registry
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_metric_development.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_canonic_forms.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_theory
+  test_metric_groove.cpp
+  test_metric_voice.cpp
+  1>Automatic MOC and UIC for target test_export
+  test_metric_interval.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_harmonic_progressions.cpp
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\catalog_tool.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_mgl_harmony.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  mocs_compilation_Release.cpp
+  test_metric_registry.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\baseline_tool.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_theory.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\mgl_core_check.exe
+  1>Automatic MOC and UIC for target test_metric_texture
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  library.cpp
+  test_export.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\midigenesis.exe
+  test_metric_texture.cpp
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\metric_tool.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_math.cpp
+  test_visual.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_mgl_parser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_mgl_parser.exe
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_evolution.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_metric_harmonic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_harmonic.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_audio_listening.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_analysis.cpp
+  1>Automatic MOC and UIC for target test_mgl_patch
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_midi.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_generators.exe
+  Generating Code...
+  mocs_compilation_Release.cpp
+  test_security.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_security.exe
+  1>Automatic MOC and UIC for target test_metric_tension
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_ai.cpp
+  1>Automatic MOC and UIC for target test_motif_transforms
+  test_metric_interval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_interval.exe
+  test_melodic_expectation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_melodic_expectation.exe
+  llm.cpp
+  test_catalog.cpp
+  test_melody_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_melody_search.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_campaign.cpp
+  test_metric_development.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_development.exe
+  1>Automatic MOC and UIC for target test_mgl_semantic
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_metric_groove.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_groove.exe
+  1>Automatic MOC and UIC for target test_tonal_motion
+  1>Automatic MOC and UIC for target test_metric_rhythm
+  test_mgl_format.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_mgl_format.exe
+  test_core_model.cpp
+  1>Automatic MOC and UIC for target test_mgl_lexer
+  test_mgl_motif.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_mgl_motif.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_metric_voice.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_voice.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  mocs_compilation_Release.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Generating Code...
+  test_edit.cpp
+  test_motif_transforms.cpp
+  mocs_compilation_Release.cpp
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_theory.exe
+  Generating Code...
+  test_counterpoint_expansion.cpp
+  test_metric_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_registry.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_lab
+  test_mgl_patch.cpp
+  1>Automatic MOC and UIC for target test_phrase_architecture
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_mgl_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_mgl_arrangement.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_metric_tension.cpp
+  1>Automatic MOC and UIC for target test_project
+  1>Automatic MOC and UIC for target test_song
+  test_mgl_semantic.cpp
+  test_mgl_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_mgl_harmony.exe
+  1>Automatic MOC and UIC for target test_metric_expressive
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_canonic_forms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_canonic_forms.exe
+  test_metric_rhythm.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_mgl_time
+  test_harmonic_progressions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_harmonic_progressions.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_metric_texture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_texture.exe
+  test_tonal_motion.cpp
+  test_lab.cpp
+  1>Automatic MOC and UIC for target test_mgl_ast
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_math.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_math.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_phrase_architecture.cpp
+  1>Automatic MOC and UIC for target test_metric_form
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_voice_leading
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_export.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_mgl_lexer.cpp
+  test_project.cpp
+  1>Automatic MOC and UIC for target test_metric_pitch
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_metric_expressive.cpp
+  test_mgl_time.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_visual.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_mgl_ast.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_metric_form.cpp
+  test_voice_leading.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_metric_pitch.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_song.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  netpolicy.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_ai.exe
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_analysis.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_catalog.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_core_model.exe
+  playback.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_campaign.exe
+  Generating Code...
+  mocs_compilation_Release.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_edit.exe
+  mocs_compilation_Release.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  Generating Code...
+  test_metric_tension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_tension.exe
+  test_mgl_lexer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_mgl_lexer.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_metric_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_rhythm.exe
+  test_project.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_project.exe
+  test_metric_expressive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_expressive.exe
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_lab.exe
+  test_motif_transforms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_motif_transforms.exe
+  test_mgl_patch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_mgl_patch.exe
+  sandbox.cpp
+  test_metric_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_form.exe
+  test_counterpoint_expansion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_counterpoint_expansion.exe
+  test_metric_pitch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_metric_pitch.exe
+  test_song.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_song.exe
+  test_mgl_semantic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_mgl_semantic.exe
+  test_mgl_time.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_mgl_time.exe
+  test_phrase_architecture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_phrase_architecture.exe
+  test_tonal_motion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_tonal_motion.exe
+  test_mgl_ast.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_mgl_ast.exe
+  test_voice_leading.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_voice_leading.exe
+  version.cpp
+  worker.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/gui/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_extensions
+  1>Automatic MOC and UIC for target bench_tool
+  1>Automatic MOC and UIC for target test_netpolicy
+  1>Automatic MOC and UIC for target test_sandbox
+  1>Automatic MOC and UIC for target test_playback_library
+  1>Automatic MOC and UIC for target mg_gui
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  bench_tool.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/gui/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_llm_client
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/gui/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_sandbox.cpp
+  test_netpolicy.cpp
+  test_playback_library.cpp
+  document.cpp
+  test_extensions.cpp
+  1>Automatic MOC and UIC for target test_worker_host
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_llm_client.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_worker_host.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  editors.cpp
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\bench_tool.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_sandbox.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_netpolicy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_netpolicy.exe
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_extensions.exe
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_worker_host.exe
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_playback_library.exe
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_llm_client.exe
+  mainwindow.cpp
+  panels.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/gui/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_studio
+  1>Automatic MOC and UIC for target midigenesis_studio
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/gui/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/src/gui/CMakeLists.txt
+  main.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/tests/CMakeLists.txt
+  test_studio.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\midigenesis_studio.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-acb49a479a9201542\build\windows-msvc\Release\test_studio.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-acb49a479a9201542/CMakeLists.txt

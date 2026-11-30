@@ -1,0 +1,90 @@
+#pragma once
+// MGL editor support (MG-162). Contract: specs/162-mg-162-mgl-studio-editor/contracts/editor.md and mgl-ast-v1.md §9.11.
+// Qt-free language services for editors: lexer-based line highlighting (one grammar), context-aware completion that works
+// on incomplete text, the plan check pipeline shared with `midigenesis mgl validate` (load text or migrated JSON, then the
+// generator-free preview) and a lock probe used to decide whether a compile must run over the open composition.
+// Part of mg_core: no Qt, no I/O.
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/score.h"
+#include "midigenesis/mgl/ast.h"
+#include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/preview.h"
+
+namespace mg::gen { class GeneratorRegistry; }
+
+namespace mg::mgl {
+
+// ---------------- highlighting ----------------
+
+enum class HighlightKind { Keyword, Identifier, Number, String, Symbol, Punctuation, Comment };
+const char* highlightKindName(HighlightKind k);  // keyword | identifier | number | string | symbol | punctuation | comment
+
+struct HighlightSpan {
+    std::size_t start = 0;   // byte offset in the line
+    std::size_t length = 0;  // bytes
+    HighlightKind kind = HighlightKind::Identifier;
+    bool operator==(const HighlightSpan&) const = default;
+};
+
+struct LineHighlight {
+    std::vector<HighlightSpan> spans;  // ascending, non-overlapping, inside the line
+    bool endsInBlockComment = false;   // an unterminated /* continues on the next line
+};
+
+// Classifies one line (without its line break) with the core lexer and its comment rules. Never fails: characters the
+// lexer rejects are left unclassified.
+LineHighlight highlightLine(std::string_view line, bool startsInBlockComment = false);
+
+// ---------------- completion ----------------
+
+enum class CompletionKind { Keyword, Section, Track, Theme, Phrase, Harmony, Engine, Instrument, Role };
+const char* completionKindName(CompletionKind k);
+
+struct CompletionItem {
+    std::string text;
+    CompletionKind kind = CompletionKind::Keyword;
+    bool operator==(const CompletionItem&) const = default;
+};
+
+inline constexpr std::size_t kMaxCompletionItems = 200;
+
+struct CompletionResult {
+    std::size_t replaceFrom = 0, replaceTo = 0;  // byte range of the word being completed
+    std::string prefix;                          // text of that word
+    std::string context;  // keyword | engine | role | instrument | section | theme | track_theme (MG-164) | harmony | track | phrase_item | none
+    std::vector<CompletionItem> items;  // case-insensitive prefix matches, sorted by text, unique, <= kMaxCompletionItems
+};
+
+// `offset` is a byte offset (clamped to the text size). Works on invalid or incomplete text.
+CompletionResult completeAt(std::string_view text, std::size_t offset, const gen::GeneratorRegistry* registry = nullptr);
+
+// ---------------- plan check ----------------
+
+struct PlanLoad {
+    std::optional<Document> document;
+    std::vector<Diagnostic> diagnostics;
+};
+
+// Text, or JSON (first non-space character '{' after an optional BOM) migrated to the current version (MG-156) and
+// loaded; exactly the loading rules of `midigenesis mgl` (MG-161).
+PlanLoad loadPlanSource(std::string_view text);
+
+struct PlanCheck {
+    std::optional<Document> document;     // set when the plan loaded
+    std::vector<Diagnostic> diagnostics;  // load diagnostics, then preview (validation) diagnostics
+    std::optional<PreviewReport> preview; // set when the plan loaded
+    bool ok() const { return document.has_value() && !hasErrors(diagnostics); }
+};
+
+// loadPlanSource + previewCompile (base optional); same diagnostics as `midigenesis mgl validate` / `inspect --base`.
+PlanCheck checkPlan(std::string_view text, const Composition* base = nullptr);
+
+// True if any track, note, chord or section of `c` is locked.
+bool compositionHasLocks(const Composition& c);
+
+}  // namespace mg::mgl
