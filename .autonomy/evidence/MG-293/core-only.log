@@ -1,0 +1,17 @@
+# source: cbb9abb + uncommitted MG-293 implementation; 2026-11-30T15:17:37-05:00
+-- Configuring done (5.6s)
+-- Generating done (0.5s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-adff72121e9265460/build/windows-msvc-core
+build exit 0
+    Start  1: core.standalone
+    Start  2: core.mgl_standalone
+    Start 15: core.orchestration_standalone
+    Start 16: core.composer_workbench_standalone
+1/4 Test  #1: core.standalone ......................   Passed    0.17 sec
+2/4 Test #16: core.composer_workbench_standalone ...   Passed    0.18 sec
+3/4 Test #15: core.orchestration_standalone ........   Passed   10.23 sec
+4/4 Test  #2: core.mgl_standalone ..................   Passed   17.19 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =  17.29 sec
