@@ -139,6 +139,24 @@ Tools never accept or return file-system paths:
 - Workspace failures are tool errors (`isError: true`, text `mcp.workspace.<code>: <message>`) and never include an absolute
   path. Candidates live only in memory and vanish when the session closes or the server exits.
 
+## Inspection tools (MG-186)
+
+Read-only views (side effect `read_only`; nothing in the session, project, candidate or on disk changes). Contract:
+`specs/186-mg-186-read-only-inspection-tools/contracts/inspection.md`.
+
+- Score views take `session_id` + `project_id` (opened with `workspace.open_project`; no implicit open → `mcp.inspect.not_open`)
+  and an optional `candidate_id` of that project (`mcp.inspect.candidate_mismatch` otherwise): `score.summary` (revision, key,
+  tempo, meter, PPQ, bars, counts, per-track role/channel/program/engine/notes/range/locks), `score.sections`, `score.notes`
+  (`track`, optional 1-based inclusive `from_bar`/`to_bar` by note start; id, ticks, bar, tick in bar, pitch, velocity, lock),
+  `score.harmony` (chord timeline, optional bar range) and `score.motifs` (score motifs plus plan themes). Capabilities
+  `score.read`, `workspace.session`.
+- Catalog views (capability `catalog.read`, no session): `engines.search` (registered strategies by case-insensitive `query`,
+  `category`, `role`) and `metrics.catalog` (by `family`, `kind`); both in registry order.
+- Paging contract for every list: arguments `offset` (default 0) and `limit` (notes 1..500, default 100; others 1..200, default
+  50), enforced by the input schema; results `offset`, `limit`, `total`, `next_offset` (`-1` at the end) and `items`.
+- Bounded context: free-text fields are cut to 512 bytes (ending in `...`) and every result is at most 256 KiB of compact JSON;
+  a larger result is refused with `mcp.inspect.too_large` instead of being truncated silently.
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its

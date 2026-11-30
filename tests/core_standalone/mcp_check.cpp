@@ -7,6 +7,8 @@
 #include <string>
 
 #include "../support/mcp_test_support.h"
+#include "../support/mcp_workspace_fixture.h"
+#include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/server.h"
@@ -98,6 +100,39 @@ int stepMg185() {
     return 0;
 }
 
+int stepMg186() {
+    namespace mcp = mg::mcp;
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto o = f.open("a.mgl");
+    const mg::Json t = args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}});
+    auto sum = f.call("score.summary", t);
+    CHECK(!sum.isError && sum.structured["revision"].asString() == o.revision && sum.structured["tracks"].size() == 1);
+    mg::Json na = t;
+    na["track"] = mg::Json("BASS");
+    na["limit"] = mg::Json(3);
+    std::int64_t off = 0, seen = 0;
+    const std::int64_t total = sum.structured["counts"]["notes"].asInt();
+    while (off >= 0) {
+        na["offset"] = mg::Json(off);
+        auto r = f.call("score.notes", na);
+        CHECK(!r.isError && r.bytes <= mcp::kMaxToolResultBytes && r.structured["items"].size() <= 3);
+        seen += static_cast<std::int64_t>(r.structured["items"].size());
+        off = r.structured["next_offset"].asInt();
+    }
+    CHECK(total > 0 && seen == total);
+    na["limit"] = mg::Json(501);
+    CHECK(f.call("score.notes", na).isError);  // schema bound
+    auto eng = f.call("engines.search", args({{"query", mg::Json("arp")}}));
+    CHECK(!eng.isError && eng.structured["total"].asInt() > 0);
+    auto met = f.call("metrics.catalog", args({{"limit", mg::Json(200)}}));
+    CHECK(!met.isError && met.structured["total"].asInt() >= 100 && met.bytes <= mcp::kMaxToolResultBytes);
+    CHECK(f.ws()->session(o.session)->candidates.empty());
+    std::printf("MG-186 inspection: %lld notes paged, %lld metrics, schema bound and size bound ok\n", static_cast<long long>(seen),
+                static_cast<long long>(met.structured["total"].asInt()));
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -105,6 +140,12 @@ int main() {
     if (int rc = stepMg183()) return rc;
     if (int rc = stepMg184()) return rc;
     if (int rc = stepMg185()) return rc;
+    try {
+        if (int rc = stepMg186()) return rc;
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
+        return 1;
+    }
     std::printf("mcp_check: OK\n");
     return 0;
 }

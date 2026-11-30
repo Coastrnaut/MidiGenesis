@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <set>
 
+#include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/workspace.h"
 
@@ -250,6 +251,7 @@ ToolRegistry builtinRegistry() {
     ToolRegistry r;
     registerMglTools(r);
     registerWorkspaceTools(r);
+    registerInspectionTools(r);
     return r;
 }
 

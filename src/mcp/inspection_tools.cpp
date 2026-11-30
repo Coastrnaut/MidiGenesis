@@ -1,0 +1,444 @@
+// MG-186 read-only inspection tools (contract: specs/186-mg-186-read-only-inspection-tools/contracts/inspection.md).
+// Score views read an open session project or one of its candidates and never change the session; catalog views read the
+// built-in generator and metric registries. Every list is paged (offset/limit/total/next_offset, -1 at the end), page sizes are
+// bounded by the input schemas, free text is cut to 512 bytes and every result is held to 256 KiB.
+#include <algorithm>
+#include <cctype>
+#include <limits>
+#include <string>
+#include <vector>
+
+#include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/generators/math.h"
+#include "midigenesis/mcp/music_tools.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/theory/theory.h"
+#include "tool_support.h"
+
+namespace mg::mcp {
+
+namespace {
+
+using namespace support;
+
+constexpr std::int64_t kNotesMax = 500, kNotesDefault = 100, kListMax = 200, kListDefault = 50;
+constexpr std::size_t kMaxThemes = 200;
+
+const char* kScoreCaps[] = {"score.read", "workspace.session"};
+
+std::vector<std::string> scoreCaps() { return {kScoreCaps[0], kScoreCaps[1]}; }
+
+std::string lower(std::string s) {
+    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
+std::vector<std::string> roleNames() {
+    std::vector<std::string> v;
+    for (int i = 0; i <= static_cast<int>(TrackRole::Other); ++i) v.push_back(roleName(static_cast<TrackRole>(i)));
+    return v;
+}
+
+Json targetSchema(std::initializer_list<std::pair<const char*, Json>> extra, std::initializer_list<const char*> required = {}) {
+    Json s = objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)},
+                           {"candidate_id", parse(kCandidateIdSchema)}},
+                          {"session_id", "project_id"});
+    for (const auto& [k, v] : extra) s["properties"][k] = v;
+    for (const char* r : required) s["required"].push(Json(r));
+    return s;
+}
+
+Json barSchema(const char* what) { return intSchema(1, 100000, std::string(what) + " (1-based, inclusive)"); }
+
+// Optional 1-based inclusive bar range -> tick window [t0, t1). Error when from > to.
+Result<std::pair<Tick, Tick>> barWindow(const Json& a, const Composition& c) {
+    const std::int64_t from = a["from_bar"].asInt(1);
+    const std::int64_t to = a.contains("to_bar") ? a["to_bar"].asInt() : -1;
+    if (to >= 0 && from > to) return Error{"mcp.inspect.bar_range", "from_bar must not exceed to_bar"};
+    const Tick t0 = from <= 1 ? std::numeric_limits<Tick>::min() : c.timeMap.barToTick(static_cast<int>(from - 1));
+    const Tick t1 = to < 0 ? std::numeric_limits<Tick>::max() : c.timeMap.barToTick(static_cast<int>(to));
+    return std::make_pair(t0, t1);
+}
+
+std::string articulationName(Articulation a) {
+    switch (a) {
+        case Articulation::Staccato: return "staccato";
+        case Articulation::Legato: return "legato";
+        case Articulation::Accent: return "accent";
+        case Articulation::Tenuto: return "tenuto";
+        case Articulation::Marcato: return "marcato";
+        case Articulation::Normal: break;
+    }
+    return "normal";
+}
+
+Json intArray(const std::vector<int>& v) {
+    JsonArray a;
+    for (int x : v) a.emplace_back(x);
+    return Json(std::move(a));
+}
+
+// ---------------- score.summary ----------------
+
+ToolOutcome summary(const Json& a, ToolContext& ctx) {
+    auto t = resolveTarget(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    const Composition& c = t.value().project->score;
+    Json r = Json::object();
+    r["revision"] = Json(t.value().revision);
+    r["candidate"] = Json(t.value().candidate);
+    r["title"] = Json(clip(c.title));
+    Json key = Json::object();
+    key["tonic"] = Json(theory::spellPitchClass(c.key.tonic, theory::keyPrefersFlats(c.key.tonic, c.key.scale)));
+    key["scale"] = Json(c.key.scale);
+    r["key"] = std::move(key);
+    r["bpm"] = Json(c.timeMap.bpmAt(0));
+    const MeterChange m = c.timeMap.meterAtBar(0);
+    Json meter = Json::object();
+    meter["numerator"] = Json(m.numerator);
+    meter["denominator"] = Json(m.denominator);
+    r["meter"] = std::move(meter);
+    r["ppq"] = Json(c.timeMap.ppq());
+    r["bars"] = Json(c.totalBars());
+    r["end_tick"] = Json(static_cast<std::int64_t>(c.endTick()));
+    r["seed"] = Json(c.seed);
+    std::int64_t notes = 0;
+    JsonArray tracks;
+    for (const auto& tr : c.tracks) {
+        notes += static_cast<std::int64_t>(tr.notes.size());
+        int lo = 128, hi = -1;
+        for (const auto& n : tr.notes) {
+            lo = std::min(lo, n.pitch);
+            hi = std::max(hi, n.pitch);
+        }
+        Json e = Json::object();
+        e["name"] = Json(tr.name);
+        e["role"] = Json(roleName(tr.role));
+        e["channel"] = Json(tr.channel + 1);
+        e["program"] = Json(tr.program);
+        e["engine"] = Json(tr.engine);
+        e["notes"] = Json(static_cast<std::int64_t>(tr.notes.size()));
+        e["low"] = Json(tr.notes.empty() ? -1 : lo);
+        e["high"] = Json(hi);
+        e["locked"] = Json(tr.locked);
+        e["muted"] = Json(tr.muted);
+        tracks.push_back(std::move(e));
+    }
+    Json counts = Json::object();
+    counts["tracks"] = Json(static_cast<std::int64_t>(c.tracks.size()));
+    counts["sections"] = Json(static_cast<std::int64_t>(c.sections.size()));
+    counts["chords"] = Json(static_cast<std::int64_t>(c.chords.size()));
+    counts["motifs"] = Json(static_cast<std::int64_t>(c.motifs.size()));
+    counts["key_changes"] = Json(static_cast<std::int64_t>(c.keyChanges.size()));
+    counts["notes"] = Json(notes);
+    r["counts"] = std::move(counts);
+    r["tracks"] = Json(std::move(tracks));
+    return ok(std::move(r));
+}
+
+// ---------------- score.sections ----------------
+
+ToolOutcome sections(const Json& a, ToolContext& ctx) {
+    auto t = resolveTarget(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    const Composition& c = t.value().project->score;
+    const Page p = pageOf(a, kListDefault);
+    const auto [first, last] = pageRange(p, c.sections.size());
+    JsonArray items;
+    for (std::size_t i = first; i < last; ++i) {
+        const Section& s = c.sections[i];
+        Json e = Json::object();
+        e["index"] = Json(static_cast<std::int64_t>(i));
+        e["label"] = Json(clip(s.label));
+        e["type"] = Json(clip(s.type));
+        e["start_bar"] = Json(s.startBar + 1);
+        e["bars"] = Json(s.bars);
+        e["energy"] = Json(s.energy);
+        e["tension"] = Json(s.tension);
+        e["locked"] = Json(s.locked);
+        items.push_back(std::move(e));
+    }
+    return ok(pageResult(p, c.sections.size(), std::move(items)));
+}
+
+// ---------------- score.notes ----------------
+
+ToolOutcome notes(const Json& a, ToolContext& ctx) {
+    auto t = resolveTarget(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    const Composition& c = t.value().project->score;
+    const std::string name = a["track"].asString();
+    const Track* tr = nullptr;
+    for (const auto& x : c.tracks)
+        if (x.name == name) tr = &x;
+    if (!tr) return fail("mcp.inspect.unknown_track", "the score has no track with that name; see score.summary", "/track");
+    auto w = barWindow(a, c);
+    if (!w.ok()) return fail(w.error());
+    const auto [t0, t1] = w.value();
+    std::vector<const Note*> sel;
+    for (const auto& n : tr->notes)
+        if (n.start >= t0 && n.start < t1) sel.push_back(&n);
+    std::stable_sort(sel.begin(), sel.end(), [](const Note* x, const Note* y) { return x->start != y->start ? x->start < y->start : x->pitch < y->pitch; });
+    const Page p = pageOf(a, kNotesDefault);
+    const auto [first, last] = pageRange(p, sel.size());
+    JsonArray items;
+    for (std::size_t i = first; i < last; ++i) {
+        const Note& n = *sel[i];
+        const BarPosition bp = c.timeMap.tickToBar(n.start);
+        Json e = Json::object();
+        e["id"] = Json(static_cast<std::int64_t>(n.id));
+        e["start"] = Json(static_cast<std::int64_t>(n.start));
+        e["duration"] = Json(static_cast<std::int64_t>(n.duration));
+        e["end"] = Json(static_cast<std::int64_t>(n.end()));
+        e["bar"] = Json(bp.bar + 1);
+        e["tick_in_bar"] = Json(static_cast<std::int64_t>(bp.tickInBar));
+        e["pitch"] = Json(n.pitch);
+        e["velocity"] = Json(n.velocity);
+        e["articulation"] = Json(articulationName(n.articulation));
+        e["locked"] = Json(n.locked);
+        items.push_back(std::move(e));
+    }
+    Json r = pageResult(p, sel.size(), std::move(items));
+    r["track"] = Json(name);
+    return ok(std::move(r));
+}
+
+// ---------------- score.harmony ----------------
+
+ToolOutcome harmony(const Json& a, ToolContext& ctx) {
+    auto t = resolveTarget(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    const Composition& c = t.value().project->score;
+    auto w = barWindow(a, c);
+    if (!w.ok()) return fail(w.error());
+    const auto [t0, t1] = w.value();
+    std::vector<std::size_t> sel;
+    for (std::size_t i = 0; i < c.chords.size(); ++i)
+        if (c.chords[i].start >= t0 && c.chords[i].start < t1) sel.push_back(i);
+    const Page p = pageOf(a, kListDefault);
+    const auto [first, last] = pageRange(p, sel.size());
+    JsonArray items;
+    for (std::size_t k = first; k < last; ++k) {
+        const ChordEvent& ch = c.chords[sel[k]];
+        Json e = Json::object();
+        e["index"] = Json(static_cast<std::int64_t>(sel[k]));
+        e["start"] = Json(static_cast<std::int64_t>(ch.start));
+        e["duration"] = Json(static_cast<std::int64_t>(ch.duration));
+        e["bar"] = Json(c.timeMap.tickToBar(ch.start).bar + 1);
+        e["symbol"] = Json(clip(ch.symbol, 64));
+        e["roman"] = Json(clip(ch.roman, 64));
+        e["root"] = Json(ch.root);
+        e["pitch_classes"] = intArray(ch.pitchClasses);
+        e["bass"] = Json(ch.bass);
+        e["locked"] = Json(ch.locked);
+        items.push_back(std::move(e));
+    }
+    return ok(pageResult(p, sel.size(), std::move(items)));
+}
+
+// ---------------- score.motifs ----------------
+
+ToolOutcome motifs(const Json& a, ToolContext& ctx) {
+    auto t = resolveTarget(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    const mgl::Project& pr = *t.value().project;
+    const Composition& c = pr.score;
+    const Page p = pageOf(a, kListDefault);
+    const auto [first, last] = pageRange(p, c.motifs.size());
+    JsonArray items;
+    for (std::size_t i = first; i < last; ++i) {
+        const MotifDef& m = c.motifs[i];
+        Json e = Json::object();
+        e["id"] = Json(clip(m.id, 128));
+        JsonArray deg, dur;
+        for (std::size_t k = 0; k < m.degrees.size() && k < 256; ++k) deg.emplace_back(m.degrees[k]);
+        for (std::size_t k = 0; k < m.durations.size() && k < 256; ++k) dur.emplace_back(static_cast<std::int64_t>(m.durations[k]));
+        e["degrees"] = Json(std::move(deg));
+        e["durations"] = Json(std::move(dur));
+        e["provenance"] = Json(clip(m.provenance));
+        items.push_back(std::move(e));
+    }
+    Json r = pageResult(p, c.motifs.size(), std::move(items));
+    JsonArray themes;
+    for (std::size_t i = 0; i < pr.plan.themes.size() && i < kMaxThemes; ++i) {
+        const mgl::ThemeStmt& th = pr.plan.themes[i];
+        Json e = Json::object();
+        e["name"] = Json(th.name);
+        JsonArray mot, rhy;
+        for (std::size_t k = 0; k < th.motif.size() && k < 256; ++k) mot.emplace_back(th.motif[k]);
+        for (std::size_t k = 0; k < th.rhythm.size() && k < 256; ++k) rhy.emplace_back(th.rhythm[k].toString());
+        e["motif"] = Json(std::move(mot));
+        e["rhythm"] = Json(std::move(rhy));
+        e["development"] = Json(th.development.value_or(""));
+        e["from"] = Json(th.from.value_or(""));
+        themes.push_back(std::move(e));
+    }
+    r["themes"] = Json(std::move(themes));
+    r["themes_truncated"] = Json(pr.plan.themes.size() > kMaxThemes);
+    return ok(std::move(r));
+}
+
+// ---------------- engines.search ----------------
+
+ToolOutcome engines(const Json& a, ToolContext&) {
+    const auto list = gen::GeneratorRegistry::builtin().list();
+    const std::string q = lower(a["query"].asString(""));
+    const std::string cat = a["category"].asString("");
+    const std::string role = a["role"].asString("");
+    std::vector<const gen::StrategyInfo*> sel;
+    for (const auto& s : list) {
+        if (!cat.empty() && s.category != cat) continue;
+        if (!role.empty() && std::none_of(s.roles.begin(), s.roles.end(), [&](TrackRole r) { return roleName(r) == role; })) continue;
+        if (!q.empty() && lower(s.id + "\n" + s.name + "\n" + s.category + "\n" + s.description).find(q) == std::string::npos) continue;
+        sel.push_back(&s);
+    }
+    const Page p = pageOf(a, kListDefault);
+    const auto [first, last] = pageRange(p, sel.size());
+    JsonArray items;
+    for (std::size_t i = first; i < last; ++i) {
+        const gen::StrategyInfo& s = *sel[i];
+        Json e = Json::object();
+        e["id"] = Json(s.id);
+        e["name"] = Json(clip(s.name, 128));
+        e["version"] = Json(s.version);
+        e["category"] = Json(s.category);
+        JsonArray roles, params;
+        for (auto r : s.roles) roles.emplace_back(roleName(r));
+        for (const auto& pp : s.params) params.emplace_back(pp.name);
+        e["roles"] = Json(std::move(roles));
+        e["params"] = Json(std::move(params));
+        e["description"] = Json(clip(s.description));
+        items.push_back(std::move(e));
+    }
+    return ok(pageResult(p, sel.size(), std::move(items)));
+}
+
+// ---------------- metrics.catalog ----------------
+
+ToolOutcome metrics(const Json& a, ToolContext&) {
+    const auto& reg = analysis::metricRegistry();
+    const std::string family = a["family"].asString("");
+    const std::string kind = a["kind"].asString("");
+    std::vector<const analysis::MetricSpec*> sel;
+    for (const auto& m : reg) {
+        if (!family.empty() && m.family != family) continue;
+        if (!kind.empty() && analysis::kindName(m.kind) != kind) continue;
+        sel.push_back(&m);
+    }
+    const Page p = pageOf(a, kListDefault);
+    const auto [first, last] = pageRange(p, sel.size());
+    JsonArray items;
+    for (std::size_t i = first; i < last; ++i) {
+        const analysis::MetricSpec& m = *sel[i];
+        Json e = Json::object();
+        e["id"] = Json(m.id);
+        e["family"] = Json(m.family);
+        e["category"] = Json(analysis::categoryName(m.category));
+        e["kind"] = Json(analysis::kindName(m.kind));
+        e["version"] = Json(m.version);
+        e["baseline"] = Json(m.baseline);
+        e["units"] = Json(clip(m.units, 128));
+        e["direction"] = Json(clip(m.direction));
+        e["scope"] = Json(clip(m.scope, 128));
+        e["target_low"] = Json(m.targetLow);
+        e["target_high"] = Json(m.targetHigh);
+        items.push_back(std::move(e));
+    }
+    Json r = pageResult(p, sel.size(), std::move(items));
+    r["schema_version"] = Json(analysis::kMetricSchemaVersion);
+    return ok(std::move(r));
+}
+
+Json pageOut(const char* itemSchema, std::initializer_list<std::pair<const char*, Json>> extra = {}) {
+    return pageOutputSchema(parse(itemSchema), extra);
+}
+
+}  // namespace
+
+void registerInspectionTools(ToolRegistry& r) {
+    const Json offset = offsetSchema();
+    addTool(r, "score.summary", "Summarize a score",
+            "Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and "
+            "per track name, role, channel, program, engine, note count, pitch range and lock/mute flags. Read only.",
+            targetSchema({}),
+            parse(R"({"type":"object","required":["revision","candidate","title","key","bpm","meter","ppq","bars","end_tick","seed","counts","tracks"],
+              "properties":{"revision":{"type":"string"},"candidate":{"type":"boolean"},"title":{"type":"string"},
+              "key":{"type":"object","required":["tonic","scale"],"properties":{"tonic":{"type":"string"},"scale":{"type":"string"}}},
+              "bpm":{"type":"number"},"meter":{"type":"object","required":["numerator","denominator"],"properties":{"numerator":{"type":"integer"},"denominator":{"type":"integer"}}},
+              "ppq":{"type":"integer"},"bars":{"type":"integer","minimum":0},"end_tick":{"type":"integer","minimum":0},"seed":{"type":"integer"},
+              "counts":{"type":"object","required":["tracks","sections","chords","motifs","notes","key_changes"],"properties":{"tracks":{"type":"integer"},"sections":{"type":"integer"},"chords":{"type":"integer"},"motifs":{"type":"integer"},"notes":{"type":"integer"},"key_changes":{"type":"integer"}}},
+              "tracks":{"type":"array","items":{"type":"object","required":["name","role","channel","program","engine","notes","low","high","locked","muted"],"properties":{
+                "name":{"type":"string"},"role":{"type":"string"},"channel":{"type":"integer","minimum":1,"maximum":16},"program":{"type":"integer","minimum":0,"maximum":127},
+                "engine":{"type":"string"},"notes":{"type":"integer","minimum":0},"low":{"type":"integer","minimum":-1,"maximum":127},"high":{"type":"integer","minimum":-1,"maximum":127},
+                "locked":{"type":"boolean"},"muted":{"type":"boolean"}}}}}})"),
+            scoreCaps(), SideEffect::ReadOnly, summary);
+    addTool(r, "score.sections", "List score sections",
+            "Lists the sections of an opened project or candidate in score order (label, type, 1-based start bar, bars, energy, "
+            "tension, lock flag), paged. Read only.",
+            targetSchema({{"offset", offset}, {"limit", limitSchema(kListMax, kListDefault)}}),
+            pageOut(R"({"type":"object","required":["index","label","type","start_bar","bars","energy","tension","locked"],"properties":{
+              "index":{"type":"integer","minimum":0},"label":{"type":"string"},"type":{"type":"string"},"start_bar":{"type":"integer","minimum":1},
+              "bars":{"type":"integer","minimum":0},"energy":{"type":"number"},"tension":{"type":"number"},"locked":{"type":"boolean"}}})"),
+            scoreCaps(), SideEffect::ReadOnly, sections);
+    addTool(r, "score.notes", "List the notes of a track",
+            "Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, "
+            "with id, ticks, 1-based bar, tick in bar, pitch, velocity, articulation and lock flag; paged (at most 500 per page). "
+            "Read only.",
+            targetSchema({{"track", stringSchema(1, 64, "track name as in score.summary")}, {"from_bar", barSchema("first bar")},
+                          {"to_bar", barSchema("last bar")}, {"offset", offset}, {"limit", limitSchema(kNotesMax, kNotesDefault)}},
+                         {"track"}),
+            pageOut(R"({"type":"object","required":["id","start","duration","end","bar","tick_in_bar","pitch","velocity","articulation","locked"],"properties":{
+              "id":{"type":"integer","minimum":0},"start":{"type":"integer","minimum":0},"duration":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":0},
+              "bar":{"type":"integer","minimum":1},"tick_in_bar":{"type":"integer","minimum":0},"pitch":{"type":"integer","minimum":0,"maximum":127},
+              "velocity":{"type":"integer","minimum":0,"maximum":127},"articulation":{"type":"string"},"locked":{"type":"boolean"}}})",
+                    {{"track", parse(R"({"type":"string"})")}}),
+            scoreCaps(), SideEffect::ReadOnly, notes);
+    addTool(r, "score.harmony", "List the chord timeline",
+            "Lists the chords of an opened project or candidate in time order (ticks, 1-based bar, symbol, roman numeral, root, "
+            "pitch classes, bass, lock flag), optionally within a 1-based inclusive bar range; paged. Read only.",
+            targetSchema({{"from_bar", barSchema("first bar")}, {"to_bar", barSchema("last bar")}, {"offset", offset},
+                          {"limit", limitSchema(kListMax, kListDefault)}}),
+            pageOut(R"({"type":"object","required":["index","start","duration","bar","symbol","roman","root","pitch_classes","bass","locked"],"properties":{
+              "index":{"type":"integer","minimum":0},"start":{"type":"integer","minimum":0},"duration":{"type":"integer","minimum":0},"bar":{"type":"integer","minimum":1},
+              "symbol":{"type":"string"},"roman":{"type":"string"},"root":{"type":"integer","minimum":0,"maximum":11},
+              "pitch_classes":{"type":"array","items":{"type":"integer","minimum":0,"maximum":11}},"bass":{"type":"integer","minimum":-1,"maximum":11},"locked":{"type":"boolean"}}})"),
+            scoreCaps(), SideEffect::ReadOnly, harmony);
+    addTool(r, "score.motifs", "List motifs and themes",
+            "Lists the motif definitions of the score (id, scale degrees, durations, provenance), paged, and the themes of the MGL "
+            "plan (name, motif pitches, rhythm, development). Read only.",
+            targetSchema({{"offset", offset}, {"limit", limitSchema(kListMax, kListDefault)}}),
+            pageOut(R"({"type":"object","required":["id","degrees","durations","provenance"],"properties":{
+              "id":{"type":"string"},"degrees":{"type":"array","items":{"type":"integer"}},"durations":{"type":"array","items":{"type":"integer","minimum":0}},
+              "provenance":{"type":"string","maxLength":512}}})",
+                    {{"themes", parse(R"({"type":"array","items":{"type":"object","required":["name","motif","rhythm","development","from"],"properties":{
+                        "name":{"type":"string"},"motif":{"type":"array","items":{"type":"string"}},"rhythm":{"type":"array","items":{"type":"string"}},
+                        "development":{"type":"string"},"from":{"type":"string"}}}})")},
+                     {"themes_truncated", parse(R"({"type":"boolean"})")}}),
+            scoreCaps(), SideEffect::ReadOnly, motifs);
+    addTool(r, "engines.search", "Search generator engines",
+            "Searches the registered generator strategies (engines) by case-insensitive text over id, name, category and "
+            "description, by category and by track role, in registry order; paged. Read only.",
+            objectSchema({{"query", stringSchema(1, 64, "text to look for")}, {"category", stringSchema(1, 64, "strategy category, e.g. melody, bass")},
+                          {"role", enumSchema(roleNames(), "track role the strategy serves")}, {"offset", offset},
+                          {"limit", limitSchema(kListMax, kListDefault)}},
+                         {}),
+            pageOut(R"({"type":"object","required":["id","name","version","category","roles","params","description"],"properties":{
+              "id":{"type":"string"},"name":{"type":"string"},"version":{"type":"integer","minimum":1},"category":{"type":"string"},
+              "roles":{"type":"array","items":{"type":"string"}},"params":{"type":"array","items":{"type":"string"}},"description":{"type":"string","maxLength":512}}})"),
+            {"catalog.read"}, SideEffect::ReadOnly, engines);
+    addTool(r, "metrics.catalog", "Browse the metric catalog",
+            "Lists the registered metrics (id, family, category, kind, units, what a higher value means, scope, advisory range) "
+            "in registry order, optionally by family or kind; paged. Metrics describe measurable properties, not quality. Read only.",
+            objectSchema({{"family", stringSchema(1, 64, "metric family, e.g. pitch")},
+                          {"kind", enumSchema({"conformance", "descriptor"}, "metric kind")}, {"offset", offset},
+                          {"limit", limitSchema(kListMax, kListDefault)}},
+                         {}),
+            pageOut(R"({"type":"object","required":["id","family","category","kind","version","baseline","units","direction","scope","target_low","target_high"],"properties":{
+              "id":{"type":"string"},"family":{"type":"string"},"category":{"type":"string"},"kind":{"type":"string"},"version":{"type":"integer"},
+              "baseline":{"type":"boolean"},"units":{"type":"string"},"direction":{"type":"string","maxLength":512},"scope":{"type":"string"},
+              "target_low":{"type":"number"},"target_high":{"type":"number"}}})",
+                    {{"schema_version", parse(R"({"type":"string"})")}}),
+            {"catalog.read"}, SideEffect::ReadOnly, metrics);
+}
+
+}  // namespace mg::mcp
