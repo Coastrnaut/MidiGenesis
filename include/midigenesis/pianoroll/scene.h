@@ -1,0 +1,88 @@
+#pragma once
+// Layered piano roll: immutable musical scene and interval index (MG-407). Qt-free, part of mg_core.
+// The scene is a derived read model of a Composition snapshot: building or querying it never mutates the song,
+// and it is never persisted. A song change produces a new scene.
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+
+namespace mg::roll {
+
+inline constexpr int kMinPitch = 0;
+inline constexpr int kMaxPitch = 127;
+inline constexpr std::size_t kMaxSceneNotes = 2'000'000;
+
+struct NoteItem {
+    StableId noteId = 0;
+    StableId trackId = 0;
+    Tick start = 0;
+    Tick duration = 0;
+    int pitch = 60;
+    int velocity = 90;
+    bool locked = false;  // note lock OR track lock
+    Tick end() const { return start + duration; }
+    bool operator==(const NoteItem&) const = default;
+};
+
+struct TickRange {  // half-open [begin, end)
+    Tick begin = 0;
+    Tick end = 0;
+    bool empty() const { return end <= begin; }
+};
+
+struct PitchRange {  // inclusive
+    int low = kMinPitch;
+    int high = kMaxPitch;
+};
+
+// Static interval index over one track's items: items sorted by (start, pitch, noteId), blocks of kBlock items
+// with their maximum end, and the maximum duration as a lower bound on candidate starts. Queries are exact.
+class IntervalIndex {
+public:
+    static constexpr std::size_t kBlock = 64;
+    void build(const std::vector<NoteItem>& sortedItems);
+    // Appends to `out` the indices (ascending) of items with start < r.end, end > r.begin and pitch in p.
+    // `examined`, when given, receives the number of items whose fields were inspected.
+    void query(const std::vector<NoteItem>& items, TickRange r, PitchRange p, std::vector<std::uint32_t>& out,
+               std::size_t* examined = nullptr) const;
+    Tick maxDuration() const { return maxDuration_; }
+
+private:
+    std::vector<Tick> blockMaxEnd_;
+    Tick maxDuration_ = 0;
+};
+
+struct TrackItems {
+    StableId trackId = 0;
+    bool trackLocked = false;
+    std::vector<NoteItem> items;  // sorted by (start, pitch, noteId): also the draw order (later = on top)
+    IntervalIndex index;
+    void query(TickRange r, PitchRange p, std::vector<std::uint32_t>& out, std::size_t* examined = nullptr) const {
+        index.query(items, r, p, out, examined);
+    }
+};
+
+class Scene {
+public:
+    // Errors: pianoroll.duplicate_track_id, pianoroll.duplicate_note_id, pianoroll.too_many_notes.
+    // Notes with duration <= 0 or pitch outside 0..127 are skipped and counted in rejected().
+    static Result<Scene> build(const Composition& song, std::size_t maxNotes = kMaxSceneNotes);
+
+    const std::vector<TrackItems>& tracks() const { return tracks_; }  // song order
+    const TrackItems* track(StableId trackId) const;
+    const NoteItem* findNote(StableId noteId) const;
+    std::size_t noteCount() const { return noteCount_; }
+    std::size_t rejected() const { return rejected_; }
+    Tick endTick() const { return endTick_; }
+
+private:
+    std::vector<TrackItems> tracks_;
+    std::size_t noteCount_ = 0;
+    std::size_t rejected_ = 0;
+    Tick endTick_ = 0;
+};
+
+}  // namespace mg::roll

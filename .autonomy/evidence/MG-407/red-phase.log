@@ -1,0 +1,27 @@
+﻿MG-407 red phase 2026-11-30T18:17:29.6359425-05:00 base 7d01f242a74860dd81b84d73ae8261ed750c6aea; stub implementations in src/pianoroll/*.cpp and src/gui/pianoroll_raster.cpp; tests written first
+build exit 0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7a892f10ec719927/build/windows-msvc
+    Start 243: test_layered_roll_raster
+    Start 437: core.pianoroll_scene
+1/2 Test #437: core.pianoroll_scene .............***Failed  Required regular expression not found. Regex=[pianoroll_scene_check: OK
+]  0.01 sec
+CHECK failed: s->tracks().size() == 3 (C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a892f10ec719927\tests\core_standalone\pianoroll_scene_check.cpp:90)
+
+2/2 Test #243: test_layered_roll_raster .........***Failed    0.06 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.13 sec
+
+The following tests FAILED:
+	243 - test_layered_roll_raster (Failed)
+	437 - core.pianoroll_scene (Failed)
+ctest : Errors while running CTest
+At line:1 char:879
++ ... ppend $log; ctest --preset windows-msvc-release -j 16 -R "core.pianor ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ctest exit 8

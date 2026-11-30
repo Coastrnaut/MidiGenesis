@@ -1,0 +1,51 @@
+﻿MG-407 verification 2026-11-30T18:19:59.9505182-05:00 (working tree on base 7d01f242a74860dd81b84d73ae8261ed750c6aea); Release + core-only; Debug not built by the agent (owner speed rules: lead gate and CI build Debug)
+== cmake --build --preset windows-msvc-release -j 16
+build exit 0
+== ctest release
+
+    Start 437: core.pianoroll_scene
+437: Test command: 
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a892f10ec719927\build\windows-msvc\Release\pianoroll_scene_check.exe
+1/5 Test #243: test_layered_roll_raster .........   Passed    0.15 sec
+2/5 Test #233: test_studio_prefs ................   Passed    0.09 sec
+437: build: OK
+437: queries: OK (1000 random windows match brute force; worst one-screen examined 604 of 100000)
+437: hits: OK (legacy single-track equivalence over 420000 pixels)
+437: drawlist: OK
+437: pianoroll_scene_check: OK
+4/5 Test #437: core.pianoroll_scene .............   Passed    0.15 sec
+5/5 Test #248: test_studio ......................   Passed    2.01 sec
+The following tests passed:
+	core.pianoroll_scene
+100% tests passed out of 5
+
+
+ctest exit 0
+== cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-debug -j 16
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a7a892f10ec719927/build/windows-msvc-core
+core build exit 0
+
+2/2 Test #239: core.pianoroll_scene .............   Passed    1.31 sec
+100% tests passed out of 2
+
+
+core ctest exit 0
+== git diff --stat main -- src/gui/editors.cpp src/gui/editors.h (expect empty)
+== convergence T018 (injectable scene bound): rebuild Release + core-only, rerun targeted tests
+build exit 0
+
+1/4 Test #243: test_layered_roll_raster .........   Passed    0.08 sec
+2/4 Test #437: core.pianoroll_scene .............   Passed    0.48 sec
+3/4 Test #233: test_studio_prefs ................   Passed    0.06 sec
+4/4 Test #248: test_studio ......................   Passed    2.03 sec
+100% tests passed out of 4
+
+
+ctest exit 0
+core build exit 0
+
+1/1 Test #239: core.pianoroll_scene .............   Passed    1.16 sec
+100% tests passed out of 1
+
+
+core ctest exit 0

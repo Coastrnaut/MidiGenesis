@@ -1,0 +1,209 @@
+// Layered piano roll draw list, execution and recording backend (MG-407). Qt-free.
+#include "midigenesis/pianoroll/drawlist.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <tuple>
+
+namespace mg::roll {
+
+namespace {
+
+bool isBlackKey(int pitch) {
+    const int pc = pitch % 12;
+    return pc == 1 || pc == 3 || pc == 6 || pc == 8 || pc == 10;
+}
+
+class Builder {
+public:
+    explicit Builder(DrawList& dl) : dl_(dl) {}
+
+    std::uint32_t style(const DrawStyle& s) {
+        for (std::uint32_t i = 0; i < dl_.styles.size(); ++i)
+            if (dl_.styles[i] == s) return i;
+        dl_.styles.push_back(s);
+        return std::uint32_t(dl_.styles.size() - 1);
+    }
+
+    DrawBatch& batch(DrawLayer layer, CmdKind kind, const DrawStyle& s) {
+        const std::uint32_t si = style(s);
+        for (std::size_t i = firstOfLayer_; i < dl_.batches.size(); ++i) {
+            DrawBatch& b = dl_.batches[i];
+            if (b.layer == layer && b.kind == kind && b.style == si) return b;
+        }
+        if (dl_.batches.empty() || dl_.batches.back().layer != layer) firstOfLayer_ = dl_.batches.size();
+        DrawBatch b;
+        b.layer = layer;
+        b.kind = kind;
+        b.style = si;
+        dl_.batches.push_back(std::move(b));
+        return dl_.batches.back();
+    }
+
+    // Drops rectangles that do not intersect the viewport, then clips to the guard band.
+    bool rect(DrawLayer layer, const DrawStyle& s, PixelRect r, StableId noteId) {
+        const std::int64_t w = dl_.width, h = dl_.height;
+        if (r.w <= 0 || r.h <= 0 || r.x >= w || r.y >= h || r.x + r.w <= 0 || r.y + r.h <= 0) return false;
+        const std::int64_t x0 = std::max<std::int64_t>(r.x, -kClipGuardPx), y0 = std::max<std::int64_t>(r.y, -kClipGuardPx);
+        const std::int64_t x1 = std::min<std::int64_t>(r.x + r.w, w + kClipGuardPx);
+        const std::int64_t y1 = std::min<std::int64_t>(r.y + r.h, h + kClipGuardPx);
+        batch(layer, CmdKind::Rects, s).rects.push_back(
+            {std::int32_t(x0), std::int32_t(y0), std::int32_t(x1 - x0), std::int32_t(y1 - y0), noteId});
+        return true;
+    }
+
+    void vline(DrawLayer layer, const DrawStyle& s, std::int64_t x) {
+        if (x < 0 || x >= dl_.width) return;
+        batch(layer, CmdKind::Lines, s).lines.push_back({std::int32_t(x), 0, std::int32_t(x), std::int32_t(dl_.height)});
+    }
+
+private:
+    DrawList& dl_;
+    std::size_t firstOfLayer_ = 0;
+};
+
+void grid(Builder& b, const Viewport& vp, const RenderTheme& th, const TimeMap& tm) {
+    const TickRange vis = vp.visibleTicks();
+    const Tick t0 = std::max<Tick>(0, vis.begin);
+    if (vis.end <= t0) return;
+    int bar = tm.tickToBar(t0).bar;
+    const DrawStyle barStyle{th.gridBar, th.gridBar, FillPattern::Solid, Outline::Thin};
+    const DrawStyle beatStyle{th.gridBeat, th.gridBeat, FillPattern::Solid, Outline::Thin};
+    // Bounded: at most width + 2 bars are visited; bars narrower than 2 px are too dense to draw.
+    for (int guard = 0; guard <= vp.width + 2; ++guard, ++bar) {
+        const Tick bt = tm.barToTick(bar);
+        if (bt >= vis.end) break;
+        const Tick len = tm.ticksPerBar(bar);
+        if (len <= 0 || vp.absX(bt + len) - vp.absX(bt) < 2) return;
+        b.vline(DrawLayer::Grid, barStyle, vp.xOfTick(bt));
+        const Tick beat = tm.ticksPerBeat(bar);
+        if (beat > 0 && vp.absX(bt + beat) - vp.absX(bt) >= 6)
+            for (Tick t = bt + beat; t < bt + len && t < vis.end; t += beat) b.vline(DrawLayer::Grid, beatStyle, vp.xOfTick(t));
+    }
+}
+
+std::string hex(Rgba c) {
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "%02x%02x%02x%02x", c.r, c.g, c.b, c.a);
+    return buf;
+}
+
+std::string header(DrawLayer layer, CmdKind kind, const DrawStyle& s, std::size_t n) {
+    char buf[160];
+    std::snprintf(buf, sizeof buf, "L%d K%d fill=%s stroke=%s p%d o%d n=%zu\n", int(layer), int(kind), hex(s.fill).c_str(),
+                  hex(s.stroke).c_str(), int(s.pattern), int(s.outline), n);
+    return buf;
+}
+
+}  // namespace
+
+std::size_t DrawList::commandCount() const {
+    std::size_t n = 0;
+    for (const auto& b : batches) n += b.rects.size() + b.lines.size() + b.texts.size();
+    return n;
+}
+
+std::size_t DrawList::noteRectCount() const {
+    std::size_t n = 0;
+    for (const auto& b : batches)
+        if (b.layer == DrawLayer::Ghost || b.layer == DrawLayer::Active)
+            for (const auto& r : b.rects) n += r.noteId != 0;
+    return n;
+}
+
+std::string DrawList::digest() const {
+    RecordingBackend rec;
+    execute(*this, rec);
+    return rec.log();
+}
+
+DrawList buildDrawList(const Scene& scene, const LayerOrder& order, const Viewport& vp, const RenderTheme& theme,
+                       const TimeMap* timeMap, const std::vector<StableId>& selectedNotes) {
+    DrawList dl;
+    dl.width = std::max(0, vp.width);
+    dl.height = std::max(0, vp.height);
+    Builder b(dl);
+    b.rect(DrawLayer::Background, {theme.background, theme.background, FillPattern::Solid, Outline::None},
+           {0, 0, dl.width, dl.height}, 0);
+    const PitchRange pitches = vp.visiblePitches();
+    const DrawStyle rowStyle{theme.rowAlt, theme.rowAlt, FillPattern::Solid, Outline::None};
+    for (int p = pitches.high; p >= pitches.low; --p)
+        if (isBlackKey(p)) b.rect(DrawLayer::Background, rowStyle, {0, vp.yOfPitch(p), dl.width, vp.rowHeight}, 0);
+    if (timeMap) grid(b, vp, theme, *timeMap);
+
+    std::vector<StableId> sel = selectedNotes;
+    std::sort(sel.begin(), sel.end());
+    std::vector<std::pair<PixelRect, StableId>> selRects;
+    const TickRange ticks = vp.visibleTicks();
+    std::vector<std::uint32_t> idx;
+    auto drawLayer = [&](const LayerView& lv, bool active) {
+        const TrackItems* t = scene.track(lv.trackId);
+        if (!t || !lv.visible || t->items.empty()) return;
+        idx.clear();
+        t->query(ticks, pitches, idx);
+        const Rgba base = theme.trackColor ? theme.trackColor(lv.trackId) : theme.text;
+        DrawStyle st{base, base, FillPattern::Solid, active ? Outline::None : Outline::Thin};
+        if (!active) st.fill.a = theme.ghostAlpha;
+        const DrawLayer layer = active ? DrawLayer::Active : DrawLayer::Ghost;
+        for (std::uint32_t i : idx) {
+            const NoteItem& n = t->items[i];
+            const PixelRect r = vp.noteRect(n);
+            const DrawStyle s = theme.noteStyle ? theme.noteStyle(n, active, st) : st;
+            if (b.rect(layer, s, r, n.noteId) && std::binary_search(sel.begin(), sel.end(), n.noteId))
+                selRects.push_back({r, n.noteId});
+        }
+    };
+    for (const auto& lv : order.layers)
+        if (lv.trackId != order.active) drawLayer(lv, false);
+    if (const LayerView* a = order.active ? order.find(order.active) : nullptr) drawLayer(*a, true);
+    const DrawStyle selStyle{{0, 0, 0, 0}, theme.selection, FillPattern::Solid, Outline::Thick};
+    for (const auto& [r, id] : selRects) b.rect(DrawLayer::Selection, selStyle, r, id);
+    return dl;
+}
+
+void execute(const DrawList& list, RenderBackend& backend) {
+    backend.begin(list.width, list.height);
+    for (const auto& b : list.batches) {
+        const DrawStyle& s = list.styles[b.style];
+        switch (b.kind) {
+            case CmdKind::Rects: backend.rects(b.layer, s, b.rects); break;
+            case CmdKind::Lines: backend.lines(b.layer, s, b.lines); break;
+            case CmdKind::Texts: backend.texts(b.layer, s, b.texts); break;
+        }
+    }
+    backend.end();
+}
+
+void RecordingBackend::begin(int width, int height) {
+    log_ += "begin " + std::to_string(width) + " " + std::to_string(height) + "\n";
+}
+
+void RecordingBackend::rects(DrawLayer layer, const DrawStyle& style, std::span<const RectCmd> cmds) {
+    log_ += header(layer, CmdKind::Rects, style, cmds.size());
+    for (const auto& c : cmds) {
+        char buf[96];
+        std::snprintf(buf, sizeof buf, " r %d %d %d %d %llu\n", c.x, c.y, c.w, c.h, static_cast<unsigned long long>(c.noteId));
+        log_ += buf;
+    }
+    commands_ += cmds.size();
+}
+
+void RecordingBackend::lines(DrawLayer layer, const DrawStyle& style, std::span<const LineCmd> cmds) {
+    log_ += header(layer, CmdKind::Lines, style, cmds.size());
+    for (const auto& c : cmds) {
+        char buf[64];
+        std::snprintf(buf, sizeof buf, " l %d %d %d %d\n", c.x1, c.y1, c.x2, c.y2);
+        log_ += buf;
+    }
+    commands_ += cmds.size();
+}
+
+void RecordingBackend::texts(DrawLayer layer, const DrawStyle& style, std::span<const TextCmd> cmds) {
+    log_ += header(layer, CmdKind::Texts, style, cmds.size());
+    for (const auto& c : cmds) log_ += " t " + std::to_string(c.x) + " " + std::to_string(c.y) + " " + c.text + "\n";
+    commands_ += cmds.size();
+}
+
+void RecordingBackend::end() { log_ += "end\n"; }
+
+}  // namespace mg::roll
