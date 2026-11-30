@@ -196,7 +196,7 @@ std::vector<GenreProfile> newProfiles() {
     v.push_back(make({"chorale", "Chorale", "Four-part homophonic hymn texture: four-bar phrases ending in cadences, contrary outer voices.",
                       60, 84, 72, {2, "major"}, "phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4", "classical", 1,
                       {{T::Chords, "vl_contrary_outer", "choir", 0.0}, {T::Bass, "bi_contrary_to_lead", "cello", 0.0},
-                       {T::Lead, "phrase_sequence_to_cadence", "choir", 0.0}},
+                       {T::Lead, "search_cadence_target", "choir", 0.0}},
                       "straight", 0.0, {0.3, 0.4, 0.2, 10, 0.7}, {"tempo 60-84 BPM", "four-bar phrases with cadences", "one chord per bar, functional"}},
                      "classical", 4, 4, "even quarter-note chords with phrase-end pauses", "functional major harmony, one chord per bar, cadence per phrase", "S048"));
     v.push_back(make({"baroque_fugue", "Fugal texture", "Imitative exposition, florid counterpoint and a walking continuo-style bass between episodes.",
