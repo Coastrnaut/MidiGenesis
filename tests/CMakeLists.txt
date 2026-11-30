@@ -98,6 +98,11 @@ add_test(NAME mcp.print_config_bad_host
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DARGS=--print-config|vscode"
             -DEXPECT_EXIT=2 -DEXPECT_CODE=mcp.hostconfig.bad_host -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_print_config_test.cmake")
 set_tests_properties(mcp.print_config_bad_host PROPERTIES PASS_REGULAR_EXPRESSION "mcp_print_config: OK")
+# MG-200: the committed tool catalog equals the generated one (counts, 0 aliases).
+add_test(NAME mcp.tool_catalog_current
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DDOC=${PROJECT_SOURCE_DIR}/docs/mcp/tool-catalog.md"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_catalog_test.cmake")
+set_tests_properties(mcp.tool_catalog_current PROPERTIES PASS_REGULAR_EXPRESSION "mcp_catalog: OK")
 
 # MG-202+: Qt-free orchestration check (composition state and roles), built and run in every preset.
 add_executable(orchestration_core_check core_standalone/orchestration_check.cpp)

@@ -1,0 +1,45 @@
+# MG-200 red phase (test-first): test_mcp_catalog and the MG-200 mcp_check step written; catalog stubbed (empty), docs/mcp/tool-catalog.md placeholder
+# source revision: b5876bb51562ad16485232a5f04862a4e5d97745 (+ uncommitted MG-200 test files)
+# commands: cmake --build --preset windows-msvc-release -j 16 --target test_mcp_catalog mcp_core_check; test_mcp_catalog.exe; mcp_core_check.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_core.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_mcp.lib
+  test_mcp_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\Release\test_mcp_catalog.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_core.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\src\Release\mg_mcp.lib
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\build\windows-msvc\Release\mcp_core_check.exe
+# build exit code: 0
+********* Start testing of TestMcpCatalog *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestMcpCatalog::initTestCase()
+FAIL!  : TestMcpCatalog::countsMatchRegistry() Compared values are not the same
+   Actual   (c["tool_contracts"].asInt())          : 0
+   Expected (static_cast<std::int64_t>(reg.size())): 70
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_catalog.cpp(42) : failure location
+FAIL!  : TestMcpCatalog::noAliases() 'c["aliases"].isArray()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_catalog.cpp(54) : failure location
+FAIL!  : TestMcpCatalog::variantsAreTheRoleConveniences() Compared values are not the same
+   Actual   (got)   : std::set()
+   Expected (oracle): std::set("generator.arpeggio", "generator.bass", "generator.chords", "generator.drums", "generator.melody")
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_catalog.cpp(67) : failure location
+FAIL!  : TestMcpCatalog::syntheticAliasIsReported() Compared values are not the same
+   Actual   (c["aliases"].size()): 0
+   Expected (std::size_t{1})     : 1
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_catalog.cpp(76) : failure location
+FAIL!  : TestMcpCatalog::strategiesDiscoverableAndDistinct() Compared values are not the same
+   Actual   (c["strategies"]["generator_strategies"].asInt()): 0
+   Expected (total)                                          : 292
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_catalog.cpp(100) : failure location
+FAIL!  : TestMcpCatalog::targetMet() Compared values are not the same
+   Actual   (c["target"]["required"].asInt()): 0
+   Expected (std::int64_t{100})              : 100
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_catalog.cpp(110) : failure location
+FAIL!  : TestMcpCatalog::documentIsCurrent() '!gen.empty()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aaa4b5b3f3248b5cd\tests\unit\test_mcp_catalog.cpp(120) : failure location
+PASS   : TestMcpCatalog::cleanupTestCase()
+Totals: 2 passed, 7 failed, 0 skipped, 0 blacklisted, 36ms
+********* Finished testing of TestMcpCatalog *********
+# test_mcp_catalog exit code: 7
+MG-197 resources/prompts: capabilities announced, 4 resources, guide equals the MGL reference, injected marker escaped
+MG-198 host config: Claude Code/Desktop documents generated, 57 default-grant tools in host form, relative path refused
+MG-199 fuzz/quotas: 70 tools x 8 seeded argument sets, 111 ok, 449 typed errors, 0 failures; quota oracle ok
+# mcp_core_check exit code: 1

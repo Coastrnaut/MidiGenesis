@@ -11,6 +11,7 @@
 #include "../support/mcp_workspace_fixture.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/mcp/catalog.h"
 #include "midigenesis/mcp/host_config.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/protocol.h"
@@ -439,6 +440,20 @@ int stepMg199() {
     return 0;
 }
 
+int stepMg200() {
+    namespace mcp = mg::mcp;
+    const auto reg = mcp::builtinRegistry();
+    const mg::Json c = mcp::toolCatalog(reg);
+    CHECK(c["tool_contracts"].asInt() == static_cast<std::int64_t>(reg.size()));
+    CHECK(c["aliases"].isArray() && c["aliases"].size() == 0);
+    CHECK(c["target"]["met"].asBool() && c["strategies"]["generator_strategies"].asInt() >= mcp::kToolTarget);
+    CHECK(mgtest::readText(std::string(MG_DOCS_DIR) + "/mcp/tool-catalog.md").find("Tool contracts") != std::string::npos);
+    std::printf("MG-200 catalog: %lld tool contracts (%lld distinct operations), 0 aliases, %lld generator strategies (target %d)\n",
+                static_cast<long long>(c["tool_contracts"].asInt()), static_cast<long long>(c["distinct_operations"].asInt()),
+                static_cast<long long>(c["strategies"]["generator_strategies"].asInt()), mcp::kToolTarget);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -461,6 +476,7 @@ int main() {
         if (int rc = stepMg197()) return rc;
         if (int rc = stepMg198()) return rc;
         if (int rc = stepMg199()) return rc;
+        if (int rc = stepMg200()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;

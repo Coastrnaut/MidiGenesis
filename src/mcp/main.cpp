@@ -24,6 +24,7 @@
 #include <unistd.h>
 #endif
 
+#include "midigenesis/mcp/catalog.h"
 #include "midigenesis/mcp/host_config.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
@@ -52,6 +53,7 @@ void usage() {
                  "usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]\n"
                  "       midigenesis_mcp --print-config claude-code|mcp-json|claude-desktop|all [--name NAME] [--exe PATH]\n"
                  "                       [--scope local|project|user] [--root DIR]... [--grant CAP]...\n"
+                 "       midigenesis_mcp --print-catalog\n"
                  "       midigenesis_mcp --version\n"
                  "MCP stdio server (revisions 2026-07-28 and 2025-11-25). Reads JSON-RPC from stdin, writes responses to\n"
                  "stdout, logs to stderr, exits at end of input.\n");
@@ -99,6 +101,10 @@ int main(int argc, char** argv) {
         } else if (a == "--help" || a == "-h") {
             usage();
             return 0;
+        } else if (a == "--print-catalog") {  // MG-200: the generated tool catalog (docs/mcp/tool-catalog.md)
+            const std::string md = mcp::toolCatalogMarkdown(mcp::toolCatalog(mcp::builtinRegistry()));
+            std::fputs(md.c_str(), stdout);
+            return std::fflush(stdout) == 0 ? 0 : 1;
         } else if (a == "--verbose" || a == "-v") {
             options.logLevel = mcp::LogLevel::Debug;
         } else if (a == "--quiet") {
