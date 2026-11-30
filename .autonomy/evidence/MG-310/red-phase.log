@@ -1,0 +1,11 @@
+﻿# MG-310 red phase (glossary absent); source revision e6372543a118af25b01db88145dc710e148ffac8 plus uncommitted MG-309 work; 2026-11-30T17:23:35
+
+$ python -I scripts/ux_glossary_check.py
+ERROR cannot read glossary: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ac0778c3a71955abc\\docs\\round3\\ux\\glossary.md'
+exit 2
+
+$ python -I tests/scripts/test_ux_glossary_check.py
+Ran 15 tests in 0.098s
+
+FAILED (failures=4, errors=11)
+exit 1

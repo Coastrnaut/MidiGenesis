@@ -1,0 +1,318 @@
+{
+  "schema": "midigenesis.final_reconciliation",
+  "version": 1,
+  "revision": "e248f8f4596a12e9c99b6fee21baaf967aaa47f6",
+  "result": "complete",
+  "plan_count": 301,
+  "ledger_count": 301,
+  "spec_dirs": {
+    "round1": 136,
+    "round2": 165
+  },
+  "states": {
+    "blocked": 2,
+    "pass": 299
+  },
+  "not_passed": [
+    {
+      "id": "MG-010",
+      "name": "Withdrawn feature",
+      "state": "blocked",
+      "spec_dir": null
+    },
+    {
+      "id": "MG-135",
+      "name": "Release candidate",
+      "state": "blocked",
+      "spec_dir": null
+    }
+  ],
+  "evidence": {
+    "passed": 299,
+    "checks_verified": 2157,
+    "logs_verified": 241,
+    "real_passes": 8,
+    "round1_outside_history": 131,
+    "round1_revisions_outside_history": 15
+  },
+  "real_validation": [
+    {
+      "id": "MG-063",
+      "scope": "real local Qwen run",
+      "state": "pass",
+      "kinds": [
+        "real-model"
+      ],
+      "note": "Real local Qwen planning run recorded under MG-128 (qwen/qwen3.8-27b via LM Studio, 2026-11-30)."
+    },
+    {
+      "id": "MG-070",
+      "scope": "real Text2midi inference",
+      "state": "not_applicable",
+      "kinds": [],
+      "note": "Neural model inference is out of scope since round 2 (MG-138); owner retired this sub-gate on 2026-11-30."
+    },
+    {
+      "id": "MG-071",
+      "scope": "real MIDI-LLM inference",
+      "state": "not_applicable",
+      "kinds": [],
+      "note": "Neural model inference is out of scope since round 2 (MG-138); owner retired this sub-gate on 2026-11-30."
+    },
+    {
+      "id": "MG-072",
+      "scope": "real MIDI-GPT inference",
+      "state": "not_applicable",
+      "kinds": [],
+      "note": "Neural model inference is out of scope since round 2 (MG-138); owner retired this sub-gate on 2026-11-30."
+    },
+    {
+      "id": "MG-073",
+      "scope": "real anticipatory model inference",
+      "state": "not_applicable",
+      "kinds": [],
+      "note": "Neural model inference is out of scope since round 2 (MG-138); owner retired this sub-gate on 2026-11-30."
+    },
+    {
+      "id": "MG-074",
+      "scope": "real Magenta audio preview",
+      "state": "not_applicable",
+      "kinds": [],
+      "note": "Neural model inference is out of scope since round 2 (MG-138); owner retired this sub-gate on 2026-11-30."
+    },
+    {
+      "id": "MG-075",
+      "scope": "installed native backend benchmark",
+      "state": "not_applicable",
+      "kinds": [],
+      "note": "Neural inference backends are out of scope since round 2 (MG-138); owner retired this sub-gate on 2026-11-30."
+    },
+    {
+      "id": "MG-092",
+      "scope": "real rendered audio comparison",
+      "state": "pending",
+      "kinds": [],
+      "note": "Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed"
+    },
+    {
+      "id": "MG-093",
+      "scope": "human blind listening",
+      "state": "not_applicable",
+      "kinds": [],
+      "note": "Owner decision 2026-11-30: no study with human participants will be run; not required."
+    },
+    {
+      "id": "MG-098",
+      "scope": "approved SoundFont + FluidSynth",
+      "state": "pass",
+      "kinds": [
+        "real-integration"
+      ],
+      "note": "Owner-approved FluidSynth + free GM SoundFont (FluidR3_GM), user-installed, not bundled: real renders of 3 pieces, non-silent, hashes recorded (via MG-294). Listening quality and speaker check remain human-only."
+    },
+    {
+      "id": "MG-099",
+      "scope": "real audio device smoke",
+      "state": "pending",
+      "kinds": [
+        "real-audio-device"
+      ],
+      "note": "Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending"
+    },
+    {
+      "id": "MG-104",
+      "scope": "observed DAW imports",
+      "state": "blocked",
+      "kinds": [],
+      "note": "No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending"
+    },
+    {
+      "id": "MG-119",
+      "scope": "manual accessibility review",
+      "state": "not_applicable",
+      "kinds": [],
+      "note": "Owner decision 2026-11-30: the manual accessibility walkthrough is not required; automated accessibility checks remain."
+    },
+    {
+      "id": "MG-123",
+      "scope": "clean Windows VM launch",
+      "state": "pending",
+      "kinds": [],
+      "note": "Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action)."
+    },
+    {
+      "id": "MG-127",
+      "scope": "human listening review",
+      "state": "pending",
+      "kinds": [],
+      "note": "Human listening review not performed."
+    },
+    {
+      "id": "MG-128",
+      "scope": "real model hybrid run",
+      "state": "pass",
+      "kinds": [
+        "real-model"
+      ],
+      "note": "Owner-approved local run; loopback only; no reasoning text stored."
+    },
+    {
+      "id": "MG-129",
+      "scope": "real overnight campaign",
+      "state": "pending",
+      "kinds": [],
+      "note": "Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed."
+    },
+    {
+      "id": "MG-130",
+      "scope": "real VisualCore/projectM integration",
+      "state": "pass",
+      "kinds": [
+        "real-integration"
+      ],
+      "note": "Observed real projectM 4.1.8 integration on the development host (1758/1758 frames, real_projectm CTest 2/2, via MG-296). VisualCore not available on this host: that part not performed. No visual-quality claim."
+    },
+    {
+      "id": "MG-135",
+      "scope": "clean machine install",
+      "state": "pending",
+      "kinds": [],
+      "note": ""
+    },
+    {
+      "id": "MG-142",
+      "scope": "real CI and MusicXML validation",
+      "state": "blocked",
+      "kinds": [
+        "ci+xsd"
+      ],
+      "note": "Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made."
+    },
+    {
+      "id": "MG-181",
+      "scope": "real Claude and local Qwen run",
+      "state": "pass",
+      "kinds": [
+        "real-model"
+      ],
+      "note": "One owner-approved run: Claude Opus 5.5 (3 calls: model listing, plan, one repair; accepted after repair) and local Qwen qwen/qwen3.8-27b (accepted first try); no key material in evidence."
+    },
+    {
+      "id": "MG-201",
+      "scope": "real Claude MCP client session",
+      "state": "pass",
+      "kinds": [
+        "real-model"
+      ],
+      "note": "Real Claude Code 2.1.312 client (owner's signed-in account) drove midigenesis_mcp over stdio on 2026-11-30: open session, list 9 projects, open, score summary, metrics catalog, close; read-only."
+    },
+    {
+      "id": "MG-285",
+      "scope": "human blind listening",
+      "state": "not_applicable",
+      "kinds": [],
+      "note": "Owner decision 2026-11-30: no study with human participants will be run; the study package and analysis remain available."
+    },
+    {
+      "id": "MG-286",
+      "scope": "real model and human comparison",
+      "state": "pending",
+      "kinds": [],
+      "note": "Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181."
+    },
+    {
+      "id": "MG-287",
+      "scope": "human metric validation",
+      "state": "not_applicable",
+      "kinds": [],
+      "note": "Owner decision 2026-11-30: no human ratings will be collected; human-metric correlation is not required. No-human validity evidence remains."
+    },
+    {
+      "id": "MG-294",
+      "scope": "real speaker and approved instrument validation",
+      "state": "pending",
+      "kinds": [],
+      "note": "Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session)."
+    },
+    {
+      "id": "MG-295",
+      "scope": "actual DAW import",
+      "state": "pending",
+      "kinds": [],
+      "note": "Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md)."
+    },
+    {
+      "id": "MG-296",
+      "scope": "real VisualCore/projectM integration",
+      "state": "pass",
+      "kinds": [
+        "real-integration"
+      ],
+      "note": "Same observed projectM run as MG-130; VisualCore not performed; no visual-quality claim."
+    },
+    {
+      "id": "MG-298",
+      "scope": "real authorized Claude smoke",
+      "state": "pass",
+      "kinds": [
+        "real-model"
+      ],
+      "note": "Actual authorized smoke = MG-181 owner-approved run (Claude Opus 5.5 remote, accepted after one repair; local Qwen accepted first); classified real by the MG-298 classifier; mocks classified separately."
+    },
+    {
+      "id": "MG-299",
+      "scope": "clean Windows VM",
+      "state": "pending",
+      "kinds": [],
+      "note": "Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step)."
+    }
+  ],
+  "blocked": [
+    {
+      "id": "MG-010",
+      "name": "Withdrawn feature",
+      "blocker": "Withdrawn by owner decision."
+    },
+    {
+      "id": "MG-135",
+      "name": "Release candidate",
+      "blocker": "Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)."
+    }
+  ],
+  "tags": [],
+  "release_hold": "Release hold: no tag, no release and no publication without the owner's separate authorization. Owner decision OD-4 (2026-11-30): hold. MG-135 (release candidate) stays blocked until the owner authorizes a release; this tool never creates tags, releases or uploads.",
+  "quality_claim": "This is a technical reconciliation of identifiers, evidence and history. It makes no claim about musical quality; a complete result is not a listening verdict.",
+  "out_of_scope": {
+    "ids": "MG-302..MG-581",
+    "count": 280,
+    "note": "out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation",
+    "states": {
+      "pending": 280
+    }
+  },
+  "history": {
+    "revision": "e248f8f4596a12e9c99b6fee21baaf967aaa47f6",
+    "commits": 204,
+    "attribution_findings": 0,
+    "wording_findings": 0
+  },
+  "errors": [],
+  "next_actions": [
+    "Lead: after any ledger change run `python -I scripts/final_reconcile.py write`, commit the report and confirm `check` passes.",
+    "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
+    "Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending",
+    "Owner: MG-104 real-validation sub-gate 'observed DAW imports' is blocked: No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending",
+    "Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).",
+    "Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.",
+    "Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.",
+    "Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason",
+    "Owner: MG-142 real-validation sub-gate 'real CI and MusicXML validation' is blocked: Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made.",
+    "Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.",
+    "Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).",
+    "Owner: MG-295 real-validation sub-gate 'actual DAW import' is pending: Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md).",
+    "Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step).",
+    "Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)",
+    "Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.",
+    "Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly."
+  ]
+}

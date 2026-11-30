@@ -1,0 +1,11 @@
+﻿# MG-313 red phase (no catalog yet); base revision e6372543a118af25b01db88145dc710e148ffac8 plus uncommitted MG-309..312 work; 2026-11-30T17:41:28
+
+$ python -I scripts/ux_trust_check.py check
+ERROR cannot read trust-language inputs: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-ac0778c3a71955abc\\docs\\round3\\ux\\messages.json'
+exit 2
+
+$ python -I tests/scripts/test_ux_trust_check.py
+Ran 23 tests in 0.371s
+
+FAILED (failures=1, errors=22)
+exit 1

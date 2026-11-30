@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" data-collapsed="">
+<title>Conceptual wireframe — not built UI: Recovery (1920x1080)</title>
+<desc>Recovery at 1920x1080: After a crash: last saved revision, interrupted and uncertain tasks, safe choices; nothing is sent automatically.</desc>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="0" y="0" width="1920" height="56" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<g class="header-item" data-item="song">
+<rect x="8" y="10" width="448" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Untitled song · Version: Unnamed version</text>
+</g>
+<g class="header-item" data-item="revision">
+<rect x="464" y="10" width="201" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="474" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Revision 41 · 22:07</text>
+</g>
+<g class="header-item" data-item="save">
+<rect x="673" y="10" width="163" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<path d="M683 28 l5 6 l10 -12" fill="none" stroke="#1F1F1F" stroke-width="2"/>
+<text x="705" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Saved</text>
+</g>
+<g class="header-item" data-item="state">
+<rect x="844" y="10" width="163" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="854" y="21" width="12" height="12" rx="0" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="874" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Accepted</text>
+</g>
+<g class="header-item" data-item="tasks">
+<rect x="1015" y="10" width="315" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1025" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Tasks: 1 interrupted · 1 uncertain</text>
+</g>
+<g class="header-item" data-item="transport">
+<rect x="1338" y="10" width="258" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1348" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Play  Stop  Loop  17:1</text>
+</g>
+<g class="header-item" data-item="tempo">
+<rect x="1604" y="10" width="296" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1614" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">96 BPM · A minor · 4/4</text>
+</g>
+<rect x="0" y="56" width="1920" height="36" rx="0" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="8" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="68" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Compose Ctrl+1</text>
+<rect x="136" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="196" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Edit Ctrl+2</text>
+<rect x="264" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="324" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Arrange Ctrl+3</text>
+<rect x="392" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="452" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Analyze Ctrl+4</text>
+<rect x="520" y="60" width="120" height="28" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="580" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="middle">History Ctrl+5</text>
+<rect x="1500" y="60" width="200" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1510" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#4D4D4D" text-anchor="start">Search commands (Ctrl+K)</text>
+<rect x="1708" y="60" width="204" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1718" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Level: AI-first (Ctrl+Shift+L)</text>
+<rect x="1520" y="92" width="400" height="960" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="1528" y="100" width="384" height="944" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1538" y="120" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Last saved revisions</text>
+<rect x="1538" y="130" width="364" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="1544" y="144" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Revision 41 · 22:07</text>
+<rect x="1538" y="152" width="364" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="1544" y="166" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Revision 40 · 22:05</text>
+<g class="banner" data-id="banner">
+<rect x="8" y="100" width="1504" height="76" rx="2" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="3"/>
+<path d="M22 130 l10 -18 l10 18 z" fill="none" stroke="#1F1F1F" stroke-width="2"/>
+<text x="52" y="122" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">The studio closed unexpectedly. Your song is safe at revision 41.</text>
+<text x="52" y="140" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Not saved: one note drag in progress at the crash.</text>
+<text x="52" y="158" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">What to do: inspect the tasks below, then resume or restore.</text>
+</g>
+<rect x="8" y="184" width="1504" height="780" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="204" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Unfinished tasks</text>
+<rect x="18" y="214" width="1484" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="228" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Drums verse · interrupted · safe to resume</text>
+<rect x="18" y="236" width="1484" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="250" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Bass chorus · uncertain: the request may have reached Claude</text>
+<rect x="8" y="972" width="373" height="32" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="16" y="993" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Inspect</text>
+<rect x="385" y="972" width="373" height="32" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="393" y="993" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Resume</text>
+<rect x="762" y="972" width="373" height="32" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="770" y="993" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Restore as new song</text>
+<rect x="1139" y="972" width="373" height="32" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1147" y="993" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Export</text>
+<rect x="8" y="1012" width="750" height="32" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="16" y="1033" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Retry (may cost again)</text>
+<rect x="762" y="1012" width="750" height="32" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="770" y="1033" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Discard</text>
+<rect x="0" y="1052" width="1920" height="28" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="10" y="1071" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start" id="conceptual-label">Conceptual wireframe — not built UI · Recovery · 1920x1080 · MG-311</text>
+<g class="callout" data-n="1" data-target="banner">
+<circle cx="22" cy="102" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="106" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+</g>
+<g class="callout" data-n="2" data-target="tasks">
+<circle cx="22" cy="186" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="190" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+</g>
+<g class="callout" data-n="3" data-target="uncertain">
+<circle cx="22" cy="1014" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="1018" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+</g>
+<g class="callout" data-n="4" data-target="choices">
+<circle cx="22" cy="974" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="978" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+</g>
+<g class="callout" data-n="5" data-target="revisions">
+<circle cx="1542" cy="102" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1542" y="106" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+</g>
+<g class="callout" data-n="6" data-target="hdr-save">
+<circle cx="687" cy="12" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="687" y="16" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+</g>
+<g id="annotations">
+<rect x="680" y="806" width="560" height="238" rx="2" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1" fill-opacity="0.96"/>
+<text x="692" y="826" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1F1F1F" text-anchor="start">Annotations (interactions)</text>
+<text class="annotation" data-n="1" data-target="banner" data-capability="dialog:recovery" x="692" y="846" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="692" dy="0">1. Read what is safe and what is not saved → Nothing is sent automatically on</tspan>
+<tspan x="692" dy="18">reopen [dialog:recovery]</tspan>
+</text>
+<text class="annotation" data-n="2" data-target="tasks" data-capability="new:recovery-browser" x="692" y="882" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="692" dy="0">2. Inspect each unfinished task → Interrupted tasks can resume; uncertain tasks</tspan>
+<tspan x="692" dy="18">need your choice [new:recovery-browser]</tspan>
+</text>
+<text class="annotation" data-n="3" data-target="uncertain" data-capability="new:uncertain-choice" x="692" y="918" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="692" dy="0">3. Choose retry or discard for the uncertain task → Retry asks for consent</tspan>
+<tspan x="692" dy="18">again and may cost again; discard keeps everything else [new:uncertain-choice]</tspan>
+</text>
+<text class="annotation" data-n="4" data-target="choices" data-capability="new:restore" x="692" y="954" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="692" dy="0">4. Restore as new song or export → Creates a new revision or a new song folder;</tspan>
+<tspan x="692" dy="18">the original is never overwritten; no destructive default [new:restore]</tspan>
+</text>
+<text class="annotation" data-n="5" data-target="revisions" data-capability="new:revision-graph" x="692" y="990" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="692" dy="0">5. Open an earlier saved revision → Read-only preview [new:revision-graph]</tspan>
+</text>
+<text class="annotation" data-n="6" data-target="hdr-save" data-capability="actionSave" x="692" y="1008" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="692" dy="0">6. Check the save state after recovery → Saved refers to revision 41</tspan>
+<tspan x="692" dy="18">[actionSave]</tspan>
+</text>
+</g>
+</svg>

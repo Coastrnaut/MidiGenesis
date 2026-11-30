@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" data-collapsed="sound,backend">
+<title>Conceptual wireframe — not built UI: Arrange workspace (1280x720)</title>
+<desc>Arrange workspace at 1280x720: Shape sections on the timeline above the roll; choose instruments and preview sound.</desc>
+<rect x="0" y="0" width="1280" height="720" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="0" y="0" width="1280" height="56" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<g class="header-item" data-item="song">
+<rect x="8" y="10" width="295" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Untitled song · Version: Unnamed version</text>
+</g>
+<g class="header-item" data-item="revision">
+<rect x="311" y="10" width="131" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="321" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Revision 42 · 10:14</text>
+</g>
+<g class="header-item" data-item="save">
+<rect x="450" y="10" width="105" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<path d="M460 28 l5 6 l10 -12" fill="none" stroke="#1F1F1F" stroke-width="2"/>
+<text x="482" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Saved</text>
+</g>
+<g class="header-item" data-item="state">
+<rect x="563" y="10" width="105" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="573" y="21" width="12" height="12" rx="0" fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1"/>
+<text x="593" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Accepted</text>
+</g>
+<g class="header-item" data-item="tasks">
+<rect x="676" y="10" width="206" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="686" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Tasks: 0 queued · 0 running</text>
+</g>
+<g class="header-item" data-item="transport">
+<rect x="890" y="10" width="168" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="900" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Play  Stop  Loop  17:1</text>
+</g>
+<g class="header-item" data-item="tempo">
+<rect x="1066" y="10" width="194" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1076" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">96 BPM · A minor · 4/4</text>
+</g>
+<rect x="0" y="56" width="1280" height="36" rx="0" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="8" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="68" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Compose Ctrl+1</text>
+<rect x="136" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="196" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Edit Ctrl+2</text>
+<rect x="264" y="60" width="120" height="28" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="324" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="middle">Arrange Ctrl+3</text>
+<rect x="392" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="452" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">Analyze Ctrl+4</text>
+<rect x="520" y="60" width="120" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="580" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="middle">History Ctrl+5</text>
+<rect x="860" y="60" width="200" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="870" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#4D4D4D" text-anchor="start">Search commands (Ctrl+K)</text>
+<rect x="1068" y="60" width="204" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1078" y="79" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Level: Professional (Ctrl+Shift+L)</text>
+<rect x="0" y="92" width="200" height="564" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="8" y="100" width="184" height="548" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="120" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Tracks</text>
+<rect x="18" y="130" width="164" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="144" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">1 Melody</text>
+<rect x="18" y="152" width="164" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="166" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">2 Bass</text>
+<rect x="18" y="174" width="164" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="188" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">3 Drums</text>
+<rect x="18" y="196" width="164" height="18" rx="2" fill="#EFEFEF" stroke="#EFEFEF" stroke-width="1"/>
+<text x="24" y="210" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">4 Pads</text>
+<rect x="960" y="92" width="320" height="564" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="968" y="100" width="304" height="548" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="978" y="120" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Section inspector</text>
+<text x="978" y="140" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#4D4D4D" text-anchor="start">Chorus · bars 17-24 · 4/4 · A minor</text>
+<rect x="208" y="100" width="744" height="270" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="218" y="120" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Arrangement timeline</text>
+<rect x="218" y="130" width="114" height="226" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="224" y="148" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Intro</text>
+<rect x="338" y="130" width="114" height="226" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="344" y="148" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Verse</text>
+<rect x="458" y="130" width="114" height="226" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="464" y="148" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Chorus</text>
+<rect x="578" y="130" width="114" height="226" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="584" y="148" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Verse</text>
+<rect x="698" y="130" width="114" height="226" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="704" y="148" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Chorus</text>
+<rect x="818" y="130" width="114" height="226" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="824" y="148" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Outro</text>
+<rect x="208" y="378" width="744" height="270" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="218" y="398" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Piano roll for the selected section</text>
+<line x1="248" y1="410" x2="944" y2="410" stroke="#EFEFEF"/>
+<line x1="248" y1="426" x2="944" y2="426" stroke="#EFEFEF"/>
+<line x1="248" y1="442" x2="944" y2="442" stroke="#EFEFEF"/>
+<line x1="248" y1="458" x2="944" y2="458" stroke="#EFEFEF"/>
+<line x1="248" y1="474" x2="944" y2="474" stroke="#EFEFEF"/>
+<line x1="248" y1="490" x2="944" y2="490" stroke="#EFEFEF"/>
+<line x1="248" y1="506" x2="944" y2="506" stroke="#EFEFEF"/>
+<line x1="248" y1="522" x2="944" y2="522" stroke="#EFEFEF"/>
+<line x1="248" y1="538" x2="944" y2="538" stroke="#EFEFEF"/>
+<line x1="248" y1="554" x2="944" y2="554" stroke="#EFEFEF"/>
+<line x1="248" y1="570" x2="944" y2="570" stroke="#EFEFEF"/>
+<line x1="248" y1="586" x2="944" y2="586" stroke="#EFEFEF"/>
+<line x1="248" y1="602" x2="944" y2="602" stroke="#EFEFEF"/>
+<line x1="248" y1="618" x2="944" y2="618" stroke="#EFEFEF"/>
+<rect x="216" y="410" width="28" height="216" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="270" y="606" width="40" height="10" rx="1" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="319" y="510" width="40" height="10" rx="1" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="368" y="414" width="40" height="10" rx="1" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="417" y="526" width="40" height="10" rx="1" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="466" y="430" width="40" height="10" rx="1" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="515" y="542" width="40" height="10" rx="1" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="564" y="446" width="40" height="10" rx="1" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="613" y="558" width="40" height="10" rx="1" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="662" y="462" width="40" height="10" rx="1" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="711" y="574" width="40" height="10" rx="1" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="760" y="478" width="40" height="10" rx="1" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="809" y="590" width="40" height="10" rx="1" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="858" y="494" width="40" height="10" rx="1" fill="#6B6B6B" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="0" y="656" width="1280" height="36" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<rect x="4" y="660" width="632" height="28" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="12" y="679" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Sound</text>
+<rect x="640" y="660" width="632" height="28" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="648" y="679" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Audio</text>
+<rect x="0" y="692" width="1280" height="28" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="10" y="711" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start" id="conceptual-label">Conceptual wireframe — not built UI · Arrange workspace · 1280x720 · MG-311</text>
+<g class="callout" data-n="1" data-target="timeline">
+<circle cx="222" cy="102" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="222" y="106" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+</g>
+<g class="callout" data-n="2" data-target="section">
+<circle cx="982" cy="102" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="982" y="106" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+</g>
+<g class="callout" data-n="3" data-target="sound">
+<circle cx="18" cy="662" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="18" y="666" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+</g>
+<g class="callout" data-n="4" data-target="backend">
+<circle cx="654" cy="662" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="654" y="666" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+</g>
+<g class="callout" data-n="5" data-target="hdr-save">
+<circle cx="464" cy="12" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="464" y="16" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+</g>
+<g class="callout" data-n="6" data-target="hdr-transport">
+<circle cx="904" cy="12" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="904" y="16" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+</g>
+<g id="annotations">
+<rect x="735" y="446" width="537" height="238" rx="2" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1" fill-opacity="0.96"/>
+<text x="747" y="466" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1F1F1F" text-anchor="start">Annotations (interactions)</text>
+<text class="annotation" data-n="1" data-target="timeline" data-capability="timeline" x="747" y="486" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">1. Drag section edges or press Ctrl+D to duplicate a section → One undo</tspan>
+<tspan x="747" dy="18">step; locked tracks stay unchanged [timeline]</tspan>
+</text>
+<text class="annotation" data-n="2" data-target="section" data-capability="new:section-inspector" x="747" y="522" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">2. Edit tempo, key or meter of the section → Header tempo, key and meter</tspan>
+<tspan x="747" dy="18">follow the playhead [new:section-inspector]</tspan>
+</text>
+<text class="annotation" data-n="3" data-target="sound" data-capability="instrumentPreviewDock" x="747" y="558" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">3. Choose a General MIDI program and preview → Preview never changes the</tspan>
+<tspan x="747" dy="18">song until Apply [instrumentPreviewDock]</tspan>
+</text>
+<text class="annotation" data-n="4" data-target="backend" data-capability="soundFontApprove" x="747" y="594" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">4. Set the optional SoundFont backend → Needs a recorded approval; nothing</tspan>
+<tspan x="747" dy="18">is downloaded [soundFontApprove]</tspan>
+</text>
+<text class="annotation" data-n="5" data-target="hdr-save" data-capability="actionSave" x="747" y="630" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">5. Check the save state → Saved appears only after commit [actionSave]</tspan>
+</text>
+<text class="annotation" data-n="6" data-target="hdr-transport" data-capability="actionPlay" x="747" y="648" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="747" dy="0">6. Loop the selected section → Loop region shown on the timeline</tspan>
+<tspan x="747" dy="18">[actionPlay]</tspan>
+</text>
+</g>
+</svg>

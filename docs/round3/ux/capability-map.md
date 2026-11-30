@@ -1,0 +1,287 @@
+# Studio 2.0 capability map (MG-309)
+
+Status: design artifact, not built UI. Every named action, dock and control of the current studio (source tree at
+the Round 3 baseline, `src/gui/*.cpp`) has exactly one row giving its future workspace, presentation level and a
+discovery path. Companion document: [information-architecture.md](information-architecture.md).
+
+Checker: `python -I scripts/ux_capability_check.py` (CTest `ux.capability_map`) extracts named objects with
+`scripts/ux_gui_inventory.py` and fails on any orphan (object without a row), stale row, duplicate, invalid field or
+Professional-only row without an AI-first route. Negative self-test: `tests/scripts/test_ux_capability_check.py`.
+
+Field rules (contract: specs/309-mg-309-information-architecture/contracts/capability-map-format.md):
+
+- Workspace: Compose, Edit, Arrange, Analyze, History, or Global (header, transport, menus, settings and provider
+  surfaces reachable from every workspace).
+- Level: AI-first (shown in the default level), Professional (shown only in the professional level; must name a View
+  menu, menu, level switch, command search or shortcut route), Both.
+- Steps: design target for the number of user actions from the default AI-first level, 0..3 (0 = always visible or
+  shown automatically when relevant). Targets, not measured performance.
+- Notes: `alias of` marks a capability that exists twice today; the primary row is the target home.
+
+Cross-reference hooks:
+
+- MG-302 (baseline UX inventory, produced concurrently): when `docs/round3/ux/*inventory*.json` is merged, the
+  checker also requires every `objectName` in it to be mapped. Until then it prints "MG-302 cross-check: skipped".
+- MG-303 (task analysis): verify discovery paths against the journey flows when merged; duplicated provider controls
+  flagged below are input for consolidation.
+- Unnamed child widgets (labels, layout containers, unnamed buttons inside panels) are covered by their parent panel
+  row and by the MG-302 inventory.
+
+## Duplicates found in the current studio
+
+The Models dock and the Provider studio both offer: request and token limits, key-file path and load, account list
+and switch, and provider status. The Provider studio is the target home; the Models dock rows are marked
+`alias of`. No capability is removed; consolidation is a later implementation decision with its own tests.
+
+## Capability table
+
+| Object | Kind | Current location | Workspace | Level | Discovery path | Steps | Notes |
+|---|---|---|---|---|---|---|---|
+| `MidiGenesisMainWindow` | window | Main window | Global | Both | Always open; hosts header, workspace tabs and transport | 0 | Shell; layout saved per workspace and level (S383) |
+| `actionAbout` | action | Help > About | Global | Both | Help menu > About | 2 |  |
+| `actionCompose` | action | Generate > Compose (Ctrl+G) | Compose | Both | Compose workspace > Create song, or Ctrl+G | 1 | Opens the composition wizard dialog |
+| `actionComposerWorkbench` | action | View > Composer workbench | Compose | Both | View menu > Composer workbench, or Compose workspace (default panel) | 1 |  |
+| `actionExportBundle` | action | File > Export bundle | Global | Both | File menu > Export > Production bundle; AI-first Export step | 2 |  |
+| `actionExportProductionMidi` | action | File > Export production MIDI | Global | Both | File menu > Export > Production MIDI; AI-first Export step | 2 |  |
+| `actionExtensions` | action | Tools > Extensions | Global | Professional | Tools menu > Extensions; command search | 2 | Opens the extensions dialog |
+| `actionGenerateExtension` | action | Tools > Generate into selected track (extension) | Compose | Professional | Tools menu > Generate with extension; command search | 2 |  |
+| `actionInstrumentPreview` | action | View > Instrument preview | Arrange | Both | View menu > Instrument preview, or Arrange workspace > Sound | 2 |  |
+| `actionMakeVariations` | action | Generate > Make variations | Compose | Both | Compose workspace > Alternatives > Make alternative; command search | 2 |  |
+| `actionNew` | action | File > New (Ctrl+N) | Global | Both | Header song menu > New song, or Ctrl+N | 1 | Today New replaces the song as one undoable step and detaches the file path without a prompt; review for MG-302/MG-313 |
+| `actionOpen` | action | File > Open (Ctrl+O) | Global | Both | Header song menu > Open, or Ctrl+O | 1 |  |
+| `actionPlay` | action | Transport > Play/Pause (Space) | Global | Both | Header transport Play button or Space | 0 | Common transport |
+| `actionQuit` | action | File > Quit (platform Quit key; none on Windows) | Global | Both | File menu > Quit; window close (Alt+F4) | 1 | Unsaved-changes dialog guards it |
+| `actionRedo` | action | Edit > Redo (Ctrl+Y) | History | Both | Edit menu or Ctrl+Y from any workspace | 1 |  |
+| `actionReducedMotion` | action | View > Reduce motion | Global | Both | View menu > Reduce motion; Settings > Appearance | 2 |  |
+| `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
+| `actionSave` | action | File > Save (Ctrl+S) | Global | Both | Header save-state control, File menu or Ctrl+S | 1 | Header shows saved/saving/failed (MG-313 labels) |
+| `actionSaveLayout` | action | View > Save layout | Global | Professional | View menu > Save layout | 1 | Per workspace and level |
+| `actionStop` | action | Transport > Stop (.) | Global | Both | Header transport Stop button or period key | 0 | Common transport |
+| `actionThemeDark` | action | View > Dark theme | Global | Both | View menu > Theme > Dark; Settings > Appearance | 2 |  |
+| `actionThemeHighContrast` | action | View > High contrast | Global | Both | View menu > Theme > High contrast; Settings > Appearance | 2 |  |
+| `actionThemeLight` | action | View > Light theme | Global | Both | View menu > Theme > Light; Settings > Appearance | 2 | Tokens from MG-312 |
+| `actionUndo` | action | Edit > Undo (Ctrl+Z) | History | Both | Edit menu or Ctrl+Z from any workspace; History workspace lists steps | 1 | Shared undo stack across workspaces |
+| `dockChords` | dock | Right dock 'Chords' | Edit | Professional | Edit workspace > right inspector > Chords; View menu > Chords | 2 |  |
+| `dockComposerSession` | dock | Right dock 'Composer session' | Compose | Both | Compose workspace > Session panel (AI-first progress view) | 1 |  |
+| `dockComposerWorkbench` | dock | Right dock 'Composer workbench' | Compose | Both | Compose workspace (default panel); View menu > Composer workbench | 1 |  |
+| `dockEvaluation` | dock | Bottom dock 'Evaluation' | Analyze | Professional | Analyze workspace > Evaluation tab; View menu > Evaluation | 2 |  |
+| `dockGenerators` | dock | Right dock 'Generators' | Compose | Professional | Compose workspace > Generators; View menu > Generators; command search | 2 | Preserves the full strategy catalog |
+| `dockJobs` | dock | Bottom dock 'Jobs' | Global | Both | Header task status > open task list; View menu > Tasks | 1 | Shows actual task counts and states |
+| `dockLibrary` | dock | Right dock 'Library' | History | Both | History workspace > Library; File menu > Library | 2 | Rebuildable index, not a second master |
+| `dockMgl` | dock | Right dock 'MGL plan' | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 2 | Unsaved editor text is distinct from the stored plan |
+| `dockModels` | dock | Right dock 'Models' | Global | Both | Header provider status > Providers and models; View menu > Providers | 2 | Never opened automatically; opening it sends nothing |
+| `dockProviderStudio` | dock | Right dock 'Provider studio' | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 2 | Consent, budgets, retention; never contacts a provider by itself |
+| `dockQuality` | dock | Bottom dock 'Quality' | Analyze | Both | Analyze workspace (default panel); AI-first Review step | 1 | Symbolic metrics, reported separately from taste and listening |
+| `dockTracks` | dock | Left dock 'Tracks' | Edit | Both | Edit and Arrange workspaces, left region (always visible in Professional); AI-first track summary | 1 | Track visibility independent of mute/solo/lock (AutoCreator section 4) |
+| `dockVariations` | dock | Bottom dock 'Variations' | Compose | Both | Compose workspace > Alternatives panel | 1 |  |
+| `instrumentPreviewDock` | dock | Bottom dock 'Instrument preview' | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
+| `accountEmail` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `accountKey` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Credential entry; never stored in the song or exports |
+| `accountNotice` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `activeAccount` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `addAnthropicProvider` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `addCustomProvider` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `addLocalProfile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `apiKeyField` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Credential entry; never stored in the song or exports |
+| `apiKeyStatus` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `backendApply` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
+| `backendStatus` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
+| `barEstimate` | control | Composition wizard | Compose | Both | Compose workspace > Create song > length estimate | 1 |  |
+| `chordEditor` | control | Chords dock content | Edit | Professional | Edit workspace right inspector > Chords; View menu > Chords | 2 |  |
+| `claudeAccounts` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioAccounts`; consolidate in the Provider studio (flag for MG-302/303) |
+| `claudeWorkspaceId` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `composerSessionPanel` | control | Composer session dock content | Compose | Both | Compose workspace > Session panel | 1 |  |
+| `composerWorkbench` | control | Composer workbench dock content | Compose | Both | Compose workspace > Workbench | 1 |  |
+| `compositionWizard` | control | Dialog from Generate > Compose | Compose | Both | Compose workspace > Create song (Ctrl+G) | 1 | AI-first brief form |
+| `consentAllow` | control | Consent dialog (modal, before a request) | Global | Both | Appears before any provider request; also Provider studio > Consent | 0 |  |
+| `consentDeny` | control | Consent dialog (modal, before a request) | Global | Both | Appears before any provider request; also Provider studio > Consent | 0 | Deny never falls back to another provider |
+| `consentDialog` | control | Consent dialog (modal, before a request) | Global | Both | Appears before any provider request; also Provider studio > Consent | 0 |  |
+| `consentPersistent` | control | Consent dialog (modal, before a request) | Global | Both | Appears before any provider request; also Provider studio > Consent | 0 |  |
+| `consentSession` | control | Consent dialog (modal, before a request) | Global | Both | Appears before any provider request; also Provider studio > Consent | 0 |  |
+| `consentSummary` | control | Consent dialog (modal, before a request) | Global | Both | Appears before any provider request; also Provider studio > Consent | 0 |  |
+| `customProviderHost` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `customProviderPort` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `evaluationExportCsv` | control | Evaluation dock | Analyze | Professional | Analyze workspace > Evaluation tab > Export CSV; View menu > Evaluation | 3 |  |
+| `evaluationExportJson` | control | Evaluation dock | Analyze | Professional | Analyze workspace > Evaluation tab > Export JSON; View menu > Evaluation | 3 |  |
+| `evaluationPanel` | control | Evaluation dock content | Analyze | Professional | Analyze workspace > Evaluation tab; View menu > Evaluation | 2 |  |
+| `evaluationPlot` | control | Evaluation dock | Analyze | Professional | Analyze workspace > Evaluation tab; View menu > Evaluation | 2 |  |
+| `evaluationRefresh` | control | Evaluation dock | Analyze | Professional | Analyze workspace > Evaluation tab > Refresh; View menu > Evaluation | 3 |  |
+| `extensionDisable` | control | Extensions dialog | Global | Professional | Tools menu > Extensions; command search | 3 |  |
+| `extensionEnable` | control | Extensions dialog | Global | Professional | Tools menu > Extensions; command search | 3 | Extensions disabled by default |
+| `extensionMessage` | control | Extensions dialog | Global | Professional | Tools menu > Extensions; command search | 3 |  |
+| `extensionRescan` | control | Extensions dialog | Global | Professional | Tools menu > Extensions; command search | 3 |  |
+| `extensionsDialog` | control | Extensions dialog | Global | Professional | Tools menu > Extensions; command search | 2 |  |
+| `extensionsTable` | control | Extensions dialog | Global | Professional | Tools menu > Extensions; command search | 3 |  |
+| `fluidLibraryBrowse` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
+| `fluidLibraryPath` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
+| `generatorApply` | control | Generators dock (Alt+A) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Apply (Alt+A), one undo step | 3 |  |
+| `generatorBars` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Bars | 3 |  |
+| `generatorBrowser` | control | Generators dock content | Compose | Professional | Compose workspace > Generators; View menu > Generators | 2 |  |
+| `generatorCategory` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Category | 3 |  |
+| `generatorCompare` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > A/B comparison | 3 |  |
+| `generatorDetails` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Details | 3 |  |
+| `generatorExport` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Export preview | 3 |  |
+| `generatorIncludeDisabled` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > IncludeDisabled | 3 |  |
+| `generatorKeepA` | control | Generators dock (Alt+K) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Keep as A (Alt+K) | 3 |  |
+| `generatorKeepB` | control | Generators dock (Alt+B) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Keep as B (Alt+B) | 3 |  |
+| `generatorParams` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Params | 3 |  |
+| `generatorPinSeed` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > PinSeed | 3 |  |
+| `generatorPreview` | control | Generators dock (Alt+P) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Preview (Alt+P) | 3 | Preview never changes the song |
+| `generatorPreviewRole` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > PreviewRole | 3 |  |
+| `generatorResetParams` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > ResetParams | 3 |  |
+| `generatorRole` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Role | 3 |  |
+| `generatorSearch` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Search | 3 |  |
+| `generatorSeed` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Seed | 3 |  |
+| `generatorSeedPolicy` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > SeedPolicy | 3 |  |
+| `generatorStartBar` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > StartBar | 3 |  |
+| `generatorStatus` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Status | 3 |  |
+| `generatorTable` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Table | 3 |  |
+| `generatorTarget` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Target | 3 |  |
+| `jobManager` | control | Jobs dock content | Global | Both | Header task status > task list | 1 |  |
+| `keyFilePath` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioKeyFilePath`; consolidate in the Provider studio (flag for MG-302/303) |
+| `keyFileStatus` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `libraryOpen` | control | Library dock | History | Both | History workspace > Library > Open; File menu > Library | 3 |  |
+| `libraryPanel` | control | Library dock content | History | Both | History workspace > Library; File menu > Library | 2 |  |
+| `llmTestResult` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `loadKeyFile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioLoadKeyFile`; consolidate in the Provider studio (flag for MG-302/303) |
+| `localLlmModel` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `localProfileHost` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `localProfilePort` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `localProfiles` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `mglApply` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 | Apply is one undo step and respects locks |
+| `mglCheck` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglComplete` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglDiagnostics` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglEditor` | control | MGL plan dock content | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 2 |  |
+| `mglFormat` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglPreview` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglPreviewButton` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglSeed` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglStatus` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mglText` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `modelManager` | control | Models dock content | Global | Both | Header provider status > Providers and models; View menu > Providers | 2 |  |
+| `networkMode` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `pianoRoll` | control | Central splitter, bottom | Edit | Both | Edit workspace centre (default); AI-first Review opens it read-only | 1 | Becomes the layered multi-track roll in later features |
+| `planWithLocalLlm` | control | Composition wizard | Compose | Both | Compose workspace > Create song > Plan with local model option | 2 | Disabled with a reason when no approved local endpoint |
+| `previewApplyProgram` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
+| `previewMode` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
+| `previewPlay` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
+| `previewProgram` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
+| `previewStop` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
+| `previewTrack` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
+| `providerAllowlist` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `providerCapabilities` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `providerEndpoint` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `providerKind` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `providerMaxRequests` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioMaxRequests`; consolidate in the Provider studio (flag for MG-302/303) |
+| `providerMaxTokens` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioMaxTokens`; consolidate in the Provider studio (flag for MG-302/303) |
+| `providerModel` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `providerStatus` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioStatus`; consolidate in the Provider studio (flag for MG-302/303) |
+| `providerStreaming` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `providerStudio` | control | Provider studio dock content | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 2 |  |
+| `providerTimeout` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `qualityDashboard` | control | Quality dock content | Analyze | Both | Analyze workspace (default) | 1 |  |
+| `removeApiKey` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `removeLocalProfile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `removeProvider` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `saveAccountToCredentialManager` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `saveAccountToKeyFile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `saveApiKey` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `sessionApprove` | control | Composer session dock | Compose | Both | Compose workspace > Session panel > Review | 2 | Approval required for every change in guided mode |
+| `sessionBudget` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 | Actual usage; unknown costs labelled unknown |
+| `sessionCancel` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionDuration` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionFindings` | control | Composer session dock | Compose | Both | Compose workspace > Session panel > Review | 2 | Approval required for every change in guided mode |
+| `sessionGenre` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionLog` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionMaxSteps` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionPlan` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionProposals` | control | Composer session dock | Compose | Both | Compose workspace > Session panel > Review | 2 | Approval required for every change in guided mode |
+| `sessionProviderCalls` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionReject` | control | Composer session dock | Compose | Both | Compose workspace > Session panel > Review | 2 | Approval required for every change in guided mode |
+| `sessionSeed` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionStartBrief` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionStartPlan` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionStatus` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionUseProvider` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 | Off by default; consent dialog before any request |
+| `soundFontApprove` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
+| `soundFontApprover` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
+| `soundFontBrowse` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
+| `soundFontLicense` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
+| `soundFontPath` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | Optional FluidSynth/SoundFont with recorded approval |
+| `stopUsingKeyFile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `studioAccounts` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
+| `studioApplyPrices` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioCheck` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Explicit user action; the only control here that may contact a provider |
+| `studioConsent` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioCost` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Estimate labelled as estimate; unknown usage labelled unknown |
+| `studioCredentials` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioCurrency` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioDeleteTranscripts` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioInputPrice` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioKeyFilePath` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
+| `studioLastCheck` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioLoadKeyFile` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
+| `studioMaxCost` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioMaxRequests` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
+| `studioMaxTokens` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
+| `studioMode` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioOutputPrice` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioPriceModel` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioRetention` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioRetentionNote` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioRevoke` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioRevokeAll` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioShareTitle` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioShareTracks` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioStatus` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
+| `studioSwitchAccount` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
+| `studioTranscriptNote` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `switchAccount` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioSwitchAccount`; consolidate in the Provider studio (flag for MG-302/303) |
+| `testLlmConnection` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Only explicit user action contacts the local endpoint |
+| `timeline` | control | Central splitter, top | Arrange | Professional | Arrange workspace centre (default); level switch to Professional (Ctrl+Shift+L) | 1 | Arrangement timeline above the piano roll |
+| `trackPanel` | control | Tracks dock content | Edit | Both | Edit workspace left region | 1 |  |
+| `variationBrowser` | control | Variations dock content | Compose | Both | Compose workspace > Alternatives panel | 1 |  |
+| `wbApprove` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 | Compare is read-only until approval; approval is one undo step |
+| `wbAuditionCandidate` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 |  |
+| `wbAuditionCurrent` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 |  |
+| `wbCompare` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 |  |
+| `wbCompareView` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 | Compare is read-only until approval; approval is one undo step |
+| `wbDiagnostics` | control | Composer workbench, Plan tab | Compose | Professional | Compose workspace > Workbench > Plan > Load MGL; View menu > Composer workbench | 3 |  |
+| `wbGenerate` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 |  |
+| `wbLoadPlan` | control | Composer workbench, Plan tab | Compose | Professional | Compose workspace > Workbench > Plan > Load MGL; View menu > Composer workbench | 3 |  |
+| `wbOps` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbPlanInput` | control | Composer workbench, Plan tab | Compose | Professional | Compose workspace > Workbench > Plan > Load MGL; View menu > Composer workbench | 3 |  |
+| `wbPlanOutline` | control | Composer workbench, Plan tab | Compose | Both | Compose workspace > Workbench > Plan | 2 | Shows the stored plan, not unsaved editor text |
+| `wbPlanView` | control | Composer workbench, Plan tab | Compose | Both | Compose workspace > Workbench > Plan | 2 | Shows the stored plan, not unsaved editor text |
+| `wbProposals` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 |  |
+| `wbRemoveOp` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbRevise` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbReviseBar` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbReviseChords` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbReviseMute` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbReviseOp` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbReviseProgram` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbReviseSeed` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbReviseTranspose` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbReviseVelocity` | control | Composer workbench, Proposals tab, revise group | Compose | Professional | Compose workspace > Workbench > Proposals > Revise; View menu > Composer workbench | 3 |  |
+| `wbRoles` | control | Composer workbench, Tools/Roles tabs | Analyze | Professional | Analyze workspace > Tools and roles; View menu > Composer workbench | 3 | Read-only reference of musical tools and 20 role profiles |
+| `wbSeed` | control | Composer workbench, Plan tab | Compose | Professional | Compose workspace > Workbench > Plan > Load MGL; View menu > Composer workbench | 3 |  |
+| `wbStatus` | control | Composer workbench | Compose | Both | Compose workspace > Workbench | 1 |  |
+| `wbTabs` | control | Composer workbench | Compose | Both | Compose workspace > Workbench | 1 |  |
+| `wbToolFilter` | control | Composer workbench, Tools/Roles tabs | Analyze | Professional | Analyze workspace > Tools and roles; View menu > Composer workbench | 3 | Read-only reference of musical tools and 20 role profiles |
+| `wbTools` | control | Composer workbench, Tools/Roles tabs | Analyze | Professional | Analyze workspace > Tools and roles; View menu > Composer workbench | 3 | Read-only reference of musical tools and 20 role profiles |
+| `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
+| `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
+| `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |
+| `dialog:export-folder` | dialog | Export folder choosers | Global | Both | File menu > Export | 2 |  |
+| `dialog:unsaved-changes` | dialog | Message box on close | Global | Both | Shown when the window closes with unsaved work | 0 | Copy replaced by MG-313 recovery language |
+| `dialog:recovery` | dialog | Message box on start when a journal exists | History | Both | Shown on start; later the recovery browser in History | 0 | MG-311 recovery wireframe |
+| `dialog:about` | dialog | Help > About message box | Global | Both | Help menu > About | 2 |  |
+| `menu:file` | menu | Menu bar | Global | Both | Menu bar or Alt+F | 1 |  |
+| `menu:edit` | menu | Menu bar | Global | Both | Menu bar or Alt+E | 1 |  |
+| `menu:generate` | menu | Menu bar | Compose | Both | Menu bar or Alt+G | 1 | Entries also in the Compose workspace |
+| `menu:tools` | menu | Menu bar | Global | Both | Menu bar or Alt+T | 1 |  |
+| `menu:transport` | menu | Menu bar | Global | Both | Menu bar; header transport | 1 |  |
+| `menu:view` | menu | Menu bar | Global | Both | Menu bar or Alt+V | 1 | Lists every panel: the AI-first route to Professional panels |
+| `menu:help` | menu | Menu bar | Global | Both | Menu bar or Alt+H | 1 |  |

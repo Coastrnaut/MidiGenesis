@@ -1,0 +1,11 @@
+﻿# MG-312 verification 2026-11-30T17:50:14; base revision e6372543a118af25b01db88145dc710e148ffac8 plus this feature's uncommitted work; Python 3.12 checkers; ctest --preset windows-msvc-release -R "^design\.tokens" (no native build: design/doc-only feature per lead speed rule 2026-11-30)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac0778c3a71955abc/build/windows-msvc
+    Start 289: design.tokens_negative
+    Start 288: design.tokens
+1/2 Test #288: design.tokens ....................   Passed    0.08 sec
+2/2 Test #289: design.tokens_negative ...........   Passed    1.31 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.34 sec
+ctest exit 0

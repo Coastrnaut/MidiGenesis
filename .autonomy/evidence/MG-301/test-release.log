@@ -1,0 +1,19 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a075d02b55462b8f2/build/windows-msvc
+    Start 254: governance.ledger_validator
+1/7 Test #254: governance.ledger_validator ...........   Passed    2.83 sec
+    Start 258: governance.baseline_integrity
+    Start 259: governance.active_scope_negative
+    Start 260: governance.active_scope
+    Start 269: governance.owner_review
+    Start 274: governance.final_reconcile_negative
+    Start 275: governance.final_reconcile
+2/7 Test #269: governance.owner_review ...............   Passed    0.08 sec
+3/7 Test #258: governance.baseline_integrity .........   Passed    0.18 sec
+4/7 Test #260: governance.active_scope ...............   Passed    0.27 sec
+5/7 Test #259: governance.active_scope_negative ......   Passed    0.62 sec
+6/7 Test #275: governance.final_reconcile ............   Passed    1.11 sec
+7/7 Test #274: governance.final_reconcile_negative ...   Passed   34.47 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =  37.39 sec

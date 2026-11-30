@@ -19,16 +19,16 @@ DEFAULT_MD = ROOT / "docs" / "research" / "source-register.md"
 MIN_SOURCES = 40
 ACTIVE = [f"MG-{n:03d}" for n in range(137, 302)]
 ACTIVE_SET = set(ACTIVE)
-# Round 3 (MG-302..MG-581): sources may inform these features and the feature map may list them, but round-3
-# coverage is not required by this round-2 register check.
-ROUND3 = {f"MG-{n:03d}" for n in range(302, 582)}
-KNOWN_SET = ACTIVE_SET | ROUND3
+# Round 3 (MG-302..MG-581): sources may inform these features and the feature map may list them; coverage of
+# every Round 3 feature is not required here (Round 3 notes live in docs/round3/research/).
+ROUND3 = [f"MG-{n:03d}" for n in range(302, 582)]
+ALLOWED_SET = ACTIVE_SET | set(ROUND3)
 REQUIRED = ("id", "category", "title", "authors", "year", "venue", "doi", "url", "access_date",
             "verification_level", "verified_via", "claim", "locator", "limitations",
             "provenance_license", "decision")
 CATEGORIES = {"theory", "cognition", "rhythm", "mir-features", "evaluation", "algorithmic",
               "math-stochastic", "orchestration", "api-spec", "protocol", "format-spec",
-              "legal-license", "security"}
+              "legal-license", "security", "hci", "accessibility", "design-system"}
 LEVELS = {"full text", "abstract", "official page", "publisher page", "bibliographic record"}
 FORBIDDEN = ("cleared for use", "does not infringe", "non-infringing")
 RATIONALE_PREFIX = "No external source needed:"
@@ -93,7 +93,7 @@ def check(data):
             errs.append(f"ERROR {sid}.informs: must be a non-empty list")
             inf = []
         for fid in inf:
-            if fid not in KNOWN_SET:
+            if fid not in ALLOWED_SET:
                 errs.append(f"ERROR {sid}.informs: unknown feature id {fid} (allowed MG-137..MG-581)")
         informs_of[s.get("id")] = set(inf)
         for f, v in s.items():
@@ -112,9 +112,9 @@ def check(data):
         errs.append("ERROR feature_map: must be an object")
         fmap = {}
     for fid in fmap:
-        if fid not in KNOWN_SET:
+        if fid not in ALLOWED_SET:
             errs.append(f"ERROR feature_map.{fid}: unknown feature id (allowed MG-137..MG-581)")
-    for fid in ACTIVE + sorted(ROUND3 & set(fmap)):
+    for fid in ACTIVE + [f for f in ROUND3 if f in fmap]:
         e = fmap.get(fid)
         if not isinstance(e, dict):
             errs.append(f"ERROR feature_map.{fid}: not covered")
@@ -125,19 +125,20 @@ def check(data):
                 errs.append(f"ERROR feature_map.{fid}: references missing source {x}")
             elif fid not in informs_of[x]:
                 errs.append(f"ERROR feature_map.{fid}: {x} listed but its informs list lacks {fid} (inconsistent)")
+        active = fid in ACTIVE_SET
         if srcs:
-            by_source += 1
+            by_source += active
         elif isinstance(e.get("rationale"), str) and e["rationale"].startswith(RATIONALE_PREFIX) \
                 and len(e["rationale"]) > len(RATIONALE_PREFIX) + 5:
-            by_rationale += 1
+            by_rationale += active
         else:
             errs.append(f"ERROR feature_map.{fid}: needs sources or a rationale starting '{RATIONALE_PREFIX}'")
     for sid, inf in informs_of.items():
-        for fid in sorted(inf & KNOWN_SET):
+        for fid in sorted(inf & ALLOWED_SET):
             e = fmap.get(fid)
-            if fid in ROUND3 and not isinstance(e, dict):
+            if fid not in ACTIVE_SET and not isinstance(e, dict):
                 errs.append(f"ERROR {sid}.informs: {fid} has no feature_map entry (inconsistent)")
-            if isinstance(e, dict) and sid not in (e.get("sources") or []):
+            elif isinstance(e, dict) and sid not in (e.get("sources") or []):
                 errs.append(f"ERROR {sid}.informs: {fid} not listing {sid} in feature_map (inconsistent)")
 
     exc = data.get("excluded", [])
