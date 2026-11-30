@@ -2761,6 +2761,69 @@
         "MG-285",
         "MG-286"
       ]
+    },
+    {
+      "id": "S117",
+      "category": "evaluation",
+      "title": "The Proof and Measurement of Association between Two Things",
+      "authors": "C. Spearman",
+      "year": "1904",
+      "venue": "The American Journal of Psychology 15(1):72-101",
+      "doi": "10.2307/1412159",
+      "url": "https://doi.org/10.2307/1412159",
+      "access_date": "2026-11-30",
+      "verification_level": "bibliographic record",
+      "verified_via": "https://api.crossref.org/works/10.2307/1412159",
+      "claim": "Introduces correlation of ranks as a measure of association; standard attribution of the rank correlation coefficient (rho).",
+      "locator": "Crossref record (title, author, volume, issue, first page); article text not read",
+      "limitations": "Bibliographic record only; rho is computed in its standard modern form (Pearson correlation of mid-ranks) and checked by an independent oracle; says nothing about music or listeners.",
+      "provenance_license": "JSTOR / University of Illinois Press; cited, not reproduced; own implementation.",
+      "decision": "MG-287 reports Spearman rho between metric values and rater-combined ratings (blocked until owner-run ratings exist; synthetic verification only).",
+      "informs": [
+        "MG-287"
+      ]
+    },
+    {
+      "id": "S118",
+      "category": "evaluation",
+      "title": "A New Measure of Rank Correlation",
+      "authors": "M. G. Kendall",
+      "year": "1938",
+      "venue": "Biometrika 30(1-2):81-93",
+      "doi": "10.1093/biomet/30.1-2.81",
+      "url": "https://doi.org/10.1093/biomet/30.1-2.81",
+      "access_date": "2026-11-30",
+      "verification_level": "bibliographic record",
+      "verified_via": "https://api.crossref.org/works/10.1093/biomet/30.1-2.81",
+      "claim": "Introduces the tau rank correlation based on concordant and discordant pairs; standard attribution.",
+      "locator": "Crossref record (title, author, volume, issue, pages); article text not read",
+      "limitations": "Bibliographic record only; the tie-corrected tau-b form used here is a later standard extension stated from common usage and checked by an independent pair-counting oracle.",
+      "provenance_license": "Biometrika / Oxford University Press; cited, not reproduced; own implementation.",
+      "decision": "MG-287 reports Kendall tau-b next to Spearman rho for metric-versus-human correlation and uses pairwise rank agreement for the rank-stability check.",
+      "informs": [
+        "MG-287"
+      ]
+    },
+    {
+      "id": "S119",
+      "category": "evaluation",
+      "title": "Construct validity in psychological tests",
+      "authors": "Lee J. Cronbach; Paul E. Meehl",
+      "year": "1955",
+      "venue": "Psychological Bulletin 52(4):281-302",
+      "doi": "10.1037/h0040957",
+      "url": "https://doi.org/10.1037/h0040957",
+      "access_date": "2026-11-30",
+      "verification_level": "bibliographic record",
+      "verified_via": "https://api.crossref.org/works/10.1037/h0040957",
+      "claim": "Develops construct validity: a measure is supported by the network of predicted relations it satisfies, including group differences predicted in advance; standard attribution.",
+      "locator": "Crossref record (title, authors, volume, issue, pages); article text not read",
+      "limitations": "Bibliographic record only; used as general methodological framing for known-groups and invariance checks stated before the run; the checks here use constructed music fixtures and cannot establish validity with respect to listeners.",
+      "provenance_license": "American Psychological Association copyright; cited, not reproduced.",
+      "decision": "MG-287 states expectations (invariance, direction under a seeded degradation) before running, reports failures, and keeps human-correlation validity blocked until owner-run ratings exist.",
+      "informs": [
+        "MG-287"
+      ]
     }
   ],
   "feature_map": {
@@ -3784,7 +3847,10 @@
         "S040",
         "S042",
         "S087",
-        "S115"
+        "S115",
+        "S117",
+        "S118",
+        "S119"
       ]
     },
     "MG-288": {

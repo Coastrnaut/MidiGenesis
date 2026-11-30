@@ -6,6 +6,7 @@
 #include <string>
 
 #include "midigenesis/analysis/human_study.h"
+#include "midigenesis/analysis/metric_validity.h"
 #include "midigenesis/analysis/paired_stats.h"
 #include "midigenesis/evolution/comparative_benchmark.h"
 
@@ -43,6 +44,15 @@ int main() {
     CHECK(mg::bench::generateArm("A0", {"Q1", "A calm test piece in C major", std::nullopt, std::nullopt}, 7, cfg, &cell).ok());
     CHECK(cell.status == "ok" && cell.midiSha256.size() == 64 && cell.outcomes.size() == 5);
     CHECK(mg::bench::blockedArms().size() == 4);
+    // MG-287: rank correlation, reliability and one known-groups contrast (constructed data, not ratings)
+    CHECK(std::abs(*mg::validity::spearman({1, 2, 3, 4, 5}, {2, 1, 4, 3, 5}) - 0.8) < 1e-12);
+    CHECK(std::abs(*mg::validity::kendallTauB({1, 2, 3, 4, 5}, {2, 1, 4, 3, 5}) - 0.6) < 1e-12);
+    CHECK(!mg::validity::spearman({1, 1, 1}, {1, 2, 3}));
+    using V = std::vector<std::optional<double>>;
+    CHECK(*mg::validity::krippendorffAlpha({V{1, 2, 3, 4}, V{1, 2, 3, 4}}, mg::validity::Level::Interval) == 1.0);
+    auto refs = mg::analysis::syntheticCalibrationSet();
+    refs.resize(2);
+    CHECK(mg::validity::knownGroups(refs, 1).size() == mg::validity::studiedMetrics().size());
     std::printf("evaluation_check: OK\n");
     return 0;
 }
