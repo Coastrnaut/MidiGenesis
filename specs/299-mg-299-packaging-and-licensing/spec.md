@@ -159,3 +159,27 @@ it verified without an evidence file fails the check.
 - No network access in this pass: sources that could not be read offline are recorded as limitations, not as verified.
 - The real staged package may be produced locally from the Release build for evidence; it is never published.
 - The local Qwen model and LM Studio are user-supplied; their license is recorded from the owner's statement and upstream claims and is not verified offline.
+
+## Amendment: Owner decisions 2026-11-30
+
+The owner decided the open decisions in chat on 2026-11-30 (record:
+`.autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md`). No further approval is implied.
+
+- **OD-1 written offer** (DC-05 verified): the notices carry a written offer for the complete corresponding source of
+  the exact Qt and FFmpeg versions shipped, valid for at least three years from the last distribution of the binary,
+  to any third party, at no more than the cost of physically performing distribution, requested by an issue in the
+  project's GitHub repository; no e-mail or postal address. Counsel review is still advised before public release.
+- **OD-2 verify, then ship** (DC-06 verified): checked against Microsoft's Visual Studio 2026 distributable-code page
+  (S200) and the byte-identical provenance of the shipped CRT DLLs.
+- **OD-3** (no owner choice; reversible default): compared; the component listing is complete but the component
+  copyright notices and license texts are not shipped, so DC-15 stays open with the gap recorded.
+- **OD-4 hold** (DC-18 `on-hold`): no tag, no release, no publication; revisit after MG-301, the clean install
+  (DC-17) and OD-1/OD-2.
+- **OD-5 name as a tested example** (DC-19 verified): user docs name `qwen/qwen3.8-27b` in LM Studio as tested, with
+  the license stated on the official model card (S201) and a link; any OpenAI-compatible local server works.
+
+Requirement changes: **FR-A01** the claim status set adds `on-hold` (needs `owner_decision`, `decided` and
+`revisit`); every taken owner decision carries a `decided` date and is listed under "Decided owner decisions" in the
+review. **FR-A02** with OD-1 decided, the notices must contain the section "Written offer for corresponding source
+(Qt and FFmpeg)" with each element above, and must contain no e-mail address. SC-001 now counts five allowed
+classes; the "no network" assumption is superseded for exactly the two read-only page fetches above.

@@ -20,7 +20,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-130 verified sources; 139 features mapped to sources and
+132 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -1062,7 +1062,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-139, MG-144, MG-169, MG-170, MG-298
 
 
-### Legal and licence sources (3)
+### Legal and licence sources (9)
 
 **S064** OEIS Foundation Inc. (living document). *The OEIS End-User License Agreement*. oeis.org. No DOI; <https://oeis.org/wiki/The_OEIS_End-User_License_Agreement>. Accessed 2026-11-30; verification: official page (https://oeis.org/wiki/The_OEIS_End-User_License_Agreement).
 
@@ -1127,6 +1127,22 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: The URL is derived from LM Studio's local folder naming and was not fetched; the model card and its Apache-2.0 statement (the owner's statement) were not read in this offline pass.
 - Provenance / licence: Model weights user-installed outside the repository; not committed, shipped or downloaded by MidiGenesis; only metadata keys were read.
 - Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.
+- Informs: MG-299
+
+**S200** Microsoft Corporation (2025). *Visual Studio Redistribution: Distributable Code Files for Visual Studio 2026 and later*. Microsoft Learn, Visual Studio release documentation (page dated 2025-11-11). No DOI; <https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution>. Accessed 2026-11-30; verification: official page (One read-only fetch of the official page on 2026-11-30 (owner decision OD-2: verify, then ship); the page is the Distributable List / REDIST.TXT referenced by the Visual Studio 2026 license terms that the installed Redist.txt (S170) points to).
+
+- Claim (Section 'Distributable Code Files for Visual Studio 2026 and later', subsection 'Visual C++ Runtime Files'): For licensed Visual Studio Enterprise, Professional, Community and Build Tools users, the Visual C++ Runtime Files entry allows copying and distributing with a program any file within [VisualStudioFolder]\VC\redist and its subfolders, unmodified, except the debug_nonredist and onecore\debug_nonredist folders; pre-release or preview files are excluded.
+- Limitations / opposing findings: Living page (re-verify at each release); it lists folders rather than individual DLL names, so coverage of the shipped files rests on their provenance: all 8 shipped CRT DLLs are byte-identical to VC\Redist\MSVC\14.51.36231\x64\Microsoft.VC145.CRT (.autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log). Distribution stays subject to the Visual Studio license terms the owner accepted; license facts, not legal advice.
+- Provenance / licence: Microsoft documentation, cited and paraphrased, not copied.
+- Decision: Mark the VC++ runtime claim DC-06 verified (owner decision OD-2, 2026-11-30: verify, then ship) and keep deploying the unmodified CRT DLLs app-locally.
+- Informs: MG-299
+
+**S201** Qwen team (2026). *Qwen3.8-27B model card (Hugging Face repository Qwen/Qwen3.8-27B)*. Hugging Face model repository Qwen/Qwen3.8-27B. No DOI; <https://huggingface.co/Qwen/Qwen3.8-27B>. Accessed 2026-11-30; verification: official page (One read-only fetch of the official model card on 2026-11-30 (owner decision OD-5: name as a tested example); the repository exists and its card header states the license).
+
+- Claim (Model card header (License field) and the 'Browse Quantizations' link): The official Qwen3.8-27B model card states the license apache-2.0 in its header metadata; it points to quantized variants usable in llama.cpp, Ollama or LM Studio.
+- Limitations / opposing findings: Living page; the card shows no LICENSE file link or update date in the extracted content. The license applies to the upstream weights; the LM Studio community GGUF build used on the development host carries no license metadata (S172). MidiGenesis neither ships nor downloads any model; license facts, not legal advice.
+- Provenance / licence: Model card cited and paraphrased; no weights or card text committed.
+- Decision: Name qwen/qwen3.8-27b in LM Studio as a tested example (MG-128/MG-181) with the license as stated on this card and a link (DC-19, OD-5 decided 2026-11-30).
 - Informs: MG-299
 
 
@@ -1453,7 +1469,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 | MG-296 | S122, S123 |
 | MG-297 | No external source needed: offline release regression reruns the project's own test suites. |
 | MG-298 | S066, S069, S071, S076, S078, S083, S084 |
-| MG-299 | S045, S064, S073, S075, S079, S082, S170, S171, S172 |
+| MG-299 | S045, S064, S073, S075, S079, S082, S170, S171, S172, S200, S201 |
 | MG-300 | No external source needed: documentation and samples are original project material (no copied songs). |
 | MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |
 
