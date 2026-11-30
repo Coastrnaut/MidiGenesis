@@ -1,0 +1,344 @@
+// MG-178 local OpenAI-compatible server (LM Studio and similar): model discovery, large-model settings, optional
+// token, and the remote-backend policy. Everything runs against 127.0.0.1 mock servers, an in-memory credential
+// store and injected resolvers: no LM Studio installation, no model, no remote connection. Model ids below are
+// synthetic test strings; a mock reply is never a real model result (the real run is MG-181).
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QTcpServer>
+#include <QtTest>
+
+#include <map>
+
+#include <QElapsedTimer>
+
+#include "../support/mock_http_server.h"
+#include "midigenesis/ai/resilience.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/localserver.h"
+
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::qt;
+using mgtest::MockHttpServer;
+
+namespace {
+const char* kToken = "lmstudio-token-test-0000000";
+const QByteArray kLocalOk = R"({"id":"c1","model":"test-model-b","choices":[{"index":0,"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}],"usage":{"prompt_tokens":5,"completion_tokens":1}})";
+
+LlmEndpointConfig localFor(const MockHttpServer& s, const QString& model = "test-model-b") {
+    LlmEndpointConfig c;
+    c.baseUrl = s.url();
+    c.model = model;
+    c.timeoutMs = 5000;
+    c.maxTokens = 256;
+    c.network.mode = NetworkMode::LocalOnly;
+    return c;
+}
+StructuredRequest req(const std::string& text = "hello", int maxTokens = 64) {
+    StructuredRequest r;
+    r.turns = {{"user", text}};
+    r.maxTokens = maxTokens;
+    return r;
+}
+QByteArray modelList(int n) {
+    QJsonArray data;
+    for (int i = 0; i < n; ++i) data.append(QJsonObject{{"id", QString("test-model-%1").arg(i)}, {"object", "model"}});
+    return QJsonDocument(QJsonObject{{"object", "list"}, {"data", data}}).toJson(QJsonDocument::Compact);
+}
+
+class MemoryStore : public CredentialStore {
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override { items[t] = s; return true; }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory (test)"; }
+};
+
+quint16 unusedPort() {
+    QTcpServer s;
+    s.listen(QHostAddress::LocalHost, 0);
+    const quint16 p = s.serverPort();
+    s.close();
+    return p;
+}
+}  // namespace
+
+class TestLocalCompatible : public QObject {
+    Q_OBJECT
+private slots:
+    void lmStudioPresetHasNoModel();
+    void listsModelsInServerOrder();
+    void modelListEdgeCases();
+    void chatUsesSelectedModel();
+    void offlineMakesZeroConnections();
+    void noServerRunningIsTyped();
+    void tokenIsSentAndRedacted();
+    void tokenTargetAndSource();
+    void configRangesAreValidated();
+    void contextLimitRefusedBeforeSending();
+    void unsupportedToolsAndSchemaRefused();
+    void structuredOutputAndToolsAreSent();
+    void timeoutAboveMaximumRefusedAtSend();
+    void remotePolicyRefusalsMakeNoConnection();
+};
+
+void TestLocalCompatible::lmStudioPresetHasNoModel() {
+    const auto p = lmStudioPreset();
+    QCOMPARE(p.name, QString("LM Studio"));
+    QCOMPARE(p.baseUrl, QString("http://127.0.0.1:1234/v1"));
+    QCOMPARE(p.timeoutMs, 300000);
+    const auto c = configFromPreset(p);
+    QVERIFY(c.model.isEmpty());  // no built-in model id
+    QCOMPARE(c.network.mode, NetworkMode::LocalOnly);
+    QCOMPARE(c.timeoutMs, 300000);
+    QVERIFY(validateEndpointConfig(c).ok());
+    QVERIFY(!OpenAiCompatibleProvider(c).capabilities().requiresConsent);
+}
+
+void TestLocalCompatible::listsModelsInServerOrder() {
+    MockHttpServer srv;
+    srv.body = R"({"object":"list","data":[{"id":"test-model-a","object":"model"},{"id":"test-model-b","object":"model"}]})";
+    std::atomic<bool> cancel{false};
+    const auto r = listCompatibleModels(localFor(srv, ""), cancel);  // no model needed to list
+    QVERIFY2(r.ok, r.failure.message.c_str());
+    QCOMPARE(r.models, (std::vector<QString>{"test-model-a", "test-model-b"}));
+    QVERIFY(!r.truncated);
+    QVERIFY(srv.lastRequest.startsWith("GET /v1/models "));
+    QVERIFY(srv.lastHeader("authorization").isEmpty());
+    QCOMPARE(srv.connections, 1);
+}
+
+void TestLocalCompatible::modelListEdgeCases() {
+    std::atomic<bool> cancel{false};
+    {
+        MockHttpServer srv;
+        srv.body = R"({"object":"list","data":[]})";
+        const auto r = listCompatibleModels(localFor(srv), cancel);
+        QVERIFY(r.ok);
+        QVERIFY(r.models.empty());
+    }
+    {
+        MockHttpServer srv;
+        srv.body = "not json";
+        const auto r = listCompatibleModels(localFor(srv), cancel);
+        QCOMPARE(r.failure.kind, FailureKind::MalformedResponse);
+        QCOMPARE(r.failure.code, std::string("models.malformed"));
+    }
+    {
+        MockHttpServer srv;
+        srv.status = 401;
+        srv.body = R"({"error":{"message":"token required"}})";
+        QCOMPARE(listCompatibleModels(localFor(srv), cancel).failure.kind, FailureKind::Authentication);
+    }
+    {
+        MockHttpServer srv;
+        srv.body = modelList(600);
+        const auto r = listCompatibleModels(localFor(srv), cancel);
+        QVERIFY(r.ok);
+        QCOMPARE(r.models.size(), size_t(kMaxListedModels));
+        QVERIFY(r.truncated);
+    }
+}
+
+void TestLocalCompatible::chatUsesSelectedModel() {
+    MockHttpServer srv;
+    srv.body = kLocalOk;
+    OpenAiCompatibleProvider p(localFor(srv, "test-model-b"));
+    const auto r = p.send(req());
+    QVERIFY2(r.ok, r.failure.message.c_str());
+    QCOMPARE(QJsonDocument::fromJson(srv.lastBody()).object()["model"].toString(), QString("test-model-b"));
+    QVERIFY(!r.isMock);  // the adapter is real code; the server is a mock and this is protocol evidence only
+    MockHttpServer none;
+    OpenAiCompatibleProvider empty(localFor(none, ""));
+    const auto refused = empty.send(req());
+    QCOMPARE(refused.failure.code, std::string("compatible.model_missing"));
+    QTest::qWait(50);
+    QCOMPARE(none.connections, 0);
+}
+
+void TestLocalCompatible::offlineMakesZeroConnections() {
+    MockHttpServer srv;
+    srv.body = kLocalOk;
+    auto c = localFor(srv);
+    c.network.mode = NetworkMode::Offline;
+    std::atomic<bool> cancel{false};
+    QCOMPARE(listCompatibleModels(c, cancel).failure.kind, FailureKind::Offline);
+    QCOMPARE(OpenAiCompatibleProvider(c).send(req()).failure.kind, FailureKind::Offline);
+    QTest::qWait(50);
+    QCOMPARE(srv.connections, 0);
+}
+
+void TestLocalCompatible::noServerRunningIsTyped() {
+    LlmEndpointConfig c;
+    c.baseUrl = QString("http://127.0.0.1:%1/v1").arg(unusedPort());
+    c.model = "test-model-b";
+    // Windows retries a refused loopback connection for about 2 s before reporting it; the timeout leaves room for
+    // that so the result is the typed "connection failed" rather than a timeout.
+    c.timeoutMs = 10000;
+    c.network.mode = NetworkMode::LocalOnly;
+    QElapsedTimer t;
+    t.start();
+    const auto r = OpenAiCompatibleProvider(c).send(req());
+    QVERIFY2(r.failure.kind == FailureKind::Network, failureKindName(r.failure.kind).c_str());
+    QVERIFY(QString::fromStdString(adviseFailure(r.failure).remediation).contains("server is running"));
+    std::atomic<bool> cancel{false};
+    QCOMPARE(listCompatibleModels(c, cancel).failure.kind, FailureKind::Network);
+    QVERIFY(t.elapsed() < 2 * 10000);  // within the configured timeout for each of the two calls
+}
+
+void TestLocalCompatible::tokenIsSentAndRedacted() {
+    MockHttpServer srv;
+    srv.body = kLocalOk;
+    auto c = localFor(srv);
+    c.apiToken = [] { return std::optional<QString>(QString(kToken)); };
+    QVERIFY(OpenAiCompatibleProvider(c).send(req()).ok);
+    QCOMPARE(srv.lastHeader("authorization"), QByteArray("Bearer ") + kToken);
+    std::atomic<bool> cancel{false};
+    srv.body = modelList(1);
+    QVERIFY(listCompatibleModels(c, cancel).ok);
+    QCOMPARE(srv.lastHeader("authorization"), QByteArray("Bearer ") + kToken);
+    MockHttpServer echo;
+    echo.status = 401;
+    echo.body = QByteArray(R"({"error":{"message":"token )") + kToken + R"( is not valid"}})";
+    auto ce = localFor(echo);
+    ce.apiToken = c.apiToken;
+    const auto r = OpenAiCompatibleProvider(ce).send(req());
+    QCOMPARE(r.failure.kind, FailureKind::Authentication);
+    QVERIFY2(r.failure.message.find(kToken) == std::string::npos, r.failure.message.c_str());
+    const auto l = listCompatibleModels(ce, cancel);
+    QVERIFY2(l.failure.message.find(kToken) == std::string::npos, l.failure.message.c_str());
+}
+
+void TestLocalCompatible::tokenTargetAndSource() {
+    QCOMPARE(compatibleTokenTarget("http://127.0.0.1:1234/v1"), QString("MidiGenesis/compatible-token/127.0.0.1:1234"));
+    QCOMPARE(compatibleTokenTarget("https://llm.example.org/v1"), QString("MidiGenesis/compatible-token/llm.example.org:443"));
+    auto store = std::make_shared<MemoryStore>();
+    const QString target = compatibleTokenTarget("http://127.0.0.1:1234/v1");
+    auto source = makeCompatibleTokenSource(store, target);
+    QVERIFY(!source().has_value());
+    store->items[target] = kToken;
+    QCOMPARE(source().value(), QString(kToken));
+    store->items[target] = "  ";
+    QVERIFY(!source().has_value());
+}
+
+void TestLocalCompatible::configRangesAreValidated() {
+    auto c = configFromPreset(lmStudioPreset());
+    for (int bad : {0, 500, 7200000}) {
+        c.timeoutMs = bad;
+        QVERIFY2(!validateEndpointConfig(c).ok(), QByteArray::number(bad).constData());
+        QCOMPARE(validateEndpointConfig(c).error().code, std::string("endpoint.timeout"));
+    }
+    for (int good : {1000, 900000}) {
+        c.timeoutMs = good;
+        QVERIFY(validateEndpointConfig(c).ok());
+    }
+    c.maxTokens = 0;
+    QCOMPARE(validateEndpointConfig(c).error().code, std::string("endpoint.max_tokens"));
+    c.maxTokens = 2048;
+    c.contextTokens = -1;
+    QCOMPARE(validateEndpointConfig(c).error().code, std::string("endpoint.context"));
+    c.contextTokens = 2048;
+    QCOMPARE(validateEndpointConfig(c).error().code, std::string("endpoint.context"));  // output must leave room for input
+    c.contextTokens = 32768;
+    QVERIFY(validateEndpointConfig(c).ok());
+}
+
+void TestLocalCompatible::contextLimitRefusedBeforeSending() {
+    MockHttpServer srv;
+    srv.body = kLocalOk;
+    auto c = localFor(srv);
+    c.maxTokens = 800;
+    c.contextTokens = 1000;
+    const auto r = OpenAiCompatibleProvider(c).send(req(std::string(1000, 'x'), 800));
+    QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
+    QCOMPARE(r.failure.code, std::string("context.exceeds_configured"));
+    QVERIFY(OpenAiCompatibleProvider(c).send(req("short", 100)).ok);  // fits
+    QCOMPARE(srv.requests.size(), 1);
+}
+
+void TestLocalCompatible::unsupportedToolsAndSchemaRefused() {
+    MockHttpServer srv;
+    srv.body = kLocalOk;
+    auto c = localFor(srv);
+    c.supportsTools = false;
+    c.supportsStructuredOutput = false;
+    auto withTools = req();
+    withTools.tools = {{"set_tempo", "sets the tempo", Json::parse(R"({"type":"object","properties":{"bpm":{"type":"number"}}})").value(), true}};
+    QCOMPARE(OpenAiCompatibleProvider(c).send(withTools).failure.kind, FailureKind::Unsupported);
+    auto withSchema = req();
+    withSchema.outputSchema = Json::parse(R"({"type":"object"})").value();
+    QCOMPARE(OpenAiCompatibleProvider(c).send(withSchema).failure.kind, FailureKind::Unsupported);
+    QTest::qWait(50);
+    QCOMPARE(srv.connections, 0);
+}
+
+void TestLocalCompatible::structuredOutputAndToolsAreSent() {
+    MockHttpServer srv;
+    srv.body = kLocalOk;
+    auto r = req();
+    r.tools = {{"set_tempo", "sets the tempo", Json::parse(R"({"type":"object","properties":{"bpm":{"type":"number"}}})").value(), true}};
+    r.outputSchema = Json::parse(R"({"type":"object","properties":{"title":{"type":"string"}},"required":["title"]})").value();
+    QVERIFY(OpenAiCompatibleProvider(localFor(srv)).send(r).ok);
+    const auto body = QJsonDocument::fromJson(srv.lastBody()).object();
+    QCOMPARE(body["response_format"].toObject()["type"].toString(), QString("json_schema"));
+    QCOMPARE(body["response_format"].toObject()["json_schema"].toObject()["schema"].toObject()["required"].toArray().at(0).toString(), QString("title"));
+    QCOMPARE(body["tools"].toArray().at(0).toObject()["function"].toObject()["name"].toString(), QString("set_tempo"));
+}
+
+void TestLocalCompatible::timeoutAboveMaximumRefusedAtSend() {
+    MockHttpServer srv;
+    auto c = localFor(srv);
+    c.timeoutMs = kMaxEndpointTimeoutMs + 1;
+    QCOMPARE(OpenAiCompatibleProvider(c).send(req()).failure.code, std::string("compatible.timeout_range"));
+    QTest::qWait(50);
+    QCOMPARE(srv.connections, 0);
+}
+
+void TestLocalCompatible::remotePolicyRefusalsMakeNoConnection() {
+    std::atomic<bool> cancel{false};
+    struct Case { const char* label; LlmEndpointConfig cfg; std::string code; FailureKind kind; };
+    auto base = [](const QString& url, NetworkMode mode) {
+        LlmEndpointConfig c;
+        c.baseUrl = url;
+        c.model = "test-model-b";
+        c.timeoutMs = 3000;
+        c.network.mode = mode;
+        return c;
+    };
+    auto allowlisted = [&](bool consent, bool privateDns) {
+        auto c = base("https://llm.example.org/v1", NetworkMode::ApprovedRemote);
+        c.network.allowlist = {{"llm.example.org", 443, "test", false}};
+        if (consent) c.consent = [] { return true; };
+        if (privateDns) c.resolver = [](const QString&) { return QList<QHostAddress>{QHostAddress("10.0.0.5")}; };
+        else c.resolver = [](const QString&) { return QList<QHostAddress>{}; };
+        return c;
+    };
+    const QList<Case> cases = {
+        {"local-only remote", base("https://llm.example.org/v1", NetworkMode::LocalOnly), "net.local_only", FailureKind::PolicyRefused},
+        {"plain http remote", [&] { auto c = base("http://llm.example.org/v1", NetworkMode::ApprovedRemote);
+                                     c.network.allowlist = {{"llm.example.org", 443, "test", false}}; return c; }(),
+         "", FailureKind::PolicyRefused},
+        {"not allowlisted", base("https://other.example.org/v1", NetworkMode::ApprovedRemote), "net.not_allowlisted", FailureKind::PolicyRefused},
+        {"no consent", allowlisted(false, false), "consent.required", FailureKind::ConsentRequired},
+        {"private dns", allowlisted(true, true), "net.resolved_private", FailureKind::PolicyRefused},
+    };
+    for (const auto& c : cases) {
+        OpenAiCompatibleProvider p(c.cfg);
+        const auto r = p.send(req());
+        QVERIFY2(r.failure.kind == c.kind, (QByteArray(c.label) + " -> " + QByteArray::fromStdString(r.failure.code)).constData());
+        if (!c.code.empty()) QVERIFY2(r.failure.code == c.code, (QByteArray(c.label) + " -> " + QByteArray::fromStdString(r.failure.code)).constData());
+        QCOMPARE(p.last().httpStatus, 0);  // no exchange took place
+        const auto l = listCompatibleModels(c.cfg, cancel);
+        QVERIFY2(l.failure.kind == c.kind, (QByteArray(c.label) + " (list) -> " + QByteArray::fromStdString(l.failure.code)).constData());
+    }
+}
+
+QTEST_GUILESS_MAIN(TestLocalCompatible)
+#include "test_local_compatible.moc"

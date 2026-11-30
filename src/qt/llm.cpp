@@ -1,7 +1,9 @@
 // MG-062 loopback OpenAI-compatible client, MG-063 model profiles, MG-167 provider contract, MG-168 guarded transport.
 #include "midigenesis/qt/llm.h"
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/resilience.h"
+#include "midigenesis/qt/credentials.h"
 
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -62,7 +64,14 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
 #endif
     QElapsedTimer timer;
     timer.start();
-    QNetworkReply* reply = nam.post(nreq, r.body);
+    // MG-178: GET (model listing) or POST; any other verb is refused before anything is sent.
+    if (r.method != "POST" && r.method != "GET") {
+        out.decision.allowed = false;
+        out.decision.code = "net.method";
+        out.decision.reason = "only GET and POST are used for providers";
+        return out;
+    }
+    QNetworkReply* reply = r.method == "GET" ? nam.get(nreq) : nam.post(nreq, r.body);
     QEventLoop loop;
     QTimer deadline;
     deadline.setSingleShot(true);
@@ -104,6 +113,33 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
     return std::nullopt;
 }
 
+std::optional<mg::ai::ProviderFailure> compatibleFailure(const GuardedHttpResult& res) {
+    if (auto f = transportFailure(res)) return f;
+    if (res.status < 400) return std::nullopt;
+    // MG-177: typed failure from the status and the conventional error object {"error":{"message","type","code"}}
+    // (some servers send {"error":"text"}); retry-after and x-should-retry are honoured.
+    auto header = [&](const char* n) { auto it = res.headers.find(n); return it == res.headers.end() ? QByteArray() : it->second; };
+    QString type, code, message;
+    const auto edoc = QJsonDocument::fromJson(res.body);
+    if (edoc.isObject()) {
+        const auto ev = edoc.object()["error"];
+        if (ev.isObject()) {
+            const auto eo = ev.toObject();
+            message = eo["message"].toString();
+            type = eo["type"].toString();
+            code = eo["code"].isString() ? eo["code"].toString() : QString();
+        } else if (ev.isString()) {
+            message = ev.toString();
+        }
+    }
+    const QByteArray sr = header("x-should-retry").trimmed().toLower();
+    const std::optional<bool> shouldRetry = sr == "true" ? std::optional<bool>(true) : sr == "false" ? std::optional<bool>(false) : std::nullopt;
+    bool ok = false;
+    const int secs = header("retry-after").trimmed().toInt(&ok);
+    return mg::ai::classifyHttpError(res.status, type.left(64).toStdString(), code.left(64).toStdString(), message.toStdString(),
+                                     ok && secs >= 0 && secs <= 3600 ? secs * 1000 : -1, shouldRetry);
+}
+
 OpenAiCompatibleProvider::OpenAiCompatibleProvider(LlmEndpointConfig cfg) : cfg_(std::move(cfg)) {}
 
 std::string OpenAiCompatibleProvider::name() const { return "openai-compatible@" + QUrl(cfg_.baseUrl).authority().toStdString(); }
@@ -123,18 +159,13 @@ QJsonValue toQJson(const Json& j) {
     const auto doc = QJsonDocument::fromJson(QByteArray::fromStdString("[" + j.dump() + "]"));
     return doc.array().isEmpty() ? QJsonValue() : doc.array().at(0);
 }
-
-// Retry-After in seconds (the HTTP-date form is not used by the providers we target; it is ignored).
-int retryAfterMs(const QByteArray& v) {
-    bool ok = false;
-    const int s = v.trimmed().toInt(&ok);
-    return ok && s >= 0 && s <= 3600 ? s * 1000 : -1;
-}
 }  // namespace
 
 mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
     auto c = mg::ai::localCompatibleCapabilities(!hostIsLoopback(cfg_.baseUrl));
     c.maxOutputTokens = cfg_.maxTokens > 0 ? cfg_.maxTokens : 0;
+    c.toolUse = cfg_.supportsTools;                    // MG-178
+    c.structuredOutput = cfg_.supportsStructuredOutput;  // MG-178
     return c;
 }
 
@@ -145,17 +176,32 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     if (!decision.allowed)
         return failedResponse(*this, makeFailure(decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused,
                                                  decision.code.toStdString(), decision.reason.toStdString()));
+    // MG-178: bounded timeout (large local models need minutes for a first token, never unbounded waits).
+    if (cfg_.timeoutMs > kMaxCompatibleTimeoutMs)
+        return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "compatible.timeout_range",
+                                                 "the request timeout exceeds the 15 minute maximum; nothing was sent"));
+    // Unsupported tools/schemas (capability flags) are refused here, before sending.
     if (auto f = validateRequest(req, capabilities())) return failedResponse(*this, *f);
     // MG-171: an endpoint on another computer is contacted only with the user's affirmative consent.
     if (capabilities().requiresConsent && (!cfg_.consent || !cfg_.consent()))
         return failedResponse(*this, makeFailure(FailureKind::ConsentRequired, "consent.required", "allow network use for this destination and model first; nothing was sent"));
+    // MG-178: the model always comes from the request or the user's selection; there is no built-in default.
+    const QString model = req.model.empty() ? cfg_.model.trimmed() : QString::fromStdString(req.model);
+    if (model.isEmpty())
+        return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "compatible.model_missing",
+                                                 "no model is selected; choose one from the server's model list; nothing was sent"));
+    // MG-178: a request that cannot fit the configured context window is refused before sending (pessimistic estimate).
+    if (cfg_.contextTokens > 0 && estimateInputTokensUpperBound(req) + req.maxTokens > cfg_.contextTokens)
+        return failedResponse(*this, makeFailure(FailureKind::ContextExhausted, "context.exceeds_configured",
+                                                 "the estimated input (" + std::to_string(estimateInputTokensUpperBound(req)) + " tokens) plus the output limit (" +
+                                                     std::to_string(req.maxTokens) + ") exceeds the configured context length (" +
+                                                     std::to_string(cfg_.contextTokens) + "); nothing was sent"));
     if (cancelled_) return failedResponse(*this, makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request"));
     QUrl url = decision.url;
     url.setPath(url.path().endsWith('/') ? url.path() + "chat/completions" : url.path() + "/chat/completions");
     QJsonArray messages;
     if (!req.system.empty()) messages.append(QJsonObject{{"role", "system"}, {"content", QString::fromStdString(req.system)}});
     for (const auto& t : req.turns) messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", QString::fromStdString(t.text)}});
-    const QString model = req.model.empty() ? cfg_.model : QString::fromStdString(req.model);
     QJsonObject body{{"model", model},
                      {"messages", messages},
                      {"temperature", cfg_.temperature},
@@ -179,34 +225,22 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::send(const mg::ai::Structur
     hr.network = cfg_.network;
     hr.timeoutMs = cfg_.timeoutMs;
     hr.headers = {{"content-type", "application/json"}};
+    hr.resolver = cfg_.resolver;
+    // MG-178: optional bearer token, read on demand and scrubbed from every failure text.
+    std::optional<QString> token = cfg_.apiToken ? cfg_.apiToken() : std::nullopt;
+    if (token && !token->trimmed().isEmpty()) hr.headers.push_back({"authorization", "Bearer " + token->trimmed().toUtf8()});
+    else token.reset();
+    auto scrub = [&token](StructuredResponse r) {
+        if (token) r.failure.message = redactSecrets(QString::fromStdString(r.failure.message), {token->trimmed()}).toStdString();
+        return r;
+    };
     hr.body = QJsonDocument(body).toJson(QJsonDocument::Compact);
     const auto res = guardedPostJson(hr, cancelled_);
+    hr.headers.clear();
     last_.elapsedMs = res.elapsedMs;
     last_.httpStatus = res.status;
     const int status = res.status;
-    if (auto f = transportFailure(res)) return failedResponse(*this, *f);
-    if (status >= 400) {
-        // MG-177: typed failure from the status and the conventional error object {"error":{"message","type","code"}}
-        // (some servers send {"error":"text"}); retry-after and x-should-retry are honoured.
-        auto header = [&](const char* n) { auto it = res.headers.find(n); return it == res.headers.end() ? QByteArray() : it->second; };
-        QString type, code, message;
-        const auto edoc = QJsonDocument::fromJson(res.body);
-        if (edoc.isObject()) {
-            const auto ev = edoc.object()["error"];
-            if (ev.isObject()) {
-                const auto eo = ev.toObject();
-                message = eo["message"].toString();
-                type = eo["type"].toString();
-                code = eo["code"].isString() ? eo["code"].toString() : QString();
-            } else if (ev.isString()) {
-                message = ev.toString();
-            }
-        }
-        const QByteArray sr = header("x-should-retry").trimmed().toLower();
-        const std::optional<bool> shouldRetry = sr == "true" ? std::optional<bool>(true) : sr == "false" ? std::optional<bool>(false) : std::nullopt;
-        return failedResponse(*this, classifyHttpError(status, type.left(64).toStdString(), code.left(64).toStdString(), message.toStdString(),
-                                                       retryAfterMs(header("retry-after")), shouldRetry));
-    }
+    if (auto f = compatibleFailure(res)) return scrub(failedResponse(*this, *f));
     const QByteArray& data = res.body;
     auto malformed = [&](const std::string& m) { return failedResponse(*this, makeFailure(FailureKind::MalformedResponse, "response.malformed", m, status)); };
     QJsonParseError pe;
