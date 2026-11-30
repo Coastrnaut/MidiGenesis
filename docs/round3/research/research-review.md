@@ -1,0 +1,313 @@
+# MG-316 Research review gate: Round 3 evidence register and decision map
+
+Round 3 research note. Access date for every source: 2026-11-30. Validate with
+`python -I scripts/research_review_check.py` (CTest `research.review_gate`, negative suite
+`research.review_gate_negative`). Register: `docs/research/sources.json` and `docs/research/source-register.md`.
+
+## Scope and method
+
+Scope: every Round 3 source (IDs S300 and above) in the register, the 13 evidence rows of the AutoCreator section-3
+table, and the design decisions of AutoCreator sections 3-6. For each decision the map below names the sources that
+support it, a falsifiable test hypothesis and the owning Round 3 features.
+
+Method: (1) inventory of the register after merging the MG-302..MG-313, MG-317..MG-321 and MG-482..MG-484 research;
+(2) URL-by-URL match of the section-3 table against the register; (3) read-only page fetches on 2026-11-30 for the
+missing plan sources and for decisions in sections 4-6 that had no source (S450-S465; S455 and S462 were withdrawn after merging because MG-495 had registered the same pages as S414 and S419); (4) a critical re-read of the
+other agents' entries (claims, verification levels, samples, duplicates) recorded under "Independent review findings";
+(5) an offline checker that enforces the thresholds and the traceability rules.
+
+Thresholds: at least 40 verified Round 3 sources (verification level other than "bibliographic record"), counted also
+as distinct URLs so duplicate registrations do not inflate the count; at least five primary music co-creation
+studies; all 13 section-3 rows present. Result at the time of writing: 101 Round 3 sources, 101 verified, 96 distinct
+URLs; 9 primary co-creation studies; 13/13 plan rows present.
+
+Non-goals: this is not a systematic full-text literature review; it contains no legal opinion and no statement that
+any asset, dependency or output is free of third-party rights; it reports no human-participant, listening, DAW or
+hardware result. No statement in this note is observed MidiGenesis user evidence.
+
+## Source inventory
+
+Every Round 3 register entry with its verification level, access date and the features it informs. URL, exact
+section (locator), paraphrased claim and limitations of each entry are in the register; the checker requires all of
+them to be non-empty.
+
+| ID | Title | Verification | Accessed | Informs |
+|---|---|---|---|---|
+| S300 | QWidget Class (Qt 6 documentation): grab() and accessibleName | official page | 2026-11-30 | MG-302 |
+| S301 | QGuiApplication Class (Qt 6 documentation): supported command line ... | official page | 2026-11-30 | MG-302 |
+| S302 | QKeySequence Class (Qt 6 documentation): SequenceFormat and standar... | official page | 2026-11-30 | MG-302 |
+| S303 | Task Analysis: Support Users in Achieving Their Goals | official page | 2026-11-30 | MG-303 |
+| S310 | Guidelines for Human-AI Interaction | full text | 2026-11-30 | MG-304, MG-310, MG-313 |
+| S311 | HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1... | official page | 2026-11-30 | MG-304 |
+| S312 | HAX Toolkit: Guidelines for Human-AI Interaction overview and toolk... | official page | 2026-11-30 | MG-304 |
+| S313 | 10 Usability Heuristics for User Interface Design | official page | 2026-11-30 | MG-305 |
+| S314 | 10 Usability Heuristics Applied to Complex Applications | official page | 2026-11-30 | MG-305 |
+| S315 | 8 Design Guidelines for Complex Applications | official page | 2026-11-30 | MG-305 |
+| S316 | Severity Ratings for Usability Problems | official page | 2026-11-30 | MG-305 |
+| S317 | How to Conduct a Heuristic Evaluation | official page | 2026-11-30 | MG-305 |
+| S320 | Live 12 Reference Manual, chapter 10 Editing MIDI (10.8 Multi-Clip ... | official page | 2026-11-30 | MG-306 |
+| S321 | Cubase Pro 16 Operation Manual: Handling Several MIDI Parts (Multip... | official page | 2026-11-30 | MG-306 |
+| S322 | Logic Pro User Guide for Mac: Use project alternatives and backups | official page | 2026-11-30 | MG-306 |
+| S323 | Bitwig Studio User Guide, chapter 11 Working with Note Events: Laye... | official page | 2026-11-30 | MG-306 |
+| S324 | Bitwig Studio 6.0 Release Notes (Detail Editor layered editing and ... | official page | 2026-11-30 | MG-306 |
+| S325 | FL Studio Online Manual: Piano roll (ghost notes, ghost channels, e... | official page | 2026-11-30 | MG-306 |
+| S326 | AI Song Contest: Human-AI Co-Creation in Songwriting | full text | 2026-11-30 | MG-307 |
+| S327 | Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generati... | abstract | 2026-11-30 | MG-307, MG-310, MG-313 |
+| S328 | AI as Social Glue: Uncovering the Roles of Deep Generative AI durin... | abstract | 2026-11-30 | MG-307 |
+| S329 | Music Creation by Example | abstract | 2026-11-30 | MG-307 |
+| S330 | Human-AI Music Creation: Understanding the Perceptions and Experien... | abstract | 2026-11-30 | MG-307 |
+| S331 | Evaluating Human-AI Interaction via Usability, User Experience and ... | full text | 2026-11-30 | MG-307 |
+| S332 | Expressive Communication: Evaluating Developments in Generative Mod... | full text | 2026-11-30 | MG-307 |
+| S335 | Web Content Accessibility Guidelines (WCAG) 2.2, W3C Recommendation... | full text | 2026-11-30 | MG-308 |
+| S336 | Guidance on Applying WCAG 2 to Non-Web Information and Communicatio... | official page | 2026-11-30 | MG-308 |
+| S337 | Qt 6 documentation: Accessibility for QWidget Applications | official page | 2026-11-30 | MG-308 |
+| S338 | Qt 6 documentation: Accessibility (overview) | official page | 2026-11-30 | MG-308 |
+| S339 | Qt 6 documentation: QStyleHints (colorScheme, accessibility) and QA... | official page | 2026-11-30 | MG-308 |
+| S340 | UI Automation Overview (Win32) | official page | 2026-11-30 | MG-308 |
+| S341 | Complete guide to Narrator: Appendix B Narrator keyboard commands a... | official page | 2026-11-30 | MG-308 |
+| S342 | High contrast parameter (SPI_GETHIGHCONTRAST) | official page | 2026-11-30 | MG-308 |
+| S343 | Contrast themes (Windows apps design guidance) | official page | 2026-11-30 | MG-308 |
+| S344 | Accessibility Insights for Windows: overview (Live Inspect, FastPas... | official page | 2026-11-30 | MG-308 |
+| S360 | Write-Ahead Logging | official page | 2026-11-30 | MG-317, MG-319 |
+| S361 | Pragma statements supported by SQLite | official page | 2026-11-30 | MG-317, MG-319 |
+| S362 | SQLite Foreign Key Support | official page | 2026-11-30 | MG-317, MG-319 |
+| S363 | SQLite Online Backup API | official page | 2026-11-30 | MG-317 |
+| S364 | SQLite Copyright | official page | 2026-11-30 | MG-317 |
+| S365 | SQL Database Drivers (QSQLITE) | official page | 2026-11-30 | MG-317 |
+| S366 | Thread-Support in Qt Modules | official page | 2026-11-30 | MG-317 |
+| S367 | RFC 9562: Universally Unique IDentifiers (UUIDs) | official page | 2026-11-30 | MG-318 |
+| S368 | How To Corrupt An SQLite Database File | official page | 2026-11-30 | MG-317 |
+| S369 | Limits In SQLite | official page | 2026-11-30 | MG-319, MG-321 |
+| S370 | RFC 8785: JSON Canonicalization Scheme (JCS) | official page | 2026-11-30 | MG-320 |
+| S371 | FIPS 180-4 Secure Hash Standard (SHS) | official page | 2026-11-30 | MG-320, MG-321 |
+| S372 | Pro Git, 10.2 Git Internals - Git Objects | official page | 2026-11-30 | MG-321 |
+| S373 | Git hash function transition | official page | 2026-11-30 | MG-321 |
+| S374 | SQLite Over a Network, Caveats and Considerations | official page | 2026-11-30 | MG-317 |
+| S375 | SQLite As An Application File Format | official page | 2026-11-30 | MG-317 |
+| S376 | BEGIN TRANSACTION | official page | 2026-11-30 | MG-317 |
+| S377 | STRICT Tables | official page | 2026-11-30 | MG-319 |
+| S380 | 10 Usability Heuristics for User Interface Design | official page | 2026-11-30 | MG-309, MG-310, MG-313 |
+| S381 | Progressive Disclosure | official page | 2026-11-30 | MG-309 |
+| S382 | Ableton Live 12 Reference Manual: Live Concepts | official page | 2026-11-30 | MG-309, MG-311 |
+| S383 | QMainWindow Class (saveState/restoreState, dock widgets) | official page | 2026-11-30 | MG-309 |
+| S384 | Mental Models and User Experience Design | official page | 2026-11-30 | MG-310 |
+| S387 | Scalable Vector Graphics (SVG) 2: Document Structure | official page | 2026-11-30 | MG-311 |
+| S388 | Web Content Accessibility Guidelines (WCAG) 2.2 | official page | 2026-11-30 | MG-311, MG-312 |
+| S389 | Understanding Success Criterion 1.4.11: Non-text Contrast | official page | 2026-11-30 | MG-312 |
+| S390 | Color Universal Design (CUD): How to make figures and presentations... | official page | 2026-11-30 | MG-312 |
+| S391 | A Physiologically-based Model for Simulation of Color Vision Defici... | official page | 2026-11-30 | MG-312 |
+| S392 | QPalette Class | official page | 2026-11-30 | MG-312 |
+| S393 | QStyleHints Class (colorScheme, accessibility) | official page | 2026-11-30 | MG-312 |
+| S394 | Typography in Windows | official page | 2026-11-30 | MG-312 |
+| S395 | Contrast themes (Windows apps) | official page | 2026-11-30 | MG-312 |
+| S396 | Error-Message Guidelines | official page | 2026-11-30 | MG-313 |
+| S397 | Error Messages (Windows desktop UX guidelines) | official page | 2026-11-30 | MG-313 |
+| S398 | Visibility of System Status (Usability Heuristic #1) | official page | 2026-11-30 | MG-313 |
+| S400 | Claude API errors (HTTP errors, Retries) | official page | 2026-11-30 | MG-482, MG-484 |
+| S401 | Server Side Request Forgery Prevention Cheat Sheet | official page | 2026-11-30 | MG-482 |
+| S402 | QNetworkAccessManager Class (Qt 6) | official page | 2026-11-30 | MG-482 |
+| S403 | Models overview (Claude API model IDs and the Models API) | official page | 2026-11-30 | MG-482, MG-483 |
+| S404 | RFC 6454: The Web Origin Concept | full text | 2026-11-30 | MG-483 |
+| S405 | Secrets Management Cheat Sheet | official page | 2026-11-30 | MG-483 |
+| S406 | Choosing the right model | official page | 2026-11-30 | MG-484 |
+| S410 | Web Content Accessibility Guidelines (WCAG) 2.2 | official page | 2026-11-30 | MG-315 |
+| S411 | Complete guide to Narrator | official page | 2026-11-30 | MG-315 |
+| S412 | Accessibility Insights for Windows: overview (Live Inspect, FastPas... | official page | 2026-11-30 | MG-315 |
+| S413 | Thinking Aloud: The #1 Usability Tool | official page | 2026-11-30 | MG-315 |
+| S414 | API and data retention (Claude Platform documentation) | official page | 2026-11-30 | MG-495 |
+| S415 | How long do you store my organization's data? (commercial data rete... | official page | 2026-11-30 | MG-495 |
+| S416 | Commercial Terms of Service | official page | 2026-11-30 | MG-495 |
+| S417 | LM Studio: Offline Operation | official page | 2026-11-30 | MG-495 |
+| S418 | LM Studio: Serve on Local Network | official page | 2026-11-30 | MG-495 |
+| S419 | LM Studio: Server Settings | official page | 2026-11-30 | MG-495 |
+| S450 | QPainter Class (Qt 6 documentation): Performance and paint devices | official page | 2026-11-30 | MG-316 |
+| S451 | QOpenGLWidget Class (Qt 6 documentation) | official page | 2026-11-30 | MG-316 |
+| S452 | 2D Painting Example (Qt OpenGL, Qt 6 documentation) | official page | 2026-11-30 | MG-316 |
+| S453 | QRhiWidget Class (Qt 6.8 documentation) | official page | 2026-11-30 | MG-316 |
+| S454 | CryptProtectData function (dpapi.h) | official page | 2026-11-30 | MG-316 |
+| S456 | AI-Assisted Music Production: A User Study on Text-to-Music Models | full text | 2026-11-30 | MG-316 |
+| S457 | Supporting Creative Ownership through Deep Learning-Based Music Var... | full text | 2026-11-30 | MG-316 |
+| S458 | CredWriteW function (wincred.h) | official page | 2026-11-30 | MG-316 |
+| S459 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-316 |
+| S460 | Model Context Protocol specification 2025-06-18: Transports | official page | 2026-11-30 | MG-316 |
+| S461 | LM Studio: OpenAI Compatibility Endpoints | official page | 2026-11-30 | MG-316 |
+| S463 | Response Times: The 3 Important Limits | official page | 2026-11-30 | MG-316 |
+| S464 | Handling stop reasons (Claude API documentation) | official page | 2026-11-30 | MG-316 |
+| S465 | Qt for Windows - Graphics Acceleration | official page | 2026-11-30 | MG-316 |
+
+## URL equivalences
+
+Plan URLs in the section-3 table that differ from the registered URL of the same document. All other plan URLs equal
+a registered URL (ignoring scheme, `www.`, trailing slash and fragment) or the `https://doi.org/` form of a registered
+DOI (Amershi et al. via S310).
+
+| Plan URL | Source | Reason |
+|---|---|---|
+| (https://research.google/pubs/ai-song-contest-human-ai-co-creation-in-songwriting/) | S326 | Google Research publication record of the same paper; the register cites the arXiv full text. The record was re-read on 2026-11-30 and confirms 13 teams and 61 participants. |
+| (https://support.apple.com/en-lamr/guide/logicpro/lgcpa158ef77/10.7/mac/11.0) | S322 | Locale and version-pinned (10.7) URL of the same Apple article; it now redirects to the current Logic Pro 13.0 guide recorded in S322. Automated fetches of this URL returned navigation only (two more retries in MG-316); the content was read by the lead in a browser. |
+
+## Primary music co-creation studies
+
+Empirical studies of people making music with a generative AI system. Studies that share authors (Huang, Cai, Louie,
+Terry: S326, S327, S328, S332) are not fully independent; see finding R-06.
+
+| Source | Study design | Population | What it supports |
+|---|---|---|---|
+| S326 | Post-contest survey with inductive thematic analysis (full text) | 13 teams, 61 participants of the 2020 AI Song Contest | Modular per-part generation, generate-and-curate, need for steerable and decomposable tools |
+| S327 | Needfinding plus summative comparison of a steering interface (abstract only) | Novice composers (sample not verified) | Scoped steering and a bounded set of alternatives; overload from unbounded generation |
+| S328 | Qualitative lab study of pairs composing with and without AI (abstract only) | 30 participants in 15 pairs | AI output as a discardable starting point and social safety net |
+| S329 | Iterative design with several user studies (abstract only) | 104 video creators across studies | Conditioning on the user's own example material; partial regeneration |
+| S330 | Exploratory case studies with thematic analysis (abstract only) | Music creators; number of cases not verified | Choice of what to delegate; ethical and provenance concerns |
+| S331 | Mixed-methods field study, SUS, adapted CSI and TAM (full text of the arXiv version) | 18 hobbyist and professional composers in a DAW | Desire for far more control than one generation parameter; repeated regeneration and curation |
+| S332 | Within-subjects composer study plus crowdsourced listener study (full text of the preprint) | Composers, largely non-musicians; online listeners | Section-wise steering raises ownership and control; model and interface improvements are complementary |
+| S456 | Single-session user study, questionnaires and semi-structured interviews (full text) | 17 music producers | Need for explicit tempo, key and length control, partial re-generation and editing in the editor |
+| S457 | Four-week ecological evaluation with journals, logs and interviews (full text) | 8 practising musicians | User-seeded material, harvesting fragments, ownership through effort |
+
+## Decision map
+
+Each row: decision (paraphrasing the approved plan), the sources it rests on, a falsifiable test hypothesis and the
+owning features. D-301..D-313 correspond one-to-one to the 13 rows of the section-3 table. A decision whose sources
+are vendor documentation rests on documented intent, not on usability evidence.
+
+| ID | Decision | Sources | Test hypothesis | Owners |
+|---|---|---|---|---|
+| D-301 | Set expectations, show scope, support correction, dismissal, control and granular feedback for every AI action | S310, S311, S312 | Start, revise, reject, pause and recover journeys each reach their end state with the scope and status visible at every step; a consent or status test fails if any AI result is applied without an explicit user action | MG-304, MG-459, MG-486 |
+| D-302 | Visibility of status, familiar language, error prevention, undo and progressive disclosure across the studio | S313, S314, S380, S381 | A heuristic review using the 10 heuristics plus the complex-application guidance finds no severity-3 or 4 problem left unassigned to a feature, and the click/task baseline does not regress | MG-305, MG-309, MG-314 |
+| D-303 | Preserve creative control: generate alternatives, iterate with audition and editing | S326 | A candidate can be generated for one track and bar range, auditioned A/B and edited before approval; the owner walkthrough is reported separately and is not proof of usability | MG-307, MG-457, MG-500 |
+| D-304 | Multi-clip style editing with an active layer, focus mode, audition and visible ghost layers | S320 | With several tracks shown, edits affect only the active track unless explicit multitrack mode is on | MG-306, MG-413, MG-412 |
+| D-305 | Active part scope and explicit multi-part editing conventions | S321 | Hit testing on an overlapping note of a non-active track does not select it by default; explicit mode selects it | MG-306, MG-414, MG-415 |
+| D-306 | Named alternatives and restore without losing the original; bounded backups, revert with confirmation, main line never removed | S322 | Restoring a version creates a new revision and the previous head remains reachable; deleting the main branch is refused; automatic backups are bounded | MG-380, MG-386, MG-389 |
+| D-307 | Colour plus noncolour cues, keyboard operability and contrast as desktop design targets, not a conformance claim | S335, S388, S336, S389 | Every token pair meets its contrast target; each colour-coded state also has a pattern, outline, icon or text; no document claims WCAG conformance | MG-308, MG-532, MG-533 |
+| D-308 | QAccessible interfaces and an accessible equivalent note list for the custom-painted piano roll | S337, S338, S340 | Every note in the roll is reachable and editable through the accessible note list with a keyboard only; UI Automation exposes names and roles | MG-529, MG-530 |
+| D-309 | Shared scene and render backend, viewport-relative drawing, optional GPU acceleration | S450, S451, S452 | The raster backend renders the 100k-note fixture within the documented targets on the reference host or the shortfall is reported; the accelerated backend produces equivalent hit-test results | MG-407, MG-411, MG-429 |
+| D-310 | QRhiWidget is research only: newer Qt and limited QRhi compatibility; not mandated | S453, S465 | The piano roll builds and runs on the Qt 6.5 baseline without QRhi headers; the render ADR lists the supported Qt matrix | MG-407 |
+| D-311 | Local transaction durability with WAL and synchronous FULL; consistent backups that include committed WAL data | S360, S361, S363 | Effective pragmas read back as wal/FULL/foreign_keys=1; a backup taken while WAL holds committed frames restores them; fault-injection crashes lose no acknowledged transaction | MG-337, MG-323, MG-347 |
+| D-312 | Encrypt optional redacted transcripts with user-scope DPAPI; not portable | S454 | Decryption fails for another Windows user or altered entropy; archives exclude transcripts by default; there is no plaintext fallback | MG-491, MG-355 |
+| D-313 | Distinguish local saving from remote retention; no blanket zero-retention promise | S414 | Consent and privacy text name the provider and applicable terms and contain no zero-retention promise; payload review shows exactly what leaves the machine | MG-495, MG-486, MG-487 |
+| D-314 | Research yields decisions: 40+ verified sources, at least five primary music co-creation studies, every entry with limits | S326, S327, S328, S329, S330, S331, S332, S456, S457 | The review gate check fails if verified sources, distinct URLs or co-creation studies drop below threshold or any entry lacks limits | MG-316, MG-307 |
+| D-315 | Original UI assets and independently implemented patterns; no copied commercial UI, artwork or music; licences reviewed without clearance claims | S364, S320, S325 | Research notes contain the no-copy statement and the register contains no clearance wording; design assets are original files in the repository | MG-306, MG-312 |
+| D-401 | One shared project, transport, selection, history and command dispatcher behind five workspaces and two presentation levels | S381, S314, S382, S383 | Switching workspace or presentation level never changes the score, selection or undo history; every command is reachable from the dispatcher | MG-392, MG-393, MG-394, MG-395 |
+| D-402 | The global header always shows song/version, durable revision, saved/saving/failed state, provider status and draft vs accepted | S398, S313, S310 | Every state change of the save pipeline is reflected in the header within one UI update; a draft is never labelled accepted | MG-397, MG-400 |
+| D-403 | Show actual task counts and states, never invented progress or ETA | S463, S398 | Progress views expose only counts of tasks per real state; no percentage or ETA appears unless computed from completed tasks | MG-400, MG-469 |
+| D-404 | Error banners state what is safe, what remains unsaved and what to do | S396, S397, S313 | Every save, provider and recovery error message in the catalogue has the four parts and no blame wording | MG-313, MG-537, MG-350 |
+| D-405 | Keep generator catalogue, evaluation, MGL editor, library, extensions and diagnostics reachable through advanced views; hiding docks removes no feature | S381, S315 | The capability map shows every baseline feature reachable from the new shell | MG-309, MG-399 |
+| D-406 | Accessible names, keyboard navigation, visible focus, contrast, DPI, reduced motion, theme and colour-blind palettes | S335, S337, S339, S341, S342, S390, S391 | Tab traversal reaches every control without traps; focus is visible; track palette pairs stay distinguishable under simulated colour-vision deficiency | MG-527, MG-528, MG-534, MG-536 |
+| D-407 | Layered piano roll: all tracks visible, active track in front, ghosted context, optional explicit multitrack editing | S320, S321, S323, S324, S325 | With N tracks visible only the active track accepts edits by default; turning on multitrack mode is visible and reversible | MG-409, MG-412, MG-413, MG-414 |
+| D-408 | Track colour follows stable track IDs; locks, proposals and selection also use patterns, outlines, icons or text | S335, S389, S390 | Reordering tracks does not change their colours; each state remains identifiable in a greyscale render | MG-410, MG-532 |
+| D-409 | Hit testing limited to the active track by default; overlap selection and explicit bulk editing | S320, S321, S324 | A click on overlapping notes of two tracks selects only the active track's note; an explicit overlap chooser lists both | MG-413, MG-415 |
+| D-410 | Proposal overlays are read-only until an approved patch; before/after compared in synchronized rolls and audio | S310, S326, S327 | Editing gestures on overlay notes are refused; approval applies exactly the previewed patch as one revision | MG-427, MG-498, MG-499 |
+| D-411 | One gesture commits one edit; drag state is transient with no database write per mouse event | S313, S324, S376 | A drag with hundreds of mouse events produces exactly one revision and one transaction; view changes create none | MG-421, MG-342 |
+| D-412 | Shared scene and interval index, offscreen culling, batched rectangles, cached grid and labels; no per-note widgets | S450, S452 | Paint cost on the stress fixture scales with visible notes, not total notes; widget count is independent of note count | MG-411, MG-430, MG-543 |
+| D-413 | Software rendering fully functional including remote desktop; acceleration optional | S465, S452, S451 | With acceleration disabled or software GL forced every piano-roll feature passes its tests; remote-desktop behaviour is recorded as separate manual evidence | MG-549, MG-429 |
+| D-414 | The UI thread only paints and handles input; provider and generation work run elsewhere | S366, S402, S463 | While a slow provider or generation job runs, input feedback stays within the 100 ms target | MG-547, MG-545 |
+| D-415 | Quantitative design targets (16.7 ms p95 visible rendering, 33 ms fallback, 100 ms input feedback) are targets reported with hardware and variance, not observed facts | S463, S450 | Benchmarks report p95 and variance with the actual host; a missed target is reported, not hidden | MG-542, MG-544, MG-545 |
+| D-501 | The workspace service is the single source of truth; music, MGL and orchestration contracts stay Qt-free; storage is a separate adapter | S375, S365, S366 | The core-only build links no Qt or network library; GUI, CLI and MCP read and write through the same service contract | MG-317, MG-322, MG-336 |
+| D-502 | One serialized writer per workspace, thread-owned connections, immutable published read models | S366, S376, S360 | Concurrent writers are serialized in submission order and readers never observe a partially applied revision | MG-324, MG-326 |
+| D-503 | A project lock makes a second instance read-only | S374, S360 | A second process opening the same workspace gets read-only mode and cannot commit | MG-325 |
+| D-504 | An exact revision token over score, AST, constraints, locks and stable IDs plus a sequence number; content-addressed blobs | S370, S371, S372, S373 | Equal canonical content yields equal hashes across runs; an A-B-A change is detected by the sequence | MG-320, MG-321 |
+| D-505 | Manual edits, locks, MGL compile, undo, agent patches, merges and approvals share one compare-and-commit path; plans are marked detached instead of silently recompiled | S376, S360 | A stale base revision is rejected on every entry point; a manual edit not representable in the plan marks the plan detached | MG-322, MG-338, MG-366 |
+| D-506 | Workspace directory with a database plus a single-file portable archive; MIDI, JSON and WAV are derivatives; library is a rebuildable index | S375, S374 | Deleting the library index and rebuilding it loses nothing; exports never become a second master | MG-317, MG-334, MG-353 |
+| D-507 | Schema with constraints, indices, foreign keys, strict typing, quotas and versioned migrations | S362, S377, S361, S369 | foreign_key_check and integrity_check pass after every migration test; a constraint violation aborts the transaction | MG-319, MG-352 |
+| D-508 | Store opaque provider profile IDs, never credentials | S458, S405 | A scan of the database, archive and logs finds no key-shaped secret, account e-mail or user-profile path | MG-483, MG-319 |
+| D-509 | Commit brief, task, base revision, consent reference, attempt ID and budget reservation before dispatch; a crash around dispatch is uncertain, never assumed unsent | S400, S464 | Killing the process after intent commit and before response marks the attempt uncertain and requires explicit retry | MG-340, MG-341, MG-559 |
+| D-510 | Validate the complete response and the musical patch before committing a candidate; raw response optional, musical result mandatory | S464, S400 | Truncated, refused or schema-invalid responses are never committed as candidates and are kept only as safe diagnostics | MG-362, MG-339 |
+| D-511 | Approval revalidates against the current revision, locks and dependencies and commits score, plan, graph node, decision and branch head in one transaction | S376, S310 | An approval against a stale revision fails or shows a conflict preview; a crash mid-approval leaves either the old or the new head | MG-338, MG-388, MG-561 |
+| D-512 | Gestures commit on completion or after a short debounce; 10-second checkpoints; save failures are sticky and pause paid requests | S396, S398, S459 | With the disk made read-only, the header shows a sticky failure and no new paid request is dispatched | MG-342, MG-343, MG-350 |
+| D-513 | WAL, synchronous FULL and foreign keys verified after opening; no hardware-level zero-loss promise; power-cut results reported separately | S360, S361, S362, S459 | The process-kill matrix recovers every acknowledged transaction; documentation contains no hardware-level guarantee | MG-337, MG-351 |
+| D-514 | Backups use the online backup API or a consistent snapshot, are verified by hash and integrity check, and are never silently deleted | S363, S361, S368 | A backup taken during writes passes integrity_check and restores to an equal revision hash | MG-347, MG-349 |
+| D-515 | Archive import validates paths, symlinks, duplicate names, limits and hashes and always extracts into a new workspace | S369, S371 | Crafted archives with traversal paths, duplicates or hash mismatches are rejected before any file is written | MG-354, MG-567 |
+| D-516 | Keep live workspaces on local disks; warn about network shares and sync folders; use the archive for transfer | S374, S459, S368 | Opening a workspace on a network path shows the warning; the archive round-trips between machines | MG-350, MG-572 |
+| D-517 | Full DAG of immutable revisions with branches, three-way diff by stable IDs, no automatic merge of conflicts and no history rewriting | S372, S322 | Conflicting edits on two branches produce a conflict preview, never an automatic merge; history is append-only | MG-377, MG-381, MG-384, MG-385 |
+| D-518 | Rejected candidates are kept by default; deletion and retention are explicit with a storage quota | S328, S326, S457 | A rejected candidate remains retrievable after restart until explicitly deleted | MG-509, MG-389 |
+| D-519 | Transcripts default off; opt-in, redacted, DPAPI-encrypted with TTL and deletion; restoration never needs a transcript | S454 | A workspace with transcripts disabled restores and resumes fully; enabling them writes only ciphertext | MG-491, MG-492 |
+| D-520 | Prefer Credential Manager; keep the legacy key file explicitly warned and excluded from workspace and export | S458, S405 | Exports never contain the key file; the legacy option shows a warning each time it is enabled | MG-576, MG-490 |
+| D-521 | Hashes cannot replay AI outputs and replay cannot guarantee an equivalent model answer | S403, S406 | Replay results are labelled as new attempts with their own model ID; no test asserts identical model output | MG-390, MG-362 |
+| D-522 | Provider retention is separate from local saving; local endpoints may forward data; no blanket privacy guarantee | S414, S461, S419 | Privacy text for each provider kind states where data goes and that provider or local-server settings govern it | MG-495, MG-576 |
+| D-523 | Named versions share content; automatic backups are bounded and listed newest first; restore asks for confirmation | S322, S363 | Backup rotation keeps the configured number per branch and never deletes a named version | MG-380, MG-348, MG-386 |
+| D-601 | A durable task DAG of roles (plan, foundation, track and section tasks, orchestration, critique, bounded revision, approval) with honest runnable status | S326, S310 | Each of the 20 role profiles is reported as runnable, assigned or skipped; dependencies block dispatch until met | MG-357, MG-358, MG-467 |
+| D-602 | Native, Claude or local Qwen selectable per role and per task | S406, S330 | Role and task overrides are persisted and the dispatch records the exact profile and model | MG-484, MG-479 |
+| D-603 | Provider handoff reads durable structured musical state, not prior raw conversation | S414, S403 | A task dispatched after restart sends a payload built from the database state; no transcript is required | MG-361, MG-461 |
+| D-604 | Context minimization by scope, payload preview, consent, endpoint allowlist, credential redaction and persisted rate, cost and token budgets | S401, S404, S405, S414 | Payload preview equals the bytes sent; requests to non-allowlisted hosts and over-budget requests are refused, also after restart | MG-485, MG-486, MG-487, MG-488 |
+| D-605 | All outbound paths use the same factory wrapping transport, consent, privacy, budget, audit and validation | S401, S402 | Every network entry point is constructed by the factory; a static check finds no other network client | MG-482, MG-496 |
+| D-606 | No silent remote fallback, background network or account switching; a declined request never picks another remote provider | S310, S400 | Declining consent or a provider error leaves the task paused with explicit choices; no other remote host is contacted | MG-493, MG-462, MG-566 |
+| D-607 | Unknown costs are labelled unknown; uncertain outcomes keep a conservative reservation; retries need explicit authorization | S400, S464 | After an uncertain attempt the budget keeps the reservation and the retry button is the only path to a new request | MG-372, MG-485 |
+| D-608 | On reopen show pending tasks, provider issues and a Resume action; nothing is sent automatically | S310, S398 | Reopening a workspace with pending tasks performs zero network requests until Resume is chosen | MG-346, MG-370 |
+| D-609 | No unrestricted tools or execution of model-generated code; MCP stays local stdio with capability grants and no arbitrary path access | S460 | The MCP bridge opens no socket and rejects tools and paths outside its grants | MG-331 |
+| D-610 | Guided, collaborative and autonomous modes; autonomous work stays on a draft branch until the user promotes it; locks always enforced | S310, S327, S328, S330 | In autonomous mode the accepted main branch is unchanged until an explicit promotion; locked notes are never modified | MG-367, MG-368, MG-369 |
+| D-611 | Pause or cancel at any time and continue offline or with another provider for unfinished tasks | S310, S463 | Cancel stops new dispatch, keeps completed results and lets unfinished tasks be reassigned | MG-370, MG-371 |
+| D-612 | Progress map of tracks by sections, role cards with source provider and model, provenance badges | S398, S330, S463 | Every note change carries a provenance badge; the progress map counts only real task states | MG-468, MG-469, MG-471 |
+| D-613 | Findings link to bars; proposed note overlays; A/B audition; accept, reject, revise or accept part of a candidate | S326, S327, S332, S456, S457 | A subset of bars of a candidate can be accepted as one revision; findings navigate to their bars | MG-472, MG-500, MG-505, MG-508 |
+| D-614 | Show concise rationale, structured output and tool actions, not purported private reasoning | S310, S464 | Role summaries contain rationale and tool actions only; no field stores or displays hidden reasoning | MG-475, MG-473 |
+| D-615 | Symbolic metrics are reported separately from taste and human listening | S331, S332 | Comparison views label metrics as symbolic; no view presents a metric as a listening or quality judgement | MG-502, MG-480 |
+| D-616 | Scoped generation with explicit musical constraints and a bounded set of alternatives | S327, S331, S332, S456 | A region request with constraints regenerates only that region and returns at most the configured number of alternatives | MG-453, MG-457 |
+
+## Limitations
+
+- Not a systematic review: sources were chosen to answer the plan's decisions. Search was read-only and limited to
+  pages that render as text; several ACM and publisher pages refused automated access.
+- Four co-creation studies (S327, S328, S329, S330) are verified at abstract level only; their samples, conditions and
+  stated limitations beyond the abstract are not verified and must not be quoted as effect sizes.
+- Most HCI sources are heuristics or vendor guidance (S310-S317, S380-S398, S396, S397, S463); they support review
+  criteria, not measured usability of MidiGenesis.
+- Vendor documentation (Qt, Microsoft, SQLite, Anthropic, LM Studio, DAW manuals) documents intended behaviour of one
+  version on one date; living pages (S403, S406, S414, S461, S419, S464) can change without notice.
+- S322 (Logic Pro) rests on one browser reading by the lead because automated fetches returned navigation only; it
+  covers project alternatives and backups, not note editing.
+- The co-creation literature is small-sample, mostly lab or short-session, with many non-expert or novice participants
+  and audio-domain tools (S456); generalisation to experienced symbolic composers is uncertain.
+- No source justifies the 16.7 ms rendering target specifically; S463 supports 100 ms feedback only. The frame target
+  is an engineering choice to be measured (D-415).
+- Several automated summaries were produced by a page-reading tool that only read the first 100k characters of long
+  pages (S361, S450, S464); unread tails are noted in the entries.
+
+## Contradicting evidence
+
+- Volume of alternatives: S326 reports teams generating large numbers of samples and curating, while S327 reports
+  novices overwhelmed by the amount of generated music. Resolution in D-616: bulk generation remains possible but the
+  default is a bounded set with scoping and ranking.
+- Imperfect output: S457 argues that imperfect, fragmentary outputs encourage active co-creation and ownership, while
+  S327 and S331 show users wanting more control and predictability; S457 itself notes the effect may disadvantage
+  novices. Resolution: selective acceptance (D-613) plus scoped steering (D-616); no claim about which suits whom.
+- GPU acceleration: S450 and S452 present OpenGL painting as accelerated, but S451 documents an extra composition
+  step and recommends QOpenGLWindow for speed, S452 says drivers may fall back to software, and S465 shows software GL
+  on VMs. Acceleration is therefore not assumed faster (D-309, D-413): it must be benchmarked.
+- Durability: S360 and S361 state that WAL with synchronous FULL is durable, while S459 shows durability depends on
+  the storage stack honouring flushes (FlushFileBuffers can be disabled on Windows). Resolution in D-513: claim only
+  what process-kill and fault-injection tests show; report power-cut separately.
+- Privacy of local models: "local" suggests data stays on the machine, but S419 documents serving on the local network
+  and S461 says nothing about model-side network access. Resolution in D-522: no blanket privacy guarantee.
+- Zero retention: a zero-retention arrangement exists (S414), yet some models require 30-day retention, many features
+  are excluded and flagged content may be kept for up to 2 years. Resolution in D-313: no zero-retention promise.
+- Control vs simplicity: NN/g progressive disclosure (S381) favours hiding advanced controls, while S331 and S456 show
+  musicians wanting many more controls. Resolution in D-401/D-405: two presentation levels with nothing removed.
+
+## Independent review findings
+
+Critical review of the Round 3 entries added by the other research agents (S300-S303, S310-S344, S360-S377,
+S380-S398, S400-S406, S410-S419). Severity: high = could support a wrong decision; medium = inflates or misstates evidence;
+low = presentation or traceability.
+
+| ID | Sources | Issue | Severity | Resolution |
+|---|---|---|---|---|
+| R-01 | S313, S380 | Same NN/g article registered twice under two IDs (MG-305 and MG-309), so a raw count overstates distinct evidence | medium | Checker now also counts distinct URLs (96 of 101); both IDs kept because notes cite them; future features should cite S313 |
+| R-02 | S335, S388 | WCAG 2.2 registered twice with different verification levels (full text vs official page) | medium | Counted once by URL; S335 is the more complete entry; no rewrite of either |
+| R-03 | S343, S395 | Windows contrast-themes page registered twice | low | Counted once by URL; recorded here |
+| R-04 | S322 | Was a bibliographic record and could not support any decision; the plan's section-3 row relied on it | high | Two further automated retries in MG-316 failed; the lead read the page in a browser and S322 was upgraded to official page with that provenance stated; D-306 and D-523 now cite it, with D-517 also resting on S372 |
+| R-05 | S331 | verified_via presents the 2025 arXiv paper as the IJCAI-23 full text; the arXiv page does not mention IJCAI and its study numbers (18 participants) may differ from the proceedings | medium | Treat numbers as from the arXiv version; claim wording is unchanged because title and authors match; flagged for the MG-307 owner |
+| R-06 | S326, S327, S328, S332 | Four of the co-creation studies share authors and one research group, so their agreement is not independent replication | medium | Two independent studies from other groups (S456, S457) added; the co-creation table notes the overlap |
+| R-07 | S327, S328, S329, S330 | Abstract-only studies back specific design decisions (for example bounded alternatives); outcomes such as "higher trust" are reported without effect sizes or conditions | medium | Decisions cite them together with a full-text study where possible (D-616 with S331, S332, S456); no effect size is quoted anywhere |
+| R-08 | S332 | Composer study participants were largely non-musicians; the decision text applies the result to all composers | low | Limitation already in the entry; D-613 and D-616 do not claim results for experts |
+| R-09 | S326 | Register venue says the 21st ISMIR; the Google Research record read on 2026-11-30 says the 20th; the paper was presented at ISMIR 2020 | low | Register value kept (ISMIR 2020); discrepancy recorded, no decision depends on the ordinal |
+| R-10 | S339, S393 | S339 is titled for QStyleHints and QAccessibilityHints but its URL is the QAccessibilityHints page; S393 is the QStyleHints page, so the pair overlaps | low | No change needed for decisions; recorded for traceability |
+| R-11 | S400, S403, S406 | Provider documentation is used for routing and retry decisions; it says nothing about musical quality and is a living page | low | Decisions using it are limited to protocol behaviour (D-509, D-521, D-602); no quality claim is derived |
+| R-12 | AutoCreator section 3, S453 | The plan cites QRhiWidget for Qt 6.8; the class exists since Qt 6.7 | low | The decision (research only under the 6.5 baseline) is unaffected; S453 records the 6.7 origin |
+| R-13 | Round 3 notes in docs/round3/research | A text search found no wording that presents design intent or automation as user evidence; the evidence-status marker sentence is enforced only for the MG-304..MG-308 notes, and eleven other notes (MG-302, MG-303, MG-309..MG-313, MG-317..MG-321 storage, MG-482..MG-484) do not carry it | low | Recorded for the lead; no other agent's note was rewritten here |
+| R-14 | S335, S388, S410 | WCAG 2.2 is now registered three times (MG-308, MG-312, MG-315) | medium | Counted once by URL; future features should cite S335 |
+| R-15 | S344, S412 | Accessibility Insights overview registered twice (MG-308, MG-315) | low | Counted once by URL |
+| R-16 | S414, S419 | MG-316 had registered the same Anthropic retention and LM Studio settings pages (as S455, S462) in parallel with MG-495 | low | MG-316 withdrew its duplicates before merging and cites S414 and S419; the shared register needs a URL-uniqueness check for new entries |
+
+## Evidence status
+
+No statement in this note is observed MidiGenesis user evidence. The decision map links approved plan decisions to
+published sources and to the automated tests that will check them; passing those tests will show the behaviour
+exists, not that it is usable or musically good.
