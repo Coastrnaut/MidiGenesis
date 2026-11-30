@@ -9,51 +9,52 @@ implementation is complete. Generated items are left unchecked. `/speckit-implem
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all UI element classes to inventory (menus, actions, docks, central editors, controls, dialogs, shortcuts) enumerated explicitly? [Completeness, Spec §FR-002..FR-006]
-- [ ] CHK002 - Is the set of "interactive" control types defined so the control list is reproducible? [Clarity, Spec §Clarifications]
-- [ ] CHK003 - Are dialogs reached from panels (not only menus) in scope and stated so? [Completeness, Spec §FR-006]
-- [ ] CHK004 - Are startup/close dialogs (recovery offer, unsaved changes) covered by the dialog requirement? [Coverage, Gap]
-- [ ] CHK005 - Are widget-local shortcuts and mnemonics included in the keyboard-path requirement, not only menu shortcuts? [Completeness, Spec §FR-005]
-- [ ] CHK006 - Does the catalog requirement name the minimum workflows, duplicate groups and gap classes to cover? [Completeness, Spec §US3, §FR-010]
+- [x] CHK001 - Are all UI element classes to inventory (menus, actions, docks, central editors, controls, dialogs, shortcuts) enumerated explicitly? [Completeness, Spec §FR-002..FR-006]
+- [x] CHK002 - Is the set of "interactive" control types defined so the control list is reproducible? [Clarity, Spec §Clarifications]
+- [x] CHK003 - Are dialogs reached from panels (not only menus) in scope and stated so? [Completeness, Spec §FR-006]
+- [x] CHK004 - Are startup/close dialogs (recovery offer, unsaved changes) covered by the dialog requirement? [Coverage, Gap]
+- [x] CHK005 - Are widget-local shortcuts and mnemonics included in the keyboard-path requirement, not only menu shortcuts? [Completeness, Spec §FR-005]
+- [x] CHK006 - Does the catalog requirement name the minimum workflows, duplicate groups and gap classes to cover? [Completeness, Spec §US3, §FR-010]
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Is the identifier scheme for unnamed controls specified precisely enough to be stable and unique? [Clarity, Spec §Clarifications]
-- [ ] CHK008 - Is "drift" defined (which files, byte-for-byte or semantic)? [Clarity, Spec §Clarifications]
-- [ ] CHK009 - Is the 200 KB storage threshold stated with an exact unit and comparison (at most vs below)? [Clarity, Spec §FR-009]
-- [ ] CHK010 - Is "actual" vs "conceptual" labelling defined with required label fields? [Clarity, Spec §FR-008, §US2]
+- [x] CHK007 - Is the identifier scheme for unnamed controls specified precisely enough to be stable and unique? [Clarity, Spec §Clarifications]
+- [x] CHK008 - Is "drift" defined (which files, byte-for-byte or semantic)? [Clarity, Spec §Clarifications]
+- [x] CHK009 - Is the 200 KB storage threshold stated with an exact unit and comparison (at most vs below)? [Clarity, Spec §FR-009]
+- [x] CHK010 - Is "actual" vs "conceptual" labelling defined with required label fields? [Clarity, Spec §FR-008, §US2]
 
 ## Requirement Consistency
 
-- [ ] CHK011 - Are dock counts and menu counts in acceptance scenarios consistent with the data model's counts field? [Consistency, Spec §US1]
-- [ ] CHK012 - Is the statement that screenshots are not drift-checked consistent with SC-003 and FR-008? [Consistency]
-- [ ] CHK013 - Is FR-012 (no behaviour change) consistent with recording missing internal names as gaps rather than fixing them? [Consistency, Spec §FR-012]
+- [x] CHK011 - Are dock counts and menu counts in acceptance scenarios consistent with the data model's counts field? [Consistency, Spec §US1]
+- [x] CHK012 - Is the statement that screenshots are not drift-checked consistent with SC-003 and FR-008? [Consistency]
+- [x] CHK013 - Is FR-012 (no behaviour change) consistent with recording missing internal names as gaps rather than fixing them? [Consistency, Spec §FR-012]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 - Can SC-001 (100% coverage) be verified by an independent count rather than by the same enumeration? [Measurability, Spec §SC-001]
-- [ ] CHK015 - Is a negative test required for both drift and unresolved references? [Acceptance Criteria, Spec §FR-011]
+- [x] CHK014 - Can SC-001 (100% coverage) be verified by an independent count rather than by the same enumeration? [Measurability, Spec §SC-001]
+- [x] CHK015 - Is a negative test required for both drift and unresolved references? [Acceptance Criteria, Spec §FR-011]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 - Is behaviour defined when the Library database cannot open (dock absent)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK017 - Is failure behaviour (non-zero exit, no partial writes) defined for tool errors? [Exception Flow, Spec §FR-013]
-- [ ] CHK018 - Are requirements defined for dialogs that cannot be opened headlessly (labelled source-scan)? [Coverage, Spec §FR-006]
+- [x] CHK016 - Is behaviour defined when the Library database cannot open (dock absent)? [Edge Case, Spec §Edge Cases]
+- [x] CHK017 - Is failure behaviour (non-zero exit, no partial writes) defined for tool errors? [Exception Flow, Spec §FR-013]
+- [x] CHK018 - Are requirements defined for dialogs that cannot be opened headlessly (labelled source-scan)? [Coverage, Spec §FR-006]
 
 ## Non-Functional: privacy, network, evidence, accessibility
 
-- [ ] CHK019 - Is the prohibition of absolute/user-profile/temp paths in committed output stated as a requirement with a failure mode? [Security, Spec §FR-007, §FR-013]
-- [ ] CHK020 - Is "no network activity during inventory" a stated requirement with offline-default panels? [Security, Spec §Edge Cases]
-- [ ] CHK021 - Is the use of isolated settings (never the developer's own settings, credentials or library) specified? [Privacy, Spec §FR-001]
-- [ ] CHK022 - Are accessible-name gaps a required inventory output (input to MG-527..MG-541)? [Accessibility, Spec §FR-010]
-- [ ] CHK023 - Is it stated that automation is not user research and no human evidence is claimed? [Evidence, Spec §Assumptions]
+- [x] CHK019 - Is the prohibition of absolute/user-profile/temp paths in committed output stated as a requirement with a failure mode? [Security, Spec §FR-007, §FR-013]
+- [x] CHK020 - Is "no network activity during inventory" a stated requirement with offline-default panels? [Security, Spec §Edge Cases]
+- [x] CHK021 - Is the use of isolated settings (never the developer's own settings, credentials or library) specified? [Privacy, Spec §FR-001]
+- [x] CHK022 - Are accessible-name gaps a required inventory output (input to MG-527..MG-541)? [Accessibility, Spec §FR-010]
+- [x] CHK023 - Is it stated that automation is not user research and no human evidence is claimed? [Evidence, Spec §Assumptions]
 
 ## Dependencies, invariants and assumptions
 
-- [ ] CHK024 - Is it explicit that the feature performs no music-state mutation, so lock/revision invariants are unaffected? [Assumption, Spec §FR-012]
-- [ ] CHK025 - Are prior regressions (studio startup, existing GUI tests) named as must-still-pass? [Dependency, Gap]
-- [ ] CHK026 - Is the platform-dependence of screenshots (fonts, DPI, plugin) documented as a limitation? [Assumption, Spec §Assumptions]
+- [x] CHK024 - Is it explicit that the feature performs no music-state mutation, so lock/revision invariants are unaffected? [Assumption, Spec §FR-012]
+- [x] CHK025 - Are prior regressions (studio startup, existing GUI tests) named as must-still-pass? [Dependency, Gap]
+- [x] CHK026 - Is the platform-dependence of screenshots (fonts, DPI, plugin) documented as a limitation? [Assumption, Spec §Assumptions]
 
 ## Notes
 
 - Generated by /speckit-checklist for lead review; all items intentionally unchecked.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; inventory/task-analysis outputs cross-checked against their drift and reference checkers and the real MainWindow.
