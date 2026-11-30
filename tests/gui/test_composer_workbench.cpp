@@ -196,9 +196,23 @@ void TestComposerWorkbench::fullJourneyPreservesUndoAndLocks() {
     unchanged("compare");
     QVERIFY(wbp.approveButton()->isEnabled());
     QVERIFY(wbp.compareView()->toPlainText().contains("critic"));
+    const wb::Preview pv0 = *wbp.currentPreview();
     QVERIFY(wbp.auditionCandidate());
     QVERIFY(w.player()->duration() > 0.0);
+    // MG-512: the candidate owns the single transport and plays; a song edit does not interrupt it
+    QCOMPARE(w.transport()->snapshot().owner, transport::TransportOwner::CandidateAudition);
+    QCOMPARE(w.transport()->snapshot().label, pv0.proposalId);
+    QVERIFY(w.transport()->isPlaying());
+    w.transport()->invalidate(transport::TransportOwner::Song);
+    QVERIFY(w.transport()->isPlaying());
+    w.findChild<QAction*>("actionPlay")->trigger();  // main Play takes the transport from the candidate
+    QCOMPARE(w.transport()->snapshot().owner, transport::TransportOwner::Song);
+    QVERIFY(wbp.statusText().contains("another source took over"));
     QVERIFY(wbp.auditionCurrent());
+    QCOMPARE(w.transport()->snapshot().owner, transport::TransportOwner::Song);  // the candidate was preempted
+    QVERIFY(w.transport()->isPlaying());
+    QVERIFY(wbp.statusText().contains("Auditioning the current piece"));  // own claim replaces the notice
+    w.transport()->stop();
     unchanged("audition");
     const wb::Preview pv = *wbp.currentPreview();
     QCOMPARE(pv.beforeRevision, base.fp);
