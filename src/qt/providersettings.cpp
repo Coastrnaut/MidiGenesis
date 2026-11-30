@@ -1,0 +1,246 @@
+// MG-172 provider settings: versioned per-user selection, validators, secure migration and adapter converters.
+// No network objects are created here.
+#include "midigenesis/qt/providersettings.h"
+
+#include <QHostAddress>
+#include <QRegularExpression>
+#include <QUrl>
+
+namespace mg::qt {
+
+namespace {
+constexpr const char* kVersionKey = "providers/version";
+constexpr const char* kKindKey = "providers/kind";
+constexpr const char* kClaudeModel = "providers/claude/model";
+constexpr const char* kClaudeEndpoint = "providers/claude/endpoint";
+constexpr const char* kClaudeWorkspace = "providers/claude/workspaceId";
+constexpr const char* kLocalModel = "providers/local/model";
+constexpr const char* kLocalEndpoint = "providers/local/endpoint";
+constexpr const char* kLimitTokens = "providers/limits/maxOutputTokens";
+constexpr const char* kLimitTimeout = "providers/limits/timeoutSeconds";
+constexpr const char* kLimitRequests = "providers/limits/maxRequestsPerSession";
+constexpr const char* kClaudeStream = "providers/claude/stream";
+
+bool inRange(int v, int lo, int hi) { return v >= lo && v <= hi; }
+
+int intOr(const QSettings& s, const char* key, int def, int lo, int hi) {
+    bool ok = false;
+    const int v = s.value(key).toInt(&ok);
+    return ok && inRange(v, lo, hi) ? v : def;
+}
+
+QString modelOrEmpty(const QVariant& v) {
+    auto m = validateModelId(v.toString());
+    return m ? m.value() : QString();
+}
+
+QString endpointText(const QVariant& v) {
+    const QString e = v.toString().trimmed();
+    return e.size() <= kMaxEndpointUrlLength ? e : QString();
+}
+
+bool hostIsLoopback(const QString& url) {
+    const QString h = QUrl(url).host().toLower();
+    if (h == "localhost") return true;
+    QHostAddress a;
+    return a.setAddress(h) && a.isLoopback();
+}
+
+QString origin(const QString& url) {
+    const QUrl u(url);
+    const QString scheme = u.scheme().toLower();
+    return QString("%1://%2:%3").arg(scheme, u.host().toLower()).arg(u.port(scheme == "https" ? 443 : 80));
+}
+
+QString claudeBase(const ProviderSettings& p) {
+    const QString e = p.claudeEndpoint.trimmed();
+    return e.isEmpty() ? QString(kAnthropicApiBase) : e;
+}
+
+bool secretKeyName(const QString& key) {
+    // Known schema keys are never secrets by name (e.g. maxOutputTokens); their values are still checked.
+    for (const char* known : {kVersionKey, kKindKey, kClaudeModel, kClaudeEndpoint, kClaudeWorkspace, kLocalModel, kLocalEndpoint,
+                              kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream})
+        if (key == QLatin1String(known)) return false;
+    const QString leaf = key.section('/', -1).toLower();
+    return leaf.contains("key") || leaf.contains("token") || leaf.contains("secret") || leaf.contains("password");
+}
+}  // namespace
+
+QString providerChoiceName(ProviderChoice c) {
+    switch (c) {
+        case ProviderChoice::LocalCompatible: return "local-compatible";
+        case ProviderChoice::Claude: return "claude";
+        case ProviderChoice::Offline: break;
+    }
+    return "offline";
+}
+
+Result<QString> validateModelId(const QString& id) {
+    const QString t = id.trimmed();
+    if (t.isEmpty()) return Result<QString>::fail("model.empty", "enter a model id");
+    if (t.size() > kMaxModelIdLength) return Result<QString>::fail("model.too_long", "model ids are at most 128 characters");
+    static const QRegularExpression re(QStringLiteral(R"(\A[A-Za-z0-9][A-Za-z0-9._:/@-]*\z)"));
+    if (!re.match(t).hasMatch() || t.contains("://"))
+        return Result<QString>::fail("model.bad_chars", "model ids use letters, digits and . _ : / @ - and start with a letter or digit");
+    return t;
+}
+
+Result<ProviderLimits> validateLimits(const ProviderLimits& l) {
+    if (!inRange(l.maxOutputTokens, 1, 64000)) return Result<ProviderLimits>::fail("limits.tokens", "maximum output tokens must be 1..64000");
+    if (!inRange(l.timeoutSeconds, 1, 600)) return Result<ProviderLimits>::fail("limits.timeout", "timeout must be 1..600 seconds");
+    if (!inRange(l.maxRequestsPerSession, 0, 10000))
+        return Result<ProviderLimits>::fail("limits.requests", "requests per session must be 0..10000 (0 = no limit)");
+    return l;
+}
+
+ProviderSettings loadProviderSettings(QSettings& s) {
+    ProviderSettings p;
+    bool ok = false;
+    const int version = s.value(kVersionKey).toInt(&ok);
+    if (ok && version > kProviderSettingsVersion) return p;  // unknown future layout: stay offline, read nothing
+    const QString kind = s.value(kKindKey).toString();
+    p.provider = kind == "claude" ? ProviderChoice::Claude : kind == "local-compatible" ? ProviderChoice::LocalCompatible : ProviderChoice::Offline;
+    p.claudeModel = modelOrEmpty(s.value(kClaudeModel));
+    p.claudeEndpoint = endpointText(s.value(kClaudeEndpoint));
+    if (auto w = validateWorkspaceId(s.value(kClaudeWorkspace).toString())) p.workspaceId = w.value();
+    p.localModel = modelOrEmpty(s.value(kLocalModel));
+    p.localEndpoint = endpointText(s.value(kLocalEndpoint));
+    const ProviderLimits def;
+    p.limits.maxOutputTokens = intOr(s, kLimitTokens, def.maxOutputTokens, 1, 64000);
+    p.limits.timeoutSeconds = intOr(s, kLimitTimeout, def.timeoutSeconds, 1, 600);
+    p.limits.maxRequestsPerSession = intOr(s, kLimitRequests, def.maxRequestsPerSession, 0, 10000);
+    p.streaming = s.value(kClaudeStream).toString() == "true";
+    return p;
+}
+
+void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
+    s.setValue(kVersionKey, kProviderSettingsVersion);
+    s.setValue(kKindKey, providerChoiceName(p.provider));
+    s.setValue(kClaudeModel, modelOrEmpty(p.claudeModel));
+    s.setValue(kClaudeEndpoint, endpointText(p.claudeEndpoint));
+    auto w = validateWorkspaceId(p.workspaceId);
+    s.setValue(kClaudeWorkspace, w ? w.value() : QString());
+    s.setValue(kLocalModel, modelOrEmpty(p.localModel));
+    s.setValue(kLocalEndpoint, endpointText(p.localEndpoint));
+    const auto l = validateLimits(p.limits);
+    const ProviderLimits v = l ? l.value() : ProviderLimits{};
+    s.setValue(kLimitTokens, v.maxOutputTokens);
+    s.setValue(kLimitTimeout, v.timeoutSeconds);
+    s.setValue(kLimitRequests, v.maxRequestsPerSession);
+    s.setValue(kClaudeStream, p.streaming ? "true" : "false");
+    s.sync();
+}
+
+ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* store, const QString& target) {
+    ProviderMigrationReport rep;
+    QStringList relevant;
+    for (const auto& k : s.allKeys())
+        if (k.startsWith("llm/") || k.startsWith("claude/") || k.startsWith("providers/")) relevant << k;
+    bool ok = false;
+    const int version = s.value(kVersionKey).toInt(&ok);
+    rep.fromVersion = ok ? version : relevant.isEmpty() ? -1 : 0;
+    if (ok && version > kProviderSettingsVersion) {
+        rep.unsupported = true;
+        rep.actions << QString("settings version %1 is newer than this build (%2); left unchanged, provider stays offline")
+                           .arg(version)
+                           .arg(kProviderSettingsVersion);
+        return rep;
+    }
+    // Secrets first: never leave a key-like value on disk, whatever the version.
+    for (const auto& k : relevant) {
+        const QString v = s.value(k).toString();
+        if (!secretKeyName(k) && redactSecrets(v) == v) continue;
+        if (store && !v.trimmed().isEmpty() && validateApiKey(v).ok() && !store->read(target).has_value()) {
+            if (store->write(target, v.trimmed()).ok()) {
+                ++rep.secretsMoved;
+                rep.actions << QString("moved the secret in %1 to the credential store").arg(k);
+            }
+        }
+        s.remove(k);
+        ++rep.secretsErased;
+        rep.actions << QString("erased %1 from the settings file").arg(k);
+        rep.changed = true;
+    }
+    if (rep.fromVersion == 0) {
+        const struct { const char* from; const char* to; } legacy[] = {
+            {"llm/endpoint", kLocalEndpoint}, {"llm/model", kLocalModel}, {"claude/model", kClaudeModel}};
+        for (const auto& m : legacy) {
+            if (!s.contains(m.from)) continue;
+            if (!s.contains(m.to)) s.setValue(m.to, s.value(m.from).toString());
+            s.remove(m.from);
+            rep.actions << QString("mapped %1 to %2").arg(m.from, m.to);
+        }
+        s.setValue(kVersionKey, kProviderSettingsVersion);
+        rep.actions << QString("wrote settings version %1").arg(kProviderSettingsVersion);
+        rep.changed = true;
+    }
+    if (rep.changed) s.sync();
+    return rep;
+}
+
+mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p) {
+    mg::ai::ProviderCapabilities c;
+    switch (p.provider) {
+        case ProviderChoice::Claude: c = mg::ai::claudeCapabilities(); break;
+        case ProviderChoice::LocalCompatible: c = mg::ai::localCompatibleCapabilities(!hostIsLoopback(p.localEndpoint)); break;
+        case ProviderChoice::Offline: return mg::ai::offlineCapabilities();
+    }
+    c.maxOutputTokens = p.limits.maxOutputTokens;
+    return c;
+}
+
+QString describeCapabilities(const mg::ai::ProviderCapabilities& c) {
+    if (c.kind == mg::ai::ProviderKind::Offline) return QStringLiteral("Offline: algorithmic planning only; nothing is sent anywhere.");
+    QStringList parts;
+    parts << (c.remote ? QStringLiteral("remote (data leaves this computer)") : QStringLiteral("this computer only"));
+    if (c.toolUse) parts << QStringLiteral("tool use");
+    if (c.structuredOutput) parts << QStringLiteral("structured output");
+    if (c.streaming) parts << QStringLiteral("streaming");
+    if (c.requiresCredential) parts << QStringLiteral("needs an API key");
+    if (c.requiresConsent) parts << QStringLiteral("asks for your consent before sending");
+    if (c.maxOutputTokens > 0) parts << QStringLiteral("up to %1 output tokens per request").arg(c.maxOutputTokens);
+    return QString::fromStdString(mg::ai::providerKindName(c.kind)) + ": " + parts.join(", ");
+}
+
+ClaudeConfig claudeConfigFrom(const ProviderSettings& p, const NetworkSettings& net, CredentialSource credential, ConsentCheck consent) {
+    ClaudeConfig c;
+    c.baseUrl = claudeBase(p);
+    c.model = modelOrEmpty(p.claudeModel);
+    c.maxTokens = p.limits.maxOutputTokens;
+    c.timeoutMs = p.limits.timeoutSeconds * 1000;
+    c.network = net;
+    c.credential = std::move(credential);
+    c.consent = std::move(consent);
+    c.workspaceId = p.workspaceId;
+    c.stream = p.streaming;
+    return c;
+}
+
+LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettings& net, ConsentCheck consent) {
+    LlmEndpointConfig c;
+    c.baseUrl = p.localEndpoint.trimmed();
+    c.model = modelOrEmpty(p.localModel);
+    c.maxTokens = p.limits.maxOutputTokens;
+    c.timeoutMs = p.limits.timeoutSeconds * 1000;
+    c.network = net;
+    c.consent = std::move(consent);
+    return c;
+}
+
+ConsentRequest consentRequestFor(const ProviderSettings& p) {
+    ConsentRequest r;
+    const bool claude = p.provider != ProviderChoice::LocalCompatible;
+    const QString base = claude ? claudeBase(p) : p.localEndpoint.trimmed();
+    r.providerName = (claude ? QStringLiteral("claude@") : QStringLiteral("openai-compatible@")) + QUrl(base).authority();
+    r.destination = origin(base);
+    r.dataCategories = defaultDataCategories();
+    r.model = claude ? modelOrEmpty(p.claudeModel) : modelOrEmpty(p.localModel);
+    r.maxOutputTokensPerRequest = p.limits.maxOutputTokens;
+    r.maxRequestsPerSession = p.limits.maxRequestsPerSession;
+    r.costNote = claude ? QStringLiteral("Billed by the provider per token to your account; MidiGenesis does not estimate the cost")
+                        : QStringLiteral("Runs on a server you operate; any cost is yours");
+    return r;
+}
+
+}  // namespace mg::qt

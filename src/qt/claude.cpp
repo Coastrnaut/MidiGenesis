@@ -5,8 +5,10 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QUrl>
 
+#include "midigenesis/ai/stream.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
 
@@ -24,6 +26,13 @@ Result<Json> objectToJson(const QJsonObject& o) { return Json::parse(QJsonDocume
 std::string clip(const QString& s, int n = 300) { return (s.size() > n ? s.left(n) + "..." : s).toStdString(); }
 }  // namespace
 
+Result<QString> validateWorkspaceId(const QString& id) {
+    const QString t = id.trimmed();
+    static const QRegularExpression re(QStringLiteral(R"(\Awrkspc_[A-Za-z0-9]{1,64}\z)"));
+    if (!re.match(t).hasMatch()) return Result<QString>::fail("workspace.invalid", "workspace ids look like wrkspc_ followed by letters and digits");
+    return t;
+}
+
 ClaudeMessagesProvider::ClaudeMessagesProvider(ClaudeConfig cfg) : cfg_(std::move(cfg)) {}
 
 std::string ClaudeMessagesProvider::name() const { return "claude@" + QUrl(cfg_.baseUrl).authority().toStdString(); }
@@ -31,14 +40,27 @@ std::string ClaudeMessagesProvider::name() const { return "claude@" + QUrl(cfg_.
 mg::ai::ProviderCapabilities ClaudeMessagesProvider::capabilities() const {
     auto c = mg::ai::claudeCapabilities();
     c.maxOutputTokens = cfg_.maxTokens > 0 ? cfg_.maxTokens : 0;
+    c.streaming = cfg_.stream;
     return c;
 }
 
-QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString& model) {
+QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString& model, bool stream) {
     QJsonArray messages;
-    for (const auto& t : req.turns)
-        messages.append(QJsonObject{{"role", QString::fromStdString(t.role)},
-                                    {"content", QJsonArray{QJsonObject{{"type", "text"}, {"text", QString::fromStdString(t.text)}}}}});
+    for (const auto& t : req.turns) {
+        QJsonArray content;
+        // MG-174: tool_result blocks come first in a user turn; the assistant turn is sent back unchanged.
+        for (const auto& r : t.toolResults) {
+            QJsonObject b{{"type", "tool_result"}, {"tool_use_id", QString::fromStdString(r.toolUseId)}, {"content", QString::fromStdString(r.content)}};
+            if (r.isError) b["is_error"] = true;
+            content.append(b);
+        }
+        if (!t.text.empty() || (t.toolCalls.empty() && t.toolResults.empty()))
+            content.append(QJsonObject{{"type", "text"}, {"text", QString::fromStdString(t.text)}});
+        for (const auto& c : t.toolCalls)
+            content.append(QJsonObject{{"type", "tool_use"}, {"id", QString::fromStdString(c.id)}, {"name", QString::fromStdString(c.name)},
+                                       {"input", toQJson(c.input)}});
+        messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", content}});
+    }
     QJsonObject body{{"model", model}, {"max_tokens", req.maxTokens}, {"messages", messages}};
     if (!req.system.empty()) body["system"] = QString::fromStdString(req.system);
     if (!req.tools.empty()) {
@@ -52,7 +74,8 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
     }
     if (req.outputSchema)
         body["output_config"] = QJsonObject{{"format", QJsonObject{{"type", "json_schema"}, {"schema", toQJson(*req.outputSchema)}}}};
-    // API version 2026-10-21 rejects temperature/top_p/top_k: they are never sent. Streaming is MG-175.
+    // API version 2026-10-21 rejects temperature/top_p/top_k: they are never sent. MG-175: optional SSE streaming.
+    if (stream) body["stream"] = true;
     return QJsonDocument(body).toJson(QJsonDocument::Compact);
 }
 
@@ -159,6 +182,12 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
                                                  decision.code.toStdString(), decision.reason.toStdString()));
     const QString model = cfg_.model.trimmed();
     if (model.isEmpty()) return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "claude.model_missing", "no Claude model is selected"));
+    QByteArray workspace;  // MG-172: optional; an invalid configured value refuses before anything is sent
+    if (!cfg_.workspaceId.trimmed().isEmpty()) {
+        auto w = validateWorkspaceId(cfg_.workspaceId);
+        if (!w) return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "claude.workspace_invalid", w.error().message));
+        workspace = w.value().toLatin1();
+    }
     if (auto f = validateRequest(req, capabilities())) return failedResponse(*this, *f);
     // MG-171: no request (and no credential read) without the user's affirmative consent.
     if (!cfg_.consent || !cfg_.consent())
@@ -166,7 +195,8 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     std::optional<QString> key = cfg_.credential ? cfg_.credential() : std::nullopt;
     if (!key || key->trimmed().isEmpty())
         return failedResponse(*this, makeFailure(FailureKind::CredentialMissing, "claude.credential_missing", "no Claude API key is available"));
-    if (cancelled_) return failedResponse(*this, makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request"));
+    if (cancelled_ || (cfg_.cancelRequested && cfg_.cancelRequested()))
+        return failedResponse(*this, makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request"));
     GuardedHttpRequest hr;
     hr.url = url;
     hr.network = cfg_.network;
@@ -174,7 +204,31 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     hr.headers = {{"anthropic-version", cfg_.apiVersion.toUtf8()},
                   {"authorization", "Bearer " + key->trimmed().toUtf8()},
                   {"content-type", "application/json"}};
-    hr.body = buildMessagesBody(req, model);
+    if (!workspace.isEmpty()) hr.headers.push_back({"anthropic-workspace-id", workspace});
+    hr.body = buildMessagesBody(req, model, cfg_.stream);
+    hr.shouldCancel = cfg_.cancelRequested;
+    // MG-175: streamed responses are decoded incrementally; only a completed message becomes a result.
+    SseDecoder decoder;
+    MessageStreamAccumulator accumulator;
+    bool streamBroken = false;
+    if (cfg_.stream) {
+        hr.headers.push_back({"accept", "text/event-stream"});
+        hr.idleTimeoutMs = cfg_.streamIdleTimeoutMs;
+        hr.onChunk = [&](const QByteArray& chunk) {
+            std::vector<SseEvent> events;
+            if (!decoder.feed(std::string_view(chunk.constData(), static_cast<std::size_t>(chunk.size())), events)) {
+                streamBroken = true;
+                return false;
+            }
+            for (const auto& e : events)
+                if (!accumulator.onEvent(e)) {
+                    streamBroken = true;
+                    return false;
+                }
+            if (cfg_.onPartialText && !accumulator.partialText().empty()) cfg_.onPartialText(accumulator.partialText());
+            return !accumulator.complete();  // stop reading once message_stop arrived
+        };
+    }
     // FR-008: whatever a server echoes back, the key never leaves this function inside a failure or request id.
     const std::string secret = key->trimmed().toStdString();
     key.reset();
@@ -191,6 +245,18 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     hr.headers.clear();
     std::string headerRequestId;
     if (auto it = res.headers.find("request-id"); it != res.headers.end()) headerRequestId = it->second.toStdString();
+    if (cfg_.stream && res.status >= 200 && res.status < 300 && (streamBroken || accumulator.complete())) {
+        // the reader stopped: either the message is complete or the stream was invalid (decoder bound, protocol
+        // violation or an error event); both are decided by the accumulator, never by partial text.
+        auto out = accumulator.result();
+        if (streamBroken && decoder.failed()) out.failure = makeFailure(FailureKind::MalformedResponse, "stream.too_large", decoder.error());
+        out.ok = out.failure.kind == FailureKind::None;
+        out.requestId = headerRequestId;
+        out.providerName = name();
+        out.providerKind = ProviderKind::Claude;
+        out.isMock = false;
+        return scrub(std::move(out));
+    }
     if (auto f = transportFailure(res)) {
         auto r = failedResponse(*this, *f);
         r.requestId = headerRequestId;
@@ -203,7 +269,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         r.requestId = headerRequestId.empty() ? bodyRequestId : headerRequestId;
         return scrub(std::move(r));
     }
-    auto out = parseMessagesResponse(res.body);
+    auto out = cfg_.stream ? accumulator.result() : parseMessagesResponse(res.body);  // stream: incomplete -> failure
     if (!headerRequestId.empty()) out.requestId = headerRequestId;
     out.providerName = name();
     out.providerKind = ProviderKind::Claude;

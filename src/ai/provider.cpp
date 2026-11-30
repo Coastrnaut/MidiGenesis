@@ -155,6 +155,25 @@ std::optional<ProviderFailure> validateRequest(const StructuredRequest& r, const
     if (r.turns.front().role != "user") return invalid("the first turn must be a user turn");
     for (const auto& t : r.turns)
         if (t.role != "user" && t.role != "assistant") return invalid("turn roles must be user or assistant");
+    // MG-174: tool calls only in assistant turns; every call answered (same ids) by the immediately following user turn.
+    for (std::size_t i = 0; i < r.turns.size(); ++i) {
+        const auto& t = r.turns[i];
+        if (t.role == "user" && !t.toolCalls.empty()) return invalid("user turns cannot carry tool calls");
+        if (t.role == "assistant" && !t.toolResults.empty()) return invalid("assistant turns cannot carry tool results");
+        if (t.role == "user" && !t.toolResults.empty()) {
+            if (i == 0 || r.turns[i - 1].role != "assistant" || r.turns[i - 1].toolCalls.empty())
+                return invalid("tool results must follow an assistant turn with tool calls");
+        }
+        if (t.role == "assistant" && !t.toolCalls.empty()) {
+            if (i + 1 >= r.turns.size()) return invalid("every tool call needs a tool result in the next user turn");
+            const auto& next = r.turns[i + 1];
+            if (next.toolResults.size() != t.toolCalls.size()) return invalid("every tool call needs exactly one tool result");
+            std::set<std::string> callIds, resultIds;
+            for (const auto& call : t.toolCalls) callIds.insert(call.id);
+            for (const auto& res : next.toolResults) resultIds.insert(res.toolUseId);
+            if (callIds != resultIds || callIds.size() != t.toolCalls.size()) return invalid("tool result ids must match the tool call ids");
+        }
+    }
     std::set<std::string> names;
     for (const auto& t : r.tools) {
         if (!validToolName(t.name)) return invalid("tool names must match [A-Za-z0-9_-]{1,64}");

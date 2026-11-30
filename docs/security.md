@@ -77,6 +77,41 @@ guarded LLM transport.
   request in flight and every queued request (`consent.revoked`); consented limits are enforced before
   sending (`limit_exceeded`). Local providers need no prompt. The gate lives in the service layer, so a
   caller that skips the dialog still cannot send; the Claude adapter and remote compatible endpoints also refuse on their own (`consent.required`) unless their configuration carries a consent check bound to the consent store (`consentCheckFor`) (`test_consent`, `test_consent_dialog`).
+- **Provider settings (MG-172).** The Models panel stores the provider choice (Offline by default), the
+  model id (typed by the user; MidiGenesis ships no default model and no model version in its sources),
+  the endpoint, limits (output tokens 1..64000, timeout 1..600 s, requests per session 0..10000) and an
+  optional Claude workspace id in the per-user settings group `providers/` with a version marker. The
+  API key field is masked and writes only to Windows Credential Manager. On start-up a migration maps
+  older unversioned keys, moves any key-like value it finds in the provider settings into Credential
+  Manager (only if no key is stored yet) and always erases it from the settings file; settings from a
+  newer version are left untouched and the provider stays Offline. The workspace id (`wrkspc_` plus
+  letters/digits, per the official API overview) is sent as `anthropic-workspace-id` only when set; an
+  invalid value is refused before any connection. Studio planning with Claude shows the consent prompt
+  before any job is created (`test_provider_settings`, `test_provider_panel`).
+- **Structured outputs (MG-173).** Model plans are requested with a published plan schema. Providers that
+  support constrained output receive it as the output format (Claude: `output_config.format`); the schema is
+  first checked locally against the provider's documented subset and limits, so an unsupported schema is
+  refused without sending anything. Every reply is parsed with size/depth bounds, validated against the schema
+  and then by the musical plan validator: a reply that matches the schema but names an unknown engine, an
+  out-of-range tempo or too many tracks is rejected. One bounded repair turn is allowed; refusals, truncated
+  replies and provider failures are never repaired, and the fallback is always the offline planner
+  (`test_structured`, `test_structured_claude`).
+- **Strict tool use (MG-174).** Tools offered to a model are declared strict and checked locally against the
+  provider's documented schema subset and limits (at most 20 strict tools) before anything is sent. In the tool
+  loop every call needs a unique id and must name an offered tool: a call to any other tool (for example a shell
+  or file tool) runs nothing of that turn and stops the loop. Each input is validated against the tool's schema
+  before the handler runs; invalid inputs get an error result (at most two per loop). Every call is answered
+  exactly once, results first, in the next user turn. The loop is bounded (provider calls, calls per turn,
+  result size) and stops on truncation, refusal or an unknown stop reason (`test_tool_loop`,
+  `test_tool_use_claude`).
+- **Streaming and cancellation (MG-175).** Claude streaming (server-sent events) is off by default and can be
+  enabled in the Models panel. Streams use the same guarded transport, policy, consent and credential checks;
+  every line, event, text and tool input is size-bounded, an idle stream ends after 30 s and cancelling a
+  studio job stops the request within the transport's poll interval. A streamed answer is used only after the
+  provider's end-of-message event; cancelled, stalled, early-closed or failing streams return a typed failure
+  and their partial text is never returned or applied to the score. A cancelled plan request is not replaced
+  by anything; other stream failures fall back to the offline planner (`test_stream`, `test_streaming_claude`,
+  `test_streaming_studio`).
 - **No telemetry, no automatic downloads.** Models, SoundFonts and datasets are never fetched.
   They are used only after an approved manifest entry (`models/manifests/`).
 

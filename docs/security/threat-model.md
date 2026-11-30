@@ -20,7 +20,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 24; fully mitigated with tests: 14; open (planned work remains): 10.
+- Threats: 24; fully mitigated with tests: 15; open (planned work remains): 9.
 
 - Spoofing (S): 2
 - Tampering (T): 7
@@ -34,7 +34,7 @@ when every mitigation is implemented and cites a registered automated test.
 | ID | STRIDE | Area | Asset | Entry point | Threat | L | I | Status |
 |---|---|---|---|---|---|---|---|---|
 | T01 | T | prompts | composition plan | prompt text box / CLI --prompt | Prompt text injects instructions or oversized input that changes the plan outside the requested scope | high | medium | planned |
-| T02 | T | model-output | song state | local or remote model response | Malformed or hostile model output corrupts the song or bypasses track/note locks | high | high | planned |
+| T02 | T | model-output | song state | local or remote model response | Malformed or hostile model output corrupts the song or bypasses track/note locks | high | high | implemented |
 | T03 | E | model-output | host machine | model output naming a program, path or URL | Prompt injection makes the model request command execution or arbitrary file/network access | medium | high | planned |
 | T04 | E | tool-calls | workspace and files | MCP tool request arguments | A tool client passes paths or arguments that escape the workspace or invoke unintended operations | medium | high | planned |
 | T05 | D | tool-calls | tool server availability | MCP stdio requests | Flooding or malformed tool requests exhaust CPU or memory | medium | medium | planned |
@@ -68,7 +68,7 @@ when every mitigation is implemented and cites a registered automated test.
 ### T02: Malformed or hostile model output corrupts the song or bypasses track/note locks
 
 - implemented: Plan and phrase JSON is schema-validated with bounded retries and lock enforcement (tests: `test_ai::planSchemaAndRetries`, `test_ai::phraseJsonValidationAndLocks`, `test_ai::criticValidated`)
-- planned in MG-173: Strict structured outputs from the provider
+- implemented: Strict structured outputs from the provider (MG-173): the plan schema is sent as the output format where supported and checked locally against the documented subset; every reply is bounded-parsed, schema-validated and then semantically validated, so a schema-valid but invalid plan is never used; bounded repair; refusal/truncation never repaired (tests: `test_structured::schemaValidSemanticallyInvalidPlansFail`, `test_structured::schemaValidatorTable`, `test_structured::providerSubsetRefusals`, `test_structured::unsupportedSchemaSendsNothing`, `test_structured::boundedParsing`, `test_structured::stopReasonsAreNotRepaired`, `test_structured_claude::requestCarriesOutputFormat`, `test_structured_claude::semanticallyInvalidPlanFailsOverTheWire`)
 
 ### T03: Prompt injection makes the model request command execution or arbitrary file/network access
 
@@ -86,13 +86,14 @@ when every mitigation is implemented and cites a registered automated test.
 
 ### T06: A tool response carries injected instructions that a model then follows
 
-- planned in MG-174: Strict tool-use validation of every tool call against its schema
+- implemented: Strict tool-use validation of every tool call against its schema (MG-174): tools are sent with strict: true and checked locally against the documented subset and limits; a call to a tool that was not offered runs nothing of its turn and stops the loop; ids must be unique and answered exactly once; inputs are schema-validated before any handler runs; the loop is bounded (tests: `test_tool_loop::unknownToolIsRefused`, `test_tool_loop::invalidInputGetsErrorResultThenRecovers`, `test_tool_loop::tooManyInvalidInputsStop`, `test_tool_loop::correlationIdsAreChecked`, `test_tool_loop::loopIsBounded`, `test_tool_loop::definitionsAreValidatedLocally`, `test_tool_loop::requestValidationOfToolTurns`, `test_tool_use_claude::unknownToolOverTheWireRunsNothing`, `test_tool_use_claude::twoTurnExchangeOnTheWire`)
 - planned in MG-194: Transactional edits with user approval and rollback
 
 ### T07: A spoofed or attacker-chosen endpoint receives requests
 
 - implemented: Offline by default; remote hosts only from an explicit allowlist with https on 443, no userinfo, no private addresses (tests: `test_netpolicy::defaultsAreOffline`, `test_netpolicy::endpointTable`, `test_netpolicy::knownAnthropicEntryIsInactiveUntilAdded`)
 - implemented: DNS resolution and SSRF checks on the resolved address before connecting; canonical IP literals only, no IPv4-mapped IPv6, IDN compared in punycode, private networks only through an exact approved local profile, TLS peer verification enforced (residual risk: the OS may resolve again at connect time; no IP pinning) (tests: `test_endpoint_policy::surprisesAreRefused`, `test_endpoint_policy::approvedLocalProfile`, `test_endpoint_policy::resolvedAddressesAreChecked`, `test_endpoint_policy::guardedTransportRefusesRebindingWithoutConnecting`, `test_endpoint_policy::tlsVerificationEnforced`, `test_endpoint_policy::noTlsBypassInSource`)
+- implemented: MG-172: provider endpoint, model id and the optional anthropic-workspace-id are user-entered and validated (wrkspc_ format, no header injection); an invalid workspace id is refused before any connection; no built-in model id (tests: `test_provider_settings::workspaceIdValidation`, `test_provider_settings::invalidWorkspaceRefusedBeforeConnection`, `test_provider_settings::workspaceHeaderOnlyWhenConfigured`, `test_provider_settings::noHardcodedModelIdInProductSources`)
 
 ### T08: A redirect sends the request and credentials to another host
 
@@ -102,11 +103,13 @@ when every mitigation is implemented and cites a registered automated test.
 
 - implemented: Offline default makes zero connections; fallback is the offline engine, never a remote one (tests: `test_netpolicy::offlineDefaultMakesZeroConnections`, `test_llm_client::offlineDefaultNeverConnects`, `test_ai::hybridRouterFallsBackOffline`)
 - implemented: Explicit per-provider consent before the first remote call: service-layer gate per destination, provider and model (session or persistent), disclosure dialog defaulting to Do not allow, consented limits, revocation cancels in-flight and queued work (tests: `test_consent::noRequestBeforeOptIn`, `test_consent::directProviderRequiresConsent`, `test_consent::revokeCancelsInFlightAndQueuedWork`, `test_consent::limitsAreEnforced`, `test_consent::consentIsPerDestinationAndModel`, `test_consent_dialog::showsEverythingAndDefaultsToDeny`, `test_consent_dialog::requestConsentRecordsOnlyAffirmativeChoice`)
+- implemented: MG-172: studio provider workflows show the consent prompt before any job is created; denial creates no job and makes zero connections; a session grant is reused; provider settings default to Offline (tests: `test_provider_panel::consentDeniedSendsNothing`, `test_provider_panel::consentAllowedSendsAndIsReused`, `test_provider_panel::gateReasons`, `test_provider_settings::defaultsAreOffline`)
 
 ### T10: The Claude API key is stored in plain text, written to a project or printed in logs
 
 - implemented: Windows Credential Manager storage for keys (validated, wiped buffers, deletion); keys never in projects or settings files; provider failure text redacted (tests: `test_credentials::roundTripAndDeleteInCredentialManager`, `test_credentials::invalidKeyIsNeverStored`, `test_credentials::secretNeverPersistedInPlaintext`, `test_credentials::claudeFailureTextIsRedacted`, `test_claude_messages::keyNeverInFailureText`)
 - planned in MG-179: Redacted logs and minimised retained payloads
+- implemented: MG-172: the Models panel key field writes only to Windows Credential Manager (masked, cleared after save); settings migration moves key-like values into the credential store and erases them from the settings file, never overwriting a stored key (tests: `test_provider_panel::apiKeyFieldUsesCredentialStoreOnly`, `test_provider_panel::apiKeyWindowsCredentialManagerRoundTrip`, `test_provider_panel::migrationRunsAtStartup`, `test_provider_settings::migrationMovesAndErasesSecrets`, `test_provider_settings::migrationNeverOverwritesStoredKey`)
 
 ### T11: Remote calls and their cost cannot be attributed or reviewed afterwards
 
@@ -116,6 +119,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 - implemented: Request timeouts and cancellation in the LLM client (tests: `test_llm_client::timeoutAndCancellation`)
 - planned in MG-176: Token, cost and rate budgets
+- implemented: MG-175: streamed responses are bounded (line, event, text, tool input, total size), end on an idle timeout or cancellation (including a cancelled studio job) within the poll interval, and are used only after message_stop; partial output is never returned or committed to the score (tests: `test_streaming_claude::idleTimeoutDiscardsPartialOutput`, `test_streaming_claude::cancellationMidStream`, `test_streaming_claude::providerCancelWhileStalled`, `test_streaming_claude::earlyCloseIsIncomplete`, `test_streaming_studio::cancelledStreamDoesNotTouchTheScore`, `test_streaming_studio::stalledStreamTimesOutWithoutCommit`, `test_stream::boundsAreEnforced`, `test_stream::incompleteStreamHasNoResult`)
 
 ### T13: A crash or interruption leaves a truncated project file
 
@@ -169,11 +173,10 @@ when every mitigation is implemented and cites a registered automated test.
 ## Open risks
 
 - T01 (prompts): Prompt text injects instructions or oversized input that changes the plan outside the requested scope — closes with MG-150
-- T02 (model-output): Malformed or hostile model output corrupts the song or bypasses track/note locks — closes with MG-173
 - T03 (model-output): Prompt injection makes the model request command execution or arbitrary file/network access — closes with MG-183
 - T04 (tool-calls): A tool client passes paths or arguments that escape the workspace or invoke unintended operations — closes with MG-185, MG-196
 - T05 (tool-calls): Flooding or malformed tool requests exhaust CPU or memory — closes with MG-199
-- T06 (tool-calls): A tool response carries injected instructions that a model then follows — closes with MG-174, MG-194
+- T06 (tool-calls): A tool response carries injected instructions that a model then follows — closes with MG-194
 - T10 (secrets-logs): The Claude API key is stored in plain text, written to a project or printed in logs — closes with MG-179
 - T11 (secrets-logs): Remote calls and their cost cannot be attributed or reviewed afterwards — closes with MG-180
 - T12 (provider-endpoints): Runaway requests spend money or hang the application — closes with MG-176

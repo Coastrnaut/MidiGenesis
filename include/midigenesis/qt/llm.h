@@ -10,6 +10,7 @@
 #include <QSslConfiguration>
 #endif
 #include <atomic>
+#include <functional>
 #include <map>
 #include <optional>
 #include <utility>
@@ -43,6 +44,13 @@ struct GuardedHttpRequest {
     int timeoutMs = 60000;
     qint64 maxResponseBytes = 4 * 1024 * 1024;
     HostResolver resolver;  // MG-170: empty -> systemHostResolver(); used only for host names the policy admitted
+    // MG-175 streaming: when set, the bytes of a 2xx response are handed to onChunk as they arrive (nothing is
+    // accumulated); returning false stops reading (the result is marked stopped, not cancelled). Error responses
+    // (>= 300) are still collected in body. idleTimeoutMs > 0: abort with timedOut/idleTimedOut when no bytes
+    // arrive for that long. shouldCancel is polled with the cancel flag (e.g. a job's cancel request).
+    std::function<bool(const QByteArray& chunk)> onChunk;
+    int idleTimeoutMs = 0;
+    std::function<bool()> shouldCancel;
 };
 #if QT_CONFIG(ssl)
 // MG-170: peer verification on, TLS 1.2 or later; applied to every HTTPS provider request.
@@ -54,6 +62,9 @@ struct GuardedHttpResult {
     QByteArray body;
     std::map<QByteArray, QByteArray> headers;
     bool timedOut = false, cancelled = false, tooLarge = false, networkError = false;
+    bool idleTimedOut = false;  // MG-175: no bytes for idleTimeoutMs while streaming
+    bool stoppedByReader = false;  // MG-175: onChunk returned false (the reader had what it needed or failed)
+    qint64 streamedBytes = 0;
     QString errorString;
     qint64 elapsedMs = 0;
     int timeoutMs = 0;
