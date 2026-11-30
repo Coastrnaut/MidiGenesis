@@ -20,8 +20,8 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-119 verified sources; 139 features mapped to sources and
-26 with an explicit "No external source needed" rationale (165/165);
+121 verified sources; 140 features mapped to sources and
+25 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
 ## Downstream findings that change plans
@@ -831,7 +831,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-211, MG-235, MG-246, MG-247, MG-265
 
 
-### Provider API documentation (living documents) (10)
+### Provider API documentation (living documents) (11)
 
 **S065** Anthropic (living document). *Messages API reference: Create a Message*. Claude Platform Docs (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/messages>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/api/messages (first 100k characters read)).
 
@@ -912,6 +912,15 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Provenance / licence: LM Studio documentation, proprietary.
 - Decision: Editable default endpoint http://127.0.0.1:1234/v1 restricted to loopback; always validate content in core; probe /v1/models; never label local output as Claude; smoke tests opt-in.
 - Informs: MG-139, MG-167, MG-170, MG-178, MG-181
+
+
+**S120** The projectM Team (2026). *libprojectM 4.1.8 public C API headers (projectM-4/core.h, audio.h, render_opengl.h, parameters.h, types.h) and ProjectM.cpp render path*. projectM-visualizer/projectm GitHub release v4.1.8 (libprojectM-4.1.8.tar.gz). No DOI; <https://github.com/projectM-visualizer/projectm/releases/tag/v4.1.8>. Accessed 2026-11-30; verification: full text (Official release tarball libprojectM-4.1.8.tar.gz (SHA-256 f72135e8b8e5fd807f908537255b41ac7ba4830309265e830cb756535487239e, equal to the digest GitHub publishes); headers and src/libprojectM/ProjectM.cpp read locally).
+
+- Claim (include/projectM-4/*.h declarations; src/libprojectM/ProjectM.cpp RenderFrame; CMakeLists.txt OpenGL/GLEW block): The C API offers projectm_create/destroy, set_window_size, pcm_add_float (count = samples per channel, PROJECTM_MONO/STEREO), load_preset_file, set_preset_locked, opengl_render_frame and get_version_components; render_frame draws into the default framebuffer (binds framebuffer 0) and needs a current OpenGL 3.3 context; 4.1.8 has no external frame-time setter; on Windows the library is built against GLEW (find_package(GLEW REQUIRED)).
+- Limitations / opposing findings: Single release read; the C++ interface is non-portable upstream and not used; frame timing inside projectM follows its own clock, so preset timing cannot be driven from the feed clock.
+- Provenance / licence: LGPL-2.1-only (LICENSE.txt, COPYING, vcpkg.json); headers read, not copied; library user-installed and dynamically loaded, never committed or distributed.
+- Decision: MG-296 resolves exactly nine C entry points at runtime (ProjectMApi), feeds PCM per feed frame, loads section presets with presets locked, renders into the default framebuffer of a hidden OpenGL 3.3 core surface and reads it back; GLEW is initialised through the already-loaded glew32.dll.
+- Informs: MG-296
 
 
 ### Protocols (2)
@@ -1011,7 +1020,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-139, MG-144, MG-169, MG-170
 
 
-### Legal and licence sources (3)
+### Legal and licence sources (4)
 
 **S064** OEIS Foundation Inc. (living document). *The OEIS End-User License Agreement*. oeis.org. No DOI; <https://oeis.org/wiki/The_OEIS_End-User_License_Agreement>. Accessed 2026-11-30; verification: official page (https://oeis.org/wiki/The_OEIS_End-User_License_Agreement).
 
@@ -1036,6 +1045,15 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Provenance / licence: The Qt Company website content.
 - Decision: Ship Qt as DLLs, include LGPLv3/GPLv3 texts and notices, document source access, CI packaging check for licence files.
 - Informs: MG-142, MG-299
+
+
+**S121** Milan Ikits; Marcelo E. Magallon; Lev Povalahev; Nigel Stewart and contributors (2026). *GLEW 2.3.1 LICENSE.txt and Windows binary release*. nigels-com/glew GitHub release glew-2.3.1. No DOI; <https://github.com/nigels-com/glew/releases/tag/glew-2.3.1>. Accessed 2026-11-30; verification: full text (Official asset glew-2.3.1-win32.zip (SHA-256 3792b7bb563d2870ce08491fd3f1147f2fe6a27a43076df475eea7c2b853fd0f, equal to the published digest); LICENSE.txt read locally).
+
+- Claim (LICENSE.txt (glew-2.3.1 root); bin/Release/x64/glew32.dll): The GLEW library is distributed under the Modified BSD License with Mesa 3-D (MIT) and Khronos (MIT) license portions; the GPL text in doc/ applies to the upstream code generator, not the library.
+- Limitations / opposing findings: Only the license file and binary layout were inspected; GLEW internals not reviewed.
+- Provenance / licence: Modified BSD + MIT; binary placed by the user next to the user-installed libprojectM; not committed or distributed.
+- Decision: Record GLEW as an optional, user-installed runtime dependency of libprojectM on Windows in dependencies.json and third-party notices; MidiGenesis never links or ships it.
+- Informs: MG-296
 
 
 ## Feature-to-evidence map (MG-137..MG-301)
@@ -1201,7 +1219,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-293 | No external source needed: composer workbench is internal UI integration of existing features. |
 | MG-294 | S037, S038, S086 |
 | MG-295 | S079, S085, S086 |
-| MG-296 | No external source needed: VisualCore/projectM interchange extends the project's own visual-event export; any external format must be researched when that optional feature is scheduled. |
+| MG-296 | S120, S121 |
 | MG-297 | No external source needed: offline release regression reruns the project's own test suites. |
 | MG-298 | S066 |
 | MG-299 | S045, S064, S073, S075, S079, S082 |

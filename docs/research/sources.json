@@ -2824,6 +2824,48 @@
       "informs": [
         "MG-287"
       ]
+    },
+    {
+      "id": "S120",
+      "category": "api-spec",
+      "title": "libprojectM 4.1.8 public C API headers (projectM-4/core.h, audio.h, render_opengl.h, parameters.h, types.h) and ProjectM.cpp render path",
+      "authors": "The projectM Team",
+      "year": "2026",
+      "venue": "projectM-visualizer/projectm GitHub release v4.1.8 (libprojectM-4.1.8.tar.gz)",
+      "doi": "none",
+      "url": "https://github.com/projectM-visualizer/projectm/releases/tag/v4.1.8",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Official release tarball libprojectM-4.1.8.tar.gz (SHA-256 f72135e8b8e5fd807f908537255b41ac7ba4830309265e830cb756535487239e, equal to the digest GitHub publishes); headers and src/libprojectM/ProjectM.cpp read locally",
+      "claim": "The C API offers projectm_create/destroy, set_window_size, pcm_add_float (count = samples per channel, PROJECTM_MONO/STEREO), load_preset_file, set_preset_locked, opengl_render_frame and get_version_components; render_frame draws into the default framebuffer (binds framebuffer 0) and needs a current OpenGL 3.3 context; 4.1.8 has no external frame-time setter; on Windows the library is built against GLEW (find_package(GLEW REQUIRED)).",
+      "locator": "include/projectM-4/*.h declarations; src/libprojectM/ProjectM.cpp RenderFrame; CMakeLists.txt OpenGL/GLEW block",
+      "limitations": "Single release read; the C++ interface is non-portable upstream and not used; frame timing inside projectM follows its own clock, so preset timing cannot be driven from the feed clock.",
+      "provenance_license": "LGPL-2.1-only (LICENSE.txt, COPYING, vcpkg.json); headers read, not copied; library user-installed and dynamically loaded, never committed or distributed.",
+      "decision": "MG-296 resolves exactly nine C entry points at runtime (ProjectMApi), feeds PCM per feed frame, loads section presets with presets locked, renders into the default framebuffer of a hidden OpenGL 3.3 core surface and reads it back; GLEW is initialised through the already-loaded glew32.dll.",
+      "informs": [
+        "MG-296"
+      ]
+    },
+    {
+      "id": "S121",
+      "category": "legal-license",
+      "title": "GLEW 2.3.1 LICENSE.txt and Windows binary release",
+      "authors": "Milan Ikits; Marcelo E. Magallon; Lev Povalahev; Nigel Stewart and contributors",
+      "year": "2026",
+      "venue": "nigels-com/glew GitHub release glew-2.3.1",
+      "doi": "none",
+      "url": "https://github.com/nigels-com/glew/releases/tag/glew-2.3.1",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Official asset glew-2.3.1-win32.zip (SHA-256 3792b7bb563d2870ce08491fd3f1147f2fe6a27a43076df475eea7c2b853fd0f, equal to the published digest); LICENSE.txt read locally",
+      "claim": "The GLEW library is distributed under the Modified BSD License with Mesa 3-D (MIT) and Khronos (MIT) license portions; the GPL text in doc/ applies to the upstream code generator, not the library.",
+      "locator": "LICENSE.txt (glew-2.3.1 root); bin/Release/x64/glew32.dll",
+      "limitations": "Only the license file and binary layout were inspected; GLEW internals not reviewed.",
+      "provenance_license": "Modified BSD + MIT; binary placed by the user next to the user-installed libprojectM; not committed or distributed.",
+      "decision": "Record GLEW as an optional, user-installed runtime dependency of libprojectM on Windows in dependencies.json and third-party notices; MidiGenesis never links or ships it.",
+      "informs": [
+        "MG-296"
+      ]
     }
   ],
   "feature_map": {
@@ -3899,8 +3941,10 @@
       ]
     },
     "MG-296": {
-      "sources": [],
-      "rationale": "No external source needed: VisualCore/projectM interchange extends the project's own visual-event export; any external format must be researched when that optional feature is scheduled."
+      "sources": [
+        "S120",
+        "S121"
+      ]
     },
     "MG-297": {
       "sources": [],

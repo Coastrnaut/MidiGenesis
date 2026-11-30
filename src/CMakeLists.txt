@@ -40,6 +40,7 @@ mg_apply_flags(midigenesis_mcp)
 if(MIDIGENESIS_BUILD_QT)
     add_subdirectory(qt)
     add_subdirectory(gui)
+    add_subdirectory(visualhost)
 endif()
 
 # MG-009 contract: the composition core must never link Qt, AI runtimes or audio backends.
