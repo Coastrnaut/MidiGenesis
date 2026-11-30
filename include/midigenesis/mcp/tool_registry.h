@@ -18,10 +18,11 @@
 
 namespace mg::mcp {
 
-enum class SideEffect { ReadOnly, CandidateWrite, ProjectMutation };
-std::string sideEffectName(SideEffect s);  // read_only | candidate_write | project_mutation
+enum class SideEffect { ReadOnly, CandidateWrite, ProjectMutation, Export };  // Export: MG-195
+std::string sideEffectName(SideEffect s);  // read_only | candidate_write | project_mutation | export
 
-// Closed capability set, sorted: candidate.write, catalog.read, mgl.read, project.mutate, score.read, workspace.session.
+// Closed capability set, sorted: candidate.write, catalog.read, export.render (MG-195), mgl.read, project.mutate, score.read,
+// workspace.session. export.render belongs to the export class only (and the export class requires it).
 const std::vector<std::string>& capabilitySet();
 // 1..64 chars, ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$
 bool isValidToolName(std::string_view name);
@@ -36,6 +37,7 @@ inline constexpr std::chrono::milliseconds kDefaultToolBudget{10000};
 struct ToolContext {
     std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::now() + kDefaultToolBudget;
     WorkspaceSessions* workspace = nullptr;
+    bool exportAllowed = false;  // MG-195: the user granted export.render when starting the server
     bool expired() const { return std::chrono::steady_clock::now() > deadline; }
 };
 

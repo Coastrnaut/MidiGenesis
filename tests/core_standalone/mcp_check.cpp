@@ -296,6 +296,27 @@ int stepMg194() {
     return 0;
 }
 
+int stepMg195() {
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto o = f.open("a.mgl");
+    const mg::Json t = args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}});
+    auto denied = f.call("export.midi", t);
+    CHECK(denied.isError && denied.text.find("mcp.export.not_confirmed") != std::string::npos);
+    f.setExportAllowed(true);
+    auto midi = f.call("export.midi", t);
+    CHECK(!midi.isError && midi.structured["bytes"].asInt() > 14 && !midi.structured["provenance"]["written_to_disk"].asBool(true));
+    auto xml = f.call("export.musicxml", t);
+    CHECK(!xml.isError && xml.structured["structure_issues"].size() == 0);
+    mg::Json p = t;
+    p["seconds"] = mg::Json(2);
+    auto prev = f.call("export.audio_preview", p);
+    CHECK(!prev.isError && prev.structured["sample_rate"].asInt() == 16000);
+    std::printf("MG-195 export: refused without the user's grant; MIDI %lld bytes, MusicXML and preview returned as content\n",
+                static_cast<long long>(midi.structured["bytes"].asInt()));
+    return 0;
+}
+
 int stepMg192() {
     using mgtest::args;
     mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
@@ -329,6 +350,7 @@ int main() {
         if (int rc = stepMg192()) return rc;
         if (int rc = stepMg193()) return rc;
         if (int rc = stepMg194()) return rc;
+        if (int rc = stepMg195()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;

@@ -28,6 +28,7 @@ struct ServerOptions {
     LogLevel logLevel = LogLevel::Warning;
     std::function<void(LogLevel, const std::string&)> log;  // null = silent
     WorkspaceSessions* workspace = nullptr;                  // MG-185
+    bool grantExport = false;  // MG-195: the user granted export.render at launch (midigenesis_mcp --grant export.render)
 };
 
 class McpServer {

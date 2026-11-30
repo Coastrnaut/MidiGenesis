@@ -195,6 +195,7 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     ToolContext ctx;
     ctx.deadline = std::chrono::steady_clock::now() + options_.toolBudget;
     ctx.workspace = options_.workspace;
+    ctx.exportAllowed = options_.grantExport;
     const auto started = std::chrono::steady_clock::now();
     auto outcome = registry_.call(name, args, ctx);
     if (!outcome) {

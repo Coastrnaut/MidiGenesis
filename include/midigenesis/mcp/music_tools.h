@@ -5,6 +5,9 @@
 // revisions enforced) and never write to disk. Toolservice layer: no Qt, no I/O.
 //   MG-186 contract: specs/186-mg-186-read-only-inspection-tools/contracts/inspection.md
 #include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace mg::mcp {
 
@@ -59,5 +62,17 @@ void registerEvolutionTools(ToolRegistry& r);
 // user's project and its file are never changed: applying a candidate stays a user action in the studio (MG-194).
 // Contract: specs/194-mg-194-transactional-edit-tools/contracts/edit-tools.md
 void registerEditTools(ToolRegistry& r);
+
+// export.midi, export.musicxml, export.audio_preview (side-effect class export, capability export.render): the Standard MIDI
+// File, MusicXML 4.0 or local preview metadata (built-in oscillator synthesizer only) of an opened project or candidate returned
+// as bounded content in the result. No tool accepts a destination, writes a file, plays audio or connects anywhere. Every export
+// tool refuses (mcp.export.not_confirmed) unless the user granted export.render when starting the server (MG-195).
+// Contract: specs/195-mg-195-audio-and-export-tools/contracts/export-tools.md
+inline constexpr std::size_t kMaxExportBytes = 180000;  // before base64 encoding
+inline constexpr int kPreviewSampleRate = 16000;
+inline constexpr int kMaxPreviewWavSeconds = 3;
+void registerExportTools(ToolRegistry& r);
+// RFC 4648 base64 (standard alphabet, padded).
+std::string base64Encode(const std::vector<std::uint8_t>& bytes);
 
 }  // namespace mg::mcp

@@ -74,9 +74,13 @@ public:
     const mg::mcp::ToolRegistry& registry() const { return *registry_; }
     const std::filesystem::path& base() const { return base_; }
 
+    // MG-195: simulates the user's launch-time export grant (off by default, like the server).
+    void setExportAllowed(bool allowed) { exportAllowed_ = allowed; }
+
     ToolCall call(const std::string& tool, const mg::Json& args) {
         mg::mcp::ToolContext ctx;
         ctx.workspace = ws_.get();
+        ctx.exportAllowed = exportAllowed_;
         auto o = registry_->call(tool, args, ctx);
         if (!o) throw std::runtime_error("unknown tool " + tool);
         ToolCall r;
@@ -109,6 +113,7 @@ private:
     std::filesystem::path base_;
     std::unique_ptr<mg::mcp::WorkspaceSessions> ws_;
     std::unique_ptr<mg::mcp::ToolRegistry> registry_;
+    bool exportAllowed_ = false;
 };
 
 inline mg::Json args(std::initializer_list<std::pair<const char*, mg::Json>> kv) {

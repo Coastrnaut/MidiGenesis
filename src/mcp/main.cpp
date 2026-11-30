@@ -39,7 +39,7 @@ void logLine(mg::mcp::LogLevel level, const std::string& text) {
 
 void usage() {
     std::fprintf(stderr,
-                 "usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]...\n"
+                 "usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant export.render]\n"
                  "       midigenesis_mcp --version\n"
                  "MCP stdio server (revisions 2026-07-28 and 2025-11-25). Reads JSON-RPC from stdin, writes responses to\n"
                  "stdout, logs to stderr, exits at end of input.\n");
@@ -74,6 +74,14 @@ int main(int argc, char** argv) {
             options.logLevel = mcp::LogLevel::Error;
         } else if (a == "--root" && i + 1 < argc) {
             workspaceConfig.roots.emplace_back(std::filesystem::path(argv[++i]));
+        } else if (a == "--grant" && i + 1 < argc) {
+            const std::string cap = argv[++i];
+            if (cap != "export.render") {
+                std::fprintf(stderr, "midigenesis_mcp: --grant accepts export.render only (got '%.64s')\n", cap.c_str());
+                usage();
+                return 2;
+            }
+            options.grantExport = true;
         } else {
             std::fprintf(stderr, "midigenesis_mcp: unknown argument '%.64s'\n", a.c_str());
             usage();
