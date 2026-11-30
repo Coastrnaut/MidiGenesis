@@ -71,7 +71,7 @@ Result<Scene> Scene::build(const Composition& song, std::size_t maxNotes) {
         ti.trackLocked = t.locked;
         ti.items.reserve(t.notes.size());
         for (const auto& n : t.notes) {
-            if (n.duration <= 0 || n.pitch < kMinPitch || n.pitch > kMaxPitch) {
+            if (n.duration <= 0 || n.pitch < kMinPitch || n.pitch > kMaxPitch || n.start < 0 || n.start > kMaxTick - n.duration) {
                 ++s.rejected_;
                 continue;
             }

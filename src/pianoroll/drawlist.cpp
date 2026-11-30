@@ -1,5 +1,6 @@
 // Layered piano roll draw list, execution and recording backend (MG-407). Qt-free.
 #include "midigenesis/pianoroll/drawlist.h"
+#include "midigenesis/pianoroll/grid.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -63,23 +64,10 @@ private:
 };
 
 void grid(Builder& b, const Viewport& vp, const RenderTheme& th, const TimeMap& tm) {
-    const TickRange vis = vp.visibleTicks();
-    const Tick t0 = std::max<Tick>(0, vis.begin);
-    if (vis.end <= t0) return;
-    int bar = tm.tickToBar(t0).bar;
+    // MG-408: exact, bounded bar/beat lines (variable meter) from gridLines().
     const DrawStyle barStyle{th.gridBar, th.gridBar, FillPattern::Solid, Outline::Thin};
     const DrawStyle beatStyle{th.gridBeat, th.gridBeat, FillPattern::Solid, Outline::Thin};
-    // Bounded: at most width + 2 bars are visited; bars narrower than 2 px are too dense to draw.
-    for (int guard = 0; guard <= vp.width + 2; ++guard, ++bar) {
-        const Tick bt = tm.barToTick(bar);
-        if (bt >= vis.end) break;
-        const Tick len = tm.ticksPerBar(bar);
-        if (len <= 0 || vp.absX(bt + len) - vp.absX(bt) < 2) return;
-        b.vline(DrawLayer::Grid, barStyle, vp.xOfTick(bt));
-        const Tick beat = tm.ticksPerBeat(bar);
-        if (beat > 0 && vp.absX(bt + beat) - vp.absX(bt) >= 6)
-            for (Tick t = bt + beat; t < bt + len && t < vis.end; t += beat) b.vline(DrawLayer::Grid, beatStyle, vp.xOfTick(t));
-    }
+    for (const auto& l : gridLines(vp, tm).lines) b.vline(DrawLayer::Grid, l.kind == GridKind::Bar ? barStyle : beatStyle, l.x);
 }
 
 std::string hex(Rgba c) {

@@ -7,3 +7,10 @@ target_link_libraries(pianoroll_scene_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_scene_check)
 add_test(NAME core.pianoroll_scene COMMAND pianoroll_scene_check)
 set_tests_properties(core.pianoroll_scene PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_scene_check: OK" TIMEOUT 300)
+
+# MG-408: exact integer viewport mapping and inverse, anchored zoom, variable-meter grid, bounds and long songs.
+add_executable(pianoroll_viewport_check core_standalone/pianoroll_viewport_check.cpp)
+target_link_libraries(pianoroll_viewport_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_viewport_check)
+add_test(NAME core.pianoroll_viewport COMMAND pianoroll_viewport_check)
+set_tests_properties(core.pianoroll_viewport PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_viewport_check: OK" TIMEOUT 300)

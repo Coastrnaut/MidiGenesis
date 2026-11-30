@@ -9,10 +9,17 @@
 
 namespace mg::roll {
 
+// MG-408 bounds: every intermediate product stays below 2^63 (tick x num <= 2^56).
+inline constexpr int kMaxViewportExtent = 16384;
+inline constexpr int kMaxRowHeight = 256;
+inline constexpr std::int64_t kMaxZoomNum = 65536;
+inline constexpr std::int64_t kMaxZoomDen = std::int64_t(1) << 24;
+
 struct Zoom {
     std::int64_t num = 1;  // pixels
     std::int64_t den = 4;  // per this many ticks
     bool operator==(const Zoom&) const = default;
+    Status validate() const;  // pianoroll.zoom_out_of_range
 };
 
 struct PixelRect {  // half-open: x <= px < x + w, y <= py < y + h
@@ -32,7 +39,7 @@ struct Viewport {
     int rowHeight = 8;             // pixels per pitch row
     Zoom zoom{};
 
-    std::int64_t absX(Tick t) const;                  // floor(t * num / den)
+    std::int64_t absX(Tick t) const;                  // floor(clamp(t, -kMaxTick, kMaxTick) * num / den)
     std::int64_t xOfTick(Tick t) const { return absX(t) - scrollX; }
     std::int64_t yOfPitch(int pitch) const { return std::int64_t(kMaxPitch - pitch) * rowHeight - scrollY; }
     int pitchAtY(std::int64_t y) const;               // may fall outside 0..127 above/below the keyboard
@@ -43,6 +50,19 @@ struct Viewport {
     TickRange ticksCovering(std::int64_t x0, std::int64_t x1) const;
     TickRange visibleTicks() const { return ticksCovering(0, width); }
     PitchRange visiblePitches() const;                // clamped to 0..127
+
+    // MG-408: exact inverse, anchored zoom and bounds.
+    TickRange pixelSpan(std::int64_t x) const { return {firstTickAtX(x), firstTickAtX(x + 1)}; }  // may be empty
+    Tick tickAtX(std::int64_t x) const { return firstTickAtX(x + 1) - 1; }  // largest t with xOfTick(t) <= x
+    // Keeps the anchor tick (first tick of the anchor pixel) inside the anchor pixel's span at the new zoom.
+    Viewport zoomedAt(Zoom z, std::int64_t anchorX) const;
+    std::int64_t minScrollX() const { return -kMaxViewportExtent; }
+    std::int64_t maxScrollX() const { return absX(kMaxTick); }
+    std::int64_t minScrollY() const { return -kMaxViewportExtent; }
+    std::int64_t maxScrollY() const { return std::int64_t(kMaxPitch + 1) * rowHeight; }
+    // Errors: pianoroll.viewport_size, pianoroll.row_height, pianoroll.zoom_out_of_range, pianoroll.scroll_out_of_range.
+    Status validate() const;
+    void clampScroll();
 };
 
 }  // namespace mg::roll

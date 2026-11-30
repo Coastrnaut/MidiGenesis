@@ -14,6 +14,7 @@ namespace mg::roll {
 inline constexpr int kMinPitch = 0;
 inline constexpr int kMaxPitch = 127;
 inline constexpr std::size_t kMaxSceneNotes = 2'000'000;
+inline constexpr Tick kMaxTick = Tick(1) << 40;  // MG-408 tick domain 0..2^40; notes outside are rejected
 
 struct NoteItem {
     StableId noteId = 0;
@@ -68,7 +69,7 @@ struct TrackItems {
 class Scene {
 public:
     // Errors: pianoroll.duplicate_track_id, pianoroll.duplicate_note_id, pianoroll.too_many_notes.
-    // Notes with duration <= 0 or pitch outside 0..127 are skipped and counted in rejected().
+    // Notes with duration <= 0, pitch outside 0..127, start < 0 or end > kMaxTick are skipped and counted in rejected().
     static Result<Scene> build(const Composition& song, std::size_t maxNotes = kMaxSceneNotes);
 
     const std::vector<TrackItems>& tracks() const { return tracks_; }  // song order
