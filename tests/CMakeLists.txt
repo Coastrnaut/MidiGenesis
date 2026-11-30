@@ -731,6 +731,27 @@ if(Python3_FOUND)
         "MG_BUILD_DIR=${CMAKE_BINARY_DIR};MG_CONFIG=$<CONFIG>;MG_PROBE=$<TARGET_FILE:quality_probe>")
 endif()
 
+# ---- MG-297 offline release regression: fast parts only (the full run is scripts/release_regression.ps1, opt-in) ----
+if(Python3_FOUND)
+    add_test(NAME governance.offline_probe_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/offline_probe.py" selftest)
+    set_tests_properties(governance.offline_probe_selftest PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "offline_probe selftest: OK")
+    add_test(NAME governance.offline_probe_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_offline_probe.py")
+    set_tests_properties(governance.offline_probe_negative PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "test_offline_probe: OK")
+    add_test(NAME governance.evidence_map_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evidence_map.py")
+    set_tests_properties(governance.evidence_map_negative PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "test_evidence_map: OK")
+    # Default mode: every passed round-2 feature must have intact evidence; pending IDs are listed, not failed.
+    add_test(NAME governance.evidence_map COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/evidence_map.py" check)
+    set_tests_properties(governance.evidence_map PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "evidence map: OK")
+    if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio AND TARGET midigenesis_mcp)
+        # Offline smoke of the built (unpackaged) CLI, MCP server and studio under the endpoint observer.
+        add_test(NAME release.offline_smoke COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/offline_probe.py" smoke
+                 --origin build-tree --cli $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp>
+                 --studio $<TARGET_FILE:midigenesis_studio> --qt-bin "${MG_QT_BIN_DIR}"
+                 --out "${CMAKE_CURRENT_BINARY_DIR}/offline_smoke_$<CONFIG>.json")
+        set_tests_properties(release.offline_smoke PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "offline smoke: OFFLINE")
+    endif()
+endif()
+
 # MG-294 instrument preview / runtime-loaded FluidSynth backend. The core check runs in every preset (mock table).
 add_executable(fluidsynth_core_check core_standalone/fluidsynth_check.cpp)
 target_link_libraries(fluidsynth_core_check PRIVATE mg_core)
