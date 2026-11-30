@@ -1,0 +1,14 @@
+﻿# ctest-release
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-abdf3ed4e67dba437/build/windows-msvc
+    Start  1: core.standalone
+    Start 21: core.composer_workbench_standalone
+    Start 22: core.workspace_identity_standalone
+1/3 Test  #1: core.standalone ......................   Passed    0.37 sec
+2/3 Test #21: core.composer_workbench_standalone ...   Passed    0.19 sec
+3/3 Test #22: core.workspace_identity_standalone ...   Passed    0.13 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   0.56 sec
+
+exit=0
