@@ -1,6 +1,7 @@
 #pragma once
 // Shared MCP musical-tool test fixture (MG-186+): a temporary workspace root holding MGL projects, a WorkspaceSessions over it
 // and a tool-call helper. Header-only, standard library + mg_mcp only (used by QtTest suites and the Qt-free mcp_check).
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -8,6 +9,7 @@
 #include <stdexcept>
 #include <string>
 #include <system_error>
+#include <thread>
 #include <utility>
 
 #include "midigenesis/core/json.h"
@@ -40,6 +42,18 @@ public:
             const fs::path p = base_ / "root" / name;
             fs::create_directories(p.parent_path());
             std::ofstream(p, std::ios::binary) << text;
+        }
+        // Freshly written files can be briefly held open by an on-access scanner, which makes canonicalization (used by
+        // workspace listing) fail transiently; wait until every file can be canonicalized and read (bounded, 2 s).
+        for (const auto& [name, text] : files) {
+            const fs::path p = base_ / "root" / name;
+            for (int attempt = 0; attempt < 40; ++attempt) {
+                std::error_code ec;
+                (void)fs::canonical(p, ec);
+                std::ifstream probe(p, std::ios::binary);
+                if (!ec && probe) break;
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            }
         }
         mg::mcp::WorkspaceConfig cfg;
         cfg.roots = {base_ / "root"};

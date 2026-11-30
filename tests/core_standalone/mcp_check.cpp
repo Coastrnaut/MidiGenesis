@@ -8,6 +8,7 @@
 
 #include "../support/mcp_test_support.h"
 #include "../support/mcp_workspace_fixture.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/schema_validator.h"
@@ -133,6 +134,42 @@ int stepMg186() {
     return 0;
 }
 
+int stepMg187() {
+    namespace mcp = mg::mcp;
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto& registry = mg::gen::GeneratorRegistry::builtin();
+    std::size_t reached = 0;
+    mg::Json key = mg::Json::object();
+    key["tonic"] = mg::Json("D");
+    key["scale"] = mg::Json("minor");
+    const mg::Json chords(mg::JsonArray{mg::Json("i"), mg::Json("VI"), mg::Json("III"), mg::Json("VII")});
+    for (const auto& info : registry.list()) {
+        // catalog fixture context (D minor, i-VI-III-VII, 8 bars); every strategy is defined on it
+        auto r = f.call("generator.run", args({{"strategy", mg::Json(info.id)}, {"seed", mg::Json(2026)}, {"key", key}, {"chords", chords}, {"bpm", mg::Json(128)}}));
+        if (r.isError) {
+            std::fprintf(stderr, "MG-187 %s: %s\n", info.id.c_str(), r.text.c_str());
+            return 1;
+        }
+        CHECK(r.structured["provenance"]["fingerprint"].asString().size() == 64 && r.bytes <= mcp::kMaxToolResultBytes);
+        ++reached;
+    }
+    CHECK(reached == registry.list().size());
+    mg::JsonArray bad;
+    mg::Json p = mg::Json::object();
+    p["name"] = mg::Json("no_such_param");
+    p["value"] = mg::Json(1);
+    bad.push_back(p);
+    CHECK(f.call("generator.run", args({{"strategy", mg::Json("arp_up")}, {"seed", mg::Json(1)}, {"params", mg::Json(bad)}})).isError);
+    const auto o = f.open("a.mgl");
+    auto ap = f.call("generator.apply", args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}, {"base_revision", mg::Json(o.revision)},
+                                              {"track", mg::Json("BASS")}, {"strategy", mg::Json("bass_walking")}, {"seed", mg::Json(3)}, {"section", mg::Json("A")}}));
+    CHECK(!ap.isError && f.ws()->session(o.session)->candidates.size() == 1);
+    CHECK(f.ws()->session(o.session)->open.at(o.project).revision == o.revision);
+    std::printf("MG-187 generators: %zu strategies reachable, parameter refusal and candidate apply ok\n", reached);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -142,6 +179,7 @@ int main() {
     if (int rc = stepMg185()) return rc;
     try {
         if (int rc = stepMg186()) return rc;
+        if (int rc = stepMg187()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;
