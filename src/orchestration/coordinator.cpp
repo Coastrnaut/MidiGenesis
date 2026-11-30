@@ -1,0 +1,878 @@
+// Agent coordination (MG-218). See include/midigenesis/orchestration/coordinator.h.
+#include "midigenesis/orchestration/coordinator.h"
+
+#include <algorithm>
+#include <cmath>
+#include <future>
+#include <map>
+#include <utility>
+
+#include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/bass_specialist.h"
+#include "midigenesis/orchestration/harmony_specialist.h"
+#include "midigenesis/orchestration/orchestrator.h"
+#include "midigenesis/orchestration/percussion_specialist.h"
+#include "midigenesis/orchestration/revision_specialist.h"
+#include "midigenesis/orchestration/rhythm_specialist.h"
+#include "midigenesis/orchestration/theorist.h"
+#include "midigenesis/orchestration/transition_specialist.h"
+#include "specialist_util.h"
+
+namespace mg::orch {
+
+namespace {
+
+struct RunnableRole {
+    const char* id;
+    SessionStage stage;
+};
+const std::vector<RunnableRole>& runnable() {
+    static const std::vector<RunnableRole> r = {
+        {kLeadComposerRole, SessionStage::Plan},           {kHarmonicAnalystRole, SessionStage::Analysis},
+        {kRhythmicAnalystRole, SessionStage::Analysis},    {kMixTextureReviewerRole, SessionStage::Analysis},
+        {kMusicTheoristRole, SessionStage::Proposal},      {kTransitionSpecialistRole, SessionStage::Proposal},
+        {kIndependentCriticRole, SessionStage::Critique},  {kRevisionSpecialistRole, SessionStage::Revision},
+        {kReviewerRole, SessionStage::Review},
+    };
+    return r;
+}
+
+int stageIndex(SessionStage s) { return static_cast<int>(s); }
+
+std::optional<SessionStage> stageFromName(const std::string& name) {
+    for (auto s : {SessionStage::Plan, SessionStage::Analysis, SessionStage::Proposal, SessionStage::Critique, SessionStage::Revision, SessionStage::Review})
+        if (sessionStageName(s) == name) return s;
+    return std::nullopt;
+}
+
+// Cuts to at most `max` bytes without splitting a UTF-8 sequence.
+std::string cutUtf8(std::string s, std::size_t max) {
+    if (s.size() <= max) return s;
+    std::size_t n = max;
+    while (n > 0 && (static_cast<unsigned char>(s[n]) & 0xC0) == 0x80) --n;
+    s.resize(n);
+    return s;
+}
+
+std::string joinLimited(const std::vector<std::string>& v, std::size_t max) {
+    std::string s;
+    for (std::size_t i = 0; i < v.size() && i < max; ++i) s += (i ? ", " : "") + v[i];
+    if (v.size() > max) s += ", +" + std::to_string(v.size() - max) + " more";
+    return s;
+}
+
+SessionFinding finding(const std::string& role, std::string code, FindingSeverity sev, int bar, std::vector<std::string> tracks, const std::string& text) {
+    SessionFinding f;
+    f.role = role;
+    f.code = std::move(code);
+    f.severity = findingSeverityName(sev);
+    f.bar = std::max(1, bar);
+    f.bars = 1;
+    tracks.erase(std::remove(tracks.begin(), tracks.end(), std::string()), tracks.end());
+    f.tracks = std::move(tracks);
+    f.text = cutUtf8(text, kMaxRunLogMessageBytes);
+    return f;
+}
+
+RoleContext offline(const RoleContext& ctx) {
+    RoleContext c = ctx;
+    c.provider = nullptr;
+    return c;
+}
+
+// Budget left for a second provider-using sub-review of the same role.
+RoleContext remainder(const RoleContext& ctx, const Provenance& used) {
+    RoleContext c = ctx;
+    c.budget.maxCalls = std::max(0, ctx.budget.maxCalls - used.calls);
+    if (c.budget.maxCalls == 0) c.provider = nullptr;
+    return c;
+}
+
+}  // namespace
+
+std::string sessionStageName(SessionStage s) {
+    switch (s) {
+        case SessionStage::Plan: return "plan";
+        case SessionStage::Analysis: return "analysis";
+        case SessionStage::Proposal: return "proposal";
+        case SessionStage::Critique: return "critique";
+        case SessionStage::Revision: return "revision";
+        case SessionStage::Review: return "review";
+    }
+    return "proposal";
+}
+
+std::optional<SessionStage> coordinatorStage(std::string_view roleId) {
+    for (const auto& r : runnable())
+        if (roleId == r.id) return r.stage;
+    return std::nullopt;
+}
+
+std::vector<std::string> coordinatorRoles() {
+    std::vector<std::string> v;
+    for (const auto& r : runnable()) v.emplace_back(r.id);
+    return v;
+}
+
+std::vector<std::string> defaultSessionRoles() {
+    std::vector<std::string> v;
+    for (const auto& r : runnable())
+        if (r.stage != SessionStage::Plan) v.emplace_back(r.id);
+    return v;
+}
+
+std::optional<std::string> validateSessionConfig(const SessionConfig& c) {
+    const auto& b = c.budget;
+    if (b.maxSteps < 1 || b.maxSteps > kMaxSessionSteps) return "maxSteps must be 1..32";
+    if (b.providerCallsPerRole < 0 || b.providerCallsPerRole > 4) return "providerCallsPerRole must be 0..4";
+    if (b.providerCallsPerSession < 0 || b.providerCallsPerSession > 32) return "providerCallsPerSession must be 0..32";
+    if (b.outputTokensPerSession < 0 || b.outputTokensPerSession > 65536) return "outputTokensPerSession must be 0..65536";
+    if (b.proposalsPerRole < 1 || b.proposalsPerRole > 8) return "proposalsPerRole must be 1..8";
+    if (b.proposalsPerSession < 1 || b.proposalsPerSession > 32) return "proposalsPerSession must be 1..32";
+    if (b.findingsPerSession < 1 || b.findingsPerSession > 1024) return "findingsPerSession must be 1..1024";
+    if (c.parallelWorkers < 1 || c.parallelWorkers > kMaxParallelWorkers) return "parallelWorkers must be 1..4";
+    if (!std::isfinite(c.criticThreshold) || c.criticThreshold <= 0 || c.criticThreshold > 1) return "criticThreshold must be in (0, 1]";
+    std::vector<std::string> seen;
+    for (const auto& r : c.roles) {
+        if (!coordinatorStage(r)) return "role '" + cutUtf8(r, 32) + "' is not run by the coordinator";
+        if (std::find(seen.begin(), seen.end(), r) != seen.end()) return "role '" + r + "' is listed twice";
+        seen.push_back(r);
+    }
+    const auto order = sessionRoleOrder(c);
+    const bool hasLead = std::find(order.begin(), order.end(), kLeadComposerRole) != order.end();
+    if (c.brief && !hasLead) return "a brief needs the lead_composer role";
+    if (!c.brief && hasLead) return "lead_composer needs a brief";
+    const bool hasRevision = std::find(order.begin(), order.end(), kRevisionSpecialistRole) != order.end();
+    const bool hasCritic = std::find(order.begin(), order.end(), kIndependentCriticRole) != order.end();
+    if (hasRevision && !hasCritic) return "revision_specialist needs the independent_critic earlier in the session";
+    return std::nullopt;
+}
+
+std::vector<std::string> sessionRoleOrder(const SessionConfig& c) {
+    std::vector<std::string> roles = c.roles;
+    if (roles.empty()) {
+        roles = defaultSessionRoles();
+        if (c.brief) roles.insert(roles.begin(), kLeadComposerRole);
+    }
+    if (std::find(roles.begin(), roles.end(), kReviewerRole) == roles.end()) roles.emplace_back(kReviewerRole);
+    std::stable_sort(roles.begin(), roles.end(), [](const std::string& a, const std::string& b) {
+        const auto sa = coordinatorStage(a), sb = coordinatorStage(b);
+        return stageIndex(sa.value_or(SessionStage::Review)) < stageIndex(sb.value_or(SessionStage::Review));
+    });
+    return roles;
+}
+
+// ---------------- footprints ----------------
+
+std::vector<std::string> Footprint::describe() const {
+    std::vector<std::string> v;
+    if (whole) v.emplace_back("*");
+    for (const auto& [t, b] : cells) v.push_back(t + "@" + std::to_string(b));
+    for (const auto& t : tracks) v.push_back("track:" + t);
+    for (int b : chordBars) v.push_back("chord@" + std::to_string(b));
+    for (const auto& p : planPaths) v.push_back("plan@" + p);
+    return v;
+}
+
+Footprint footprintBetween(const mgl::Project& before, const mgl::Project& after) {
+    Footprint fp;
+    const auto diff = mgl::diffProjects(before, after);
+    struct Where {
+        std::string track;
+        Tick start = 0;
+    };
+    auto index = [](const Composition& c) {
+        std::map<StableId, Where> m;
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes) m[n.id] = {t.name, n.start};
+        return m;
+    };
+    const auto ib = index(before.score), ia = index(after.score);
+    auto add = [&](const std::map<StableId, Where>& idx, const Composition& c, StableId id) {
+        if (auto it = idx.find(id); it != idx.end()) fp.cells.insert({it->second.track, detail::barOf(c, it->second.start)});
+    };
+    for (auto id : diff.notesAdded) add(ia, after.score, id);
+    for (auto id : diff.notesRemoved) add(ib, before.score, id);
+    for (auto id : diff.notesModified) {
+        add(ib, before.score, id);
+        add(ia, after.score, id);
+    }
+    for (const auto& t : diff.tracksChanged) fp.tracks.insert(t);
+    for (auto i : diff.chordsChanged) {
+        if (i < before.score.chords.size()) fp.chordBars.insert(detail::barOf(before.score, before.score.chords[i].start));
+        if (i < after.score.chords.size()) fp.chordBars.insert(detail::barOf(after.score, after.score.chords[i].start));
+    }
+    for (const auto& s : diff.sectionsChanged) fp.planPaths.insert("section:" + s);
+    for (const auto& p : diff.planPaths) fp.planPaths.insert(p);
+    return fp;
+}
+
+Footprint footprintOf(const Snapshot& base, const ChangeRequest& r, std::string* failure) {
+    auto fail = [&](std::string why) {
+        if (failure) *failure = std::move(why);
+        return Footprint{};
+    };
+    if (failure) failure->clear();
+    Footprint fp;
+    switch (r.kind) {
+        case ChangeKind::Transaction: {
+            if (r.transaction.ops.empty()) return fail("transaction without operations");
+            const auto dry = detail::dryRun(base.project, r.transaction);
+            if (!dry.ok) return fail(dry.locks.empty() ? dry.failure : "lock violation: " + joinLimited(dry.locks, 4));
+            fp = footprintBetween(base.project, dry.project);
+            break;
+        }
+        case ChangeKind::PlanRevision: {
+            if (!r.plan) return fail("plan revision without a plan");
+            const auto dry = detail::planDryRun(base.project, *r.plan, r.seed.value_or(1));
+            if (!dry.ok) return fail(dry.locks.empty() ? dry.failure : "lock violation: " + joinLimited(dry.locks, 4));
+            fp.whole = true;
+            break;
+        }
+        case ChangeKind::Revert: fp.whole = true; break;
+        case ChangeKind::ConstraintUpdate: break;
+        case ChangeKind::LockUpdate: return fail("lock updates are made by the user only");
+    }
+    for (const auto& e : r.constraintEdits) fp.planPaths.insert("constraint:" + e.constraint.id);
+    if (fp.empty()) return fail("the change has no effect");
+    return fp;
+}
+
+std::vector<std::string> overlapCells(const Footprint& a, const Footprint& b) {
+    if (a.whole || b.whole) return {"*"};
+    std::set<std::string> out;
+    for (const auto& c : a.cells) {
+        if (b.cells.count(c)) out.insert(c.first + "@" + std::to_string(c.second));
+        if (b.tracks.count(c.first)) out.insert("track:" + c.first);
+    }
+    for (const auto& c : b.cells)
+        if (a.tracks.count(c.first)) out.insert("track:" + c.first);
+    for (const auto& t : a.tracks)
+        if (b.tracks.count(t)) out.insert("track:" + t);
+    for (int x : a.chordBars)
+        if (b.chordBars.count(x)) out.insert("chord@" + std::to_string(x));
+    for (const auto& p : a.planPaths)
+        if (b.planPaths.count(p)) out.insert("plan@" + p);
+    return {out.begin(), out.end()};
+}
+
+std::string mergeDecisionName(MergeDecision d) {
+    switch (d) {
+        case MergeDecision::Pending: return "pending";
+        case MergeDecision::Kept: return "kept";
+        case MergeDecision::Conflict: return "conflict";
+        case MergeDecision::Invalid: return "invalid";
+        case MergeDecision::OverBudget: return "over_budget";
+    }
+    return "pending";
+}
+
+std::string proposalStatusName(ProposalStatus s) {
+    switch (s) {
+        case ProposalStatus::NotStaged: return "not_staged";
+        case ProposalStatus::Staged: return "staged";
+        case ProposalStatus::Restaged: return "restaged";
+        case ProposalStatus::Withdrawn: return "withdrawn";
+        case ProposalStatus::Applied: return "applied";
+        case ProposalStatus::Rejected: return "rejected";
+    }
+    return "not_staged";
+}
+
+std::vector<SessionProposal> mergeProposals(const Snapshot& base, std::vector<SessionProposal> ps) {
+    std::stable_sort(ps.begin(), ps.end(), [](const SessionProposal& a, const SessionProposal& b) {
+        if (a.stage != b.stage) return stageIndex(a.stage) < stageIndex(b.stage);
+        return a.order < b.order;
+    });
+    std::vector<std::size_t> kept;
+    for (std::size_t i = 0; i < ps.size(); ++i) {
+        auto& p = ps[i];
+        if (p.decision == MergeDecision::OverBudget) continue;
+        if (p.request.baseSequence != base.sequence || p.request.baseRevision != base.contentRevision) {
+            p.decision = MergeDecision::Invalid;
+            p.reason = "prepared on sequence " + std::to_string(p.request.baseSequence) + ", not the merge base " + std::to_string(base.sequence);
+            continue;
+        }
+        std::string why;
+        p.footprint = footprintOf(base, p.request, &why);
+        if (!why.empty()) {
+            p.decision = MergeDecision::Invalid;
+            p.reason = "invalid: " + why;
+            continue;
+        }
+        p.decision = MergeDecision::Kept;
+        p.reason.clear();
+        for (std::size_t k : kept) {
+            const auto ov = overlapCells(ps[k].footprint, p.footprint);
+            if (ov.empty()) continue;
+            p.decision = MergeDecision::Conflict;
+            p.reason = "conflicts with " + ps[k].id + " (" + ps[k].role + ") on " + joinLimited(ov, 8) + "; first wins";
+            break;
+        }
+        if (p.decision == MergeDecision::Kept) kept.push_back(i);
+    }
+    return ps;
+}
+
+// ---------------- run log ----------------
+
+std::string RunLog::sanitize(const std::string& message) {
+    ai::StructuredRequest probe;
+    probe.system = message;
+    ProviderBudget b;
+    b.maxPromptBytes = static_cast<std::size_t>(-1);
+    if (promptMinimizationViolation(probe, b) || !mgl::isValidUtf8(message)) return "[redacted]";
+    return cutUtf8(message, kMaxRunLogMessageBytes);
+}
+
+void RunLog::add(std::string role, std::string stage, std::string event, std::string message) {
+    if (entries_.size() + 1 < kMaxRunLogEntries) {
+        entries_.push_back({entries_.size() + 1, std::move(role), std::move(stage), std::move(event), sanitize(message)});
+        return;
+    }
+    ++dropped_;
+    const std::string marker = "log truncated (" + std::to_string(dropped_) + " dropped)";
+    if (entries_.size() + 1 == kMaxRunLogEntries)
+        entries_.push_back({entries_.size() + 1, kCoordinatorRole, "review", "truncated", marker});
+    else
+        entries_.back().message = marker;
+}
+
+Json RunLog::toJson() const {
+    Json j = Json::object();
+    Json a = Json::array();
+    for (const auto& e : entries_) {
+        Json x = Json::object();
+        x["seq"] = static_cast<std::int64_t>(e.seq);
+        x["role"] = e.role;
+        x["stage"] = e.stage;
+        x["event"] = e.event;
+        x["message"] = e.message;
+        a.push(x);
+    }
+    j["entries"] = a;
+    j["dropped"] = static_cast<std::int64_t>(dropped_);
+    return j;
+}
+
+std::string sessionStatusName(SessionStatus s) {
+    switch (s) {
+        case SessionStatus::Idle: return "idle";
+        case SessionStatus::AwaitingApproval: return "awaiting_approval";
+        case SessionStatus::Completed: return "completed";
+        case SessionStatus::BudgetExhausted: return "budget_exhausted";
+        case SessionStatus::Cancelled: return "cancelled";
+        case SessionStatus::Failed: return "failed";
+    }
+    return "idle";
+}
+
+// ---------------- coordinator ----------------
+
+struct Coordinator::StepOutput {
+    std::vector<SessionFinding> findings;
+    std::vector<std::pair<ChangeRequest, std::string>> proposals;
+    std::vector<Provenance> provenance;
+    std::vector<std::string> notes;
+    std::optional<CriticReport> critic;
+};
+
+Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_(state), config_(std::move(config)) {
+    if (auto bad = validateSessionConfig(config_)) {
+        error_ = "orch.coord.bad_config: " + *bad;
+        return;
+    }
+    order_ = sessionRoleOrder(config_);
+}
+
+bool Coordinator::cancelled(const std::string& role, SessionStage stage) {
+    if (!cancelRequested_.load()) return false;
+    log_.add(role, sessionStageName(stage), "cancel", "cancelled by the user before " + role);
+    return true;
+}
+
+RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider) {
+    RoleContext ctx;
+    ctx.seed = config_.seed;
+    ctx.model = config_.model;
+    const auto* profile = findRoleProfile(role);
+    if (!config_.provider || !allowProvider || !profile || !profile->mayUseProvider) return ctx;
+    const auto& b = config_.budget;
+    const int calls = std::min(b.providerCallsPerRole, b.providerCallsPerSession - usage_.providerCalls);
+    const std::int64_t tokens = b.outputTokensPerSession - usage_.outputTokens;
+    if (calls <= 0 || tokens <= 0) {
+        if (!providerSpentLogged_) {
+            log_.add(role, sessionStageName(*coordinatorStage(role)), "budget",
+                     "provider budget spent (" + std::to_string(usage_.providerCalls) + " calls, " + std::to_string(usage_.outputTokens) +
+                         " output tokens); later roles run offline");
+            providerSpentLogged_ = true;
+        }
+        return ctx;
+    }
+    ctx.provider = config_.provider;
+    ctx.budget.maxCalls = calls;
+    ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, tokens));
+    return ctx;
+}
+
+void Coordinator::account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs) {
+    int calls = 0;
+    std::int64_t out = 0;
+    std::string label;
+    for (const auto& p : provs) {
+        calls += p.calls;
+        if (p.usage.reported) {
+            usage_.tokensReported = true;
+            usage_.inputTokens += p.usage.inputTokens;
+            usage_.outputTokens += p.usage.outputTokens;
+            out += p.usage.outputTokens;
+        }
+        if (p.calls > 0 && label.empty()) label = p.label();
+    }
+    usage_.providerCalls += calls;
+    if (calls > 0)
+        log_.add(role, sessionStageName(stage), "provider", std::to_string(calls) + " provider call(s), " + std::to_string(out) + " output tokens; " + label);
+}
+
+void Coordinator::collect(const std::string& role, SessionStage stage, StepOutput&& out) {
+    const std::string st = sessionStageName(stage);
+    for (const auto& n : out.notes) log_.add(role, st, "note", n);
+    account(role, stage, out.provenance);
+    std::size_t taken = 0, dropped = 0;
+    for (auto& f : out.findings) {
+        if (findings_.size() >= static_cast<std::size_t>(config_.budget.findingsPerSession)) {
+            ++dropped;
+            continue;
+        }
+        f.id = "f" + std::to_string(findings_.size() + 1);
+        findings_.push_back(std::move(f));
+        ++taken;
+    }
+    usage_.findings = findings_.size();
+    usage_.findingsDropped += dropped;
+    std::map<std::string, int> codes;
+    for (std::size_t i = findings_.size() - taken; i < findings_.size(); ++i) ++codes[findings_[i].code];
+    std::vector<std::string> cs;
+    for (const auto& [c, n] : codes) cs.push_back(c + " x" + std::to_string(n));
+    log_.add(role, st, "finding", std::to_string(taken) + " finding(s)" + (cs.empty() ? "" : ": " + joinLimited(cs, 6)));
+    if (dropped) log_.add(role, st, "budget", "findings budget reached; " + std::to_string(dropped) + " finding(s) dropped");
+    if (out.critic) critique_ = std::move(out.critic);
+    for (auto& [req, summary] : out.proposals) queue(role, stage, std::move(req), std::move(summary));
+}
+
+std::string Coordinator::queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary) {
+    SessionProposal p;
+    p.id = "s" + std::to_string(++submitted_);
+    p.role = role;
+    p.stage = stage;
+    p.order = submitted_;
+    p.request = std::move(req);
+    p.summary = cutUtf8(std::move(summary), kMaxRunLogMessageBytes);
+    const auto fromRole = static_cast<int>(std::count_if(queued_.begin(), queued_.end(), [&](const SessionProposal& q) {
+                              return q.role == role && q.decision != MergeDecision::OverBudget;
+                          }) + std::count_if(proposals_.begin(), proposals_.end(), [&](const SessionProposal& q) {
+                              return q.role == role && q.decision != MergeDecision::OverBudget;
+                          }));
+    const auto counted = usage_.proposals;
+    if (fromRole >= config_.budget.proposalsPerRole) {
+        p.decision = MergeDecision::OverBudget;
+        p.reason = "over the per-role proposal budget (" + std::to_string(config_.budget.proposalsPerRole) + ")";
+    } else if (counted >= static_cast<std::size_t>(config_.budget.proposalsPerSession)) {
+        p.decision = MergeDecision::OverBudget;
+        p.reason = "over the session proposal budget (" + std::to_string(config_.budget.proposalsPerSession) + ")";
+    } else {
+        ++usage_.proposals;
+    }
+    if (p.decision == MergeDecision::OverBudget) {
+        ++usage_.proposalsDropped;
+        log_.add(role, sessionStageName(stage), "budget", p.id + " " + p.reason);
+    } else {
+        log_.add(role, sessionStageName(stage), "proposal", p.id + " " + changeKindName(p.request.kind) + ": " + p.summary);
+    }
+    queued_.push_back(std::move(p));
+    return queued_.back().id;
+}
+
+std::string Coordinator::submit(const std::string& role, ChangeRequest request, std::string summary) {
+    const auto* profile = findRoleProfile(role);
+    if (!profile || !profile->proposesChanges || request.author != role) {
+        log_.add(kCoordinatorRole, "review", "error", "submission refused: '" + cutUtf8(role, 32) + "' is not a proposing role or not the author");
+        return {};
+    }
+    auto stage = coordinatorStage(role);
+    if (!stage) stage = stageFromName(profile->stage);
+    if (summary.empty()) summary = request.rationale.empty() ? "submitted proposal" : request.rationale;
+    return queue(role, stage.value_or(SessionStage::Proposal), std::move(request), std::move(summary));
+}
+
+Coordinator::StepOutput Coordinator::runRole(const std::string& role, const SnapshotPtr& snap, const RoleContext& ctx) const {
+    StepOutput out;
+    const Snapshot& s = *snap;
+    if (role == kLeadComposerRole) {
+        auto r = planComposition(*config_.brief, ctx);
+        if (!r.ok()) {
+            out.notes.push_back(r.error.code + ": " + r.error.message);
+            return out;
+        }
+        out.provenance.push_back(r.plan->provenance);
+        out.proposals.push_back({leadProposal(*r.plan, s), "plan: " + std::to_string(r.plan->sections.size()) + " sections, " +
+                                                              std::to_string(r.plan->totalBars) + " bars, genre " + r.plan->genre});
+    } else if (role == kHarmonicAnalystRole) {
+        const auto t = reviewHarmony(s, {}, ctx);
+        for (const auto& f : t.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {}, f.explanation));
+        const auto h = reviewHarmonyPlan(s, {}, remainder(ctx, t.provenance));
+        for (const auto& f : h.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
+        out.provenance = {t.provenance, h.provenance};
+    } else if (role == kRhythmicAnalystRole) {
+        const auto r = reviewRhythm(s, {}, ctx);
+        for (const auto& f : r.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
+        const auto p = analysePercussion(s, {}, remainder(ctx, r.provenance));
+        if (!p.error.empty()) out.notes.push_back("percussion check: " + p.error);
+        for (const auto& f : p.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track}, f.explanation));
+        out.provenance = {r.provenance, p.provenance};
+    } else if (role == kMixTextureReviewerRole) {
+        const auto o = analyseOrchestration(s, {}, ctx);
+        if (!o.error.empty()) out.notes.push_back("orchestration check: " + o.error);
+        for (const auto& f : o.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, f.tracks, f.explanation));
+        const auto b = analyseBass(s, {}, remainder(ctx, o.provenance));
+        if (!b.error.empty()) out.notes.push_back("bass check: " + b.error);
+        for (const auto& f : b.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, {f.track, f.other}, f.explanation));
+        out.provenance = {o.provenance, b.provenance};
+    } else if (role == kMusicTheoristRole) {
+        const auto t = reviewHarmony(s, {}, ctx);
+        out.provenance.push_back(t.provenance);
+        if (auto req = theoristProposal(t, s)) {
+            std::size_t n = 0;
+            for (const auto& f : t.findings) n += (!f.suggestion.empty() && !f.locked) ? 1 : 0;
+            out.proposals.push_back({std::move(*req), "revise " + std::to_string(n) + " chord(s) per the harmonic review"});
+        } else {
+            out.notes.push_back("no chord revision to propose (" + std::to_string(t.findings.size()) + " review finding(s))");
+        }
+    } else if (role == kTransitionSpecialistRole) {
+        const auto r = analyseTransitions(s, {}, ctx);
+        out.provenance.push_back(r.provenance);
+        if (!r.error.empty()) out.notes.push_back("transition check: " + r.error);
+        for (const auto& f : r.findings) out.findings.push_back(finding(role, f.code, f.severity, f.bar, f.tracks, f.explanation));
+        const TrFinding* target = nullptr;
+        for (const auto& f : r.findings)
+            if (!f.tracks.empty() && f.boundary.find("->") != std::string::npos) {
+                target = &f;
+                break;
+            }
+        if (!target) {
+            out.notes.push_back("no bridgeable boundary finding");
+            return out;
+        }
+        TrRequest req;
+        req.into = target->boundary.substr(target->boundary.find("->") + 2);
+        req.track = target->tracks.front();
+        req.candidates = 2;
+        const auto res = proposeTransitions(s, req, offline(ctx));
+        if (!res.ok() || res.candidates.empty()) {
+            out.notes.push_back("no transition candidate for " + target->boundary + " (" + (res.ok() ? std::string("none kept") : res.error.code) + ")");
+            return out;
+        }
+        const auto& cand = res.candidates.front();
+        out.proposals.push_back({transitionProposal(s, cand), "bridge " + target->boundary + " on " + req.track + " with " + cand.strategy});
+    } else if (role == kIndependentCriticRole) {
+        CriticOptions o;
+        o.flagThreshold = config_.criticThreshold;
+        auto rep = critique(criticInputFrom(s), o, ctx);
+        out.provenance.push_back(rep.provenance);
+        if (!rep.error.empty()) out.notes.push_back("critique: " + rep.error);
+        for (const auto& f : rep.findings) {
+            auto sf = finding(role, f.metric, f.severity >= 0.5 ? FindingSeverity::Warning : FindingSeverity::Info, f.bar, {f.track}, f.text);
+            sf.bars = std::max(1, f.bars);
+            out.findings.push_back(std::move(sf));
+        }
+        for (const auto& u : rep.unknowns) out.notes.push_back("unknown metric " + u.metric + ": " + u.reason);
+        out.critic = std::move(rep);
+    } else if (role == kRevisionSpecialistRole) {
+        if (!critique_ || !critique_->error.empty()) {
+            out.notes.push_back("no usable critique: revision skipped");
+            return out;
+        }
+        RevisionRequest req;
+        req.maxFindings = static_cast<std::size_t>(std::min(4, config_.budget.proposalsPerRole));
+        req.candidatesPerFinding = 1;
+        const auto res = proposeRevisions(s, *critique_, req, offline(ctx));
+        out.provenance.push_back(res.provenance);
+        if (!res.ok()) {
+            out.notes.push_back("revision: " + res.error.code);
+            return out;
+        }
+        for (const auto& c : res.candidates)
+            out.proposals.push_back({revisionProposal(s, c), "patch " + c.track + " bars " + std::to_string(c.bar) + ".." + std::to_string(c.bar + c.bars - 1) +
+                                                                 " for " + c.findingId});
+    }
+    return out;
+}
+
+void Coordinator::stageKept(SessionProposal& p) {
+    const auto res = state_.stage(p.request);
+    const std::string st = sessionStageName(p.stage);
+    if (!res.ok()) {
+        p.status = ProposalStatus::NotStaged;
+        p.reason = "orch.coord.state: " + res.error.code + " " + res.error.message;
+        log_.add(p.role, st, "error", p.id + " not staged: " + res.error.code);
+        return;
+    }
+    p.pendingId = res.pending->id;
+    p.status = ProposalStatus::Staged;
+    log_.add(p.role, st, "staged", p.id + " staged as " + p.pendingId + " (awaiting user approval): " + joinLimited(p.footprint.describe(), 8));
+}
+
+void Coordinator::review(const SnapshotPtr& snap) {
+    auto merged = mergeProposals(*snap, std::move(queued_));
+    queued_.clear();
+    for (auto& p : merged) {
+        const std::string st = sessionStageName(p.stage);
+        if (p.decision == MergeDecision::Kept) {
+            log_.add(kReviewerRole, "review", "decision", p.id + " kept");
+            stageKept(p);
+        } else if (p.decision != MergeDecision::OverBudget) {
+            log_.add(kReviewerRole, "review", "decision", p.id + " " + mergeDecisionName(p.decision) + ": " + p.reason);
+        }
+        proposals_.push_back(std::move(p));
+    }
+}
+
+SessionStatus Coordinator::finish(SessionStatus s) {
+    status_ = s;
+    std::size_t staged = 0;
+    for (const auto& p : proposals_) staged += (p.status == ProposalStatus::Staged) ? 1 : 0;
+    std::string msg = sessionStatusName(s) + ": " + std::to_string(findings_.size()) + " finding(s), " + std::to_string(proposals_.size()) +
+                      " proposal(s), " + std::to_string(staged) + " staged for approval";
+    if (!error_.empty()) msg = sessionStatusName(s) + ": " + error_;
+    log_.add(kCoordinatorRole, "review", "status", msg);
+    return s;
+}
+
+SessionStatus Coordinator::run() {
+    if (status_ == SessionStatus::Completed || status_ == SessionStatus::BudgetExhausted || status_ == SessionStatus::Cancelled ||
+        status_ == SessionStatus::Failed)
+        return status_;
+    if (!error_.empty()) return finish(SessionStatus::Failed);
+    // MG-221: cancellation also ends a session that awaits the plan decision (the staged plan stays decidable)
+    if (status_ == SessionStatus::AwaitingApproval && cancelled(kCoordinatorRole, SessionStage::Plan)) return finish(SessionStatus::Cancelled);
+    if (status_ == SessionStatus::AwaitingApproval) {
+        std::optional<PendingInfo> info;
+        for (const auto& p : state_.pending())
+            if (p.id == planPending_) info = p;
+        if (info && info->status == PendingStatus::Pending && info->baseSequence == state_.current()->sequence) return status_;
+        for (auto& p : proposals_)
+            if (p.pendingId == planPending_) {
+                p.status = !info ? ProposalStatus::Withdrawn
+                          : info->status == PendingStatus::Applied ? ProposalStatus::Applied
+                          : info->status == PendingStatus::Pending ? ProposalStatus::Staged
+                                                                   : ProposalStatus::Rejected;
+            }
+        log_.add(kLeadComposerRole, "plan", "note",
+                 "plan " + planPending_ + " " + (info ? pendingStatusName(info->status) : std::string("unknown")) + "; continuing on sequence " +
+                     std::to_string(state_.current()->sequence));
+        status_ = SessionStatus::Idle;
+    }
+    const auto snap = state_.current();
+    while (next_ < order_.size()) {
+        const std::string role = order_[next_];
+        const SessionStage stage = *coordinatorStage(role);
+        if (role == kReviewerRole) break;
+        if (cancelled(role, stage)) return finish(SessionStatus::Cancelled);
+        if (usage_.steps >= config_.budget.maxSteps) {
+            usage_.skippedRoles.push_back(role);
+            budgetHit_ = true;
+            log_.add(role, sessionStageName(stage), "budget", "skipped: session step budget of " + std::to_string(config_.budget.maxSteps) + " reached");
+            ++next_;
+            continue;
+        }
+        if (stage == SessionStage::Analysis && config_.parallelWorkers > 1) {
+            std::size_t end = next_;
+            while (end < order_.size() && coordinatorStage(order_[end]) == SessionStage::Analysis) ++end;
+            const std::size_t room = static_cast<std::size_t>(config_.budget.maxSteps - usage_.steps);
+            const std::size_t runN = std::min(end - next_, room);
+            log_.add(kCoordinatorRole, "analysis", "parallel",
+                     std::to_string(runN) + " analysis role(s) in parallel on " + std::to_string(config_.parallelWorkers) + " worker(s), offline");
+            std::vector<StepOutput> outs(runN);
+            RoleContext ctx = contextFor(role, false);
+            ctx.snapshot = snap;
+            for (std::size_t b = 0; b < runN; b += static_cast<std::size_t>(config_.parallelWorkers)) {
+                std::vector<std::future<StepOutput>> fs;
+                for (std::size_t k = b; k < std::min(runN, b + static_cast<std::size_t>(config_.parallelWorkers)); ++k)
+                    fs.push_back(std::async(std::launch::async, [this, &snap, &ctx, r = order_[next_ + k]]() { return runRole(r, snap, ctx); }));
+                for (std::size_t k = 0; k < fs.size(); ++k) outs[b + k] = fs[k].get();
+            }
+            for (std::size_t k = 0; k < runN; ++k) {
+                const std::string r = order_[next_ + k];
+                log_.add(r, "analysis", "start", r + " on sequence " + std::to_string(snap->sequence));
+                ++usage_.steps;
+                collect(r, SessionStage::Analysis, std::move(outs[k]));
+            }
+            next_ += runN;
+            continue;
+        }
+        log_.add(role, sessionStageName(stage), "start", role + " on sequence " + std::to_string(snap->sequence));
+        ++usage_.steps;
+        RoleContext ctx = contextFor(role, true);
+        ctx.snapshot = snap;
+        collect(role, stage, runRole(role, snap, ctx));
+        ++next_;
+        if (role == kLeadComposerRole) {
+            review(snap);
+            for (const auto& p : proposals_)
+                if (p.role == kLeadComposerRole && p.status == ProposalStatus::Staged) planPending_ = p.pendingId;
+            if (!planPending_.empty()) {
+                status_ = SessionStatus::AwaitingApproval;
+                log_.add(kCoordinatorRole, "plan", "status", "awaiting_approval: plan " + planPending_ + " must be approved or rejected by the user");
+                return status_;
+            }
+            return run();  // no plan staged: continue on the current score
+        }
+    }
+    if (cancelled(kReviewerRole, SessionStage::Review)) return finish(SessionStatus::Cancelled);
+    log_.add(kReviewerRole, "review", "start", "merging " + std::to_string(queued_.size()) + " proposal(s) on sequence " + std::to_string(snap->sequence));
+    review(snap);
+    next_ = order_.size();
+    return finish(budgetHit_ ? SessionStatus::BudgetExhausted : SessionStatus::Completed);
+}
+
+std::size_t Coordinator::refresh() {
+    const auto cur = state_.current();
+    std::map<std::string, PendingInfo> pend;
+    for (auto& p : state_.pending()) pend[p.id] = p;
+    std::size_t restaged = 0;
+    for (auto& p : proposals_) {
+        if (p.pendingId.empty() || (p.status != ProposalStatus::Staged && p.status != ProposalStatus::Restaged)) continue;
+        const auto it = pend.find(p.pendingId);
+        if (it == pend.end()) continue;
+        const auto& info = it->second;
+        const std::string st = sessionStageName(p.stage);
+        if (info.status == PendingStatus::Applied) {
+            p.status = ProposalStatus::Applied;
+            log_.add(p.role, st, "note", p.id + " (" + p.pendingId + ") approved by the user");
+            continue;
+        }
+        if (info.status == PendingStatus::Rejected) {
+            p.status = ProposalStatus::Rejected;
+            log_.add(p.role, st, "note", p.id + " (" + p.pendingId + ") rejected by the user");
+            continue;
+        }
+        if (info.status == PendingStatus::Pending && info.baseSequence == cur->sequence) continue;
+        auto withdraw = [&](const std::string& why) {
+            (void)state_.reject(p.pendingId);
+            p.status = ProposalStatus::Withdrawn;
+            p.reason = why;
+            log_.add(p.role, st, "withdrawn", p.id + " (" + p.pendingId + ") withdrawn: " + why);
+        };
+        if (p.request.kind != ChangeKind::Transaction) {
+            withdraw("plan revision is not rebased");
+            continue;
+        }
+        const auto base = state_.snapshotAt(info.baseSequence);
+        if (!base) {
+            withdraw("base snapshot no longer retained");
+            continue;
+        }
+        const auto ov = overlapCells(p.footprint, footprintBetween(base->project, cur->project));
+        if (!ov.empty()) {
+            withdraw("overlaps approved change on " + joinLimited(ov, 8));
+            continue;
+        }
+        const std::string old = p.pendingId;
+        (void)state_.reject(old);
+        ChangeRequest req = p.request;
+        req.baseSequence = cur->sequence;
+        req.baseRevision = cur->contentRevision;
+        req.transaction.baseRevision = cur->contentRevision;
+        const auto res = state_.stage(req);
+        if (!res.ok()) {
+            p.status = ProposalStatus::Withdrawn;
+            p.reason = "re-staging refused: " + res.error.code;
+            log_.add(p.role, st, "withdrawn", p.id + " (" + old + ") withdrawn: re-staging refused: " + res.error.code);
+            continue;
+        }
+        p.request = std::move(req);
+        p.pendingId = res.pending->id;
+        p.status = ProposalStatus::Restaged;
+        ++restaged;
+        log_.add(p.role, st, "restaged", p.id + " superseded " + old + "; re-staged as " + p.pendingId + " on sequence " + std::to_string(cur->sequence) +
+                                             " (awaiting user approval)");
+    }
+    return restaged;
+}
+
+Json Coordinator::toJson() const {
+    Json j = Json::object();
+    Json cfg = Json::object();
+    Json roles = Json::array();
+    for (const auto& r : order_) roles.push(r);
+    cfg["roles"] = roles;
+    const auto& b = config_.budget;
+    Json bj = Json::object();
+    bj["max_steps"] = b.maxSteps;
+    bj["provider_calls_per_role"] = b.providerCallsPerRole;
+    bj["provider_calls_per_session"] = b.providerCallsPerSession;
+    bj["output_tokens_per_session"] = b.outputTokensPerSession;
+    bj["proposals_per_role"] = b.proposalsPerRole;
+    bj["proposals_per_session"] = b.proposalsPerSession;
+    bj["findings_per_session"] = b.findingsPerSession;
+    cfg["budget"] = bj;
+    cfg["parallel_workers"] = config_.parallelWorkers;
+    cfg["seed"] = static_cast<std::int64_t>(config_.seed);
+    cfg["provider"] = config_.provider ? config_.provider->name() : std::string("offline");
+    cfg["brief"] = config_.brief.has_value();
+    j["config"] = cfg;
+    j["status"] = sessionStatusName(status_);
+    j["error"] = error_;
+    Json u = Json::object();
+    u["steps"] = usage_.steps;
+    u["provider_calls"] = usage_.providerCalls;
+    u["tokens_reported"] = usage_.tokensReported;
+    u["input_tokens"] = usage_.inputTokens;
+    u["output_tokens"] = usage_.outputTokens;
+    u["findings"] = static_cast<std::int64_t>(usage_.findings);
+    u["findings_dropped"] = static_cast<std::int64_t>(usage_.findingsDropped);
+    u["proposals"] = static_cast<std::int64_t>(usage_.proposals);
+    u["proposals_dropped"] = static_cast<std::int64_t>(usage_.proposalsDropped);
+    Json sk = Json::array();
+    for (const auto& r : usage_.skippedRoles) sk.push(r);
+    u["skipped_roles"] = sk;
+    j["usage"] = u;
+    Json fs = Json::array();
+    for (const auto& f : findings_) {
+        Json x = Json::object();
+        x["id"] = f.id;
+        x["role"] = f.role;
+        x["code"] = f.code;
+        x["severity"] = f.severity;
+        x["bar"] = f.bar;
+        x["bars"] = f.bars;
+        Json t = Json::array();
+        for (const auto& s : f.tracks) t.push(s);
+        x["tracks"] = t;
+        x["text"] = RunLog::sanitize(f.text);
+        fs.push(x);
+    }
+    j["findings"] = fs;
+    Json ps = Json::array();
+    for (const auto& p : proposals_) {
+        Json x = Json::object();
+        x["id"] = p.id;
+        x["role"] = p.role;
+        x["stage"] = sessionStageName(p.stage);
+        x["kind"] = changeKindName(p.request.kind);
+        x["summary"] = RunLog::sanitize(p.summary);
+        x["decision"] = mergeDecisionName(p.decision);
+        x["reason"] = RunLog::sanitize(p.reason);
+        x["pending_id"] = p.pendingId;
+        x["status"] = proposalStatusName(p.status);
+        Json fp = Json::array();
+        for (const auto& c : p.footprint.describe()) fp.push(c);
+        x["footprint"] = fp;
+        ps.push(x);
+    }
+    j["proposals"] = ps;
+    j["log"] = log_.toJson();
+    return j;
+}
+
+}  // namespace mg::orch

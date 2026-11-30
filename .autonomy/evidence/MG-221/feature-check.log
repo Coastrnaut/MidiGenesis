@@ -1,0 +1,82 @@
+﻿# MG-221 feature check
+# date: 2026-11-30T15:00:24.2584923-05:00
+# base revision: e139cfc0bcfd07913548f80ffb7f7de69222d096 (working tree with the MG-221 changes, before the feature commit)
+
+## cmake --preset windows-msvc
+exit 0
+
+## cmake --build --preset windows-msvc-debug -j 16 (warnings/errors shown)
+exit 0
+
+## cmake --build --preset windows-msvc-release -j 16 (warnings/errors shown)
+exit 0
+
+## ctest --preset windows-msvc-release -R "orch|studio|test_composer_session|test_consent_dialog|test_mgl_editor|test_evaluation|test_provider_panel|test_key_file_panel"
+ 1/31 Test #122: test_orch_bass ...................   Passed    0.23 sec
+ 2/31 Test #132: test_orch_lead_composer ..........   Passed    0.27 sec
+ 3/31 Test #135: test_orch_percussion .............   Passed    0.27 sec
+ 4/31 Test #130: test_orch_harmony ................   Passed    0.50 sec
+ 5/31 Test #127: test_orch_expression .............   Passed    0.16 sec
+ 6/31 Test #126: test_orch_critic .................   Passed    0.15 sec
+ 7/31 Test #197: studio.startup ...................   Passed    0.33 sec
+ 8/31 Test #137: test_orch_rhythm .................   Passed    0.21 sec
+ 9/31 Test #139: test_orch_theorist ...............   Passed    0.15 sec
+10/31 Test #138: test_orch_state ..................   Passed    0.20 sec
+11/31 Test #133: test_orch_melody .................   Passed    0.10 sec
+12/31 Test #141: test_orchestration_textures ......   Passed    0.16 sec
+13/31 Test #104: test_mgl_editor_support ..........   Passed    0.19 sec
+14/31 Test #190: test_consent_dialog ..............   Passed    0.11 sec
+15/31 Test #124: test_orch_coordination ...........   Passed    1.61 sec
+16/31 Test #129: test_orch_genre ..................   Passed    1.64 sec
+17/31 Test #195: test_streaming_studio ............   Passed    1.18 sec
+18/31 Test  #15: core.orchestration_standalone ....   Passed    1.51 sec
+19/31 Test #191: test_evaluation ..................   Passed    0.26 sec
+20/31 Test #140: test_orch_transition .............   Passed    2.04 sec
+21/31 Test #125: test_orch_counterpoint ...........   Passed    2.00 sec
+22/31 Test #123: test_orch_context ................   Passed    1.55 sec
+23/31 Test #134: test_orch_orchestrator ...........   Passed    2.21 sec
+24/31 Test #196: test_studio ......................   Passed    2.31 sec
+25/31 Test #128: test_orch_form ...................   Passed    2.48 sec
+26/31 Test #192: test_key_file_panel ..............   Passed    0.72 sec
+27/31 Test #189: test_composer_session ............   Passed    1.10 sec
+28/31 Test #136: test_orch_revision ...............   Passed    2.99 sec
+29/31 Test #193: test_mgl_editor ..................   Passed    1.06 sec
+30/31 Test #194: test_provider_panel ..............   Passed    1.14 sec
+31/31 Test #131: test_orch_iteration ..............   Passed   10.64 sec
+100% tests passed out of 31
+Total Test time (real) =  10.74 sec
+exit 0
+
+## cmake --preset windows-msvc-core; cmake --build --preset windows-msvc-core-debug -j 16 (warnings/errors shown)
+exit 0
+
+## ctest --preset windows-msvc-core-debug -R "orch|core"
+ 1/19 Test #158: core.regression_repin_clean ..........   Passed    0.40 sec
+ 2/19 Test   #1: core.standalone ......................   Passed    0.12 sec
+ 3/19 Test  #16: core.provider_ops ....................   Passed    0.09 sec
+ 4/19 Test  #21: core.key_accounts ....................   Passed    0.05 sec
+ 5/19 Test  #60: core.metric_freeze_refuses ...........   Passed    0.02 sec
+ 6/19 Test #163: core.regression_check_missing_pins ...   Passed    0.03 sec
+ 7/19 Test #160: core.regression_repin_empty_reason ...   Passed    0.03 sec
+ 8/19 Test #159: core.regression_repin_no_reason ......   Passed    0.03 sec
+ 9/19 Test #126: cli.mgl_compile_refused_score ........   Passed    0.07 sec
+10/19 Test  #59: core.metric_baseline .................   Passed    0.29 sec
+11/19 Test  #17: core.evaluation_standalone ...........   Passed    0.73 sec
+12/19 Test  #61: core.metric_catalog_target ...........   Passed    1.46 sec
+13/19 Test   #3: core.mcp_standalone ..................   Passed    5.09 sec
+14/19 Test #156: core.regression_library ..............   Passed    6.14 sec
+15/19 Test #161: core.regression_repin_new ............   Passed    5.97 sec
+16/19 Test #162: core.regression_repin_exists .........   Passed    0.03 sec
+17/19 Test   #2: core.mgl_standalone ..................   Passed   10.15 sec
+18/19 Test #157: core.regression_selftest .............   Passed   10.38 sec
+19/19 Test  #15: core.orchestration_standalone ........   Passed   12.24 sec
+100% tests passed out of 19
+Total Test time (real) =  12.29 sec
+exit 0
+
+## python scripts/research_check.py
+categories: algorithmic=20, api-spec=10, cognition=9, evaluation=20, format-spec=3, legal-license=3, math-stochastic=24, mir-features=5, orchestration=2, protocol=2, rhythm=9, security=5, theory=7
+verification: abstract=30, bibliographic record=57, full text=4, official page=26, publisher page=2
+excluded candidates: 15
+OK: 119 sources, 165/165 features covered (139 by source, 26 by rationale)
+exit 0

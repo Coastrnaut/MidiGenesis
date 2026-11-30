@@ -434,7 +434,7 @@ void TestProviderSmoke::evidenceWriterRefusesSecrets() {
     QVERIFY(mgsmoke::scanForSecrets(dir.path(), {QString::fromLatin1(kFakeKey1)}).isEmpty());
     QFile f(QDir(dir.path()).filePath("leak.txt"));
     QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write("a sk-ant-api03-zzzzzzzzzzzzzzzzzzzz b");
+    f.write("a sk-ant-api03-zzzzzzzzzzzzzzzzzzzz b");  // fake key-shaped fixture
     f.close();
     QCOMPARE(mgsmoke::scanForSecrets(dir.path(), {}), QStringList({"leak.txt"}));
 }

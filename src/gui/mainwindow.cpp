@@ -109,6 +109,43 @@ void MainWindow::build() {
     tabifyDockWidget(m, dock(mgl_, tr("MGL plan"), "dockMgl", Qt::RightDockWidgetArea));
     generators_ = new GeneratorBrowserPanel(doc_, opt_.settingsFile, this);  // MG-256: preview never changes doc_; apply is one undo step
     tabifyDockWidget(m, dock(generators_, tr("Generators"), "dockGenerators", Qt::RightDockWidgetArea));
+
+    // MG-221: composer session (MG-218 coordinator); offline unless the user ticks provider use and consents (MG-171)
+    session_ = new ComposerSessionPanel(doc_, this);
+    session_->setPlanSupplier([this] { return mgl_->planText(); });
+    session_->setConsent(consent_.get(), [this](const qt::ConsentRequest& r) {
+        if (consentPrompter_) return consentPrompter_(r);
+        ConsentDialog dlg(r, this);
+        dlg.exec();
+        return dlg.chosenScope();
+    });
+    session_->setProviderSupplier([this]() -> ComposerSessionPanel::ProviderAccess {
+        ComposerSessionPanel::ProviderAccess a;
+        const auto ps = models_->providerSettings();
+        const QString why = models_->providerGateReason();
+        if (ps.provider == qt::ProviderChoice::LocalCompatible && why.isEmpty()) {
+            if (auto cfg = models_->approvedLlm()) {
+                a.provider = std::make_shared<qt::OpenAiCompatibleProvider>(*cfg);
+                return a;
+            }
+            a.unavailable = models_->llmGateReason();
+            return a;
+        }
+        if (ps.provider != qt::ProviderChoice::Claude || !why.isEmpty()) {
+            a.unavailable = why.isEmpty() ? tr("no provider selected in the Models panel") : why;
+            return a;
+        }
+        a.request = qt::consentRequestFor(ps);
+        const int epoch = consentEpoch_->load();
+        auto cfg = models_->claudeConfig([e = consentEpoch_, epoch] { return e->load() == epoch; });
+        if (!cfg) {
+            a.unavailable = tr("the Claude configuration is incomplete");
+            return a;
+        }
+        a.provider = std::make_shared<qt::ClaudeMessagesProvider>(*cfg);
+        return a;
+    });
+    tabifyDockWidget(m, dock(session_, tr("Composer session"), "dockComposerSession", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
