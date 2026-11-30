@@ -14,3 +14,10 @@ target_link_libraries(pianoroll_viewport_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_viewport_check)
 add_test(NAME core.pianoroll_viewport COMMAND pianoroll_viewport_check)
 set_tests_properties(core.pianoroll_viewport PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_viewport_check: OK" TIMEOUT 300)
+
+# MG-409: track layer model (visible/editable/active/order/colour keyed by stable track ID, independent of the song).
+add_executable(pianoroll_layers_check core_standalone/pianoroll_layers_check.cpp)
+target_link_libraries(pianoroll_layers_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_layers_check)
+add_test(NAME core.pianoroll_layers COMMAND pianoroll_layers_check)
+set_tests_properties(core.pianoroll_layers PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_layers_check: OK" TIMEOUT 300)

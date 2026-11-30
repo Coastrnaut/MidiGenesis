@@ -3680,6 +3680,27 @@
       "informs": [
         "MG-408"
       ]
+    },
+    {
+      "id": "S426",
+      "category": "hci",
+      "title": "Live 12 Reference Manual: Editing MIDI, section 10.8 Multi-Clip Editing (incl. 10.8.1 Focus Mode)",
+      "authors": "Ableton AG",
+      "year": "2026 (Live 12 manual, current)",
+      "venue": "Ableton Live 12 Reference Manual (official)",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/editing-midi/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the manual chapter",
+      "claim": "Notes of several selected clips can be shown and edited together in one MIDI note editor, each clip identified by a coloured loop bar; with Focus mode on only the active clip's notes are coloured and editing affects only that clip while the others are shown in grey; with Focus off all notes keep their clip colour and edits apply to all selected clips; velocity and chance editors work on the foreground clip only.",
+      "locator": "10.8 Multi-Clip Editing; 10.8.1 Focus Mode; 10.8.2 and 10.8.3",
+      "limitations": "Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied.",
+      "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+      "decision": "Layer model keeps one active track edited by default and other visible tracks as context, with per-layer editable flags for an explicit multi-track editing policy; non-colour cues are required in addition (MG-410) because grey-versus-colour alone would encode state only in colour.",
+      "informs": [
+        "MG-409"
+      ]
     }
   ],
   "feature_map": {
@@ -4868,6 +4889,11 @@
         "S425",
         "S428"
       ]
+    },
+    "MG-409": {
+      "sources": [
+        "S426"
+      ]
     }
   },
   "excluded": [
@@ -4930,6 +4956,10 @@
     {
       "candidate": "Initial survey R20: Empirical study on perception of AI-generated music (CIKM 2022)",
       "reason": "Not re-verified in the MG-140 pass."
+    },
+    {
+      "candidate": "Cubase Pro 16 help: Handling Several MIDI Parts (Steinberg)",
+      "reason": "Automated retrieval (2026-11-30, MG-409) returned only the site navigation, not the article body; not relied on."
     }
   ]
 }
