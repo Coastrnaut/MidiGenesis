@@ -513,3 +513,18 @@ target_link_libraries(planner_forms_check PRIVATE mg_core)
 mg_apply_flags(planner_forms_check)
 add_test(NAME core.planner_inline_forms COMMAND planner_forms_check)
 set_tests_properties(core.planner_inline_forms PROPERTIES PASS_REGULAR_EXPRESSION "planner_forms_check: OK")
+
+# ---- MG-291 quality release gate: Qt-free probe (every preset) + committed-report check and negative suite ----
+add_executable(quality_probe tools/quality_probe.cpp)
+target_link_libraries(quality_probe PRIVATE mg_core)
+mg_apply_flags(quality_probe)
+add_test(NAME core.quality_probe COMMAND quality_probe)
+set_tests_properties(core.quality_probe PROPERTIES PASS_REGULAR_EXPRESSION "quality_probe: OK")
+if(Python3_FOUND)
+    add_test(NAME governance.quality_gate COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/quality_gate.py" check
+             --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG> --probe $<TARGET_FILE:quality_probe>)
+    set_tests_properties(governance.quality_gate PROPERTIES PASS_REGULAR_EXPRESSION "quality gate report: OK" TIMEOUT 600)
+    add_test(NAME governance.quality_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_quality_gate.py")
+    set_tests_properties(governance.quality_gate_negative PROPERTIES TIMEOUT 1200 ENVIRONMENT
+        "MG_BUILD_DIR=${CMAKE_BINARY_DIR};MG_CONFIG=$<CONFIG>;MG_PROBE=$<TARGET_FILE:quality_probe>")
+endif()
