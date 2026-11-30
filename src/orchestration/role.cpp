@@ -56,6 +56,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"keep every part inside its instrument's range, polyphony and articulations", "balance foreground, harmony, bass and rhythm layers",
           "avoid register masking of the foreground and report doublings", "recolour and re-texture parts within instrument constraints"},
          {"bar-, section- and track-linked orchestration review", "orchestration candidates", "transaction proposal"}, true, true},
+        {"expression_specialist", "Expression specialist",
+         {"profile dynamics, timing and articulation per track and section", "detect arbitrary velocity and timing jitter",
+          "shape phrases with deterministic, bounded curves", "keep pitches, note order and locked bars exactly"},
+         {"bar- and track-linked expression review", "shape candidates", "plan_revision proposal"}, true, true},
     };
     return profiles;
 }

@@ -8,6 +8,7 @@
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
 #include "midigenesis/orchestration/counterpoint_specialist.h"
+#include "midigenesis/orchestration/expression_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/melody_specialist.h"
@@ -251,6 +252,31 @@ int main() {
         auto res = orch::proposeOrchestration(*snap, req);
         CHECK(res.ok() && !res.candidates.empty());
         auto staged = fresh.state->stage(orch::orchestrationProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-212: metric weights; a melody is profiled and a crescendo plan revision stages
+    {
+        auto exPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n");
+        CHECK(exPlan.ok());
+        mg::mgl::Project ep;
+        ep.plan = *exPlan.document;
+        auto ec = mg::mgl::compile(ep.plan);
+        CHECK(ec.ok());
+        ep.score = *ec.composition;
+        CHECK(orch::expressionWeight(ep.score, 0) == 3 && orch::expressionWeight(ep.score, 48) == 0);
+        auto fresh = orch::CompositionState::create(ep);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        CHECK(orch::analyseExpression(*snap).error.empty());
+        orch::ExprRequest req;
+        req.track = "LEAD";
+        req.section = "A";
+        req.shape = "crescendo";
+        auto res = orch::proposeExpression(*snap, req);
+        CHECK(res.ok() && res.candidates.size() == 1);
+        auto staged = fresh.state->stage(orch::expressionProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
     }
 

@@ -315,3 +315,9 @@ article text was read; equations are mathematics and were implemented independen
   strategies and are kept only within the target instrument's constraints and without masking, crowding or
   unrequested foreground doubling. Sources: S060 (orchestral grouping), S002 (streaming). Thresholds are original
   symbolic defaults; instrument values are playable estimates.
+- **MG-212 Expression specialist**: per-track/section profiles with arbitrary velocity and timing jitter measured as
+  reversals of the residual after removing the metric-weight pattern (accent patterns are not jitter), flat dynamics
+  and clipping. Six deterministic, bounded shapes (phrase arch, crescendo, diminuendo, metric accent, cadence
+  ritardando, articulation contrast) keep pitches and order, never use a seed, and are applied as MG-155 exact note
+  directives in a plan revision whose dry run must reproduce every note outside the shaped bars. Sources: S026 (KTH
+  rule system), S027 (dynamics and phrase structure). Constants are original; no perceptual claim.
