@@ -1,0 +1,4 @@
+categories: algorithmic=20, api-spec=17, cognition=10, evaluation=20, format-spec=5, legal-license=9, math-stochastic=24, mir-features=5, orchestration=2, protocol=2, rhythm=9, security=6, theory=7
+verification: abstract=30, bibliographic record=58, full text=9, official page=37, publisher page=2
+excluded candidates: 15
+OK: 136 sources, 165/165 features covered (140 by source, 25 by rationale)

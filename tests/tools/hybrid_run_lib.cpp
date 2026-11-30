@@ -28,12 +28,19 @@
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mghybrid {
 
 namespace {
+
+// MG-482: the harness obtains its provider chains from the shared factory like every studio path.
+mg::qt::ProviderFactory& hybridFactory() {
+    static mg::qt::ProviderFactory f;
+    return f;
+}
 
 using mg::Result;
 using mg::Status;
@@ -524,9 +531,26 @@ Result<RunOutput> runHybrid(const HybridConfig& cfg, const QString& outRoot) {
     e.temperature = llmCfg.temperature;
     e.topP = llmCfg.topP;
     e.contextTokens = llmCfg.contextTokens;
-    mg::qt::OpenAiCompatibleProvider http(llmCfg);
-    e.requiresConsent = http.capabilities().requiresConsent;
-    e.capabilities = mg::qt::describeCapabilities(http.capabilities());
+    // MG-482: the chain comes from the shared factory (validation -> audit -> privacy -> budget -> adapter). A
+    // non-loopback endpoint needs consent, which this harness never gives: the factory refuses it.
+    const auto policy = mg::qt::defaultPrivacyPolicy();
+    auto chainOptions = [&llmCfg, &policy] {
+        mg::qt::ProviderChainOptions o;
+        o.entry = mg::qt::ProviderEntryPoint::HybridRunTool;
+        o.local = llmCfg;
+        o.privacy = policy;
+        return o;
+    };
+    {
+        auto probe = hybridFactory().build(chainOptions());
+        mg::ai::ProviderCapabilities caps = mg::ai::localCompatibleCapabilities(!mg::qt::endpointIsLoopback(llmCfg.baseUrl));
+        caps.maxOutputTokens = llmCfg.maxTokens > 0 ? llmCfg.maxTokens : 0;
+        caps.toolUse = llmCfg.supportsTools;
+        caps.structuredOutput = llmCfg.supportsStructuredOutput;
+        if (probe) caps = probe.value()->capabilities();
+        e.requiresConsent = caps.requiresConsent;
+        e.capabilities = mg::qt::describeCapabilities(caps);
+    }
 
     if (!listing.ok) {
         e.status = "blocked";
@@ -548,7 +572,6 @@ Result<RunOutput> runHybrid(const HybridConfig& cfg, const QString& outRoot) {
         return out;
     }
 
-    const auto policy = mg::qt::defaultPrivacyPolicy();
     mg::ai::StructuredOptions opts;
     opts.maxAttempts = cfg.maxAttempts;
     for (const auto& b : cfg.briefs) {
@@ -559,8 +582,9 @@ Result<RunOutput> runHybrid(const HybridConfig& cfg, const QString& outRoot) {
         r.parsedConstraints = describeConstraints(mg::ai::compilePrompt(b.text.toStdString()));
 
         // (c) structured plan via the app path: privacy filter -> local adapter, bounded repair, offline fallback.
-        mg::ai::PrivacyFilteredProvider privacy(http, policy);
-        RecordingProvider rec(privacy, llmCfg, policy);
+        auto built = hybridFactory().build(chainOptions());
+        if (!built) return built.error();
+        RecordingProvider rec(*built.value(), llmCfg, policy);
         mg::ai::FallbackReport rep;
         QElapsedTimer t;
         t.start();

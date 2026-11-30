@@ -1,0 +1,144 @@
+#pragma once
+// Unified provider factory (MG-482). The only production code that constructs the Claude Messages and
+// OpenAI-compatible adapters (enforced by scripts/arch_check.py rule provider-adapter-factory-only, ADR 0007). Every
+// chain it builds composes, outermost first:
+//
+//   validation -> audit (MG-180) -> privacy (MG-179) -> budget (MG-176) -> consent gate (MG-171, when a store is
+//   given) -> account failover (key-file accounts, Claude only; 401/403 only) -> optional inner guard -> adapter
+//
+// and the adapter's single guarded transport applies the MG-139/MG-170 endpoint policy. Building a chain performs no
+// I/O and opens no connection. An adapter that requires consent is refused (factory.consent_missing) unless a consent
+// gate (store + request) or an embedded consent check in its configuration is present; loopback local endpoints need
+// none (MG-171). Chains built on a worker thread use the embedded check because ConsentStore is GUI-thread only.
+#include <QtGlobal>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/qt/claude.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/llm.h"
+
+namespace mg::qt {
+
+enum class ProviderEntryPoint {
+    StudioComposeClaude,
+    StudioComposeLocal,
+    ComposerSession,       // MG-221; the orchestration coordinator receives this chain
+    ProviderStudioCheck,   // MG-292
+    ModelsConnectionTest,
+    SmokeTool,             // MG-181 developer tool (tests/tools)
+    HybridRunTool,         // MG-128 developer tool (tests/tools)
+    Test,
+};
+std::string entryPointName(ProviderEntryPoint e);  // snake_case, stable
+
+// What the adapter builder receives: exactly one of `claude` / `local` is non-null.
+struct AdapterSpec {
+    mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
+    const ClaudeConfig* claude = nullptr;
+    const LlmEndpointConfig* local = nullptr;
+};
+using AdapterBuilder = std::function<std::unique_ptr<mg::ai::ModelProvider>(const AdapterSpec&)>;
+// Wraps the adapter directly (e.g. the smoke tool's scope guard); must return a provider that forwards to `adapter`.
+using InnerGuard = std::function<std::unique_ptr<mg::ai::ModelProvider>(mg::ai::ModelProvider& adapter)>;
+
+struct ProviderChainOptions {
+    ProviderEntryPoint entry = ProviderEntryPoint::Test;
+    std::optional<ClaudeConfig> claude;      // exactly one of claude / local
+    std::optional<LlmEndpointConfig> local;
+    // MG-171 consent gate: both or neither. Must be used on the thread that owns the store.
+    ConsentStore* consentStore = nullptr;
+    std::optional<ConsentRequest> consentRequest;
+    // MG-179: nullopt -> defaultPrivacyPolicy().
+    std::optional<mg::ai::PrivacyPolicy> privacy;
+    // MG-176: nullopt -> unlimited, ledger only, no automatic rate-limit retry.
+    std::optional<mg::ai::BudgetLimits> budget;
+    mg::ai::PriceTable prices;
+    mg::ai::OverCapApprover approver;
+    std::function<std::string()> accountLabel;
+    // Key-file account failover (Claude only).
+    std::shared_ptr<mg::ai::AccountPool> accounts;
+    mg::ai::AccountFailoverProvider::NoticeSink accountNotices;
+    // MG-180: null -> the chain keeps its own hash-only audit. A supplied audit must outlive the chain.
+    mg::ai::SessionAudit* audit = nullptr;
+    bool auditTranscript = false;
+    InnerGuard innerGuard;
+};
+
+// What the observer sees for every built chain: no URL, credential, prompt or e-mail.
+struct ChainRecord {
+    ProviderEntryPoint entry = ProviderEntryPoint::Test;
+    mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
+    std::vector<std::string> layers;  // outermost first
+    bool mockAdapter = false;
+};
+
+class ProviderChain : public mg::ai::ModelProvider, public mg::ai::PlanProvider {
+public:
+    ~ProviderChain() override;
+    ProviderChain(const ProviderChain&) = delete;
+    ProviderChain& operator=(const ProviderChain&) = delete;
+
+    std::string name() const override;
+    bool isMock() const override;
+    mg::ai::ProviderCapabilities capabilities() const override;
+    mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;  // never throws
+    void cancel() override;
+    // Same semantics as OpenAiCompatibleProvider::complete: the configured model and output limit; on failure the
+    // configured model is reported.
+    mg::ai::ProviderResponse complete(const std::string& system, const std::string& user) override;
+
+    const std::vector<std::string>& layers() const { return layers_; }
+    ProviderEntryPoint entry() const { return entry_; }
+    mg::ai::ModelProvider& adapter() { return *adapter_; }
+    const mg::ai::BudgetLedger& budgetLedger() const;
+    const mg::ai::SessionAudit& audit() const { return *audit_; }
+    // Last OpenAI-compatible exchange as measured by the adapter; otherwise the wall time of the last send.
+    qint64 adapterElapsedMs() const;
+
+private:
+    friend class ProviderFactory;
+    ProviderChain() = default;
+    ProviderEntryPoint entry_ = ProviderEntryPoint::Test;
+    std::string planModel_;
+    int planMaxTokens_ = 1;
+    std::vector<std::string> layers_;
+    std::unique_ptr<mg::ai::SessionAudit> ownAudit_;
+    mg::ai::SessionAudit* audit_ = nullptr;
+    // Owned layers, innermost first (destroyed in reverse order, outermost first).
+    std::vector<std::unique_ptr<mg::ai::ModelProvider>> owned_;
+    mg::ai::ModelProvider* adapter_ = nullptr;
+    mg::ai::BudgetedProvider* budget_ = nullptr;
+    mg::ai::ModelProvider* top_ = nullptr;
+    qint64 lastWallMs_ = 0;
+};
+
+class ProviderFactory {
+public:
+    ProviderFactory() = default;
+    // Test seam: replaces real adapter construction; an empty builder restores the real adapters.
+    void setAdapterBuilder(AdapterBuilder b);
+    // Called once per successfully built chain, under a mutex (build() may run on job threads).
+    void setObserver(std::function<void(const ChainRecord&)> o);
+    // Codes: factory.adapter_config, factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
+    // factory.adapter_null, budget.invalid_limits. No I/O; nothing is sent.
+    Result<std::unique_ptr<ProviderChain>> build(ProviderChainOptions o) const;
+
+private:
+    mutable std::mutex m_;
+    AdapterBuilder builder_;
+    std::function<void(const ChainRecord&)> observer_;
+};
+
+}  // namespace mg::qt

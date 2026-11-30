@@ -29,6 +29,7 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 
 namespace mgsmoke {
@@ -37,6 +38,12 @@ namespace {
 
 using mg::Result;
 using mg::Status;
+
+// MG-482: the smoke tool's provider chains come from the shared factory like every studio path.
+mg::qt::ProviderFactory& smokeFactory() {
+    static mg::qt::ProviderFactory f;
+    return f;
+}
 using mg::ai::FailureKind;
 
 QString q(const std::string& s) { return QString::fromStdString(s); }
@@ -299,30 +306,44 @@ void runClaudeSection(const SmokeConfig& cfg, const QString& runDir, ProviderSec
     cc.effort = cfg.claudeEffort;
     cc.stream = false;
 
-    // Chain, outermost first: recorder -> audit (MG-180) -> privacy (MG-179) -> budget (MG-176) -> consent gate
-    // (MG-171) -> scope guard -> Claude adapter (MG-168; endpoint policy MG-170 inside the transport).
-    mg::qt::ClaudeMessagesProvider adapter(cc);
-    ScopedProvider scoped(adapter, guard, cfg.claudeMaxOutputTokens);
-    mg::qt::ConsentGatedProvider gated(scoped, consent, consentRequest);
+    // Chain (MG-482 shared factory), outermost first: recorder -> validation -> audit (MG-180) -> privacy (MG-179) ->
+    // budget (MG-176) -> consent gate (MG-171) -> scope guard -> Claude adapter (MG-168; endpoint policy MG-170 inside
+    // the transport).
     mg::ai::BudgetLimits limits;
     limits.maxRequests = kMaxPlanRequests;
     limits.maxOutputTokens = static_cast<std::int64_t>(kMaxPlanRequests) * cfg.claudeMaxOutputTokens;
     limits.maxRateLimitRetries = 0;
-    mg::ai::BudgetedProvider budget(gated, limits, mg::ai::PriceTable{}, mg::ai::OverCapApprover{});
-    budget.setDefaultModel(model.toStdString());
     const auto policy = mg::qt::defaultPrivacyPolicy();
-    mg::ai::PrivacyFilteredProvider privacy(budget, policy);
     auto audit = newAudit("mg181-claude-" + QDateTime::currentDateTimeUtc().toString("yyyyMMddHHmmss"));
-    mg::ai::RecordingProvider auditRec(privacy, audit, true, policy);
+    mg::qt::ProviderChainOptions o;
+    o.entry = mg::qt::ProviderEntryPoint::SmokeTool;
+    o.claude = cc;
+    o.consentStore = &consent;
+    o.consentRequest = consentRequest;
+    o.privacy = policy;
+    o.budget = limits;
+    o.audit = &audit;
+    o.auditTranscript = true;
+    const int cap = cfg.claudeMaxOutputTokens;
+    o.innerGuard = [&guard, cap](mg::ai::ModelProvider& adapter) -> std::unique_ptr<mg::ai::ModelProvider> {
+        return std::make_unique<ScopedProvider>(adapter, guard, cap);
+    };
+    auto built = smokeFactory().build(std::move(o));
+    if (!built) {
+        sec.status = "blocked";
+        sec.blockedReason = q("provider chain refused: " + built.error().message);
+        return;
+    }
+    mg::qt::ProviderChain& chain = *built.value();
     SmokeRecorder rec(
-        auditRec, [cc, policy](const mg::ai::StructuredRequest& r) { return mg::qt::previewClaudePayload(cc, r, policy); }, redact,
+        chain, [cc, policy](const mg::ai::StructuredRequest& r) { return mg::qt::previewClaudePayload(cc, r, policy); }, redact,
         [](const QString& id) { return isApprovedClaudeModelId(id); });
     sec.status = "completed";
     runPlan(sec, rec, audit, cfg.brief, "claude", runDir, secrets, redact);
     guard.close();  // hard stop: nothing else may reach the Claude host
     sec.planRequestsSent = guard.planRequests();
     sec.scopeRefusals = guard.refusals();
-    sec.budgetSummary = q(budget.ledger().summary());
+    sec.budgetSummary = q(chain.budgetLedger().summary());
 }
 
 void runLocalSection(const SmokeConfig& cfg, const QString& runDir, ProviderSection& sec, const QStringList& secrets) {
@@ -376,19 +397,26 @@ void runLocalSection(const SmokeConfig& cfg, const QString& runDir, ProviderSect
     ps.local.timeoutSeconds = cfg.localTimeoutSeconds;
     const auto llmCfg = mg::qt::localConfigFrom(ps, net, mg::qt::ConsentCheck{});
     sec.timeoutMs = llmCfg.timeoutMs;
-    mg::qt::OpenAiCompatibleProvider http(llmCfg);
-    if (http.capabilities().requiresConsent) {
+    const auto policy = mg::qt::defaultPrivacyPolicy();
+    auto audit = newAudit("mg181-local-" + QDateTime::currentDateTimeUtc().toString("yyyyMMddHHmmss"));
+    // MG-482 shared factory: validation -> audit -> privacy -> budget (ledger only, no retries) -> adapter. A
+    // non-loopback endpoint would need consent and is refused by the factory (no consent source is given).
+    mg::qt::ProviderChainOptions o;
+    o.entry = mg::qt::ProviderEntryPoint::SmokeTool;
+    o.local = llmCfg;
+    o.privacy = policy;
+    o.audit = &audit;
+    o.auditTranscript = true;
+    auto built = smokeFactory().build(std::move(o));
+    if (!built) {
         sec.status = "blocked";
         sec.blockedReason = "the endpoint would require consent; only loopback endpoints are used";
         return;
     }
-    const auto policy = mg::qt::defaultPrivacyPolicy();
-    mg::ai::PrivacyFilteredProvider privacy(http, policy);
-    auto audit = newAudit("mg181-local-" + QDateTime::currentDateTimeUtc().toString("yyyyMMddHHmmss"));
-    mg::ai::RecordingProvider auditRec(privacy, audit, true, policy);
+    mg::qt::ProviderChain& chain = *built.value();
     const QString approvedLocal = cfg.localModel;
     SmokeRecorder rec(
-        auditRec, [llmCfg, policy](const mg::ai::StructuredRequest& r) { return mg::qt::previewCompatiblePayload(llmCfg, r, policy); }, redact,
+        chain, [llmCfg, policy](const mg::ai::StructuredRequest& r) { return mg::qt::previewCompatiblePayload(llmCfg, r, policy); }, redact,
         [approvedLocal](const QString& id) { return id == approvedLocal; });
     sec.status = "completed";
     runPlan(sec, rec, audit, cfg.brief, "local", runDir, secrets, redact);

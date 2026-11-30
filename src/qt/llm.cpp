@@ -190,6 +190,8 @@ QJsonValue toQJson(const Json& j) {
 }
 }  // namespace
 
+bool endpointIsLoopback(const QString& url) { return hostIsLoopback(url); }
+
 QByteArray buildChatCompletionsBody(const mg::ai::StructuredRequest& req, const QString& model, double temperature, double topP) {
     QJsonArray messages;
     if (!req.system.empty()) messages.append(QJsonObject{{"role", "system"}, {"content", QString::fromStdString(req.system)}});

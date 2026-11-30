@@ -1,0 +1,28 @@
+# ADR 0007: One provider factory for every outbound model request
+
+## Status
+Accepted (2026-11-30, MG-482)
+
+## Context
+Before MG-482, each studio feature assembled its own provider chain (compose with Claude, compose with a local
+server, the composer session, the provider studio check, the Models connection test, and the developer smoke and
+hybrid-run tools). Some chains lacked the privacy filter, the budget or the audit. A new feature could construct an
+adapter directly and skip any of them (SSRF guidance: one choke point, S401; failover policy: S400).
+
+## Decision
+`mg::qt::ProviderFactory` (src/qt/provider_factory.cpp) is the only production code that constructs
+`ClaudeMessagesProvider` and `OpenAiCompatibleProvider`. Every chain is, outermost first: validation -> audit ->
+privacy -> budget -> consent gate (when a store is given) -> account failover (Claude, 401/403 only) -> optional inner
+guard -> adapter. The adapter's guarded transport (src/qt/llm.cpp) is the only code that creates Qt network objects
+(S402). A provider that requires consent is refused unless a gate or an embedded consent check is present. Loopback
+local endpoints need none (MG-171).
+
+## Consequences
+New entry points obtain chains from the window's factory, and tests install mock adapters through
+`setAdapterBuilder`. Adapter contract tests under tests/qt and tests/gui may still construct adapters directly against
+loopback fake servers, because testing the adapter itself is their purpose. The rules cover src/, include/ (network
+objects) and the outbound developer tools in tests/tools.
+
+## Rules
+- provider-adapter-factory-only
+- network-objects-transport-only

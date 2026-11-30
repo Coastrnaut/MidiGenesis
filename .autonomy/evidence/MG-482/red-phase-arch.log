@@ -1,0 +1,73 @@
+.FFFF.....E.....F...
+======================================================================
+ERROR: test_construct_rule_must_be_listed_in_adr (__main__.ArchCheckTest.test_construct_rule_must_be_listed_in_adr)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a83e7789af020ed29\tests\scripts\test_arch_check.py", line 129, in test_construct_rule_must_be_listed_in_adr
+    adr.write_text(adr.read_text(encoding="utf-8").replace("- network-objects-transport-only", ""), encoding="utf-8")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<user-profile>\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<user-profile>\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<user-profile>\\AppData\\Local\\Temp\\mg_arch_yeizbyzo\\docs\\architecture\\adr\\0007-unified-provider-factory.md'
+
+======================================================================
+FAIL: test_adapter_declaration_outside_factory (__main__.ArchCheckTest.test_adapter_declaration_outside_factory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a83e7789af020ed29\tests\scripts\test_arch_check.py", line 92, in test_adapter_declaration_outside_factory
+    self.assertViolation("provider-adapter-factory-only", "src/gui/x.cpp:1")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a83e7789af020ed29\tests\scripts\test_arch_check.py", line 43, in assertViolation
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : architecture clean (5 source files, 11 rules, 6 ADRs, 4 linked targets)
+
+
+======================================================================
+FAIL: test_adapter_in_dev_tool (__main__.ArchCheckTest.test_adapter_in_dev_tool)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a83e7789af020ed29\tests\scripts\test_arch_check.py", line 109, in test_adapter_in_dev_tool
+    self.assertViolation("provider-adapter-factory-only", "tests/tools/tool_lib.cpp:1")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a83e7789af020ed29\tests\scripts\test_arch_check.py", line 43, in assertViolation
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : architecture clean (5 source files, 11 rules, 6 ADRs, 4 linked targets)
+
+
+======================================================================
+FAIL: test_adapter_new_and_make_shared (__main__.ArchCheckTest.test_adapter_new_and_make_shared)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a83e7789af020ed29\tests\scripts\test_arch_check.py", line 103, in test_adapter_new_and_make_shared
+    self.assertEqual(r.returncode, 1, r.stdout)
+AssertionError: 0 != 1 : architecture clean (5 source files, 11 rules, 6 ADRs, 4 linked targets)
+
+
+======================================================================
+FAIL: test_adapter_temporary_outside_factory (__main__.ArchCheckTest.test_adapter_temporary_outside_factory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a83e7789af020ed29\tests\scripts\test_arch_check.py", line 96, in test_adapter_temporary_outside_factory
+    self.assertViolation("provider-adapter-factory-only", "src/qt/y.cpp:1")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a83e7789af020ed29\tests\scripts\test_arch_check.py", line 43, in assertViolation
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : architecture clean (6 source files, 11 rules, 6 ADRs, 4 linked targets)
+
+
+======================================================================
+FAIL: test_network_object_outside_transport (__main__.ArchCheckTest.test_network_object_outside_transport)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a83e7789af020ed29\tests\scripts\test_arch_check.py", line 120, in test_network_object_outside_transport
+    self.assertViolation("network-objects-transport-only", "src/gui/net.cpp:2")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a83e7789af020ed29\tests\scripts\test_arch_check.py", line 43, in assertViolation
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : architecture clean (5 source files, 11 rules, 6 ADRs, 4 linked targets)
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 3.449s
+
+FAILED (failures=5, errors=1)

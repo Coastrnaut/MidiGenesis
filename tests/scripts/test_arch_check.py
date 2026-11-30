@@ -86,6 +86,49 @@ class ArchCheckTest(unittest.TestCase):
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    # MG-482: provider adapters are constructed only by the factory; network objects only in the guarded transport.
+    def test_adapter_declaration_outside_factory(self):
+        self.write("src/gui/x.cpp", "void f(){ qt::ClaudeMessagesProvider claude(cfg); }\n")
+        self.assertViolation("provider-adapter-factory-only", "src/gui/x.cpp:1")
+
+    def test_adapter_temporary_outside_factory(self):
+        self.write("src/qt/y.cpp", "bool b = OpenAiCompatibleProvider(c).capabilities().requiresConsent;\n")
+        self.assertViolation("provider-adapter-factory-only", "src/qt/y.cpp:1")
+
+    def test_adapter_new_and_make_shared(self):
+        self.write("src/gui/z.cpp", "auto* p = new mg::qt::OpenAiCompatibleProvider(cfg);\n"
+                   "auto s = std::make_shared<qt::ClaudeMessagesProvider>(cfg);\n"
+                   "auto u = std::make_unique< OpenAiCompatibleProvider >(cfg);\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        for line in (1, 2, 3):
+            self.assertIn(f"src/gui/z.cpp:{line}", r.stdout)
+
+    def test_adapter_in_dev_tool(self):
+        self.write("tests/tools/tool_lib.cpp", "mg::qt::OpenAiCompatibleProvider http{llmCfg};\n")
+        self.assertViolation("provider-adapter-factory-only", "tests/tools/tool_lib.cpp:1")
+
+    def test_adapter_allowed_in_factory_and_comments(self):
+        self.write("src/qt/provider_factory.cpp", "auto p = std::make_unique<ClaudeMessagesProvider>(cfg);\n")
+        self.write("src/gui/doc.cpp", "// ClaudeMessagesProvider claude(cfg);\nconst char* s = \"new OpenAiCompatibleProvider(c)\";\n"
+                   "void g(qt::ClaudeMessagesProvider* p, const OpenAiCompatibleProvider& q);\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_network_object_outside_transport(self):
+        self.write("src/gui/net.cpp", "#include <QNetworkAccessManager>\nvoid h(){ QNetworkAccessManager nam; }\n")
+        self.assertViolation("network-objects-transport-only", "src/gui/net.cpp:2")
+
+    def test_network_object_allowed_in_transport(self):
+        self.write("src/qt/llm.cpp", "void t(){ QNetworkAccessManager nam; QNetworkRequest rq; }\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_construct_rule_must_be_listed_in_adr(self):
+        adr = self.root / "docs" / "architecture" / "adr" / "0007-unified-provider-factory.md"
+        adr.write_text(adr.read_text(encoding="utf-8").replace("- network-objects-transport-only", ""), encoding="utf-8")
+        self.assertViolation("ADR 0007-unified-provider-factory", "network-objects-transport-only")
+
     def test_adr_must_be_accepted(self):
         adr = next((self.root / "docs" / "architecture" / "adr").glob("0001-*.md"))
         adr.write_text(adr.read_text(encoding="utf-8").replace("Accepted", "Proposed"), encoding="utf-8")

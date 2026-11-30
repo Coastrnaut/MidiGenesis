@@ -10,6 +10,7 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/extensions.h"
 #include "midigenesis/qt/playback.h"
+#include "midigenesis/qt/provider_factory.h"
 
 #include "composer_session.h"
 #include "document.h"
@@ -67,6 +68,8 @@ public:
     qt::PreviewPlayer* player() { return player_; }
     InstrumentPreviewPanel* instrumentPreview() { return instrumentPreview_; }  // MG-294
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
+    // MG-482: the single provider factory every model request of this window goes through (tests install mocks here).
+    qt::ProviderFactory& providerFactory() { return *providerFactory_; }
 
     ComposerWorkbench* composerWorkbench() { return workbench_; }  // MG-293 "Composer workbench" dock
     void togglePlayback();
@@ -148,6 +151,7 @@ private:
     qt::ExtensionHost extHost_;
     ExtensionsDialog* extDialog_ = nullptr;
     std::unique_ptr<qt::ConsentStore> consent_;
+    std::shared_ptr<qt::ProviderFactory> providerFactory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);

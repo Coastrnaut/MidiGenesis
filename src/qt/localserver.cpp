@@ -55,7 +55,7 @@ ModelListResult listCompatibleModels(const LlmEndpointConfig& c, const std::atom
     if (!decision.allowed)
         return fail(makeFailure(decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, decision.code.toStdString(),
                                 decision.reason.toStdString()));
-    if (OpenAiCompatibleProvider(c).capabilities().requiresConsent && (!c.consent || !c.consent()))
+    if (mg::ai::localCompatibleCapabilities(!endpointIsLoopback(c.baseUrl)).requiresConsent && (!c.consent || !c.consent()))
         return fail(makeFailure(FailureKind::ConsentRequired, "consent.required", "allow network use for this destination first; nothing was sent"));
     if (cancel.load()) return fail(makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled before request"));
     QUrl url = decision.url;

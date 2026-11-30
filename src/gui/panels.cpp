@@ -747,10 +747,18 @@ QString ModelManager::testConnection() {
     if (!cfg) { testResult_->setText(tr("Not contacted: %1.").arg(llmGateReason())); return testResult_->text(); }
     cfg->timeoutMs = 10000;
     cfg->maxTokens = 8;
-    qt::OpenAiCompatibleProvider p(*cfg);
+    qt::ProviderChainOptions o;  // MG-482: shared pipeline (loopback endpoint: no consent needed, MG-171)
+    o.entry = qt::ProviderEntryPoint::ModelsConnectionTest;
+    o.local = *cfg;
+    auto built = factory_->build(std::move(o));
+    if (!built) {
+        testResult_->setText(tr("Not contacted: %1.").arg(QString::fromStdString(built.error().message)));
+        return testResult_->text();
+    }
+    qt::ProviderChain& p = *built.value();
     auto r = p.complete("You are a connectivity check for a local music tool.", "Reply with the single word OK.");
     if (r.ok) testResult_->setText(tr("Connected to %1 (model '%2', %3 ms). Reply is shown only as a connectivity check.")
-                                       .arg(QString::fromStdString(p.name()), QString::fromStdString(r.model)).arg(p.last().elapsedMs));
+                                       .arg(QString::fromStdString(p.name()), QString::fromStdString(r.model)).arg(p.adapterElapsedMs()));
     else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
     return testResult_->text();
 }
