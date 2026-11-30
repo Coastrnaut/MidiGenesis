@@ -29,4 +29,9 @@ void registerHarmonyTools(ToolRegistry& r);
 // melody.apply_motif (candidate write via replace_motif) (MG-189). Contract: specs/189-mg-189-melody-tools/contracts/melody-tools.md
 void registerMelodyTools(ToolRegistry& r);
 
+// rhythm.drums|groove|accent|polyrhythm|fill (read only; every event inside the requested passage, which reports its meter and
+// bar count, with a preservation record) and rhythm.apply (candidate write; drums/percussion strategies only; meters, sections and
+// total bars of the candidate checked against the base) (MG-190). Contract: specs/190-mg-190-rhythm-tools/contracts/rhythm-tools.md
+void registerRhythmTools(ToolRegistry& r);
+
 }  // namespace mg::mcp

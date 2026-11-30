@@ -211,6 +211,33 @@ int stepMg189() {
     return 0;
 }
 
+int stepMg190() {
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({});
+    std::size_t checked = 0;
+    const mg::Json passage = args({{"start_bar", mg::Json(2)}, {"bars", mg::Json(3)}, {"meter", args({{"numerator", mg::Json(5)}, {"denominator", mg::Json(4)}})}});
+    mg::Json drums = passage, poly = passage, fill = passage;
+    drums["seed"] = mg::Json(11);
+    drums["style"] = mg::Json("breakbeat");
+    poly["ratios"] = mg::Json(mg::JsonArray{mg::Json(5), mg::Json(4)});
+    fill["window_beats"] = mg::Json(3);
+    const std::int64_t t0 = 2400, t1 = 4 * 2400;  // bars 2..4 of 5/4 at PPQ 480
+    for (const auto& [tool, a] : {std::pair<const char*, mg::Json>{"rhythm.drums", drums}, {"rhythm.polyrhythm", poly}, {"rhythm.fill", fill}}) {
+        auto r = f.call(tool, a);
+        auto again = f.call(tool, a);
+        CHECK(!r.isError && r.structured.dump() == again.structured.dump());
+        CHECK(r.structured["passage"]["bars"].asInt() == 3 && r.structured["passage"]["meter"]["numerator"].asInt() == 5);
+        CHECK(r.structured["passage"]["end_tick"].asInt() - r.structured["passage"]["start_tick"].asInt() == t1 - t0);
+        for (const auto& n : r.structured["notes"].asArray()) {
+            CHECK(n["start"].asInt() >= t0 && n["end"].asInt() <= t1);
+            ++checked;
+        }
+    }
+    CHECK(checked > 0);
+    std::printf("MG-190 rhythm: %zu events inside the 5/4 passage, meter and length preserved, deterministic\n", checked);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -223,6 +250,7 @@ int main() {
         if (int rc = stepMg187()) return rc;
         if (int rc = stepMg188()) return rc;
         if (int rc = stepMg189()) return rc;
+        if (int rc = stepMg190()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;

@@ -221,6 +221,26 @@ Contract: `specs/189-mg-189-melody-tools/contracts/melody-tools.md`.
   and `rhythm` (fractions of a whole note) through an MGL `replace_motif` transaction; tracks that play the theme without an
   engine are re-tiled, locked tracks and sections are refused, the base revision must match; the project and files are unchanged.
 
+## Rhythm tools (MG-190)
+
+Contract: `specs/190-mg-190-rhythm-tools/contracts/rhythm-tools.md`.
+
+- Read-only (`catalog.read`) over a passage = ticks [start of `start_bar`, start of `start_bar + bars`) in the stated meter
+  (MG-187 `meter`, `bpm`, `start_bar`, `bars`): `rhythm.drums` (drum style, `energy`, `ghost_notes`, `fill_at_end`; seeded),
+  `rhythm.groove` (a given line with exactly one of `template` — groove templates, every note stays in its bar — or `feel` — the
+  `gv_*` feel transformations, input pitches and durations kept, ghost notes may be added; `amount`; seeded), `rhythm.accent`
+  (velocity only: `metric`, `backbeat` or `euclidean` with `pulses`/`steps`/`rotation`), `rhythm.polyrhythm` (2..4 `ratios` over
+  cycles of `cycle_bars` bars, exact onsets; inexact divisions refused with `gen.inexact_poly`) and `rhythm.fill` (`window_beats`
+  ending exactly at the passage end).
+- Meter and duration preserved: every result reports `passage` {`meter`, `start_tick`, `end_tick`, `bars`, `ticks_per_bar`}
+  (`end_tick - start_tick == bars × ticks_per_bar`) and `preservation` {`meter_unchanged`, `span_ticks`, `notes_in`, `notes_out`,
+  `dropped`, `shortened`, `added`, `max_onset_shift`, `bar_changes`}; every note lies inside the passage (generator output outside is
+  dropped or shortened and counted). Given lines must lie inside the passage (`mcp.rhythm.span`).
+- `rhythm.apply` (candidate_write; `candidate.write`, `score.read`): `adjust_track {engine}` + `regenerate_phrase {seed}` like
+  `generator.apply`, with `strategy` restricted to the live catalog's drums/percussion strategies; the candidate's plan meters,
+  sections, compiled meters and total bars are compared with the base (`preservation`) and a mismatch discards it
+  (`mcp.rhythm.meter_changed`). Locks and the base revision are enforced by the transaction engine; nothing is written to disk.
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its
