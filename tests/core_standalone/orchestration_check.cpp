@@ -21,6 +21,7 @@
 #include "midigenesis/orchestration/form_specialist.h"
 #include "midigenesis/orchestration/genre_specialist.h"
 #include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/revision_specialist.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -383,6 +384,33 @@ int main() {
         CHECK(report.error.empty() && report.findings.size() <= orch::kMaxCriticFindings);
         for (const auto& f : report.findings) CHECK(!orch::claimsListening(f.text) && f.bar >= 1);
         CHECK(mg::evo::critiqueFromJson(mg::evo::critiqueToJson(orch::toCritique(report))).ok());
+    }
+
+    // MG-217: critic findings of a compiled plan produce a bounded revision result whose first patch stages
+    {
+        auto rvPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n");
+        CHECK(rvPlan.ok());
+        mg::mgl::Project rp;
+        rp.plan = *rvPlan.document;
+        auto rc = mg::mgl::compile(rp.plan);
+        CHECK(rc.ok());
+        rp.score = *rc.composition;
+        auto fresh = orch::CompositionState::create(rp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        orch::CriticOptions co;
+        co.flagThreshold = 0.05;
+        const auto report = orch::critique(orch::criticInputFrom(*snap), co);
+        CHECK(report.error.empty());
+        const auto res = orch::proposeRevisions(*snap, report);
+        CHECK(res.candidates.size() <= 4 * 2);
+        if (res.ok()) {
+            auto staged = fresh.state->stage(orch::revisionProposal(*snap, res.candidates.front()));
+            CHECK(staged.ok());
+        } else {
+            CHECK(res.error.code == "orch.revision.infeasible" || res.error.code == "orch.revision.no_findings");
+        }
     }
 
     std::printf("orchestration_check: OK\n");

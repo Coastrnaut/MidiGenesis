@@ -76,6 +76,10 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"measure the actual score with registered symbolic metrics only", "localize deviating bars, tracks and phrases with evidence",
           "report unknown metrics and never claim to have heard audio", "read only the score and intent constraints, not other roles' rationales"},
          {"bar- and track-linked structured critique", "MG-281 critique"}, false, true},
+        {"revision_specialist", "Revision specialist",
+         {"turn critic findings into minimal one-track, one-window patches", "keep a patch only when its finding improves and nothing else changes",
+          "reject patches that regress guarded objectives beyond the tolerance", "never touch locked or user-protected material; compare variants by Pareto fronts"},
+         {"revision candidates", "transaction proposal"}, true, false},
     };
     return profiles;
 }
