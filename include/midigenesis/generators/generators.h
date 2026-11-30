@@ -133,7 +133,7 @@ Track doubleTrack(const Track& src, int octaveShift, TrackRole role, StableId ne
 // ---------------- MG-047 sections ----------------
 struct FormSection { std::string label; std::string type; int bars; double energy; };
 std::vector<std::string> formTemplates();
-Result<std::vector<FormSection>> formTemplate(const std::string& name);
+Result<std::vector<FormSection>> formTemplate(const std::string& name);  // template id, or an inline "label:bars,..." list (MG-290)
 Result<std::vector<FormSection>> parseForm(const std::string& spec);  // "intro:8,verse:16,chorus:16"
 // Plans sections into the composition; locked existing sections are preserved in place.
 Status planSections(Composition& c, const std::vector<FormSection>& form);

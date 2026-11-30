@@ -280,6 +280,10 @@ if(Python3_FOUND)
     add_test(NAME governance.baseline_report COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/baseline_check.py" report --check-stale)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
+    # MG-290: research backlog (items, evidence, sources, before/after measurements against the committed reports)
+    add_test(NAME governance.research_backlog COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/research_backlog.py" check)
+    set_tests_properties(governance.research_backlog PROPERTIES PASS_REGULAR_EXPRESSION "research backlog: OK")
+    add_test(NAME governance.research_backlog_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_backlog.py")
     add_test(NAME oracle.rng_reference COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/xoshiro_oracle.py" 0)
     set_tests_properties(oracle.rng_reference PROPERTIES PASS_REGULAR_EXPRESSION "^0x99ec5f36cb75f2b4 ")
     set_tests_properties(governance.ledger_validator PROPERTIES RUN_SERIAL TRUE)
@@ -606,4 +610,26 @@ add_test(NAME perf.tight_refused_unoptimized CONFIGURATIONS Debug COMMAND ${CMAK
 if(MIDIGENESIS_PERF_BUDGETS)
     add_test(NAME perf.budget_tight CONFIGURATIONS Release COMMAND profile_tool check "${PROJECT_SOURCE_DIR}" --tier tight)
     set_tests_properties(perf.budget_tight PROPERTIES LABELS perf TIMEOUT 3600 RUN_SERIAL TRUE PASS_REGULAR_EXPRESSION "perf: OK tier=tight")
+endif()
+
+# ---- MG-290 research iteration: planner resolves every preset form (named or inline), Qt-free, every preset ----
+add_executable(planner_forms_check tools/planner_forms_check.cpp)
+target_link_libraries(planner_forms_check PRIVATE mg_core)
+mg_apply_flags(planner_forms_check)
+add_test(NAME core.planner_inline_forms COMMAND planner_forms_check)
+set_tests_properties(core.planner_inline_forms PROPERTIES PASS_REGULAR_EXPRESSION "planner_forms_check: OK")
+
+# ---- MG-291 quality release gate: Qt-free probe (every preset) + committed-report check and negative suite ----
+add_executable(quality_probe tools/quality_probe.cpp)
+target_link_libraries(quality_probe PRIVATE mg_core)
+mg_apply_flags(quality_probe)
+add_test(NAME core.quality_probe COMMAND quality_probe)
+set_tests_properties(core.quality_probe PROPERTIES PASS_REGULAR_EXPRESSION "quality_probe: OK")
+if(Python3_FOUND)
+    add_test(NAME governance.quality_gate COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/quality_gate.py" check
+             --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG> --probe $<TARGET_FILE:quality_probe>)
+    set_tests_properties(governance.quality_gate PROPERTIES PASS_REGULAR_EXPRESSION "quality gate report: OK" TIMEOUT 600)
+    add_test(NAME governance.quality_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_quality_gate.py")
+    set_tests_properties(governance.quality_gate_negative PROPERTIES TIMEOUT 1200 ENVIRONMENT
+        "MG_BUILD_DIR=${CMAKE_BINARY_DIR};MG_CONFIG=$<CONFIG>;MG_PROBE=$<TARGET_FILE:quality_probe>")
 endif()

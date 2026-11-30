@@ -108,3 +108,12 @@ and none has been: all studied metrics remain diagnostic.
 
 Sources: S040 (Hayes and Krippendorff 2007), S042 (Theis et al. 2015), S115 (Efron 1979), S117 (Spearman 1904), S118 (Kendall 1938), S119
 (Cronbach and Meehl 1955: construct validity and known-groups reasoning).
+
+## Updated by MG-290 (research iteration 1)
+
+The JSON report was regenerated after the MG-286 benchmark re-run (inline-form fix). Sections 2-4 are unchanged (same
+36 reference pieces). Section 5 changed: with 87-90 complete cases instead of 78, bootstrap agreement is O1 0.55, O2
+1.00, O3 **0.51** (was 0.93), O4 **0.81** (was 0.55), O5 0.49 (was 0.78). The statement "only the O3 ranking is
+stable" above no longer holds: O4 is now the only stable full ranking, and the O3 ordering flips between the
+near-tied arms A1 and A2. The failure count stays 11 (rankings O1, O3, O5 now unstable). Backlog RB-010 proposes
+pairwise stability instead of full-ranking agreement; see [round2-iteration-1.md](../research/round2-iteration-1.md).

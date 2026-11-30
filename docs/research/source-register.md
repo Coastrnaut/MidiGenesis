@@ -20,7 +20,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-119 verified sources; 139 features mapped to sources and
+120 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -104,7 +104,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-153, MG-214, MG-224, MG-227, MG-244, MG-251, MG-266, MG-267
 
 
-### Music cognition and expectation (9)
+### Music cognition and expectation (10)
 
 **S002** David Huron (2001). *Tone and Voice: A Derivation of the Rules of Voice-Leading from Perceptual Principles*. Music Perception 19(1):1-64. DOI 10.1525/mp.2001.19.1.1; <https://doi.org/10.1525/mp.2001.19.1.1>. Accessed 2026-11-30; verification: abstract (Crossref API record api.crossref.org/works/10.1525/mp.2001.19.1.1).
 
@@ -177,6 +177,14 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Provenance / licence: Copyrighted article; citation and own-words paraphrase only.
 - Decision: Expectation and key-profile weights are style parameters with Western common practice only as named default; critic attaches a style-assumption note; pentatonic profile test changes rankings.
 - Informs: MG-152, MG-204, MG-215, MG-216, MG-225, MG-250, MG-258
+
+**S120** Paul von Hippel; David Huron (2000). *Why Do Skips Precede Reversals? The Effect of Tessitura on Melodic Structure*. Music Perception 18(1):59-85. DOI 10.2307/40285901; <https://doi.org/10.2307/40285901>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.2307/40285901).
+
+- Claim (Crossref record; article text not read): Bibliographic record and title only: the article asks why melodic skips are followed by reversals and attributes the pattern to tessitura (register constraints), i.e. a statistical regression effect rather than a melodic gap-fill principle; standard attribution.
+- Limitations / opposing findings: Bibliographic record only; the regression-to-the-mean reading is stated from the title and its standard citation, not from the text; Western melodies; it does not say what listeners prefer.
+- Provenance / licence: University of California Press copyright; cited, not reproduced.
+- Decision: MG-290 treats post-skip reversal and gap-fill counts as confounded with register: a random pitch order inside a fixed range is a competing explanation for high interval.gap_fill and melody.leap_recovery values, so the backlog requires a register-matched null before either is read as melodic shaping.
+- Informs: MG-290
 
 
 ### Rhythm, groove and expressive performance (9)
@@ -1195,7 +1203,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-287 | S022, S033, S036, S040, S042, S087, S115, S117, S118, S119 |
 | MG-288 | No external source needed: musical regression library is built from the project's own original fixtures. |
 | MG-289 | No external source needed: performance profiling measures the project's own binaries on the owner's host. |
-| MG-290 | S033, S063 |
+| MG-290 | S033, S063, S120 |
 | MG-291 | S033, S041, S042 |
 | MG-292 | S072, S074 |
 | MG-293 | No external source needed: composer workbench is internal UI integration of existing features. |
