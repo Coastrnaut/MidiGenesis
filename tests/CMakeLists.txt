@@ -393,6 +393,21 @@ if(MIDIGENESIS_BUILD_QT)
             PASS_REGULAR_EXPRESSION "render ok: frames=[0-9]+ ")
     endif()
 
+    # MG-302: baseline UX inventory. ux_inventory enumerates the live studio window offscreen (never shown, no
+    # network, temporary settings); scripts/ux_inventory.py regenerates docs/round3/ux/inventory.* and fails on drift.
+    add_executable(ux_inventory tools/ux_inventory.cpp)
+    target_link_libraries(ux_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
+    set_target_properties(ux_inventory PROPERTIES AUTOMOC ON)
+    mg_apply_flags(ux_inventory)
+    find_package(Python3 3.10 COMPONENTS Interpreter)
+    if(Python3_EXECUTABLE)
+        add_test(NAME ux.inventory_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_inventory.py")
+        add_test(NAME ux.inventory_drift COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_inventory.py" check
+                 --tool $<TARGET_FILE:ux_inventory> --models-dir "${PROJECT_SOURCE_DIR}/models/manifests")
+        set_tests_properties(ux.inventory_drift PROPERTIES TIMEOUT 120 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+
     add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test)
     set_tests_properties(studio.startup PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
