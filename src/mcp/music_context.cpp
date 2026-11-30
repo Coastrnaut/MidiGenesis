@@ -84,6 +84,12 @@ std::optional<ContextError> keyFrom(const Json& args, KeySignature& key, std::st
     return std::nullopt;
 }
 
+bool prefersFlats(const KeySignature& key, const std::string& tonicName) {
+    if (tonicName.size() > 1 && tonicName[1] == 'b') return true;
+    if (tonicName.size() > 1 && tonicName[1] == '#') return false;
+    return theory::keyPrefersFlats(key.tonic, key.scale);
+}
+
 Result<theory::Chord> chordFrom(const std::string& text, const KeySignature& key) {
     if (mgl::isRomanNumeral(text)) {
         auto r = theory::romanToChord(text, key);
@@ -113,7 +119,7 @@ std::optional<ContextError> buildContext(const Json& args, TrackRole role, Built
     gen::StrategyInput& in = out.input;
     in.role = role;
     if (auto e = keyFrom(args, in.ctx.key, out.tonicName)) return e;
-    out.preferFlats = theory::keyPrefersFlats(in.ctx.key.tonic, in.ctx.key.scale);
+    out.preferFlats = prefersFlats(in.ctx.key, out.tonicName);
     const double bpm = args["bpm"].asDouble(120.0);
     in.ctx.timeMap = TimeMap(480);
     in.ctx.timeMap.setTempo(0, bpm);

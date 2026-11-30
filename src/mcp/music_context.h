@@ -48,6 +48,9 @@ void defaultRegister(TrackRole role, int& low, int& high);
 // Key from args["key"] (default C major).
 std::optional<ContextError> keyFrom(const Json& args, KeySignature& key, std::string& tonicName);
 
+// Spelling preference: the caller's tonic spelling decides (Gb -> flats, F# -> sharps); natural tonics use the theory default.
+bool prefersFlats(const KeySignature& key, const std::string& tonicName);
+
 // One chord item (roman numeral relative to the key, or chord symbol) -> chord; error code mcp.context.bad_chord.
 Result<theory::Chord> chordFrom(const std::string& text, const KeySignature& key);
 

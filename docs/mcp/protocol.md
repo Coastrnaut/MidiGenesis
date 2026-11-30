@@ -134,8 +134,8 @@ Tools never accept or return file-system paths:
 - Ids are valid only in the session that minted them: another session gets `mcp.workspace.unknown_*` errors for them, and the
   same file has different ids in different sessions. Limits: 8 sessions, 16 open projects and 32 candidates per session.
 - Lock enforcement is the transaction engine's: tests lock a track in the session's score (as the studio does) and show
-  `candidate.create` refused with `mgl.tx.locked_track`. Harmony `locks` written in a plan were not observed to make a
-  compiled project's chords refuse `revise_chord`; that behaviour belongs to the MGL transaction feature and is not relied on.
+  `candidate.create` refused with `mgl.tx.locked_track`. Plan harmony `locks` are enforced by the engine only where the harmony
+  is realized as chord events in the score (see the lock note under Harmony tools, MG-188); `harmony.apply` checks them itself.
 - Workspace failures are tool errors (`isError: true`, text `mcp.workspace.<code>: <message>`) and never include an absolute
   path. Candidates live only in memory and vanish when the session closes or the server exits.
 
@@ -181,6 +181,26 @@ Contract: `specs/187-mg-187-generator-tools/contracts/generator-tools.md`. Disco
   (`mcp.generator.section_override`) so provenance always names the strategy used.
 - Errors: `registry.unknown|disabled|unknown_param|param_range`, `mcp.generator.duplicate_param|too_many_notes|region|
   section_override`, `mcp.context.bad_tonic|unknown_scale|bad_chord|register` (with the JSON pointer of the argument).
+
+## Harmony tools (MG-188)
+
+Contract: `specs/188-mg-188-harmony-tools/contracts/harmony-tools.md`. Chord names follow the caller's tonic spelling
+(`F#` → sharps, `Gb` → flats; natural tonics use the theory library's default).
+
+- Read-only (`catalog.read`), deterministic from `seed` where random:
+  `harmony.progression` (style grammar `pop|classical|jazz|trance|ambient|modal`, `bars`, `bars_per_chord`, ending `cadence`,
+  `exception_rate`; steps with roman numeral, symbol, pitch classes, function; requested and formed cadence),
+  `harmony.cadence` (ending of type `authentic|half|plagal|deceptive`, reporting the type formed),
+  `harmony.modulation` (pivot through a common chord, preferring a pre-dominant in the new key, else direct; ends V7-I),
+  `harmony.substitute` (diatonic/borrowed/tritone rules on roman numerals; `locked` positions never change; every record names
+  its rule), `harmony.voicing` (minimal-movement voicings for 2..6 voice ranges; pitches, names, per-chord movement).
+- `harmony.apply` (candidate_write; `candidate.write`, `score.read`): `revisions` (bar over the expanded progression + 1..4
+  chords) of a named plan harmony become one MGL transaction of `revise_chord` operations (all or nothing, base revision checked)
+  stored as a candidate. Bars inside the harmony's plan `LOCK BAR(S)` ranges are refused by the tool
+  (`mcp.harmony.locked_bar`); chord events locked in the score are refused by the transaction engine (`mgl.tx.locked_chord`).
+- Lock note (observed in `test_mcp_harmony`): when a harmony is realized in the score, its compiled plan locks make the
+  transaction engine refuse `revise_chord` by itself; a named harmony that no section realizes compiles to no chord events, so
+  `candidate.create` with a raw `revise_chord` on its locked bar is accepted. `harmony.apply` refuses both cases.
 
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 

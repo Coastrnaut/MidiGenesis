@@ -170,6 +170,26 @@ int stepMg187() {
     return 0;
 }
 
+int stepMg188() {
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({{"a.mgl", "MGL 1\nTEMPO 120\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | F | G | C; LOCK BAR 2 }\n"
+                                              "TRACK BASS { ENGINE bass_octave; FOLLOW HARMONY; REGISTER C2..C3 }\n"}});
+    auto key = [](const char* t, const char* s) { return args({{"tonic", mg::Json(t)}, {"scale", mg::Json(s)}}); };
+    auto mod = f.call("harmony.modulation", args({{"from", key("C", "major")}, {"to", key("F#", "major")}}));
+    CHECK(!mod.isError && mod.structured["method"].asString() == "direct");
+    CHECK(mod.structured["after"].asArray()[0]["symbol"].asString() == "C#7");
+    auto cad = f.call("harmony.cadence", args({{"type", mg::Json("plagal")}, {"style", mg::Json("classical")}, {"seed", mg::Json(1)}}));
+    CHECK(!cad.isError && cad.structured["formed"].asString() == "plagal");
+    const auto o = f.open("a.mgl");
+    mg::Json rev = args({{"bar", mg::Json(2)}, {"chords", mg::Json(mg::JsonArray{mg::Json("Dm")})}});
+    auto locked = f.call("harmony.apply", args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}, {"base_revision", mg::Json(o.revision)},
+                                                {"harmony", mg::Json("main")}, {"revisions", mg::Json(mg::JsonArray{rev})}}));
+    CHECK(locked.isError && locked.text.find("mcp.harmony.locked_bar") != std::string::npos);
+    CHECK(f.ws()->session(o.session)->candidates.empty());
+    std::printf("MG-188 harmony: known modulation and cadence, plan lock refusal ok\n");
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -180,6 +200,7 @@ int main() {
     try {
         if (int rc = stepMg186()) return rc;
         if (int rc = stepMg187()) return rc;
+        if (int rc = stepMg188()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;
