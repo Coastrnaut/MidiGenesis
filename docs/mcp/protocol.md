@@ -134,8 +134,8 @@ Tools never accept or return file-system paths:
 - Ids are valid only in the session that minted them: another session gets `mcp.workspace.unknown_*` errors for them, and the
   same file has different ids in different sessions. Limits: 8 sessions, 16 open projects and 32 candidates per session.
 - Lock enforcement is the transaction engine's: tests lock a track in the session's score (as the studio does) and show
-  `candidate.create` refused with `mgl.tx.locked_track`. Plan harmony `locks` are enforced by the engine only where the harmony
-  is realized as chord events in the score (see the lock note under Harmony tools, MG-188); `harmony.apply` checks them itself.
+  `candidate.create` refused with `mgl.tx.locked_track`. Plan harmony `locks` are enforced by the engine for every harmony bar
+  they cover, whether or not the harmony is realized as chord events (see the lock note under Harmony tools, MG-188).
 - Workspace failures are tool errors (`isError: true`, text `mcp.workspace.<code>: <message>`) and never include an absolute
   path. Candidates live only in memory and vanish when the session closes or the server exits.
 
@@ -198,9 +198,9 @@ Contract: `specs/188-mg-188-harmony-tools/contracts/harmony-tools.md`. Chord nam
   chords) of a named plan harmony become one MGL transaction of `revise_chord` operations (all or nothing, base revision checked)
   stored as a candidate. Bars inside the harmony's plan `LOCK BAR(S)` ranges are refused by the tool
   (`mcp.harmony.locked_bar`); chord events locked in the score are refused by the transaction engine (`mgl.tx.locked_chord`).
-- Lock note (observed in `test_mcp_harmony`): when a harmony is realized in the score, its compiled plan locks make the
-  transaction engine refuse `revise_chord` by itself; a named harmony that no section realizes compiles to no chord events, so
-  `candidate.create` with a raw `revise_chord` on its locked bar is accepted. `harmony.apply` refuses both cases.
+- Lock note: the transaction engine refuses `revise_chord` on any bar inside a plan `LOCK BARS` range
+  (`mgl.tx.locked_chord`), including named harmonies that no section realizes (no chord events in the score), so a raw
+  `candidate.create` cannot bypass the lock. `harmony.apply` additionally refuses such bars up front (`mcp.harmony.locked_bar`).
 
 ## Melody tools (MG-189)
 
