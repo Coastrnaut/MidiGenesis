@@ -441,6 +441,12 @@ if(Python3_FOUND)
     add_test(NAME governance.research_backlog COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/research_backlog.py" check)
     set_tests_properties(governance.research_backlog PROPERTIES PASS_REGULAR_EXPRESSION "research backlog: OK")
     add_test(NAME governance.research_backlog_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_backlog.py")
+    # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
+    # pending features are listed as next actions and only integrity errors fail)
+    add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")
+    set_tests_properties(governance.final_reconcile_negative PROPERTIES TIMEOUT 600)
+    add_test(NAME governance.final_reconcile COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/final_reconcile.py" verify)
+    set_tests_properties(governance.final_reconcile PROPERTIES PASS_REGULAR_EXPRESSION "final reconciliation: (incomplete|complete)" TIMEOUT 300)
     # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
     # removed-model rule, internal links, sample compositions) and its negative self-test.
     add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"

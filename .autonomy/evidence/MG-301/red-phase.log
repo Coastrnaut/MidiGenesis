@@ -1,0 +1,725 @@
+python : test_attribution_trailer_rejected (__main__.FinalReconcileTest.test_attribution_trailer_rejected) ... FAIL
+At line:1 char:381
++ ... -Null; $o = python -I tests/scripts/test_final_reconcile.py 2>&1 | Ou ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_attributio...ected) ... FAIL:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_blocked_subgate_needs_note (__main__.FinalReconcileTest.test_blocked_subgate_needs_note) ... FAIL
+test_blocked_without_blocker_text (__main__.FinalReconcileTest.test_blocked_without_blocker_text) ... FAIL
+test_changed_log (__main__.FinalReconcileTest.test_changed_log) ... FAIL
+test_check_scans_commits_after_report (__main__.FinalReconcileTest.test_check_scans_commits_after_report) ... FAIL
+test_check_without_report (__main__.FinalReconcileTest.test_check_without_report) ... FAIL
+test_clean_fixture_is_incomplete_and_lists_pending 
+(__main__.FinalReconcileTest.test_clean_fixture_is_incomplete_and_lists_pending) ... FAIL
+test_duplicated_table_row (__main__.FinalReconcileTest.test_duplicated_table_row) ... FAIL
+test_forbidden_wording_rejected (__main__.FinalReconcileTest.test_forbidden_wording_rejected) ... FAIL
+test_history_summary_counts (__main__.FinalReconcileTest.test_history_summary_counts) ... FAIL
+test_ledger_duplicate_id (__main__.FinalReconcileTest.test_ledger_duplicate_id) ... FAIL
+test_ledger_missing_id (__main__.FinalReconcileTest.test_ledger_missing_id) ... FAIL
+test_ledger_name_mismatch (__main__.FinalReconcileTest.test_ledger_name_mismatch) ... FAIL
+test_ledger_out_of_order (__main__.FinalReconcileTest.test_ledger_out_of_order) ... FAIL
+test_mg135_pass_rejected (__main__.FinalReconcileTest.test_mg135_pass_rejected) ... FAIL
+test_missing_log (__main__.FinalReconcileTest.test_missing_log) ... FAIL
+test_missing_plan (__main__.FinalReconcileTest.test_missing_plan) ... FAIL
+test_missing_plan_heading (__main__.FinalReconcileTest.test_missing_plan_heading) ... FAIL
+test_missing_round1_heading (__main__.FinalReconcileTest.test_missing_round1_heading) ... FAIL
+test_mock_labelled_real_on_pending_subgate (__main__.FinalReconcileTest.test_mock_labelled_real_on_pending_subgate) 
+... FAIL
+test_next_actions_cover_pending_features (__main__.FinalReconcileTest.test_next_actions_cover_pending_features) ... 
+FAIL
+test_nonzero_exit (__main__.FinalReconcileTest.test_nonzero_exit) ... FAIL
+test_not_applicable_without_reason (__main__.FinalReconcileTest.test_not_applicable_without_reason) ... FAIL
+test_pass_without_checks (__main__.FinalReconcileTest.test_pass_without_checks) ... FAIL
+test_pass_without_native_check (__main__.FinalReconcileTest.test_pass_without_native_check) ... FAIL
+test_pass_without_revision (__main__.FinalReconcileTest.test_pass_without_revision) ... FAIL
+test_pending_subgate_is_owner_action_not_error 
+(__main__.FinalReconcileTest.test_pending_subgate_is_owner_action_not_error) ... FAIL
+test_real_evidence_digest_mismatch (__main__.FinalReconcileTest.test_real_evidence_digest_mismatch) ... FAIL
+test_real_evidence_missing_file (__main__.FinalReconcileTest.test_real_evidence_missing_file) ... FAIL
+test_real_kind_with_fake_provider (__main__.FinalReconcileTest.test_real_kind_with_fake_provider) ... FAIL
+test_real_kind_with_mock_json_flag (__main__.FinalReconcileTest.test_real_kind_with_mock_json_flag) ... FAIL
+test_real_kind_with_mock_path (__main__.FinalReconcileTest.test_real_kind_with_mock_path) ... FAIL
+test_real_pass_with_build_kind_only (__main__.FinalReconcileTest.test_real_pass_with_build_kind_only) ... FAIL
+test_real_pass_with_mock_kind (__main__.FinalReconcileTest.test_real_pass_with_mock_kind) ... FAIL
+test_real_pass_without_evidence (__main__.FinalReconcileTest.test_real_pass_without_evidence) ... FAIL
+test_release_hold_and_blocked_listed (__main__.FinalReconcileTest.test_release_hold_and_blocked_listed) ... FAIL
+test_report_makes_no_quality_claim (__main__.FinalReconcileTest.test_report_makes_no_quality_claim) ... ERROR
+test_require_complete_fails_while_pending (__main__.FinalReconcileTest.test_require_complete_fails_while_pending) ... 
+FAIL
+test_require_complete_passes_when_everything_landed 
+(__main__.FinalReconcileTest.test_require_complete_passes_when_everything_landed) ... FAIL
+test_round2_spec_dir_duplicated (__main__.FinalReconcileTest.test_round2_spec_dir_duplicated) ... FAIL
+test_round2_spec_dir_missing (__main__.FinalReconcileTest.test_round2_spec_dir_missing) ... FAIL
+test_tag_present_rejected (__main__.FinalReconcileTest.test_tag_present_rejected) ... FAIL
+test_tool_is_offline_and_never_publishes (__main__.FinalReconcileTest.test_tool_is_offline_and_never_publishes) ... 
+ERROR
+test_unknown_revision_round1 (__main__.FinalReconcileTest.test_unknown_revision_round1) ... FAIL
+test_unknown_revision_round2 (__main__.FinalReconcileTest.test_unknown_revision_round2) ... FAIL
+test_unreadable_ledger (__main__.FinalReconcileTest.test_unreadable_ledger) ... FAIL
+test_write_commit_check_and_stale (__main__.FinalReconcileTest.test_write_commit_check_and_stale) ... FAIL
+
+======================================================================
+ERROR: test_report_makes_no_quality_claim (__main__.FinalReconcileTest.test_report_makes_no_quality_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 394, 
+in test_report_makes_no_quality_claim
+    md = (self.repo / "docs" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 
+'%USERPROFILE%\\AppData\\Local\\Temp\\mg_final_rec_7vhh2z0c\\repo\\docs\\release\\final-reconciliation.md'
+
+======================================================================
+ERROR: test_tool_is_offline_and_never_publishes (__main__.FinalReconcileTest.test_tool_is_offline_and_never_publishes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 414, 
+in test_tool_is_offline_and_never_publishes
+    src = TOOL.read_text(encoding="utf-8")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py'
+
+======================================================================
+FAIL: test_attribution_trailer_rejected (__main__.FinalReconcileTest.test_attribution_trailer_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 381, 
+in test_attribution_trailer_rejected
+    self.assertRejected("R9", short[:7], "attribution")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_blocked_subgate_needs_note (__main__.FinalReconcileTest.test_blocked_subgate_needs_note)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 287, 
+in test_blocked_subgate_needs_note
+    self.assertRejected("R6", "MG-063", "owner action")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_blocked_without_blocker_text (__main__.FinalReconcileTest.test_blocked_without_blocker_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 304, 
+in test_blocked_without_blocker_text
+    self.assertRejected("R8", "MG-010", "blocker")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_changed_log (__main__.FinalReconcileTest.test_changed_log)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 211, 
+in test_changed_log
+    self.assertRejected("R4", "MG-005", "digest")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_check_scans_commits_after_report (__main__.FinalReconcileTest.test_check_scans_commits_after_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 364, 
+in test_check_scans_commits_after_report
+    self.assertEqual(r.returncode, 1, r.stdout)
+AssertionError: 2 != 1 : 
+
+======================================================================
+FAIL: test_check_without_report (__main__.FinalReconcileTest.test_check_without_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 369, 
+in test_check_without_report
+    self.assertEqual(r.returncode, 1)
+AssertionError: 2 != 1
+
+======================================================================
+FAIL: test_clean_fixture_is_incomplete_and_lists_pending 
+(__main__.FinalReconcileTest.test_clean_fixture_is_incomplete_and_lists_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 148, 
+in test_clean_fixture_is_incomplete_and_lists_pending
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_duplicated_table_row (__main__.FinalReconcileTest.test_duplicated_table_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 161, 
+in test_duplicated_table_row
+    self.assertRejected("R1", "MG-150")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_forbidden_wording_rejected (__main__.FinalReconcileTest.test_forbidden_wording_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 385, 
+in test_forbidden_wording_rejected
+    self.assertRejected("R9", short[:7], "wording")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_history_summary_counts (__main__.FinalReconcileTest.test_history_summary_counts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 389, 
+in test_history_summary_counts
+    self.assertRegex(r.stdout, r"commits: 2\b")
+AssertionError: Regex didn't match: 'commits: 2\\b' not found in ''
+
+======================================================================
+FAIL: test_ledger_duplicate_id (__main__.FinalReconcileTest.test_ledger_duplicate_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 173, 
+in test_ledger_duplicate_id
+    self.assertRejected("R2", "MG-230")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_ledger_missing_id (__main__.FinalReconcileTest.test_ledger_missing_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 169, 
+in test_ledger_missing_id
+    self.assertRejected("R2", "MG-222")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_ledger_name_mismatch (__main__.FinalReconcileTest.test_ledger_name_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 182, 
+in test_ledger_name_mismatch
+    self.assertRejected("R2", "MG-210", "name")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_ledger_out_of_order (__main__.FinalReconcileTest.test_ledger_out_of_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 178, 
+in test_ledger_out_of_order
+    self.assertRejected("R2", "MG-160")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_mg135_pass_rejected (__main__.FinalReconcileTest.test_mg135_pass_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 300, 
+in test_mg135_pass_rejected
+    self.assertRejected("R8", "MG-135", "release")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_missing_log (__main__.FinalReconcileTest.test_missing_log)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 207, 
+in test_missing_log
+    self.assertRejected("R4", "MG-140", "missing")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_missing_plan (__main__.FinalReconcileTest.test_missing_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 410, 
+in test_missing_plan
+    self.assertIn("autocreator.md", r.stdout + r.stderr)
+AssertionError: 'autocreator.md' not found in 
+"%USERPROFILE%\\AppData\\Local\\Programs\\Python\\Python312\\python.exe: can't open file 
+'C:\\\\GIT\\\\MidiGenesis\\\\.claude\\\\worktrees\\\\agent-a075d02b55462b8f2\\\\scripts\\\\final_reconcile.py': [Errno 
+2] No such file or directory\n"
+
+======================================================================
+FAIL: test_missing_plan_heading (__main__.FinalReconcileTest.test_missing_plan_heading)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 156, 
+in test_missing_plan_heading
+    self.assertRejected("R1", "MG-200")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_missing_round1_heading (__main__.FinalReconcileTest.test_missing_round1_heading)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 165, 
+in test_missing_round1_heading
+    self.assertRejected("R1", "MG-042")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_mock_labelled_real_on_pending_subgate 
+(__main__.FinalReconcileTest.test_mock_labelled_real_on_pending_subgate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 259, 
+in test_mock_labelled_real_on_pending_subgate
+    self.assertRejected("R7", "MG-063", "mock evidence labelled real")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_next_actions_cover_pending_features (__main__.FinalReconcileTest.test_next_actions_cover_pending_features)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 329, 
+in test_next_actions_cover_pending_features
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_nonzero_exit (__main__.FinalReconcileTest.test_nonzero_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 203, 
+in test_nonzero_exit
+    self.assertRejected("R4", "MG-140", "exit")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_not_applicable_without_reason (__main__.FinalReconcileTest.test_not_applicable_without_reason)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 277, 
+in test_not_applicable_without_reason
+    self.assertRejected("R6", "MG-063", "reason")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_pass_without_checks (__main__.FinalReconcileTest.test_pass_without_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 195, 
+in test_pass_without_checks
+    self.assertRejected("R4", "MG-140", "no checks")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_pass_without_native_check (__main__.FinalReconcileTest.test_pass_without_native_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 199, 
+in test_pass_without_native_check
+    self.assertRejected("R4", "MG-140", "native")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_pass_without_revision (__main__.FinalReconcileTest.test_pass_without_revision)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 223, 
+in test_pass_without_revision
+    self.assertRejected("R4", "MG-140", "revision")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_pending_subgate_is_owner_action_not_error 
+(__main__.FinalReconcileTest.test_pending_subgate_is_owner_action_not_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 282, 
+in test_pending_subgate_is_owner_action_not_error
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_real_evidence_digest_mismatch (__main__.FinalReconcileTest.test_real_evidence_digest_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 267, 
+in test_real_evidence_digest_mismatch
+    self.assertRejected("R5", "MG-063", "digest")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_real_evidence_missing_file (__main__.FinalReconcileTest.test_real_evidence_missing_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 263, 
+in test_real_evidence_missing_file
+    self.assertRejected("R5", "MG-063", "missing")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_real_kind_with_fake_provider (__main__.FinalReconcileTest.test_real_kind_with_fake_provider)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 253, 
+in test_real_kind_with_fake_provider
+    self.assertRejected("R7", "MG-063", "mock evidence labelled real")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_real_kind_with_mock_json_flag (__main__.FinalReconcileTest.test_real_kind_with_mock_json_flag)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 249, 
+in test_real_kind_with_mock_json_flag
+    self.assertRejected("R7", "MG-063", "mock evidence labelled real")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_real_kind_with_mock_path (__main__.FinalReconcileTest.test_real_kind_with_mock_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 239, 
+in test_real_kind_with_mock_path
+    self.assertRejected("R7", "MG-063", "mock evidence labelled real")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_real_pass_with_build_kind_only (__main__.FinalReconcileTest.test_real_pass_with_build_kind_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 232, 
+in test_real_pass_with_build_kind_only
+    self.assertRejected("R7", "MG-063")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_real_pass_with_mock_kind (__main__.FinalReconcileTest.test_real_pass_with_mock_kind)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 228, 
+in test_real_pass_with_mock_kind
+    self.assertRejected("R7", "MG-063", "mock evidence labelled real")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_real_pass_without_evidence (__main__.FinalReconcileTest.test_real_pass_without_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 271, 
+in test_real_pass_without_evidence
+    self.assertRejected("R5", "MG-063")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_release_hold_and_blocked_listed (__main__.FinalReconcileTest.test_release_hold_and_blocked_listed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 292, 
+in test_release_hold_and_blocked_listed
+    self.assertIn("no tag, no release and no publication without the owner's separate authorization", r.stdout)
+AssertionError: "no tag, no release and no publication without the owner's separate authorization" not found in ''
+
+======================================================================
+FAIL: test_require_complete_fails_while_pending (__main__.FinalReconcileTest.test_require_complete_fails_while_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 312, 
+in test_require_complete_fails_while_pending
+    self.assertEqual(r.returncode, 1, r.stdout)
+AssertionError: 2 != 1 : 
+
+======================================================================
+FAIL: test_require_complete_passes_when_everything_landed 
+(__main__.FinalReconcileTest.test_require_complete_passes_when_everything_landed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 323, 
+in test_require_complete_passes_when_everything_landed
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_round2_spec_dir_duplicated (__main__.FinalReconcileTest.test_round2_spec_dir_duplicated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 190, 
+in test_round2_spec_dir_duplicated
+    self.assertRejected("R3", "MG-251")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_round2_spec_dir_missing (__main__.FinalReconcileTest.test_round2_spec_dir_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 186, 
+in test_round2_spec_dir_missing
+    self.assertRejected("R3", "MG-250")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_tag_present_rejected (__main__.FinalReconcileTest.test_tag_present_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 308, 
+in test_tag_present_rejected
+    self.assertRejected("R8", "v9.9.9", "tag")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_unknown_revision_round1 (__main__.FinalReconcileTest.test_unknown_revision_round1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 219, 
+in test_unknown_revision_round1
+    self.assertRejected("R4", "MG-005", "revision")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_unknown_revision_round2 (__main__.FinalReconcileTest.test_unknown_revision_round2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 215, 
+in test_unknown_revision_round2
+    self.assertRejected("R4", "MG-140", "revision")
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 132, 
+in assertRejected
+    self.assertEqual(r.returncode, 1, out)
+AssertionError: 2 != 1 : %USERPROFILE%\AppData\Local\Programs\Python\Python312\python.exe: can't open file 
+'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a075d02b55462b8f2\\scripts\\final_reconcile.py': [Errno 2] No such 
+file or directory
+
+
+======================================================================
+FAIL: test_unreadable_ledger (__main__.FinalReconcileTest.test_unreadable_ledger)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 404, 
+in test_unreadable_ledger
+    self.assertIn("ledger", (r.stdout + r.stderr).lower())
+AssertionError: 'ledger' not found in "%USERPROFILE%\\appdata\\local\\programs\\python\\python312\\python.exe: 
+can't open file 
+'c:\\\\git\\\\midigenesis\\\\.claude\\\\worktrees\\\\agent-a075d02b55462b8f2\\\\scripts\\\\final_reconcile.py': [errno 
+2] no such file or directory\n"
+
+======================================================================
+FAIL: test_write_commit_check_and_stale (__main__.FinalReconcileTest.test_write_commit_check_and_stale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a075d02b55462b8f2\tests\scripts\test_final_reconcile.py", line 342, 
+in test_write_commit_check_and_stale
+    self.assertEqual(self.run_tool("write").returncode, 0)
+AssertionError: 2 != 0
+
+----------------------------------------------------------------------
+Ran 47 tests in 19.553s
+
+FAILED (failures=45, errors=2)
+
