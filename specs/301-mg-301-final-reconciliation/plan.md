@@ -20,7 +20,7 @@ All commands accept `--root DIR` so the negative suite runs on synthetic tempora
 
 | Id | Rule | FR |
 |---|---|---|
-| R1 | Plan headings `#### MG-NNN` across the archive (001..136) and `autocreator.md` (137..301): each exactly once, contiguous 1..301; `autocreator.md` table rows for 137..301 exactly once | FR-001 |
+| R1 | Plan headings `#### MG-NNN` across `docs/archive/autocreator-round1.md` (001..136) and `docs/archive/autocreator-round2.md` (137..301): each exactly once in its own plan; table rows exactly once. Ledger records after MG-301 (Round 3, root `autocreator.md`) are reported as out of scope | FR-001 |
 | R2 | Ledger IDs exactly once, in plan order, names equal plan names | FR-001 |
 | R3 | Round 2: exactly one `specs/NNN-mg-NNN-*` directory per ID (round 1 counted, not required) | FR-002 |
 | R4 | Pass: >=1 check, >=1 native-windows check, every exit 0, every log present with matching SHA-256, source revision exists in history (round 2: ancestor of the pinned revision) | FR-003 |
