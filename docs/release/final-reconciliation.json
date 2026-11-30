@@ -1,18 +1,18 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "6f2097fe6615d4f5d71eded6f2c8b45391668c5c",
+  "revision": "babd7d4707730a78c58ea81fe369e8233928f07a",
   "result": "incomplete",
   "plan_count": 301,
   "ledger_count": 301,
   "spec_dirs": {
     "round1": 136,
-    "round2": 159
+    "round2": 165
   },
   "states": {
     "blocked": 2,
-    "pass": 291,
-    "pending": 8
+    "pass": 298,
+    "pending": 1
   },
   "not_passed": [
     {
@@ -28,48 +28,6 @@
       "spec_dir": null
     },
     {
-      "id": "MG-292",
-      "name": "Provider studio UX",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
-      "id": "MG-293",
-      "name": "Composer workbench",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-295",
-      "name": "MIDI production enhancements",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-297",
-      "name": "Offline release regression",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-298",
-      "name": "Cloud integration regression",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-299",
-      "name": "Packaging and licensing",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-300",
-      "name": "Documentation and sample compositions",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-301",
       "name": "Final reconciliation",
       "state": "pending",
@@ -77,10 +35,10 @@
     }
   ],
   "evidence": {
-    "passed": 291,
-    "checks_verified": 2101,
-    "logs_verified": 227,
-    "real_passes": 7,
+    "passed": 298,
+    "checks_verified": 2150,
+    "logs_verified": 234,
+    "real_passes": 8,
     "round1_outside_history": 131,
     "round1_revisions_outside_history": 15
   },
@@ -288,7 +246,7 @@
       "scope": "actual DAW import",
       "state": "pending",
       "kinds": [],
-      "note": ""
+      "note": "Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md)."
     },
     {
       "id": "MG-296",
@@ -302,16 +260,18 @@
     {
       "id": "MG-298",
       "scope": "real authorized Claude smoke",
-      "state": "pending",
-      "kinds": [],
-      "note": ""
+      "state": "pass",
+      "kinds": [
+        "real-model"
+      ],
+      "note": "Actual authorized smoke = MG-181 owner-approved run (Claude Opus 5.5 remote, accepted after one repair; local Qwen accepted first); classified real by the MG-298 classifier; mocks classified separately."
     },
     {
       "id": "MG-299",
       "scope": "clean Windows VM",
       "state": "pending",
       "kinds": [],
-      "note": ""
+      "note": "Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step)."
     }
   ],
   "blocked": [
@@ -327,23 +287,24 @@
     }
   ],
   "tags": [],
-  "release_hold": "Release hold: no tag, no release and no publication without the owner's separate authorization. MG-135 (release candidate) stays blocked until the owner authorizes a release; this tool never creates tags, releases or uploads.",
+  "release_hold": "Release hold: no tag, no release and no publication without the owner's separate authorization. Owner decision OD-4 (2026-11-30): hold. MG-135 (release candidate) stays blocked until the owner authorizes a release; this tool never creates tags, releases or uploads.",
   "quality_claim": "This is a technical reconciliation of identifiers, evidence and history. It makes no claim about musical quality; a complete result is not a listening verdict.",
+  "out_of_scope": {
+    "ids": "MG-302..MG-581",
+    "count": 280,
+    "note": "out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation",
+    "states": {
+      "pending": 280
+    }
+  },
   "history": {
-    "revision": "6f2097fe6615d4f5d71eded6f2c8b45391668c5c",
-    "commits": 155,
+    "revision": "babd7d4707730a78c58ea81fe369e8233928f07a",
+    "commits": 191,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
-    "Lead: land, gate and record MG-292 (Provider studio UX); ledger state is pending.",
-    "Lead: land, gate and record MG-293 (Composer workbench); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-295 (MIDI production enhancements); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-297 (Offline release regression); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-298 (Cloud integration regression); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-299 (Packaging and licensing); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-300 (Documentation and sample compositions); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-301 (Final reconciliation); ledger state is pending.",
     "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
@@ -356,9 +317,8 @@
     "Owner: MG-142 real-validation sub-gate 'real CI and MusicXML validation' is blocked: Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made.",
     "Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.",
     "Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).",
-    "Owner: MG-295 real-validation sub-gate 'actual DAW import' is pending: provide real evidence or record not_applicable with a reason",
-    "Owner: MG-298 real-validation sub-gate 'real authorized Claude smoke' is pending: provide real evidence or record not_applicable with a reason",
-    "Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: provide real evidence or record not_applicable with a reason",
+    "Owner: MG-295 real-validation sub-gate 'actual DAW import' is pending: Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md).",
+    "Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step).",
     "Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)",
     "Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.",
     "Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly."
