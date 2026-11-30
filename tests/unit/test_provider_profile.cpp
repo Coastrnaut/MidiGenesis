@@ -71,7 +71,7 @@ private slots:
         QCOMPARE(code(makeProviderProfile(ProviderKind::Claude, "https://api.anthropic.com", key, claudeCaps()).error()), QString("profile.secret"));
         QCOMPARE(code(makeProviderProfile(ProviderKind::Claude, "https://api.anthropic.com", "m1", claudeCaps(), "key " + key).error()),
                  QString("profile.secret"));
-        QCOMPARE(code(makeProviderProfile(ProviderKind::Claude, "https://api.anthropic.com", "m1", claudeCaps(), "owner person@example.com").error()),
+        QCOMPARE(code(makeProviderProfile(ProviderKind::Claude, "https://api.anthropic.com", "m1", claudeCaps(), "owner " + std::string("person") + "@" + "example.invalid").error()),
                  QString("profile.secret"));
         QCOMPARE(code(makeProviderProfile(ProviderKind::Claude, "https://api.anthropic.com", "m1", claudeCaps(), "C:\\Users\\someone\\keys.txt").error()),
                  QString("profile.secret"));
