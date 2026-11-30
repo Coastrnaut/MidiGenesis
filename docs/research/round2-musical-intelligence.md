@@ -330,3 +330,31 @@ article text was read; equations are mathematics and were implemented independen
   and restore the planned engine in the same transaction; candidates are kept only with zero out-of-range events, no
   change outside the window and the requested device confirmed. Sources: S017 (formal functions at boundaries), S060
   (grouping across boundaries, as cited by the catalog strategies). Detectors and thresholds are original defaults.
+- **MG-214 Form specialist**: transposition-invariant symbolic self-similarity of the pitched material of every pair
+  of sections classifies each section as theme, return (>= 0.8), development (between), contrast (<= 0.3) or empty and
+  yields a letter scheme; the climax is the single highest declared energy. Form-aware checks (no return, no contrast,
+  no climax, early climax) and recurrence constraints from a `form` scheme or the request are reported as met,
+  violated or unknown. Devices: an exact theme return through the MGL theme mechanism built from the piece's own
+  notes, contrast with a registered strategy of the track role, development with the MG-244 algorithmic-form
+  strategies, and a minimal energy revision for the climax; each is dry-run and confirmed by the same measurement.
+  Sources: S017 (formal functions), S028 (novelty from self-similarity, applied here to notes, not audio), S062
+  (narrative tension arc). Thresholds are original, uncalibrated defaults; no listening claim.
+- **MG-215 Genre specialist**: explicit style targets of an MG-250 catalog profile (tempo range, metre, key mode,
+  harmonic rhythm, roles, the profile strategy per track, and the advisory MG-261/264/265 metric ranges of the
+  matching style, localized to bars), each met, missed, excepted or unknown; profile selection by request, genre
+  intent or best core-target match; transparent exceptions (target, reason, owner, origin) from the request or from
+  conflicting hard intent constraints, never adapted; tempo and strategy adaptation under locks. Style hints naming an
+  artist or work are refused. Sources: S018 (culture-dependent expectations), S020 (style-dependent groove responses).
+  Targets are conventions, not quality or authenticity.
+- **MG-216 Independent critic**: structured findings are MG-272 localizations of registered metrics (bar, track and
+  phrase slices with value, typical value, deviation, severity, confidence, supporting notes, lock flag, suggested
+  role and advisory suggestion); unknown metrics are listed, never scored; no output claims listening and the basis
+  states that no audio was rendered. Independence by construction: the input holds only the score, the intent
+  constraints and explicit context, which never changes the findings. Findings convert to the MG-281 critique schema.
+  Sources: the metric families' own register entries as mapped for MG-216; no new measure.
+- **MG-217 Revision specialist**: independent-critic findings with a bar window become minimal patches (one
+  `regenerate_phrase` of one track over the finding's bars with the planned engine and a new seed), kept only when
+  nothing outside the window changes, the finding's deviation shrinks on re-localization, and no guarded objective
+  (default: registry advisory bands of the critic's metrics) drops beyond the user's tolerance; variants are ranked by
+  MG-274 Pareto fronts. Locked, protected and track-wide targets are skipped with reasons. No external source is
+  needed for the revision policy (register entry for MG-217); MG-274 cites S111.
