@@ -276,3 +276,9 @@ article text was read; equations are mathematics and were implemented independen
   register, without collisions of non-locked notes and at least 0.1 apart; locked patterns survive. Sources: S060
   (grouping and masking), S061 (voice denumerability), S020 and S025 (bass and kick coordination, motivation only).
   Rules of thumb, not perceptual measurements; no transcribed bass line.
+- **MG-209 Percussion specialist**: playability review (GM channel 10, keys 35..81, sixteenth / sixteenth-triplet
+  grid timing within PPQ/24, duplicates, two hands and two feet, open/closed hi-hat), hits per bar and section-end
+  fills; genre-sensitive candidates (genre profile drum strategy first, MG-250) filtered for playability, a
+  hits-per-bar range and requested fills. Sources: S086 (GM page; its recorded limitation applies and no verification
+  of the percussion table is claimed), S021 (grid onsets), S020 (microtiming, motivation only). Limb model and
+  thresholds are original rules of thumb; no recordings or named patterns.

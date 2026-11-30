@@ -10,6 +10,7 @@
 #include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/melody_specialist.h"
+#include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/rhythm_specialist.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/theorist.h"
@@ -169,6 +170,30 @@ int main() {
         CHECK(res.ok() && !res.candidates.empty());
         CHECK(res.candidates.front().measures.collisions == 0);
         auto staged = fresh.state->stage(orch::bassProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-209: GM percussion keys; a drum part for a plan with drums is playable and stages
+    {
+        CHECK(orch::isGmPercussionKey(36) && !orch::isGmPercussionKey(82));
+        auto drumsPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | G }\n"
+                                            "TRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n");
+        CHECK(drumsPlan.ok());
+        mg::mgl::Project dp;
+        dp.plan = *drumsPlan.document;
+        auto dc = mg::mgl::compile(dp.plan);
+        CHECK(dc.ok());
+        dp.score = *dc.composition;
+        auto fresh = orch::CompositionState::create(dp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        CHECK(orch::analysePercussion(*snap).error.empty());
+        orch::PercRequest req;
+        req.section = "A";
+        req.candidates = 2;
+        auto res = orch::proposeGrooves(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty());
+        auto staged = fresh.state->stage(orch::percussionProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
     }
 
