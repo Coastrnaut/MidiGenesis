@@ -238,6 +238,24 @@ int stepMg190() {
     return 0;
 }
 
+int stepMg191() {
+    using mgtest::args;
+    const char* plan = "MGL 1\nKEY D_MINOR\nSECTION A 2 BARS\nSECTION B 2 BARS\nHARMONY { i | VI | III | VII }\n"
+                       "TRACK DRUMS { ROLE drums; ENGINE drums_rock }\nTRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER D2..D3 }\n"
+                       "TRACK PIANO { ROLE piano; ENGINE comp_block }\nTRACK LEAD { ROLE lead; ENGINE contour_arch }\nTRACK PAD { ROLE pad; ENGINE pad_voice_led }\n"
+                       "TRACK STRINGS { ROLE strings; ENGINE comp_broken }\nTRACK ARP { ROLE arpeggio; ENGINE arp_up }\n";
+    mgtest::McpWorkspaceFixture f({{"seven.mgl", plan}});
+    const auto o = f.open("seven.mgl");
+    auto roles = f.call("arrangement.roles", args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}}));
+    CHECK(!roles.isError && roles.structured["role_count"].asInt() == 7);
+    mg::Json a = args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}, {"base_revision", mg::Json(o.revision)}});
+    a["changes"] = mg::Json(mg::JsonArray{args({{"track", mg::Json("PAD")}, {"mute", mg::Json(true)}})});
+    auto r = f.call("arrangement.apply", a);
+    CHECK(!r.isError && r.structured["scope"]["changed"].size() == 1 && r.structured["scope"]["unchanged"].size() == 6);
+    std::printf("MG-191 arrangement: seven roles, scoped change (1 changed, 6 unchanged) ok\n");
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -251,6 +269,7 @@ int main() {
         if (int rc = stepMg188()) return rc;
         if (int rc = stepMg189()) return rc;
         if (int rc = stepMg190()) return rc;
+        if (int rc = stepMg191()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;

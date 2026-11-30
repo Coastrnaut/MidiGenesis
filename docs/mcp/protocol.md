@@ -241,6 +241,26 @@ Contract: `specs/190-mg-190-rhythm-tools/contracts/rhythm-tools.md`.
   sections, compiled meters and total bars are compared with the base (`preservation`) and a mismatch discards it
   (`mcp.rhythm.meter_changed`). Locks and the base revision are enforced by the transaction engine; nothing is written to disk.
 
+## Arrangement tools (MG-191)
+
+Contract: `specs/191-mg-191-arrangement-tools/contracts/arrangement-tools.md`.
+
+- Read-only over an opened project or candidate (`score.read`): `arrangement.roles` (per part role, engine, notes, pitch range,
+  expected register = the role's orchestration lane — absent for drums and percussion — and `out_of_lane`; distinct `roles` and
+  `role_count`), `arrangement.density` (page of sections: bar range, beats, per part onsets and onsets per beat, `active_roles`) and
+  `arrangement.orchestrate` (preview of the orchestration pass — octave moves into lanes, thinning beyond each lane's per-beat
+  budget measured with the first bar's beat, clash resolution — on a copy of the unlocked parts: `pitches_moved`,
+  `notes_thinned`, `skipped_locked`, `clashes_before`/`clashes_after`; nothing stored).
+- Read-only catalog (`catalog.read`): `arrangement.templates` (paged catalog, optional `family`), `arrangement.sections` (exactly
+  one of `template` id/alias or `spec` "label:bars:energy:ROLES,..."; 1-based inclusive bar ranges, roles (empty = all), total
+  bars, beats, minutes at `tempo`) and `arrangement.transition` (`kind` fill|pickup|riser|bridge over `window_beats` ending at
+  `boundary_bar`, optional `next_key`; every event inside `window`).
+- `arrangement.apply` (candidate_write; `candidate.write`, `score.read`): `changes` 1..16 {`track`, `mute`, `program`, `channel`,
+  `transpose`, `velocity_offset`} as one MGL transaction of `adjust_track` operations (locks, base revision). Change scope: every
+  part not named, the sections, chords and meters must be identical in the candidate, otherwise it is discarded
+  (`mcp.arrangement.scope`); the result reports `scope` {`declared`, `changed`, `unchanged`}. Seven-role test:
+  `test_mcp_arrangement`.
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its

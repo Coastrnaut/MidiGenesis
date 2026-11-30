@@ -34,4 +34,10 @@ void registerMelodyTools(ToolRegistry& r);
 // total bars of the candidate checked against the base) (MG-190). Contract: specs/190-mg-190-rhythm-tools/contracts/rhythm-tools.md
 void registerRhythmTools(ToolRegistry& r);
 
+// arrangement.roles|density|orchestrate (read only over a project or candidate; orchestration is a preview on a copy of the
+// unlocked parts), arrangement.templates|sections|transition (read only, catalog) and arrangement.apply (candidate write; part
+// settings via adjust_track; change scope verified, candidate discarded when anything outside the named parts changed) (MG-191).
+// Contract: specs/191-mg-191-arrangement-tools/contracts/arrangement-tools.md
+void registerArrangementTools(ToolRegistry& r);
+
 }  // namespace mg::mcp
