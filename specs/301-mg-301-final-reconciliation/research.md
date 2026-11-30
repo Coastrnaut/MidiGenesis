@@ -4,9 +4,10 @@ No new external literature is needed: the rules restate existing project invaria
 baseline MG-137, quality gate MG-291). No new research source IDs are registered.
 
 ## D1 Source of plan IDs
-- Decision: headings `#### MG-NNN — name` from `docs/archive/autocreator-round1.md` (001..136) and `autocreator.md`
-  (137..301), plus the `autocreator.md` feature table rows for 137..301.
-- Rationale: `autocreator.md` only tabulates the round-2 IDs; the archive is the authoritative round-1 plan.
+- Decision: headings `#### MG-NNN — name` and table rows from `docs/archive/autocreator-round1.md` (001..136) and
+  `docs/archive/autocreator-round2.md` (137..301). The root `autocreator.md` is the Round 3 plan since the owner's
+  activation (docs/round3/migration.md) and is out of scope; Round 3 ledger records are reported, not reconciled.
+- Rationale: the archives are the authoritative round-1 and round-2 plans.
 - Alternatives: count every textual mention (rejected: IDs legitimately recur in dependencies and prose).
 
 ## D2 Staleness check without self-invalidation

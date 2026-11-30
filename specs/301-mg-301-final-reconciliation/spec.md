@@ -18,6 +18,7 @@ Resolved autonomously with documented defaults (owner rule: work autonomously; n
 - Q: How can a committed report be checked for staleness when every commit changes history? → A: The report records the revision it describes; check mode recomputes the history summary up to that recorded revision (which must be an ancestor of HEAD) and the rest from the current files, and separately scans commits after it for attribution findings.
 - Q: Which features need a reason when their real-validation sub-gate is not applicable? → A: Features with a defined real sub-gate (the ledger validator's list) that are passed; pending features with an undecided sub-gate are listed as next actions instead.
 - Q: What counts as "mock evidence labelled real"? → A: Evidence on a passed real sub-gate whose kind is not a real kind, or whose path, kind or recorded JSON fields (mock/fake/simulated flags or provider names) mark it as mock, or whose file is missing or has a different digest.
+- Q: How are ledger records after MG-301 treated now that the owner activated Round 3 (MG-302..MG-581, root plan)? → A: Scope stays strictly MG-001..MG-301 using the archived round-1 and round-2 plans (docs/round3/migration.md); later records are reported once as "out of scope: Round 3" with their state counts and never as missing, failed or next actions. The release hold cites owner decision OD-4 (2026-11-30: hold).
 - Q: Is a live CTest expected to fail when the committed report is stale? → A: No; the registered live test verifies integrity only (errors fail, pending does not), so parallel ledger updates do not break gates; staleness is checked by the explicit check command in the lead's final step.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -130,8 +131,8 @@ reconciliation fails and names the commit.
 ### Functional Requirements
 
 - **FR-001**: The reconciliation MUST verify that each identifier MG-001..MG-301 has exactly one feature definition
-  in the plan (the archived round-1 plan for MG-001..MG-136, the active plan for MG-137..MG-301), exactly one row in
-  the active plan's feature table for MG-137..MG-301, and exactly one ledger entry, in order, with matching names.
+  in the plan (the archived round-1 plan for MG-001..MG-136, the archived round-2 plan for MG-137..MG-301), exactly one
+  row in the plan feature tables, and exactly one ledger entry, in order, with matching names.
 - **FR-002**: For MG-137..MG-301 it MUST verify exactly one specification directory whose name matches the identifier;
   a feature that has not started (pending) may still lack its directory, which is then listed as a next action, while
   a duplicate directory is always an error.
