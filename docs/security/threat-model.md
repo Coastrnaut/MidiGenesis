@@ -20,7 +20,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 24; fully mitigated with tests: 15; open (planned work remains): 9.
+- Threats: 24; fully mitigated with tests: 16; open (planned work remains): 8.
 
 - Spoofing (S): 2
 - Tampering (T): 7
@@ -35,7 +35,7 @@ when every mitigation is implemented and cites a registered automated test.
 |---|---|---|---|---|---|---|---|---|
 | T01 | T | prompts | composition plan | prompt text box / CLI --prompt | Prompt text injects instructions or oversized input that changes the plan outside the requested scope | high | medium | planned |
 | T02 | T | model-output | song state | local or remote model response | Malformed or hostile model output corrupts the song or bypasses track/note locks | high | high | implemented |
-| T03 | E | model-output | host machine | model output naming a program, path or URL | Prompt injection makes the model request command execution or arbitrary file/network access | medium | high | planned |
+| T03 | E | model-output | host machine | model output naming a program, path or URL | Prompt injection makes the model request command execution or arbitrary file/network access | medium | high | implemented |
 | T04 | E | tool-calls | workspace and files | MCP tool request arguments | A tool client passes paths or arguments that escape the workspace or invoke unintended operations | medium | high | planned |
 | T05 | D | tool-calls | tool server availability | MCP stdio requests | Flooding or malformed tool requests exhaust CPU or memory | medium | medium | planned |
 | T06 | T | tool-calls | song state | tool responses fed back to a model | A tool response carries injected instructions that a model then follows | medium | medium | planned |
@@ -73,15 +73,16 @@ when every mitigation is implemented and cites a registered automated test.
 ### T03: Prompt injection makes the model request command execution or arbitrary file/network access
 
 - implemented: Surface policy forbids shells and unallowlisted process launches or transports in tool, orchestration, MGL, provider and AI code (tests: `governance.threat_model`, `governance.threat_model_negative`)
-- planned in MG-183: Tool registry exposes only typed musical tools; no shell, file or network tool
+- implemented: Tool registry exposes only typed musical tools; no shell, file or network tool (closed capability set, forbidden name/capability tokens refused, bounded closed input schemas) (MG-183) (tests: `test_mcp_registry::noShellFileOrNetworkTools`, `test_mcp_registry::forbiddenCapabilitiesRefused`, `test_mcp_registry::registrationFixtureCases`, `core.mcp_standalone`)
 
 ### T04: A tool client passes paths or arguments that escape the workspace or invoke unintended operations
 
 - planned in MG-196: Per-tool permissions, workspace path roots and user approval for writes
-- planned in MG-185: Workspace-scoped sessions
+- implemented: Workspace-scoped sessions: roots fixed at launch, no path accepted or returned by any tool, opaque per-session ids, containment re-checked at open, candidates in memory via the transaction engine, no cross-session access (MG-185) (tests: `test_mcp_workspace::noAbsolutePathAccess`, `test_mcp_workspace::crossSessionIsolation`, `test_mcp_workspace::rootsValidated`, `mcp.stdio_bad_root`)
 
 ### T05: Flooding or malformed tool requests exhaust CPU or memory
 
+- implemented: Stdio transport bounds each message to 1 MiB (oversized lines discarded without buffering), refuses batches and malformed JSON-RPC with typed errors and keeps serving (MG-184) (tests: `test_mcp_server::protocolErrors`, `mcp.stdio_noise`)
 - planned in MG-199: Tool fuzzing and per-session quotas
 
 ### T06: A tool response carries injected instructions that a model then follows
@@ -173,8 +174,7 @@ when every mitigation is implemented and cites a registered automated test.
 ## Open risks
 
 - T01 (prompts): Prompt text injects instructions or oversized input that changes the plan outside the requested scope — closes with MG-150
-- T03 (model-output): Prompt injection makes the model request command execution or arbitrary file/network access — closes with MG-183
-- T04 (tool-calls): A tool client passes paths or arguments that escape the workspace or invoke unintended operations — closes with MG-185, MG-196
+- T04 (tool-calls): A tool client passes paths or arguments that escape the workspace or invoke unintended operations — closes with MG-196
 - T05 (tool-calls): Flooding or malformed tool requests exhaust CPU or memory — closes with MG-199
 - T06 (tool-calls): A tool response carries injected instructions that a model then follows — closes with MG-194
 - T10 (secrets-logs): The Claude API key is stored in plain text, written to a project or printed in logs — closes with MG-179

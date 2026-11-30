@@ -1,0 +1,110 @@
+// Qt-free MCP tool-service check (MG-182+): links only mg_mcp (and through it mg_core) and runs in every preset including the
+// core-only one, proving the toolservice layer keeps the no-Qt, no-network boundary. Each MCP feature appends a step.
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <random>
+#include <string>
+
+#include "../support/mcp_test_support.h"
+#include "midigenesis/mcp/protocol.h"
+#include "midigenesis/mcp/schema_validator.h"
+#include "midigenesis/mcp/server.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mcp/workspace.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+
+int stepMg182() {
+    namespace mcp = mg::mcp;
+    CHECK(mcp::supportedRevisions().size() == 2);
+    CHECK(mcp::supportedRevisions()[0] == "2026-07-28" && mcp::supportedRevisions()[1] == "2025-11-25");
+    CHECK(mgtest::documentedRevisions(mgtest::readText(std::string(MG_DOCS_DIR) + "/mcp/protocol.md")) == mcp::supportedRevisions());
+    auto fx = mg::Json::parse(mgtest::readText(std::string(MG_FIXTURE_DIR) + "/mcp/version_cases.json"));
+    CHECK(fx.ok());
+    const auto fails = mgtest::runVersionCases(fx.value());
+    for (const auto& f : fails) std::fprintf(stderr, "MG-182 case failed: %s\n", f.c_str());
+    CHECK(fails.empty());
+    std::printf("MG-182 protocol: %zu fixture cases ok\n", fx.value()["cases"].size());
+    return 0;
+}
+
+int stepMg183() {
+    namespace mcp = mg::mcp;
+    auto schema = mg::Json::parse(mgtest::readText(std::string(MG_DOCS_DIR) + "/mcp/tool-registry.schema.json"));
+    CHECK(schema.ok());
+    CHECK(mcp::checkSchema(schema.value(), mcp::SchemaRules{false, true}).empty());
+    const auto reg = mcp::builtinRegistry();
+    CHECK(reg.size() >= 2);
+    CHECK(mcp::validate(schema.value(), reg.exportDocument()).empty());
+    const mcp::ToolSpec* v = reg.find("mgl.validate");
+    CHECK(v != nullptr);
+    mcp::ToolRegistry r;
+    CHECK(r.add(*v).ok());
+    auto dup = r.add(*v);
+    CHECK(!dup.ok() && dup.error().code == "mcp.registry.duplicate_name");
+    for (const auto* t : reg.tools()) {
+        CHECK(!mcp::containsForbiddenToken(t->name));
+        for (const auto& c : t->capabilities) CHECK(!mcp::containsForbiddenToken(c));
+    }
+    std::printf("MG-183 registry: %zu built-in tools, export valid, duplicates refused\n", reg.size());
+    return 0;
+}
+
+int stepMg184() {
+    namespace mcp = mg::mcp;
+    mcp::McpServer s(mcp::builtinRegistry());
+    auto init = s.handleLine(R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{}}})");
+    CHECK(init.has_value() && init->find("\"protocolVersion\":\"2025-11-25\"") != std::string::npos);
+    CHECK(!s.handleLine(R"({"jsonrpc":"2.0","method":"notifications/initialized"})").has_value());
+    auto list = s.handleLine(R"({"jsonrpc":"2.0","id":2,"method":"tools/list"})");
+    CHECK(list.has_value() && list->find("mgl.validate") != std::string::npos && list->find('\n') == std::string::npos);
+    auto disc = s.handleLine(R"({"jsonrpc":"2.0","id":3,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}})");
+    CHECK(disc.has_value() && disc->find("\"resultType\":\"complete\"") != std::string::npos);
+    auto bad = s.handleLine("garbage");
+    CHECK(bad.has_value() && bad->find("-32700") != std::string::npos);
+    std::printf("MG-184 server: legacy handshake, tools/list, discover and parse errors ok\n");
+    return 0;
+}
+
+int stepMg185() {
+    namespace mcp = mg::mcp;
+    namespace fs = std::filesystem;
+    const fs::path base = fs::temp_directory_path() / ("mg185_check_" + std::to_string(std::random_device{}()));
+    fs::create_directories(base / "root");
+    fs::create_directories(base / "outside");
+    { std::ofstream(base / "root" / "a.mgl") << mgtest::readText(std::string(MG_FIXTURE_DIR) + "/mgl/text/reference_plan.mgl"); }
+    { std::ofstream(base / "outside" / "x.mgl") << "x"; }
+    mcp::WorkspaceConfig cfg;
+    cfg.roots = {base / "root"};
+    auto ws = mcp::WorkspaceSessions::create(cfg);
+    CHECK(ws.ok());
+    auto w = std::move(ws).take();
+    auto a = w->openSession();
+    auto b = w->openSession();
+    CHECK(a.ok() && b.ok() && a.value() != b.value());
+    auto la = w->listProjects(a.value());
+    CHECK(la.ok() && la.value().size() == 1 && la.value()[0]->name == "a.mgl");
+    const std::string pid = la.value()[0]->id;
+    auto op = w->openProject(a.value(), pid);
+    CHECK(op.ok() && op.value()->revision.rfind("r1-", 0) == 0);
+    CHECK(!w->openProject(b.value(), pid).ok());              // cross-session refused
+    CHECK(!w->insideRoots(base / "root" / ".." / "outside" / "x.mgl"));
+    std::error_code ec;
+    fs::remove_all(base, ec);
+    std::printf("MG-185 workspace: per-session ids, revision, cross-session refusal ok\n");
+    return 0;
+}
+
+}  // namespace
+
+int main() {
+    if (int rc = stepMg182()) return rc;
+    if (int rc = stepMg183()) return rc;
+    if (int rc = stepMg184()) return rc;
+    if (int rc = stepMg185()) return rc;
+    std::printf("mcp_check: OK\n");
+    return 0;
+}

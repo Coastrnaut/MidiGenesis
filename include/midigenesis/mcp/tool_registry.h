@@ -1,0 +1,87 @@
+#pragma once
+// MCP tool registry (MG-183). Contract: specs/183-mg-183-tool-registry/contracts/tool_registry.md; export schema:
+// docs/mcp/tool-registry.schema.json. Every tool is a typed musical contract: stable name, title, description, version,
+// bounded input schema, output schema, capabilities from a closed set and one side-effect class. There are no shell,
+// process, file-system or network capabilities, and names or capabilities that mention them are refused.
+// Toolservice layer: no Qt, no I/O.
+#include <chrono>
+#include <cstddef>
+#include <functional>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::mcp {
+
+enum class SideEffect { ReadOnly, CandidateWrite, ProjectMutation };
+std::string sideEffectName(SideEffect s);  // read_only | candidate_write | project_mutation
+
+// Closed capability set, sorted: candidate.write, catalog.read, mgl.read, project.mutate, score.read, workspace.session.
+const std::vector<std::string>& capabilitySet();
+// 1..64 chars, ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$
+bool isValidToolName(std::string_view name);
+// True when a '.', '_' or '-' separated segment (case-insensitive) is one of: shell, exec, process, spawn, cmd, file, path,
+// fs, dir, net, http, url, socket, download.
+bool containsForbiddenToken(std::string_view text);
+
+class WorkspaceSessions;  // MG-185
+
+inline constexpr std::chrono::milliseconds kDefaultToolBudget{10000};
+
+struct ToolContext {
+    std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::now() + kDefaultToolBudget;
+    WorkspaceSessions* workspace = nullptr;
+    bool expired() const { return std::chrono::steady_clock::now() > deadline; }
+};
+
+struct ToolOutcome {
+    Json structured;       // result object (conforms to outputSchema unless isError); for errors {"errors":[{path,message}]}
+    bool isError = false;
+    std::string text;      // human-readable content block; empty = compact JSON of `structured`
+};
+
+using ToolHandler = std::function<ToolOutcome(const Json& args, ToolContext& ctx)>;
+
+struct ToolSpec {
+    std::string name;
+    std::string title;        // 1..80 bytes
+    std::string description;  // 1..1024 bytes, no control characters
+    int version = 1;
+    Json inputSchema;
+    Json outputSchema;
+    std::vector<std::string> capabilities;
+    SideEffect sideEffect = SideEffect::ReadOnly;
+    ToolHandler handler;
+};
+
+ToolOutcome errorOutcome(const std::string& message, const std::string& path = {});
+
+class ToolRegistry {
+public:
+    // Refusal codes: mcp.registry.{duplicate_name, bad_name, forbidden_name, bad_text, bad_version, bad_capability,
+    // forbidden_capability, side_effect_mismatch, bad_input_schema, bad_output_schema, no_handler}. Unchanged on error.
+    Status add(ToolSpec spec);
+    const ToolSpec* find(std::string_view name) const;
+    std::vector<const ToolSpec*> tools() const;  // sorted by name
+    std::size_t size() const { return tools_.size(); }
+    Json exportDocument() const;
+    static Json toolListEntry(const ToolSpec& spec);  // MCP Tool object
+    Json toolList() const;                             // array of toolListEntry, sorted by name
+    // Validates arguments, runs the handler, validates its output. nullopt when the tool is unknown.
+    std::optional<ToolOutcome> call(std::string_view name, const Json& args, ToolContext& ctx) const;
+
+private:
+    std::map<std::string, ToolSpec, std::less<>> tools_;
+};
+
+// Registers a built-in tool; a refusal is a programming error and throws std::logic_error with the refusal code.
+void addBuiltin(ToolRegistry& r, ToolSpec spec);
+void registerMglTools(ToolRegistry& r);  // mgl.validate, mgl.format (MG-183)
+ToolRegistry builtinRegistry();          // every built-in tool
+
+}  // namespace mg::mcp

@@ -1,0 +1,11 @@
+{"error":{"code":-32700,"message":"Parse error"},"id":null,"jsonrpc":"2.0"}
+{"error":{"code":-32700,"message":"Parse error"},"id":null,"jsonrpc":"2.0"}
+{"error":{"code":-32600,"message":"Batch requests are not supported"},"id":null,"jsonrpc":"2.0"}
+{"error":{"code":-32600,"message":"Invalid Request: id must be a string or integer"},"id":null,"jsonrpc":"2.0"}
+{"error":{"code":-32600,"message":"Invalid Request: jsonrpc must be \"2.0\""},"id":3,"jsonrpc":"2.0"}
+{"error":{"code":-32600,"message":"Invalid Request: this server sends no requests, responses are not accepted"},"id":4,"jsonrpc":"2.0"}
+{"id":5,"jsonrpc":"2.0","result":{"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"midigenesis","title":"MidiGenesis musical tools","version":"@VERSION@"}},"content":[{"text":"{\"diagnostics\":[{\"code\":\"mgl.lex.unexpected_char\",\"column\":1,\"line\":2,\"message\":\"unexpected character byte 0x1B\",\"path\":\"\",\"severity\":\"error\"},{\"code\":\"mgl.lex.malformed_number\",\"column\":3,\"line\":2,\"message\":\"malformed number '31m'\",\"path\":\"\",\"severity\":\"error\"},{\"code\":\"mgl.parse.missing_header\",\"column\":1,\"line\":1,\"message\":\"an MGL text document must start with 'MGL 1'\",\"path\":\"\",\"severity\":\"error\"},{\"code\":\"mgl.parse.unexpected_token\",\"column\":2,\"line\":2,\"message\":\"unexpected LBracket '[' at the start of a statement\",\"path\":\"\",\"severity\":\"error\"}],\"ok\":false}","type":"text"}],"isError":false,"resultType":"complete","structuredContent":{"diagnostics":[{"code":"mgl.lex.unexpected_char","column":1,"line":2,"message":"unexpected character byte 0x1B","path":"","severity":"error"},{"code":"mgl.lex.malformed_number","column":3,"line":2,"message":"malformed number '31m'","path":"","severity":"error"},{"code":"mgl.parse.missing_header","column":1,"line":1,"message":"an MGL text document must start with 'MGL 1'","path":"","severity":"error"},{"code":"mgl.parse.unexpected_token","column":2,"line":2,"message":"unexpected LBracket '[' at the start of a statement","path":"","severity":"error"}],"ok":false}}}
+{"error":{"code":-32602,"message":"Invalid params: params must be an object"},"id":6,"jsonrpc":"2.0"}
+{"id":7,"jsonrpc":"2.0","result":{}}
+{"error":{"code":-32700,"message":"Parse error: message exceeds 1 MiB"},"id":null,"jsonrpc":"2.0"}
+{"id":901,"jsonrpc":"2.0","result":{}}
