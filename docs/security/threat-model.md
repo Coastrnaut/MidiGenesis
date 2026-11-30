@@ -20,7 +20,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 24; fully mitigated with tests: 20; open (planned work remains): 4.
+- Threats: 24; fully mitigated with tests: 21; open (planned work remains): 3.
 
 - Spoofing (S): 2
 - Tampering (T): 7
@@ -36,7 +36,7 @@ when every mitigation is implemented and cites a registered automated test.
 | T01 | T | prompts | composition plan | prompt text box / CLI --prompt | Prompt text injects instructions or oversized input that changes the plan outside the requested scope | high | medium | planned |
 | T02 | T | model-output | song state | local or remote model response | Malformed or hostile model output corrupts the song or bypasses track/note locks | high | high | implemented |
 | T03 | E | model-output | host machine | model output naming a program, path or URL | Prompt injection makes the model request command execution or arbitrary file/network access | medium | high | implemented |
-| T04 | E | tool-calls | workspace and files | MCP tool request arguments | A tool client passes paths or arguments that escape the workspace or invoke unintended operations | medium | high | planned |
+| T04 | E | tool-calls | workspace and files | MCP tool request arguments | A tool client passes paths or arguments that escape the workspace or invoke unintended operations | medium | high | implemented |
 | T05 | D | tool-calls | tool server availability | MCP stdio requests | Flooding or malformed tool requests exhaust CPU or memory | medium | medium | planned |
 | T06 | T | tool-calls | song state | tool responses fed back to a model | A tool response carries injected instructions that a model then follows | medium | medium | implemented |
 | T07 | S | provider-endpoints | prompts and project data | provider URL configuration | A spoofed or attacker-chosen endpoint receives requests | medium | high | implemented |
@@ -74,10 +74,11 @@ when every mitigation is implemented and cites a registered automated test.
 
 - implemented: Surface policy forbids shells and unallowlisted process launches or transports in tool, orchestration, MGL, provider and AI code (tests: `governance.threat_model`, `governance.threat_model_negative`)
 - implemented: Tool registry exposes only typed musical tools; no shell, file or network tool (closed capability set, forbidden name/capability tokens refused, bounded closed input schemas) (MG-183) (tests: `test_mcp_registry::noShellFileOrNetworkTools`, `test_mcp_registry::forbiddenCapabilitiesRefused`, `test_mcp_registry::registrationFixtureCases`, `core.mcp_standalone`)
+- implemented: MG-196: credential, secret, password, token and web/network words are refused in tool names and capabilities as well; no grant can name a capability outside the closed set (tests: `test_mcp_permissions::noShellNetworkOrCredentialTools`)
 
 ### T04: A tool client passes paths or arguments that escape the workspace or invoke unintended operations
 
-- planned in MG-196: Per-tool permissions, workspace path roots and user approval for writes
+- implemented: MCP permissions (MG-196): every tool call runs only when all capabilities it declares are granted; defaults are read only; candidate.write and export.render only by the user at server start (--grant), project.mutate never from the command line; denial happens before argument validation and runs nothing; per-session restrictions narrow only; a bounded audit records every call without arguments or results (tests: `test_mcp_permissions::unauthorizedMutationDenied`, `test_mcp_permissions::grantsOpenExactlyTheirClass`, `test_mcp_permissions::sessionRestriction`, `test_mcp_permissions::auditHasNoArguments`, `test_mcp_permissions::defaultsAreReadOnly`, `mcp.stdio_bad_grant`, `mcp.stdio_grant_project_mutate`, `core.mcp_standalone`)
 - implemented: Workspace-scoped sessions: roots fixed at launch, no path accepted or returned by any tool, opaque per-session ids, containment re-checked at open, candidates in memory via the transaction engine, no cross-session access (MG-185) (tests: `test_mcp_workspace::noAbsolutePathAccess`, `test_mcp_workspace::crossSessionIsolation`, `test_mcp_workspace::rootsValidated`, `mcp.stdio_bad_root`)
 - implemented: Export tools (MG-195) never write files: exports are returned as bounded content (base64 or text, at most 180000 bytes, with SHA-256 and provenance written_to_disk false); no export tool accepts a path, folder, file name or destination (closed schemas); no file-writing API exists in src/mcp (source scan); export is off unless the user grants export.render when starting the server, checked before any rendering (tests: `test_mcp_export::noFileWritten`, `test_mcp_export::noFileWriteInSource`, `test_mcp_export::confirmationRequired`, `test_mcp_export::registryClassRules`, `mcp.export_musicxml_xsd`)
 
@@ -176,7 +177,6 @@ when every mitigation is implemented and cites a registered automated test.
 ## Open risks
 
 - T01 (prompts): Prompt text injects instructions or oversized input that changes the plan outside the requested scope — closes with MG-150
-- T04 (tool-calls): A tool client passes paths or arguments that escape the workspace or invoke unintended operations — closes with MG-196
 - T05 (tool-calls): Flooding or malformed tool requests exhaust CPU or memory — closes with MG-199
 - T20 (malformed-input): Hostile MGL input crashes the compiler or applies a partial patch — closes with MG-159, MG-166
 

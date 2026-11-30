@@ -8,6 +8,7 @@
 #include <set>
 
 #include "midigenesis/mcp/music_tools.h"
+#include "midigenesis/mcp/permissions.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/workspace.h"
 
@@ -83,7 +84,7 @@ std::string sideEffectName(SideEffect s) {
 }
 
 const std::vector<std::string>& capabilitySet() {
-    static const std::vector<std::string> c{"candidate.write", "catalog.read", "export.render", "mgl.read", "project.mutate", "score.read", "workspace.session"};
+    static const std::vector<std::string> c{"audit.read", "candidate.write", "catalog.read", "export.render", "mgl.read", "project.mutate", "score.read", "workspace.session"};
     return c;
 }
 
@@ -105,7 +106,11 @@ bool isValidToolName(std::string_view name) {
 
 bool containsForbiddenToken(std::string_view text) {
     static const std::set<std::string, std::less<>> bad{"shell", "exec", "process", "spawn", "cmd", "file", "path", "fs",
-                                                       "dir", "net", "http", "url", "socket", "download"};
+                                                       "dir", "net", "http", "url", "socket", "download",
+                                                       // MG-196: credential and network access
+                                                       "credential", "credentials", "secret", "secrets", "password", "passwd",
+                                                       "token", "tokens", "apikey", "keychain", "keyring", "vault", "network",
+                                                       "web", "fetch", "upload", "curl", "wget", "browser"};
     std::string seg;
     const std::string t = lower(text) + ".";
     for (char c : t) {
@@ -266,6 +271,7 @@ ToolRegistry builtinRegistry() {
     registerEvolutionTools(r);
     registerEditTools(r);
     registerExportTools(r);
+    registerPermissionTools(r);
     return r;
 }
 

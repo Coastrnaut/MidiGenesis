@@ -206,7 +206,7 @@ void TestMcpExport::serverGrantPath() {
     auto callThrough = [&](bool grant) {
         mcp::ServerOptions opts;
         opts.workspace = f.ws();
-        opts.grantExport = grant;
+        if (grant) (void)opts.permissions.grantFromLaunch("export.render");
         mcp::McpServer server(mcp::builtinRegistry(), opts);
         Json meta = Json::object();
         meta[mcp::kMetaProtocolVersion] = Json(mcp::kModernRevision);
@@ -217,7 +217,7 @@ void TestMcpExport::serverGrantPath() {
     };
     const Json denied = callThrough(false);
     QVERIFY(denied["result"]["isError"].asBool());
-    QVERIFY(denied["result"]["content"].asArray()[0]["text"].asString().find("mcp.export.not_confirmed") != std::string::npos);
+    QVERIFY(denied["result"]["content"].asArray()[0]["text"].asString().find("mcp.permission.denied: export.midi needs export.render") != std::string::npos);
     QVERIFY(!denied["result"].contains("structuredContent"));
     const Json allowed = callThrough(true);
     QVERIFY2(!allowed["result"]["isError"].asBool(true), allowed.dump().substr(0, 400).c_str());

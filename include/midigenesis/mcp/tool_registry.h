@@ -21,16 +21,19 @@ namespace mg::mcp {
 enum class SideEffect { ReadOnly, CandidateWrite, ProjectMutation, Export };  // Export: MG-195
 std::string sideEffectName(SideEffect s);  // read_only | candidate_write | project_mutation | export
 
-// Closed capability set, sorted: candidate.write, catalog.read, export.render (MG-195), mgl.read, project.mutate, score.read,
-// workspace.session. export.render belongs to the export class only (and the export class requires it).
+// Closed capability set, sorted: audit.read (MG-196), candidate.write, catalog.read, export.render (MG-195), mgl.read,
+// project.mutate, score.read, workspace.session. export.render belongs to the export class only (and the export class requires it).
 const std::vector<std::string>& capabilitySet();
 // 1..64 chars, ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$
 bool isValidToolName(std::string_view name);
-// True when a '.', '_' or '-' separated segment (case-insensitive) is one of: shell, exec, process, spawn, cmd, file, path,
-// fs, dir, net, http, url, socket, download.
+// True when a '.', '_', '-', '/' or ' ' separated segment (case-insensitive) is one of: shell, exec, process, spawn, cmd, file,
+// path, fs, dir, net, http, url, socket, download and (MG-196) credential, credentials, secret, secrets, password, passwd, token,
+// tokens, apikey, keychain, keyring, vault, network, web, fetch, upload, curl, wget, browser.
 bool containsForbiddenToken(std::string_view text);
 
 class WorkspaceSessions;  // MG-185
+class PermissionPolicy;   // MG-196
+class AuditLog;           // MG-196
 
 inline constexpr std::chrono::milliseconds kDefaultToolBudget{10000};
 
@@ -38,6 +41,8 @@ struct ToolContext {
     std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::now() + kDefaultToolBudget;
     WorkspaceSessions* workspace = nullptr;
     bool exportAllowed = false;  // MG-195: the user granted export.render when starting the server
+    const PermissionPolicy* permissions = nullptr;  // MG-196: set by the server (permissions.status)
+    const AuditLog* audit = nullptr;                // MG-196: set by the server (permissions.status)
     bool expired() const { return std::chrono::steady_clock::now() > deadline; }
 };
 

@@ -34,6 +34,10 @@ set_tests_properties(mcp.export_musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION 
 add_test(NAME mcp.stdio_bad_grant
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DINPUT=${MG_FIXTURE_DIR}/mcp/interop/modern_2026-07-28.in.jsonl
             "-DSERVER_ARGS=--grant|shell.exec" -DEXPECT_EXIT=2 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake")
+# MG-196: project.mutate can never be granted on the command line.
+add_test(NAME mcp.stdio_grant_project_mutate
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DINPUT=${MG_FIXTURE_DIR}/mcp/interop/modern_2026-07-28.in.jsonl
+            "-DSERVER_ARGS=--grant|project.mutate" -DEXPECT_EXIT=2 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake")
 
 # MG-184: process-level MCP stdio interoperability and stdout purity (CMake script mode; every preset).
 set(_mcp_interop "${MG_FIXTURE_DIR}/mcp/interop")

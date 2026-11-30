@@ -13,6 +13,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -72,6 +73,8 @@ struct Session {
     std::map<std::string, ProjectEntry> projects;   // by project id
     std::map<std::string, OpenProject> open;        // by project id
     std::map<std::string, Candidate> candidates;    // by candidate id
+    // MG-196: capabilities this session is restricted to (set by the embedding application); empty optional = no restriction.
+    std::optional<std::set<std::string, std::less<>>> restriction;
 };
 
 class WorkspaceSessions {
@@ -99,6 +102,10 @@ public:
     // MG-194: removes the newest step of a candidate chain. Refusals (nothing removed): mcp.workspace.unknown_session,
     // mcp.workspace.unknown_candidate, mcp.edit.stale_revision (expectedRevision differs from the candidate's revision),
     // mcp.edit.has_descendants (another candidate was derived from it).
+    // MG-196: restricts one session to `capabilities` (closed set; workspace.session and audit.read are always kept). Calls naming
+    // the session get the server grants intersected with this set (narrowing only). Errors: mcp.workspace.unknown_session,
+    // mcp.permission.unknown_capability.
+    Status restrictSession(const std::string& sessionId, const std::vector<std::string>& capabilities);
     Result<UndoReceipt> undoCandidate(const std::string& sessionId, const std::string& candidateId, const std::string& expectedRevision);
 
     // True when `file` (canonicalized) lies inside one of the roots.

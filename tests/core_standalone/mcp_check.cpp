@@ -317,6 +317,34 @@ int stepMg195() {
     return 0;
 }
 
+int stepMg196() {
+    namespace mcp = mg::mcp;
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto o = f.open("a.mgl");
+    mcp::ServerOptions opts;
+    opts.workspace = f.ws();
+    mcp::McpServer s(mcp::builtinRegistry(), opts);  // default policy: read only
+    auto call = [&](const char* tool, mg::Json arguments) {
+        mg::Json meta = mg::Json::object();
+        meta[mcp::kMetaProtocolVersion] = mg::Json(mcp::kModernRevision);
+        meta[mcp::kMetaClientCapabilities] = mg::Json::object();
+        mg::Json params = args({{"name", mg::Json(tool)}, {"arguments", std::move(arguments)}, {"_meta", meta}});
+        return *s.handle(args({{"jsonrpc", mg::Json("2.0")}, {"id", mg::Json(1)}, {"method", mg::Json("tools/call")}, {"params", params}}));
+    };
+    mg::Json a = args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}});
+    a["patch"] = mg::Json(R"({"mgl_patch":1,"base_revision":")" + o.revision + R"(","ops":[{"op":"adjust_track","track":"BASS","mute":true}]})");
+    auto d = call("edit.apply", a);
+    CHECK(d["result"]["isError"].asBool() && d["result"]["content"].asArray()[0]["text"].asString().find("mcp.permission.denied") != std::string::npos);
+    CHECK(f.ws()->session(o.session)->candidates.empty());
+    CHECK(!call("score.summary", args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}}))["result"]["isError"].asBool(true));
+    CHECK(s.audit().total() == 2);
+    for (const char* w : {"credential", "password", "token", "network", "shell", "file"}) CHECK(mcp::containsForbiddenToken(std::string("x.") + w));
+    std::printf("MG-196 permissions: default read-only policy denies candidate writes, audit %llu calls, forbidden words refused\n",
+                static_cast<unsigned long long>(s.audit().total()));
+    return 0;
+}
+
 int stepMg192() {
     using mgtest::args;
     mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
@@ -351,6 +379,7 @@ int main() {
         if (int rc = stepMg193()) return rc;
         if (int rc = stepMg194()) return rc;
         if (int rc = stepMg195()) return rc;
+        if (int rc = stepMg196()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;
