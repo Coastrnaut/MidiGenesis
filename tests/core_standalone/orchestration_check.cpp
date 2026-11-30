@@ -8,6 +8,7 @@
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/context_compression.h"
 #include "midigenesis/orchestration/critique_iteration.h"
 #include "midigenesis/orchestration/counterpoint_specialist.h"
 #include "midigenesis/orchestration/expression_specialist.h"
@@ -445,6 +446,15 @@ int main() {
         CHECK(it.rounds.size() <= 2);
         CHECK(it.stop != orch::IterationStop::None);
         CHECK(fresh.state->current()->contentRevision == before);
+
+        // MG-220: a bounded context summary keeps the lock and reference ids
+        orch::ContextOptions co;
+        co.maxBytes = 4096;
+        const auto ctx = orch::compressContext(*fresh.state->current(), co);
+        CHECK(ctx.ok());
+        CHECK(ctx.bytes <= 4096);
+        CHECK(ctx.context["revision"].asString() == before);
+        CHECK(ctx.context["tracks"].asArray().size() == 3);
     }
 
     std::printf("orchestration_check: OK\n");

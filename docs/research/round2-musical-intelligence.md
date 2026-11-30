@@ -371,3 +371,8 @@ article text was read; equations are mathematics and were implemented independen
   time budget, or cancellation. Every round is traceable (before/after revisions and measurements) and any accepted
   round is a reproducible rollback proposal through MG-202. The internal critic is a feedback mechanism, not a
   self-certified judgment (S036); accepted rounds are candidates for audition, not quality claims (S063).
+- **MG-220 Context compression**: deterministic symbolic summaries (bar features per bar, per run of identical bars or
+  per section, section anchors, motif library, track summaries) within a byte budget; every lock and reference id is
+  kept or the summary is refused; role-needed classes are kept and only unneeded optional classes are dropped; exact
+  notes are retrieved on demand. Token budgets use a labelled four-bytes-per-token estimate while accounting relies on
+  reported usage (S071) and no price constants are shipped (S074).
