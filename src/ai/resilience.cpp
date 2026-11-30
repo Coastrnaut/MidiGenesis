@@ -92,6 +92,12 @@ RetryDecision decideRetry(const RetryPolicy& p, const ProviderFailure& f, int re
 FailureAdvice adviseFailure(const ProviderFailure& f) {
     FailureAdvice a;
     a.retryable = f.retryable;
+    if (f.code == "response.truncated") {  // MG-178
+        a.title = "Answer cut off";
+        a.remediation = "The output limit was used up before any answer: raise the output limit (reasoning models spend part of it on hidden reasoning).";
+        a.userAction = true;
+        return a;
+    }
     auto set = [&](const char* title, const char* fix, bool user) {
         a.title = title;
         a.remediation = fix;
@@ -138,6 +144,15 @@ StructuredResponse normalizeResponse(StructuredResponse r) {
         r.toolCalls.clear();
         r.failure = makeFailure(FailureKind::ContextExhausted, "context.exhausted",
                                 "the conversation filled the model's context window and the answer was cut off");
+    }
+    // MG-178: the output limit was reached before any answer (reasoning models spend output tokens on hidden
+    // reasoning first): a typed truncation, not a parse error. Usage stays for the budget ledger.
+    if (r.ok && r.stopReason == StopReason::MaxTokens && r.text.find_first_not_of(" \t\r\n") == std::string::npos && r.toolCalls.empty()) {
+        r.ok = false;
+        r.text.clear();
+        r.failure = makeFailure(FailureKind::LimitExceeded, "response.truncated",
+                                "the output limit was reached before any answer was produced; raise the output limit (reasoning models use part of it for hidden reasoning)",
+                                200);  // an exchange took place (the budget charges its usage)
     }
     return r;
 }

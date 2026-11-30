@@ -142,6 +142,7 @@ void BudgetLedger::record(AttemptRecord a) {
     if (a.usageReported) {
         totals_.cacheCreationTokens += a.usage.cacheCreationInputTokens;
         totals_.cacheReadTokens += a.usage.cacheReadInputTokens;
+        totals_.reasoningTokens += a.usage.reasoningTokens;
     }
     if (a.cost.known) {
         totals_.knownCost += a.cost.amount;
@@ -155,7 +156,8 @@ void BudgetLedger::record(AttemptRecord a) {
 std::string BudgetLedger::summary() const {
     const auto& t = totals_;
     std::string s = "attempts=" + std::to_string(t.attempts) + " requests=" + std::to_string(t.requestsSent) + " input_tokens=" +
-                    std::to_string(t.inputTokens) + " output_tokens=" + std::to_string(t.outputTokens) + " cost=";
+                    std::to_string(t.inputTokens) + " output_tokens=" + std::to_string(t.outputTokens) +
+                    (t.reasoningTokens > 0 ? " (of which reasoning_tokens=" + std::to_string(t.reasoningTokens) + ")" : std::string()) + " cost=";
     if (t.unknownCostAttempts > 0)
         s += "unknown for " + std::to_string(t.unknownCostAttempts) + " attempt(s) (no or incomplete user price); known part " + fmt(t.knownCost) +
              (t.currency.empty() ? "" : " " + t.currency);

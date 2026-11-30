@@ -79,7 +79,28 @@ private slots:
     void localFallbackIsVisible();
     void cancelledPrimaryHasNoFallback();
     void cumulativeWaitIsBounded();
+    void truncatedBeforeAnyAnswerIsTyped();
 };
+
+void TestResilience::truncatedBeforeAnyAnswerIsTyped() {
+    StructuredResponse r = ok();
+    r.text.clear();
+    r.stopReason = StopReason::MaxTokens;
+    r.usage.outputTokens = 64;
+    r.usage.reported = true;
+    const auto n = normalizeResponse(r);
+    QVERIFY(!n.ok);
+    QCOMPARE(n.failure.kind, FailureKind::LimitExceeded);
+    QCOMPARE(n.failure.code, std::string("response.truncated"));
+    QVERIFY(n.usage.reported);
+    // with an answer or a tool call it stays a (truncated) success
+    StructuredResponse withText = r;
+    withText.text = "partial";
+    QVERIFY(normalizeResponse(withText).ok);
+    StructuredResponse withTool = r;
+    withTool.toolCalls.push_back({"id1", "set_tempo", Json::parse("{}").value()});
+    QVERIFY(normalizeResponse(withTool).ok);
+}
 
 void TestResilience::cumulativeWaitIsBounded() {
     auto p = resilientRetryPolicy();
