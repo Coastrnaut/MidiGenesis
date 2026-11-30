@@ -1,6 +1,7 @@
 #pragma once
-// Private helpers shared by the MG-206..MG-209 specialist roles (not installed, not part of the public API).
+// Private helpers shared by the MG-206..MG-213 specialist roles (not installed, not part of the public API).
 // Dry runs apply an MGL transaction to a private copy of a snapshot project, never to the shared state.
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -42,6 +43,10 @@ struct DryRun {
 };
 // Applies `tx` (base revision filled from `base`) to a copy of `base` and checks the MG-202 lock invariant.
 DryRun dryRun(const mgl::Project& base, mgl::Transaction tx);
+
+// MG-212: compiles a revised plan over `base.score` with `seed` (as MG-202 staging does for a plan revision) into a
+// private project and checks the MG-202 lock invariant.
+DryRun planDryRun(const mgl::Project& base, const mgl::Document& plan, std::uint64_t seed);
 
 // Optional one-call commentary over a symbolic brief (MG-203 policy). Returns the commentary or "" and records a
 // fallback reason in `prov` when a consulted provider's answer is unusable. No provider: "" and prov untouched.

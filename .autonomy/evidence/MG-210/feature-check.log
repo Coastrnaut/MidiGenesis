@@ -1,0 +1,62 @@
+﻿MG-210 native feature check
+Base revision: 127f75a2c71f27685c2f3067e8ed7a3f43bb613f (feature changes uncommitted at check time)
+Date: 2026-11-30T12:34:53.6674255-05:00
+
+=== cmake --preset windows-msvc
+-- Generating done (15.4s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a5a5dbbd49e42b48b/build/windows-msvc
+exit code: 0
+
+=== cmake --build --preset windows-msvc-debug -j 16
+exit code: 0
+
+=== cmake --build --preset windows-msvc-release -j 16
+exit code: 0
+
+=== ctest --preset windows-msvc-release -R "orch|counterpoint"
+ 1/12 Test  #97: test_orch_bass ...................   Passed    0.51 sec
+ 2/12 Test #101: test_orch_melody .................   Passed    0.31 sec
+ 3/12 Test #100: test_orch_lead_composer ..........   Passed    0.42 sec
+ 4/12 Test  #99: test_orch_harmony ................   Passed    0.47 sec
+ 5/12 Test #102: test_orch_percussion .............   Passed    0.25 sec
+ 6/12 Test #103: test_orch_rhythm .................   Passed    0.20 sec
+ 7/12 Test #104: test_orch_state ..................   Passed    0.15 sec
+ 8/12 Test #105: test_orch_theorist ...............   Passed    0.09 sec
+ 9/12 Test  #10: core.orchestration_standalone ....   Passed    0.58 sec
+10/12 Test #106: test_orchestration_textures ......   Passed    0.12 sec
+11/12 Test  #98: test_orch_counterpoint ...........   Passed    1.50 sec
+12/12 Test  #27: test_counterpoint_expansion ......   Passed    4.49 sec
+100% tests passed out of 12
+Total Test time (real) =   4.56 sec
+exit code: 0
+
+=== cmake --preset windows-msvc-core
+-- Generating done (0.1s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a5a5dbbd49e42b48b/build/windows-msvc-core
+exit code: 0
+
+=== cmake --build --preset windows-msvc-core-debug -j 16
+exit code: 0
+
+=== ctest --preset windows-msvc-core-debug -R "orch|core"
+ 1/16 Test #116: core.regression_repin_clean ..........   Passed    0.49 sec
+ 2/16 Test   #1: core.standalone ......................   Passed    0.48 sec
+ 3/16 Test  #41: core.metric_freeze_refuses ...........   Passed    0.15 sec
+ 4/16 Test  #84: cli.mgl_compile_refused_score ........   Passed    0.12 sec
+ 5/16 Test #121: core.regression_check_missing_pins ...   Passed    0.06 sec
+ 6/16 Test #118: core.regression_repin_empty_reason ...   Passed    0.06 sec
+ 7/16 Test #117: core.regression_repin_no_reason ......   Passed    0.07 sec
+ 8/16 Test  #42: core.metric_catalog_target ...........   Passed    0.33 sec
+ 9/16 Test  #40: core.metric_baseline .................   Passed    0.58 sec
+10/16 Test  #10: core.orchestration_standalone ........   Passed    1.45 sec
+11/16 Test   #3: core.mcp_standalone ..................   Passed    3.77 sec
+12/16 Test #114: core.regression_library ..............   Passed    7.28 sec
+13/16 Test #119: core.regression_repin_new ............   Passed    7.68 sec
+14/16 Test #120: core.regression_repin_exists .........   Passed    0.12 sec
+15/16 Test #115: core.regression_selftest .............   Passed   13.05 sec
+16/16 Test   #2: core.mgl_standalone ..................   Passed   14.10 sec
+100% tests passed out of 16
+Total Test time (real) =  14.23 sec
+exit code: 0
+
+

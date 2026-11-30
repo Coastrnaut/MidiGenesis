@@ -301,3 +301,29 @@ article text was read; equations are mathematics and were implemented independen
   hits-per-bar range and requested fills. Sources: S086 (GM page; its recorded limitation applies and no verification
   of the percussion table is claimed), S021 (grid onsets), S020 (microtiming, motivation only). Limb model and
   thresholds are original rules of thumb; no recordings or named patterns.
+- **MG-210 Counterpoint specialist**: voice-pair review (single-line track pairs; two-voice tracks split by pitch
+  continuity) for crossings, parallel perfects, strong-beat dissonance (prepared suspension), weak-beat stepwise
+  dissonance, dissonance share, spacing and similar-motion runs under named, overridable styles (`species`, `free`).
+  Candidates come from the registered counterpoint and canon strategies and are kept only with zero style violations.
+  Sources: S001 (species rules), S002 (perceptual basis for avoiding parallels and crossings), S061 (voice separation
+  by proximity). Thresholds are original defaults; within one track, crossings are visible only where continuity
+  requires them.
+- **MG-211 Orchestrator role**: instrument resolution from the MG-030 table (plan instrument, program, role default)
+  and constraints (range, polyphony, articulation) by bar and track; per-section role balance over foreground,
+  harmony, bass and rhythm layers with crowded or missing foreground, register masking of the foreground and doubling
+  (informational). Recoloured or re-textured parts come from the registered orchestration, idiom and voice-leading
+  strategies and are kept only within the target instrument's constraints and without masking, crowding or
+  unrequested foreground doubling. Sources: S060 (orchestral grouping), S002 (streaming). Thresholds are original
+  symbolic defaults; instrument values are playable estimates.
+- **MG-212 Expression specialist**: per-track/section profiles with arbitrary velocity and timing jitter measured as
+  reversals of the residual after removing the metric-weight pattern (accent patterns are not jitter), flat dynamics
+  and clipping. Six deterministic, bounded shapes (phrase arch, crescendo, diminuendo, metric accent, cadence
+  ritardando, articulation contrast) keep pitches and order, never use a seed, and are applied as MG-155 exact note
+  directives in a plan revision whose dry run must reproduce every note outside the shaped bars. Sources: S026 (KTH
+  rule system), S027 (dynamics and phrase structure). Constants are original; no perceptual claim.
+- **MG-213 Transition specialist**: boundary analysis (energy change, pickups, fills, general pauses, dominant /
+  common-tone / missing harmonic connection, crossing notes) with abrupt-change, harmonic-gap, hanging-note and
+  out-of-range findings. Bridges use only the registered transition strategies, regenerate only the one-bar window
+  and restore the planned engine in the same transaction; candidates are kept only with zero out-of-range events, no
+  change outside the window and the requested device confirmed. Sources: S017 (formal functions at boundaries), S060
+  (grouping across boundaries, as cited by the catalog strategies). Detectors and thresholds are original defaults.

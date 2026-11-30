@@ -1,9 +1,10 @@
-// Private helpers shared by the MG-206..MG-209 specialist roles. See specialist_util.h.
+// Private helpers shared by the MG-206..MG-213 specialist roles. See specialist_util.h.
 #include "specialist_util.h"
 
 #include <algorithm>
 #include <cctype>
 
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/orchestration/state.h"
 
@@ -78,6 +79,33 @@ DryRun dryRun(const mgl::Project& base, mgl::Transaction tx) {
         if (!rec.diagnostics.empty()) out.failure += ": [" + rec.diagnostics.front().code + "] " + rec.diagnostics.front().message;
         return out;
     }
+    out.locks = lockViolations(base.score, out.project.score);
+    if (!out.locks.empty()) {
+        out.failure = "the dry run would alter locked material (" + out.locks.front() + ")";
+        return out;
+    }
+    out.ok = true;
+    return out;
+}
+
+DryRun planDryRun(const mgl::Project& base, const mgl::Document& plan, std::uint64_t seed) {
+    DryRun out;
+    out.project = base;
+    mgl::CompileOptions o;
+    o.seed = seed;
+    o.base = &base.score;
+    auto c = mgl::compile(plan, o);
+    if (!c.ok()) {
+        out.failure = "MGL refused the revised plan";
+        for (const auto& d : c.diagnostics)
+            if (d.severity == mgl::Severity::Error) {
+                out.failure += ": [" + d.code + "] " + d.message;
+                break;
+            }
+        return out;
+    }
+    out.project.plan = plan;
+    out.project.score = std::move(*c.composition);
     out.locks = lockViolations(base.score, out.project.score);
     if (!out.locks.empty()) {
         out.failure = "the dry run would alter locked material (" + out.locks.front() + ")";

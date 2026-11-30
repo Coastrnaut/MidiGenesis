@@ -7,13 +7,17 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
+#include "midigenesis/orchestration/counterpoint_specialist.h"
+#include "midigenesis/orchestration/expression_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/melody_specialist.h"
+#include "midigenesis/orchestration/orchestrator.h"
 #include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/rhythm_specialist.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/theorist.h"
+#include "midigenesis/orchestration/transition_specialist.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -194,6 +198,112 @@ int main() {
         auto res = orch::proposeGrooves(*snap, req);
         CHECK(res.ok() && !res.candidates.empty());
         auto staged = fresh.state->stage(orch::percussionProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-210: counterpoint styles; a two-voice strings plan is reviewed and a style-clean candidate stages
+    {
+        CHECK(orch::counterpointStyle("species").has_value() && !orch::counterpointStyle("baroque").has_value());
+        auto cpPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK STRINGS { ENGINE cpx_second_species; ROLE strings; REGISTER C3..C6 }\n");
+        CHECK(cpPlan.ok());
+        mg::mgl::Project cp;
+        cp.plan = *cpPlan.document;
+        auto cc = mg::mgl::compile(cp.plan);
+        CHECK(cc.ok());
+        cp.score = *cc.composition;
+        auto fresh = orch::CompositionState::create(cp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        CHECK(orch::analyseCounterpoint(*snap).error.empty());
+        orch::CpRequest req;
+        req.track = "STRINGS";
+        req.section = "A";
+        req.candidates = 2;
+        req.style = *orch::counterpointStyle("free");
+        auto res = orch::proposeCounterpoint(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty());
+        CHECK(res.candidates.front().measures.crossings == 0 && res.candidates.front().measures.violations == 0);
+        auto staged = fresh.state->stage(orch::counterpointProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-211: orchestra layers; an arrangement is reviewed and an in-range string texture stages
+    {
+        mg::Track lead;
+        lead.role = mg::TrackRole::Lead;
+        CHECK(orch::orchestraLayer(lead) == orch::OrcLayer::Foreground);
+        auto orcPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                          "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+                                          "TRACK STRINGS { ENGINE ot_register_partition; ROLE strings; REGISTER G3..G5 }\n");
+        CHECK(orcPlan.ok());
+        mg::mgl::Project op;
+        op.plan = *orcPlan.document;
+        auto oc = mg::mgl::compile(op.plan);
+        CHECK(oc.ok());
+        op.score = *oc.composition;
+        auto fresh = orch::CompositionState::create(op);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        CHECK(orch::analyseOrchestration(*snap).error.empty());
+        orch::OrcRequest req;
+        req.track = "STRINGS";
+        req.section = "A";
+        req.candidates = 2;
+        auto res = orch::proposeOrchestration(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty());
+        auto staged = fresh.state->stage(orch::orchestrationProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-212: metric weights; a melody is profiled and a crescendo plan revision stages
+    {
+        auto exPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n");
+        CHECK(exPlan.ok());
+        mg::mgl::Project ep;
+        ep.plan = *exPlan.document;
+        auto ec = mg::mgl::compile(ep.plan);
+        CHECK(ec.ok());
+        ep.score = *ec.composition;
+        CHECK(orch::expressionWeight(ep.score, 0) == 3 && orch::expressionWeight(ep.score, 48) == 0);
+        auto fresh = orch::CompositionState::create(ep);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        CHECK(orch::analyseExpression(*snap).error.empty());
+        orch::ExprRequest req;
+        req.track = "LEAD";
+        req.section = "A";
+        req.shape = "crescendo";
+        auto res = orch::proposeExpression(*snap, req);
+        CHECK(res.ok() && res.candidates.size() == 1);
+        auto staged = fresh.state->stage(orch::expressionProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-213: transition devices; a two-section plan has one boundary and a window bridge stages
+    {
+        CHECK(orch::trDeviceStrategy(orch::TrDevice::Fill) == "tr_drum_fill");
+        auto trPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS { ENERGY 0.3 }\nSECTION B 4 BARS { ENERGY 0.8 }\n"
+                                         "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n");
+        CHECK(trPlan.ok());
+        mg::mgl::Project tp;
+        tp.plan = *trPlan.document;
+        auto tc = mg::mgl::compile(tp.plan);
+        CHECK(tc.ok());
+        tp.score = *tc.composition;
+        auto fresh = orch::CompositionState::create(tp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        const auto review = orch::analyseTransitions(*snap);
+        CHECK(review.error.empty() && review.boundaries.size() == 1);
+        orch::TrRequest req;
+        req.into = "B";
+        req.track = "LEAD";
+        req.candidates = 2;
+        auto res = orch::proposeTransitions(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty() && res.candidates.front().outOfRange == 0);
+        auto staged = fresh.state->stage(orch::transitionProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
     }
 
