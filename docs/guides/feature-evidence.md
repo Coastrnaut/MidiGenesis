@@ -12,8 +12,8 @@ Ledger updated 2026-11-30T18:07:27+00:00; current feature MG-147.
 
 | Summary | Count |
 |---|---|
-| features pass | 257 |
-| features pending | 41 |
+| features pass | 255 |
+| features pending | 43 |
 | features blocked | 3 |
 | real-validation sub-gates pending | 18 |
 | real-validation sub-gates blocked | 12 |
@@ -188,10 +188,10 @@ Ledger updated 2026-11-30T18:07:27+00:00; current feature MG-147.
 | MG-166 | [MGL robustness](../../specs/166-mg-166-mgl-robustness) | pass | `.*` | [MG-137/20261130T154128Z](../../.autonomy/evidence/MG-137/20261130T154128Z/manifest.json) | n/a | Divergence: Developed in parallel with provider MG-167..171 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-166) records MG-162... |
 | MG-167 | [Provider abstraction](../../specs/167-mg-167-provider-abstraction) | pass | `.*` | [MG-137/20261130T154128Z](../../.autonomy/evidence/MG-137/20261130T154128Z/manifest.json) | n/a | Divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171... |
 | MG-168 | [Claude Messages API](../../specs/168-mg-168-claude-messages-api) | pass | `.*` | [MG-137/20261130T154128Z](../../.autonomy/evidence/MG-137/20261130T154128Z/manifest.json) | n/a | Divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171... |
-| MG-169 | [Secure API credentials](../../specs/169-mg-169-secure-api-credentials) | pass | `.*` | [MG-137/20261130T154128Z](../../.autonomy/evidence/MG-137/20261130T154128Z/manifest.json) | n/a | Divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171... |
+| MG-169 | [Secure API credentials](../../specs/169-mg-169-secure-api-credentials) | pending | `.*` | [MG-137/20261130T154128Z](../../.autonomy/evidence/MG-137/20261130T154128Z/manifest.json) | n/a | Divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171... |
 | MG-170 | [Endpoint policy](../../specs/170-mg-170-endpoint-policy) | pass | `.*` | [MG-137/20261130T154128Z](../../.autonomy/evidence/MG-137/20261130T154128Z/manifest.json) | n/a | Divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171... |
 | MG-171 | [Network consent](../../specs/171-mg-171-network-consent) | pass | `.*` | [MG-137/20261130T154128Z](../../.autonomy/evidence/MG-137/20261130T154128Z/manifest.json) | n/a | Divergence: Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171... |
-| MG-172 | [Provider settings](../../specs/172-mg-172-provider-settings) | pass | `.*` | [MG-185/20261130T160238Z](../../.autonomy/evidence/MG-185/20261130T160238Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
+| MG-172 | [Provider settings](../../specs/172-mg-172-provider-settings) | pending | `.*` | [MG-185/20261130T160238Z](../../.autonomy/evidence/MG-185/20261130T160238Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-173 | [Structured outputs](../../specs/173-mg-173-structured-outputs) | pass | `.*` | [MG-185/20261130T160238Z](../../.autonomy/evidence/MG-185/20261130T160238Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-174 | [Strict tool use](../../specs/174-mg-174-strict-tool-use) | pass | `.*` | [MG-185/20261130T160238Z](../../.autonomy/evidence/MG-185/20261130T160238Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-175 | [Streaming and cancellation](../../specs/175-mg-175-streaming-and-cancellation) | pass | `.*` | [MG-185/20261130T160238Z](../../.autonomy/evidence/MG-185/20261130T160238Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
@@ -229,10 +229,10 @@ Ledger updated 2026-11-30T18:07:27+00:00; current feature MG-147.
 | MG-207 | [Rhythm specialist](../../specs/207-mg-207-rhythm-specialist) | pass | `.*` | [MG-249/20261130T171903Z](../../.autonomy/evidence/MG-249/20261130T171903Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-208 | [Bass specialist](../../specs/208-mg-208-bass-specialist) | pass | `.*` | [MG-249/20261130T171903Z](../../.autonomy/evidence/MG-249/20261130T171903Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-209 | [Percussion specialist](../../specs/209-mg-209-percussion-specialist) | pass | `.*` | [MG-249/20261130T171903Z](../../.autonomy/evidence/MG-249/20261130T171903Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
-| MG-210 | Counterpoint specialist | pending | - | - | n/a | - |
-| MG-211 | Orchestrator role | pending | - | - | n/a | - |
-| MG-212 | Expression specialist | pending | - | - | n/a | - |
-| MG-213 | Transition specialist | pending | - | - | n/a | - |
+| MG-210 | [Counterpoint specialist](../../specs/210-mg-210-counterpoint-specialist) | pending | - | - | n/a | - |
+| MG-211 | [Orchestrator role](../../specs/211-mg-211-orchestrator-role) | pending | - | - | n/a | - |
+| MG-212 | [Expression specialist](../../specs/212-mg-212-expression-specialist) | pending | - | - | n/a | - |
+| MG-213 | [Transition specialist](../../specs/213-mg-213-transition-specialist) | pending | - | - | n/a | - |
 | MG-214 | Form specialist | pending | - | - | n/a | - |
 | MG-215 | Genre specialist | pending | - | - | n/a | - |
 | MG-216 | Independent critic | pending | - | - | n/a | - |
@@ -271,8 +271,8 @@ Ledger updated 2026-11-30T18:07:27+00:00; current feature MG-147.
 | MG-249 | [Transition generation](../../specs/249-mg-249-transition-generation) | pass | `.*` | [MG-249/20261130T171903Z](../../.autonomy/evidence/MG-249/20261130T171903Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-250 | [Genre profiles](../../specs/250-mg-250-genre-profiles) | pass | `.*` | [MG-185/20261130T160238Z](../../.autonomy/evidence/MG-185/20261130T160238Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-251 | [Arrangement template catalog](../../specs/251-mg-251-arrangement-template-catalog) | pass | `.*` | [MG-185/20261130T160238Z](../../.autonomy/evidence/MG-185/20261130T160238Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
-| MG-252 | Catalog integration | pending | - | - | n/a | - |
-| MG-253 | Multi-seed semantic diversity | pending | - | - | n/a | - |
+| MG-252 | [Catalog integration](../../specs/252-mg-252-catalog-integration) | pending | - | - | n/a | - |
+| MG-253 | [Multi-seed semantic diversity](../../specs/253-mg-253-multi-seed-semantic-diversity) | pending | - | - | n/a | - |
 | MG-254 | Advanced generator composition | pending | - | - | n/a | - |
 | MG-255 | Generator discovery lab | pending | - | - | n/a | - |
 | MG-256 | Generator UX | pending | - | - | n/a | - |
@@ -304,9 +304,9 @@ Ledger updated 2026-11-30T18:07:27+00:00; current feature MG-147.
 | MG-282 | [Campaign improvements](../../specs/282-mg-282-campaign-improvements) | pass | `.*` | [MG-284/20261130T170653Z](../../.autonomy/evidence/MG-284/20261130T170653Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-283 | [Preference modeling](../../specs/283-mg-283-preference-modeling) | pass | `.*` | [MG-284/20261130T170653Z](../../.autonomy/evidence/MG-284/20261130T170653Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-284 | [Blind listening protocol](../../specs/284-mg-284-blind-listening-protocol) | pass | `.*` | [MG-284/20261130T170653Z](../../.autonomy/evidence/MG-284/20261130T170653Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
-| MG-285 | Human evaluation study | pending | - | - | **pending**: human blind listening | - |
-| MG-286 | Comparative benchmark | pending | - | - | **pending**: real model and human comparison | - |
-| MG-287 | Metric validity study | pending | - | - | **pending**: human metric validation | - |
+| MG-285 | [Human evaluation study](../../specs/285-mg-285-human-evaluation-study) | pending | - | - | **pending**: human blind listening | - |
+| MG-286 | [Comparative benchmark](../../specs/286-mg-286-comparative-benchmark) | pending | - | - | **pending**: real model and human comparison | - |
+| MG-287 | [Metric validity study](../../specs/287-mg-287-metric-validity-study) | pending | - | - | **pending**: human metric validation | - |
 | MG-288 | [Musical regression library](../../specs/288-mg-288-musical-regression-library) | pass | `.*` | [MG-185/20261130T160238Z](../../.autonomy/evidence/MG-185/20261130T160238Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-289 | [Performance profiling](../../specs/289-mg-289-performance-profiling) | pass | `.*` | [MG-185/20261130T160238Z](../../.autonomy/evidence/MG-185/20261130T160238Z/manifest.json) | n/a | Divergence: Developed in a parallel agent worktree; recorded from one clean batch gate on main. |
 | MG-290 | Research iteration | pending | - | - | n/a | - |
