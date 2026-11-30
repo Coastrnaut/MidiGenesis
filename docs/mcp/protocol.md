@@ -298,6 +298,29 @@ Contract: `specs/193-mg-193-evolution-tools/contracts/evolution-tools.md`.
   `evolve.mutate` (one catalog operator, seeded; note ids ≤ 256), `evolve.recombine` (crossover with provenance spans and origins)
   and `evolve.refine` (hill climb, beam, annealing or Pareto; `iterations` ≤ 100). Locked material is never changed.
 
+## Transactional edit tools (MG-194)
+
+Contract: `specs/194-mg-194-transactional-edit-tools/contracts/edit-tools.md`. A patch is the MG-159 patch document
+`{"mgl_patch":1,"base_revision":"r1-...","ops":[...]}` (1..256 operations, at most 262144 bytes), the same format
+`candidate.create` accepts. The target is an opened project (`project_id`) or one of its candidates (`candidate_id`).
+
+- `edit.preview` (read_only; `score.read`): dry run on a copy; `ok`, `base_revision`, would-be `revision`, `summary` (notes
+  added/removed/modified with ids, at most 256 per list; chords before/after/changed; parts, sections and plan locations, at most
+  100; `truncated`) or `refusal` {`code`, `message`, `op`}. Nothing is stored.
+- `edit.apply` (candidate_write; `candidate.write`, `score.read`): atomic write. The patch runs all-or-nothing through the
+  transaction engine on a copy and exactly one candidate is stored only when every operation succeeds; it records its parent
+  (`parent_candidate_id`, empty for the project) and the patch. Any refusal leaves the session identical: a failing operation or
+  locked material (`mcp.edit.refused` with the engine code, e.g. `mgl.tx.locked_track`), a stale base revision
+  (`mcp.edit.stale_revision`), a malformed patch (`mcp.edit.bad_patch`), full storage (`mcp.workspace.too_many_candidates`) or a
+  candidate of another project (`mcp.edit.project_mismatch`). Results state `project_changed: false`; applying a candidate to the
+  project is a user action in the studio.
+- `edit.undo` (candidate_write; `candidate.write`): removes a candidate whose revision equals `expected_revision` and returns
+  `restored` {`candidate_id` of the parent or empty, `revision`} (= the removed candidate's base revision). A stale expectation
+  (`mcp.edit.stale_revision`) or a candidate with derived candidates (`mcp.edit.has_descendants`) is refused; nothing is removed.
+- `edit.compare` (read_only; `score.read`): `from_revision`, `to_revision`, `identical` and the same `summary` for any two states
+  of one opened project (absent candidate id = the project).
+- Tests: `test_mcp_edit` (session snapshots before and after every refusal), `core.mcp_standalone` (MG-194 step).
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its

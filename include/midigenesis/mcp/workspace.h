@@ -57,6 +57,14 @@ struct Candidate {
     mgl::Project project;
     std::string revision;
     mgl::ScoreDiff diff;
+    std::string parentCandidateId;  // MG-194: candidate the transaction was applied to; empty = the opened project
+    std::string transactionJson;    // MG-194: compact MGL patch JSON that produced this candidate
+};
+
+// MG-194 undo receipt: the state a removed candidate was derived from.
+struct UndoReceipt {
+    std::string parentCandidateId;  // empty = the opened project
+    std::string restoredRevision;   // equals the removed candidate's base revision
 };
 
 struct Session {
@@ -88,6 +96,10 @@ public:
     Result<const Candidate*> createCandidate(const std::string& sessionId, const std::string& projectId,
                                              const mgl::Transaction& tx, const std::string& fromCandidate = {});
     Status discardCandidate(const std::string& sessionId, const std::string& candidateId);
+    // MG-194: removes the newest step of a candidate chain. Refusals (nothing removed): mcp.workspace.unknown_session,
+    // mcp.workspace.unknown_candidate, mcp.edit.stale_revision (expectedRevision differs from the candidate's revision),
+    // mcp.edit.has_descendants (another candidate was derived from it).
+    Result<UndoReceipt> undoCandidate(const std::string& sessionId, const std::string& candidateId, const std::string& expectedRevision);
 
     // True when `file` (canonicalized) lies inside one of the roots.
     bool insideRoots(const std::filesystem::path& file) const;

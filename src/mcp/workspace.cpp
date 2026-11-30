@@ -226,6 +226,8 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.revision = receipt.afterRevision;
     c.diff = receipt.diff;
     c.project = std::move(work);
+    c.parentCandidateId = fromCandidate;
+    c.transactionJson = mgl::transactionToJson(tx).dump();
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
     (void)ok;
     return &it->second;
@@ -236,6 +238,26 @@ Status WorkspaceSessions::discardCandidate(const std::string& sessionId, const s
     if (!s) return Status::fail("mcp.workspace.unknown_session", "unknown or closed session");
     if (!s->candidates.erase(candidateId)) return Status::fail("mcp.workspace.unknown_candidate", "unknown candidate id in this session");
     return okStatus();
+}
+
+Result<UndoReceipt> WorkspaceSessions::undoCandidate(const std::string& sessionId, const std::string& candidateId,
+                                                     const std::string& expectedRevision) {
+    Session* s = session(sessionId);
+    if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
+    auto it = s->candidates.find(candidateId);
+    if (it == s->candidates.end()) return Error{"mcp.workspace.unknown_candidate", "unknown candidate id in this session"};
+    if (it->second.revision != expectedRevision)
+        return Error{"mcp.edit.stale_revision", "the candidate's revision is not the expected revision; nothing was undone"};
+    for (const auto& [id, other] : s->candidates) {
+        (void)id;
+        if (other.parentCandidateId == candidateId)
+            return Error{"mcp.edit.has_descendants", "other candidates were derived from this candidate; undo them first"};
+    }
+    UndoReceipt r;
+    r.parentCandidateId = it->second.parentCandidateId;
+    r.restoredRevision = it->second.baseRevision;
+    s->candidates.erase(it);
+    return r;
 }
 
 }  // namespace mg::mcp

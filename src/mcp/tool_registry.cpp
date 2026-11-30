@@ -259,6 +259,7 @@ ToolRegistry builtinRegistry() {
     registerArrangementTools(r);
     registerEvaluationTools(r);
     registerEvolutionTools(r);
+    registerEditTools(r);
     return r;
 }
 

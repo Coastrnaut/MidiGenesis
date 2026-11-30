@@ -53,4 +53,11 @@ void registerEvaluationTools(ToolRegistry& r);
 // Contract: specs/193-mg-193-evolution-tools/contracts/evolution-tools.md
 void registerEvolutionTools(ToolRegistry& r);
 
+// edit.preview, edit.compare (read only) and edit.apply, edit.undo (candidate write): MGL patches applied all-or-nothing through
+// mgl::applyTransaction on copies; stale base revisions refused (mcp.edit.stale_revision); a successful apply stores exactly one
+// candidate recording its parent and patch; undo removes the newest candidate of a chain after an expected-revision check. The
+// user's project and its file are never changed: applying a candidate stays a user action in the studio (MG-194).
+// Contract: specs/194-mg-194-transactional-edit-tools/contracts/edit-tools.md
+void registerEditTools(ToolRegistry& r);
+
 }  // namespace mg::mcp
