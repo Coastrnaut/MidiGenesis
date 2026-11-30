@@ -1,0 +1,55 @@
+# MG-130 / MG-296 observed real projectM integration (opt-in label real-projectm)
+# date: 2026-11-30T14:17:16.0114746-05:00; base revision: 2b960d1189850606764afad3294904b91c24f230 (plus the uncommitted MG-296 working tree being committed with this evidence)
+# configure: cmake --preset windows-msvc -DMIDIGENESIS_PROJECTM_LIBRARY=<LOCALAPPDATA>/MidiGenesis/third_party/projectm/4.1.8/install/bin/projectM-4.dll -DMIDIGENESIS_PROJECTM_PRESETS=<...>/presets/tests
+-- Configuring done (2.1s)
+-- Generating done (34.4s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/build/windows-msvc
+# command: ctest --preset windows-msvc-release -L real-projectm -V
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 186
+    Start 186: real_projectm.package
+
+186: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DCLI=C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/build/windows-msvc/Release/midigenesis.exe" "-DWORK=C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/build/windows-msvc/tests/real_projectm" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/tests/cmake/av_package_test.cmake"
+186: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/build/windows-msvc/tests
+186: Test timeout computed to be: 600
+186: av C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/build/windows-msvc/tests/real_projectm\pkg feed_frames=1758 section_cues=4 beat_cues=96 fps=30
+186: 
+1/2 Test #186: real_projectm.package ............   Passed    0.37 sec
+test 187
+    Start 187: real_projectm.render
+
+187: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-ae2b2a78c18120107\build\windows-msvc\Release\midigenesis_visualhost.exe "render" "--projectm" "%LOCALAPPDATA%/MidiGenesis/third_party/projectm/4.1.8/install/bin/projectM-4.dll" "--package" "C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/build/windows-msvc/tests/real_projectm/pkg" "--frames" "100000" "--sample-every" "30" "--report" "C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/build/windows-msvc/tests/real_projectm/projectm_run_report.json" "--preset-dir" "%LOCALAPPDATA%/MidiGenesis/third_party/projectm/4.1.8/src/libprojectM-4.1.8/presets/tests"
+187: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/build/windows-msvc/tests
+187: Environment variables: 
+187: Test timeout computed to be: 600
+187: error: [projectm.load_failed] cannot load %LOCALAPPDATA%/MidiGenesis/third_party/projectm/4.1.8/install/bin/projectM-4.dll (Windows error 126)
+2/2 Test #187: real_projectm.render .............***Failed  Required regular expression not found. Regex=[render ok: frames=[0-9]+ 
+]  0.09 sec
+error: [projectm.load_failed] cannot load %LOCALAPPDATA%/MidiGenesis/third_party/projectm/4.1.8/install/bin/projectM-4.dll (Windows error 126)
+
+
+50% tests passed, 1 tests failed out of 2
+
+Label Time Summary:
+real-projectm    =   0.47 sec*proc (2 tests)
+
+Total Test time (real) =   0.54 sec
+
+The following tests FAILED:
+	187 - real_projectm.render (Failed)                     real-projectm
+ctest : Errors while running CTest
+At %LOCALAPPDATA%\Temp\claude\5b0dfcae830fc769\36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47\scratchpad\real_run.p
+s1:17 char:1
++ ctest --preset windows-msvc-release -L real-projectm -V 2>&1 | Out-Fi ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ctest exit code: 8

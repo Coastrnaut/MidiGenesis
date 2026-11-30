@@ -1,0 +1,371 @@
+{
+  "distinctSampleHashes": 60,
+  "fps": 30,
+  "frameMs": {
+    "definition": "wall time per frame: PCM submission + render + glFinish (+ readback on sampled frames); nearest-rank percentiles",
+    "max": 54.2568,
+    "median": 0.2371,
+    "min": 0.1879,
+    "p95": 0.335
+  },
+  "framesRendered": 1758,
+  "framesRequested": 100000,
+  "gl": {
+    "profile": "core",
+    "renderer": "NVIDIA RTX A6000/PCIe/SSE2",
+    "surface": "hidden QWindow default framebuffer (back buffer, never shown)",
+    "vendor": "NVIDIA Corporation",
+    "version": "3.3.0 NVIDIA 596.72"
+  },
+  "glew": {
+    "result": "ok"
+  },
+  "height": 360,
+  "library": {
+    "path": "%LOCALAPPDATA%/MidiGenesis/third_party/projectm/4.1.8/install/bin/projectM-4.dll",
+    "sha256": "e3331b8d18133255a54b12c8691e2679b31b0c405cbb80a6908d86eb8b2b73d3",
+    "version": "4.1.8"
+  },
+  "nonBlankSamples": 60,
+  "note": "Observed integration facts only (counts, timings, checksums); no statement about visual quality.",
+  "package": {
+    "audioSha256": "adb65bbba6990ee3905f43c0cf065404126dfa2749eef05a1035ab94d13f801a",
+    "dir": "C:/GIT/MidiGenesis/.claude/worktrees/agent-ae2b2a78c18120107/build/windows-msvc/tests/real_projectm/pkg",
+    "feedFrames": 1758,
+    "feedSha256": "e7c870d9d6b9e5ea510c26e35f86f0d9a2b1e900a6510ec63d321d424b00eaa4",
+    "sampleRate": 44100
+  },
+  "pass": true,
+  "passRule": "all requested frames rendered, at least one non-blank sampled frame, at least two distinct sampled-frame hashes",
+  "presetLoads": [
+    {
+      "frame": 0,
+      "preset": "000-empty.milk",
+      "section": 0
+    },
+    {
+      "frame": 288,
+      "preset": "001-line.milk",
+      "section": 1
+    },
+    {
+      "frame": 864,
+      "preset": "100-square.milk",
+      "section": 2
+    },
+    {
+      "frame": 1440,
+      "preset": "101-per_frame.milk",
+      "section": 3
+    }
+  ],
+  "presetsAvailable": 37,
+  "sampleRule": "RGBA8 readback of every Kth frame and the last; nonBlankPixels = pixels whose RGB differs from pixel (0,0)",
+  "samples": [
+    {
+      "frame": 0,
+      "nonBlankPixels": 1287,
+      "sha256": "a8ec247b2a8f349495d682a0b54ce04b87dbf804bb367bfb6a02bfca3158e80f"
+    },
+    {
+      "frame": 30,
+      "nonBlankPixels": 21404,
+      "sha256": "0d0cdb6303489a172bcb02d539c1f8335b52b6e68984ab3a7968d8543ef6e371"
+    },
+    {
+      "frame": 60,
+      "nonBlankPixels": 26495,
+      "sha256": "3a95ccd47a71e49a129643946c1c7a429d3fc6ca37b4f734bacc065068d5750f"
+    },
+    {
+      "frame": 90,
+      "nonBlankPixels": 27274,
+      "sha256": "3e3496f63b09f53d8f383fa13b11647c29f47d9221f0d10427d1eb73a64bde9c"
+    },
+    {
+      "frame": 120,
+      "nonBlankPixels": 26994,
+      "sha256": "03f5c314600725f8ec9bf68c5f44f414b30df283d27556c329e70c95325f1694"
+    },
+    {
+      "frame": 150,
+      "nonBlankPixels": 27783,
+      "sha256": "b784a03293d59e73c47327e191179f633b3865eb61b5038193ebe3a75bd27816"
+    },
+    {
+      "frame": 180,
+      "nonBlankPixels": 26808,
+      "sha256": "00918d34cab557bf073ce2e62f6fd7e77356dffbe32150acbc5241f9ac0a33e9"
+    },
+    {
+      "frame": 210,
+      "nonBlankPixels": 26880,
+      "sha256": "831f9869f6e0f4f7a527caf30244d8fe1e7c2a11922e348f7ce71a46457ca4e4"
+    },
+    {
+      "frame": 240,
+      "nonBlankPixels": 26633,
+      "sha256": "7f9b9ef9bd10e695e5250a3c4c3d62ec4785728906ab36ad9bcb8d12c28bead0"
+    },
+    {
+      "frame": 270,
+      "nonBlankPixels": 26802,
+      "sha256": "c7255768faef7b64a2d0bd82a627c607432522d829c46f547d56eb20fd9d3662"
+    },
+    {
+      "frame": 300,
+      "nonBlankPixels": 34244,
+      "sha256": "3abe610ff0c37edd857629b70e38bc2ce44608acf408febcb4ee9ddb1ad99796"
+    },
+    {
+      "frame": 330,
+      "nonBlankPixels": 38217,
+      "sha256": "126b723ac2205bab7e352cad5d12a1d98978f0e408a2f2d1d39e3dc09d6555fd"
+    },
+    {
+      "frame": 360,
+      "nonBlankPixels": 38798,
+      "sha256": "43011c661b7c8462a72868d06b468ab8e0f7e7a7b0c4699cf62e4f23a5c652cd"
+    },
+    {
+      "frame": 390,
+      "nonBlankPixels": 38991,
+      "sha256": "f3f99e71e2aafa6716d34e3328aa3f18eff6968bde2405453f6fafe15194326f"
+    },
+    {
+      "frame": 420,
+      "nonBlankPixels": 39230,
+      "sha256": "426af9be12454e0a16bf863a57318a840a563e1dc5ecce7206265b8bf87f3c7c"
+    },
+    {
+      "frame": 450,
+      "nonBlankPixels": 39521,
+      "sha256": "4a8d669c4a29bab05f323d14083777f51afd192598589b3cd8b22aeb207a9387"
+    },
+    {
+      "frame": 480,
+      "nonBlankPixels": 39689,
+      "sha256": "b649deaaa50b6d3d63b2da99e9e0ca71a93468614c3921b92540e0171e2ff279"
+    },
+    {
+      "frame": 510,
+      "nonBlankPixels": 39676,
+      "sha256": "f94e7943b94da2b5c96b0012e5d13e03ea36cfd78dbe8d370b3d4fef7c8e61ae"
+    },
+    {
+      "frame": 540,
+      "nonBlankPixels": 39664,
+      "sha256": "f5eba9e6e1be63014ebaa08685783f01e32d404b6497c620bed9651c32aadd90"
+    },
+    {
+      "frame": 570,
+      "nonBlankPixels": 39705,
+      "sha256": "067410180731ddeaa46a1b665e6475bb02e3ec7bbd6929b8c5a3422c4bff01f2"
+    },
+    {
+      "frame": 600,
+      "nonBlankPixels": 39767,
+      "sha256": "675ecc6f76f07cb3b99941a77b154d6b438bf57de6738c9ad5356055c7f2453f"
+    },
+    {
+      "frame": 630,
+      "nonBlankPixels": 40110,
+      "sha256": "337e7f4a81d7aa15213660149629692ed6778959c9b9147226f65d8e2ad55d34"
+    },
+    {
+      "frame": 660,
+      "nonBlankPixels": 40324,
+      "sha256": "db9c73713826b81c2b7a8d1898aba527f1118bb16fae8b7d9c6d1f22dd9bafb1"
+    },
+    {
+      "frame": 690,
+      "nonBlankPixels": 40327,
+      "sha256": "1b3da97c847710713a661f1b526563be3c7b5dc0ac9b0bb079f6473ead019ec6"
+    },
+    {
+      "frame": 720,
+      "nonBlankPixels": 40326,
+      "sha256": "666aa95b2f34bd3da0d6a2a96f18e1b1883eaab7688bb268ead0b4542ef11c2d"
+    },
+    {
+      "frame": 750,
+      "nonBlankPixels": 40367,
+      "sha256": "ec6ffaef028dfaa66ad65deea938239b7c3ec0484c49a1ecd7b8f644f5af16c5"
+    },
+    {
+      "frame": 780,
+      "nonBlankPixels": 40386,
+      "sha256": "1cd680d4dfd579ea0e31dcb4ce05d18d38474e89f994f3806173cdb351e4e485"
+    },
+    {
+      "frame": 810,
+      "nonBlankPixels": 40784,
+      "sha256": "75b7eac99d3b06a3c6f28fb14cb5aec8928185b81fc4bbdc0c6f1f73ce3e4a3e"
+    },
+    {
+      "frame": 840,
+      "nonBlankPixels": 40883,
+      "sha256": "98ac37d71aa7571b2a4ad826a6d0e103c1f31d6ef9036b2ee3207d13c48a06d2"
+    },
+    {
+      "frame": 870,
+      "nonBlankPixels": 37487,
+      "sha256": "90076e2a3a982a0a06c8cb55cbb67baad6af3f68eacbd0f0a6afd320844317af"
+    },
+    {
+      "frame": 900,
+      "nonBlankPixels": 37568,
+      "sha256": "baa081a9e65b19506e082520bf1328a3c8b2d2b4082c366469e55acea488410e"
+    },
+    {
+      "frame": 930,
+      "nonBlankPixels": 37494,
+      "sha256": "c15fedc3a4c40585a1c539a26c6774200caefc6fe51f04150a1550dd726cd8b9"
+    },
+    {
+      "frame": 960,
+      "nonBlankPixels": 37499,
+      "sha256": "39d151eaf374188d0f8ef35f600a8e22981d834f59bf0fb6b949071816744301"
+    },
+    {
+      "frame": 990,
+      "nonBlankPixels": 37576,
+      "sha256": "17b5206a9bc74fa3078b0eb72f102f18e1f9ba44587f9170a583972e55245481"
+    },
+    {
+      "frame": 1020,
+      "nonBlankPixels": 37472,
+      "sha256": "d2663777d778db757ab0b258677b8f8169d87dcfe69a42ca8b5d3e012a22bdd6"
+    },
+    {
+      "frame": 1050,
+      "nonBlankPixels": 37469,
+      "sha256": "efd93fab9b5e6e0ccf9eb093659b2f73c047a3d95aefec1099a5372daba42c20"
+    },
+    {
+      "frame": 1080,
+      "nonBlankPixels": 37560,
+      "sha256": "1c261249ea62b0fde7d2dea6559df12fc7aceae93513762be235af3d2844f57d"
+    },
+    {
+      "frame": 1110,
+      "nonBlankPixels": 37403,
+      "sha256": "d690f37cbed6c8347d0eac84a2fb1fc00c6d5fec3a49b15690c00163130a25a4"
+    },
+    {
+      "frame": 1140,
+      "nonBlankPixels": 37513,
+      "sha256": "11c30484e329c591aa4477deb6f29c0dd052c2241cad74e0a2df2c400cd11528"
+    },
+    {
+      "frame": 1170,
+      "nonBlankPixels": 37594,
+      "sha256": "bbe6bd67d3a54de7f9fedef3906c65cde1c077dd12d8f83690fabad85c5b59c3"
+    },
+    {
+      "frame": 1200,
+      "nonBlankPixels": 37479,
+      "sha256": "64c6439c33c09bf63e23fae826b4571e87b1d3c6cd17e8a73bb0d475c38ede79"
+    },
+    {
+      "frame": 1230,
+      "nonBlankPixels": 37571,
+      "sha256": "1c8ced79feb09de324cef36fb7964e3535432b776f61203e9852b1a6dcc38223"
+    },
+    {
+      "frame": 1260,
+      "nonBlankPixels": 37588,
+      "sha256": "07595310264559dbada21b716786e217a6c9c0a7d3b819cb70b5a7a7c066a78c"
+    },
+    {
+      "frame": 1290,
+      "nonBlankPixels": 37492,
+      "sha256": "b80d49ef9e1c39a9a24b4965416a56d8aa389db34b16686fe22d3f52a378dc6c"
+    },
+    {
+      "frame": 1320,
+      "nonBlankPixels": 37626,
+      "sha256": "abc62ca562b9512f8ca6e3b8ba4ba6c7203c9517281fca8ec3ed97e4bc7864e0"
+    },
+    {
+      "frame": 1350,
+      "nonBlankPixels": 37453,
+      "sha256": "7b86b7ee7db740088fea8eea0cbda748135a12f2a0332572c6c81d3ccce984a8"
+    },
+    {
+      "frame": 1380,
+      "nonBlankPixels": 37557,
+      "sha256": "17c54fb776deb4fe3188e38448bff3ba51161109cdfa8843902b35ffbb509836"
+    },
+    {
+      "frame": 1410,
+      "nonBlankPixels": 37515,
+      "sha256": "906f72ccb0b8deeb7903ec1300a5e3b123bf3029386437c8bec928cecbb0293b"
+    },
+    {
+      "frame": 1440,
+      "nonBlankPixels": 37418,
+      "sha256": "eb0a05dea7f657deac87d054f9efab41584f8616cc1b0b7ab6cfa63eba179f90"
+    },
+    {
+      "frame": 1470,
+      "nonBlankPixels": 37422,
+      "sha256": "0fea804eb904add72e97ce8dc96ea98ed9472d591f3393bd7e360c9afbae6eda"
+    },
+    {
+      "frame": 1500,
+      "nonBlankPixels": 37405,
+      "sha256": "b3c7a6ef514473970d4c78170d164ae05bbfbac89f8df8db4d9523ff7e7632ad"
+    },
+    {
+      "frame": 1530,
+      "nonBlankPixels": 37418,
+      "sha256": "054546ed16c286aa1eb2b12864ba38a4a282cfc5edce4b77c526fcb79278a512"
+    },
+    {
+      "frame": 1560,
+      "nonBlankPixels": 37398,
+      "sha256": "33658e70e18370d9842d4ecd381b10d5b3f9848fb9f5c66ae2678b2a2d8fe56d"
+    },
+    {
+      "frame": 1590,
+      "nonBlankPixels": 37398,
+      "sha256": "4ef27ceb88ea688e037204fd28e0422c14bd51d373c9cf502be22eb9c68a2414"
+    },
+    {
+      "frame": 1620,
+      "nonBlankPixels": 37401,
+      "sha256": "266992010bb03ddb58a2944a7713af9f7204f1e3d75ced86ba7ff8d438374a61"
+    },
+    {
+      "frame": 1650,
+      "nonBlankPixels": 37425,
+      "sha256": "99045e58e9fedb0cefb92ea12f2b8099bcb2c0fe0800a721ccc3e734815b0972"
+    },
+    {
+      "frame": 1680,
+      "nonBlankPixels": 37419,
+      "sha256": "accb2c5d3916321635491ace15d3c3a89bf43088b040bf0fa63450c451cb0c51"
+    },
+    {
+      "frame": 1710,
+      "nonBlankPixels": 37390,
+      "sha256": "664de1e7638ee8a105dbcec7d7bb73e2b92e4a621d5e8cdb856e00dcda42413b"
+    },
+    {
+      "frame": 1740,
+      "nonBlankPixels": 37395,
+      "sha256": "305b48665e1c12b84aec4e5a216343c12137290f68394412e4b49a3a75906a6b"
+    },
+    {
+      "frame": 1757,
+      "nonBlankPixels": 37396,
+      "sha256": "9715ce8a49973b31781e29cd12cefd17ea785502af8ee6dc753d5198e352e8fa"
+    }
+  ],
+  "samplesSubmitted": 2584260,
+  "schema": "midigenesis.projectm-run",
+  "totalMs": 679.4476,
+  "version": 1,
+  "width": 640
+}
