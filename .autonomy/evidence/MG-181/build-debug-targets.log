@@ -1,0 +1,33 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\sample_extension.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\adversarial_worker.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  1>
+  mg_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\Debug\mg_hybrid_run.lib
+  1>Automatic MOC and UIC for target mg_provider_smoke
+  provider_smoke_lib.cpp
+  mg_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\Debug\mg_provider_smoke.lib
+  1>
+  test_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\test_provider_smoke.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  1>
+  mg_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\Debug\mg_hybrid_run.lib
+  1>
+  mg_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\tests\Debug\mg_provider_smoke.lib
+  1>
+  provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a41cc0efed10b9eb2\build\windows-msvc\Debug\provider_smoke.exe

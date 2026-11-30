@@ -1,0 +1,84 @@
+{
+  "genre": "cinematic",
+  "key": {
+    "scale": "major",
+    "tonic": 0
+  },
+  "meter": [
+    4,
+    4
+  ],
+  "mood": "uplifting, hopeful, triumphant",
+  "provenance": "llm:openai-compatible@127.0.0.1:1234 (nondeterministic)",
+  "sections": [
+    {
+      "bars": 8,
+      "energy": 0.35,
+      "label": "Opening Warmth",
+      "type": "intro"
+    },
+    {
+      "bars": 12,
+      "energy": 0.65,
+      "label": "Rising Hope",
+      "type": "build"
+    },
+    {
+      "bars": 16,
+      "energy": 0.95,
+      "label": "Uplifting Climax",
+      "type": "climax"
+    },
+    {
+      "bars": 9,
+      "energy": 0.75,
+      "label": "Triumphant Close",
+      "type": "outro"
+    }
+  ],
+  "tempo": 120.0,
+  "themes": [
+    "ascending C major motif",
+    "warm string swells",
+    "bright brass fanfare"
+  ],
+  "title": "Uplifting C Major Cue",
+  "tracks": [
+    {
+      "engine": "vl_register_aware",
+      "role": "strings"
+    },
+    {
+      "engine": "ii_brass_call_response",
+      "role": "brass"
+    },
+    {
+      "engine": "ii_wind_breath",
+      "role": "winds"
+    },
+    {
+      "engine": "bass_pedal",
+      "role": "bass"
+    },
+    {
+      "engine": "comp_block",
+      "role": "chords"
+    },
+    {
+      "engine": "pad_voice_led",
+      "role": "pad"
+    },
+    {
+      "engine": "motif_sequence_up",
+      "role": "lead"
+    },
+    {
+      "engine": "arp_updown",
+      "role": "arpeggio"
+    },
+    {
+      "engine": "contour_arch",
+      "role": "percussion"
+    }
+  ]
+}
