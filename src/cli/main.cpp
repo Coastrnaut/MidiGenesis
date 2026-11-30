@@ -304,7 +304,8 @@ int cmdCatalog(const Args& a) {
     std::string roles;
     for (auto r : s.roles) roles += (roles.empty() ? "" : ",") + roleName(r);
     std::cout << "id=" << s.id << "\nname=" << s.name << "\nversion=" << s.version << "\ncategory=" << s.category << "\nroles=" << roles
-              << "\nenabled=" << (reg.enabled(s.id) ? "true" : "false") << "\ndescription=" << s.description << "\nprovenance=" << s.provenance << "\n";
+              << "\nenabled=" << (reg.enabled(s.id) ? "true" : "false") << "\ndescription=" << s.description << "\nprovenance=" << s.provenance << "\nseed_policy=" << gen::seedPolicyName(s.seedPolicy) << "\n";
+    if (s.seedPolicy != gen::SeedPolicy::Open) std::cout << "seed_policy_reason=" << s.seedPolicyReason << "\n";
     for (const auto& p : s.params) std::cout << "param=" << p.name << " min=" << p.min << " max=" << p.max << " default=" << p.def << "\n";
     auto out = reg.run(s.id, gen::catalogFixtureInput(s), RandomStream(gen::kCatalogFixtureSeed));
     if (!out) return fail(6, out.error().message);

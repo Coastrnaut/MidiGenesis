@@ -1,0 +1,323 @@
+﻿# MG-253 feature check
+# source revision: 3a706e78c82916ef431b4126cffddd1741c47e69 + MG-253 working-tree changes (committed with this log)
+# date: 2026-11-30T13:10:52.3582803-05:00
+# environment: Microsoft Windows 11 Pro x64; cmake version 4.4.0
+## cmake --preset windows-msvc
+exit: 0  seconds: 15.1
+-- Configuring done (0.5s)
+-- Generating done (14.6s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ac4a3719acb52cdd6/build/windows-msvc
+
+## cmake --build --preset windows-msvc-debug -j 16 (warnings/errors filtered; /W4 /WX; full rebuild completed earlier in this session with 0 warnings)
+exit: 0  seconds: 5.6
+build done
+
+## cmake --build --preset windows-msvc-release -j 16 (warnings/errors filtered; /W4 /WX)
+exit: 0  seconds: 4
+build done
+
+## ctest --preset windows-msvc-release -R "catalog|baseline|cli|mcp_generators|core.mcp"
+exit: 0  seconds: 8
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac4a3719acb52cdd6/build/windows-msvc
+        Start 186: cli.generate
+        Start 231: cli.mgl_compile_a
+        Start 232: cli.mgl_compile_b
+        Start 213: cli.campaign_clean
+        Start 229: cli.mgl_format_out
+        Start 250: cli.mgl_schema_out
+        Start 251: cli.mgl_examples_out
+        Start 258: cli.mgl_coverage_out
+        Start 262: cli.mgl_corpus_song_a
+        Start 263: cli.mgl_corpus_song_b
+        Start 154: governance.baseline_negative
+        Start 133: test_llm_client
+        Start 181: catalog.cli_reachability
+        Start  59: test_metric_catalog
+        Start 155: governance.baseline_integrity
+        Start 173: benchmark.round1_baseline
+  1/108 Test #213: cli.campaign_clean .................................   Passed    0.16 sec
+        Start 214: cli.campaign_interrupted
+  2/108 Test #186: cli.generate .......................................   Passed    0.18 sec
+  3/108 Test #250: cli.mgl_schema_out .................................   Passed    0.15 sec
+  4/108 Test #232: cli.mgl_compile_b ..................................   Passed    0.16 sec
+  5/108 Test #229: cli.mgl_format_out .................................   Passed    0.16 sec
+  6/108 Test #231: cli.mgl_compile_a ..................................   Passed    0.17 sec
+  7/108 Test #251: cli.mgl_examples_out ...............................   Passed    0.15 sec
+  8/108 Test #258: cli.mgl_coverage_out ...............................   Passed    0.15 sec
+  9/108 Test #262: cli.mgl_corpus_song_a ..............................   Passed    0.15 sec
+ 10/108 Test #263: cli.mgl_corpus_song_b ..............................   Passed    0.14 sec
+        Start 190: cli.export
+        Start 236: cli.mgl_decompile_midi
+        Start 189: cli.render
+        Start 177: catalog.integration
+        Start  95: test_mutation_catalog
+        Start  29: test_crossover_catalog
+        Start 184: core.metric_catalog_target
+        Start  25: test_catalog
+        Start  11: cli.version
+ 11/108 Test #214: cli.campaign_interrupted ...........................   Passed    0.22 sec
+        Start 269: cli.mgl_patch_flow
+ 12/108 Test #236: cli.mgl_decompile_midi .............................   Passed    0.22 sec
+        Start  12: cli.usage_exit_code
+ 13/108 Test  #11: cli.version ........................................   Passed    0.01 sec
+        Start 192: cli.catalog
+ 14/108 Test #177: catalog.integration ................................   Passed    0.22 sec
+        Start 167: governance.baseline_report
+ 15/108 Test  #12: cli.usage_exit_code ................................   Passed    0.02 sec
+ 16/108 Test  #95: test_mutation_catalog ..............................   Passed    0.20 sec
+        Start 209: cli.generate_strategy_two
+        Start 211: cli.generate_strategy_unknown_role
+ 17/108 Test #192: cli.catalog ........................................   Passed    0.03 sec
+        Start 212: cli.generate_strategy_malformed
+ 18/108 Test #209: cli.generate_strategy_two ..........................   Passed    0.02 sec
+        Start 182: core.metric_baseline
+ 19/108 Test #211: cli.generate_strategy_unknown_role .................   Passed    0.02 sec
+        Start 178: catalog.integration_negative
+ 20/108 Test #212: cli.generate_strategy_malformed ....................   Passed    0.02 sec
+        Start 208: cli.generate_strategy_piano_cpx_florid
+ 21/108 Test #178: catalog.integration_negative .......................   Passed    0.01 sec
+        Start 194: cli.batch
+ 22/108 Test #208: cli.generate_strategy_piano_cpx_florid .............   Passed    0.01 sec
+        Start 201: cli.generate_strategy_drums_drums_four_on_floor
+ 23/108 Test  #29: test_crossover_catalog .............................   Passed    0.21 sec
+        Start 210: cli.generate_strategy_unknown_id
+ 24/108 Test #201: cli.generate_strategy_drums_drums_four_on_floor ....   Passed    0.01 sec
+        Start 188: cli.analyze
+ 25/108 Test #210: cli.generate_strategy_unknown_id ...................   Passed    0.01 sec
+        Start  74: test_mgl_cli
+ 26/108 Test  #25: test_catalog .......................................   Passed    0.16 sec
+        Start 265: cli.mgl_fuzz_corpus
+ 27/108 Test #182: core.metric_baseline ...............................   Passed    0.09 sec
+        Start 243: cli.mgl_compile_refused_score
+ 28/108 Test #188: cli.analyze ........................................   Passed    0.06 sec
+        Start 287: perf.baseline_refuses_overwrite
+ 29/108 Test #194: cli.batch ..........................................   Passed    0.08 sec
+        Start 288: perf.baseline_requires_note
+ 30/108 Test #269: cli.mgl_patch_flow .................................   Passed    0.15 sec
+        Start 230: cli.mgl_format_check_written
+ 31/108 Test  #74: test_mgl_cli .......................................   Passed    0.05 sec
+ 32/108 Test #167: governance.baseline_report .........................   Passed    0.14 sec
+        Start 187: cli.validate_generated
+        Start 205: cli.generate_strategy_strings_ii_string_divisi
+ 33/108 Test #243: cli.mgl_compile_refused_score ......................   Passed    0.03 sec
+        Start 202: cli.generate_strategy_pad_pad_voice_led
+ 34/108 Test #205: cli.generate_strategy_strings_ii_string_divisi .....   Passed    0.01 sec
+        Start 247: cli.mgl_compile_with_base
+ 35/108 Test #173: benchmark.round1_baseline ..........................   Passed    0.43 sec
+        Start 218: cli.mgl_validate_json_ok
+ 36/108 Test #202: cli.generate_strategy_pad_pad_voice_led ............   Passed    0.02 sec
+        Start 261: cli.mgl_corpus_validate_song
+ 37/108 Test #230: cli.mgl_format_check_written .......................   Passed    0.04 sec
+ 38/108 Test #265: cli.mgl_fuzz_corpus ................................   Passed    0.06 sec
+        Start 242: cli.mgl_compile_semantic_error
+        Start 204: cli.generate_strategy_chords_hp_circle_of_fifths
+ 39/108 Test #187: cli.validate_generated .............................   Passed    0.04 sec
+ 40/108 Test #288: perf.baseline_requires_note ........................   Passed    0.06 sec
+ 41/108 Test #287: perf.baseline_refuses_overwrite ....................   Passed    0.06 sec
+        Start 240: cli.mgl_compile_bad_seed
+        Start 227: cli.mgl_format_json
+        Start 254: cli.mgl_schema_stdout
+ 42/108 Test #247: cli.mgl_compile_with_base ..........................   Passed    0.04 sec
+ 43/108 Test #204: cli.generate_strategy_chords_hp_circle_of_fifths ...   Passed    0.02 sec
+ 44/108 Test #218: cli.mgl_validate_json_ok ...........................   Passed    0.04 sec
+        Start 220: cli.mgl_validate_semantic_error
+        Start 222: cli.mgl_usage_no_subcommand
+        Start 206: cli.generate_strategy_piano_ii_piano_hands
+ 45/108 Test #261: cli.mgl_corpus_validate_song .......................   Passed    0.04 sec
+        Start 223: cli.mgl_usage_unknown_subcommand
+ 46/108 Test #242: cli.mgl_compile_semantic_error .....................   Passed    0.04 sec
+ 47/108 Test #240: cli.mgl_compile_bad_seed ...........................   Passed    0.03 sec
+        Start 237: cli.mgl_decompile_project
+        Start 246: cli.mgl_inspect_semantic_error
+ 48/108 Test #227: cli.mgl_format_json ................................   Passed    0.04 sec
+ 49/108 Test #254: cli.mgl_schema_stdout ..............................   Passed    0.03 sec
+ 50/108 Test #206: cli.generate_strategy_piano_ii_piano_hands .........   Passed    0.02 sec
+        Start 238: cli.mgl_validate_decompiled
+        Start 197: cli.catalog_describe
+        Start 235: cli.mgl_compile_validates_midi
+ 51/108 Test #222: cli.mgl_usage_no_subcommand ........................   Passed    0.04 sec
+        Start 257: cli.mgl_examples_unwritable
+ 52/108 Test #220: cli.mgl_validate_semantic_error ....................   Passed    0.05 sec
+ 53/108 Test #223: cli.mgl_usage_unknown_subcommand ...................   Passed    0.04 sec
+ 54/108 Test #197: cli.catalog_describe ...............................   Passed    0.02 sec
+        Start 244: cli.mgl_compile_unwritable
+        Start 226: cli.mgl_format_check_loose
+        Start 198: cli.catalog_describe_unknown
+ 55/108 Test #237: cli.mgl_decompile_project ..........................   Passed    0.04 sec
+        Start 241: cli.mgl_compile_missing_out
+ 56/108 Test #246: cli.mgl_inspect_semantic_error .....................   Passed    0.04 sec
+ 57/108 Test #238: cli.mgl_validate_decompiled ........................   Passed    0.04 sec
+        Start 203: cli.generate_strategy_arpeggio_arp_up
+        Start 260: cli.mgl_coverage_usage
+ 58/108 Test #198: cli.catalog_describe_unknown .......................   Passed    0.03 sec
+ 59/108 Test #235: cli.mgl_compile_validates_midi .....................   Passed    0.05 sec
+        Start 219: cli.mgl_validate_parse_error
+        Start 248: cli.mgl_inspect_with_base
+ 60/108 Test #257: cli.mgl_examples_unwritable ........................   Passed    0.05 sec
+ 61/108 Test #203: cli.generate_strategy_arpeggio_arp_up ..............   Passed    0.03 sec
+ 62/108 Test #244: cli.mgl_compile_unwritable .........................   Passed    0.05 sec
+ 63/108 Test #226: cli.mgl_format_check_loose .........................   Passed    0.04 sec
+        Start 221: cli.mgl_validate_missing_file
+        Start 224: cli.mgl_usage_unknown_option
+        Start 255: cli.mgl_schema_usage
+        Start 215: cli.campaign_resume
+ 64/108 Test #155: governance.baseline_integrity ......................   Passed    0.60 sec
+ 65/108 Test #241: cli.mgl_compile_missing_out ........................   Passed    0.05 sec
+        Start 217: cli.mgl_validate_ok
+        Start 249: cli.mgl_revision_missing_project
+ 66/108 Test #260: cli.mgl_coverage_usage .............................   Passed    0.05 sec
+        Start 259: cli.mgl_coverage_drift
+ 67/108 Test #219: cli.mgl_validate_parse_error .......................   Passed    0.07 sec
+ 68/108 Test #248: cli.mgl_inspect_with_base ..........................   Passed    0.06 sec
+        Start 199: cli.generate_strategy_lead_contour_arch
+        Start 245: cli.mgl_inspect
+ 69/108 Test #221: cli.mgl_validate_missing_file ......................   Passed    0.07 sec
+ 70/108 Test #215: cli.campaign_resume ................................   Passed    0.06 sec
+ 71/108 Test #224: cli.mgl_usage_unknown_option .......................   Passed    0.07 sec
+        Start 228: cli.mgl_format_parse_error
+        Start 267: cli.mgl_fuzz_bad_iterations
+        Start 207: cli.generate_strategy_guitar_ii_guitar_voicing
+ 72/108 Test #255: cli.mgl_schema_usage ...............................   Passed    0.08 sec
+ 73/108 Test #249: cli.mgl_revision_missing_project ...................   Passed    0.06 sec
+ 74/108 Test #217: cli.mgl_validate_ok ................................   Passed    0.07 sec
+ 75/108 Test #199: cli.generate_strategy_lead_contour_arch ............   Passed    0.03 sec
+ 76/108 Test #259: cli.mgl_coverage_drift .............................   Passed    0.06 sec
+        Start 225: cli.mgl_format_check_canonical
+        Start 266: cli.mgl_fuzz_usage
+        Start 256: cli.mgl_examples_flag_usage
+        Start 239: cli.mgl_decompile_bad_midi
+        Start 268: cli.mgl_fuzz_missing_input
+ 77/108 Test #207: cli.generate_strategy_guitar_ii_guitar_voicing .....   Passed    0.03 sec
+ 78/108 Test #245: cli.mgl_inspect ....................................   Passed    0.04 sec
+ 79/108 Test #267: cli.mgl_fuzz_bad_iterations ........................   Passed    0.03 sec
+ 80/108 Test #228: cli.mgl_format_parse_error .........................   Passed    0.04 sec
+        Start 200: cli.generate_strategy_bass_bass_octave
+        Start 252: cli.mgl_schema_drift
+        Start 233: cli.mgl_compile_deterministic_midi
+        Start 253: cli.mgl_examples_drift
+ 81/108 Test #225: cli.mgl_format_check_canonical .....................   Passed    0.04 sec
+ 82/108 Test #266: cli.mgl_fuzz_usage .................................   Passed    0.03 sec
+ 83/108 Test #256: cli.mgl_examples_flag_usage ........................   Passed    0.03 sec
+ 84/108 Test #200: cli.generate_strategy_bass_bass_octave .............   Passed    0.02 sec
+        Start 234: cli.mgl_compile_deterministic_project
+        Start 216: cli.campaign_resume_missing
+        Start 193: cli.prompt
+        Start 264: cli.mgl_corpus_reproduce
+ 85/108 Test #239: cli.mgl_decompile_bad_midi .........................   Passed    0.04 sec
+ 86/108 Test #233: cli.mgl_compile_deterministic_midi .................   Passed    0.03 sec
+ 87/108 Test #252: cli.mgl_schema_drift ...............................   Passed    0.03 sec
+        Start 195: cli.bad_preset
+        Start 196: cli.missing_file
+        Start   3: core.mcp_standalone
+ 88/108 Test #268: cli.mgl_fuzz_missing_input .........................   Passed    0.11 sec
+ 89/108 Test #234: cli.mgl_compile_deterministic_project ..............   Passed    0.09 sec
+ 90/108 Test #216: cli.campaign_resume_missing ........................   Passed    0.09 sec
+ 91/108 Test #253: cli.mgl_examples_drift .............................   Passed    0.10 sec
+ 92/108 Test #264: cli.mgl_corpus_reproduce ...........................   Passed    0.08 sec
+        Start  48: test_mcp_generators
+        Start 179: catalog.semantic_diversity
+        Start 180: catalog.semantic_diversity_negative
+ 93/108 Test #193: cli.prompt .........................................   Passed    0.14 sec
+ 94/108 Test #195: cli.bad_preset .....................................   Passed    0.13 sec
+ 95/108 Test #196: cli.missing_file ...................................   Passed    0.13 sec
+ 96/108 Test #184: core.metric_catalog_target .........................   Passed    0.68 sec
+ 97/108 Test #180: catalog.semantic_diversity_negative ................   Passed    0.01 sec
+ 98/108 Test   #3: core.mcp_standalone ................................   Passed    0.18 sec
+ 99/108 Test  #48: test_mcp_generators ................................   Passed    0.22 sec
+100/108 Test  #59: test_metric_catalog ................................   Passed    1.40 sec
+101/108 Test #189: cli.render .........................................   Passed    1.79 sec
+102/108 Test #190: cli.export .........................................   Passed    1.92 sec
+        Start 270: oracle.cli_bundle
+        Start 191: cli.reproduce
+103/108 Test #191: cli.reproduce ......................................   Passed    0.02 sec
+104/108 Test #270: oracle.cli_bundle ..................................   Passed    0.11 sec
+105/108 Test #181: catalog.cli_reachability ...........................   Passed    2.48 sec
+106/108 Test #133: test_llm_client ....................................   Passed    3.76 sec
+107/108 Test #179: catalog.semantic_diversity .........................   Passed    3.87 sec
+108/108 Test #154: governance.baseline_negative .......................   Passed    7.86 sec
+
+100% tests passed out of 108
+
+Total Test time (real) =   7.98 sec
+
+## cmake --preset windows-msvc-core
+exit: 0  seconds: 0.8
+-- Configuring done (0.3s)
+-- Generating done (0.4s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-ac4a3719acb52cdd6/build/windows-msvc-core
+
+## cmake --build --preset windows-msvc-core-debug -j 16 (warnings/errors filtered)
+exit: 0  seconds: 2.8
+build done
+
+## ctest --preset windows-msvc-core-debug -R "core|catalog"
+exit: 0  seconds: 61.4
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac4a3719acb52cdd6/build/windows-msvc-core
+      Start 137: core.regression_repin_clean
+      Start 136: core.regression_selftest
+      Start   2: core.mgl_standalone
+      Start  44: catalog.cli_reachability
+      Start 135: core.regression_library
+      Start  40: catalog.integration
+      Start   3: core.mcp_standalone
+      Start  10: core.orchestration_standalone
+      Start   1: core.standalone
+      Start  45: core.metric_baseline
+      Start  41: catalog.integration_negative
+      Start  47: core.metric_catalog_target
+      Start  54: cli.catalog
+      Start  46: core.metric_freeze_refuses
+      Start  59: cli.catalog_describe
+      Start  60: cli.catalog_describe_unknown
+ 1/24 Test #137: core.regression_repin_clean ...........   Passed    0.34 sec
+      Start 140: core.regression_repin_new
+ 2/24 Test   #1: core.standalone .......................   Passed    0.10 sec
+ 3/24 Test  #41: catalog.integration_negative ..........   Passed    0.03 sec
+ 4/24 Test  #46: core.metric_freeze_refuses ............   Passed    0.02 sec
+      Start 105: cli.mgl_compile_refused_score
+      Start 139: core.regression_repin_empty_reason
+      Start 142: core.regression_check_missing_pins
+ 5/24 Test  #59: cli.catalog_describe ..................   Passed    0.03 sec
+      Start 138: core.regression_repin_no_reason
+ 6/24 Test  #60: cli.catalog_describe_unknown ..........   Passed    0.03 sec
+      Start  42: catalog.semantic_diversity
+ 7/24 Test  #54: cli.catalog ...........................   Passed    0.05 sec
+      Start  43: catalog.semantic_diversity_negative
+ 8/24 Test #139: core.regression_repin_empty_reason ....   Passed    0.03 sec
+ 9/24 Test #142: core.regression_check_missing_pins ....   Passed    0.03 sec
+10/24 Test #105: cli.mgl_compile_refused_score .........   Passed    0.05 sec
+11/24 Test #138: core.regression_repin_no_reason .......   Passed    0.03 sec
+12/24 Test  #47: core.metric_catalog_target ............   Passed    0.09 sec
+13/24 Test  #43: catalog.semantic_diversity_negative ...   Passed    0.17 sec
+14/24 Test  #45: core.metric_baseline ..................   Passed    0.28 sec
+15/24 Test  #10: core.orchestration_standalone .........   Passed    0.51 sec
+16/24 Test   #3: core.mcp_standalone ...................   Passed    1.96 sec
+17/24 Test  #40: catalog.integration ...................   Passed    3.31 sec
+18/24 Test #135: core.regression_library ...............   Passed    4.89 sec
+19/24 Test  #44: catalog.cli_reachability ..............   Passed    4.92 sec
+20/24 Test #140: core.regression_repin_new .............   Passed    4.82 sec
+      Start 141: core.regression_repin_exists
+21/24 Test #141: core.regression_repin_exists ..........   Passed    0.02 sec
+22/24 Test   #2: core.mgl_standalone ...................   Passed    8.79 sec
+23/24 Test #136: core.regression_selftest ..............   Passed    9.26 sec
+24/24 Test  #42: catalog.semantic_diversity ............   Passed   61.00 sec
+
+100% tests passed out of 24
+
+Total Test time (real) =  61.40 sec
+
+## catalog_tool diversity-check (Debug, timing)
+exit: 0  seconds: 71.1
+semantic diversity: 292 strategies, 0 violations, report fresh, 25696 runs, closest pair 0.281, 71.1 s
+
+## python -I scripts/arch_check.py
+exit: 0  seconds: 2.5
+architecture clean (967 source files, 11 rules, 6 ADRs, 18 linked targets)
+
+## python scripts/research_check.py
+exit: 0  seconds: 0.1
+categories: algorithmic=20, api-spec=10, cognition=9, evaluation=14, format-spec=3, legal-license=3, math-stochastic=24, mir-features=5, orchestration=2, protocol=2, rhythm=9, security=5, theory=7
+verification: abstract=30, bibliographic record=51, full text=4, official page=26, publisher page=2
+excluded candidates: 15
+OK: 113 sources, 165/165 features covered (139 by source, 26 by rationale)
+
