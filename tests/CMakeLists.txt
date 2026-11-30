@@ -219,6 +219,12 @@ set_tests_properties(cli.generate PROPERTIES FIXTURES_SETUP cli_song PASS_REGULA
 add_test(NAME cli.validate_generated COMMAND midigenesis validate "${MG_CLI_OUT}/ref.mid")
 add_test(NAME cli.analyze COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 add_test(NAME cli.render COMMAND midigenesis render "${MG_CLI_OUT}/ref.mgproj" --out "${MG_CLI_OUT}/ref.wav")
+# MG-102: exported MusicXML validates against the vendored MusicXML 4.0 XSD (MSXML 6, offline; negative control included).
+add_test(NAME export.musicxml_xsd
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
+            "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
+set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK")
 add_test(NAME cli.export COMMAND midigenesis export "${MG_CLI_OUT}/ref.mgproj" --dir "${MG_CLI_OUT}" --name Composition_cli)
 add_test(NAME cli.reproduce COMMAND midigenesis reproduce "${MG_CLI_OUT}/Composition_cli/generation_settings.json")
 add_test(NAME cli.catalog COMMAND midigenesis catalog)
