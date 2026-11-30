@@ -235,6 +235,21 @@ article text was read; equations are mathematics and were implemented independen
   timestamp, completed status, reported usage, response model equal to the configured model) and no mock marker;
   a Claude provider on a loopback endpoint is always a fake server.
 
+## Feature notes: MG-293 composer workbench
+
+- **Sources:** none new (no S140+ entry was needed). `feature_map` records MG-293 as internal UI integration of
+  existing features. The workbench reuses the project's own contracts: MG-159 transactions (revision check, lock
+  refusals, undo snapshot), MG-183 tool registry (read-only listing), the built-in role profiles and the MG-216
+  independent critic (measured findings only).
+- **Design decisions:** the plan is stored as canonical MGL text in the piece metadata so one studio undo step
+  restores plan and piece; approval installs exactly the compared candidate and is refused when the piece or the
+  proposal changed since the comparison or when any locked material would differ (lock digest).
+- **Provenance:** proposals are offline algorithmic (no model, no provider, no network) and are labelled so; the
+  fixture plan is original.
+- **Limitations:** proposals are simple deterministic edits (chord substitution from the same progression, a velocity
+  offset, a phrase regeneration); they make no claim of musical improvement. Audition renders offline; listening
+  judgements are human-only and not claimed.
+
 ## Feature notes: MG-294 instrument preview
 
 - **Sources:** registered S086 (General MIDI: channel 10 is percussion, programs select instruments) defines the
