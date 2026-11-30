@@ -1,0 +1,11 @@
+{
+ "format": "mg.articulation_map",
+ "version": 1,
+ "id": "x",
+ "articulations": {
+  "staccato": {
+   "mode": "keyswitch",
+   "pitch": 128
+  }
+ }
+}

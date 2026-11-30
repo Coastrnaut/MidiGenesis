@@ -1,0 +1,12 @@
+{
+ "format": "mg.articulation_map",
+ "version": 1,
+ "id": "x",
+ "articulations": {
+  "staccato": {
+   "mode": "cc",
+   "controller": 32,
+   "value": 1
+  }
+ }
+}
