@@ -1,0 +1,125 @@
+# Release ctest -R "^(ux|design|governance|docs)\." on ebed302cc69797d736d3f817a60ea549378a413d (main a52d4c0 merged) plus uncommitted MG-313; 2026-11-30T17:52:10. Release targets not built (lead speed rule): docs.* tests that need built tools are expected Not Run/failed.
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac0778c3a71955abc/build/windows-msvc
+      Start 268: governance.round2_audit
+      Start 257: governance.baseline_negative
+      Start 256: governance.distribution
+      Start 255: governance.sbom
+      Start 264: governance.threat_model_negative
+      Start 266: governance.protocol_negative
+      Start 263: governance.architecture
+      Start 428: governance.offline_probe_negative
+      Start 285: ux.capability_map_negative
+      Start 271: governance.research_register
+      Start 260: governance.active_scope
+      Start 289: ux.wireframes_negative
+      Start 265: governance.threat_model
+      Start 273: governance.research_backlog_negative
+      Start 262: governance.architecture_negative
+      Start 293: ux.trust_language_negative
+ 1/40 Test #260: governance.active_scope ................   Passed    0.71 sec
+      Start 291: design.tokens_negative
+ 2/40 Test #262: governance.architecture_negative .......   Passed    2.71 sec
+      Start 429: governance.evidence_map_negative
+ 3/40 Test #293: ux.trust_language_negative .............   Passed    2.75 sec
+      Start 427: governance.offline_probe_selftest
+ 4/40 Test #265: governance.threat_model ................   Passed    2.78 sec
+      Start 287: ux.glossary_negative
+ 5/40 Test #291: design.tokens_negative .................   Passed    2.37 sec
+      Start 259: governance.active_scope_negative
+ 6/40 Test #273: governance.research_backlog_negative ...   Passed    3.91 sec
+      Start 261: governance.ci_evidence
+ 7/40 Test #427: governance.offline_probe_selftest ......   Passed    1.41 sec
+      Start 258: governance.baseline_integrity
+ 8/40 Test #289: ux.wireframes_negative .................   Passed    4.42 sec
+      Start 267: governance.protocol
+ 9/40 Test #259: governance.active_scope_negative .......   Passed    1.53 sec
+      Start 430: governance.evidence_map
+10/40 Test #258: governance.baseline_integrity ..........   Passed    0.48 sec
+      Start 272: governance.research_backlog
+11/40 Test #263: governance.architecture ................   Passed    4.93 sec
+      Start 269: governance.owner_review
+12/40 Test #287: ux.glossary_negative ...................   Passed    2.12 sec
+      Start 270: governance.baseline_report
+13/40 Test #430: governance.evidence_map ................   Passed    0.35 sec
+      Start 288: ux.wireframes
+14/40 Test #272: governance.research_backlog ............   Passed    0.31 sec
+      Start 284: ux.capability_map
+15/40 Test #428: governance.offline_probe_negative ......   Passed    5.04 sec
+      Start 286: ux.glossary
+16/40 Test #270: governance.baseline_report .............   Passed    0.19 sec
+17/40 Test #269: governance.owner_review ................   Passed    0.21 sec
+18/40 Test #288: ux.wireframes ..........................   Passed    0.15 sec
+      Start 292: ux.trust_language
+      Start 290: design.tokens
+      Start 274: governance.final_reconcile_negative
+19/40 Test #429: governance.evidence_map_negative .......   Passed    2.39 sec
+      Start 275: governance.final_reconcile
+20/40 Test #267: governance.protocol ....................   Passed    0.70 sec
+      Start 276: docs.check
+21/40 Test #284: ux.capability_map ......................   Passed    0.18 sec
+      Start 277: docs.check_negative
+22/40 Test #286: ux.glossary ............................   Passed    0.14 sec
+      Start 425: governance.quality_gate
+23/40 Test #292: ux.trust_language ......................   Passed    0.15 sec
+      Start 426: governance.quality_gate_negative
+24/40 Test #261: governance.ci_evidence .................   Passed    1.33 sec
+25/40 Test #290: design.tokens ..........................   Passed    0.15 sec
+26/40 Test #276: docs.check .............................***Failed  Required regular expression not found. Regex=[docs check: [0-9]+ blocks/[0-9]+ commands verified, .*
+ 0 defects
+]  0.17 sec
+docs check: tool not found: C:/GIT/MidiGenesis/.claude/worktrees/agent-ac0778c3a71955abc/build/windows-msvc/Release/midigenesis.exe
+
+27/40 Test #271: governance.research_register ...........   Passed    5.40 sec
+28/40 Test #277: docs.check_negative ....................***Failed  Required regular expression not found. Regex=[docs check selftest: all [0-9]+ defects detected
+]  0.24 sec
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ac0778c3a71955abc\tests\scripts\test_docs_check.py", line 158, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ac0778c3a71955abc\tests\scripts\test_docs_check.py", line 102, in main
+    clean_tree(exe, base)
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ac0778c3a71955abc\tests\scripts\test_docs_check.py", line 81, in clean_tree
+    write(root, "README.md", CLEAN_README.replace("{n}", str(strategy_count(exe))))
+                                                             ^^^^^^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ac0778c3a71955abc\tests\scripts\test_docs_check.py", line 39, in strategy_count
+    r = subprocess.run([str(exe), "catalog"], capture_output=True, text=True, timeout=120)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+29/40 Test #285: ux.capability_map_negative .............   Passed    5.60 sec
+30/40 Test #275: governance.final_reconcile .............   Passed    2.37 sec
+31/40 Test #266: governance.protocol_negative ...........   Passed    9.31 sec
+32/40 Test #425: governance.quality_gate ................   Passed    4.19 sec
+33/40 Test #264: governance.threat_model_negative .......   Passed    9.77 sec
+34/40 Test #255: governance.sbom ........................   Passed    9.83 sec
+35/40 Test #256: governance.distribution ................   Passed   16.28 sec
+36/40 Test #257: governance.baseline_negative ...........   Passed   23.78 sec
+37/40 Test #268: governance.round2_audit ................   Passed   29.51 sec
+38/40 Test #426: governance.quality_gate_negative .......   Passed   36.78 sec
+39/40 Test #274: governance.final_reconcile_negative ....   Passed   62.38 sec
+      Start 254: governance.ledger_validator
+40/40 Test #254: governance.ledger_validator ............   Passed    3.24 sec
+
+95% tests passed, 2 tests failed out of 40
+
+Total Test time (real) =  70.85 sec
+
+The following tests FAILED:
+	276 - docs.check (Failed)
+	277 - docs.check_negative (Failed)
+ctest : Errors while running CTest
+At line:1 char:679
++ ... ng utf8 $f; ctest --preset windows-msvc-release -R "^(ux|design|gover ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ctest exit 8
