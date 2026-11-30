@@ -32,7 +32,7 @@
       "pass": 133
     },
     "count": 136,
-    "snapshot": "4a06c3ea1ebc3e839ff9bc911fdc8a51fc3f82eb"
+    "snapshot": "62765a4bbf9cf621b7e55f3da4324ee461f34026"
   },
   "real_validation": [
     {
@@ -42,52 +42,10 @@
       "state": "blocked"
     },
     {
-      "id": "MG-070",
-      "note": "Rights review (code/weights/dataset) not performed; no weights approved or downloaded",
-      "scope": "real Text2midi inference",
-      "state": "blocked"
-    },
-    {
-      "id": "MG-071",
-      "note": "Rights review (code/weights/dataset) not performed; no weights approved or downloaded",
-      "scope": "real MIDI-LLM inference",
-      "state": "blocked"
-    },
-    {
-      "id": "MG-072",
-      "note": "Rights review (code/weights/dataset) not performed; no weights approved or downloaded",
-      "scope": "real MIDI-GPT inference",
-      "state": "blocked"
-    },
-    {
-      "id": "MG-073",
-      "note": "Rights review (code/weights/dataset) not performed; no weights approved or downloaded",
-      "scope": "real anticipatory model inference",
-      "state": "blocked"
-    },
-    {
-      "id": "MG-074",
-      "note": "Rights review (code/weights/dataset) not performed; no weights approved or downloaded",
-      "scope": "real Magenta audio preview",
-      "state": "blocked"
-    },
-    {
-      "id": "MG-075",
-      "note": "No approved inference backend installed (no CUDA toolkit/onnxruntime/torch); only OS onnxruntime.dll present, not evaluated",
-      "scope": "installed native backend benchmark",
-      "state": "blocked"
-    },
-    {
       "id": "MG-092",
       "note": "Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
       "scope": "real rendered audio comparison",
       "state": "pending"
-    },
-    {
-      "id": "MG-093",
-      "note": "No human blind listening performed; requires human participants (owner action)",
-      "scope": "human blind listening",
-      "state": "blocked"
     },
     {
       "id": "MG-098",
@@ -106,12 +64,6 @@
       "note": "No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending",
       "scope": "observed DAW imports",
       "state": "blocked"
-    },
-    {
-      "id": "MG-119",
-      "note": "Manual accessibility walkthrough (screen reader + keyboard-only) not yet performed by a person; automated QtTest smoke passes.",
-      "scope": "manual accessibility review",
-      "state": "pending"
     },
     {
       "id": "MG-123",
