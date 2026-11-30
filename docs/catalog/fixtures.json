@@ -1,5 +1,5 @@
 {
- "count": 271,
+ "count": 277,
  "fixtures": {
   "additive_meter_riff": {
    "notes": 64,
@@ -569,6 +569,42 @@
    "notes": 56,
    "provenance": "Toussaint (2005), Euclidean rhythms; original implementation",
    "sha256": "7d78d80c7198c9d777346304f43d5a6b36e2e00267d8a3dba0d0cf0605f6b892",
+   "version": 1
+  },
+  "ex_accent_shaping": {
+   "notes": 45,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "a57cdac49ddd4f61e0c73964cc9ed06865671a56f5f206b07a96cdbb5356f308",
+   "version": 1
+  },
+  "ex_articulation_contrast": {
+   "notes": 44,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "08f419ec3d89ccf8dfbfcbd13defa073aa50807f829a335f40db1116d75214fd",
+   "version": 1
+  },
+  "ex_cadence_ritardando": {
+   "notes": 43,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "d8201db7b299b94e1b338c2ade6a1313c1b021675920830a658072e21f792ad8",
+   "version": 1
+  },
+  "ex_ensemble_timing": {
+   "notes": 77,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "c471c773c8f0c90dc629fd78f1aaa1d5fb601f4eef7c38161e0191c084192f0b",
+   "version": 1
+  },
+  "ex_phrase_crescendo": {
+   "notes": 43,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "6d8e98c83b1252876c6c1a033ddd07f4af46429d391d643b384421be3a045e4f",
+   "version": 1
+  },
+  "ex_rubato_compensation": {
+   "notes": 44,
+   "provenance": "rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation",
+   "sha256": "900d63551de08b135024a92bfa3189a98a093e742b6fa039b5dab1906721e8bd",
    "version": 1
   },
   "expect_controlled_surprise": {

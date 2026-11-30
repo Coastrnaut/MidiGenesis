@@ -33,6 +33,7 @@
 #include "midigenesis/generators/narrative_energy.h"
 #include "midigenesis/generators/orchestration_textures.h"
 #include "midigenesis/generators/instrument_idioms.h"
+#include "midigenesis/generators/expression_generation.h"
 
 namespace mg::gen {
 
@@ -837,6 +838,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     ne::registerNarrativeEnergyStrategies(r);          // MG-245
     ot::registerOrchestrationTextureStrategies(r);     // MG-246
     ii::registerInstrumentIdiomStrategies(r);          // MG-247
+    ex::registerExpressionStrategies(r);               // MG-248
 }
 
 }  // namespace mg::gen

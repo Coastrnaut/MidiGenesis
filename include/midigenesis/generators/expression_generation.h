@@ -1,0 +1,34 @@
+#pragma once
+// MG-248 expression generation: six seeded, bounded strategies that change only velocity, timing, duration and
+// articulation of a seeded base line by exact rules, preserving the note lifecycle (same pitches, order and count)
+// and the global duration (span start, bar lines and span end kept). Rule-based shaping in the spirit of performance
+// rule systems; original constants and implementation; no perceptual claim. Pure C++20, no Qt.
+// See specs/248-mg-248-expression-generation.
+#include <string>
+#include <vector>
+
+#include "midigenesis/generators/math.h"
+
+namespace mg::gen::ex {
+
+inline constexpr int kMinSpan = 12;      // high - low
+inline constexpr int kMaxSteps = 8192;   // half-beat steps per run
+
+// The legato half-beat base line every strategy draws first from its stream (notes of 1 or 2 half beats truncated at
+// bar ends, rank walk of -2..+2 reflected, velocity 80). Errors: expr.infeasible, expr.budget.
+Result<std::vector<Note>> baseLine(const StrategyInput& in, RandomStream& rng);
+// Cadence ritardando map x / 2 + x^2 / 2 on [0, 1].
+double ritardandoMap(double x);
+// Rubato map: (1 + r) x for x <= 1/2, (1 + r) / 2 + (1 - r)(x - 1/2) otherwise.
+double rubatoMap(double x, double r);
+// Metric weight of tick t: 3 bar line, 2 other strong beat, 1 other beat, 0 off the beat.
+int metricWeight(const Context& ctx, Tick t);
+
+// The notes strategy `id` renders from the stream the registered strategy receives (sorted by start, then pitch).
+// Errors: expr.infeasible, expr.budget, expr.unknown_strategy.
+Result<std::vector<Note>> expressionStrategy(const std::string& id, const StrategyInput& in, RandomStream& rng);
+
+// Appends the six MG-248 strategies (ex_*). Called at the end of registerBuiltinStrategies.
+void registerExpressionStrategies(GeneratorRegistry& r);
+
+}  // namespace mg::gen::ex
