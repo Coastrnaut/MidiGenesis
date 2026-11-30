@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7c66f2a9f3c2a8f9/build/windows-msvc-core
+    Start 204: governance.offline_probe_negative
+    Start 205: governance.evidence_map_negative
+    Start 203: governance.offline_probe_selftest
+    Start 206: governance.evidence_map
+1/4 Test #206: governance.evidence_map .............   Passed    0.15 sec
+2/4 Test #205: governance.evidence_map_negative ....   Passed    1.13 sec
+3/4 Test #203: governance.offline_probe_selftest ...   Passed    1.22 sec
+4/4 Test #204: governance.offline_probe_negative ...   Passed    3.97 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   3.99 sec

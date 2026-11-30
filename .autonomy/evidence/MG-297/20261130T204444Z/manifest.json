@@ -1,0 +1,137 @@
+﻿{
+    "schema":  "midigenesis.release-regression",
+    "version":  1,
+    "feature":  "MG-297",
+    "run_id":  "20261130T204444Z",
+    "source_revision":  "ba6d4006d8d91dd3319a99467e75e87d91634c7a",
+    "worktree_dirty":  false,
+    "kind":  "native-windows",
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.26300.0",
+                        "cmake":  "cmake version 4.4.0",
+                        "ctest":  "ctest version 4.4.0",
+                        "cpack":  "cpack version 4.4.0",
+                        "python":  "Python 3.12.10",
+                        "git":  "git version 2.55.0.windows.3",
+                        "powershell":  "5.1.26100.9818"
+                    },
+    "notes":  [
+                  "debug tests skipped by owner decision (Debug is built)",
+                  "package built and extracted in a temporary directory under build/release-regression (untracked), removed unless -KeepPackage",
+                  "MCP server is not shipped in the package; offline-smoke runs the Release build-tree server (origin recorded)",
+                  "evidence map mode: default"
+              ],
+    "steps":  [
+                  {
+                      "name":  "configure",
+                      "command":  "cmake --preset windows-msvc",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/configure.log",
+                      "log_sha256":  "0926b13478f79f3a4a234ac9e8445be701fe329e82e3514bafb1bed3170e010b",
+                      "duration_s":  17.74,
+                      "finished_utc":  "2026-11-30T20:45:02.5977886Z"
+                  },
+                  {
+                      "name":  "build-debug",
+                      "command":  "cmake --build --preset windows-msvc-debug -j 16",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/build-debug.log",
+                      "log_sha256":  "c9ba35c52b52ede25aa85f47b8855fc417926d9c71b70daa06c08fed5d4f4fc6",
+                      "duration_s":  324.35,
+                      "finished_utc":  "2026-11-30T20:50:26.9886182Z"
+                  },
+                  {
+                      "name":  "build-release",
+                      "command":  "cmake --build --preset windows-msvc-release -j 16",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/build-release.log",
+                      "log_sha256":  "45f4db50370fa84cef759cc5286190c510752b34cf2099c3dd55baeadc760fb1",
+                      "duration_s":  5.86,
+                      "finished_utc":  "2026-11-30T20:50:32.8791504Z"
+                  },
+                  {
+                      "name":  "test-release",
+                      "command":  "ctest --preset windows-msvc-release",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/test-release.log",
+                      "log_sha256":  "8a38b37b14eac9b093bf142432c68fbeffaa5823c1ee4cb33b9122fab5ff4fa9",
+                      "duration_s":  280.49,
+                      "finished_utc":  "2026-11-30T20:55:13.3850818Z"
+                  },
+                  {
+                      "name":  "core-configure",
+                      "command":  "cmake --preset windows-msvc-core",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/core-configure.log",
+                      "log_sha256":  "6137b6908c1921d27d7167692915984953ece12d2001d39b1dfe1f5f884b6bfe",
+                      "duration_s":  2.96,
+                      "finished_utc":  "2026-11-30T20:55:16.3624901Z"
+                  },
+                  {
+                      "name":  "core-build",
+                      "command":  "cmake --build --preset windows-msvc-core-debug -j 16",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/core-build.log",
+                      "log_sha256":  "14d150d7923dbe8066f1994c989dba3c607e743d069e79e5a2474e515cfb6e46",
+                      "duration_s":  222.43,
+                      "finished_utc":  "2026-11-30T20:58:58.8085719Z"
+                  },
+                  {
+                      "name":  "core-test",
+                      "command":  "ctest --preset windows-msvc-core-debug",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/core-test.log",
+                      "log_sha256":  "809b65cadbfb91c6d2f0b4b3b306e435f44bcbda368e8c0afc2fef6b65b5dd12",
+                      "duration_s":  295.14,
+                      "finished_utc":  "2026-11-30T21:03:53.9763798Z"
+                  },
+                  {
+                      "name":  "package",
+                      "command":  "cpack --config build/windows-msvc/CPackConfig.cmake -C Release -B \u003ctmp\u003e\\cpack",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/package.log",
+                      "log_sha256":  "a8a396f4b6639fab0f6a036f35d670dc6f22cb49bd73ce985eb9b3a89f871fe2",
+                      "duration_s":  3.69,
+                      "finished_utc":  "2026-11-30T21:03:57.6960599Z"
+                  },
+                  {
+                      "name":  "package-check",
+                      "command":  "python -I scripts/check_package.py --zip \u003ctmp\u003e\\cpack\\MidiGenesis-0.1.0-win64.zip --manifest .autonomy/evidence/MG-297/20261130T204444Z/package-manifest.json --launch",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/package-check.log",
+                      "log_sha256":  "6a57b467894172cdff69858840fd3b229c837fad364a9b7398e7734b2fa37758",
+                      "duration_s":  1.51,
+                      "finished_utc":  "2026-11-30T21:03:59.2348247Z"
+                  },
+                  {
+                      "name":  "offline-smoke",
+                      "command":  "python -I scripts/offline_probe.py smoke --package-zip \u003ctmp\u003e\\cpack\\MidiGenesis-0.1.0-win64.zip --mcp build/windows-msvc/Release/midigenesis_mcp.exe --qt-bin C:/Qt/6.11.1/msvc2022_64/bin --out .autonomy/evidence/MG-297/20261130T204444Z/offline-smoke.json",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/offline-smoke.log",
+                      "log_sha256":  "bdbf82dce0dfa9b49e34bcfdadc72ca04f65c54c5bd93a7a815d5284d11a11ec",
+                      "duration_s":  3.59,
+                      "finished_utc":  "2026-11-30T21:04:02.9164423Z"
+                  },
+                  {
+                      "name":  "evidence-map",
+                      "command":  "python -I scripts/evidence_map.py check --out .autonomy/evidence/MG-297/20261130T204444Z/evidence-map.json --md .autonomy/evidence/MG-297/20261130T204444Z/evidence-map.md",
+                      "status":  "passed",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-297/20261130T204444Z/evidence-map.log",
+                      "log_sha256":  "19592017dd93c2ae9b841861b12a0cbdbdf619d580272c6fea366fc8a790fe98",
+                      "duration_s":  0.17,
+                      "finished_utc":  "2026-11-30T21:04:03.0935362Z"
+                  }
+              ],
+    "verdict":  "clean"
+}
