@@ -329,7 +329,7 @@ Result<Json> parseStructuredReply(const std::string& text, bool constrained, con
 }
 
 StructuredResult requestStructured(ModelProvider& provider, StructuredRequest req, const Json& schema, const SemanticValidator& semantic,
-                                   const StructuredOptions& opts) {
+                                   const StructuredOptions& opts, const RepairHint& repairHint) {
     StructuredResult out;
     const int maxAttempts = std::clamp(opts.maxAttempts, 1, 4);
     out.constrained = provider.capabilities().structuredOutput;
@@ -369,7 +369,7 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
         if (r.stopReason == StopReason::MaxTokens || r.stopReason == StopReason::ContextWindowExceeded)
             return stop(FailureKind::MalformedResponse, "structured.truncated", "the reply was cut off (" + r.stopReasonRaw + "); it is not parsed");
         if (r.stopReason == StopReason::PauseTurn) return stop(FailureKind::MalformedResponse, "structured.incomplete", "the reply is incomplete (pause_turn)");
-        std::string reason;
+        std::string reason, hint;
         auto parsed = parseStructuredReply(r.text, out.constrained, opts);
         if (!parsed) reason = parsed.error().code + ": " + parsed.error().message;
         else {
@@ -384,6 +384,7 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
                 out.failure = {};
                 return out;
             }
+            if (repairHint) hint = clipUtf8(repairHint(v), 1600);
         }
         reason = clipUtf8(reason, 400);
         out.failures.push_back(reason);
@@ -391,12 +392,13 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
         if (attempt == maxAttempts) break;
         // Bounded repair: the rejected reply (excerpt) and the reason; the conversation ends with a user turn.
         req.turns.push_back({"assistant", r.text.empty() ? std::string("(empty reply)") : clipUtf8(r.text, opts.repairExcerptChars)});
-        req.turns.push_back({"user", "Your previous reply was rejected (" + reason + "). Reply again with ONE JSON value only that matches the schema and fixes this; no prose."});
+        req.turns.push_back({"user", "Your previous reply was rejected (" + reason + ")." + (hint.empty() ? std::string() : " " + hint) +
+                                         " Reply again with ONE JSON value only that matches the schema and fixes this; no prose."});
     }
     return out;
 }
 
-Json planOutputSchema() {
+Json planOutputSchema(const std::string& prompt) {
     auto str = [] { Json j = Json::object(); j["type"] = "string"; return j; };
     auto num = [] { Json j = Json::object(); j["type"] = "number"; return j; };
     auto obj = [](JsonObject props, std::vector<std::string> required) {
@@ -426,7 +428,11 @@ Json planOutputSchema() {
     Json integer = Json::object();
     integer["type"] = "integer";
     Json section = obj({{"label", str()}, {"type", str()}, {"bars", integer}, {"energy", num()}, {"harmony", str()}}, {"label", "bars", "energy"});
-    Json track = obj({{"role", role}, {"engine", str()}, {"instrument", str()}, {"notes", str()}}, {"role", "engine"});
+    JsonArray engineIds;
+    for (const auto& id : planEngineCatalog(prompt).allIds()) engineIds.push_back(Json(id));
+    Json engine = str();
+    engine["enum"] = Json(std::move(engineIds));
+    Json track = obj({{"role", role}, {"engine", engine}, {"instrument", str()}, {"notes", str()}}, {"role", "engine"});
     Json key = obj({{"tonic", tonic}, {"scale", str()}}, {"tonic", "scale"});
     return obj({{"title", str()},
                 {"genre", genre},
@@ -443,7 +449,8 @@ Json planOutputSchema() {
 
 Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::string& prompt, const StructuredOptions& opts, StructuredResult* report) {
     StructuredRequest req;
-    req.system = planSystemPrompt();
+    const EngineCatalog catalog = planEngineCatalog(prompt);
+    req.system = planSystemPrompt(prompt);
     req.turns = {{"user", prompt}};
     const int cap = provider.capabilities().maxOutputTokens;
     req.maxTokens = cap > 0 ? std::min(cap, 4096) : 4096;
@@ -452,7 +459,8 @@ Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::strin
         if (!p) return p.error().code + ": " + p.error().message;
         return std::nullopt;
     };
-    StructuredResult r = requestStructured(provider, std::move(req), planOutputSchema(), semantic, opts);
+    RepairHint hint = [&catalog](const Json& j) { return engineRepairHint(j, catalog); };
+    StructuredResult r = requestStructured(provider, std::move(req), planOutputSchema(prompt), semantic, opts, hint);
     if (report) *report = r;
     if (!r.ok) return Result<SongPlan>::fail(r.failure.code.empty() ? "structured.failed" : r.failure.code, r.failure.message);
     auto plan = planFromJson(r.value);

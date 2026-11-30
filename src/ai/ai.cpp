@@ -22,6 +22,20 @@ bool engineIdValid(const std::string& e) {
     if (e.rfind("llm:", 0) == 0 || e.rfind("neural:", 0) == 0) return true;
     return gen::GeneratorRegistry::builtin().contains(e);
 }
+std::string defaultStrategyFor(TrackRole r) {
+    switch (r) {
+        case TrackRole::Drums: return "drums_rock";
+        case TrackRole::Bass: return "bass_root_fifth";
+        case TrackRole::Piano: case TrackRole::Chords: return "comp_block";
+        case TrackRole::Pad: return "pad_voice_led";
+        case TrackRole::Strings: return "pad_voice_led";
+        case TrackRole::Arpeggio: return "arp_up";
+        case TrackRole::Guitar: return "comp_broken";
+        case TrackRole::Brass: return "comp_block";
+        case TrackRole::Winds: return "contour_arch";
+        default: return "contour_arch";
+    }
+}
 // Extract the first balanced JSON object from free text (models often wrap JSON in prose or code fences).
 std::optional<std::string> firstJsonObject(const std::string& s) {
     std::size_t start = s.find('{');
@@ -145,28 +159,121 @@ ProviderResponse MockProvider::complete(const std::string&, const std::string& u
     return {responses_[static_cast<std::size_t>(std::min<int>(calls_, static_cast<int>(responses_.size())) - 1)], "mock", true, ""};
 }
 
-std::string planSystemPrompt() {
+// ---------------- MG-173 amendment: engine catalogue ----------------
+const std::vector<std::string>& EngineCatalog::forRole(TrackRole r) const {
+    static const std::vector<std::string> none;
+    for (const auto& [role, ids] : roles)
+        if (role == r) return ids;
+    return none;
+}
+
+std::vector<std::string> EngineCatalog::allIds() const {
+    std::set<std::string> all;
+    for (const auto& entry : roles) all.insert(entry.second.begin(), entry.second.end());
+    return {all.begin(), all.end()};
+}
+
+EngineCatalog planEngineCatalog(const std::string& prompt) {
+    const auto& reg = gen::GeneratorRegistry::builtin();
+    EngineCatalog cat;
+    const ConstraintSet c = compilePrompt(prompt);
+    std::vector<gen::RoleSpec> genreRoles;
+    if (c.genre)
+        if (auto preset = gen::findPreset(*c.genre)) {
+            cat.genre = *c.genre;
+            genreRoles = preset.value().roles;
+        }
+    const auto registryList = reg.list();
+    for (int i = 0; i <= static_cast<int>(TrackRole::Other); ++i) {
+        const auto role = static_cast<TrackRole>(i);
+        std::vector<std::string> ids;
+        auto add = [&](const std::string& id) {
+            if (ids.size() >= kMaxEngineIdsPerRole || !reg.contains(id) || !reg.enabled(id)) return;
+            if (std::find(ids.begin(), ids.end(), id) == ids.end()) ids.push_back(id);
+        };
+        for (const auto& rs : genreRoles)
+            if (rs.role == role) add(rs.strategy);
+        for (const auto& preset : gen::genrePresets())
+            for (const auto& rs : preset.roles)
+                if (rs.role == role) add(rs.strategy);
+        add(defaultStrategyFor(role));
+        for (const auto& info : registryList)
+            if (std::find(info.roles.begin(), info.roles.end(), role) != info.roles.end()) add(info.id);
+        cat.roles.emplace_back(role, std::move(ids));
+    }
+    return cat;
+}
+
+namespace {
+std::string joinIds(const std::vector<std::string>& ids) {
+    std::string out;
+    for (const auto& id : ids) out += (out.empty() ? "" : ", ") + id;
+    return out;
+}
+std::string planSystemPromptFor(const EngineCatalog& cat) {
     std::string presets;
     for (const auto& p : gen::genrePresets()) presets += (presets.empty() ? "" : ", ") + p.id;
+    std::string engines;
+    for (const auto& [role, ids] : cat.roles) engines += "\n" + roleName(role) + ": " + joinIds(ids);
     return "You plan original music for a local MIDI composition engine. Reply with ONE JSON object only, no prose. Schema: "
            "{\"title\":string,\"genre\":one of [" + presets + "],\"tempo\":40-200,\"key\":{\"tonic\":0-11,\"scale\":\"major\"|\"minor\"|mode},"
            "\"meter\":[n,d],\"mood\":string,\"themes\":[string],\"sections\":[{\"label\":string,\"type\":string,\"bars\":1-512,\"energy\":0-1}],"
-           "\"tracks\":[{\"role\":drums|bass|piano|lead|pad|strings|arpeggio|guitar|winds|brass|chords,\"engine\":catalog strategy id}]}. "
-           "Never imitate named artists or reproduce existing songs.";
+           "\"tracks\":[{\"role\":drums|bass|piano|lead|pad|strings|arpeggio|guitar|winds|brass|chords,\"engine\":engine id}]}. "
+           "Each track's \"engine\" must be copied exactly from the list for its role below; any other id is rejected"
+           + (cat.genre.empty() ? std::string() : " (the first id of a role suits the " + cat.genre + " genre)") + "."
+           "\nAllowed engine ids by role:" + engines +
+           "\nNever imitate named artists or reproduce existing songs.";
+}
+}  // namespace
+
+std::string planSystemPrompt() { return planSystemPromptFor(planEngineCatalog()); }
+std::string planSystemPrompt(const std::string& prompt) { return planSystemPromptFor(planEngineCatalog(prompt)); }
+
+std::string engineRepairHint(const Json& plan, const EngineCatalog& catalog) {
+    if (!plan.isObject() || !plan["tracks"].isArray()) return {};
+    const auto allowed = catalog.allIds();
+    std::string out;
+    int named = 0;
+    const auto& tracks = plan["tracks"].asArray();
+    for (std::size_t i = 0; i < tracks.size() && i < 16 && named < 4; ++i) {
+        const Json& t = tracks[i];
+        const std::string engine = t["engine"].isString() ? t["engine"].asString() : std::string();
+        if (!engine.empty() && std::binary_search(allowed.begin(), allowed.end(), engine)) continue;
+        auto role = roleFromName(t["role"].isString() ? t["role"].asString() : std::string());
+        std::string shown = engine.substr(0, 64);
+        for (char& ch : shown)
+            if (!(std::isalnum(static_cast<unsigned char>(ch)) || ch == '_' || ch == ':' || ch == '-' || ch == '.')) ch = '?';
+        out += (out.empty() ? "" : " ") + std::string("Track ") + std::to_string(i) + (role ? " (" + roleName(role.value()) + ")" : std::string()) +
+               ": engine '" + shown + "' is not a valid engine id; use exactly one of: " +
+               joinIds(role ? catalog.forRole(role.value()) : allowed) + ".";
+        ++named;
+    }
+    return out;
 }
 
 Result<SongPlan> requestPlan(PlanProvider& provider, const std::string& prompt, int maxAttempts, RetryReport* report) {
     RetryReport local;
     RetryReport& rep = report ? *report : local;
-    std::string lastError;
+    const EngineCatalog catalog = planEngineCatalog(prompt);
+    const std::string system = planSystemPromptFor(catalog);
+    std::string lastError, lastHint;
     for (int a = 1; a <= std::max(1, maxAttempts); ++a) {
         rep.attempts = a;
         std::string user = prompt;
-        if (!lastError.empty()) user += "\n\nYour previous reply was rejected (" + lastError + "). Reply with valid JSON only.";
-        auto resp = provider.complete(planSystemPrompt(), user);
+        if (!lastError.empty()) user += "\n\nYour previous reply was rejected (" + lastError + ")." + (lastHint.empty() ? "" : " " + lastHint) + " Reply with valid JSON only.";
+        auto resp = provider.complete(system, user);
+        lastHint.clear();
         if (!resp.ok) { lastError = "provider error: " + resp.error; rep.failures.push_back(lastError); continue; }
         auto plan = planFromText(resp.text);
-        if (!plan) { lastError = plan.error().message; rep.failures.push_back(lastError); continue; }
+        if (!plan) {
+            lastError = plan.error().message;
+            rep.failures.push_back(lastError);
+            if (auto obj = firstJsonObject(resp.text)) {
+                Json::Limits lim; lim.maxBytes = 256 * 1024; lim.maxDepth = 16;
+                if (auto j = Json::parse(*obj, lim)) lastHint = engineRepairHint(j.value(), catalog);
+            }
+            continue;
+        }
         SongPlan p = plan.value();
         p.provenance = provider.isMock() ? "mock" : "llm:" + resp.model + "@" + provider.name();
         return p;
@@ -249,22 +356,6 @@ ConstraintSet compilePrompt(const std::string& prompt) {
 }
 
 // ---------------- MG-065 ----------------
-namespace {
-std::string defaultStrategyFor(TrackRole r) {
-    switch (r) {
-        case TrackRole::Drums: return "drums_rock";
-        case TrackRole::Bass: return "bass_root_fifth";
-        case TrackRole::Piano: case TrackRole::Chords: return "comp_block";
-        case TrackRole::Pad: return "pad_voice_led";
-        case TrackRole::Strings: return "pad_voice_led";
-        case TrackRole::Arpeggio: return "arp_up";
-        case TrackRole::Guitar: return "comp_broken";
-        case TrackRole::Brass: return "comp_block";
-        case TrackRole::Winds: return "contour_arch";
-        default: return "contour_arch";
-    }
-}
-}  // namespace
 
 Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed) {
     std::string genre = c.genre.value_or("progressive_trance");

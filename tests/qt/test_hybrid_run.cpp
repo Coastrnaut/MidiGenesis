@@ -67,6 +67,8 @@ private slots:
     void fixedBriefsAreStable();
     void acceptedPlanIsRecordedAndRoundTrips();
     void invalidPlanIsRepairedThenFallsBackOffline();
+    void inventedEngineIsRepairedOverLoopback();
+    void alwaysInventedEngineFallsBackOffline();
     void unlistedModelIsBlockedWithoutChatRequest();
     void nonLoopbackEndpointIsRefusedBeforeAnyRequest();
     void parserRejectsForeignDocuments();
@@ -167,6 +169,48 @@ void TestHybridRun::invalidPlanIsRepairedThenFallsBackOffline() {
     QVERIFY(!run.llm.accepted);
     QVERIFY(run.llm.planSource.startsWith("algorithmic"));
     QCOMPARE(run.llm.midiSha256, run.baseline.midiSha256);  // the fallback is the same offline plan and seed
+    QCOMPARE(srv.requests.size(), 3);
+}
+
+// MG-173 amendment: the request lists the valid engine ids, and a reply with an invented id gets a repair turn
+// naming the id and the valid ids for its role, so one repair can succeed (protocol test; mock replies only).
+void TestHybridRun::inventedEngineIsRepairedOverLoopback() {
+    QString invented = QString::fromLatin1(kGoodPlan);
+    invented.replace(R"({"role":"lead","engine":"contour_wave"})", R"({"role":"lead","engine":"gentle_piano"})");
+    QVERIFY(invented != QString::fromLatin1(kGoodPlan));
+    MockHttpServer srv;
+    srv.script = {models({"test-model"}), chat(invented), chat(kGoodPlan)};
+    QTemporaryDir root;
+    auto r = mghybrid::runHybrid(configFor(srv), root.path());
+    QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
+    const auto& run = r.value().evidence.runs.at(0);
+    QCOMPARE(run.outcome, QString("accepted"));
+    QCOMPARE(run.attempts, 2);
+    QVERIFY(run.repairNeeded);
+    QCOMPARE(run.attemptFailures.size(), 1);
+    QVERIFY2(run.attemptFailures[0].contains("/tracks/2/engine"), qPrintable(run.attemptFailures[0]));
+    QVERIFY(run.llm.accepted);
+    QCOMPARE(srv.requests.size(), 3);
+    QVERIFY(srv.requests[1].contains("Allowed engine ids by role:"));
+    QVERIFY(srv.requests[1].contains("contour_wave"));
+    QVERIFY(!srv.requests[1].contains("gentle_piano"));
+    QVERIFY(srv.requests[2].contains("engine 'gentle_piano' is not a valid engine id; use exactly one of:"));
+}
+
+void TestHybridRun::alwaysInventedEngineFallsBackOffline() {
+    QString invented = QString::fromLatin1(kGoodPlan);
+    invented.replace(R"("engine":"drums_rock")", R"("engine":"synthwave_pulse_kick")");
+    MockHttpServer srv;
+    srv.script = {models({"test-model"}), chat(invented), chat(invented)};
+    QTemporaryDir root;
+    auto r = mghybrid::runHybrid(configFor(srv), root.path());
+    QVERIFY(r.ok());
+    const auto& run = r.value().evidence.runs.at(0);
+    QCOMPARE(run.outcome, QString("fallback"));
+    QCOMPARE(run.attempts, 2);
+    QCOMPARE(run.attemptFailures.size(), 2);
+    QVERIFY(run.llm.planSource.startsWith("algorithmic"));
+    QCOMPARE(run.llm.midiSha256, run.baseline.midiSha256);
     QCOMPARE(srv.requests.size(), 3);
 }
 
