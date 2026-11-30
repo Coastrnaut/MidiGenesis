@@ -1,14 +1,22 @@
-# Visual bridge and audiovisual export (MG-130, MG-131)
+# Visual bridge and audiovisual export (MG-130, MG-131, MG-296)
 
-MidiGenesis can export MIDI-derived timing and energy metadata for an external visualizer, and an optional
-local audiovisual package (MIDI + WAV + visual metadata + manifest). Everything is offline, Qt-free
-(`mg_core`) and has no external repository dependency.
+MidiGenesis can export MIDI-derived timing and energy metadata for an external visualizer, an optional
+local audiovisual package (MIDI + WAV + visual metadata + manifest) and, since MG-296, a versioned per-frame
+visualiser feed. Export is offline, Qt-free (`mg_core`) and has no external repository dependency.
 
-> **Integration status.** No real VisualCore, projectM or video-encoder integration has been run. Neither
-> VisualCore nor projectM is installed on the development host, nothing is downloaded, and no video is
-> encoded. The interchange has been consumed only by the bundled sample adapter
-> (`tests/oracles/visual_adapter.py`). The export manifest records this as
-> `"integrations": {"visualcore": "not_performed", "projectm": "not_performed"}` and `"video": {"encoded": false}`.
+> **Integration status.**
+> - **projectM: observed (MG-296, opt-in).** A locally installed libprojectM 4.1.8 (built by the owner's
+>   environment from the official source release, LGPL-2.1, outside the repository) was loaded at runtime by
+>   `midigenesis_visualhost`, fed the rendered audio of a generated piece through the visual feed, and rendered
+>   offscreen; frame counts, timings and checksums are recorded in `.autonomy/evidence/MG-130/real-projectm/` and
+>   `.autonomy/evidence/MG-296/`. This is an observed integration fact only; no claim about visual quality.
+> - **VisualCore: not performed.** VisualCore is not available on the development host.
+> - **Video: not encoded.** No video encoder is bundled or invoked.
+>
+> The `av_manifest.json` written by `exportAudiovisual` keeps `"integrations": {"visualcore": "not_performed",
+> "projectm": "not_performed"}`: it describes only what the package export itself did (format v1 is byte-stable).
+> The timestamp alignment test (`oracle.visual_feed_alignment`, default suite) and the observed projectM run
+> (CTest label `real-projectm`, opt-in) are separate results.
 
 ## API
 
@@ -66,16 +74,64 @@ unknown schema ids and versions, recomputes all times and the energy curve indep
 30 fps frame plan (section index, beat phase, energy), which is what a visualizer bridge would drive.
 CTest: `oracle.visual_fixture`, `oracle.visual_av`, `oracle.visual_av_delayed`.
 
-## How VisualCore or projectM could consume it (not implemented)
+## Visual feed `midigenesis.visual-feed`, version 1 (MG-296)
 
-- **projectM:** projectM reacts to PCM audio. A host app would feed `preview.wav` through the projectM PCM
-  input and use `visual_events.json` to drive preset changes at `sections[].startSeconds`, scale
-  beat-sensitivity by `beats[].energy`, and trigger transitions on `downbeat` beats. Playback clock = WAV sample
-  position divided by the sample rate.
-- **VisualCore:** an adapter would map `tracks[].onsets` to per-role event channels (drums to pulses, lead to
-  particles, etc.), `sections` to scene changes, and `energy` to a global intensity parameter.
+`midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]` writes the MG-131 package and then
+`visual_feed.json` next to it (API: `exportVisualFeed(avDir, fps)` in `include/midigenesis/export/visual_feed.h`).
+The feed never overwrites an existing file and is not listed in `av_manifest.json`; instead it records the
+SHA-256 of `preview.wav` and `visual_events.json`, so a changed file is detected (`verifyVisualFeedFiles`).
 
-Both need to be validated against the real projects before any compatibility claim is made.
+| Field | Content |
+|---|---|
+| `schema`, `version` | `"midigenesis.visual-feed"`, `1`; consumers refuse other values. |
+| `fps` | 1..240 (default 30). |
+| `audio` | `file`, `sha256`, `sampleRate` (8000..192000), `channels` (1..2), `samples` (per channel). |
+| `events` | `file`, `sha256`, `schema`, `version` of the visual events document. |
+| `frames` | smallest F with `start(F) >= samples`. |
+| `frameClock` | `start(f) = floor(f * sampleRate / fps)`; frame f covers samples `[start(f), min(start(f + 1), samples))`. |
+| `cueRule` | `sample = round(seconds * sampleRate)` (half away from zero, clamped to the audio) - the MG-131 alignment rule; `frame = floor(((sample + 1) * fps - 1) / sampleRate)`, i.e. the frame whose range contains the sample. |
+| `sectionCues[]` | `index`, `label`, `type`, `tick`, `seconds`, `sample`, `frame`, `presetSlot`. |
+| `beatCues[]` | `index`, `tick`, `seconds`, `sample`, `frame`, `bar`, `beatInBar`, `downbeat`, `energy`. |
+
+All arithmetic is integer except the single rounding of `seconds * sampleRate`, so a consumer can re-derive every
+value exactly. **Timestamp alignment test:** `tests/oracles/visual_feed_oracle.py` (standard library only)
+re-derives all frame ranges from the WAV header and every cue from `visual_events.json`, checks the frames tile
+the audio exactly and that section cues equal the `av_manifest.json` alignment points, with zero tolerance
+(CTest `cli.av_package` + `oracle.visual_feed_alignment`). `core.visual_feed` covers the rules and negative cases.
+
+## projectM host (MG-296, optional)
+
+- **Driver (Qt-free core):** `driveProjectM(ProjectMApi, feed, pcm, options)` uses nine libprojectM 4.x C entry
+  points held in a function-pointer table. Per frame it submits exactly that frame's samples
+  (`projectm_pcm_add_float`), loads the section preset on its cue frame (`presets[k mod count]`, last cue in a frame
+  wins, presets locked so projectM never switches on its own), renders and calls a per-frame callback. The
+  instance is always destroyed.
+- **Runtime loader (service layer):** `mg::qt::ProjectMLibrary::load(absolutePath)` accepts only an absolute path
+  to a `.dll` PE image (validated before loading, so Windows never shows a "Bad Image" dialog; system error
+  dialogs are also suppressed while loading), loads it with `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
+  LOAD_LIBRARY_SEARCH_SYSTEM32` (never the current directory or PATH), resolves all entry points or names the
+  missing ones, and records the file SHA-256 and reported version. There is no link-time dependency.
+- **Host tool:** `midigenesis_visualhost probe --projectm ABS` and `midigenesis_visualhost render --projectm ABS
+  --package AV_DIR --report FILE.json [--preset-dir DIR] [--frames N] [--width W] [--height H] [--sample-every K]`.
+  It creates an OpenGL 3.3 core context on a never-shown window (libprojectM 4.1.8 renders into the default
+  framebuffer), initializes the GLEW runtime that libprojectM uses on Windows, renders, reads back every Kth
+  frame and the last, and writes a `midigenesis.projectm-run` v1 report (library path/SHA-256/version, GL strings,
+  frames, per-frame ms min/median/p95/max, sampled-frame SHA-256 and non-blank pixel counts, preset loads).
+  Pass = all requested frames rendered, at least one non-blank and at least two distinct sampled frames. Exit
+  codes: 2 usage/path, 3 load, 4 package, 5 graphics, 6 criteria not met. Not installed by the package.
+- **Opt-in test:** configure with `-DMIDIGENESIS_PROJECTM_LIBRARY=<absolute path to projectM-4.dll>` (and
+  optionally `-DMIDIGENESIS_PROJECTM_PRESETS=<dir of .milk files>`), then `ctest -L real-projectm`. Without the
+  option the tests are not registered; the default build and suite never need projectM or a graphics adapter
+  (stub libraries `projectm_stub*.dll` exercise the loader in `test_projectm_loader`).
+- **Acquisition (owner):** projectM is not downloaded by MidiGenesis. The verified host install is recorded in
+  `.autonomy/evidence/MG-296/third-party-acquisition.md` (official release v4.1.8 source, LGPL-2.1, plus the
+  official GLEW 2.3.1 Windows binaries); see `docs/licenses/dependencies.json`.
+
+## VisualCore (not performed)
+
+An adapter would map `tracks[].onsets` to per-role event channels (drums to pulses, lead to particles, etc.),
+`sections` / `sectionCues` to scene changes, and `energy` to a global intensity parameter. VisualCore is not
+available on the development host, so no compatibility claim is made.
 
 ## Research note: fractal-animation bridge (design only)
 
