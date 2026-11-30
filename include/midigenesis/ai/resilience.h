@@ -1,0 +1,78 @@
+#pragma once
+// Provider resilience (MG-177). Pure C++20 in the composition core (no Qt, no network): typed failure advice,
+// context-exhaustion detection, HTTP error classification for OpenAI-compatible servers, deterministic bounded
+// backoff (used by the single MG-176 budget loop, so every retry is budget-checked and recorded) and a fallback
+// that is local-only and always visible. Facts behind the defaults were verified on 2026-11-30
+// (specs/177-mg-177-provider-resilience/research.md).
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::ai {
+
+// ---------------- retry policy and backoff ----------------
+struct RetryPolicy {
+    std::vector<FailureKind> retryOn{FailureKind::RateLimited, FailureKind::Overloaded, FailureKind::ServerError, FailureKind::Timeout,
+                                     FailureKind::Network};
+    int maxRetries = 2;          // 0..5
+    int baseDelayMs = 500;       // 0..60 000
+    int maxDelayMs = 8000;       // >= baseDelayMs, <= 3 600 000
+    double jitter = 0.2;         // 0..1: the delay is scaled by a factor in [1 - jitter, 1]
+    std::uint64_t seed = 0x4D47; // deterministic jitter (no security meaning)
+    int maxRetryWaitMs = 60000;  // total retry waiting per call (0..3 600 000); a wait that would exceed it is not taken
+};
+RetryPolicy resilientRetryPolicy();                                 // the defaults above (documented SDK range 0.5-8 s)
+RetryPolicy rateLimitOnlyPolicy(int maxRetries, int maxRetryWaitMs);  // MG-176 behaviour: 429 only, fixed 1 s without retry-after
+Result<bool> validateRetryPolicy(const RetryPolicy& p);              // retry.invalid_policy
+// Delay for retry n (0-based) without a retry-after: floor(min(cap, base * 2^n) * (1 - jitter * u_n)),
+// u_n = (splitmix64(seed + n) >> 11) / 2^53.
+std::int64_t backoffDelayMs(const RetryPolicy& p, int retryIndex);
+
+struct RetryDecision {
+    bool retry = false;
+    std::int64_t waitMs = 0;
+    std::string note;  // appended to the failure message when not retried (empty when the kind is simply not retryable)
+};
+// retriesSoFar: retries already made for this call; waitedMs: retry waits already spent in this call (the total may
+// not exceed maxRetryWaitMs). A provider's retry-after wins over backoff; retryable=false (e.g. x-should-retry:
+// false) and spend limits are never retried.
+RetryDecision decideRetry(const RetryPolicy& p, const ProviderFailure& f, int retriesSoFar, std::int64_t waitedMs = 0);
+
+// ---------------- typed failures ----------------
+struct FailureAdvice {
+    std::string title;
+    std::string remediation;  // short, actionable; never contains keys or prompt text
+    bool retryable = false;
+    bool userAction = false;  // the user must change something (key, permission, limits, request size, provider choice)
+};
+FailureAdvice adviseFailure(const ProviderFailure& f);
+
+// Keyword heuristic over a provider error message ("too long", "context length", "context window", "maximum context",
+// "too many tokens"); documented as a heuristic because providers word this differently.
+bool looksLikeContextExhaustion(std::string_view message);
+// A successful-looking response the model stopped because its context window filled up becomes a typed
+// context_exhausted failure (usage kept so the budget ledger still charges it).
+StructuredResponse normalizeResponse(StructuredResponse r);
+// Classification of an HTTP error from status and the conventional error object {"error":{"message","type","code"}}.
+ProviderFailure classifyHttpError(int status, std::string_view type, std::string_view code, std::string_view message, int retryAfterMs,
+                                  std::optional<bool> shouldRetry);
+
+// ---------------- fallback ----------------
+struct FallbackNotice {
+    bool usedFallback = false;
+    std::string primaryProvider;
+    std::string fallbackProvider;
+    ProviderFailure primaryFailure;
+    std::string text;  // human-readable, shown with the result
+};
+// Sends to `primary`; on failure (other than cancellation) asks `fallback`, which must not be remote: a remote
+// fallback is refused before anything is sent (no silent remote fallback). The notice says what happened.
+StructuredResponse sendWithVisibleFallback(ModelProvider& primary, ModelProvider* fallback, const StructuredRequest& req,
+                                           FallbackNotice* notice = nullptr);
+
+}  // namespace mg::ai

@@ -8,4 +8,6 @@ mg_apply_flags(mg_qtsupport)
 # MG-169: Windows Credential Manager (CredReadW/CredWriteW/CredDeleteW) lives in Advapi32.
 if(WIN32)
     target_link_libraries(mg_qtsupport PRIVATE Advapi32)
+    # MG-180: Windows data protection (CryptProtectData/CryptUnprotectData) for encrypted session audits.
+    target_link_libraries(mg_qtsupport PRIVATE Crypt32)
 endif()

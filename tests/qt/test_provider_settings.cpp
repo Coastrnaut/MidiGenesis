@@ -63,6 +63,7 @@ private slots:
     void workspaceHeaderOnlyWhenConfigured();
     void invalidWorkspaceRefusedBeforeConnection();
     void noHardcodedModelIdInProductSources();
+    void localModelSettingsForLargeModels();
 };
 
 void TestProviderSettings::defaultsAreOffline() {
@@ -424,6 +425,70 @@ void TestProviderSettings::noHardcodedModelIdInProductSources() {
     }
     QVERIFY(scanned > 50);
     QVERIFY2(hits.isEmpty(), qPrintable(hits.join(", ")));
+}
+
+// MG-172 x MG-178 integration: the large-local-model settings persist, survive migration (contextTokens is a
+// schema key, not a secret), reach the adapter configuration and refuse oversized requests before sending.
+void TestProviderSettings::localModelSettingsForLargeModels() {
+    QTemporaryDir d;
+    const QString path = d.filePath("local.ini");
+    ProviderSettings p;
+    p.provider = ProviderChoice::LocalCompatible;
+    p.localModel = "local-model";
+    p.localEndpoint = "http://127.0.0.1:1234/v1";
+    p.limits = {1000, 60, 0};
+    p.local = {32768, 600, false, true};
+    QVERIFY(validateLocalModelSettings(p.local, 1000).ok());
+    QCOMPARE(validateLocalModelSettings({500, 0, true, true}, 1000).error().code, std::string("local.context"));
+    QCOMPARE(validateLocalModelSettings({0, 901, true, true}, 1000).error().code, std::string("local.timeout"));
+    QCOMPARE(kMaxLocalTimeoutSeconds * 1000, kMaxCompatibleTimeoutMs);
+    {
+        QSettings s(path, QSettings::IniFormat);
+        saveProviderSettings(s, p);
+        const auto rep = migrateProviderSettings(s, nullptr, "unused");
+        QCOMPARE(rep.secretsErased, 0);  // providers/local/contextTokens is never mistaken for a secret
+    }
+    {
+        QSettings s(path, QSettings::IniFormat);
+        const auto q = loadProviderSettings(s);
+        QCOMPARE(q.local.contextTokens, 32768);
+        QCOMPARE(q.local.timeoutSeconds, 600);
+        QVERIFY(!q.local.supportsTools);
+        QVERIFY(q.local.supportsStructuredOutput);
+        QVERIFY(!capabilitiesFor(q).toolUse);
+        QVERIFY(capabilitiesFor(q).structuredOutput);
+        NetworkSettings net;
+        net.mode = NetworkMode::LocalOnly;
+        int tokenReads = 0;
+        const auto c = localConfigFrom(q, net, {}, [&tokenReads] { ++tokenReads; return std::optional<QString>(); });
+        QCOMPARE(c.timeoutMs, 600000);  // local override beyond the general 600 s limit
+        QCOMPARE(c.contextTokens, 32768);
+        QVERIFY(!c.supportsTools);
+        QVERIFY(c.supportsStructuredOutput);
+        QVERIFY(c.apiToken);
+        QCOMPARE(tokenReads, 0);  // read on demand only
+    }
+    {  // an inconsistent stored value loads as the defaults
+        QSettings s(path, QSettings::IniFormat);
+        s.setValue("providers/local/contextTokens", 10);
+        QCOMPARE(loadProviderSettings(s).local.contextTokens, 0);
+        QVERIFY(loadProviderSettings(s).local.supportsTools);  // the whole group falls back
+    }
+    // The configured context length refuses an oversized request before any connection.
+    MockHttpServer srv;
+    p.localEndpoint = srv.url("/v1");
+    p.local = {1200, 0, true, true};
+    NetworkSettings net;
+    net.mode = NetworkMode::LocalOnly;
+    OpenAiCompatibleProvider prov(localConfigFrom(p, net, {}));
+    StructuredRequest req;
+    req.turns = {{"user", std::string(4000, 'a')}};
+    req.maxTokens = 1000;
+    const auto r = prov.send(req);
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
+    QTest::qWait(50);
+    QCOMPARE(srv.connections, 0);
 }
 
 QTEST_GUILESS_MAIN(TestProviderSettings)

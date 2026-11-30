@@ -1,0 +1,52 @@
+# MG-178 follow-up red phase (lead observation of a real LM Studio reasoning model): tests written before reasoningTokens / chatModels / response.truncated exist
+# source revision: e261570bd14f524ff9adf697e5ab69c8ca2cbfe9 (+ uncommitted test changes)
+# command: cmake --build --preset windows-msvc-debug --target test_local_compatible test_resilience -j 16
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\adversarial_worker.exe
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\mock_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\Debug\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  1>Automatic MOC and UIC for target test_local_compatible
+  test_local_compatible.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\qt\test_local_compatible.cpp(117,5): error C2039: 'chatModels': is not a member of 'mg::qt::ModelListResult' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\tests\test_local_compatible.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\include\midigenesis\qt\localserver.h(38,8):
+      see declaration of 'mg::qt::ModelListResult'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\qt\test_local_compatible.cpp(118,5): error C2039: 'entries': is not a member of 'mg::qt::ModelListResult' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\tests\test_local_compatible.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\include\midigenesis\qt\localserver.h(38,8):
+      see declaration of 'mg::qt::ModelListResult'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\qt\test_local_compatible.cpp(119,5): error C2039: 'entries': is not a member of 'mg::qt::ModelListResult' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\tests\test_local_compatible.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\include\midigenesis\qt\localserver.h(38,8):
+      see declaration of 'mg::qt::ModelListResult'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\qt\test_local_compatible.cpp(120,5): error C2039: 'entries': is not a member of 'mg::qt::ModelListResult' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\tests\test_local_compatible.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\include\midigenesis\qt\localserver.h(38,8):
+      see declaration of 'mg::qt::ModelListResult'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\qt\test_local_compatible.cpp(121,5): error C2039: 'entries': is not a member of 'mg::qt::ModelListResult' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\tests\test_local_compatible.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\include\midigenesis\qt\localserver.h(38,8):
+      see declaration of 'mg::qt::ModelListResult'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\qt\test_local_compatible.cpp(122,5): error C2039: 'entries': is not a member of 'mg::qt::ModelListResult' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\tests\test_local_compatible.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\include\midigenesis\qt\localserver.h(38,8):
+      see declaration of 'mg::qt::ModelListResult'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\qt\test_local_compatible.cpp(132,5): error C2039: 'reasoningTokens': is not a member of 'mg::ai::TokenUsage' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\tests\test_local_compatible.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\include\midigenesis\ai\provider.h(65,8):
+      see declaration of 'mg::ai::TokenUsage'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\tests\qt\test_local_compatible.cpp(143,5): error C2039: 'reasoningTokens': is not a member of 'mg::ai::BudgetTotals' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\build\windows-msvc\tests\test_local_compatible.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ac791e2eca985c433\include\midigenesis\ai\budget.h(112,8):
+      see declaration of 'mg::ai::BudgetTotals'
+  
+
+exit code: 1
