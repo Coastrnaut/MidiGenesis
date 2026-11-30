@@ -1,0 +1,135 @@
+// Private helpers shared by the MG-206..MG-209 specialist roles. See specialist_util.h.
+#include "specialist_util.h"
+
+#include <algorithm>
+#include <cctype>
+
+#include "midigenesis/mgl/semantic.h"
+#include "midigenesis/orchestration/state.h"
+
+namespace mg::orch::detail {
+
+std::string lower(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return s;
+}
+
+int barOf(const Composition& c, Tick t) { return c.timeMap.tickToBar(t).bar + 1; }
+
+const Section* sectionAtBar(const Composition& c, int bar0) {
+    for (const auto& s : c.sections)
+        if (bar0 >= s.startBar && bar0 < s.startBar + s.bars) return &s;
+    return nullptr;
+}
+
+const Section* sectionByLabel(const Composition& c, const std::string& label) {
+    for (const auto& s : c.sections)
+        if (s.label == label) return &s;
+    return nullptr;
+}
+
+const Track* trackByName(const Composition& c, const std::string& name) {
+    for (const auto& t : c.tracks)
+        if (t.name == name) return &t;
+    return nullptr;
+}
+
+std::vector<PlanSection> planSections(const mgl::Document& d) {
+    std::vector<PlanSection> out;
+    int bar = 1;
+    for (const auto& s : d.sections) {
+        out.push_back({s.name, bar, s.bars});
+        bar += s.bars;
+    }
+    return out;
+}
+
+const mgl::TrackStmt* planTrack(const mgl::Document& d, const std::string& name) {
+    for (const auto& t : d.tracks)
+        if (t.name == name) return &t;
+    return nullptr;
+}
+
+std::optional<std::string> engineIn(const mgl::TrackStmt& t, const std::string& section) {
+    if (!t.sections.empty() && std::find(t.sections.begin(), t.sections.end(), section) == t.sections.end()) return std::nullopt;
+    for (const auto& o : t.overrides)
+        if (o.section == section) {
+            if (o.mute) return std::nullopt;
+            if (o.engine) return *o.engine;
+        }
+    return t.engine.value_or("");
+}
+
+std::optional<std::pair<int, int>> planRegister(const mgl::TrackStmt& t) {
+    if (!t.registerLow || !t.registerHigh) return std::nullopt;
+    auto lo = mgl::pitchToMidi(*t.registerLow);
+    auto hi = mgl::pitchToMidi(*t.registerHigh);
+    if (!lo.ok() || !hi.ok()) return std::nullopt;
+    return std::make_pair(lo.value(), hi.value());
+}
+
+DryRun dryRun(const mgl::Project& base, mgl::Transaction tx) {
+    DryRun out;
+    out.project = base;
+    tx.baseRevision = mgl::revisionOf(base);
+    auto rec = mgl::applyTransaction(out.project, tx);
+    if (!rec.ok) {
+        out.failure = "MGL refused the transaction";
+        if (!rec.diagnostics.empty()) out.failure += ": [" + rec.diagnostics.front().code + "] " + rec.diagnostics.front().message;
+        return out;
+    }
+    out.locks = lockViolations(base.score, out.project.score);
+    if (!out.locks.empty()) {
+        out.failure = "the dry run would alter locked material (" + out.locks.front() + ")";
+        return out;
+    }
+    out.ok = true;
+    return out;
+}
+
+std::string providerCommentary(const RoleContext& ctx, const std::string& roleTitle, const Json& brief, Provenance& prov) {
+    if (!ctx.provider) return {};
+    ai::StructuredRequest req;
+    req.model = ctx.model;
+    req.system = "You are the " + roleTitle +
+                 " role of an offline-first MIDI composition tool. Write a short commentary (at most 600 characters) on the findings given as "
+                 "JSON. Answer with one JSON object only: {\"commentary\": string}. Do not mention artists or existing songs.";
+    req.turns = {{"user", brief.dump()}};
+    Json schema = Json::object();
+    schema["type"] = "object";
+    Json props = Json::object();
+    Json cs = Json::object();
+    cs["type"] = "string";
+    cs["maxLength"] = 600;
+    props["commentary"] = cs;
+    schema["properties"] = props;
+    Json reqd = Json::array();
+    reqd.push("commentary");
+    schema["required"] = reqd;
+    schema["additionalProperties"] = false;
+    req.outputSchema = schema;
+    req.maxTokens = std::min(ctx.budget.maxOutputTokens, 400);
+    const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, prov);
+    std::string why, text;
+    if (!ans.ok) {
+        why = ans.failure;
+    } else {
+        const Json& t = ans.data["commentary"];
+        const std::string s = t.isString() ? t.asString() : std::string();
+        const std::string l = lower(s);
+        if (s.empty() || s.size() > 600 || !mgl::isValidUtf8(s) ||
+            std::any_of(s.begin(), s.end(), [](char ch) { return static_cast<unsigned char>(ch) < 0x20 && ch != '\n'; }))
+            why = "invalid commentary";
+        else if (l.find("in the style of") != std::string::npos || l.find("sounds like") != std::string::npos)
+            why = "commentary references an artist or song";
+        else
+            text = s;
+    }
+    if (!why.empty()) {
+        prov.source = ProvenanceSource::Offline;
+        prov.fallbackReason = why;
+    }
+    return text;
+}
+
+}  // namespace mg::orch::detail

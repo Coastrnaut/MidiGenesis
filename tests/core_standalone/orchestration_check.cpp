@@ -6,8 +6,12 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/bass_specialist.h"
+#include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/melody_specialist.h"
+#include "midigenesis/orchestration/percussion_specialist.h"
+#include "midigenesis/orchestration/rhythm_specialist.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/theorist.h"
 
@@ -115,6 +119,82 @@ int main() {
         auto rev = orch::reviseTheme(hooks.candidates.front().notes, rc, req);
         CHECK(rev.ok());
         for (const auto& m : rev.candidates) CHECK(orch::headPreserved(hooks.candidates.front().notes, m.notes, 2));
+    }
+
+    // MG-206: the harmony specialist links every chord to its bar; a candidate keeps locks and stages
+    {
+        auto fresh = orch::CompositionState::create(p);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        const auto review = orch::reviewHarmonyPlan(*snap);
+        CHECK(review.chords.size() == snap->project.score.chords.size());
+        for (const auto& h : review.chords) CHECK(h.chord == snap->project.score.chords[h.index].symbol);
+        CHECK(orch::voicingProblem({48, 52, 55}, 0, {0, 4, 7}).empty());
+        CHECK(!orch::voicingProblem({48, 53, 55}, 0, {0, 4, 7}).empty());
+        auto plan = orch::planProgressions(*snap, {});
+        CHECK(plan.ok() && !plan.candidates.empty());
+        auto staged = fresh.state->stage(orch::harmonyProposal(*snap, plan.candidates.front()));
+        CHECK(staged.ok());
+        CHECK(fresh.state->approve({staged.pending->id, staged.pending->baseRevision, "user"}).ok());
+    }
+
+    // MG-207: the rhythm specialist's 6/8 grid weights; a distinct candidate stages
+    {
+        CHECK((orch::metricGrid(6, 8, 96).weights == std::vector<int>{4, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0}));
+        auto fresh = orch::CompositionState::create(p);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        CHECK(!orch::reviewRhythm(*snap).profiles.empty());
+        orch::RhythmRequest req;
+        req.track = "MEL";
+        req.section = "A";
+        req.candidates = 2;
+        req.strategies = {"rg_additive_grouping", "rg_hocket", "rg_complementary"};
+        auto res = orch::proposeRhythms(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty());
+        auto staged = fresh.state->stage(orch::rhythmProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-208: the bass specialist reviews BASS against harmony; a candidate stays in register and stages
+    {
+        auto fresh = orch::CompositionState::create(p);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        const auto review = orch::analyseBass(*snap);
+        CHECK(review.error.empty() && review.bassTrack == "BASS");
+        orch::BassRequest req;
+        req.section = "A";
+        req.candidates = 2;
+        auto res = orch::proposeBassLines(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty());
+        CHECK(res.candidates.front().measures.collisions == 0);
+        auto staged = fresh.state->stage(orch::bassProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-209: GM percussion keys; a drum part for a plan with drums is playable and stages
+    {
+        CHECK(orch::isGmPercussionKey(36) && !orch::isGmPercussionKey(82));
+        auto drumsPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | G }\n"
+                                            "TRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n");
+        CHECK(drumsPlan.ok());
+        mg::mgl::Project dp;
+        dp.plan = *drumsPlan.document;
+        auto dc = mg::mgl::compile(dp.plan);
+        CHECK(dc.ok());
+        dp.score = *dc.composition;
+        auto fresh = orch::CompositionState::create(dp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        CHECK(orch::analysePercussion(*snap).error.empty());
+        orch::PercRequest req;
+        req.section = "A";
+        req.candidates = 2;
+        auto res = orch::proposeGrooves(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty());
+        auto staged = fresh.state->stage(orch::percussionProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
     }
 
     std::printf("orchestration_check: OK\n");
