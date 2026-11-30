@@ -134,10 +134,92 @@ Tools never accept or return file-system paths:
 - Ids are valid only in the session that minted them: another session gets `mcp.workspace.unknown_*` errors for them, and the
   same file has different ids in different sessions. Limits: 8 sessions, 16 open projects and 32 candidates per session.
 - Lock enforcement is the transaction engine's: tests lock a track in the session's score (as the studio does) and show
-  `candidate.create` refused with `mgl.tx.locked_track`. Harmony `locks` written in a plan were not observed to make a
-  compiled project's chords refuse `revise_chord`; that behaviour belongs to the MGL transaction feature and is not relied on.
+  `candidate.create` refused with `mgl.tx.locked_track`. Plan harmony `locks` are enforced by the engine only where the harmony
+  is realized as chord events in the score (see the lock note under Harmony tools, MG-188); `harmony.apply` checks them itself.
 - Workspace failures are tool errors (`isError: true`, text `mcp.workspace.<code>: <message>`) and never include an absolute
   path. Candidates live only in memory and vanish when the session closes or the server exits.
+
+## Inspection tools (MG-186)
+
+Read-only views (side effect `read_only`; nothing in the session, project, candidate or on disk changes). Contract:
+`specs/186-mg-186-read-only-inspection-tools/contracts/inspection.md`.
+
+- Score views take `session_id` + `project_id` (opened with `workspace.open_project`; no implicit open → `mcp.inspect.not_open`)
+  and an optional `candidate_id` of that project (`mcp.inspect.candidate_mismatch` otherwise): `score.summary` (revision, key,
+  tempo, meter, PPQ, bars, counts, per-track role/channel/program/engine/notes/range/locks), `score.sections`, `score.notes`
+  (`track`, optional 1-based inclusive `from_bar`/`to_bar` by note start; id, ticks, bar, tick in bar, pitch, velocity, lock),
+  `score.harmony` (chord timeline, optional bar range) and `score.motifs` (score motifs plus plan themes). Capabilities
+  `score.read`, `workspace.session`.
+- Catalog views (capability `catalog.read`, no session): `engines.search` (registered strategies by case-insensitive `query`,
+  `category`, `role`) and `metrics.catalog` (by `family`, `kind`); both in registry order.
+- Paging contract for every list: arguments `offset` (default 0) and `limit` (notes 1..500, default 100; others 1..200, default
+  50), enforced by the input schema; results `offset`, `limit`, `total`, `next_offset` (`-1` at the end) and `items`.
+- Bounded context: free-text fields are cut to 512 bytes (ending in `...`) and every result is at most 256 KiB of compact JSON;
+  a larger result is refused with `mcp.inspect.too_large` instead of being truncated silently.
+
+## Generator tools (MG-187)
+
+Contract: `specs/187-mg-187-generator-tools/contracts/generator-tools.md`. Discovery is `engines.search` (MG-186).
+
+- `generator.describe` (read_only, `catalog.read`): catalog record of a strategy with every parameter's range, default and
+  meaning, and the method origin.
+- `generator.run` (read_only, `catalog.read`): runs any registered strategy over a stated context — `key` {`tonic`, `scale`}
+  (default C major), `meter` (default 4/4), `bpm` (default 120), `start_bar`, `bars` (1..64, default 8), `chords` (one per bar,
+  cycled; chord symbols such as `Dm7` or roman numerals in the key such as `ii7`; default the tonic triad), `low`/`high`
+  (defaults by role), `role`, required `seed`, and `params` (`[{name, value}]`, validated against the strategy). Returns `notes`
+  (at most 3 000) and `provenance`: tool, strategy, version, category, seed, substream (= strategy id), all parameters used
+  (defaults filled), method origin, context and the catalog fingerprint (SHA-256 of the canonical note list). Same inputs and
+  seed → identical result; with the catalog fixture context the fingerprint equals `docs/catalog/strategies.md`.
+- Convenience tools with a closed strategy list and a default: `generator.melody` (lead; `contour_arch`), `generator.bass`
+  (`bass_octave`), `generator.drums` (drums, percussion; `drums_four_on_floor`), `generator.chords` (chords, piano, pad,
+  strings; first `hp_*`), `generator.arpeggio` (`arp_up`). They behave exactly like `generator.run`.
+- `generator.apply` (candidate_write; `candidate.write`, `score.read`): `session_id`, `project_id`, optional `candidate_id`,
+  `base_revision`, `track`, `strategy`, `seed` and either `section` or `from_bar`/`to_bar`. It applies the MGL transaction
+  `adjust_track {engine}` + `regenerate_phrase {seed}` through `candidate.create`'s path, so locked tracks, sections and notes
+  and the base revision are enforced and the project and its file are unchanged. The track's plan parameters are kept (no
+  parameter overrides in this path); a region where a section override selects another engine is refused
+  (`mcp.generator.section_override`) so provenance always names the strategy used.
+- Errors: `registry.unknown|disabled|unknown_param|param_range`, `mcp.generator.duplicate_param|too_many_notes|region|
+  section_override`, `mcp.context.bad_tonic|unknown_scale|bad_chord|register` (with the JSON pointer of the argument).
+
+## Harmony tools (MG-188)
+
+Contract: `specs/188-mg-188-harmony-tools/contracts/harmony-tools.md`. Chord names follow the caller's tonic spelling
+(`F#` → sharps, `Gb` → flats; natural tonics use the theory library's default).
+
+- Read-only (`catalog.read`), deterministic from `seed` where random:
+  `harmony.progression` (style grammar `pop|classical|jazz|trance|ambient|modal`, `bars`, `bars_per_chord`, ending `cadence`,
+  `exception_rate`; steps with roman numeral, symbol, pitch classes, function; requested and formed cadence),
+  `harmony.cadence` (ending of type `authentic|half|plagal|deceptive`, reporting the type formed),
+  `harmony.modulation` (pivot through a common chord, preferring a pre-dominant in the new key, else direct; ends V7-I),
+  `harmony.substitute` (diatonic/borrowed/tritone rules on roman numerals; `locked` positions never change; every record names
+  its rule), `harmony.voicing` (minimal-movement voicings for 2..6 voice ranges; pitches, names, per-chord movement).
+- `harmony.apply` (candidate_write; `candidate.write`, `score.read`): `revisions` (bar over the expanded progression + 1..4
+  chords) of a named plan harmony become one MGL transaction of `revise_chord` operations (all or nothing, base revision checked)
+  stored as a candidate. Bars inside the harmony's plan `LOCK BAR(S)` ranges are refused by the tool
+  (`mcp.harmony.locked_bar`); chord events locked in the score are refused by the transaction engine (`mgl.tx.locked_chord`).
+- Lock note (observed in `test_mcp_harmony`): when a harmony is realized in the score, its compiled plan locks make the
+  transaction engine refuse `revise_chord` by itself; a named harmony that no section realizes compiles to no chord events, so
+  `candidate.create` with a raw `revise_chord` on its locked bar is accepted. `harmony.apply` refuses both cases.
+
+## Melody tools (MG-189)
+
+Contract: `specs/189-mg-189-melody-tools/contracts/melody-tools.md`.
+
+- Read-only (`catalog.read`), deterministic from the required `seed`, with the MG-187 context arguments (key, meter, tempo,
+  `start_bar`, `bars`, chords, `low`/`high`, default register 60..91): `melody.motif` (motif degrees/durations, placed notes, plus
+  `pitch_names` and `rhythm` usable as an MGL theme), `melody.phrase` (call and response, antecedent and consequent or question and
+  answer; span = 2 × `bars_each`), `melody.constrained` (`max_leap`, `end_pitch_class`, chord tones on strong beats, grid density,
+  search width), `melody.vary` (ornament, passing, neighbour, syncopation and octave amounts on a given line that must lie inside
+  the span and register) and `melody.counterpoint` (first species above a cantus of one note per bar, register default 48..84,
+  rule violations reported).
+- Exact spans and register: every note satisfies `span.start_tick <= start`, `end <= span.end_tick` and `low <= pitch <= high`.
+  Generator output is confined in one step — notes starting outside the span are dropped, notes running past its end shortened,
+  pitches outside the register moved by octaves when the register holds all twelve pitch classes (`high - low >= 11`) and
+  dropped otherwise — and the counts are returned in `adjustments` {`shortened`, `folded`, `dropped`}.
+- `melody.apply_motif` (candidate_write; `candidate.write`, `score.read`): replaces a plan theme's `motif` (pitch names or `r`)
+  and `rhythm` (fractions of a whole note) through an MGL `replace_motif` transaction; tracks that play the theme without an
+  engine are re-tiled, locked tracks and sections are refused, the base revision must match; the project and files are unchanged.
 
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 

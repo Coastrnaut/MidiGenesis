@@ -1,0 +1,634 @@
+﻿# MG-189 feature check (agent worktree; full gate is run by the lead after merge)
+# base revision: a2688716b33ed2417a5b828d182bc0bc73d818c3 + uncommitted MG-189 changes; 2026-11-30T11:52:49.1162252-05:00
+
+## configure windows-msvc
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (0.5s)
+-- Generating done (6.0s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a1868057dddcdd166/build/windows-msvc
+## exit=0 (configure windows-msvc)
+
+## build debug (/W4 /WX)
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\mock_worker.exe
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\sample_extension.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\adversarial_worker.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\Debug\mg_core.lib
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_metric_groove.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_groove.exe
+  test_metric_audio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_audio.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\metric_tool.exe
+  1>
+  test_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_export.exe
+  test_metric_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_catalog.exe
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_generators.exe
+  1>
+  1>
+  test_groove_algorithms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_groove_algorithms.exe
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_lab.exe
+  test_localization.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_localization.exe
+  test_metric_pitch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_pitch.exe
+  1>
+  test_harmonic_progressions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_harmonic_progressions.exe
+  1>
+  1>
+  1>
+  test_genre_profiles.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_genre_profiles.exe
+  test_metric_harmonic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_harmonic.exe
+  1>
+  test_integer_sequences.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_integer_sequences.exe
+  1>
+  1>
+  1>
+  1>
+  test_math.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_math.exe
+  test_metric_interval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_interval.exe
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\regression_tool.exe
+  1>
+  1>
+  test_metric_development.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_development.exe
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_ai.exe
+  1>
+  1>
+  1>
+  test_bass_interaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_bass_interaction.exe
+  test_diversity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_diversity.exe
+  test_canonic_forms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_canonic_forms.exe
+  test_arpeggio_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_arpeggio_extensions.exe
+  1>
+  1>
+  1>
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_audio_listening.exe
+  1>
+  1>
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_core_model.exe
+  test_counterpoint_expansion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_counterpoint_expansion.exe
+  test_graph_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_graph_composition.exe
+  1>
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\core_standalone_check.exe
+  1>
+  1>
+  test_dynamical_systems.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_dynamical_systems.exe
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_evolution.exe
+  1>
+  1>
+  1>
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\midigenesis.exe
+  1>
+  test_melodic_expectation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_melodic_expectation.exe
+  1>
+  1>
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_analysis.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_edit.exe
+  test_accompaniment_textures.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_accompaniment_textures.exe
+  1>
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\baseline_tool.exe
+  test_calibration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_calibration.exe
+  test_metric_voice.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_voice.exe
+  test_mgl_ast.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_ast.exe
+  1>
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_catalog.exe
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_campaign.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_metric_tension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_tension.exe
+  test_mgl_editor_support.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_editor_support.exe
+  1>
+  1>
+  1>
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\catalog_tool.exe
+  test_mgl_motif.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_motif.exe
+  test_arrangement_templates.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_arrangement_templates.exe
+  test_mgl_lexer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_lexer.exe
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\qt\Debug\mg_qtsupport.lib
+  1>
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\mgl_core_check.exe
+  test_metric_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_registry.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_mgl_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_harmony.exe
+  1>
+  1>
+  test_mgl_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_preview.exe
+  test_mgl_semantic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_semantic.exe
+  test_mgl_format.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_format.exe
+  1>
+  1>
+  test_mgl_time.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_time.exe
+  1>
+  test_mgl_schema.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_schema.exe
+  1>
+  test_metric_texture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_texture.exe
+  1>
+  1>
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\profile_tool.exe
+  test_mgl_corpus.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_corpus.exe
+  test_mgl_transaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_transaction.exe
+  1>
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_midi.exe
+  1>
+  test_motif_transforms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_motif_transforms.exe
+  1>
+  test_percussion_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_percussion_composition.exe
+  1>
+  1>
+  test_metric_expressive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_expressive.exe
+  test_phrase_architecture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_phrase_architecture.exe
+  test_mgl_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_arrangement.exe
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\gui\Debug\mg_gui.lib
+  test_mgl_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_cli.exe
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\bench_tool.exe
+  test_mgl_coverage.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_coverage.exe
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\Debug\mg_mcp.lib
+  test_project.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_project.exe
+  test_metric_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_rhythm.exe
+  1>
+  1>
+  test_provider_contract.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_provider_contract.exe
+  test_mgl_patch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_patch.exe
+  1>
+  1>
+  test_reaction_automata.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_reaction_automata.exe
+  1>
+  1>
+  1>
+  test_metric_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_metric_form.exe
+  1>
+  1>
+  1>
+  test_song.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_song.exe
+  test_mcp_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mcp_generators.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>Automatic MOC and UIC for target test_mcp_melody
+  1>
+  1>
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_theory.exe
+  test_mgl_decompiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_decompiler.exe
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_extensions.exe
+  test_tool_loop.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_tool_loop.exe
+  1>
+  1>
+  test_mgl_robustness.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_robustness.exe
+  test_netpolicy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_netpolicy.exe
+  test_credentials.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_credentials.exe
+  1>
+  test_streaming_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_streaming_claude.exe
+  test_security.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_security.exe
+  1>
+  1>
+  test_claude_messages.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_claude_messages.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\mcp_core_check.exe
+  1>
+  1>
+  test_consent.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_consent.exe
+  1>
+  1>
+  1>
+  1>
+  test_tool_use_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_tool_use_claude.exe
+  test_mcp_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mcp_harmony.exe
+  test_provider_local.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_provider_local.exe
+  test_structure_adherence.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_structure_adherence.exe
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_sandbox.exe
+  test_mcp_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mcp_registry.exe
+  test_voice_leading.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_voice_leading.exe
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_worker_host.exe
+  1>
+  1>
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_playback_library.exe
+  1>
+  1>
+  1>
+  test_mcp_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mcp_workspace.exe
+  1>
+  test_endpoint_policy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_endpoint_policy.exe
+  test_stream.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_stream.exe
+  test_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_evaluation.exe
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_studio.exe
+  test_stochastic_phrases.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_stochastic_phrases.exe
+  test_mgl_editor.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_editor.exe
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\midigenesis_studio.exe
+  1>
+  test_provider_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_provider_panel.exe
+  test_structured.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_structured.exe
+  1>
+  1>
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_llm_client.exe
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_visual.exe
+  test_mcp_server.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mcp_server.exe
+  test_mgl_compiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_compiler.exe
+  test_tonal_motion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_tonal_motion.exe
+  1>
+  test_streaming_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_streaming_studio.exe
+  test_provider_settings.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_provider_settings.exe
+  1>
+  test_structured_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_structured_claude.exe
+  test_ranking.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_ranking.exe
+  1>
+  test_consent_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_consent_dialog.exe
+  test_mcp_inspection.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mcp_inspection.exe
+  test_mgl_parser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mgl_parser.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\midigenesis_mcp.exe
+  test_mcp_melody.cpp
+  test_rhythm_grammar.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_rhythm_grammar.exe
+  1>
+  test_mcp_protocol.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mcp_protocol.exe
+  test_mcp_melody.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Debug\test_mcp_melody.exe
+## exit=0 (build debug (/W4 /WX))
+
+## build release (/W4 /WX)
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\mock_worker.exe
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\Release\mg_core.lib
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\adversarial_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\sample_extension.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_metric_harmonic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_harmonic.exe
+  1>
+  1>
+  test_metric_development.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_development.exe
+  test_metric_expressive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_expressive.exe
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\Release\mg_mcp.lib
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\regression_tool.exe
+  test_metric_interval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_interval.exe
+  test_metric_pitch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_pitch.exe
+  test_localization.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_localization.exe
+  test_genre_profiles.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_genre_profiles.exe
+  test_integer_sequences.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_integer_sequences.exe
+  test_metric_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_rhythm.exe
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  test_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_export.exe
+  test_math.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_math.exe
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_generators.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_mcp_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mcp_generators.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_mcp_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mcp_workspace.exe
+  1>
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\midigenesis_mcp.exe
+  1>
+  1>
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\mcp_core_check.exe
+  test_mgl_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_arrangement.exe
+  test_mcp_inspection.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mcp_inspection.exe
+  1>
+  test_metric_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_catalog.exe
+  1>
+  test_mcp_protocol.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mcp_protocol.exe
+  1>
+  1>
+  1>
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_edit.exe
+  1>
+  test_harmonic_progressions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_harmonic_progressions.exe
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\core_standalone_check.exe
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_evolution.exe
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_lab.exe
+  test_metric_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_registry.exe
+  test_metric_voice.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_voice.exe
+  1>
+  test_mgl_corpus.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_corpus.exe
+  1>Automatic MOC and UIC for target test_mcp_melody
+  1>
+  1>
+  1>
+  test_mgl_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_cli.exe
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_catalog.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_arpeggio_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_arpeggio_extensions.exe
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_campaign.exe
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_audio_listening.exe
+  test_mgl_format.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_format.exe
+  1>
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_analysis.exe
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_ai.exe
+  1>
+  1>
+  test_canonic_forms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_canonic_forms.exe
+  1>
+  1>
+  test_graph_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_graph_composition.exe
+  1>
+  1>
+  test_mgl_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_harmony.exe
+  test_mgl_lexer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_lexer.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\profile_tool.exe
+  test_dynamical_systems.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_dynamical_systems.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\midigenesis.exe
+  1>
+  1>
+  1>
+  test_mgl_coverage.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_coverage.exe
+  test_groove_algorithms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_groove_algorithms.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\mgl_core_check.exe
+  1>
+  1>
+  1>
+  test_mgl_decompiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_decompiler.exe
+  test_mgl_motif.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_motif.exe
+  test_mgl_ast.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_ast.exe
+  1>
+  1>
+  test_mcp_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mcp_registry.exe
+  1>
+  test_diversity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_diversity.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\catalog_tool.exe
+  1>
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\baseline_tool.exe
+  1>
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\bench_tool.exe
+  test_mgl_parser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_parser.exe
+  test_counterpoint_expansion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_counterpoint_expansion.exe
+  test_calibration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_calibration.exe
+  1>
+  1>
+  test_mgl_patch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_patch.exe
+  1>
+  test_mgl_editor_support.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_editor_support.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_bass_interaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_bass_interaction.exe
+  test_mcp_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mcp_harmony.exe
+  1>
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\metric_tool.exe
+  1>
+  1>
+  test_arrangement_templates.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_arrangement_templates.exe
+  test_consent.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_consent.exe
+  test_mgl_time.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_time.exe
+  test_mgl_compiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_compiler.exe
+  1>
+  test_claude_messages.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_claude_messages.exe
+  test_mgl_semantic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_semantic.exe
+  test_mgl_transaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_transaction.exe
+  1>
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_midi.exe
+  1>
+  test_credentials.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_credentials.exe
+  test_endpoint_policy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_endpoint_policy.exe
+  test_metric_tension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_tension.exe
+  1>
+  test_motif_transforms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_motif_transforms.exe
+  1>
+  test_netpolicy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_netpolicy.exe
+  test_mgl_schema.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_schema.exe
+  1>
+  1>
+  1>
+  test_mcp_server.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mcp_server.exe
+  1>
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\src\gui\Release\mg_gui.lib
+  test_percussion_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_percussion_composition.exe
+  test_mcp_melody.cpp
+  1>
+  1>
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_playback_library.exe
+  test_phrase_architecture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_phrase_architecture.exe
+  test_project.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_project.exe
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_llm_client.exe
+  test_metric_texture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_texture.exe
+  test_ranking.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_ranking.exe
+  test_provider_contract.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_provider_contract.exe
+  1>
+  1>
+  1>
+  1>
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_core_model.exe
+  test_provider_local.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_provider_local.exe
+  test_mgl_robustness.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_robustness.exe
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_extensions.exe
+  1>
+  1>
+  1>
+  test_reaction_automata.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_reaction_automata.exe
+  1>
+  test_security.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_security.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_melodic_expectation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_melodic_expectation.exe
+  test_song.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_song.exe
+  1>
+  1>
+  1>
+  1>
+  1>
+  test_mgl_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_preview.exe
+  test_accompaniment_textures.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_accompaniment_textures.exe
+  1>
+  test_stream.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_stream.exe
+  midigenesis_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\midigenesis_studio.exe
+  test_streaming_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_streaming_studio.exe
+  test_streaming_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_streaming_claude.exe
+  test_structured.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_structured.exe
+  test_provider_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_provider_panel.exe
+  test_structured_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_structured_claude.exe
+  test_structure_adherence.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_structure_adherence.exe
+  test_consent_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_consent_dialog.exe
+  test_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_evaluation.exe
+  test_metric_audio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_audio.exe
+  1>
+  1>
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_studio.exe
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_sandbox.exe
+  test_metric_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_form.exe
+  test_stochastic_phrases.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_stochastic_phrases.exe
+  1>
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_theory.exe
+  test_tonal_motion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_tonal_motion.exe
+  1>
+  1>
+  1>
+  1>
+  test_metric_groove.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_metric_groove.exe
+  1>
+  test_tool_loop.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_tool_loop.exe
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_visual.exe
+  test_rhythm_grammar.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_rhythm_grammar.exe
+  test_voice_leading.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_voice_leading.exe
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_worker_host.exe
+  test_mgl_editor.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mgl_editor.exe
+  test_provider_settings.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_provider_settings.exe
+  test_tool_use_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_tool_use_claude.exe
+  test_mcp_melody.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc\Release\test_mcp_melody.exe
+## exit=0 (build release (/W4 /WX))
+
+## ctest release -R mcp|melody|harmony|generators|inspection
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1868057dddcdd166/build/windows-msvc
+      Start 42: test_mcp_melody
+      Start 40: test_mcp_harmony
+      Start 39: test_mcp_generators
+      Start 41: test_mcp_inspection
+      Start  3: core.mcp_standalone
+      Start 46: test_mcp_workspace
+      Start  6: mcp.stdio_noise
+      Start 43: test_mcp_protocol
+      Start 71: test_mgl_harmony
+      Start 44: test_mcp_registry
+      Start 45: test_mcp_server
+      Start  7: mcp.stdio_purity_negative
+      Start  8: mcp.stdio_bad_root
+      Start  9: mcp.stdio_usage
+      Start 30: test_generators
+      Start  4: mcp.stdio_legacy
+ 1/17 Test #43: test_mcp_protocol ................   Passed    0.08 sec
+      Start  5: mcp.stdio_modern
+ 2/17 Test #42: test_mcp_melody ..................   Passed    0.18 sec
+ 3/17 Test  #8: mcp.stdio_bad_root ...............   Passed    0.05 sec
+ 4/17 Test #44: test_mcp_registry ................   Passed    0.08 sec
+ 5/17 Test  #7: mcp.stdio_purity_negative ........   Passed    0.07 sec
+ 6/17 Test  #9: mcp.stdio_usage ..................   Passed    0.08 sec
+ 7/17 Test #30: test_generators ..................   Passed    0.08 sec
+ 8/17 Test  #5: mcp.stdio_modern .................   Passed    0.08 sec
+ 9/17 Test #45: test_mcp_server ..................   Passed    0.14 sec
+10/17 Test #40: test_mcp_harmony .................   Passed    0.24 sec
+11/17 Test  #4: mcp.stdio_legacy .................   Passed    0.14 sec
+12/17 Test  #6: mcp.stdio_noise ..................   Passed    0.21 sec
+13/17 Test  #3: core.mcp_standalone ..............   Passed    0.23 sec
+14/17 Test #71: test_mgl_harmony .................   Passed    0.21 sec
+15/17 Test #46: test_mcp_workspace ...............   Passed    0.29 sec
+16/17 Test #39: test_mcp_generators ..............   Passed    0.32 sec
+17/17 Test #41: test_mcp_inspection ..............   Passed    0.46 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =   0.61 sec
+## exit=0 (ctest release -R mcp|melody|harmony|generators|inspection)
+
+## configure windows-msvc-core
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Configuring done (0.4s)
+-- Generating done (0.5s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a1868057dddcdd166/build/windows-msvc-core
+## exit=0 (configure windows-msvc-core)
+
+## build core debug
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\Debug\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\src\Debug\mg_core.lib
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\tests\Debug\regression_tool.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\tests\Debug\profile_tool.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\src\Debug\midigenesis.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a1868057dddcdd166\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+## exit=0 (build core debug)
+
+## ctest core debug -R mcp|melody|harmony|generators|inspection
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1868057dddcdd166/build/windows-msvc-core
+    Start 3: core.mcp_standalone
+    Start 6: mcp.stdio_noise
+    Start 4: mcp.stdio_legacy
+    Start 5: mcp.stdio_modern
+    Start 7: mcp.stdio_purity_negative
+    Start 8: mcp.stdio_bad_root
+    Start 9: mcp.stdio_usage
+1/7 Test #7: mcp.stdio_purity_negative ........   Passed    0.04 sec
+2/7 Test #8: mcp.stdio_bad_root ...............   Passed    0.03 sec
+3/7 Test #9: mcp.stdio_usage ..................   Passed    0.03 sec
+4/7 Test #4: mcp.stdio_legacy .................   Passed    0.10 sec
+5/7 Test #5: mcp.stdio_modern .................   Passed    0.09 sec
+6/7 Test #6: mcp.stdio_noise ..................   Passed    0.15 sec
+7/7 Test #3: core.mcp_standalone ..............   Passed    1.56 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   1.58 sec
+## exit=0 (ctest core debug -R mcp|melody|harmony|generators|inspection)

@@ -7,6 +7,9 @@
 #include <string>
 
 #include "../support/mcp_test_support.h"
+#include "../support/mcp_workspace_fixture.h"
+#include "midigenesis/generators/math.h"
+#include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/server.h"
@@ -98,6 +101,116 @@ int stepMg185() {
     return 0;
 }
 
+int stepMg186() {
+    namespace mcp = mg::mcp;
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto o = f.open("a.mgl");
+    const mg::Json t = args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}});
+    auto sum = f.call("score.summary", t);
+    CHECK(!sum.isError && sum.structured["revision"].asString() == o.revision && sum.structured["tracks"].size() == 1);
+    mg::Json na = t;
+    na["track"] = mg::Json("BASS");
+    na["limit"] = mg::Json(3);
+    std::int64_t off = 0, seen = 0;
+    const std::int64_t total = sum.structured["counts"]["notes"].asInt();
+    while (off >= 0) {
+        na["offset"] = mg::Json(off);
+        auto r = f.call("score.notes", na);
+        CHECK(!r.isError && r.bytes <= mcp::kMaxToolResultBytes && r.structured["items"].size() <= 3);
+        seen += static_cast<std::int64_t>(r.structured["items"].size());
+        off = r.structured["next_offset"].asInt();
+    }
+    CHECK(total > 0 && seen == total);
+    na["limit"] = mg::Json(501);
+    CHECK(f.call("score.notes", na).isError);  // schema bound
+    auto eng = f.call("engines.search", args({{"query", mg::Json("arp")}}));
+    CHECK(!eng.isError && eng.structured["total"].asInt() > 0);
+    auto met = f.call("metrics.catalog", args({{"limit", mg::Json(200)}}));
+    CHECK(!met.isError && met.structured["total"].asInt() >= 100 && met.bytes <= mcp::kMaxToolResultBytes);
+    CHECK(f.ws()->session(o.session)->candidates.empty());
+    std::printf("MG-186 inspection: %lld notes paged, %lld metrics, schema bound and size bound ok\n", static_cast<long long>(seen),
+                static_cast<long long>(met.structured["total"].asInt()));
+    return 0;
+}
+
+int stepMg187() {
+    namespace mcp = mg::mcp;
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto& registry = mg::gen::GeneratorRegistry::builtin();
+    std::size_t reached = 0;
+    mg::Json key = mg::Json::object();
+    key["tonic"] = mg::Json("D");
+    key["scale"] = mg::Json("minor");
+    const mg::Json chords(mg::JsonArray{mg::Json("i"), mg::Json("VI"), mg::Json("III"), mg::Json("VII")});
+    for (const auto& info : registry.list()) {
+        // catalog fixture context (D minor, i-VI-III-VII, 8 bars); every strategy is defined on it
+        auto r = f.call("generator.run", args({{"strategy", mg::Json(info.id)}, {"seed", mg::Json(2026)}, {"key", key}, {"chords", chords}, {"bpm", mg::Json(128)}}));
+        if (r.isError) {
+            std::fprintf(stderr, "MG-187 %s: %s\n", info.id.c_str(), r.text.c_str());
+            return 1;
+        }
+        CHECK(r.structured["provenance"]["fingerprint"].asString().size() == 64 && r.bytes <= mcp::kMaxToolResultBytes);
+        ++reached;
+    }
+    CHECK(reached == registry.list().size());
+    mg::JsonArray bad;
+    mg::Json p = mg::Json::object();
+    p["name"] = mg::Json("no_such_param");
+    p["value"] = mg::Json(1);
+    bad.push_back(p);
+    CHECK(f.call("generator.run", args({{"strategy", mg::Json("arp_up")}, {"seed", mg::Json(1)}, {"params", mg::Json(bad)}})).isError);
+    const auto o = f.open("a.mgl");
+    auto ap = f.call("generator.apply", args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}, {"base_revision", mg::Json(o.revision)},
+                                              {"track", mg::Json("BASS")}, {"strategy", mg::Json("bass_walking")}, {"seed", mg::Json(3)}, {"section", mg::Json("A")}}));
+    CHECK(!ap.isError && f.ws()->session(o.session)->candidates.size() == 1);
+    CHECK(f.ws()->session(o.session)->open.at(o.project).revision == o.revision);
+    std::printf("MG-187 generators: %zu strategies reachable, parameter refusal and candidate apply ok\n", reached);
+    return 0;
+}
+
+int stepMg188() {
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({{"a.mgl", "MGL 1\nTEMPO 120\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | F | G | C; LOCK BAR 2 }\n"
+                                              "TRACK BASS { ENGINE bass_octave; FOLLOW HARMONY; REGISTER C2..C3 }\n"}});
+    auto key = [](const char* t, const char* s) { return args({{"tonic", mg::Json(t)}, {"scale", mg::Json(s)}}); };
+    auto mod = f.call("harmony.modulation", args({{"from", key("C", "major")}, {"to", key("F#", "major")}}));
+    CHECK(!mod.isError && mod.structured["method"].asString() == "direct");
+    CHECK(mod.structured["after"].asArray()[0]["symbol"].asString() == "C#7");
+    auto cad = f.call("harmony.cadence", args({{"type", mg::Json("plagal")}, {"style", mg::Json("classical")}, {"seed", mg::Json(1)}}));
+    CHECK(!cad.isError && cad.structured["formed"].asString() == "plagal");
+    const auto o = f.open("a.mgl");
+    mg::Json rev = args({{"bar", mg::Json(2)}, {"chords", mg::Json(mg::JsonArray{mg::Json("Dm")})}});
+    auto locked = f.call("harmony.apply", args({{"session_id", mg::Json(o.session)}, {"project_id", mg::Json(o.project)}, {"base_revision", mg::Json(o.revision)},
+                                                {"harmony", mg::Json("main")}, {"revisions", mg::Json(mg::JsonArray{rev})}}));
+    CHECK(locked.isError && locked.text.find("mcp.harmony.locked_bar") != std::string::npos);
+    CHECK(f.ws()->session(o.session)->candidates.empty());
+    std::printf("MG-188 harmony: known modulation and cadence, plan lock refusal ok\n");
+    return 0;
+}
+
+int stepMg189() {
+    using mgtest::args;
+    mgtest::McpWorkspaceFixture f({});
+    std::size_t checked = 0;
+    for (const char* tool : {"melody.motif", "melody.constrained"}) {
+        const mg::Json a = args({{"seed", mg::Json(3)}, {"start_bar", mg::Json(3)}, {"bars", mg::Json(2)}, {"low", mg::Json(60)}, {"high", mg::Json(72)},
+                                 {"meter", args({{"numerator", mg::Json(3)}, {"denominator", mg::Json(4)}})}});
+        auto r = f.call(tool, a);
+        auto again = f.call(tool, a);
+        CHECK(!r.isError && r.structured.dump() == again.structured.dump());
+        const std::int64_t t0 = 2 * 1440, t1 = 4 * 1440;  // bars 3..4 of 3/4 at PPQ 480
+        for (const auto& n : r.structured["notes"].asArray()) {
+            CHECK(n["start"].asInt() >= t0 && n["end"].asInt() <= t1 && n["pitch"].asInt() >= 60 && n["pitch"].asInt() <= 72);
+            ++checked;
+        }
+    }
+    CHECK(checked > 0);
+    std::printf("MG-189 melody: %zu notes inside span and register, deterministic\n", checked);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -105,6 +218,15 @@ int main() {
     if (int rc = stepMg183()) return rc;
     if (int rc = stepMg184()) return rc;
     if (int rc = stepMg185()) return rc;
+    try {
+        if (int rc = stepMg186()) return rc;
+        if (int rc = stepMg187()) return rc;
+        if (int rc = stepMg188()) return rc;
+        if (int rc = stepMg189()) return rc;
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
+        return 1;
+    }
     std::printf("mcp_check: OK\n");
     return 0;
 }

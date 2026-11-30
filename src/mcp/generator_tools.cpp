@@ -1,0 +1,320 @@
+// MG-187 generator tools (contract: specs/187-mg-187-generator-tools/contracts/generator-tools.md).
+// generator.describe / generator.run expose every registered strategy; five typed convenience tools restrict the strategy to a
+// part's roles; generator.apply regenerates a track region of an opened project as a workspace candidate through an MGL
+// transaction (adjust_track engine + regenerate_phrase seed), so locks and the base revision are enforced by the transaction
+// engine and nothing is written to disk. Every run reports provenance (strategy, version, seed, substream, parameters used,
+// method origin, context, fingerprint).
+#include <algorithm>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "midigenesis/generators/math.h"
+#include "midigenesis/mcp/music_tools.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mcp/workspace.h"
+#include "midigenesis/mgl/transaction.h"
+#include "music_context.h"
+#include "tool_support.h"
+
+namespace mg::mcp {
+
+namespace {
+
+using namespace support;
+using namespace music;
+
+constexpr int kToolVersion = 1;
+
+const gen::GeneratorRegistry& registry() { return gen::GeneratorRegistry::builtin(); }
+
+Json strategyIdSchema() { return stringSchema(1, 64, "registered strategy id (see engines.search)", "^[a-z][a-z0-9_]{0,63}$"); }
+
+Json paramsSchema() {
+    Json item = objectSchema({{"name", stringSchema(1, 32, "parameter name (see generator.describe)", "^[a-z][a-z0-9_]{0,31}$")},
+                              {"value", numberSchema(-1e9, 1e9, "value within the declared range")}},
+                             {"name", "value"});
+    Json s = Json::object();
+    s["type"] = Json("array");
+    s["maxItems"] = Json(32);
+    s["items"] = std::move(item);
+    s["description"] = Json("parameter values; omitted parameters use their declared defaults");
+    return s;
+}
+
+Json runInputSchema(Json strategy, bool strategyRequired, bool withRole) {
+    Json s = objectSchema({{"strategy", std::move(strategy)}, {"seed", seedSchema()}, {"params", paramsSchema()}}, {"seed"});
+    if (strategyRequired) s["required"].push(Json("strategy"));
+    addContextProperties(s, withRole);
+    return s;
+}
+
+Json provenanceSchema() {
+    return parse(R"({"type":"object","required":["tool","tool_version","strategy","version","category","seed","substream","params","method_origin","context","fingerprint"],
+      "properties":{"tool":{"type":"string"},"tool_version":{"type":"integer"},"strategy":{"type":"string"},"version":{"type":"integer","minimum":1},
+      "category":{"type":"string"},"seed":{"type":"integer","minimum":0},"substream":{"type":"string"},"params":{"type":"object"},
+      "method_origin":{"type":"string","maxLength":512},"context":{"type":"object"},
+      "fingerprint":{"type":"string","pattern":"^[0-9a-f]{64}$"}}})");
+}
+
+Json runOutputSchema() {
+    Json s = parse(R"({"type":"object","required":["notes","note_count","provenance"],"properties":{"note_count":{"type":"integer","minimum":0}}})");
+    Json notes = Json::object();
+    notes["type"] = Json("array");
+    notes["items"] = noteItemSchema();
+    s["properties"]["notes"] = std::move(notes);
+    s["properties"]["provenance"] = provenanceSchema();
+    return s;
+}
+
+bool serves(const gen::StrategyInfo& s, TrackRole r) { return std::find(s.roles.begin(), s.roles.end(), r) != s.roles.end(); }
+
+ToolOutcome registryFailure(const Error& e) {
+    const bool param = e.code == "registry.unknown_param" || e.code == "registry.param_range";
+    const bool strategy = e.code == "registry.unknown" || e.code == "registry.disabled";
+    return errorOutcome(e.code + ": " + e.message, param ? "/params" : strategy ? "/strategy" : "");
+}
+
+// Shared run path. `roles` (convenience tools) restricts and chooses the role; otherwise args["role"] or the first role.
+ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Json& a, const std::vector<TrackRole>& roles) {
+    auto info = registry().info(id);
+    if (!info.ok()) return registryFailure(info.error());
+    const gen::StrategyInfo& s = info.value();
+    TrackRole role = s.roles.empty() ? TrackRole::Lead : s.roles.front();
+    for (auto r : roles)
+        if (serves(s, r)) { role = r; break; }
+    if (a.contains("role")) role = roleFromName(a["role"].asString()).value();
+    BuiltContext bc;
+    if (auto e = buildContext(a, role, bc)) return contextFailure(*e);
+    std::map<std::string, double> given;
+    for (const auto& p : a["params"].isArray() ? a["params"].asArray() : JsonArray{}) {
+        if (!given.emplace(p["name"].asString(), p["value"].asDouble()).second)
+            return fail("mcp.generator.duplicate_param", "parameter '" + p["name"].asString() + "' is given twice", "/params");
+    }
+    bc.input.params = given;
+    const std::uint64_t seed = static_cast<std::uint64_t>(a["seed"].asInt());
+    auto notes = registry().run(id, bc.input, RandomStream(seed));
+    if (!notes.ok()) return registryFailure(notes.error());
+    if (notes.value().size() > kMaxGeneratedNotes)
+        return fail("mcp.generator.too_many_notes", "the strategy produced " + std::to_string(notes.value().size()) + " notes (limit " +
+                                                        std::to_string(kMaxGeneratedNotes) + "); request fewer bars");
+    Json prov = Json::object();
+    prov["tool"] = Json(tool);
+    prov["tool_version"] = Json(kToolVersion);
+    prov["strategy"] = Json(s.id);
+    prov["version"] = Json(s.version);
+    prov["category"] = Json(s.category);
+    prov["seed"] = Json(static_cast<std::int64_t>(seed));
+    prov["substream"] = Json(s.id);
+    Json params = Json::object();
+    for (const auto& p : s.params) params[p.name] = Json(given.count(p.name) ? given.at(p.name) : p.def);
+    prov["params"] = std::move(params);
+    prov["method_origin"] = Json(clip(s.provenance));
+    prov["context"] = bc.summary;
+    prov["fingerprint"] = Json(gen::catalogFingerprint(notes.value()));
+    Json r = Json::object();
+    r["notes"] = notesJson(notes.value(), bc.input.ctx.timeMap);
+    r["note_count"] = Json(static_cast<std::int64_t>(notes.value().size()));
+    r["provenance"] = std::move(prov);
+    return ok(std::move(r));
+}
+
+ToolOutcome describe(const Json& a, ToolContext&) {
+    auto info = registry().info(a["strategy"].asString());
+    if (!info.ok()) return registryFailure(info.error());
+    const gen::StrategyInfo& s = info.value();
+    Json r = Json::object();
+    r["id"] = Json(s.id);
+    r["name"] = Json(clip(s.name, 128));
+    r["version"] = Json(s.version);
+    r["category"] = Json(s.category);
+    JsonArray roles, params;
+    for (auto x : s.roles) roles.emplace_back(roleName(x));
+    for (const auto& p : s.params) {
+        Json e = Json::object();
+        e["name"] = Json(p.name);
+        e["min"] = Json(p.min);
+        e["max"] = Json(p.max);
+        e["default"] = Json(p.def);
+        e["description"] = Json(clip(p.description));
+        params.push_back(std::move(e));
+    }
+    r["roles"] = Json(std::move(roles));
+    r["params"] = Json(std::move(params));
+    r["description"] = Json(clip(s.description));
+    r["method_origin"] = Json(clip(s.provenance));
+    r["enabled"] = Json(registry().enabled(s.id));
+    return ok(std::move(r));
+}
+
+// ---------------- generator.apply ----------------
+
+struct Span { std::string name; int first; int last; };  // MGL bars, inclusive
+
+std::vector<Span> sectionSpans(const mgl::Document& d) {
+    std::vector<Span> out;
+    int bar = 1;
+    for (const auto& s : d.sections) {
+        out.push_back({s.name, bar, bar + s.bars - 1});
+        bar += s.bars;
+    }
+    return out;
+}
+
+ToolOutcome apply(const Json& a, ToolContext& ctx) {
+    const std::string strategy = a["strategy"].asString();
+    auto info = registry().info(strategy);
+    if (!info.ok()) return registryFailure(info.error());
+    const bool hasSection = a.contains("section");
+    const bool hasBars = a.contains("from_bar") || a.contains("to_bar");
+    if (hasSection == hasBars) return fail("mcp.generator.region", "give either section or from_bar and to_bar", "/section");
+    if (hasBars && (!a.contains("from_bar") || !a.contains("to_bar") || a["from_bar"].asInt() > a["to_bar"].asInt()))
+        return fail("mcp.generator.region", "from_bar and to_bar are both required and from_bar <= to_bar", "/from_bar");
+    auto target = resolveTarget(a, ctx);
+    if (!target.ok()) return fail(target.error());
+    const mgl::Document& plan = target.value().project->plan;
+    const std::string track = a["track"].asString();
+    // Provenance must name the strategy actually used: refuse regions where a section override selects another engine.
+    for (const auto& t : plan.tracks) {
+        if (t.name != track) continue;
+        for (const auto& sp : sectionSpans(plan)) {
+            const bool inRegion = hasSection ? sp.name == a["section"].asString()
+                                             : sp.first <= a["to_bar"].asInt() && sp.last >= a["from_bar"].asInt();
+            if (!inRegion) continue;
+            for (const auto& o : t.overrides)
+                if (o.section == sp.name && !o.mute && o.engine && *o.engine != strategy)
+                    return fail("mcp.generator.section_override", "track '" + track + "' uses engine '" + *o.engine + "' in section '" + sp.name +
+                                                                      "'; choose a region outside it");
+        }
+    }
+    mgl::Transaction tx;
+    tx.baseRevision = a["base_revision"].asString();
+    mgl::TxOp adjust;
+    adjust.kind = mgl::TxOpKind::AdjustTrack;
+    adjust.track = track;
+    adjust.engine = strategy;
+    mgl::TxOp regen;
+    regen.kind = mgl::TxOpKind::RegeneratePhrase;
+    regen.track = track;
+    const std::uint64_t seed = static_cast<std::uint64_t>(a["seed"].asInt());
+    regen.seed = seed;
+    if (hasSection) regen.section = a["section"].asString();
+    else {
+        regen.from = static_cast<int>(a["from_bar"].asInt());
+        regen.to = static_cast<int>(a["to_bar"].asInt());
+    }
+    tx.ops = {adjust, regen};
+    auto c = ctx.workspace->createCandidate(a["session_id"].asString(), a["project_id"].asString(), tx, a["candidate_id"].asString(""));
+    if (!c.ok()) return fail(c.error());
+    const Candidate& cand = *c.value();
+    Json r = Json::object();
+    r["candidate_id"] = Json(cand.id);
+    r["project_id"] = Json(cand.projectId);
+    r["base_revision"] = Json(cand.baseRevision);
+    r["revision"] = Json(cand.revision);
+    r["notes_added"] = Json(static_cast<std::int64_t>(cand.diff.notesAdded.size()));
+    r["notes_removed"] = Json(static_cast<std::int64_t>(cand.diff.notesRemoved.size()));
+    r["notes_modified"] = Json(static_cast<std::int64_t>(cand.diff.notesModified.size()));
+    Json prov = Json::object();
+    prov["tool"] = Json("generator.apply");
+    prov["tool_version"] = Json(kToolVersion);
+    prov["strategy"] = Json(strategy);
+    prov["version"] = Json(info.value().version);
+    prov["seed"] = Json(static_cast<std::int64_t>(seed));
+    prov["track"] = Json(track);
+    prov["section"] = Json(hasSection ? a["section"].asString() : std::string());
+    prov["from_bar"] = Json(hasBars ? a["from_bar"].asInt() : std::int64_t{0});
+    prov["to_bar"] = Json(hasBars ? a["to_bar"].asInt() : std::int64_t{0});
+    prov["method_origin"] = Json(clip(info.value().provenance));
+    prov["transaction"] = Json(clip(mgl::transactionToJson(tx).dump(), 4096));
+    r["provenance"] = std::move(prov);
+    return ok(std::move(r));
+}
+
+// ---------------- convenience tools ----------------
+
+struct Convenience {
+    const char* name;
+    const char* title;
+    const char* part;
+    std::vector<TrackRole> roles;
+    const char* preferred;      // default strategy when registered
+    const char* preferredPrefix; // else first strategy with this prefix
+};
+
+void addConvenience(ToolRegistry& r, const Convenience& c) {
+    std::vector<std::string> ids;
+    for (const auto& s : registry().list())
+        if (std::any_of(c.roles.begin(), c.roles.end(), [&](TrackRole x) { return serves(s, x); })) ids.push_back(s.id);
+    if (ids.empty()) return;  // nothing serves the part: no tool
+    std::string def;
+    if (c.preferred && std::find(ids.begin(), ids.end(), c.preferred) != ids.end()) def = c.preferred;
+    if (def.empty() && c.preferredPrefix)
+        for (const auto& id : ids)
+            if (id.rfind(c.preferredPrefix, 0) == 0) { def = id; break; }
+    if (def.empty()) def = ids.front();
+    Json strategy = ids.size() <= 256 ? enumSchema(ids, std::string("strategy serving ") + c.part + " (default " + def + ")")
+                                      : strategyIdSchema();
+    std::string roleList;
+    for (auto x : c.roles) roleList += (roleList.empty() ? "" : ", ") + roleName(x);
+    const std::vector<TrackRole> roles = c.roles;
+    const std::string tool = c.name;
+    addTool(r, c.name, c.title,
+            std::string("Generates ") + c.part + " material with a registered strategy serving " + roleList + " (default " + def +
+                "), over a stated key, meter, tempo, chords, bars and register, with an explicit seed. Returns notes and "
+                "provenance like generator.run; changes nothing.",
+            runInputSchema(strategy, false, false), runOutputSchema(), {"catalog.read"}, SideEffect::ReadOnly,
+            [roles, tool, def](const Json& a, ToolContext&) { return runStrategy(tool, a["strategy"].asString(def), a, roles); });
+}
+
+}  // namespace
+
+void registerGeneratorTools(ToolRegistry& r) {
+    addTool(r, "generator.describe", "Describe a generator strategy",
+            "Returns the catalog record of a registered generation strategy: name, version, category, roles, description, method "
+            "origin and every parameter with its range, default and meaning. Read only.",
+            objectSchema({{"strategy", strategyIdSchema()}}, {"strategy"}),
+            parse(R"({"type":"object","required":["id","name","version","category","roles","params","description","method_origin","enabled"],"properties":{
+              "id":{"type":"string"},"name":{"type":"string"},"version":{"type":"integer","minimum":1},"category":{"type":"string"},
+              "roles":{"type":"array","items":{"type":"string"}},"description":{"type":"string","maxLength":512},"method_origin":{"type":"string","maxLength":512},
+              "enabled":{"type":"boolean"},"params":{"type":"array","items":{"type":"object","required":["name","min","max","default","description"],"properties":{
+                "name":{"type":"string"},"min":{"type":"number"},"max":{"type":"number"},"default":{"type":"number"},"description":{"type":"string"}}}}}})"),
+            {"catalog.read"}, SideEffect::ReadOnly, describe);
+    addTool(r, "generator.run", "Run a generator strategy",
+            "Runs any registered strategy over a stated musical context (key, meter, tempo, chords one per bar as symbols or roman "
+            "numerals, start bar, bars, register, role) with an explicit seed and validated parameters. Returns the notes and a "
+            "provenance record (strategy, version, seed, parameters used, method origin, context, fingerprint). Changes nothing.",
+            runInputSchema(strategyIdSchema(), true, true), runOutputSchema(), {"catalog.read"}, SideEffect::ReadOnly,
+            [](const Json& a, ToolContext&) { return runStrategy("generator.run", a["strategy"].asString(), a, {}); });
+    const std::vector<Convenience> conv = {
+        {"generator.melody", "Generate a melody", "melody", {TrackRole::Lead}, "contour_arch", nullptr},
+        {"generator.bass", "Generate a bass line", "bass", {TrackRole::Bass}, "bass_octave", nullptr},
+        {"generator.drums", "Generate a drum part", "drum", {TrackRole::Drums, TrackRole::Percussion}, "drums_four_on_floor", nullptr},
+        {"generator.chords", "Generate a chord part", "chord", {TrackRole::Chords, TrackRole::Piano, TrackRole::Pad, TrackRole::Strings}, nullptr, "hp_"},
+        {"generator.arpeggio", "Generate an arpeggio", "arpeggio", {TrackRole::Arpeggio}, "arp_up", nullptr},
+    };
+    for (const auto& c : conv) addConvenience(r, c);
+
+    Json in = objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)},
+                            {"candidate_id", parse(kCandidateIdSchema)}, {"base_revision", parse(kRevisionSchema)},
+                            {"track", stringSchema(1, 64, "track name in the plan")}, {"strategy", strategyIdSchema()},
+                            {"seed", seedSchema()}, {"section", stringSchema(1, 64, "section to regenerate (or give from_bar/to_bar)")},
+                            {"from_bar", intSchema(1, 100000, "first bar to regenerate (1-based, inclusive)")},
+                            {"to_bar", intSchema(1, 100000, "last bar to regenerate (1-based, inclusive)")}},
+                           {"session_id", "project_id", "base_revision", "track", "strategy", "seed"});
+    addTool(r, "generator.apply", "Regenerate a track region as a candidate",
+            "Sets a track's strategy and regenerates one section or bar range with an explicit seed, as a temporary candidate of an "
+            "opened project (or of one of its candidates) through an MGL transaction: locked tracks, sections and notes are kept, "
+            "the base revision must match, and neither the project nor any file is changed.",
+            std::move(in),
+            parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","provenance"],"properties":{
+              "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},"base_revision":{"type":"string"},"revision":{"type":"string"},
+              "notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},"notes_modified":{"type":"integer","minimum":0},
+              "provenance":{"type":"object","required":["tool","tool_version","strategy","version","seed","track","section","from_bar","to_bar","method_origin","transaction"],"properties":{
+                "tool":{"type":"string"},"tool_version":{"type":"integer"},"strategy":{"type":"string"},"version":{"type":"integer"},"seed":{"type":"integer"},
+                "track":{"type":"string"},"section":{"type":"string"},"from_bar":{"type":"integer"},"to_bar":{"type":"integer"},
+                "method_origin":{"type":"string"},"transaction":{"type":"string"}}}}})"),
+            {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
+}
+
+}  // namespace mg::mcp
