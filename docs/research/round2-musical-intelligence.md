@@ -238,6 +238,10 @@ article text was read; equations are mathematics and were implemented independen
   - Existing S060 (segmental contrast between registers for call/response, stratified divisi parts) and S061 (at most three divisi parts) as context. No new source.
   - Piano hand span (one octave, hands not crossing), violin-section divisi spacing (3-12 semitones), standard guitar tuning E2 A2 D3 G3 B3 E4 with frets 0-12 and a four-fret window, wind breaths (phrases of at most 8 beats plus a half-beat rest) and brass call/response are simplified general-practice defaults recorded as project values, not claims from a cited source; each is an exact check on the notes with stated exceptions (inversion bass, scale-pitch divisi fallback, open strings, final phrase without breath).
   - Limitations: no playability guarantee beyond the stated constraints; sounding pitches only; no player test, listening or perceptual claim.
+- **MG-248 Expression generation** (spec `specs/248-mg-248-expression-generation/research.md`):
+  - Existing S026 Friberg, Bresin and Sundberg (2006): register decision followed - expression as independent deterministic rules (phrasing, articulation, ensemble timing) applied to a score; one rule per strategy with fixed quantities. Existing S027 Todd (1992) as context for phrase-tied dynamics (here a linear rise per two-bar phrase). No new source.
+  - Rules are exact and recomputed in tests from a base line reproduced from the same stream: crescendo 56 + round(48 (t - ps) / (pe - ps)); accents 60 + 12 w + 12 for melodic peaks; ritardando map x / 2 + x^2 / 2 in cadence bars; rubato map with r in {0.1, 0.2, 0.3} keeping bar lines; legato/staccato alternation ending legato; shared +-beat / 16 ensemble deviations off the bar lines. Note lifecycle (pitches, order, count) and global duration are preserved.
+  - Limitations: timing is expressed as note positions, not tempo-map changes; constants are original; no perceptual or "human-like" claim and no listening evaluation.
 
 ## Composer orchestration implementation notes (MG-202..MG-205)
 

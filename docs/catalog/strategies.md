@@ -548,6 +548,18 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | A legato wind line in phrases of four to eight beats, each followed by a half-beat breath, leaps of at most a fifth. |  |  |  |  |  |  |
 | 271 | `ii_brass_call_response` | Brass call and response | 1 | idiom | brass | - | general instrumental practice (hand span, divisi, standard guitar tuning, breathing; cf. McAdams, Goodchild and Soden 2022); original implementation | `ce824e8ba7c5` |
 |  |  | Bar-long calls in the upper register answered by the same rhythm in the lower register, each bar ending with a breath. |  |  |  |  |  |  |
+| 272 | `ex_phrase_crescendo` | Phrase crescendo | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `6d8e98c83b12` |
+|  |  | A seeded legato line whose velocity rises linearly from 56 towards 104 through each two-bar phrase. |  |  |  |  |  |  |
+| 273 | `ex_cadence_ritardando` | Cadence ritardando | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `d8201db7b299` |
+|  |  | Onsets in every fourth and the last bar follow a slowing map so inter-onset gaps grow into the bar line. |  |  |  |  |  |  |
+| 274 | `ex_articulation_contrast` | Articulation contrast | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `08f419ec3d89` |
+|  |  | Bars alternate legato and staccato (half-length) notes, ending legato, with onsets unchanged. |  |  |  |  |  |  |
+| 275 | `ex_accent_shaping` | Accent shaping | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `a57cdac49ddd` |
+|  |  | Velocities follow metric weight (bar line, strong beat, beat, off-beat) plus an accent on melodic peaks. |  |  |  |  |  |  |
+| 276 | `ex_rubato_compensation` | Rubato compensation | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `900d63551de0` |
+|  |  | Each bar stretches its first half and compresses its second by the same time, so bar lines never move. |  |  |  |  |  |  |
+| 277 | `ex_ensemble_timing` | Coordinated ensemble timing | 1 | expression | lead | - | rule-based performance shaping (cf. Friberg, Bresin and Sundberg 2006; Todd 1992); original implementation | `c471c773c8f0` |
+|  |  | A line and an octave-lower beat voice share small seeded timing deviations off the bar lines, realigning at each bar. |  |  |  |  |  |  |
 
 ## Counts by category
 
@@ -562,6 +574,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - drums: 13
 - energy: 5
 - expectation: 5
+- expression: 6
 - form: 6
 - fractal: 3
 - graph: 5
@@ -587,4 +600,4 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - transition: 1
 - voice_leading: 6
 
-Total: 271 strategies.
+Total: 277 strategies.
