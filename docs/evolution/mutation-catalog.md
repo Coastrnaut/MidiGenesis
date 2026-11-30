@@ -155,3 +155,66 @@ it (`refine.constraint_violated`).
 - **Errors**: `refine.bad_config`, `refine.constraint_violated`, `refine.invalid_result` (defensive audit),
   `mutation.unknown_op`, `mutation.bad_target`.
 - Refinement optimizes only the supplied objective; it makes no claim of musical improvement.
+
+# Critic-guided evolution (MG-281)
+
+Qt-free API: `include/midigenesis/evolution/critic_guided.h`. Tests: `tests/unit/test_critic_guided.cpp`.
+
+- **Critique schema** `midigenesis.critique` v1: `source` (`offline`, `mock` or `model`), optional `provider` and
+  `model`, and 0..64 findings. Each finding has `id` (1..64 chars, unique), `area` (melody, rhythm, harmony,
+  arrangement, expression), `track` (-1 = any unlocked track), 0-based `startBar`, `bars` >= 1, `severity` in
+  [0, 1], optional registered `metric` and `text` (<= 500 chars). `critiqueFromJson` is strict (unknown keys,
+  wrong types and out-of-range values give `critique.invalid`); `critiqueJsonSchema()` is the same contract as a
+  JSON Schema for a provider's structured output. No provider is called here: a real Claude critique arrives as
+  JSON through the owner-enabled provider path.
+- **Conversion** (`critiqueToOperators`): each finding becomes an MG-277 target (track, bars) plus the catalog
+  operators of its family (melody -> motif, rhythm -> rhythm, harmony -> harmony, arrangement -> arrangement,
+  expression -> expression; pitched-only operators dropped on drum tracks), weighted by severity. Unusable
+  findings are kept as rejections: `bad_region`, `locked`, `no_operator`, `zero_severity`.
+- **Offline critic** (`offlineCritique`): flagged bar and track slices of MG-272 metric localization become
+  findings (severity = flag confidence), ranked by severity, at most 64.
+- **Arms**: guided search draws a finding by severity and one of its operators uniformly and applies it inside
+  the finding's region; the random baseline draws uniformly from the whole catalog with an automatic whole-piece
+  target. Both use the same loop: one proposal = one budget unit (refused proposals count), keep a proposal only
+  when the fitness rises by more than 1e-12.
+- **Ablation** (`runCriticAblation`): both arms for every seed on the same start, fitness, seed and budget; per
+  seed start, final, improvement, proposals, evaluations, accepted and refused; mean improvement per arm and the
+  guided arm's wins/ties/losses (tie within 1e-9). `ablationToJson` writes offline results and real-provider
+  results in separate sections. Only a critique with source `model` fills `real_provider`; otherwise it reads
+  "not run". Mock critiques are labelled "protocol test, not a real model".
+- **Reference fixture result** (8 seeds, 80 proposals, test fitness = negative excess lead leap size, critique
+  pointing at the leap bars): guided mean improvement 126.1, random 120.4, guided wins 3 / ties 0 / losses 5. The
+  mean favours the guided arm, but random mutation wins on most seeds: whole-piece contour operators also reach
+  the leap bars. This is a synthetic fitness comparison, not a measure of musical quality, and no significance
+  test is claimed.
+- **Errors**: `critique.invalid`, `critic.bad_config`, `critic.no_operators`, `critic.cancelled`.
+
+# Staged campaigns (MG-282)
+
+Qt-free API: `include/midigenesis/evolution/staged_campaign.h`. Tests: `tests/unit/test_staged_campaign.cpp`. The
+MG-129 campaign (`campaign.h`) and its checkpoint format are unchanged; staged campaigns use their own schemas
+(`midigenesis.staged-campaign`, `midigenesis.staged-checkpoint`, `midigenesis.campaign-finalists`).
+
+- **Stages per job**: `evolve` (MG-091 evolution with the job's budget; best piece saved as `evolve.mgproj`),
+  `critique` (MG-281 offline metric critic; no provider call), `refine` (MG-281 critic-guided search with the
+  job's proposal budget; skipped when the budget is 0 or no finding is usable), `finalize` (score, `best.mid`,
+  `result.json`). Each stage reads its inputs only from saved artifacts whose hashes are cross-checked, so an
+  uninterrupted run and a resumed run take the same path.
+- **Per-job budgets**: population (0 = default, 2..256), generations (0 = default, 1..1000), refinement proposals
+  (0..100 000), maximum notes of the evolved piece (1..50 000 000; exceeding it fails the job with
+  `job_over_budget`, the campaign continues) and an optional wall-clock limit for the evolve stage (default 0;
+  any value > 0 makes results depend on machine speed).
+- **Checkpoint lineage**: after every stage, `checkpoint.json` is rewritten atomically with an integrity hash and
+  one new lineage entry (seq, job, stage, artifact, artifact hash, parent entry hash, entry hash). Loading
+  verifies integrity (`campaign.checkpoint_corrupt`) and the chain (`campaign.lineage_broken`); resume also
+  verifies the interrupted job's artifacts (`campaign.artifact_mismatch`).
+- **Stop and resume**: a per-session stage limit, a cancellation flag (checked before every stage and inside
+  evolution and refinement) and an `onStage` callback. A cancelled stage is discarded and reruns on resume.
+  Tests show that stopping after 1 stage then resuming 3 at a time, or cancelling after stage 5, ends with the
+  same lineage, stage records, MIDI hashes and `finalists.json` as an uninterrupted run.
+- **Finalists**: on completion (and on demand with `exportFinalists(dir, k)`), the best completed jobs by final
+  composite score (then job id) are copied to `finalists/<rank>-<id>.mid` with a manifest naming rank, job,
+  score, MIDI hash and the lineage entry. Scores are composite metric scores, not a measure of musical quality.
+- **Errors**: `campaign.config_invalid`, `campaign.config_mismatch`, `campaign.no_campaign`,
+  `campaign.no_checkpoint`, `campaign.checkpoint_corrupt`, `campaign.lineage_broken`, `campaign.artifact_mismatch`,
+  `campaign.bad_config`, `campaign.no_finalists`.

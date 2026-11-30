@@ -1,0 +1,79 @@
+﻿# MG-284 red phase: test_blind_listening built before src/analysis/blind_listening.cpp exists
+# source revision d3530a44f3e7bc25156929306d00a3de065b1980 (plus uncommitted header and test)
+# command: cmake --build --preset windows-msvc-debug -j 16 --target test_blind_listening
+# exit code 1
+
+test_blind_listening.obj : error LNK2019: unresolved external symbol "class std::vector<struct 
+mg::blind::RatingScale,class std::allocator<struct mg::blind::RatingScale> > const & __cdecl 
+mg::blind::preregisteredScales(void)" (?preregisteredScales@blind@mg@@YAAEBV?$vector@URatingScale@blind@mg@@V?$allocato
+r@URatingScale@blind@mg@@@std@@@std@@XZ) referenced in function "private: void __cdecl 
+TestBlindListening::formsImportAndExportWithoutFakeParticipants(void)" 
+(?formsImportAndExportWithoutFakeParticipants@TestBlindListening@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+test_blind_listening.obj : error LNK2019: unresolved external symbol "class mg::Result<struct 
+mg::blind::PreparedStimulus> __cdecl mg::blind::prepareStimulus(struct mg::blind::StimulusSource const &,struct 
+mg::blind::StudyDesign const &)" 
+(?prepareStimulus@blind@mg@@YA?AV?$Result@UPreparedStimulus@blind@mg@@@2@AEBUStimulusSource@12@AEBUStudyDesign@12@@Z) 
+referenced in function "class std::vector<struct mg::blind::PreparedStimulus,class std::allocator<struct 
+mg::blind::PreparedStimulus> > __cdecl `anonymous namespace'::stimuliFor(struct mg::blind::StudyDesign const &)" (?stim
+uliFor@?A0x85e0e385@@YA?AV?$vector@UPreparedStimulus@blind@mg@@V?$allocator@UPreparedStimulus@blind@mg@@@std@@@std@@AEB
+UStudyDesign@blind@mg@@@Z) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+test_blind_listening.obj : error LNK2019: unresolved external symbol "double __cdecl mg::blind::rmsDbfs(struct 
+mg::audio::Buffer const &)" (?rmsDbfs@blind@mg@@YANAEBUBuffer@audio@2@@Z) referenced in function "private: void 
+__cdecl TestBlindListening::stimuliTrimmedAndLoudnessMatched(void)" 
+(?stimuliTrimmedAndLoudnessMatched@TestBlindListening@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+test_blind_listening.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::blind::StudyPackage> 
+__cdecl mg::blind::buildStudy(struct mg::blind::StudyDesign const &,class std::vector<struct 
+mg::blind::PreparedStimulus,class std::allocator<struct mg::blind::PreparedStimulus> >)" (?buildStudy@blind@mg@@YA?AV?$
+Result@UStudyPackage@blind@mg@@@2@AEBUStudyDesign@12@V?$vector@UPreparedStimulus@blind@mg@@V?$allocator@UPreparedStimul
+us@blind@mg@@@std@@@std@@@Z) referenced in function "private: void __cdecl 
+TestBlindListening::designAndSetErrors(void)" (?designAndSetErrors@TestBlindListening@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+test_blind_listening.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl 
+mg::blind::manifestJson(struct mg::blind::StudyPackage const &)" 
+(?manifestJson@blind@mg@@YA?AVJson@2@AEBUStudyPackage@12@@Z) referenced in function "private: void __cdecl 
+TestBlindListening::studyBlindedAndCounterbalanced(void)" 
+(?studyBlindedAndCounterbalanced@TestBlindListening@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+test_blind_listening.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl mg::blind::keyJson(struct 
+mg::blind::StudyPackage const &)" (?keyJson@blind@mg@@YA?AVJson@2@AEBUStudyPackage@12@@Z) referenced in function 
+"private: void __cdecl TestBlindListening::studyBlindedAndCounterbalanced(void)" 
+(?studyBlindedAndCounterbalanced@TestBlindListening@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+test_blind_listening.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > __cdecl mg::blind::ratingFormCsv(struct mg::blind::StudyPackage 
+const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?ratingFormC
+sv@blind@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUStudyPackage@12@AEBV34@@Z) 
+referenced in function "private: void __cdecl TestBlindListening::formsImportAndExportWithoutFakeParticipants(void)" 
+(?formsImportAndExportWithoutFakeParticipants@TestBlindListening@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+test_blind_listening.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::Unit> __cdecl 
+mg::blind::writeStudyPackage(struct mg::blind::StudyPackage const &,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &)" (?writeStudyPackage@blind@mg@@YA?AV?$Result@UUnit@mg@@@2@
+AEBUStudyPackage@12@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) referenced in function 
+"private: void __cdecl TestBlindListening::writesPackage(void)" (?writesPackage@TestBlindListening@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+test_blind_listening.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::blind::ResponseSet> 
+__cdecl mg::blind::parseFilledForm(struct mg::blind::StudyPackage const &,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &)" (?parseFilledForm@blind@mg@@YA?AV?$Result@UResponseSet@bl
+ind@mg@@@2@AEBUStudyPackage@12@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@1@Z) referenced in 
+function "private: void __cdecl TestBlindListening::formsImportAndExportWithoutFakeParticipants(void)" 
+(?formsImportAndExportWithoutFakeParticipants@TestBlindListening@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+test_blind_listening.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::blind::DataExport> 
+__cdecl mg::blind::exportData(struct mg::blind::StudyPackage const &,class std::vector<struct 
+mg::blind::ResponseSet,class std::allocator<struct mg::blind::ResponseSet> > const &)" (?exportData@blind@mg@@YA?AV?$Re
+sult@UDataExport@blind@mg@@@2@AEBUStudyPackage@12@AEBV?$vector@UResponseSet@blind@mg@@V?$allocator@UResponseSet@blind@m
+g@@@std@@@std@@@Z) referenced in function "private: void __cdecl 
+TestBlindListening::formsImportAndExportWithoutFakeParticipants(void)" 
+(?formsImportAndExportWithoutFakeParticipants@TestBlindListening@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\Debug\test_blind_listening.exe : fatal 
+error LNK1120: 10 unresolved externals 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_blind_listening.vcxproj]
+
+
+

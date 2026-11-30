@@ -1,0 +1,55 @@
+﻿# MG-282 red phase: test_staged_campaign built before src/evolution/staged_campaign.cpp exists
+# source revision f94d0d652eea03098673678ff9ee16f42ec398e9 (plus uncommitted header and test)
+# command: cmake --build --preset windows-msvc-debug -j 16 --target test_staged_campaign
+# exit code 1
+
+test_staged_campaign.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl 
+mg::evo::stagedCampaignToJson(struct mg::evo::StagedCampaignConfig const &)" 
+(?stagedCampaignToJson@evo@mg@@YA?AVJson@2@AEBUStagedCampaignConfig@12@@Z) referenced in function "private: void 
+__cdecl TestStagedCampaign::configErrors(void)" (?configErrors@TestStagedCampaign@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_staged_campaign.vcxproj]
+test_staged_campaign.obj : error LNK2019: unresolved external symbol "class mg::Result<struct 
+mg::evo::StagedCampaignConfig> __cdecl mg::evo::stagedCampaignFromJson(class mg::Json const &)" 
+(?stagedCampaignFromJson@evo@mg@@YA?AV?$Result@UStagedCampaignConfig@evo@mg@@@2@AEBVJson@2@@Z) referenced in function 
+"private: void __cdecl TestStagedCampaign::configErrors(void)" (?configErrors@TestStagedCampaign@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_staged_campaign.vcxproj]
+test_staged_campaign.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > __cdecl mg::evo::stagedCampaignSha256(struct 
+mg::evo::StagedCampaignConfig const &)" (?stagedCampaignSha256@evo@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$al
+locator@D@2@@std@@AEBUStagedCampaignConfig@12@@Z) referenced in function "private: void __cdecl 
+TestStagedCampaign::configErrors(void)" (?configErrors@TestStagedCampaign@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_staged_campaign.vcxproj]
+test_staged_campaign.obj : error LNK2019: unresolved external symbol "class mg::Result<struct 
+mg::evo::StagedCheckpoint> __cdecl mg::evo::loadStagedCheckpoint(class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &)" (?loadStagedCheckpoint@evo@mg@@YA?AV?$Result@UStagedCheck
+point@evo@mg@@@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) referenced in function "private: 
+void __cdecl TestStagedCampaign::interruptedAndResumedMatchBaseline(void)" 
+(?interruptedAndResumedMatchBaseline@TestStagedCampaign@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_staged_campaign.vcxproj]
+test_staged_campaign.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::evo::StagedReport> 
+__cdecl mg::evo::runStagedCampaign(struct mg::evo::StagedCampaignConfig const &,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &,struct mg::evo::StagedOptions const &)" (?runStagedCampaign
+@evo@mg@@YA?AV?$Result@UStagedReport@evo@mg@@@2@AEBUStagedCampaignConfig@12@AEBV?$basic_string@DU?$char_traits@D@std@@V
+?$allocator@D@2@@std@@AEBUStagedOptions@12@@Z) referenced in function "public: __cdecl `struct A0xa4a7f604::Baseline & 
+__cdecl `anonymous namespace'::baseline(void)'::`2'::<lambda_1>::operator()(void)const " 
+(??R<lambda_1>@?1??baseline@?A0xa4a7f604@@YAAEAUBaseline@2@XZ@QEBA@XZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_staged_campaign.vcxproj]
+test_staged_campaign.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::evo::StagedReport> 
+__cdecl mg::evo::resumeStagedCampaign(class std::basic_string<char,struct std::char_traits<char>,class 
+std::allocator<char> > const &,struct mg::evo::StagedOptions const &)" (?resumeStagedCampaign@evo@mg@@YA?AV?$Result@USt
+agedReport@evo@mg@@@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUStagedOptions@12@@Z) 
+referenced in function "private: void __cdecl TestStagedCampaign::cancelledAndResumedMatchBaseline(void)" 
+(?cancelledAndResumedMatchBaseline@TestStagedCampaign@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_staged_campaign.vcxproj]
+test_staged_campaign.obj : error LNK2019: unresolved external symbol "class mg::Result<struct 
+mg::evo::FinalistManifest> __cdecl mg::evo::exportFinalists(class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &,int)" (?exportFinalists@evo@mg@@YA?AV?$Result@UFinalistMani
+fest@evo@mg@@@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z) referenced in function "private: 
+void __cdecl TestStagedCampaign::configErrors(void)" (?configErrors@TestStagedCampaign@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_staged_campaign.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\Debug\test_staged_campaign.exe : fatal 
+error LNK1120: 7 unresolved externals 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_staged_campaign.vcxproj]
+
+
+

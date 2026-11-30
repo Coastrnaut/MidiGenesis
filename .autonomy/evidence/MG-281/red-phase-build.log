@@ -1,0 +1,74 @@
+﻿# MG-281 red phase: test_critic_guided built before src/evolution/critic_guided.cpp exists
+# source revision 8a882d272d6b6989d51b39d66b676a0900be7624 (plus uncommitted header and test)
+# command: cmake --build --preset windows-msvc-debug -j 16 --target test_critic_guided
+# exit code 1
+
+test_critic_guided.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::evo::Critique> __cdecl 
+mg::evo::critiqueFromJson(class mg::Json const &)" 
+(?critiqueFromJson@evo@mg@@YA?AV?$Result@UCritique@evo@mg@@@2@AEBVJson@2@@Z) referenced in function "struct 
+mg::evo::Critique __cdecl `anonymous namespace'::leapCritique(class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &)" (?leapCritique@?A0x95243add@@YA?AUCritique@evo@mg@@AEBV?$
+basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+test_critic_guided.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl 
+mg::evo::critiqueToJson(struct mg::evo::Critique const &)" (?critiqueToJson@evo@mg@@YA?AVJson@2@AEBUCritique@12@@Z) 
+referenced in function "private: void __cdecl TestCriticGuided::offlineCriticDeterministic(void)" 
+(?offlineCriticDeterministic@TestCriticGuided@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+test_critic_guided.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl 
+mg::evo::critiqueJsonSchema(void)" (?critiqueJsonSchema@evo@mg@@YA?AVJson@2@XZ) referenced in function "private: void 
+__cdecl TestCriticGuided::schemaPublished(void)" (?schemaPublished@TestCriticGuided@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+test_critic_guided.obj : error LNK2019: unresolved external symbol "struct mg::evo::OperatorPlan __cdecl 
+mg::evo::critiqueToOperators(struct mg::evo::Critique const &,struct mg::Composition const &)" 
+(?critiqueToOperators@evo@mg@@YA?AUOperatorPlan@12@AEBUCritique@12@AEBUComposition@2@@Z) referenced in function 
+"private: void __cdecl TestCriticGuided::convertsFindingsToOperators(void)" 
+(?convertsFindingsToOperators@TestCriticGuided@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+test_critic_guided.obj : error LNK2019: unresolved external symbol "class std::vector<class 
+std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::allocator<class 
+std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > > > __cdecl 
+mg::evo::defaultOfflineCriticMetrics(void)" (?defaultOfflineCriticMetrics@evo@mg@@YA?AV?$vector@V?$basic_string@DU?$cha
+r_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@s
+td@@XZ) referenced in function "private: void __cdecl TestCriticGuided::offlineCriticDeterministic(void)" 
+(?offlineCriticDeterministic@TestCriticGuided@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+test_critic_guided.obj : error LNK2019: unresolved external symbol "struct mg::evo::Critique __cdecl 
+mg::evo::offlineCritique(struct mg::Composition const &,struct mg::evo::OfflineCriticConfig const &)" 
+(?offlineCritique@evo@mg@@YA?AUCritique@12@AEBUComposition@2@AEBUOfflineCriticConfig@12@@Z) referenced in function 
+"private: void __cdecl TestCriticGuided::offlineCriticDeterministic(void)" 
+(?offlineCriticDeterministic@TestCriticGuided@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+test_critic_guided.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::evo::SearchRun> 
+__cdecl mg::evo::critiqueGuidedSearch(struct mg::Composition const &,struct mg::evo::OperatorPlan const &,int,unsigned 
+__int64,class std::function<double __cdecl(struct mg::Composition const &)> const &,struct std::atomic<bool> const *)" 
+(?critiqueGuidedSearch@evo@mg@@YA?AV?$Result@USearchRun@evo@mg@@@2@AEBUComposition@2@AEBUOperatorPlan@12@H_KAEBV?$funct
+ion@$$A6ANAEBUComposition@mg@@@Z@std@@PEBU?$atomic@_N@7@@Z) referenced in function "private: void __cdecl 
+TestCriticGuided::typedErrorsAndCancellation(void)" (?typedErrorsAndCancellation@TestCriticGuided@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+test_critic_guided.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::evo::SearchRun> 
+__cdecl mg::evo::randomMutationSearch(struct mg::Composition const &,int,unsigned __int64,class std::function<double 
+__cdecl(struct mg::Composition const &)> const &,struct std::atomic<bool> const *)" (?randomMutationSearch@evo@mg@@YA?A
+V?$Result@USearchRun@evo@mg@@@2@AEBUComposition@2@H_KAEBV?$function@$$A6ANAEBUComposition@mg@@@Z@std@@PEBU?$atomic@_N@6
+@@Z) referenced in function "private: void __cdecl TestCriticGuided::typedErrorsAndCancellation(void)" 
+(?typedErrorsAndCancellation@TestCriticGuided@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+test_critic_guided.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::evo::AblationReport> 
+__cdecl mg::evo::runCriticAblation(struct mg::Composition const &,struct mg::evo::Critique const &,struct 
+mg::evo::CriticSearchConfig const &,class std::function<double __cdecl(struct mg::Composition const &)> const &,struct 
+std::atomic<bool> const *)" (?runCriticAblation@evo@mg@@YA?AV?$Result@UAblationReport@evo@mg@@@2@AEBUComposition@2@AEBU
+Critique@12@AEBUCriticSearchConfig@12@AEBV?$function@$$A6ANAEBUComposition@mg@@@Z@std@@PEBU?$atomic@_N@8@@Z) 
+referenced in function "private: void __cdecl TestCriticGuided::equalBudgetsAndDeterminism(void)" 
+(?equalBudgetsAndDeterminism@TestCriticGuided@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+test_critic_guided.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl 
+mg::evo::ablationToJson(struct mg::evo::AblationReport const &)" 
+(?ablationToJson@evo@mg@@YA?AVJson@2@AEBUAblationReport@12@@Z) referenced in function "private: void __cdecl 
+TestCriticGuided::equalBudgetsAndDeterminism(void)" (?equalBudgetsAndDeterminism@TestCriticGuided@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\Debug\test_critic_guided.exe : fatal 
+error LNK1120: 10 unresolved externals 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_critic_guided.vcxproj]
+
+
+

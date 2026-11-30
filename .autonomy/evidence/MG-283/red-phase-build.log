@@ -1,0 +1,126 @@
+﻿# MG-283 red phase: test_preference_model built before src/analysis/preference.cpp exists
+# source revision 19df72e787b348de856a4782e933075dd25f8a70 (plus uncommitted header and test)
+# command: cmake --build --preset windows-msvc-debug -j 16 --target test_preference_model
+# exit code 1
+
+test_preference_model.obj : error LNK2019: unresolved external symbol "class mg::Result<struct 
+mg::pref::PreferenceFit> __cdecl mg::pref::fitBradleyTerry(class std::vector<struct mg::pref::Comparison,class 
+std::allocator<struct mg::pref::Comparison> > const &,struct mg::pref::FitOptions const &)" (?fitBradleyTerry@pref@mg@@
+YA?AV?$Result@UPreferenceFit@pref@mg@@@2@AEBV?$vector@UComparison@pref@mg@@V?$allocator@UComparison@pref@mg@@@std@@@std
+@@AEBUFitOptions@12@@Z) referenced in function "private: void __cdecl 
+TestPreferenceModel::candidateRankingWithGenrePreference(void)" 
+(?candidateRankingWithGenrePreference@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "double __cdecl 
+mg::pref::preferenceProbability(struct mg::pref::PreferenceFit const &,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &)" (?preferenceProbability@pref@mg@@YANAEBUPreferenceFit@12@
+AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@1@Z) referenced in function "private: void __cdecl 
+TestPreferenceModel::twoItemClosedFormOracle(void)" (?twoItemClosedFormOracle@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: class mg::Result<struct mg::Unit> 
+__cdecl mg::pref::PreferenceStore::addComparison(struct mg::pref::Comparison const &)" 
+(?addComparison@PreferenceStore@pref@mg@@QEAA?AV?$Result@UUnit@mg@@@3@AEBUComparison@23@@Z) referenced in function 
+"private: void __cdecl TestPreferenceModel::storeResetExportNoUpload(void)" 
+(?storeResetExportNoUpload@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: class mg::Result<struct mg::Unit> 
+__cdecl mg::pref::PreferenceStore::setGenrePreference(class std::basic_string<char,struct std::char_traits<char>,class 
+std::allocator<char> > const &,int)" (?setGenrePreference@PreferenceStore@pref@mg@@QEAA?AV?$Result@UUnit@mg@@@3@AEBV?$b
+asic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z) referenced in function "private: void __cdecl 
+TestPreferenceModel::candidateRankingWithGenrePreference(void)" 
+(?candidateRankingWithGenrePreference@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: int __cdecl 
+mg::pref::PreferenceStore::importListeningSession(class mg::listening::ListeningSession const &,class 
+std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?importListeningSession@Pr
+eferenceStore@pref@mg@@QEAAHAEBVListeningSession@listening@3@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2
+@@std@@@Z) referenced in function "private: void __cdecl TestPreferenceModel::listeningSessionBridge(void)" 
+(?listeningSessionBridge@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: class std::vector<struct 
+mg::pref::GenrePreference,class std::allocator<struct mg::pref::GenrePreference> > __cdecl 
+mg::pref::PreferenceStore::genrePreferences(void)const " (?genrePreferences@PreferenceStore@pref@mg@@QEBA?AV?$vector@UG
+enrePreference@pref@mg@@V?$allocator@UGenrePreference@pref@mg@@@std@@@std@@XZ) referenced in function "private: void 
+__cdecl TestPreferenceModel::storeResetExportNoUpload(void)" (?storeResetExportNoUpload@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: int __cdecl 
+mg::pref::PreferenceStore::genreRating(class std::basic_string<char,struct std::char_traits<char>,class 
+std::allocator<char> > const &)const " 
+(?genreRating@PreferenceStore@pref@mg@@QEBAHAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) 
+referenced in function "private: void __cdecl TestPreferenceModel::storeResetExportNoUpload(void)" 
+(?storeResetExportNoUpload@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: void __cdecl 
+mg::pref::PreferenceStore::reset(void)" (?reset@PreferenceStore@pref@mg@@QEAAXXZ) referenced in function "private: 
+void __cdecl TestPreferenceModel::storeResetExportNoUpload(void)" 
+(?storeResetExportNoUpload@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: int __cdecl 
+mg::pref::PreferenceStore::resetGenre(class std::basic_string<char,struct std::char_traits<char>,class 
+std::allocator<char> > const &)" 
+(?resetGenre@PreferenceStore@pref@mg@@QEAAHAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) 
+referenced in function "private: void __cdecl TestPreferenceModel::storeResetExportNoUpload(void)" 
+(?storeResetExportNoUpload@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: class mg::Json __cdecl 
+mg::pref::PreferenceStore::exportJson(void)const " (?exportJson@PreferenceStore@pref@mg@@QEBA?AVJson@3@XZ) referenced 
+in function "private: void __cdecl TestPreferenceModel::storeResetExportNoUpload(void)" 
+(?storeResetExportNoUpload@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: static class mg::Result<class 
+mg::pref::PreferenceStore> __cdecl mg::pref::PreferenceStore::importJson(class mg::Json const &)" 
+(?importJson@PreferenceStore@pref@mg@@SA?AV?$Result@VPreferenceStore@pref@mg@@@3@AEBVJson@3@@Z) referenced in function 
+"private: void __cdecl TestPreferenceModel::storeResetExportNoUpload(void)" 
+(?storeResetExportNoUpload@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: class mg::Result<struct mg::Unit> 
+__cdecl mg::pref::PreferenceStore::saveLocal(class std::basic_string<char,struct std::char_traits<char>,class 
+std::allocator<char> > const &)const " (?saveLocal@PreferenceStore@pref@mg@@QEBA?AV?$Result@UUnit@mg@@@3@AEBV?$basic_st
+ring@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) referenced in function "private: void __cdecl 
+TestPreferenceModel::storeResetExportNoUpload(void)" (?storeResetExportNoUpload@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "public: static class mg::Result<class 
+mg::pref::PreferenceStore> __cdecl mg::pref::PreferenceStore::loadLocal(class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &)" (?loadLocal@PreferenceStore@pref@mg@@SA?AV?$Result@VPrefe
+renceStore@pref@mg@@@3@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z) referenced in function 
+"private: void __cdecl TestPreferenceModel::storeResetExportNoUpload(void)" 
+(?storeResetExportNoUpload@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "struct mg::pref::CandidateRanking __cdecl 
+mg::pref::rankCandidates(struct mg::pref::PreferenceFit const &,class std::vector<struct std::pair<class 
+std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > >,class std::allocator<struct std::pair<class 
+std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > > > > const &,class mg::pref::PreferenceStore const &,double)" (?ra
+nkCandidates@pref@mg@@YA?AUCandidateRanking@12@AEBUPreferenceFit@12@AEBV?$vector@U?$pair@V?$basic_string@DU?$char_trait
+s@D@std@@V?$allocator@D@2@@std@@V12@@std@@V?$allocator@U?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@
+@std@@V12@@std@@@2@@std@@AEBVPreferenceStore@12@N@Z) referenced in function "private: void __cdecl 
+TestPreferenceModel::candidateRankingWithGenrePreference(void)" 
+(?candidateRankingWithGenrePreference@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "class std::vector<struct 
+mg::pref::Comparison,class std::allocator<struct mg::pref::Comparison> > __cdecl mg::pref::syntheticComparisons(class 
+std::map<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >,double,struct 
+std::less<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > >,class 
+std::allocator<struct std::pair<class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> 
+> const ,double> > > const &,unsigned __int64,unsigned __int64,class std::basic_string<char,struct 
+std::char_traits<char>,class std::allocator<char> > const &)" (?syntheticComparisons@pref@mg@@YA?AV?$vector@UComparison
+@pref@mg@@V?$allocator@UComparison@pref@mg@@@std@@@std@@AEBV?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D
+@2@@std@@NU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_st
+ring@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@N@std@@@2@@4@_K1AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocat
+or@D@2@@4@@Z) referenced in function "private: void __cdecl 
+TestPreferenceModel::candidateRankingWithGenrePreference(void)" 
+(?candidateRankingWithGenrePreference@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+test_preference_model.obj : error LNK2019: unresolved external symbol "class mg::Json __cdecl 
+mg::pref::fitToJson(struct mg::pref::PreferenceFit const &)" (?fitToJson@pref@mg@@YA?AVJson@2@AEBUPreferenceFit@12@@Z) 
+referenced in function "private: void __cdecl TestPreferenceModel::recoversKnownSyntheticRanking(void)" 
+(?recoversKnownSyntheticRanking@TestPreferenceModel@@AEAAXXZ) 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\Debug\test_preference_model.exe : 
+fatal error LNK1120: 16 unresolved externals 
+[C:\GIT\MidiGenesis\.claude\worktrees\agent-a1d3e992cc6fb61ad\build\windows-msvc\tests\test_preference_model.vcxproj]
+
+
+
