@@ -301,3 +301,10 @@ article text was read; equations are mathematics and were implemented independen
   hits-per-bar range and requested fills. Sources: S086 (GM page; its recorded limitation applies and no verification
   of the percussion table is claimed), S021 (grid onsets), S020 (microtiming, motivation only). Limb model and
   thresholds are original rules of thumb; no recordings or named patterns.
+- **MG-210 Counterpoint specialist**: voice-pair review (single-line track pairs; two-voice tracks split by pitch
+  continuity) for crossings, parallel perfects, strong-beat dissonance (prepared suspension), weak-beat stepwise
+  dissonance, dissonance share, spacing and similar-motion runs under named, overridable styles (`species`, `free`).
+  Candidates come from the registered counterpoint and canon strategies and are kept only with zero style violations.
+  Sources: S001 (species rules), S002 (perceptual basis for avoiding parallels and crossings), S061 (voice separation
+  by proximity). Thresholds are original defaults; within one track, crossings are visible only where continuity
+  requires them.

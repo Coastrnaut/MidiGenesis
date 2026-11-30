@@ -7,6 +7,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
+#include "midigenesis/orchestration/counterpoint_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/melody_specialist.h"
@@ -194,6 +195,33 @@ int main() {
         auto res = orch::proposeGrooves(*snap, req);
         CHECK(res.ok() && !res.candidates.empty());
         auto staged = fresh.state->stage(orch::percussionProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
+    }
+
+    // MG-210: counterpoint styles; a two-voice strings plan is reviewed and a style-clean candidate stages
+    {
+        CHECK(orch::counterpointStyle("species").has_value() && !orch::counterpointStyle("baroque").has_value());
+        auto cpPlan = mg::mgl::parseText("MGL 1\nPPQ 96\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+                                         "TRACK STRINGS { ENGINE cpx_second_species; ROLE strings; REGISTER C3..C6 }\n");
+        CHECK(cpPlan.ok());
+        mg::mgl::Project cp;
+        cp.plan = *cpPlan.document;
+        auto cc = mg::mgl::compile(cp.plan);
+        CHECK(cc.ok());
+        cp.score = *cc.composition;
+        auto fresh = orch::CompositionState::create(cp);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        CHECK(orch::analyseCounterpoint(*snap).error.empty());
+        orch::CpRequest req;
+        req.track = "STRINGS";
+        req.section = "A";
+        req.candidates = 2;
+        req.style = *orch::counterpointStyle("free");
+        auto res = orch::proposeCounterpoint(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty());
+        CHECK(res.candidates.front().measures.crossings == 0 && res.candidates.front().measures.violations == 0);
+        auto staged = fresh.state->stage(orch::counterpointProposal(*snap, res.candidates.front()));
         CHECK(staged.ok());
     }
 
