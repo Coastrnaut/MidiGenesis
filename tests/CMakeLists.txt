@@ -893,3 +893,6 @@ if(MIDIGENESIS_BUILD_QT)
             PASS_REGULAR_EXPRESSION "fluidsynth_tool: OK pieces=2 nonsilent=2" ENVIRONMENT "${_mg_qt_env}")
     endif()
 endif()
+
+# Round 3 layered piano roll model and render contract (MG-407..MG-410): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/pianoroll.cmake")
