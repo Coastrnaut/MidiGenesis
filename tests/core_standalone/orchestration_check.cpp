@@ -9,6 +9,7 @@
 #include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/melody_specialist.h"
+#include "midigenesis/orchestration/rhythm_specialist.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/theorist.h"
 
@@ -133,6 +134,24 @@ int main() {
         auto staged = fresh.state->stage(orch::harmonyProposal(*snap, plan.candidates.front()));
         CHECK(staged.ok());
         CHECK(fresh.state->approve({staged.pending->id, staged.pending->baseRevision, "user"}).ok());
+    }
+
+    // MG-207: the rhythm specialist's 6/8 grid weights; a distinct candidate stages
+    {
+        CHECK((orch::metricGrid(6, 8, 96).weights == std::vector<int>{4, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0}));
+        auto fresh = orch::CompositionState::create(p);
+        CHECK(fresh.ok());
+        const auto snap = fresh.state->current();
+        CHECK(!orch::reviewRhythm(*snap).profiles.empty());
+        orch::RhythmRequest req;
+        req.track = "MEL";
+        req.section = "A";
+        req.candidates = 2;
+        req.strategies = {"rg_additive_grouping", "rg_hocket", "rg_complementary"};
+        auto res = orch::proposeRhythms(*snap, req);
+        CHECK(res.ok() && !res.candidates.empty());
+        auto staged = fresh.state->stage(orch::rhythmProposal(*snap, res.candidates.front()));
+        CHECK(staged.ok());
     }
 
     std::printf("orchestration_check: OK\n");

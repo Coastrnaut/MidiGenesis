@@ -1,0 +1,90 @@
+﻿MG-207 feature check; revision 889f2278d69448f8fa3ec0436e43868a76523197 + working tree; 2026-11-30T11:55:07.6288183-05:00
+
+> cmake --preset windows-msvc
+-- Configuring done (0.7s)
+-- Generating done (7.8s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a21d7b05ceeb0dad6/build/windows-msvc
+exit code 0
+
+> cmake --build --preset windows-msvc-debug -j 16
+  test_structured.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\Debug\test_structured.exe
+  test_tool_loop.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\Debug\test_tool_loop.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\Debug\orchestration_core_check.exe
+exit code 0
+
+> cmake --build --preset windows-msvc-release -j 16
+  test_studio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\Release\test_studio.exe
+  test_voice_leading.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\Release\test_voice_leading.exe
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc\Release\test_worker_host.exe
+exit code 0
+
+> ctest --preset windows-msvc-release -R "orch|test_orch_rhythm"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a21d7b05ceeb0dad6/build/windows-msvc
+    Start 88: test_orch_harmony
+    Start 10: core.orchestration_standalone
+    Start 92: test_orch_state
+    Start 89: test_orch_lead_composer
+    Start 93: test_orch_theorist
+    Start 91: test_orch_rhythm
+    Start 90: test_orch_melody
+1/7 Test #93: test_orch_theorist ...............   Passed    0.07 sec
+2/7 Test #10: core.orchestration_standalone ....   Passed    0.19 sec
+3/7 Test #90: test_orch_melody .................   Passed    0.06 sec
+4/7 Test #89: test_orch_lead_composer ..........   Passed    0.18 sec
+5/7 Test #91: test_orch_rhythm .................   Passed    0.12 sec
+6/7 Test #92: test_orch_state ..................   Passed    0.24 sec
+7/7 Test #88: test_orch_harmony ................   Passed    0.33 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   0.39 sec
+exit code 0
+
+> cmake --preset windows-msvc-core
+-- Configuring done (0.3s)
+-- Generating done (0.4s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a21d7b05ceeb0dad6/build/windows-msvc-core
+exit code 0
+
+> cmake --build --preset windows-msvc-core-debug -j 16
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a21d7b05ceeb0dad6\build\windows-msvc-core\tests\Debug\orchestration_core_check.exe
+exit code 0
+
+> ctest --preset windows-msvc-core-debug -R "orch|core"
+ 2/16 Test  #42: core.metric_catalog_target ...........   Passed    0.11 sec
+ 3/16 Test   #1: core.standalone ......................   Passed    0.05 sec
+ 4/16 Test  #41: core.metric_freeze_refuses ...........   Passed    0.02 sec
+ 5/16 Test #121: core.regression_check_missing_pins ...   Passed    0.03 sec
+ 6/16 Test #118: core.regression_repin_empty_reason ...   Passed    0.02 sec
+ 7/16 Test #117: core.regression_repin_no_reason ......   Passed    0.03 sec
+ 8/16 Test   #3: core.mcp_standalone ..................   Passed    0.13 sec
+ 9/16 Test  #84: cli.mgl_compile_refused_score ........   Passed    0.08 sec
+10/16 Test  #40: core.metric_baseline .................   Passed    0.27 sec
+11/16 Test  #10: core.orchestration_standalone ........   Passed    0.36 sec
+12/16 Test #114: core.regression_library ..............   Passed    7.03 sec
+13/16 Test #119: core.regression_repin_new ............   Passed    7.52 sec
+      Start 120: core.regression_repin_exists
+14/16 Test #120: core.regression_repin_exists .........   Passed    0.09 sec
+15/16 Test #115: core.regression_selftest .............   Passed   13.42 sec
+16/16 Test   #2: core.mgl_standalone ..................   Passed   14.33 sec
+
+100% tests passed out of 16
+
+Total Test time (real) =  14.40 sec
+exit code 0
+
+> python -I scripts/arch_check.py
+architecture clean (855 source files, 11 rules, 6 ADRs, 18 linked targets)
+exit code 0
+
+> python -I scripts/threat_check.py
+threat model clean (24 threats, 106 scanned files, 5 allowlist entries)
+exit code 0
+
+> python scripts/research_check.py
+excluded candidates: 15
+OK: 113 sources, 165/165 features covered (139 by source, 26 by rationale)
+exit code 0
+done
