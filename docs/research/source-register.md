@@ -20,7 +20,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-119 verified sources; 139 features mapped to sources and
+121 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -831,7 +831,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-211, MG-235, MG-246, MG-247, MG-265
 
 
-### Provider API documentation (living documents) (10)
+### Provider API documentation (living documents) (12)
 
 **S065** Anthropic (living document). *Messages API reference: Create a Message*. Claude Platform Docs (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/messages>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/api/messages (first 100k characters read)).
 
@@ -913,6 +913,22 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Editable default endpoint http://127.0.0.1:1234/v1 restricted to loopback; always validate content in core; probe /v1/models; never label local output as Claude; smoke tests opt-in.
 - Informs: MG-139, MG-167, MG-170, MG-178, MG-181
 
+
+**S120** Anthropic (living document). *Connect Claude Code to tools via MCP*. Claude Code Docs (code.claude.com). No DOI; <https://code.claude.com/docs/en/mcp>. Accessed 2026-11-30; verification: official page (https://code.claude.com/docs/en/mcp (full page read in two parts)).
+
+- Claim ('Installing MCP servers'; 'MCP installation scopes'; 'Environment variable expansion in .mcp.json'; 'MCP output limits and warnings'; troubleshooting table): claude mcp add [options] <name> -- <command> [args...] with --transport stdio and --scope local (default), project (.mcp.json, approval prompt) or user; .mcp.json mcpServers entries without type are stdio and expand ${VAR}; tool full names mcp__<server>__<tool> (over 128 characters left out; plugin names replace characters outside A-Z a-z 0-9 _ - with _); output warning above 10,000 tokens, MAX_MCP_OUTPUT_TOKENS, text results over 50,000 characters saved to a file; on Windows stdin is closed and the process tree ended 300 ms later.
+- Limitations / opposing findings: Living document; the dot-to-underscore replacement for directly registered servers is not stated on the page and was observed with Claude Code 2.1.312 (owner session 2026-11-30).
+- Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
+- Decision: midigenesis_mcp --print-config prints the claude mcp add command and a .mcp.json document with absolute, quoted paths; allow-lists use underscored host names; tools page their output and refuse results over 256 KiB.
+- Informs: MG-198, MG-201
+
+**S121** Model Context Protocol project (living document). *Connect to local MCP servers (Claude Desktop)*. modelcontextprotocol.io. No DOI; <https://modelcontextprotocol.io/docs/develop/connect-local-servers>. Accessed 2026-11-30; verification: official page (https://modelcontextprotocol.io/docs/develop/connect-local-servers).
+
+- Claim ('Installing the Filesystem Server' steps 1-4; Troubleshooting ('Getting logs from Claude Desktop', '${APPDATA} in paths on Windows')): Claude Desktop: Settings > Developer > Edit Config opens %APPDATA%\Claude\claude_desktop_config.json on Windows; mcpServers entries with command, args and optional env; absolute paths with doubled backslashes; fully restart Desktop after saving; logs mcp.log and mcp-server-SERVERNAME.log (server stderr) in %APPDATA%\Claude\logs.
+- Limitations / opposing findings: Tutorial page using another server as example; no Claude Desktop handshake with MidiGenesis was observed, so Desktop support stays documented only.
+- Provenance / licence: MCP documentation (Apache-2.0 / CC-BY-4.0 per repository); reference only, not copied.
+- Decision: --print-config claude-desktop prints a complete claude_desktop_config.json document with absolute paths and the restart and log notes; Desktop rows of the compatibility matrix are labelled documented only.
+- Informs: MG-198, MG-201
 
 ### Protocols (2)
 
@@ -1103,10 +1119,10 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-195 | S079, S085 |
 | MG-196 | S075, S076 |
 | MG-197 | S075 |
-| MG-198 | S075, S076 |
+| MG-198 | S075, S076, S120, S121 |
 | MG-199 | S069, S075, S077 |
 | MG-200 | S075 |
-| MG-201 | S075 |
+| MG-201 | S075, S120, S121 |
 | MG-202 | No external source needed: composition state is an internal immutable data model over the existing canonical score. |
 | MG-203 | S043, S044 |
 | MG-204 | S001, S006, S016, S018 |

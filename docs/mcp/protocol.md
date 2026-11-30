@@ -58,7 +58,7 @@ Tool input validation failures are tool results with `isError: true`, not protoc
 ## Compatibility matrix
 
 "Tested" means an automated test in this repository exercises that exact client message shape and checks the outcome. Rows
-about the real Claude applications were **not** run here; they are expected from the official documentation only.
+about the real Claude applications are documented only, except row 11, which a real Claude Code session observed (MG-198/MG-201).
 
 | # | Client (era / revision) | Expected outcome | Evidence |
 |---|---|---|---|
@@ -71,9 +71,9 @@ about the real Claude applications were **not** run here; they are expected from
 | 7 | Legacy `initialize` with unknown string | server offers `2025-11-25` | tested: same |
 | 8 | Any client sending a JSON-RPC batch | `-32600` | tested: same |
 | 9 | Malformed envelopes (null/bool/fractional id, wrong `jsonrpc`, client response, non-object params, parse error) | `-32600` / `-32602` / `-32700`, invalid notifications silent | tested: same |
-| 10 | Claude Code, v2 runtime (2026-07-28) | expected modern path (row 1) | documented only (P9), not tested here |
-| 11 | Claude Code, v1 runtime (legacy revisions) | expected legacy path (rows 5-7) | documented only (P9), not tested here |
-| 12 | Claude Desktop (revision not documented) | expected legacy or modern path depending on its SDK | documented only (P10), not tested here |
+| 10 | Claude Code, v2 or v1 runtime | expected modern path (row 1) or legacy path (rows 5-7) | documented only (P9) for both client runtimes (v2: 2026-07-28; v1: legacy rows 5-7); the observed session (row 11) did not record the negotiated revision |
+| 11 | Claude Code 2.1.312 (headless, Windows, 2026-11-30) | handshake, tools/list and six read-only tool calls served | **observed** by the owner: `.autonomy/evidence/MG-201/real-client-session/claude-code-session.json`; tool names reach the model with dots replaced by underscores (MG-198, [host-configuration.md](host-configuration.md)) |
+| 12 | Claude Desktop (revision not documented) | expected legacy or modern path depending on its SDK | documented only (P10), no handshake observed |
 
 Process-level rows (MG-184): the built `midigenesis_mcp` executable is run with stdin from a recorded session and stdout/stderr
 captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixtures/mcp/interop/`):
@@ -401,33 +401,13 @@ Contract: `specs/197-mg-197-mcp-resources-and-prompts/contracts/resources-prompt
 - Open item: `server/discover` and `tools/list` do not yet carry the 2026-07-28 caching hints (P13); adding them changes
   existing golden lines and is left for a separate change.
 
-## Registering the server (Windows, documented recipe — not exercised against the real apps here)
+## Registering the server (MG-198)
 
-The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its
-command line (MG-185) and exposes no shell, file-system or network tools.
-
-Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`, then fully restart Desktop; server stderr appears in
-`%APPDATA%\Claude\logs\mcp-server-midigenesis.log`):
-
-```json
-{
-  "mcpServers": {
-    "midigenesis": {
-      "command": "C:\\Program Files\\MidiGenesis\\bin\\midigenesis_mcp.exe",
-      "args": ["--root", "C:\\Users\\you\\Music\\MidiGenesis", "--grant", "candidate.write"]
-    }
-  }
-}
-```
-
-Claude Code (local scope; `--scope project` writes the same entry to `.mcp.json`):
-
-```text
-claude mcp add --transport stdio midigenesis -- "C:\Program Files\MidiGenesis\bin\midigenesis_mcp.exe" --root "C:\Users\you\Music\MidiGenesis" --grant candidate.write
-```
-
-Claude Code shows a warning above 10,000 output tokens and saves text results over 50,000 characters to a file, so tools page
-their output (MG-186). The server starts in well under the 3 s that Claude Code's documentation names for slow stdio servers.
+See [host-configuration.md](host-configuration.md): install a copy outside the build tree, then
+`midigenesis_mcp --print-config claude-code|mcp-json|claude-desktop|all [--root DIR]... [--grant CAP]...` prints the
+`claude mcp add` command, the `.mcp.json` document and the Claude Desktop `claude_desktop_config.json` document (absolute paths,
+Windows quoting) and the host-side tool names (`mcp__midigenesis__<tool>` with dots replaced by underscores) for allow-lists.
+Claude Code registration was observed with a real client (row 11); Claude Desktop is documented only (row 12).
 
 ## Updating this pin
 

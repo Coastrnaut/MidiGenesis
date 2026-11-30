@@ -83,6 +83,22 @@ add_test(NAME mcp.stdio_usage
             -DSERVER_ARGS=--no-such-flag -DEXPECT_EXIT=2 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 
+# MG-198: host configuration generator (prints only; never serves, never writes a file).
+add_test(NAME mcp.print_config
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp>
+            "-DARGS=--print-config|all|--exe|E:/Apps/MidiGenesis/mcp/midigenesis_mcp.exe|--root|D:/Music/Midi Genesis|--grant|candidate.write"
+            "-DEXPECT_EXE=E:/Apps/MidiGenesis/mcp/midigenesis_mcp.exe" -DEXPECT_ARGS=4
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_print_config_test.cmake")
+set_tests_properties(mcp.print_config PROPERTIES PASS_REGULAR_EXPRESSION "mcp_print_config: OK")
+add_test(NAME mcp.print_config_refused
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DARGS=--print-config|claude-desktop|--root|relative/music"
+            -DEXPECT_EXIT=2 -DEXPECT_CODE=mcp.hostconfig.relative_path -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_print_config_test.cmake")
+set_tests_properties(mcp.print_config_refused PROPERTIES PASS_REGULAR_EXPRESSION "mcp_print_config: OK")
+add_test(NAME mcp.print_config_bad_host
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DARGS=--print-config|vscode"
+            -DEXPECT_EXIT=2 -DEXPECT_CODE=mcp.hostconfig.bad_host -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_print_config_test.cmake")
+set_tests_properties(mcp.print_config_bad_host PROPERTIES PASS_REGULAR_EXPRESSION "mcp_print_config: OK")
+
 # MG-202+: Qt-free orchestration check (composition state and roles), built and run in every preset.
 add_executable(orchestration_core_check core_standalone/orchestration_check.cpp)
 target_link_libraries(orchestration_core_check PRIVATE mg_core)

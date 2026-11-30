@@ -10,6 +10,7 @@
 #include "../support/mcp_workspace_fixture.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/mcp/host_config.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/schema_validator.h"
@@ -390,6 +391,28 @@ int stepMg192() {
     return 0;
 }
 
+int stepMg198() {
+    namespace mcp = mg::mcp;
+    mcp::HostConfigRequest r;
+    r.exe = R"(E:\Apps\MidiGenesis\mcp\midigenesis_mcp.exe)";
+    r.roots = {R"(D:\Music\Midi Genesis)"};
+    r.grants = {"candidate.write"};
+    const auto reg = mcp::builtinRegistry();
+    auto out = mcp::renderHostConfig(r, reg);
+    CHECK(out.ok());
+    CHECK(out.value().text.find(R"(--root "D:\Music\Midi Genesis")") != std::string::npos);
+    CHECK(mcp::claudeDesktopDocument(r)["mcpServers"]["midigenesis"]["args"].size() == 4);
+    CHECK(mcp::hostToolName("midigenesis", "workspace.open_session") == "mcp__midigenesis__workspace_open_session");
+    const auto allow = mcp::defaultGrantAllowList(reg, "midigenesis");
+    for (const auto& n : allow) CHECK(n.find('.') == std::string::npos && n.size() <= 128);
+    r.roots = {"music"};
+    auto bad = mcp::renderHostConfig(r, reg);
+    CHECK(!bad.ok() && bad.error().code == "mcp.hostconfig.relative_path");
+    std::printf("MG-198 host config: Claude Code/Desktop documents generated, %zu default-grant tools in host form, relative path refused\n",
+                allow.size());
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -410,6 +433,7 @@ int main() {
         if (int rc = stepMg195()) return rc;
         if (int rc = stepMg196()) return rc;
         if (int rc = stepMg197()) return rc;
+        if (int rc = stepMg198()) return rc;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "MG-186 step threw: %s\n", e.what());
         return 1;
