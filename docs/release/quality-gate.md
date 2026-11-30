@@ -4,14 +4,14 @@
 
 **Release status: research preview.** Good-music claim: **not permitted**. Technical gate: **fail**.
 
-Recorded test run: Release, 328 of 328 passed, 0 failed, 0 not run; base revision `2e6e04f` plus the working tree it was recorded from.
+Recorded test run: Release, 365 of 365 passed, 0 failed, 0 not run; base revision `269e79b` plus the working tree it was recorded from.
 
 ## Automatic criteria
 
 | Id | Criterion | Status | Detail | Problems |
 |---|---|---|---|---|
-| T01 | All registered tests passed in one recorded run | pass | 328 of 328 recorded tests passed (Release) | - |
-| T02 | Catalog targets: >= 250 strategies, >= 100 metrics, 20 role profiles | fail | strategies: catalog.integration (target 250); metrics 110 (target 100); role profiles 11 (target 20) | role_profiles 11 < 20 |
+| T01 | All registered tests passed in one recorded run | pass | 365 of 365 recorded tests passed (Release) | - |
+| T02 | Catalog targets: >= 250 strategies, >= 100 metrics, 20 role profiles | fail | strategies: catalog.integration (target 250); metrics 110 (target 100); role profiles 15 (target 20) | role_profiles 15 < 20 |
 | T03 | Regression library unchanged or versioned; historical baselines reproduce | pass | 4 of 4 mapped tests passed | - |
 | T04 | Performance within the default-gate ceilings | pass | 2 of 2 mapped tests passed | - |
 | T05 | Research register, research backlog, protocol, threat model, ledger and scope checks clean | pass | 8 of 8 mapped tests passed | - |
@@ -28,8 +28,8 @@ Evidence per criterion is listed in the JSON report (`criteria[].evidence`).
 
 | Id | Criterion | Status | Waits for | Evidence file | How to unblock |
 |---|---|---|---|---|---|
-| H1 | Blinded listening study (preregistered, owner-run) | blocked (human evidence status: pending) | consented ratings from the owner-run study in docs/protocol/human-evidence.json (status complete) | `docs/protocol/human-evidence.json` | owner runs the MG-285 study under preregistration v2 and records the ratings; then the owner reviews them |
-| H2 | Usability sessions (owner-run) | blocked (no owner evidence) | owner-recorded results of at least 5 sessions x 5 tasks | `docs/release/owner-evidence/usability.json` | owner runs the sessions on a clean install and records task outcomes without personal data |
+| H1 | Blinded listening study (preregistered, owner-run) | not required (Owner decision 2026-11-30: no study with human participants will be run (not required).) | consented ratings from the owner-run study in docs/protocol/human-evidence.json (status complete) | `docs/protocol/human-evidence.json` | owner runs the MG-285 study under preregistration v2 and records the ratings; then the owner reviews them |
+| H2 | Usability sessions (owner-run) | not required (Owner decision 2026-11-30: no usability sessions with participants will be run (not required).) | owner-recorded results of at least 5 sessions x 5 tasks | `docs/release/owner-evidence/usability.json` | owner runs the sessions on a clean install and records task outcomes without personal data |
 | O1 | Real-model runs (local LLM, Claude direct MGL, Claude tools, A4) | blocked (blocked arms: local-llm, claude-direct-mgl, claude-tools, A4) | owner consent, credentials, endpoint and budget; recorded runs with cost | `docs/benchmarks/round2-comparative-tuning.json` | owner enables a provider and runs the blocked arms on the tuning set, then the holdout |
 | O2 | Sealed holdout final evaluation | blocked (no owner evidence) | the one-time owner-run final evaluation report | `docs/benchmarks/final-evaluation.json` | owner runs compare_tool final-evaluation once, after tuning is finished |
 | O3 | Clean-machine install | blocked (no owner evidence) | owner-recorded install and first-run on a clean Windows machine | `docs/release/owner-evidence/clean-install.json` | owner installs the package on a clean machine and records the result |
