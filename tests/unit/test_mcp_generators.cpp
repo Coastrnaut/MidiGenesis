@@ -1,0 +1,405 @@
+// MG-187 generator tools: generator.describe/run over the whole registry (every strategy reachable; fingerprint equal to the
+// direct registry run on the catalog fixture input and to docs/catalog/strategies.md), parameter and context validation,
+// provenance, typed convenience tools, and generator.apply creating workspace candidates only through MGL transactions (locks,
+// base revision and section overrides respected; project unchanged).
+#include <QtTest>
+
+#include <algorithm>
+#include <map>
+#include <set>
+#include <sstream>
+#include <string>
+#include <tuple>
+#include <vector>
+
+#include "../support/mcp_test_support.h"
+#include "../support/mcp_workspace_fixture.h"
+#include "midigenesis/generators/math.h"
+#include "midigenesis/mcp/music_tools.h"
+#include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/transaction.h"
+
+using namespace mg;
+namespace mcp = mg::mcp;
+using mgtest::args;
+
+namespace {
+
+const char* kRomans[] = {"i", "VI", "III", "VII"};
+
+Json fixtureArgs(const gen::StrategyInfo& info) {
+    const gen::StrategyInput in = gen::catalogFixtureInput(info);
+    JsonArray chords;
+    for (const char* r : kRomans) chords.emplace_back(r);
+    Json key = Json::object();
+    key["tonic"] = Json("D");
+    key["scale"] = Json("minor");
+    return args({{"strategy", Json(info.id)}, {"seed", Json(static_cast<std::int64_t>(gen::kCatalogFixtureSeed))}, {"key", key},
+                 {"bpm", Json(128)}, {"bars", Json(8)}, {"chords", Json(chords)}, {"role", Json(roleName(in.role))},
+                 {"low", Json(in.low)}, {"high", Json(in.high)}});
+}
+
+Json with(Json j, std::initializer_list<std::pair<const char*, Json>> kv) {
+    for (const auto& [k, v] : kv) j[k] = v;
+    return j;
+}
+
+Json param(const std::string& name, double v) {
+    Json p = Json::object();
+    p["name"] = Json(name);
+    p["value"] = Json(v);
+    return p;
+}
+
+std::map<std::string, std::string> catalogDocPrefixes() {
+    std::map<std::string, std::string> out;
+    std::istringstream in(mgtest::readText(std::string(MG_DOCS_DIR) + "/catalog/strategies.md"));
+    std::string line;
+    while (std::getline(in, line)) {
+        if (line.rfind("| ", 0) != 0) continue;
+        std::vector<std::string> cells;
+        std::string cell;
+        std::istringstream ls(line);
+        while (std::getline(ls, cell, '|')) cells.push_back(cell);
+        if (cells.size() < 10) continue;
+        auto strip = [](std::string s) {
+            s.erase(std::remove_if(s.begin(), s.end(), [](char c) { return c == '`' || c == ' ' || c == '\r'; }), s.end());
+            return s;
+        };
+        const std::string id = strip(cells[2]), fp = strip(cells[cells.size() - 2]);
+        if (!id.empty() && fp.size() == 12) out[id] = fp;
+    }
+    return out;
+}
+
+const char* kOverridePlan = R"(MGL 1
+COMPOSITION "Two parts"
+TEMPO 120
+KEY C_MAJOR
+METER 4/4
+SECTION A 2 BARS
+SECTION B 2 BARS
+HARMONY { C | F | G | C }
+TRACK BASS { ENGINE bass_octave; FOLLOW HARMONY; REGISTER C2..C3; IN B { ENGINE bass_walking } }
+)";
+
+}  // namespace
+
+class TestMcpGenerators : public QObject {
+    Q_OBJECT
+private slots:
+    void toolsRegistered();
+    void everyStrategyReachable();
+    void describeMatchesRegistry();
+    void deterministicWithProvenance();
+    void parameterAndContextValidation();
+    void convenienceTools();
+    void applyCreatesCandidate();
+    void applyRefusals();
+    void boundedResults();
+    void failuresAreTyped();
+};
+
+void TestMcpGenerators::failuresAreTyped() {
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    // a strategy that cannot realize its rule in two bars fails with its own typed code and returns no notes
+    auto r = f.call("generator.run", args({{"strategy", Json("expect_leap_compensation")}, {"seed", Json(1)}, {"bars", Json(2)}}));
+    QVERIFY(r.isError);
+    QVERIFY2(r.text.find("expect.infeasible") != std::string::npos, r.text.c_str());
+    QVERIFY(!r.structured.contains("notes"));
+    // a locked section overlapping the region refuses apply; no candidate is stored
+    const auto o = f.open("a.mgl");
+    auto* s = f.ws()->session(o.session);
+    s->open.at(o.project).project.score.sections[0].locked = true;
+    const std::string rev = mgl::revisionOf(s->open.at(o.project).project);
+    s->open.at(o.project).revision = rev;
+    auto locked = f.call("generator.apply", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(rev)},
+                                                 {"track", Json("BASS")}, {"strategy", Json("bass_walking")}, {"seed", Json(5)}, {"from_bar", Json(1)}, {"to_bar", Json(1)}}));
+    QVERIFY(locked.isError);
+    QVERIFY2(locked.text.find("mgl.tx.locked_section") != std::string::npos, locked.text.c_str());
+    QVERIFY(s->candidates.empty());
+}
+
+void TestMcpGenerators::toolsRegistered() {
+    const auto reg = mcp::builtinRegistry();
+    for (const char* n : {"generator.describe", "generator.run", "generator.melody", "generator.bass", "generator.drums", "generator.chords", "generator.arpeggio"}) {
+        const auto* t = reg.find(n);
+        QVERIFY2(t != nullptr, n);
+        QCOMPARE(t->sideEffect, mcp::SideEffect::ReadOnly);
+        QCOMPARE(t->capabilities, std::vector<std::string>{"catalog.read"});
+    }
+    const auto* a = reg.find("generator.apply");
+    QVERIFY(a != nullptr);
+    QCOMPARE(a->sideEffect, mcp::SideEffect::CandidateWrite);
+    QVERIFY(std::find(a->capabilities.begin(), a->capabilities.end(), "candidate.write") != a->capabilities.end());
+    QVERIFY(std::find(a->capabilities.begin(), a->capabilities.end(), "project.mutate") == a->capabilities.end());
+}
+
+void TestMcpGenerators::everyStrategyReachable() {
+    mgtest::McpWorkspaceFixture f({});
+    const auto& registry = gen::GeneratorRegistry::builtin();
+    const auto list = registry.list();
+    const auto doc = catalogDocPrefixes();
+    QVERIFY(list.size() >= 200);
+    std::size_t reached = 0, docChecked = 0;
+    for (const auto& info : list) {
+        auto direct = registry.run(info.id, gen::catalogFixtureInput(info), RandomStream(gen::kCatalogFixtureSeed));
+        auto r = f.call("generator.run", fixtureArgs(info));
+        if (!direct.ok()) {
+            QVERIFY2(r.isError && r.text.find(direct.error().code) != std::string::npos, (info.id + ": " + r.text).c_str());
+            continue;
+        }
+        QVERIFY2(!r.isError, (info.id + ": " + r.text).c_str());
+        const std::string fp = gen::catalogFingerprint(direct.value());
+        QCOMPARE(r.structured["provenance"]["fingerprint"].asString(), fp);
+        QCOMPARE(r.structured["provenance"]["strategy"].asString(), info.id);
+        QCOMPARE(r.structured["note_count"].asInt(), static_cast<std::int64_t>(direct.value().size()));
+        QVERIFY(r.bytes <= mcp::kMaxToolResultBytes);
+        auto d = doc.find(info.id);
+        if (d != doc.end()) {
+            QVERIFY2(fp.rfind(d->second, 0) == 0, (info.id + " differs from docs/catalog/strategies.md").c_str());
+            ++docChecked;
+        }
+        ++reached;
+    }
+    QCOMPARE(reached, list.size());
+    QVERIFY(docChecked >= 200);
+    qInfo("reached %zu strategies; %zu fingerprints also matched docs/catalog/strategies.md", reached, docChecked);
+}
+
+void TestMcpGenerators::describeMatchesRegistry() {
+    mgtest::McpWorkspaceFixture f({});
+    for (const auto& info : gen::GeneratorRegistry::builtin().list()) {
+        auto r = f.call("generator.describe", args({{"strategy", Json(info.id)}}));
+        QVERIFY2(!r.isError, r.text.c_str());
+        const Json& s = r.structured;
+        QCOMPARE(s["id"].asString(), info.id);
+        QCOMPARE(s["version"].asInt(), static_cast<std::int64_t>(info.version));
+        QCOMPARE(s["category"].asString(), info.category);
+        QCOMPARE(s["roles"].size(), info.roles.size());
+        QCOMPARE(s["params"].size(), info.params.size());
+        for (std::size_t i = 0; i < info.params.size(); ++i) {
+            const Json& p = s["params"].asArray()[i];
+            QCOMPARE(p["name"].asString(), info.params[i].name);
+            QCOMPARE(p["min"].asDouble(), info.params[i].min);
+            QCOMPARE(p["max"].asDouble(), info.params[i].max);
+            QCOMPARE(p["default"].asDouble(), info.params[i].def);
+        }
+        QVERIFY(s["method_origin"].asString().size() <= mcp::kMaxToolTextBytes);
+    }
+    auto unknown = f.call("generator.describe", args({{"strategy", Json("no_such_strategy")}}));
+    QVERIFY(unknown.isError && unknown.text.find("registry.unknown") != std::string::npos);
+}
+
+void TestMcpGenerators::deterministicWithProvenance() {
+    mgtest::McpWorkspaceFixture f({});
+    const Json a = args({{"strategy", Json("arp_up")}, {"seed", Json(7)}, {"chords", Json(JsonArray{Json("C"), Json("Am7"), Json("F"), Json("G7")})},
+                         {"bars", Json(4)}, {"params", Json(JsonArray{param("gate", 0.5)})}});
+    auto r1 = f.call("generator.run", a);
+    auto r2 = f.call("generator.run", a);
+    QVERIFY2(!r1.isError, r1.text.c_str());
+    QCOMPARE(r1.structured.dump(), r2.structured.dump());
+    const Json& p = r1.structured["provenance"];
+    QCOMPARE(p["tool"].asString(), std::string("generator.run"));
+    QCOMPARE(p["seed"].asInt(), std::int64_t{7});
+    QCOMPARE(p["substream"].asString(), std::string("arp_up"));
+    QCOMPARE(p["params"]["gate"].asDouble(), 0.5);
+    QCOMPARE(p["version"].asInt(), static_cast<std::int64_t>(gen::GeneratorRegistry::builtin().info("arp_up").value().version));
+    QCOMPARE(p["context"]["chords"].size(), std::size_t{4});
+    QCOMPARE(p["context"]["role"].asString(), std::string("arpeggio"));
+    QCOMPARE(p["fingerprint"].asString().size(), std::size_t{64});
+    QVERIFY(!p["method_origin"].asString().empty());
+    // defaults are reported when not given
+    auto d = f.call("generator.run", args({{"strategy", Json("arp_up")}, {"seed", Json(7)}}));
+    QVERIFY(!d.isError);
+    const auto info = gen::GeneratorRegistry::builtin().info("arp_up").value();
+    QCOMPARE(d.structured["provenance"]["params"]["gate"].asDouble(), info.params[0].def);
+    QCOMPARE(d.structured["provenance"]["context"]["chords"].asArray()[0].asString(), std::string("C"));  // tonic triad default
+    // notes lie inside the requested bars and register; positions are consistent
+    for (const auto& n : r1.structured["notes"].asArray()) {
+        QVERIFY(n["bar"].asInt() >= 1 && n["bar"].asInt() <= 4);
+        QCOMPARE(n["end"].asInt(), n["start"].asInt() + n["duration"].asInt());
+    }
+    // a different seed changes a stochastic strategy for at least one of several seeds
+    bool differs = false;
+    for (int s = 1; s <= 5 && !differs; ++s) {
+        auto x = f.call("generator.run", args({{"strategy", Json("arp_random")}, {"seed", Json(s)}}));
+        auto y = f.call("generator.run", args({{"strategy", Json("arp_random")}, {"seed", Json(s + 100)}}));
+        differs = x.structured["provenance"]["fingerprint"].asString() != y.structured["provenance"]["fingerprint"].asString();
+    }
+    QVERIFY(differs);
+}
+
+void TestMcpGenerators::parameterAndContextValidation() {
+    mgtest::McpWorkspaceFixture f({});
+    const Json base = args({{"strategy", Json("arp_up")}, {"seed", Json(1)}});
+    struct Case { const char* tool; Json a; const char* expect; };
+    const std::vector<Case> cases = {
+        {"generator.run", with(base, {{"params", Json(JsonArray{param("speed", 1)})}}), "registry.unknown_param"},
+        {"generator.run", with(base, {{"params", Json(JsonArray{param("gate", 5)})}}), "registry.param_range"},
+        {"generator.run", with(base, {{"params", Json(JsonArray{param("gate", 0.5), param("gate", 0.6)})}}), "mcp.generator.duplicate_param"},
+        {"generator.run", with(base, {{"strategy", Json("no_such_strategy")}}), "registry.unknown"},
+        {"generator.run", with(base, {{"chords", Json(JsonArray{Json("C"), Json("Xq7")})}}), "mcp.context.bad_chord"},
+        {"generator.run", with(base, {{"chords", Json(JsonArray{Json("IX")})}}), "mcp.context.bad_chord"},
+        {"generator.run", with(base, {{"key", args({{"tonic", Json("C")}, {"scale", Json("nonexistent_mode")}})}}), "mcp.context.unknown_scale"},
+        {"generator.run", with(base, {{"key", args({{"tonic", Json("H")}, {"scale", Json("major")}})}}), "invalid arguments"},
+        {"generator.run", with(base, {{"low", Json(70)}, {"high", Json(60)}}), "mcp.context.register"},
+        {"generator.run", with(base, {{"bars", Json(65)}}), "invalid arguments"},
+        {"generator.run", with(base, {{"meter", args({{"numerator", Json(4)}, {"denominator", Json(3)}})}}), "invalid arguments"},
+        {"generator.run", with(base, {{"tempo", Json(120)}}), "invalid arguments"},
+        {"generator.run", args({{"strategy", Json("arp_up")}}), "invalid arguments"},  // seed is required
+        {"generator.bass", args({{"strategy", Json("arp_up")}, {"seed", Json(1)}}), "invalid arguments"},  // not a bass strategy
+        {"generator.describe", args({{"strategy", Json("Bad Id")}}), "invalid arguments"},
+    };
+    JsonArray many;
+    for (int i = 0; i < 33; ++i) many.push_back(param("p" + std::to_string(i), 0));
+    std::vector<Case> all = cases;
+    all.push_back({"generator.run", with(base, {{"params", Json(many)}}), "invalid arguments"});
+    QVERIFY(all.size() >= 10);
+    for (const auto& c : all) {
+        auto r = f.call(c.tool, c.a);
+        QVERIFY2(r.isError, (std::string(c.tool) + " " + c.a.dump()).c_str());
+        QVERIFY2(r.text.find(c.expect) != std::string::npos, (std::string(c.expect) + " not in: " + r.text).c_str());
+        QVERIFY(!r.structured.contains("notes"));
+    }
+    // the bad chord index is reported
+    auto bad = f.call("generator.run", with(base, {{"chords", Json(JsonArray{Json("C"), Json("Xq7")})}}));
+    QCOMPARE(bad.structured["errors"].asArray()[0]["path"].asString(), std::string("/chords/1"));
+}
+
+void TestMcpGenerators::convenienceTools() {
+    const auto reg = mcp::builtinRegistry();
+    mgtest::McpWorkspaceFixture f({});
+    const auto list = gen::GeneratorRegistry::builtin().list();
+    struct Conv { const char* tool; std::vector<TrackRole> roles; const char* def; };
+    const std::vector<Conv> convs = {
+        {"generator.melody", {TrackRole::Lead}, "contour_arch"},
+        {"generator.bass", {TrackRole::Bass}, "bass_octave"},
+        {"generator.drums", {TrackRole::Drums, TrackRole::Percussion}, "drums_four_on_floor"},
+        {"generator.chords", {TrackRole::Chords, TrackRole::Piano, TrackRole::Pad, TrackRole::Strings}, nullptr},
+        {"generator.arpeggio", {TrackRole::Arpeggio}, "arp_up"},
+    };
+    for (const auto& c : convs) {
+        const auto* t = reg.find(c.tool);
+        QVERIFY(t);
+        std::set<std::string> expect;
+        for (const auto& s : list)
+            for (auto r : s.roles)
+                if (std::find(c.roles.begin(), c.roles.end(), r) != c.roles.end()) expect.insert(s.id);
+        std::set<std::string> got;
+        for (const auto& e : t->inputSchema["properties"]["strategy"]["enum"].asArray()) got.insert(e.asString());
+        QCOMPARE(got, expect);
+        QVERIFY(!got.empty());
+        auto r = f.call(c.tool, args({{"seed", Json(3)}, {"bars", Json(2)}}));
+        QVERIFY2(!r.isError, (std::string(c.tool) + ": " + r.text).c_str());
+        const std::string used = r.structured["provenance"]["strategy"].asString();
+        if (c.def) QCOMPARE(used, std::string(c.def));
+        QVERIFY(got.count(used));
+        QCOMPARE(r.structured["provenance"]["tool"].asString(), std::string(c.tool));
+        // same as the generic run with the same strategy, role and inputs
+        const std::string role = r.structured["provenance"]["context"]["role"].asString();
+        auto g = f.call("generator.run", args({{"strategy", Json(used)}, {"seed", Json(3)}, {"bars", Json(2)}, {"role", Json(role)}}));
+        QVERIFY(!g.isError);
+        QCOMPARE(g.structured["provenance"]["fingerprint"].asString(), r.structured["provenance"]["fingerprint"].asString());
+    }
+}
+
+void TestMcpGenerators::applyCreatesCandidate() {
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto o = f.open("a.mgl");
+    auto* s = f.ws()->session(o.session);
+    const mgl::Project before = s->open.at(o.project).project;
+    auto r = f.call("generator.apply", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(o.revision)},
+                                            {"track", Json("BASS")}, {"strategy", Json("bass_walking")}, {"seed", Json(11)},
+                                            {"from_bar", Json(2)}, {"to_bar", Json(3)}}));
+    QVERIFY2(!r.isError, r.text.c_str());
+    const std::string cid = r.structured["candidate_id"].asString();
+    QCOMPARE(r.structured["base_revision"].asString(), o.revision);
+    QCOMPARE(r.structured["provenance"]["strategy"].asString(), std::string("bass_walking"));
+    QCOMPARE(r.structured["provenance"]["seed"].asInt(), std::int64_t{11});
+    QVERIFY(r.structured["provenance"]["transaction"].asString().find("regenerate_phrase") != std::string::npos);
+    // project unchanged, candidate stored
+    QCOMPARE(s->open.at(o.project).revision, o.revision);
+    QCOMPARE(mgl::revisionOf(s->open.at(o.project).project), o.revision);
+    QCOMPARE(s->candidates.size(), std::size_t{1});
+    const mgl::Project& cand = s->candidates.at(cid).project;
+    QCOMPARE(cand.score.tracks[0].engine, std::string("bass_walking"));
+    // notes outside bars 2..3 unchanged
+    const TimeMap& tm = before.score.timeMap;
+    const Tick t0 = tm.barToTick(1), t1 = tm.barToTick(3);
+    auto outside = [&](const Track& t) {
+        std::vector<std::tuple<Tick, Tick, int, int>> v;
+        for (const auto& n : t.notes)
+            if (n.start < t0 || n.start >= t1) v.emplace_back(n.start, n.duration, n.pitch, n.velocity);
+        std::sort(v.begin(), v.end());
+        return v;
+    };
+    QVERIFY(outside(before.score.tracks[0]) == outside(cand.score.tracks[0]));
+    // the candidate is inspectable (MG-186) and the chain works from a candidate
+    auto chained = f.call("generator.apply", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"candidate_id", Json(cid)},
+                                                  {"base_revision", Json(r.structured["revision"].asString())}, {"track", Json("BASS")},
+                                                  {"strategy", Json("bass_octave")}, {"seed", Json(12)}, {"section", Json("A")}}));
+    QVERIFY2(!chained.isError, chained.text.c_str());
+    QCOMPARE(s->candidates.size(), std::size_t{2});
+}
+
+void TestMcpGenerators::applyRefusals() {
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}, {"b.mgl", kOverridePlan}});
+    const auto o = f.open("a.mgl");
+    auto* s = f.ws()->session(o.session);
+    auto apply = [&](const std::string& pid, const std::string& rev, std::initializer_list<std::pair<const char*, Json>> extra) {
+        Json a = args({{"session_id", Json(o.session)}, {"project_id", Json(pid)}, {"base_revision", Json(rev)}, {"track", Json("BASS")},
+                       {"strategy", Json("bass_walking")}, {"seed", Json(5)}});
+        for (const auto& [k, v] : extra) a[k] = v;
+        return f.call("generator.apply", a);
+    };
+    auto stale = apply(o.project, "r1-" + std::string(64, '0'), {{"section", Json("A")}});
+    QVERIFY(stale.isError && stale.text.find("stale") != std::string::npos);
+    auto both = apply(o.project, o.revision, {{"section", Json("A")}, {"from_bar", Json(1)}, {"to_bar", Json(2)}});
+    QVERIFY(both.isError && both.text.find("mcp.generator.region") != std::string::npos);
+    auto neither = apply(o.project, o.revision, {});
+    QVERIFY(neither.isError && neither.text.find("mcp.generator.region") != std::string::npos);
+    auto unknownTrack = f.call("generator.apply", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(o.revision)},
+                                                       {"track", Json("LEAD")}, {"strategy", Json("bass_walking")}, {"seed", Json(5)}, {"section", Json("A")}}));
+    QVERIFY(unknownTrack.isError && unknownTrack.text.find("mgl.tx.unknown_track") != std::string::npos);
+    // locked track (locked in the session's score as the studio does)
+    s->open.at(o.project).project.score.tracks[0].locked = true;
+    const std::string lockedRev = mgl::revisionOf(s->open.at(o.project).project);
+    s->open.at(o.project).revision = lockedRev;
+    auto locked = apply(o.project, lockedRev, {{"section", Json("A")}});
+    QVERIFY(locked.isError);
+    QVERIFY2(locked.text.find("mgl.tx.locked_track") != std::string::npos, locked.text.c_str());
+    // section override: bars of section B use bass_walking regardless; applying another strategy there is refused
+    std::string pidB;
+    const auto listed = f.call("workspace.list_projects", args({{"session_id", Json(o.session)}}));
+    for (const auto& p : listed.structured["projects"].asArray())
+        if (p["name"].asString() == "b.mgl") pidB = p["project_id"].asString();
+    QVERIFY2(!pidB.empty(), listed.text.c_str());
+    auto opB = f.call("workspace.open_project", args({{"session_id", Json(o.session)}, {"project_id", Json(pidB)}}));
+    QVERIFY2(!opB.isError, opB.text.c_str());
+    const std::string revB = opB.structured["revision"].asString();
+    auto over = f.call("generator.apply", args({{"session_id", Json(o.session)}, {"project_id", Json(pidB)}, {"base_revision", Json(revB)},
+                                               {"track", Json("BASS")}, {"strategy", Json("bass_pedal")}, {"seed", Json(5)}, {"from_bar", Json(2)}, {"to_bar", Json(3)}}));
+    QVERIFY(over.isError);
+    QVERIFY2(over.text.find("mcp.generator.section_override") != std::string::npos, over.text.c_str());
+    auto okA = f.call("generator.apply", args({{"session_id", Json(o.session)}, {"project_id", Json(pidB)}, {"base_revision", Json(revB)},
+                                               {"track", Json("BASS")}, {"strategy", Json("bass_pedal")}, {"seed", Json(5)}, {"section", Json("A")}}));
+    QVERIFY2(!okA.isError, okA.text.c_str());
+    QCOMPARE(s->candidates.size(), std::size_t{1});  // only the last request created a candidate
+}
+
+void TestMcpGenerators::boundedResults() {
+    mgtest::McpWorkspaceFixture f({});
+    for (const char* id : {"arp_up", "drums_breakbeat", "contour_wave"}) {
+        auto r = f.call("generator.run", args({{"strategy", Json(id)}, {"seed", Json(1)}, {"bars", Json(64)}}));
+        if (r.isError) {
+            QVERIFY2(r.text.find("mcp.generator.too_many_notes") != std::string::npos, r.text.c_str());
+            continue;
+        }
+        QVERIFY(r.structured["notes"].size() <= mcp::kMaxGeneratedNotes);
+        QVERIFY2(r.bytes <= mcp::kMaxToolResultBytes, std::to_string(r.bytes).c_str());
+    }
+}
+
+QTEST_MAIN(TestMcpGenerators)
+#include "test_mcp_generators.moc"
