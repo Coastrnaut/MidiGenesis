@@ -7,7 +7,7 @@ contacts one.
 ## Algorithmic strategies
 
 `midigenesis catalog` lists every registered strategy as `id`, `category`, version and name. The last line
-is the total (`260 strategies`, checked by the `cli.catalog` test). The full table, with roles, parameter
+is the total (`266 strategies`, checked by the `cli.catalog` test). The full table, with roles, parameter
 ranges, provenance and a fixture hash for each strategy, is
 [docs/catalog/strategies.md](../catalog/strategies.md). `test_catalog` checks that every strategy is valid
 and that no two are aliases (no two produce the same output from the same random stream).

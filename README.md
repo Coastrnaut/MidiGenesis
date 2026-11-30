@@ -72,7 +72,7 @@ Batch examples: [examples/](examples/README.md).
 | [Troubleshooting](docs/guides/troubleshooting.md) | Exit codes, Qt problems, recovery journal, library database |
 | [Feature evidence](docs/guides/feature-evidence.md) | Every MG ID with its state, tests and evidence (generated) |
 | [DAW compatibility](docs/guides/daw-compatibility.md) | Automated checks and the manual import procedure |
-| [Strategy catalog](docs/catalog/strategies.md) | All 260 strategies with parameters and fixture hashes |
+| [Strategy catalog](docs/catalog/strategies.md) | All 266 strategies with parameters and fixture hashes |
 | [Experimental protocol](docs/protocol/protocol.md) | Frozen round-2 preregistration, sealed holdout prompts, reproducibility manifest; human listening evidence pending (owner-run) |
 | [Owner review](docs/round2-owner-review.md) | Generated list of blocked features, real-validation sub-gates and autonomous decisions awaiting the owner |
 | [Licenses](docs/licenses/THIRD_PARTY_NOTICES.md) | Third-party notices and [dependencies](docs/licenses/dependencies.json) |

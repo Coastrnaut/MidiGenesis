@@ -230,6 +230,10 @@ article text was read; equations are mathematics and were implemented independen
   - Existing S009 Farbood (2012): register decision followed - tonal tension kept separate from a composite narrative-energy curve; the composite here is the per-bar mean of note density, dynamics (velocity) and register. Existing S062 Braga et al. (2025): per-section target curves compared by distance; here per-bar targets with an exact bound. S011 as context. No new source.
   - Energy model (exact, from notes): E = (onsets / N + (velocity - 40) / 80 + highest rank / (P - 1)) / 3; realisation error bound (1 / N + 1 / 160 + 1 / (2 (P - 1))) / 3. Harmony is not used for note choice; no interactive curve editing.
   - Limitations: an arrangement-intensity proxy, not perceived tension or emotion; no listening or perceptual claim.
+- **MG-246 Orchestration textures** (spec `specs/246-mg-246-orchestration-textures/research.md`):
+  - Existing S060 McAdams, Goodchild and Soden (2022): register decision followed - stratification as non-overlapping register bands (register partition, sparse-to-dense), segmental contrast and antiphony as group changes at boundaries (timbral handoff, antiphonal choirs). Existing S061 Huron (1989) as context for limiting concurrent layers (three in register partition; four only in the last sparse-to-dense section). S048 as context. No new source.
+  - Roles are encoded in the single note list by band over scale ranks (band i of B = ranks floor(i P / B) .. floor((i + 1) P / B) - 1), onset grid, duration and velocity, and are checked exactly from the notes; doubling, handoff, antiphony, layering and foregrounding are general practice with original constants; no named work or performer is imitated.
+  - Limitations: colours and choirs are declared encodings, not timbre; no instrument ranges (MG-247); no listening or perceptual claim.
 
 ## Composer orchestration implementation notes (MG-202..MG-205)
 
