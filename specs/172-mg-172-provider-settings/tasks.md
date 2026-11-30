@@ -63,3 +63,10 @@ local profiles and workspace id.
 ## Phase 10: Convergence
 
 - [X] T017 Gate the local-compatible branch of `MainWindow::composeWithProvider` (`src/gui/mainwindow.cpp`) on `ModelManager::providerGateReason()` so an empty or invalid local model id returns -1 with no job, and add `test_provider_panel::localProviderNeedsModel` per FR-002 (partial)
+
+## Phase 11: Key-file amendment (owner decision 2026-11-30)
+
+- [X] T018 Persist `keyFilePath` and `selectedAccount` (`providers/claude/keyFile`, `providers/claude/account`) with sanitizers; known schema keys for migration (FR-014)
+- [X] T019 Models panel key-file controls with accessible names, startup load and first-account selection, Switch account, add/edit with Save to key file / Save to Credential Manager (FR-013)
+- [X] T020 Studio: account-aware credential source and `AccountFailoverProvider` with notices to the panel and status bar (FR-015)
+- [X] T021 Tests: `tests/gui/test_key_file_panel.cpp` (offscreen, 127.0.0.1 mock), settings persistence and migration in `tests/qt/test_key_file.cpp`

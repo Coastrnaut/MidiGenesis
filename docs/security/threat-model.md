@@ -20,12 +20,12 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 24; fully mitigated with tests: 19; open (planned work remains): 5.
+- Threats: 25; fully mitigated with tests: 20; open (planned work remains): 5.
 
 - Spoofing (S): 2
 - Tampering (T): 7
 - Repudiation (R): 2
-- Information disclosure (I): 3
+- Information disclosure (I): 4
 - Denial of service (D): 5
 - Elevation of privilege (E): 5
 
@@ -57,6 +57,7 @@ when every mitigation is implemented and cites a registered automated test.
 | T22 | E | supply-chain | core library boundary | build definitions | Network or Qt code leaks into the Qt-free core, widening the attack surface of every consumer | low | medium | implemented |
 | T23 | T | supply-chain | build reproducibility | build definitions | The build silently fetches code from the network at configure time, or tracked files leak personal paths | low | medium | implemented |
 | T24 | R | prompts | reproducibility of results | generation requests | A generated result cannot be traced to the request, seed and engine that produced it | low | low | implemented |
+| T25 | I | secrets-logs | API keys of the owner's accounts | owner-managed plain-text key file (claude-api.txt, git-ignored) in the repository root | A plain-text key file is committed to git, or keys loaded from it leak into settings, logs, audit records, transcripts, exports or status texts | medium | high | implemented |
 
 ## Mitigations
 
@@ -171,6 +172,13 @@ when every mitigation is implemented and cites a registered automated test.
 ### T24: A generated result cannot be traced to the request, seed and engine that produced it
 
 - implemented: Reproducibility manifest re-generates identical output (tests: `test_export::reproducibilityManifestReproduces`, `cli.reproduce`)
+
+### T25: A plain-text key file is committed to git, or keys loaded from it leak into settings, logs, audit records, transcripts, exports or status texts
+
+- implemented: Owner opt-in (MG-169/MG-172 amendment): the key file is read only when its path is set in the Models panel (empty by default); only the path and the selected e-mail are persisted, never a key; keys are shown masked and parser issues report line numbers without key text (tests: `test_key_accounts::malformedBlocksAreReportedByLineWithoutKeyText`, `test_key_accounts::maskingShowsOnlyTheLastFour`, `test_key_file::settingsPersistPathAndEmailOnly`, `test_key_file_panel::startupLoadsTheFileAndSelectsTheFirstAccount`, `test_key_file_panel::switchAccountPersistsTheEmailOnly`)
+- implemented: Git-ignore (claude-api.txt, *.keys.txt, *-api-keys.txt) enforced by the repository hygiene test, which fails when a key file is tracked or a tracked file contains a real-looking Anthropic key not marked fake; a negative control proves both failure modes (tests: `policy.repo_hygiene`, `policy.secret_scan_negative`)
+- implemented: Never logged: every loaded key is registered as a session secret and masked by redactSecrets and the MG-179 redactText whatever its prefix; failover and limit notices name e-mails only and never enter composition metadata (tests: `test_key_accounts::loadedKeysAreRedacted`, `test_key_file::redactSecretsMasksLoadedKeys`, `test_key_file_panel::studioFailsOverOnRejectedKey`, `core.key_accounts`)
+- implemented: No key switching on usage limits: only 401/403 move to the next account with a visible notice; 429, spend limits and 529 stop on the same account; all accounts rejected stops without a silent fallback to another key source (tests: `test_key_file::failoverOn401And403OverHttp`, `test_key_file::noFailoverOnRateLimitSpendLimitOrOverload`, `test_key_file::rateLimitRetriesStayOnTheSameAccount`, `test_key_file::credentialSourcePrecedence`, `test_key_file_panel::studioDoesNotSwitchOnRateLimit`)
 
 ## Open risks
 

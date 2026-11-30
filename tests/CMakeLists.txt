@@ -102,6 +102,13 @@ mg_apply_flags(validity_tool)
 add_test(NAME metrics.validity_report COMMAND validity_tool check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(metrics.validity_report PROPERTIES PASS_REGULAR_EXPRESSION "validity report reproduced exactly" TIMEOUT 1200)
 
+# MG-169/MG-172 key-file amendment: Qt-free key-file parser, precedence and failover policy, every preset.
+add_executable(key_accounts_check core_standalone/key_accounts_check.cpp)
+target_link_libraries(key_accounts_check PRIVATE mg_core)
+mg_apply_flags(key_accounts_check)
+add_test(NAME core.key_accounts COMMAND key_accounts_check)
+set_tests_properties(core.key_accounts PROPERTIES PASS_REGULAR_EXPRESSION "key_accounts_check: OK")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -160,6 +167,10 @@ endif()
 # Build-policy tests in CMake script mode (no Qt, no Python).
 add_test(NAME policy.qt_abi COMMAND ${CMAKE_COMMAND} -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/abi_check_test.cmake")
 add_test(NAME policy.repo_hygiene COMMAND ${CMAKE_COMMAND} -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/repo_hygiene_test.cmake")
+# MG-169 key-file amendment: the secret scan must reject a real-looking key and a tracked key file, and accept fakes.
+add_test(NAME policy.secret_scan_negative COMMAND ${CMAKE_COMMAND} -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/secret_scan_negative
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/secret_scan_negative_test.cmake")
+set_tests_properties(policy.secret_scan_negative PROPERTIES PASS_REGULAR_EXPRESSION "secret_scan_negative: OK")
 
 # Governance tooling tests (MG-006 ledger validator, MG-133 SBOM). Python is a development
 # tool here, never a product requirement; if absent these tests are reported as not run.

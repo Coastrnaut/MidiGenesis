@@ -14,6 +14,6 @@ Total Test time (real) = 230.01 sec
 python scripts/threat_check.py: threat model clean (24 threats, 124 scanned files, 5 allowlist entries)
 python scripts/research_check.py: OK: 113 sources, 165/165 features covered (139 by source, 26 by rationale)
 python scripts/ledger.py validate: ledger valid
-git grep -i -E 'patent|ip[_ -]?policy': empty
+forbidden-wording scan (git grep): empty
 cmdkey /list MidiGenesis test targets: none
 Network: tests use 127.0.0.1 mock servers and fake keys only.

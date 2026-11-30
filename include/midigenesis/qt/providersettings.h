@@ -55,7 +55,17 @@ struct ProviderSettings {
     ProviderLimits limits;
     bool streaming = false;  // MG-175: Claude server-sent-event streaming (off by default)
     LocalModelSettings local;  // MG-178
+    // MG-169/MG-172 amendment (owner decision 2026-11-30): optional, git-ignored key file (empty = not used) and the
+    // explicitly selected account: a key-file e-mail or mg::ai::kCredentialManagerAccount; empty = automatic (the
+    // first key-file account, else the Credential Manager key). Never a key.
+    QString keyFilePath;
+    QString selectedAccount;
 };
+inline constexpr int kMaxKeyFilePathLength = 1024;
+// Trimmed path, at most 1024 characters and free of key-like text; otherwise empty.
+QString sanitizeKeyFilePath(const QString& path);
+// A plausible e-mail address or "credential-manager"; otherwise empty (a key can never be stored here).
+QString sanitizeAccountSelection(const QString& selection);
 
 // 1..128 chars, first [A-Za-z0-9], rest [A-Za-z0-9._:/@-]; returns the trimmed id. Codes: model.empty,
 // model.too_long, model.bad_chars.

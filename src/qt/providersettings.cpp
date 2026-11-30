@@ -6,6 +6,8 @@
 #include <QRegularExpression>
 #include <QUrl>
 
+#include "midigenesis/ai/keyfile.h"
+
 namespace mg::qt {
 
 namespace {
@@ -25,6 +27,9 @@ constexpr const char* kLocalContext = "providers/local/contextTokens";
 constexpr const char* kLocalTimeout = "providers/local/timeoutSeconds";
 constexpr const char* kLocalTools = "providers/local/supportsTools";
 constexpr const char* kLocalStructured = "providers/local/supportsStructuredOutput";
+// MG-169/MG-172 amendment: key-file path and selected account (e-mail); never a key.
+constexpr const char* kClaudeKeyFile = "providers/claude/keyFile";
+constexpr const char* kClaudeAccount = "providers/claude/account";
 
 bool inRange(int v, int lo, int hi) { return v >= lo && v <= hi; }
 
@@ -66,12 +71,25 @@ bool secretKeyName(const QString& key) {
     // Known schema keys are never secrets by name (e.g. maxOutputTokens); their values are still checked.
     for (const char* known : {kVersionKey, kKindKey, kClaudeModel, kClaudeEndpoint, kClaudeWorkspace, kLocalModel, kLocalEndpoint,
                               kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream, kLocalContext, kLocalTimeout, kLocalTools,
-                              kLocalStructured})
+                              kLocalStructured, kClaudeKeyFile, kClaudeAccount})
         if (key == QLatin1String(known)) return false;
     const QString leaf = key.section('/', -1).toLower();
     return leaf.contains("key") || leaf.contains("token") || leaf.contains("secret") || leaf.contains("password");
 }
 }  // namespace
+
+QString sanitizeKeyFilePath(const QString& path) {
+    const QString p = path.trimmed();
+    if (p.size() > kMaxKeyFilePathLength || redactSecrets(p) != p) return QString();
+    return p;
+}
+
+QString sanitizeAccountSelection(const QString& selection) {
+    const QString t = selection.trimmed();
+    if (t == QLatin1String(mg::ai::kCredentialManagerAccount)) return t;
+    if (!mg::ai::looksLikeEmail(t.toStdString()) || redactSecrets(t) != t) return QString();
+    return t;
+}
 
 QString providerChoiceName(ProviderChoice c) {
     switch (c) {
@@ -131,6 +149,8 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     local.supportsTools = s.value(kLocalTools).toString() != "false";
     local.supportsStructuredOutput = s.value(kLocalStructured).toString() != "false";
     if (validateLocalModelSettings(local, p.limits.maxOutputTokens)) p.local = local;  // inconsistent -> defaults
+    p.keyFilePath = sanitizeKeyFilePath(s.value(kClaudeKeyFile).toString());
+    p.selectedAccount = sanitizeAccountSelection(s.value(kClaudeAccount).toString());
     return p;
 }
 
@@ -155,6 +175,8 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     s.setValue(kLocalTimeout, lv.timeoutSeconds);
     s.setValue(kLocalTools, lv.supportsTools ? "true" : "false");
     s.setValue(kLocalStructured, lv.supportsStructuredOutput ? "true" : "false");
+    s.setValue(kClaudeKeyFile, sanitizeKeyFilePath(p.keyFilePath));
+    s.setValue(kClaudeAccount, sanitizeAccountSelection(p.selectedAccount));
     s.sync();
 }
 
