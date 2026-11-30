@@ -64,6 +64,22 @@ const std::vector<RoleProfile>& builtinRoleProfiles() {
          {"analyse every section boundary (energy, pickups, fills, pauses, harmonic connection)", "report abrupt changes, hanging notes and out-of-range events",
           "bridge boundaries with catalog transition devices in the window only", "keep the planned engine and every other note unchanged"},
          {"boundary-linked transition review", "window bridge candidates", "transaction proposal"}, true, true},
+        {"form_specialist", "Form specialist",
+         {"classify sections as theme, return, development, contrast or empty by measured similarity", "check recurrence constraints and the climax",
+          "plan theme returns, contrasting sections, developments and the climax", "change only the allowed region and keep every locked note"},
+         {"section-linked form review", "form candidates", "transaction proposal", "plan_revision proposal"}, true, true},
+        {"genre_specialist", "Genre specialist",
+         {"select a catalog genre profile (no artist or work imitation)", "state explicit style targets and check each one",
+          "record transparent exceptions with target, reason, owner and origin", "adapt tempo and track strategies under locks"},
+         {"target-linked genre review", "profile ranking", "transaction proposal", "plan_revision proposal"}, true, true},
+        {"independent_critic", "Independent critic",
+         {"measure the actual score with registered symbolic metrics only", "localize deviating bars, tracks and phrases with evidence",
+          "report unknown metrics and never claim to have heard audio", "read only the score and intent constraints, not other roles' rationales"},
+         {"bar- and track-linked structured critique", "MG-281 critique"}, false, true},
+        {"revision_specialist", "Revision specialist",
+         {"turn critic findings into minimal one-track, one-window patches", "keep a patch only when its finding improves and nothing else changes",
+          "reject patches that regress guarded objectives beyond the tolerance", "never touch locked or user-protected material; compare variants by Pareto fronts"},
+         {"revision candidates", "transaction proposal"}, true, false},
     };
     return profiles;
 }
