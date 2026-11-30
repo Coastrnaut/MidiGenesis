@@ -1,0 +1,168 @@
+﻿MG-290 feature check; base revision 2b960d1 + working tree; 2026-11-30T13:48:30.8458809-05:00
+== configure ==
+-- Generating done (32.0s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc
+== build Debug ==
+debug build exit 0
+== build Release ==
+release build exit 0
+== ctest Release ==
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc
+      Start 314: core.regression_repin_clean
+      Start  14: benchmark.comparative_report
+      Start  16: metrics.validity_report
+      Start 313: core.regression_selftest
+      Start 312: core.regression_library
+      Start 327: core.planner_inline_forms
+      Start 209: benchmark.round1_baseline
+      Start 218: core.metric_baseline
+ 1/47 Test #314: core.regression_repin_clean ............   Passed    0.33 sec
+      Start 317: core.regression_repin_new
+ 2/47 Test #327: core.planner_inline_forms ..............   Passed    0.14 sec
+      Start  15: benchmark.comparative_reduced
+ 3/47 Test #218: core.metric_baseline ...................   Passed    0.09 sec
+      Start  35: test_comparative_benchmark
+ 4/47 Test #209: benchmark.round1_baseline ..............   Passed    0.47 sec
+      Start  67: test_mcp_protocol
+ 5/47 Test  #67: test_mcp_protocol ......................   Passed    0.06 sec
+      Start 185: governance.sbom
+ 6/47 Test #312: core.regression_library ................   Passed    0.73 sec
+      Start 186: governance.baseline_negative
+ 7/47 Test #317: core.regression_repin_new ..............   Passed    0.69 sec
+      Start 187: governance.baseline_integrity
+ 8/47 Test #313: core.regression_selftest ...............   Passed    1.27 sec
+      Start 188: governance.active_scope_negative
+ 9/47 Test  #15: benchmark.comparative_reduced ..........   Passed    1.49 sec
+      Start 189: governance.active_scope
+10/47 Test #187: governance.baseline_integrity ..........   Passed    0.82 sec
+      Start 190: governance.ci_evidence
+11/47 Test  #16: metrics.validity_report ................   Passed    2.29 sec
+      Start 191: governance.architecture_negative
+12/47 Test #188: governance.active_scope_negative .......   Passed    1.04 sec
+      Start 192: governance.architecture
+13/47 Test #189: governance.active_scope ................   Passed    0.85 sec
+      Start 193: governance.threat_model_negative
+14/47 Test #190: governance.ci_evidence .................   Passed    0.90 sec
+      Start 194: governance.threat_model
+15/47 Test  #35: test_comparative_benchmark .............   Passed    2.80 sec
+      Start 195: governance.protocol_negative
+16/47 Test  #14: benchmark.comparative_report ...........   Passed    3.72 sec
+      Start 196: governance.protocol
+17/47 Test #191: governance.architecture_negative .......   Passed    1.88 sec
+      Start 197: governance.round2_audit
+18/47 Test #196: governance.protocol ....................   Passed    0.52 sec
+      Start 198: governance.owner_review
+19/47 Test #198: governance.owner_review ................   Passed    0.15 sec
+      Start 199: governance.baseline_report
+20/47 Test #199: governance.baseline_report .............   Passed    0.12 sec
+      Start 200: governance.research_register
+21/47 Test #194: governance.threat_model ................   Passed    1.95 sec
+      Start 201: governance.research_backlog
+22/47 Test #201: governance.research_backlog ............   Passed    0.19 sec
+      Start 202: governance.research_backlog_negative
+23/47 Test #192: governance.architecture ................   Passed    2.49 sec
+      Start 210: benchmark.round1_tool_mutation
+24/47 Test #210: benchmark.round1_tool_mutation .........   Passed    0.97 sec
+      Start 211: benchmark.round1_audit_unit
+25/47 Test #211: benchmark.round1_audit_unit ............   Passed    0.56 sec
+      Start 212: benchmark.round1_audit
+26/47 Test #212: benchmark.round1_audit .................   Passed    0.12 sec
+      Start 219: core.metric_freeze_refuses
+27/47 Test #219: core.metric_freeze_refuses .............   Passed    0.01 sec
+      Start 220: core.metric_catalog_target
+28/47 Test #220: core.metric_catalog_target .............   Passed    0.04 sec
+      Start 315: core.regression_repin_no_reason
+29/47 Test #315: core.regression_repin_no_reason ........   Passed    0.03 sec
+      Start 316: core.regression_repin_empty_reason
+30/47 Test #316: core.regression_repin_empty_reason .....   Passed    0.03 sec
+      Start 318: core.regression_repin_exists
+31/47 Test #318: core.regression_repin_exists ...........   Passed    0.03 sec
+      Start 319: core.regression_check_missing_pins
+32/47 Test #319: core.regression_check_missing_pins .....   Passed    0.03 sec
+      Start 320: perf.selftest
+33/47 Test #185: governance.sbom ........................   Passed    6.02 sec
+      Start 322: perf.run_unknown_workload
+34/47 Test #320: perf.selftest ..........................   Passed    0.04 sec
+      Start 323: perf.run_bad_reps
+35/47 Test #322: perf.run_unknown_workload ..............   Passed    0.03 sec
+      Start 324: perf.baseline_refuses_overwrite
+36/47 Test #323: perf.run_bad_reps ......................   Passed    0.04 sec
+      Start 325: perf.baseline_requires_note
+37/47 Test #324: perf.baseline_refuses_overwrite ........   Passed    0.03 sec
+      Start 326: perf.run_deterministic_short
+38/47 Test #325: perf.baseline_requires_note ............   Passed    0.03 sec
+39/47 Test #326: perf.run_deterministic_short ...........   Passed    0.04 sec
+40/47 Test #202: governance.research_backlog_negative ...   Passed    2.07 sec
+41/47 Test #200: governance.research_register ...........   Passed    3.01 sec
+42/47 Test #195: governance.protocol_negative ...........   Passed    5.52 sec
+43/47 Test #193: governance.threat_model_negative .......   Passed    6.11 sec
+44/47 Test #186: governance.baseline_negative ...........   Passed   11.53 sec
+45/47 Test #197: governance.round2_audit ................   Passed  168.43 sec
+      Start 184: governance.ledger_validator
+46/47 Test #184: governance.ledger_validator ............   Passed    2.39 sec
+      Start 321: perf.ceiling
+47/47 Test #321: perf.ceiling ...........................   Passed    7.26 sec
+
+100% tests passed out of 47
+
+Total Test time (real) = 182.39 sec
+ctest exit 0
+== core-only ==
+-- Generating done (0.2s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc-core
+core build exit 0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc-core
+      Start 150: core.regression_repin_clean
+      Start   1: core.standalone
+      Start   2: core.mgl_standalone
+      Start   3: core.mcp_standalone
+      Start  11: core.orchestration_standalone
+      Start  12: core.provider_ops
+      Start  13: core.evaluation_standalone
+      Start  17: core.key_accounts
+ 1/20 Test #150: core.regression_repin_clean ..........   Passed    0.48 sec
+      Start 153: core.regression_repin_new
+ 2/20 Test   #1: core.standalone ......................   Passed    0.52 sec
+ 3/20 Test  #12: core.provider_ops ....................   Passed    0.25 sec
+      Start  57: core.metric_baseline
+      Start  58: core.metric_freeze_refuses
+ 4/20 Test  #17: core.key_accounts ....................   Passed    0.21 sec
+      Start  59: core.metric_catalog_target
+ 5/20 Test  #58: core.metric_freeze_refuses ...........   Passed    0.03 sec
+      Start 118: cli.mgl_compile_refused_score
+ 6/20 Test #118: cli.mgl_compile_refused_score ........   Passed    0.15 sec
+      Start 148: core.regression_library
+ 7/20 Test  #59: core.metric_catalog_target ...........   Passed    0.19 sec
+      Start 149: core.regression_selftest
+ 8/20 Test  #57: core.metric_baseline .................   Passed    0.54 sec
+      Start 151: core.regression_repin_no_reason
+ 9/20 Test #151: core.regression_repin_no_reason ......   Passed    0.10 sec
+      Start 152: core.regression_repin_empty_reason
+10/20 Test #152: core.regression_repin_empty_reason ...   Passed    0.48 sec
+      Start 155: core.regression_check_missing_pins
+11/20 Test  #13: core.evaluation_standalone ...........   Passed    1.41 sec
+      Start 164: core.planner_inline_forms
+12/20 Test #155: core.regression_check_missing_pins ...   Passed    0.13 sec
+13/20 Test #164: core.planner_inline_forms ............   Passed    0.08 sec
+14/20 Test  #11: core.orchestration_standalone ........   Passed    2.83 sec
+15/20 Test   #3: core.mcp_standalone ..................   Passed    5.48 sec
+16/20 Test #153: core.regression_repin_new ............   Passed    7.31 sec
+      Start 154: core.regression_repin_exists
+17/20 Test #154: core.regression_repin_exists .........   Passed    0.05 sec
+18/20 Test #148: core.regression_library ..............   Passed    7.12 sec
+19/20 Test #149: core.regression_selftest .............   Passed   13.56 sec
+20/20 Test   #2: core.mgl_standalone ..................   Passed   15.22 sec
+
+100% tests passed out of 20
+
+Total Test time (real) =  15.34 sec
+core ctest exit 0
+DONE
+== targeted historical-fixture run (Release, after the fix, before report regeneration) ==
+core.planner_inline_forms, test_arrangement_templates, test_generators, test_genre_profiles, test_mcp_arrangement,
+test_song, benchmark.round1_baseline, core.metric_baseline, core.regression_library, core.regression_selftest:
+100% tests passed out of 10 (no fixture re-pinned)
+== report regeneration ==
+compare_tool run --repo . --out docs/benchmarks/round2-comparative-tuning.json (360 cells; tuning set; exit 0)
+validity_tool run . --out docs/metrics/validity-study.json (exit 0)
+research_backlog.py extract --before 2b960d1; check: research backlog: OK 14 items, 1 iterations (before-check verified against 2b960d1)

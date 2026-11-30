@@ -951,44 +951,59 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "b66905c11344734315e4b09357868e26207368bf251959e1c2ef5eb29011e8c1",
+   "outcomes": {
+    "O1": 0.25,
+    "O2": 1.0,
+    "O3": 0.83474,
+    "O4": 0.12963,
+    "O5": 0.826087
+   },
    "prompt": "P005",
    "proposals": 0,
    "seed": 2026,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
-   "evaluations": 0,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "evaluations": 12,
+   "fitness_end": 0.845256,
+   "fitness_start": 0.845256,
+   "midi_sha256": "3ea687636e151c013d9fe15d920bc3580028ae7a0ab2ead374401b105582d1d6",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.202578,
+    "O4": 0.0,
+    "O5": null
+   },
    "prompt": "P005",
-   "proposals": 0,
+   "proposals": 24,
    "seed": 2026,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "3ea687636e151c013d9fe15d920bc3580028ae7a0ab2ead374401b105582d1d6",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.202578,
+    "O4": 0.0,
+    "O5": null
+   },
    "prompt": "P005",
    "proposals": 0,
    "seed": 2026,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 3,
@@ -1012,44 +1027,59 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "c486e585e90b35fce6cf8507ac9aba0a5d9e748f535ab9e467d3de38e0def96c",
+   "outcomes": {
+    "O1": 0.321429,
+    "O2": 1.0,
+    "O3": 0.822319,
+    "O4": 0.142857,
+    "O5": 0.928571
+   },
    "prompt": "P005",
    "proposals": 0,
    "seed": 7,
-   "status": "failed"
+   "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 6,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
-   "evaluations": 0,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "evaluations": 20,
+   "fitness_end": 0.847517,
+   "fitness_start": 0.845478,
+   "midi_sha256": "820d8db88f5311482c1be5f0e83a47927e60c8275ffbc87e1dd8cb9fee106598",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.415972,
+    "O4": 0.036364,
+    "O5": null
+   },
    "prompt": "P005",
-   "proposals": 0,
+   "proposals": 24,
    "seed": 7,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "8a2d86b4e1b5a72767100d5d87974ea946a8bcd0554f8daabc1e5b3780cb563b",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.379533,
+    "O4": 0.0,
+    "O5": null
+   },
    "prompt": "P005",
    "proposals": 0,
    "seed": 7,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 4,
@@ -1073,44 +1103,59 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "6c42cdb6d44724e14fa8cfbdc9c7ce775e305a33d0e62ad857b209a1c9107363",
+   "outcomes": {
+    "O1": 0.392857,
+    "O2": 1.0,
+    "O3": 0.830047,
+    "O4": 0.018519,
+    "O5": 0.854167
+   },
    "prompt": "P005",
    "proposals": 0,
    "seed": 99,
-   "status": "failed"
+   "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 2,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
-   "evaluations": 0,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "evaluations": 17,
+   "fitness_end": 0.843008,
+   "fitness_start": 0.842359,
+   "midi_sha256": "cfef6ad2a4cf721c012113c3fc7fa31ddd56f5025403e41c6e48abe8c6e85481",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.528019,
+    "O4": 0.0,
+    "O5": null
+   },
    "prompt": "P005",
-   "proposals": 0,
+   "proposals": 24,
    "seed": 99,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "8aad044f00274a33af4ca730f387f3115dad4067a526dc89ee6d92b91c8366f1",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.215206,
+    "O4": 0.0,
+    "O5": null
+   },
    "prompt": "P005",
    "proposals": 0,
    "seed": 99,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 2,
@@ -1590,44 +1635,59 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "5d0cd52f26fb8c2bc5ed3024ede3f4b1d07e34350fb12bbe6714776504b1e31f",
+   "outcomes": {
+    "O1": 0.833333,
+    "O2": 1.0,
+    "O3": 0.844359,
+    "O4": 0.538462,
+    "O5": 0.964401
+   },
    "prompt": "P008",
    "proposals": 0,
    "seed": 2026,
-   "status": "failed"
+   "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 6,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
-   "evaluations": 0,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "evaluations": 23,
+   "fitness_end": 0.550606,
+   "fitness_start": 0.550408,
+   "midi_sha256": "61efff014767084e3109a7ba9086f44ee46eb8e04f22f8c2d634eff59ea44534",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.884152,
+    "O4": 0.153846,
+    "O5": 0.927673
+   },
    "prompt": "P008",
-   "proposals": 0,
+   "proposals": 24,
    "seed": 2026,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "cab808c0404cbcba1f3ce0aba38998de20c833736073167dc2e7e4b178c75cc9",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.809718,
+    "O4": 0.179487,
+    "O5": 0.927673
+   },
    "prompt": "P008",
    "proposals": 0,
    "seed": 2026,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 2,
@@ -1651,44 +1711,59 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "8114cec3c20df2df1100d261b855e5964be805adf3e9a74b3044229596201eb4",
+   "outcomes": {
+    "O1": 0.833333,
+    "O2": 1.0,
+    "O3": 0.600728,
+    "O4": 0.717949,
+    "O5": 0.961165
+   },
    "prompt": "P008",
    "proposals": 0,
    "seed": 7,
-   "status": "failed"
+   "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 12,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
-   "evaluations": 0,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "evaluations": 23,
+   "fitness_end": 0.557271,
+   "fitness_start": 0.556562,
+   "midi_sha256": "40a179c1eaa786a121b5bf183ec0d4ef6af950d68ac5e2115f01f865d0cdb421",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.818728,
+    "O4": 0.25641,
+    "O5": 0.927673
+   },
    "prompt": "P008",
-   "proposals": 0,
+   "proposals": 24,
    "seed": 7,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "b4bca71a5950344e8e180fbd6cb1f9602b2fc5157ed2b7887ad167461f483f69",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.861565,
+    "O4": 0.179487,
+    "O5": 0.927673
+   },
    "prompt": "P008",
    "proposals": 0,
    "seed": 7,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 2,
@@ -1712,44 +1787,59 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "55a7d3ae8246b5bb7a53e4b903929d08504ecbd62a86306a7edf58a47fd8b6a7",
+   "outcomes": {
+    "O1": 0.833333,
+    "O2": 1.0,
+    "O3": 0.510227,
+    "O4": 0.538462,
+    "O5": 0.964401
+   },
    "prompt": "P008",
    "proposals": 0,
    "seed": 99,
-   "status": "failed"
+   "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 5,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
-   "evaluations": 0,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "evaluations": 23,
+   "fitness_end": 0.552809,
+   "fitness_start": 0.551864,
+   "midi_sha256": "9cb0dbdf875a6e47dbe2413429f1f6218e9fe000c83f5a9d81a644acaaa12e5a",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.931069,
+    "O4": 0.205128,
+    "O5": 0.927673
+   },
    "prompt": "P008",
-   "proposals": 0,
+   "proposals": 24,
    "seed": 99,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "9634fe34fa9f5cfbd43661d6dc84a98c650b69720d8518cf4e584c9df70291e2",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.886055,
+    "O4": 0.179487,
+    "O5": 0.927673
+   },
    "prompt": "P008",
    "proposals": 0,
    "seed": 99,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 3,
@@ -2001,21 +2091,26 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "60443cbc7c40b40dfcb05accc9fdec11b90ab3c38f64691556d35b9e03c5d94b",
+   "outcomes": {
+    "O1": 0.625,
+    "O2": 1.0,
+    "O3": 0.5,
+    "O4": 0.266667,
+    "O5": 0.6
+   },
    "prompt": "P010",
    "proposals": 0,
    "seed": 2026,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "error": "bench.generation_failed: MGL compile failed: instrument 'choir' is a other instrument but the track role is chords",
    "evaluations": 0,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
@@ -2029,7 +2124,7 @@
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "error": "bench.generation_failed: MGL compile failed: instrument 'choir' is a other instrument but the track role is chords",
    "evaluations": 0,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
@@ -2062,21 +2157,26 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "bf7a968f8093cba4809a08e69d9bf84568f6535baed19daa25da8522bae60f2c",
+   "outcomes": {
+    "O1": 0.625,
+    "O2": 1.0,
+    "O3": 0.5,
+    "O4": 0.066667,
+    "O5": 0.5
+   },
    "prompt": "P010",
    "proposals": 0,
    "seed": 7,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "error": "bench.generation_failed: MGL compile failed: instrument 'choir' is a other instrument but the track role is chords",
    "evaluations": 0,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
@@ -2090,7 +2190,7 @@
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "error": "bench.generation_failed: MGL compile failed: instrument 'choir' is a other instrument but the track role is chords",
    "evaluations": 0,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
@@ -2123,21 +2223,26 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "4f38669f297e421f337dfa021bb7076fa0bfab54bdf3657f97d33e3aa2e12bd9",
+   "outcomes": {
+    "O1": 0.875,
+    "O2": 1.0,
+    "O3": 0.5,
+    "O4": 0.4,
+    "O5": 0.6
+   },
    "prompt": "P010",
    "proposals": 0,
    "seed": 99,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "error": "bench.generation_failed: MGL compile failed: instrument 'choir' is a other instrument but the track role is chords",
    "evaluations": 0,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
@@ -2151,7 +2256,7 @@
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4'",
+   "error": "bench.generation_failed: MGL compile failed: instrument 'choir' is a other instrument but the track role is chords",
    "evaluations": 0,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
@@ -3324,44 +3429,59 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "6d0796e550d52e543b208e7b0521069a143a488ccf74a1f765cda5e03adb8911",
+   "outcomes": {
+    "O1": 0.5,
+    "O2": 1.0,
+    "O3": 0.639918,
+    "O4": 0.074074,
+    "O5": 0.61435
+   },
    "prompt": "P016",
    "proposals": 0,
    "seed": 2026,
-   "status": "failed"
+   "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 2,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
-   "evaluations": 0,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "evaluations": 14,
+   "fitness_end": 0.456616,
+   "fitness_start": 0.455611,
+   "midi_sha256": "36cfff8760d16771a30a78d05323e6d72254b1524191f7c6720c10203632524c",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.322695,
+    "O4": 0.296296,
+    "O5": 0.592233
+   },
    "prompt": "P016",
-   "proposals": 0,
+   "proposals": 24,
    "seed": 2026,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "914c0fd4daaeacfb9c85d69c02ce8348cb8663149030b3c91b175e56906083ed",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.266832,
+    "O4": 0.296296,
+    "O5": 0.592233
+   },
    "prompt": "P016",
    "proposals": 0,
    "seed": 2026,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
@@ -3385,44 +3505,59 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "fb2ed5919e4b91b9f1ab0ef4f38faba231da134cdffbdedcfd0a7379344e9edc",
+   "outcomes": {
+    "O1": 0.857143,
+    "O2": 1.0,
+    "O3": 0.858475,
+    "O4": 0.185185,
+    "O5": 0.633803
+   },
    "prompt": "P016",
    "proposals": 0,
    "seed": 7,
-   "status": "failed"
+   "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 7,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
-   "evaluations": 0,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "evaluations": 19,
+   "fitness_end": 0.473371,
+   "fitness_start": 0.45096,
+   "midi_sha256": "1933804f4cf5cf915e6c9b3a033d871ed4d7024e2cb6aed85f6eac8795337cb3",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.554042,
+    "O4": 0.37037,
+    "O5": 0.606426
+   },
    "prompt": "P016",
-   "proposals": 0,
+   "proposals": 24,
    "seed": 7,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "ee0bbef8dc5ee2b3bd85e76529ea0236ba6a52da2b92411cddbeca4ae5c0a6cb",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.544393,
+    "O4": 0.333333,
+    "O5": 0.581633
+   },
    "prompt": "P016",
    "proposals": 0,
    "seed": 7,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 1,
@@ -3446,44 +3581,59 @@
   {
    "accepted": 0,
    "arm": "A0",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "b3da802d861a0cf3a0781f7e37e88bff558a80c1766957560b6d490ec78b2249",
+   "outcomes": {
+    "O1": 0.714286,
+    "O2": 1.0,
+    "O3": 0.889585,
+    "O4": 0.111111,
+    "O5": 0.6
+   },
    "prompt": "P016",
    "proposals": 0,
    "seed": 99,
-   "status": "failed"
+   "status": "ok"
   },
   {
-   "accepted": 0,
+   "accepted": 4,
    "arm": "A1",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
-   "evaluations": 0,
-   "fitness_end": 0.0,
-   "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "evaluations": 14,
+   "fitness_end": 0.482314,
+   "fitness_start": 0.467884,
+   "midi_sha256": "081732d9f76bb9f379996b7fa8738caef16f440ad80e9192fa8a256d1c97c297",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.369497,
+    "O4": 0.37037,
+    "O5": 0.644068
+   },
    "prompt": "P016",
-   "proposals": 0,
+   "proposals": 24,
    "seed": 99,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 0,
    "arm": "A2",
-   "error": "bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:4,a1:16,b:16,a2:16,outro:4'",
-   "evaluations": 0,
+   "evaluations": 1,
    "fitness_end": 0.0,
    "fitness_start": 0.0,
-   "midi_sha256": "",
-   "outcomes": {},
+   "midi_sha256": "aa9cd6216ab26d4c149dc048a0d465799ac9e21e2e0a7e0b44d138d06525c01d",
+   "outcomes": {
+    "O1": null,
+    "O2": null,
+    "O3": 0.868997,
+    "O4": 0.407407,
+    "O5": 0.607973
+   },
    "prompt": "P016",
    "proposals": 0,
    "seed": 99,
-   "status": "failed"
+   "status": "ok"
   },
   {
    "accepted": 1,
@@ -6722,70 +6872,70 @@
   },
   {
    "ci95": [
-    -1.0,
-    -0.996105
+    -0.999478,
+    -0.799373
    ],
    "comparison": "A1 vs A0",
    "exact": true,
-   "excluded_pairs": 12,
-   "holm_adjusted_p": 1.58819e-22,
+   "excluded_pairs": 3,
+   "holm_adjusted_p": 4.78051e-17,
    "holm_rejected": true,
-   "mean_difference": -0.146324,
+   "mean_difference": -0.151919,
    "metric": "longform.energy_arc_fit",
-   "n_nonzero": 78,
+   "n_nonzero": 87,
    "note": "",
    "outcome": "O3",
-   "p": 1.32349e-23,
-   "pairs": 78,
+   "p": 4.34592e-18,
+   "pairs": 87,
    "primary": true,
-   "rank_biserial": -0.999351,
+   "rank_biserial": -0.920063,
    "run": true,
-   "w_minus": 3080.0,
-   "w_plus": 1.0,
+   "w_minus": 3675.0,
+   "w_plus": 153.0,
    "zeros": 0
   },
   {
    "ci95": [
-    0.74553,
-    0.967543
+    0.590698,
+    0.898122
    ],
    "comparison": "A1 vs A0",
    "exact": true,
-   "excluded_pairs": 12,
-   "mean_difference": 0.238384,
+   "excluded_pairs": 3,
+   "mean_difference": 0.204902,
    "metric": "melody.phrase_development",
-   "n_nonzero": 77,
+   "n_nonzero": 86,
    "note": "",
    "outcome": "O4",
-   "p": 4.35916e-14,
-   "pairs": 78,
+   "p": 3.96273e-11,
+   "pairs": 87,
    "primary": false,
-   "rank_biserial": 0.875458,
+   "rank_biserial": 0.758353,
    "run": true,
-   "w_minus": 187.0,
-   "w_plus": 2816.0,
+   "w_minus": 452.0,
+   "w_plus": 3289.0,
    "zeros": 1
   },
   {
    "ci95": [
-    0.554041,
-    0.900698
+    0.489636,
+    0.838655
    ],
    "comparison": "A1 vs A0",
    "exact": true,
-   "excluded_pairs": 12,
-   "mean_difference": 0.033876,
+   "excluded_pairs": 6,
+   "mean_difference": 0.030119,
    "metric": "interval.gap_fill",
-   "n_nonzero": 78,
+   "n_nonzero": 84,
    "note": "",
    "outcome": "O5",
-   "p": 6.48993e-10,
-   "pairs": 78,
+   "p": 1.15332e-08,
+   "pairs": 84,
    "primary": false,
-   "rank_biserial": 0.747485,
+   "rank_biserial": 0.677311,
    "run": true,
-   "w_minus": 389.0,
-   "w_plus": 2692.0,
+   "w_minus": 576.0,
+   "w_plus": 2994.0,
    "zeros": 0
   },
   {
@@ -6812,71 +6962,71 @@
   },
   {
    "ci95": [
-    -0.327333,
-    0.342206
+    -0.399235,
+    0.214804
    ],
    "comparison": "A2 vs A1",
    "exact": true,
-   "excluded_pairs": 12,
+   "excluded_pairs": 3,
    "holm_adjusted_p": 1.0,
    "holm_rejected": false,
-   "mean_difference": 0.015757,
+   "mean_difference": 0.01422,
    "metric": "longform.energy_arc_fit",
-   "n_nonzero": 47,
+   "n_nonzero": 55,
    "note": "",
    "outcome": "O3",
-   "p": 0.91027,
-   "pairs": 78,
+   "p": 0.573049,
+   "pairs": 87,
    "primary": true,
-   "rank_biserial": 0.019504,
+   "rank_biserial": -0.088312,
    "run": true,
-   "w_minus": 553.0,
-   "w_plus": 575.0,
-   "zeros": 31
+   "w_minus": 838.0,
+   "w_plus": 702.0,
+   "zeros": 32
   },
   {
    "ci95": [
-    0.300139,
-    0.868908
+    0.144039,
+    0.739597
    ],
    "comparison": "A2 vs A1",
    "exact": true,
-   "excluded_pairs": 12,
-   "mean_difference": 0.022876,
+   "excluded_pairs": 3,
+   "mean_difference": 0.019207,
    "metric": "melody.phrase_development",
-   "n_nonzero": 41,
+   "n_nonzero": 47,
    "note": "",
    "outcome": "O4",
-   "p": 0.00043558,
-   "pairs": 78,
+   "p": 0.00604596,
+   "pairs": 87,
    "primary": false,
-   "rank_biserial": 0.607433,
+   "rank_biserial": 0.453014,
    "run": true,
-   "w_minus": 169.0,
-   "w_plus": 692.0,
-   "zeros": 37
+   "w_minus": 308.5,
+   "w_plus": 819.5,
+   "zeros": 40
   },
   {
    "ci95": [
     -1.0,
-    -0.82241
+    -0.830581
    ],
    "comparison": "A2 vs A1",
    "exact": true,
-   "excluded_pairs": 12,
-   "mean_difference": -0.020723,
+   "excluded_pairs": 6,
+   "mean_difference": -0.019967,
    "metric": "interval.gap_fill",
-   "n_nonzero": 48,
+   "n_nonzero": 50,
    "note": "",
    "outcome": "O5",
-   "p": 1.85594e-11,
-   "pairs": 78,
+   "p": 4.63984e-12,
+   "pairs": 84,
    "primary": false,
-   "rank_biserial": -0.945578,
+   "rank_biserial": -0.949804,
    "run": true,
-   "w_minus": 1144.0,
+   "w_minus": 1243.0,
    "w_plus": 32.0,
-   "zeros": 30
+   "zeros": 34
   },
   {
    "comparison": "A3 vs A1",
@@ -6902,70 +7052,70 @@
   },
   {
    "ci95": [
-    0.869523,
+    0.819749,
     1.0
    ],
    "comparison": "A3 vs A1",
    "exact": true,
-   "excluded_pairs": 12,
-   "holm_adjusted_p": 1.12246e-17,
+   "excluded_pairs": 3,
+   "holm_adjusted_p": 1.28286e-17,
    "holm_rejected": true,
-   "mean_difference": 0.137844,
+   "mean_difference": 0.151652,
    "metric": "longform.energy_arc_fit",
-   "n_nonzero": 78,
+   "n_nonzero": 87,
    "note": "",
    "outcome": "O3",
-   "p": 1.02042e-18,
-   "pairs": 78,
+   "p": 1.06905e-18,
+   "pairs": 87,
    "primary": true,
-   "rank_biserial": 0.958455,
+   "rank_biserial": 0.92999,
    "run": true,
-   "w_minus": 64.0,
-   "w_plus": 3017.0,
+   "w_minus": 134.0,
+   "w_plus": 3694.0,
    "zeros": 0
   },
   {
    "ci95": [
-    -0.964946,
-    -0.74231
+    -0.946708,
+    -0.72788
    ],
    "comparison": "A3 vs A1",
    "exact": true,
-   "excluded_pairs": 12,
-   "mean_difference": -0.238406,
+   "excluded_pairs": 3,
+   "mean_difference": -0.222016,
    "metric": "melody.phrase_development",
-   "n_nonzero": 77,
+   "n_nonzero": 86,
    "note": "",
    "outcome": "O4",
-   "p": 5.27725e-14,
-   "pairs": 78,
+   "p": 1.34875e-14,
+   "pairs": 87,
    "primary": false,
-   "rank_biserial": -0.87346,
+   "rank_biserial": -0.853515,
    "run": true,
-   "w_minus": 2813.0,
-   "w_plus": 190.0,
+   "w_minus": 3467.0,
+   "w_plus": 274.0,
    "zeros": 1
   },
   {
    "ci95": [
-    -0.846819,
-    -0.461863
+    -0.836975,
+    -0.482353
    ],
    "comparison": "A3 vs A1",
    "exact": true,
-   "excluded_pairs": 12,
-   "mean_difference": -0.031266,
+   "excluded_pairs": 6,
+   "mean_difference": -0.032775,
    "metric": "interval.gap_fill",
-   "n_nonzero": 78,
+   "n_nonzero": 84,
    "note": "",
    "outcome": "O5",
-   "p": 4.88627e-08,
-   "pairs": 78,
+   "p": 1.22954e-08,
+   "pairs": 84,
    "primary": false,
-   "rank_biserial": -0.672833,
+   "rank_biserial": -0.67619,
    "run": true,
-   "w_minus": 2577.0,
-   "w_plus": 504.0,
+   "w_minus": 2992.0,
+   "w_plus": 578.0,
    "zeros": 0
   },
   {
@@ -7091,23 +7241,23 @@
    "run": false
   },
   {
-   "adjusted_p": 1.58819e-22,
+   "adjusted_p": 4.78051e-17,
    "cell": "O3:A1 vs A0",
-   "p": 1.32349e-23,
+   "p": 4.34592e-18,
    "rejected": true,
    "run": true
   },
   {
    "adjusted_p": 1.0,
    "cell": "O3:A2 vs A1",
-   "p": 0.91027,
+   "p": 0.573049,
    "rejected": false,
    "run": true
   },
   {
-   "adjusted_p": 1.12246e-17,
+   "adjusted_p": 1.28286e-17,
    "cell": "O3:A3 vs A1",
-   "p": 1.02042e-18,
+   "p": 1.06905e-18,
    "rejected": true,
    "run": true
   },
@@ -7155,13 +7305,14 @@
   "Human outcome O6 (owner-blocked study, MG-285) and arm A4 (no consent, credentials or budget) are not run and count as p = 1 in the Holm family.",
   "Real-model arms (local LLM, Claude direct MGL, Claude tools) are blocked; no provider was called; mocks are not results.",
   "Wall time is measured on one development machine and reported separately from the deterministic results.",
-  "12 cell(s) of arm A0 failed and are excluded from every pair (first error: bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'); the errors are recorded per cell.",
-  "12 cell(s) of arm A1 failed and are excluded from every pair (first error: bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'); the errors are recorded per cell.",
-  "12 cell(s) of arm A2 failed and are excluded from every pair (first error: bench.engine_exception: Result::value on error: gen.unknown_form: unknown form template 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16'); the errors are recorded per cell.",
-  "Outcome O1 is unknown for arm A1 in 78 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
-  "Outcome O2 is unknown for arm A1 in 78 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
-  "Outcome O1 is unknown for arm A2 in 78 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
-  "Outcome O2 is unknown for arm A2 in 78 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted."
+  "3 cell(s) of arm A1 failed and are excluded from every pair (first error: bench.generation_failed: MGL compile failed: instrument 'choir' is a other instrument but the track role is chords); the errors are recorded per cell.",
+  "3 cell(s) of arm A2 failed and are excluded from every pair (first error: bench.generation_failed: MGL compile failed: instrument 'choir' is a other instrument but the track role is chords); the errors are recorded per cell.",
+  "Outcome O1 is unknown for arm A1 in 87 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
+  "Outcome O2 is unknown for arm A1 in 87 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
+  "Outcome O5 is unknown for arm A1 in 3 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
+  "Outcome O1 is unknown for arm A2 in 87 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
+  "Outcome O2 is unknown for arm A2 in 87 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted.",
+  "Outcome O5 is unknown for arm A2 in 3 cell(s) (the metric reports insufficient input, e.g. no chord map); those pairs are excluded and counted."
  ],
  "outcomes": [
   {

@@ -1,0 +1,73 @@
+﻿MG-290 red phase (before the formTemplate fix); revision 2b960d1; 2026-11-30T13:31:50.1958789-05:00
+-- Configuring done (17.4s)
+-- Generating done (14.1s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/tests/CMakeLists.txt
+  planner_forms_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a01a3329e4e92e33b\build\windows-msvc\Release\planner_forms_check.exe
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a01a3329e4e92e33b/build/windows-msvc
+    Start 327: core.planner_inline_forms
+1/1 Test #327: core.planner_inline_forms ........***Failed  Required regular expression not found. Regex=[planner_forms_check: OK
+]  0.05 sec
+FAIL 'intro:0' must fail with gen.bad_form
+FAIL preset 'house': form 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16' does not resolve: gen.unknown_form
+FAIL preset 'deep_house': form 'intro:16,groove1:32,breakdown:16,groove2:32,outro:16' does not resolve: gen.unknown_form
+FAIL preset 'drum_and_bass': form 'intro:16,drop1:32,breakdown:16,drop2:32,outro:16' does not resolve: gen.unknown_form
+FAIL preset 'halftime_bass': form 'intro:16,build1:8,drop1:16,breakdown:16,build2:8,drop2:16,outro:8' does not resolve: gen.unknown_form
+FAIL preset 'breakbeat': form 'intro:8,verse1:16,chorus1:16,breakdown:8,chorus2:16,outro:8' does not resolve: gen.unknown_form
+FAIL preset 'uk_two_step': form 'intro:8,verse1:16,chorus1:16,verse2:16,chorus2:16,outro:8' does not resolve: gen.unknown_form
+FAIL preset 'electro': form 'intro:8,a1:16,b:16,a2:16,outro:8' does not resolve: gen.unknown_form
+FAIL preset 'downtempo': form 'intro:8,a1:16,b:16,a2:16,outro:16' does not resolve: gen.unknown_form
+FAIL preset 'trip_hop': form 'intro:8,verse1:16,chorus1:16,verse2:16,chorus2:16,outro:16' does not resolve: gen.unknown_form
+FAIL preset 'chiptune': form 'intro:4,a1:16,b:16,a2:16,outro:4' does not resolve: gen.unknown_form
+FAIL preset 'folk_waltz': form 'intro:4,verse1:16,chorus1:16,verse2:16,chorus2:16,outro:4' does not resolve: gen.unknown_form
+FAIL preset 'bluegrass_breakdown': form 'intro:4,a1:16,b1:16,a2:16,solo:16,a3:16' does not resolve: gen.unknown_form
+FAIL preset 'celtic_jig': form 'a1:8,a2:8,b1:8,b2:8,a3:8,b3:8' does not resolve: gen.unknown_form
+FAIL preset 'slip_jig': form 'a1:8,a2:8,b1:8,b2:8' does not resolve: gen.unknown_form
+FAIL preset 'singer_songwriter': form 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,chorus3:8,outro:4' does not resolve: gen.unknown_form
+FAIL preset 'country_shuffle': form 'intro:4,verse1:16,chorus1:16,verse2:16,chorus2:16,solo:8,chorus3:16,outro:4' does not resolve: gen.unknown_form
+FAIL preset 'bebop': form 'head1:32,solo1:32,solo2:32,head2:32' does not resolve: gen.unknown_form
+FAIL preset 'cool_jazz': form 'a1:8,a2:8,b1:8,a3:8,solo:32,a4:8,a5:8,b2:8,a6:8' does not resolve: gen.unknown_form
+FAIL preset 'bossa_nova': form 'intro:4,a1:16,b:16,a2:16,outro:4' does not resolve: gen.unknown_form
+FAIL preset 'jazz_waltz': form 'a1:8,a2:8,b:8,a3:8,solo:32,a4:8' does not resolve: gen.unknown_form
+FAIL preset 'jazz_blues': form 'intro:4,chorus1:12,chorus2:12,solo1:12,solo2:12,chorus3:12,outro:4' does not resolve: gen.unknown_form
+FAIL preset 'modal_jazz': form 'a1:16,a2:16,b:16,a3:16,solo:64' does not resolve: gen.unknown_form
+FAIL preset 'latin_jazz': form 'intro:8,a1:16,b:16,a2:16,solo:32,outro:8' does not resolve: gen.unknown_form
+FAIL preset 'chorale': form 'phrase1:4,phrase2:4,phrase3:4,phrase4:4,phrase5:4,phrase6:4,phrase7:4,phrase8:4' does not resolve: gen.unknown_form
+FAIL preset 'baroque_fugue': form 'exposition:8,episode1:4,middle:8,episode2:4,final:8' does not resolve: gen.unknown_form
+FAIL preset 'minuet': form 'minuet_a:8,minuet_b:8,trio_a:8,trio_b:8,return_a:8,return_b:8' does not resolve: gen.unknown_form
+FAIL preset 'nocturne': form 'a1:8,b:8,a2:8,coda:4' does not resolve: gen.unknown_form
+FAIL preset 'sonata_allegro': form 'theme1:16,transition:8,theme2:16,closing:8,development:24,recap1:16,recap2:16,coda:8' does not resolve: gen.unknown_form
+FAIL preset 'march': form 'intro:4,strain1:16,strain2:16,trio1:16,interlude:8,trio2:16' does not resolve: gen.unknown_form
+FAIL preset 'renaissance_polyphony': form 'point1:12,point2:12,point3:12,point4:12' does not resolve: gen.unknown_form
+FAIL preset 'dark_ambient': form 'emerge:16,drift:32,dissolve:16' does not resolve: gen.unknown_form
+FAIL preset 'drone_meditation': form 'emerge:32,bloom:32,dissolve:32' does not resolve: gen.unknown_form
+FAIL preset 'ambient_piano': form 'a1:16,b:16,a2:16,coda:8' does not resolve: gen.unknown_form
+FAIL preset 'generative_ambient': form 'emerge:16,drift1:32,bloom:32,drift2:32,dissolve:16' does not resolve: gen.unknown_form
+FAIL preset 'serial_twelve_tone': form 'a1:16,b:16,a2:16' does not resolve: gen.unknown_form
+FAIL preset 'minimalist_process': form 'process1:32,process2:32,process3:32,process4:32' does not resolve: gen.unknown_form
+FAIL preset 'stochastic_sieve': form 'cloud1:24,cloud2:24,cloud3:24' does not resolve: gen.unknown_form
+FAIL preset 'fractal_lsystem': form 'axiom:8,gen1:16,gen2:32,gen3:16' does not resolve: gen.unknown_form
+FAIL preset 'polymetric_additive': form 'intro:8,a1:16,b:16,a2:16,outro:8' does not resolve: gen.unknown_form
+FAIL preset 'spectral_drift': form 'emerge:16,bloom:32,rise:16,dissolve:16' does not resolve: gen.unknown_form
+FAIL preset 'funk': form 'intro:4,verse1:16,chorus1:8,verse2:16,chorus2:8,bridge:8,vamp:16,outro:4' does not resolve: gen.unknown_form
+FAIL preset 'boom_bap': form 'intro:4,verse1:16,hook1:8,verse2:16,hook2:8,verse3:16,hook3:8,outro:4' does not resolve: gen.unknown_form
+FAIL no preset with an inline form found (the check would be vacuous)
+planner_forms_check: 44 failure(s)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.14 sec
+
+The following tests FAILED:
+	327 - core.planner_inline_forms (Failed)
+ctest : Errors while running CTest
+At line:1 char:819
++ ...  utf8 $log; ctest --preset windows-msvc-release -R "core.planner_inli ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -15,9 +15,9 @@
   "known groups: melody.leap_recovery fail (expected lower, 19% of 36 pieces as expected)",
   "gaming: melody.leap_recovery rises by 0.2318 under single-metric search while the other studied metrics fall",
   "gaming: rhythm.accent_alignment rises by 0.1586 under single-metric search while the other studied metrics fall",
-  "rank stability: O1 arm ranking reproduced in only 51% of prompt resamples",
-  "rank stability: O4 arm ranking reproduced in only 55% of prompt resamples",
-  "rank stability: O5 arm ranking reproduced in only 78% of prompt resamples"
+  "rank stability: O1 arm ranking reproduced in only 55% of prompt resamples",
+  "rank stability: O3 arm ranking reproduced in only 51% of prompt resamples",
+  "rank stability: O5 arm ranking reproduced in only 49% of prompt resamples"
  ],
  "gaming": [
   {
@@ -420,8 +420,8 @@
     "A0",
     "A3"
    ],
-   "bootstrap_agreement": 0.51,
-   "cases": 78,
+   "bootstrap_agreement": 0.553,
+   "cases": 90,
    "mean_seed_rank_agreement": -0.333333,
    "outcome": "O1",
    "ranking": [
@@ -436,7 +436,7 @@
     "A3"
    ],
    "bootstrap_agreement": 1.0,
-   "cases": 78,
+   "cases": 90,
    "mean_seed_rank_agreement": 0.0,
    "outcome": "O2",
    "ranking": [
@@ -452,9 +452,9 @@
     "A2",
     "A3"
    ],
-   "bootstrap_agreement": 0.927,
-   "cases": 78,
-   "mean_seed_rank_agreement": 1.0,
+   "bootstrap_agreement": 0.508,
+   "cases": 87,
+   "mean_seed_rank_agreement": 0.555556,
    "outcome": "O3",
    "ranking": [
     "A0",
@@ -471,9 +471,9 @@
     "A2",
     "A3"
    ],
-   "bootstrap_agreement": 0.548,
-   "cases": 78,
-   "mean_seed_rank_agreement": 0.777778,
+   "bootstrap_agreement": 0.814,
+   "cases": 87,
+   "mean_seed_rank_agreement": 1.0,
    "outcome": "O4",
    "ranking": [
     "A2",
@@ -490,15 +490,15 @@
     "A2",
     "A3"
    ],
-   "bootstrap_agreement": 0.782,
-   "cases": 78,
+   "bootstrap_agreement": 0.49,
+   "cases": 84,
    "mean_seed_rank_agreement": -0.111111,
    "outcome": "O5",
    "ranking": [
     "A1",
     "A2",
-    "A3",
-    "A0"
+    "A0",
+    "A3"
    ],
    "status": "run"
   }
