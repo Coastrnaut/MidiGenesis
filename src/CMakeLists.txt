@@ -12,6 +12,10 @@ endforeach()
 file(GLOB_RECURSE MG_CORE_HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/include/midigenesis/*.h")
 list(FILTER MG_CORE_HEADERS EXCLUDE REGEX "/(qt|gui)/")
 
+# MG-319: workspace schema migrations embedded as byte arrays (no runtime schema file reads).
+include(MidiGenesisWorkspaceSchema)
+mg_embed_workspace_schema(MG_WORKSPACE_SCHEMA_SOURCE)
+list(APPEND MG_CORE_SOURCES "${MG_WORKSPACE_SCHEMA_SOURCE}")
 add_library(mg_core STATIC ${MG_CORE_SOURCES} ${MG_CORE_HEADERS})
 add_library(MidiGenesis::core ALIAS mg_core)
 target_include_directories(mg_core PUBLIC

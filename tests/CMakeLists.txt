@@ -128,6 +128,13 @@ mg_apply_flags(workspace_identity_core_check)
 add_test(NAME core.workspace_identity_standalone COMMAND workspace_identity_core_check)
 set_tests_properties(core.workspace_identity_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_identity_check: OK")
 
+# MG-319: Qt-free workspace schema check (embedded DDL validator, negative DDL, migration planning, pin), every preset.
+add_executable(workspace_schema_core_check core_standalone/workspace_schema_check.cpp)
+target_link_libraries(workspace_schema_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_schema_core_check)
+add_test(NAME core.workspace_schema_standalone COMMAND workspace_schema_core_check)
+set_tests_properties(core.workspace_schema_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -459,6 +466,9 @@ if(Python3_FOUND)
     add_test(NAME governance.workspace_adr_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_adr_check.py"
              --adr "${MG_FIXTURE_DIR}/workspace/adr_negative.md")
     set_tests_properties(governance.workspace_adr_negative PROPERTIES WILL_FAIL TRUE)
+    # MG-319: independent SQLite oracle (Python sqlite3, test-time only) executes the schema, seed and negative fixtures.
+    add_test(NAME governance.workspace_schema_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_schema.py")
+    set_tests_properties(governance.workspace_schema_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_oracle: OK")
     # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
     # pending features are listed as next actions and only integrity errors fail)
     add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")
