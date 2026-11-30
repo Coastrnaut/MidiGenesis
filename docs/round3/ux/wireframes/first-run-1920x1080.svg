@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" data-collapsed="">
+<title>Conceptual wireframe — not built UI: First run (1920x1080)</title>
+<desc>First run at 1920x1080: Choose a level and start a song offline; provider setup is optional and sends nothing until consent.</desc>
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="0" y="0" width="1920" height="56" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<g class="header-item" data-item="song">
+<rect x="8" y="10" width="964" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">No song open</text>
+</g>
+<g class="header-item" data-item="save">
+<rect x="980" y="10" width="356" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<path d="M990 28 l5 6 l10 -12" fill="none" stroke="#1F1F1F" stroke-width="2"/>
+<text x="1012" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Saved</text>
+</g>
+<g class="header-item" data-item="transport">
+<rect x="1344" y="10" width="559" height="36" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="1354" y="33" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Play  Stop  Loop  17:1</text>
+</g>
+<text x="8" y="80" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Make a song with offline algorithms, or connect a provider later. Your songs stay in a project folder on this computer.</text>
+<rect x="8" y="112" width="950" height="32" rx="2" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="16" y="133" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">AI-first (recommended)</text>
+<rect x="962" y="112" width="950" height="32" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="970" y="133" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#1F1F1F" text-anchor="start">Professional</text>
+<rect x="8" y="152" width="1904" height="32" rx="4" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="960" y="173" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="middle">Create song (offline)</text>
+<rect x="8" y="192" width="1904" height="32" rx="4" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="960" y="213" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="middle">Open song or import .mgproj</text>
+<rect x="8" y="232" width="1904" height="812" rx="2" fill="#FFFFFF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="18" y="252" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start">Optional: set up providers</text>
+<text x="18" y="272" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#4D4D4D" text-anchor="start">Claude (official service) or a local model; nothing is sent until you consent</text>
+<text x="18" y="290" font-family="Segoe UI, sans-serif" font-size="12" font-weight="normal" fill="#4D4D4D" text-anchor="start">Credentials are stored in Windows Credential Manager, never in the song</text>
+<rect x="0" y="1052" width="1920" height="28" rx="0" fill="#EFEFEF" stroke="#6B6B6B" stroke-width="1"/>
+<text x="10" y="1071" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1F1F1F" text-anchor="start" id="conceptual-label">Conceptual wireframe — not built UI · First run · 1920x1080 · MG-311</text>
+<g class="callout" data-n="1" data-target="level">
+<circle cx="22" cy="114" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="118" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+</g>
+<g class="callout" data-n="2" data-target="create">
+<circle cx="22" cy="154" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="158" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+</g>
+<g class="callout" data-n="3" data-target="open">
+<circle cx="22" cy="194" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="198" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+</g>
+<g class="callout" data-n="4" data-target="providers">
+<circle cx="22" cy="234" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="22" y="238" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+</g>
+<g class="callout" data-n="5" data-target="hdr-save">
+<circle cx="994" cy="12" r="11" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="2"/>
+<text x="994" y="16" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+</g>
+<g id="annotations">
+<rect x="1352" y="64" width="560" height="202" rx="2" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="1" fill-opacity="0.96"/>
+<text x="1364" y="84" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1F1F1F" text-anchor="start">Annotations (interactions)</text>
+<text class="annotation" data-n="1" data-target="level" data-capability="new:level-switch" x="1364" y="104" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="1364" dy="0">1. Choose AI-first or Professional → Changeable any time with Ctrl+Shift+L; no</tspan>
+<tspan x="1364" dy="18">feature is removed [new:level-switch]</tspan>
+</text>
+<text class="annotation" data-n="2" data-target="create" data-capability="actionNew" x="1364" y="140" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="1364" dy="0">2. Create song → Works offline with no provider configured [actionNew]</tspan>
+</text>
+<text class="annotation" data-n="3" data-target="open" data-capability="actionOpen" x="1364" y="158" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="1364" dy="0">3. Open a song or import a .mgproj file → The original file is never</tspan>
+<tspan x="1364" dy="18">overwritten [actionOpen]</tspan>
+</text>
+<text class="annotation" data-n="4" data-target="providers" data-capability="dockProviderStudio" x="1364" y="194" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="1364" dy="0">4. Set up a provider (optional) → Consent is asked before the first request;</tspan>
+<tspan x="1364" dy="18">offline stays the default [dockProviderStudio]</tspan>
+</text>
+<text class="annotation" data-n="5" data-target="hdr-save" data-capability="new:save-state" x="1364" y="230" font-family="Segoe UI, sans-serif" font-size="12" fill="#1F1F1F">
+<tspan x="1364" dy="0">5. See the save state from the start → Always visible, also on first run</tspan>
+<tspan x="1364" dy="18">[new:save-state]</tspan>
+</text>
+</g>
+</svg>

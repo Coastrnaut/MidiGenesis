@@ -1,0 +1,203 @@
+{
+ "schema": 1,
+ "note": "Hand-written layout specifications for the MG-311 conceptual wireframes (not built UI). Render with: python -I scripts/ux_wireframes.py render",
+ "screens": [
+  {
+   "id": "compose",
+   "title": "Compose workspace",
+   "workspace": "Compose",
+   "level": "AI-first",
+   "summary": "Describe the song, preview the plan, follow real task states and review proposals.",
+   "headerText": {"tasks": "Tasks: 2 queued · 1 running · 1 waiting for review", "state": "Draft branch"},
+   "regions": {
+    "centre": [
+     {"id": "brief", "kind": "panel", "label": "Create song: brief and musical settings", "lines": ["Mood, length, sections, instruments, mode (guided / collaborative / autonomous)", "Provider per role: Offline (default)"]},
+     {"id": "plan", "kind": "list", "label": "Plan preview: tracks x sections", "items": ["Intro · Verse · Chorus · Verse · Chorus · Outro", "Bass: queued   Drums: running   Melody: waiting for review", "Harmony: accepted   Pads: not started"]},
+     {"id": "start", "kind": "button", "label": "Start session"}
+    ],
+    "right": [
+     {"id": "proposals", "kind": "list", "label": "Proposals", "items": ["Chorus bass (bars 17-24) · Bass writer", "Verse drums (bars 9-16) · Drum pattern"]},
+     {"id": "compare", "kind": "panel", "label": "Compare with song (read only)", "lines": ["Added 24 notes · removed 6 · moved 3", "Locked tracks untouched"]},
+     {"id": "decide", "kind": "tabs", "label": "Accept|Reject|Revise|Listen A/B"},
+     {"id": "mgl", "kind": "panel", "label": "Plan as MGL (Professional)", "collapse": true, "tab": "MGL plan"},
+     {"id": "generators", "kind": "panel", "label": "Generators catalog (Professional)", "collapse": true, "tab": "Generators"}
+    ],
+    "bottom": [
+     {"id": "alternatives", "kind": "list", "label": "Alternatives", "tab": "Alternatives", "items": ["Bass verse 1 · 2 · 3"]},
+     {"id": "session", "kind": "list", "label": "Session: role cards and findings", "tab": "Session", "items": ["Bass writer · Offline · 1 candidate"]}
+    ]
+   },
+   "callouts": [
+    {"n": 1, "target": "brief", "action": "Type a brief and choose settings (Ctrl+G opens Create song)", "result": "Nothing runs until Start; offline is the default provider", "capability": "compositionWizard"},
+    {"n": 2, "target": "start", "action": "Press Start session", "result": "Tasks are saved before any request; the header shows real task counts", "capability": "sessionStartBrief"},
+    {"n": 3, "target": "proposals", "action": "Select a proposal", "result": "Its tracks and bars are listed; nothing changes in the song yet", "capability": "wbProposals"},
+    {"n": 4, "target": "decide", "action": "Accept, reject, revise or listen A/B", "result": "Accept makes one new revision (one undo step); locks are respected", "capability": "wbApprove"},
+    {"n": 5, "target": "hdr-save", "action": "Watch the save state", "result": "Saving, then Saved only after the change is on disk", "capability": "new:save-state"},
+    {"n": 6, "target": "hdr-transport", "action": "Space plays, period stops", "result": "Same transport in every workspace", "capability": "actionPlay"},
+    {"n": 7, "target": "hdr-tasks", "action": "Open task status", "result": "Task list with queued, running, waiting for review, failed, interrupted, uncertain", "capability": "dockJobs"},
+    {"n": 8, "target": "hdr-tabs", "action": "Switch workspace with Ctrl+1..Ctrl+5", "result": "Same song, selection and transport position", "capability": "new:workspace-tabs"}
+   ]
+  },
+  {
+   "id": "edit",
+   "title": "Edit workspace",
+   "workspace": "Edit",
+   "level": "Professional",
+   "summary": "Edit notes on the active track with other tracks ghosted; chords and controller lanes for experienced users.",
+   "regions": {
+    "left": [
+     {"id": "tracks", "kind": "list", "label": "Tracks", "items": ["1 Melody (active)", "2 Bass", "3 Drums (locked)", "4 Pads (hidden)"]},
+     {"id": "track-actions", "kind": "tabs", "label": "Lock|Hide|Mute|Solo"}
+    ],
+    "centre": [
+     {"id": "roll", "kind": "roll", "label": "Piano roll: active track solid, other tracks ghosted (dashed)"},
+     {"id": "lanes", "kind": "panel", "label": "Velocity and controller lanes"}
+    ],
+    "right": [
+     {"id": "inspector", "kind": "panel", "label": "Inspector: note, bar, chord", "lines": ["Bar 17 · beat 1 · C4 · velocity 92"]},
+     {"id": "chords", "kind": "panel", "label": "Chords", "collapse": true, "tab": "Chords"}
+    ]
+   },
+   "callouts": [
+    {"n": 1, "target": "tracks", "action": "Click a track or press Up/Down", "result": "It becomes the active track; edits apply only to it", "capability": "dockTracks"},
+    {"n": 2, "target": "track-actions", "action": "Lock a track", "result": "Locked tracks show a lock icon and text; no edit, task or proposal can change them", "capability": "trackPanel"},
+    {"n": 3, "target": "roll", "action": "Drag to move or resize notes", "result": "One gesture is one undo step; saved after the gesture ends", "capability": "pianoRoll"},
+    {"n": 4, "target": "lanes", "action": "Draw velocity or controller values", "result": "Shown only in the Professional level", "capability": "new:controller-lanes"},
+    {"n": 5, "target": "hdr-save", "action": "Watch Not saved during a drag", "result": "Changes to Saving and Saved after commit", "capability": "actionSave"},
+    {"n": 6, "target": "hdr-transport", "action": "Space plays from the playhead", "result": "Playback follows the active track view", "capability": "actionPlay"},
+    {"n": 7, "target": "hdr-level", "action": "Ctrl+Shift+L switches level", "result": "AI-first hides lanes and inspector; nothing is removed", "capability": "new:level-switch"}
+   ]
+  },
+  {
+   "id": "arrange",
+   "title": "Arrange workspace",
+   "workspace": "Arrange",
+   "level": "Professional",
+   "summary": "Shape sections on the timeline above the roll; choose instruments and preview sound.",
+   "regions": {
+    "left": [
+     {"id": "tracks", "kind": "list", "label": "Tracks", "items": ["1 Melody", "2 Bass", "3 Drums", "4 Pads"]}
+    ],
+    "centre": [
+     {"id": "timeline", "kind": "timeline", "label": "Arrangement timeline"},
+     {"id": "roll", "kind": "roll", "label": "Piano roll for the selected section"}
+    ],
+    "right": [
+     {"id": "section", "kind": "panel", "label": "Section inspector", "lines": ["Chorus · bars 17-24 · 4/4 · A minor"]}
+    ],
+    "bottom": [
+     {"id": "sound", "kind": "panel", "label": "Sound: instrument preview", "tab": "Sound"},
+     {"id": "backend", "kind": "panel", "label": "Audio backend (Settings)", "tab": "Audio"}
+    ]
+   },
+   "callouts": [
+    {"n": 1, "target": "timeline", "action": "Drag section edges or press Ctrl+D to duplicate a section", "result": "One undo step; locked tracks stay unchanged", "capability": "timeline"},
+    {"n": 2, "target": "section", "action": "Edit tempo, key or meter of the section", "result": "Header tempo, key and meter follow the playhead", "capability": "new:section-inspector"},
+    {"n": 3, "target": "sound", "action": "Choose a General MIDI program and preview", "result": "Preview never changes the song until Apply", "capability": "instrumentPreviewDock"},
+    {"n": 4, "target": "backend", "action": "Set the optional SoundFont backend", "result": "Needs a recorded approval; nothing is downloaded", "capability": "soundFontApprove"},
+    {"n": 5, "target": "hdr-save", "action": "Check the save state", "result": "Saved appears only after commit", "capability": "actionSave"},
+    {"n": 6, "target": "hdr-transport", "action": "Loop the selected section", "result": "Loop region shown on the timeline", "capability": "actionPlay"}
+   ]
+  },
+  {
+   "id": "analyze",
+   "title": "Analyze workspace",
+   "workspace": "Analyze",
+   "level": "AI-first",
+   "summary": "Symbolic quality metrics and findings linked to bars; evaluation plots for experienced users.",
+   "regions": {
+    "centre": [
+     {"id": "quality", "kind": "list", "label": "Quality (symbolic metrics, not taste or listening)", "items": ["Harmonic tension: within target range", "Repetition: high in verse 2 (bars 25-32)", "Range: melody exceeds instrument range at bar 40"]},
+     {"id": "findings", "kind": "list", "label": "Findings linked to bars", "items": ["Bar 40: melody above range · open in Edit"]}
+    ],
+    "right": [
+     {"id": "evaluation", "kind": "panel", "label": "Evaluation plots (Professional)", "collapse": true, "tab": "Evaluation"},
+     {"id": "tools", "kind": "panel", "label": "Tools and roles reference", "collapse": true, "tab": "Tools"}
+    ]
+   },
+   "callouts": [
+    {"n": 1, "target": "quality", "action": "Read metric values and targets", "result": "Explained estimates, reported separately from listening", "capability": "dockQuality"},
+    {"n": 2, "target": "findings", "action": "Click a finding or press Enter", "result": "Edit workspace opens at the bar with the note selected", "capability": "new:findings-link"},
+    {"n": 3, "target": "evaluation", "action": "Open plots and export JSON or CSV", "result": "Available in the Professional level or from the View menu", "capability": "dockEvaluation"},
+    {"n": 4, "target": "tools", "action": "Browse musical tools and the 20 role profiles", "result": "Read-only reference", "capability": "wbRoles"},
+    {"n": 5, "target": "hdr-save", "action": "Check the save state", "result": "Analysis never changes the song", "capability": "actionSave"},
+    {"n": 6, "target": "hdr-transport", "action": "Play from a finding with Ctrl+Space", "result": "Playback starts at the finding's bar", "capability": "actionPlay"}
+   ]
+  },
+  {
+   "id": "history",
+   "title": "History workspace",
+   "workspace": "History",
+   "level": "AI-first",
+   "summary": "Undo steps, versions, branches and the song library; restore always creates a new revision.",
+   "headerText": {"state": "Accepted"},
+   "regions": {
+    "centre": [
+     {"id": "graph", "kind": "list", "label": "Revisions and branches", "items": ["Revision 42 · Accepted proposal: chorus bass", "Revision 41 · Edit: bar 17 notes", "Version 'Verse rewrite' · Revision 35", "Draft branch 'Full arrangement' · 6 revisions"]},
+     {"id": "restore", "kind": "tabs", "label": "Compare|Restore as new revision|Name version"}
+    ],
+    "right": [
+     {"id": "library", "kind": "list", "label": "Song library", "items": ["Untitled song", "Night study"]}
+    ]
+   },
+   "callouts": [
+    {"n": 1, "target": "graph", "action": "Select a revision or version", "result": "Read-only preview; the current song is unchanged", "capability": "new:revision-graph"},
+    {"n": 2, "target": "restore", "action": "Restore as new revision", "result": "History is never rewritten; undo returns to the previous revision", "capability": "new:restore"},
+    {"n": 3, "target": "restore", "action": "Ctrl+Z and Ctrl+Y step through undo", "result": "Same undo stack in every workspace", "capability": "actionUndo"},
+    {"n": 4, "target": "library", "action": "Open another song", "result": "The current song is saved first or you are asked", "capability": "libraryOpen"},
+    {"n": 5, "target": "hdr-save", "action": "Check the save state", "result": "Restoring shows Saving, then Saved", "capability": "actionSave"},
+    {"n": 6, "target": "hdr-transport", "action": "Listen to a selected revision", "result": "Plays the preview, not the current song", "capability": "actionPlay"}
+   ]
+  },
+  {
+   "id": "first-run",
+   "title": "First run",
+   "header": "reduced",
+   "summary": "Choose a level and start a song offline; provider setup is optional and sends nothing until consent.",
+   "headerText": {"song": "No song open", "save": "Saved"},
+   "regions": {
+    "centre": [
+     {"id": "welcome", "kind": "text", "label": "Make a song with offline algorithms, or connect a provider later. Your songs stay in a project folder on this computer."},
+     {"id": "level", "kind": "tabs", "label": "AI-first (recommended)|Professional"},
+     {"id": "create", "kind": "button", "label": "Create song (offline)"},
+     {"id": "open", "kind": "button", "label": "Open song or import .mgproj"},
+     {"id": "providers", "kind": "panel", "label": "Optional: set up providers", "lines": ["Claude (official service) or a local model; nothing is sent until you consent", "Credentials are stored in Windows Credential Manager, never in the song"]}
+    ]
+   },
+   "callouts": [
+    {"n": 1, "target": "level", "action": "Choose AI-first or Professional", "result": "Changeable any time with Ctrl+Shift+L; no feature is removed", "capability": "new:level-switch"},
+    {"n": 2, "target": "create", "action": "Create song", "result": "Works offline with no provider configured", "capability": "actionNew"},
+    {"n": 3, "target": "open", "action": "Open a song or import a .mgproj file", "result": "The original file is never overwritten", "capability": "actionOpen"},
+    {"n": 4, "target": "providers", "action": "Set up a provider (optional)", "result": "Consent is asked before the first request; offline stays the default", "capability": "dockProviderStudio"},
+    {"n": 5, "target": "hdr-save", "action": "See the save state from the start", "result": "Always visible, also on first run", "capability": "new:save-state"}
+   ]
+  },
+  {
+   "id": "recovery",
+   "title": "Recovery",
+   "workspace": "History",
+   "level": "AI-first",
+   "summary": "After a crash: last saved revision, interrupted and uncertain tasks, safe choices; nothing is sent automatically.",
+   "headerText": {"save": "Saved", "revision": "Revision 41 · 22:07", "tasks": "Tasks: 1 interrupted · 1 uncertain", "state": "Accepted"},
+   "regions": {
+    "centre": [
+     {"id": "banner", "kind": "banner", "label": "The studio closed unexpectedly. Your song is safe at revision 41.|Not saved: one note drag in progress at the crash.|What to do: inspect the tasks below, then resume or restore."},
+     {"id": "tasks", "kind": "list", "label": "Unfinished tasks", "items": ["Drums verse · interrupted · safe to resume", "Bass chorus · uncertain: the request may have reached Claude"]},
+     {"id": "choices", "kind": "tabs", "label": "Inspect|Resume|Restore as new song|Export"},
+     {"id": "uncertain", "kind": "tabs", "label": "Retry (may cost again)|Discard"}
+    ],
+    "right": [
+     {"id": "revisions", "kind": "list", "label": "Last saved revisions", "items": ["Revision 41 · 22:07", "Revision 40 · 22:05"]}
+    ]
+   },
+   "callouts": [
+    {"n": 1, "target": "banner", "action": "Read what is safe and what is not saved", "result": "Nothing is sent automatically on reopen", "capability": "dialog:recovery"},
+    {"n": 2, "target": "tasks", "action": "Inspect each unfinished task", "result": "Interrupted tasks can resume; uncertain tasks need your choice", "capability": "new:recovery-browser"},
+    {"n": 3, "target": "uncertain", "action": "Choose retry or discard for the uncertain task", "result": "Retry asks for consent again and may cost again; discard keeps everything else", "capability": "new:uncertain-choice"},
+    {"n": 4, "target": "choices", "action": "Restore as new song or export", "result": "Creates a new revision or a new song folder; the original is never overwritten; no destructive default", "capability": "new:restore"},
+    {"n": 5, "target": "revisions", "action": "Open an earlier saved revision", "result": "Read-only preview", "capability": "new:revision-graph"},
+    {"n": 6, "target": "hdr-save", "action": "Check the save state after recovery", "result": "Saved refers to revision 41", "capability": "actionSave"}
+   ]
+  }
+ ]
+}

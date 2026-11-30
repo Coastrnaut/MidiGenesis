@@ -127,14 +127,14 @@ class ResearchCheckTest(unittest.TestCase):
         self.d["feature_map"]["MG-582"] = {"sources": [], "rationale": "No external source needed: x."}
         self.assertFails("MG-582")
 
-    def test_round3_feature_allowed_but_must_be_consistent(self):
+    def test_round3_informs_without_feature_map_entry(self):
+        self.src(0)["informs"].append("MG-450")
+        self.assertFails("MG-450")
+
+    def test_round3_feature_map_without_informs(self):
         sid = self.src(0)["id"]
-        self.src(0)["informs"].append("MG-581")
-        self.assertFails("MG-581")  # informs MG-581 without a feature_map entry listing it
-        self.d["feature_map"]["MG-581"] = {"sources": [sid]}
-        self.save()
-        r = self.run_check()
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.d["feature_map"]["MG-451"] = {"sources": [sid]}
+        self.assertFails("MG-451")
 
     def test_unknown_feature_in_informs(self):
         sid = self.src(0)["id"]

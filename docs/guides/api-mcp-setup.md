@@ -9,7 +9,7 @@ both are off until you turn them on, and neither is needed for anything in the [
 | MCP server `midigenesis_mcp` | An MCP host (for example Claude Desktop or Claude Code) calls MidiGenesis tools | The host's MCP configuration | [MCP protocol pin and tools](../mcp/protocol.md) |
 
 Mocks are used in automated tests only and are never reported as real model results. A recorded real run with a
-provider is owner-run validation (MG-181, pending).
+provider is owner-run validation (MG-181: one owner-approved run with Claude and with a local Qwen model recorded).
 
 ## Model providers (studio)
 
@@ -20,9 +20,10 @@ provider is owner-run validation (MG-181, pending).
    outside version control ([key files](provider-operations.md#claude-api-keys-from-a-key-file-mg-169mg-172-amendment)).
    Keys are shown masked and redacted from every log. Each destination and model asks for consent before the first
    request.
-3. **Local model.** Start LM Studio's server and choose the LM Studio preset
-   ([local models with LM Studio](provider-operations.md#local-models-with-lm-studio-mg-178)). A local server needs no
-   consent and no key.
+3. **Local model.** Any OpenAI-compatible server on this computer works. For LM Studio, start its server and choose
+   the LM Studio preset ([local models with LM Studio](provider-operations.md#local-models-with-lm-studio-mg-178)). A
+   local server needs no consent and no key. Tested example: `qwen/qwen3.8-27b` in LM Studio (MG-128, MG-181);
+   license Apache-2.0 as stated on its official model card, <https://huggingface.co/Qwen/Qwen3.8-27B>.
 4. **Budgets and limits.** Requests are limited by time, tokens, rate and cost; see
    [cost and rate budget](provider-operations.md#cost-and-rate-budget-mg-176) and
    [resilience](provider-operations.md#provider-resilience-mg-177). A provider is never used as a silent fallback.

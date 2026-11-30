@@ -20,7 +20,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-130 verified sources; 139 features mapped to sources and
+132 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -1062,7 +1062,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-139, MG-144, MG-169, MG-170, MG-298
 
 
-### Legal and licence sources (3)
+### Legal and licence sources (9)
 
 **S064** OEIS Foundation Inc. (living document). *The OEIS End-User License Agreement*. oeis.org. No DOI; <https://oeis.org/wiki/The_OEIS_End-User_License_Agreement>. Accessed 2026-11-30; verification: official page (https://oeis.org/wiki/The_OEIS_End-User_License_Agreement).
 
@@ -1129,6 +1129,179 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.
 - Informs: MG-299
 
+**S200** Microsoft Corporation (2025). *Visual Studio Redistribution: Distributable Code Files for Visual Studio 2026 and later*. Microsoft Learn, Visual Studio release documentation (page dated 2025-11-11). No DOI; <https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution>. Accessed 2026-11-30; verification: official page (One read-only fetch of the official page on 2026-11-30 (owner decision OD-2: verify, then ship); the page is the Distributable List / REDIST.TXT referenced by the Visual Studio 2026 license terms that the installed Redist.txt (S170) points to).
+
+- Claim (Section 'Distributable Code Files for Visual Studio 2026 and later', subsection 'Visual C++ Runtime Files'): For licensed Visual Studio Enterprise, Professional, Community and Build Tools users, the Visual C++ Runtime Files entry allows copying and distributing with a program any file within [VisualStudioFolder]\VC\redist and its subfolders, unmodified, except the debug_nonredist and onecore\debug_nonredist folders; pre-release or preview files are excluded.
+- Limitations / opposing findings: Living page (re-verify at each release); it lists folders rather than individual DLL names, so coverage of the shipped files rests on their provenance: all 8 shipped CRT DLLs are byte-identical to VC\Redist\MSVC\14.51.36231\x64\Microsoft.VC145.CRT (.autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log). Distribution stays subject to the Visual Studio license terms the owner accepted; license facts, not legal advice.
+- Provenance / licence: Microsoft documentation, cited and paraphrased, not copied.
+- Decision: Mark the VC++ runtime claim DC-06 verified (owner decision OD-2, 2026-11-30: verify, then ship) and keep deploying the unmodified CRT DLLs app-locally.
+- Informs: MG-299
+
+**S201** Qwen team (2026). *Qwen3.8-27B model card (Hugging Face repository Qwen/Qwen3.8-27B)*. Hugging Face model repository Qwen/Qwen3.8-27B. No DOI; <https://huggingface.co/Qwen/Qwen3.8-27B>. Accessed 2026-11-30; verification: official page (One read-only fetch of the official model card on 2026-11-30 (owner decision OD-5: name as a tested example); the repository exists and its card header states the license).
+
+- Claim (Model card header (License field) and the 'Browse Quantizations' link): The official Qwen3.8-27B model card states the license apache-2.0 in its header metadata; it points to quantized variants usable in llama.cpp, Ollama or LM Studio.
+- Limitations / opposing findings: Living page; the card shows no LICENSE file link or update date in the extracted content. The license applies to the upstream weights; the LM Studio community GGUF build used on the development host carries no license metadata (S172). MidiGenesis neither ships nor downloads any model; license facts, not legal advice.
+- Provenance / licence: Model card cited and paraphrased; no weights or card text committed.
+- Decision: Name qwen/qwen3.8-27b in LM Studio as a tested example (MG-128/MG-181) with the license as stated on this card and a link (DC-19, OD-5 decided 2026-11-30).
+- Informs: MG-299
+
+
+### Round 3 UX and design system sources (MG-309..MG-313) (19)
+
+Added 2026-11-30 for the Round 3 information architecture, mental model, wireframes, design system and trust
+language features; counted separately from the Round 2 totals above. Feature notes: docs/round3/research/.
+
+**S380** Jakob Nielsen (Nielsen Norman Group) (1994 (updated 2020, reviewed 2024-01-30)). *10 Usability Heuristics for User Interface Design*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/ten-usability-heuristics/>. Accessed 2026-11-30; verification: official page (Live retrieval of the article page).
+
+- Claim (Heuristics 1-10 (sections 'Visibility of System Status' to 'Help and Documentation')): Ten general interface heuristics including visibility of system status, match with users' language, user control and undo, consistency and standards, error prevention, recognition rather than recall, and helping users recognise, diagnose and recover from errors in plain language with a suggested fix.
+- Limitations / opposing findings: Heuristics are broad rules of thumb from expert review, not empirical results for music software; applying them does not demonstrate usability.
+- Provenance / licence: Cited and paraphrased only; no text or images copied.
+- Decision: Use as review criteria for the IA (consistency, recognition), the glossary (users' language) and error copy (plain language, cause, fix).
+- Informs: MG-309, MG-310, MG-313
+
+**S381** Jakob Nielsen (Nielsen Norman Group) (2006). *Progressive Disclosure*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/progressive-disclosure/>. Accessed 2026-11-30; verification: official page (Live retrieval of the article page).
+
+- Claim (Sections on initial vs secondary features and 'more than two levels'): Show the most important options first and defer specialised options to a clearly labelled secondary display; designs beyond two disclosure levels tend to have low usability; the split should be chosen from task analysis and usage evidence.
+- Limitations / opposing findings: Web-era article; the split must be validated per product; two-level advice is a guideline, not a measured threshold for desktop DAWs.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: AI-first level as the initial display, Professional level and advanced views as secondary; cap discovery depth at 3 steps (level, workspace, panel).
+- Informs: MG-309
+
+**S382** Ableton AG (2024 (Live 12 manual, living document)). *Ableton Live 12 Reference Manual: Live Concepts*. ableton.com manual. No DOI; <https://www.ableton.com/en/manual/live-concepts/>. Accessed 2026-11-30; verification: official page (Live retrieval of the manual chapter).
+
+- Claim (Sections 'Session View', 'Arrangement View', 'Clip View', 'Device View', 'Browser'): Live has two main views (Session and Arrangement) over the same tracks and mixer; switching views changes the display only; Clip and Device views are detail areas; views switch by Tab, view selectors, menu or dedicated shortcuts.
+- Limitations / opposing findings: Describes one commercial product's conventions; no usability data; UI and artwork are not reused.
+- Provenance / licence: Cited and paraphrased only; no UI copied.
+- Decision: Workspaces are views over one song (no per-view score copy); workspace switching has keyboard shortcuts and a visible selector.
+- Informs: MG-309, MG-311
+
+**S383** The Qt Company (Qt 6 (living document)). *QMainWindow Class (saveState/restoreState, dock widgets)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qmainwindow.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference).
+
+- Claim (saveState(), restoreState(), addDockWidget(), tabifyDockWidget()): saveState stores toolbar and dock geometry with a version number; restoreState rejects a mismatched version; each dock and toolbar needs a unique objectName for identification; restoreState should only receive data produced by a compatible application version.
+- Limitations / opposing findings: API reference; behaviour must be re-verified on the pinned Qt version at implementation.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Treat dock object names as stable identities in the capability map; renaming a dock requires a map migration and a layout-version bump.
+- Informs: MG-309
+
+**S384** Megan Chan (Nielsen Norman Group); updates a 2010 article by Jakob Nielsen (2024 (reviewed 2026-09-01)). *Mental Models and User Experience Design*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/mental-models/>. Accessed 2026-11-30; verification: official page (Live retrieval of the article page).
+
+- Claim (Sections on definition, mental-model inertia and fixing mismatches): A mental model is what users believe about a system; models come from prior experience with other products, differ between users and resist change; mismatches are fixed by changing the system or by clearer labels, instructions and onboarding.
+- Limitations / opposing findings: Practitioner article; recommends think-aloud testing that this project has not performed (no participant study).
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Ground the glossary in familiar DAW/document terms (song, version, draft), one label per concept, and explain new concepts (proposal, role) in one sentence.
+- Informs: MG-310
+
+**S385** Ryan Louie, Andy Coenen, Cheng-Zhi Anna Huang, Michael Terry, Carrie J. Cai (2020). *Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models*. Proceedings of CHI 2020 (ACM). DOI 10.1145/3313831.3376739; <https://youralien.github.io/files/cococo_chi2020_copy.pdf>. Accessed 2026-11-30; verification: full text (Author-hosted PDF read (pages 1-2: abstract, introduction, contributions); not committed).
+
+- Claim (Abstract; Introduction (contributions list)): A needfinding study found that a generative music AI could overwhelm novices with too much content and frustrate them with non-deterministic output; in a 21-participant summative study, steering tools (voice lanes, example and semantic sliders, multiple alternatives to audition) increased reported trust, control, comprehension and ownership.
+- Limitations / opposing findings: Novice users and a neural model in a web editor; results concern that system, not MidiGenesis; pages beyond the introduction were not reviewed in this pass.
+- Provenance / licence: Cited and paraphrased only; PDF not stored in the repository.
+- Decision: Name 'alternative' and 'candidate' explicitly in the glossary, keep generated material scoped (role, track, bars) and labelled as not yet accepted; trust copy must not overstate what the system did.
+- Informs: MG-310, MG-313
+
+**S386** Saleema Amershi, Dan Weld, Mihaela Vorvoreanu, Adam Fourney, Besmira Nushi, Penny Collisson, Jina Suh, Shamsi Iqbal, Paul N. Bennett, Kori Inkpen, Jaime Teevan, Ruth Kikin-Gil, Eric Horvitz (2019). *Guidelines for Human-AI Interaction*. Proceedings of CHI 2019 (ACM). DOI 10.1145/3290605.3300233; <https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/>. Accessed 2026-11-30; verification: abstract (Microsoft Research publication page (ACM DL returned HTTP 403 to automated fetch)).
+
+- Claim (Abstract): Proposes 18 design guidelines for human-AI interaction validated through several evaluation rounds, including a study where 49 design practitioners tested them against 20 AI-infused products.
+- Limitations / opposing findings: Only the abstract was read in this pass; the individual guideline mapping is MG-304's responsibility; practitioner evaluation, not end-user outcomes.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Set expectations about what the AI did and how well (no claims of listening or completion without state), support efficient correction and dismissal.
+- Informs: MG-310, MG-313
+
+**S387** W3C SVG Working Group (2018 (Candidate Recommendation, living editor's drafts)). *Scalable Vector Graphics (SVG) 2: Document Structure*. W3C. No DOI; <https://www.w3.org/TR/SVG2/struct.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the specification chapter (first part)).
+
+- Claim (5.1 svg element: width, height, viewBox; descriptive elements title and desc): width and height on the outermost svg give the intrinsic size; viewBox lets the document scale to an arbitrary viewport; title, desc and metadata are permitted descriptive child elements.
+- Limitations / opposing findings: Only the first part of the chapter was read; accessible-name mapping of title/desc (section 5.7) not verified here.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Wireframes are hand-written SVG with explicit width/height equal to the viewBox (1280x720 or 1920x1080) and a title element; checker validates these attributes.
+- Informs: MG-311
+
+**S388** W3C (Accessibility Guidelines Working Group) (2024 (W3C Recommendation 12 December 2024)). *Web Content Accessibility Guidelines (WCAG) 2.2*. W3C Recommendation. No DOI; <https://www.w3.org/TR/WCAG22/>. Accessed 2026-11-30; verification: official page (Live retrieval of the Recommendation (sections read in two passes)).
+
+- Claim (SC 1.4.1, 1.4.3, 1.4.11, 2.5.8; definitions 'contrast ratio', 'relative luminance', 'large scale (text)'): Text needs contrast at least 4.5:1, large text (18 pt, or 14 pt bold) at least 3:1; UI components and graphical objects at least 3:1 against adjacent colours; colour must not be the only visual means; targets at least 24 by 24 CSS pixels; contrast ratio is (L1+0.05)/(L2+0.05) with relative luminance from linearised sRGB (threshold 0.04045, weights 0.2126/0.7152/0.0722).
+- Limitations / opposing findings: Written for web content; used as desktop design targets only; meeting computed ratios is not a conformance claim.
+- Provenance / licence: W3C document cited and paraphrased; formula reimplemented independently.
+- Decision: Design token checker computes WCAG contrast for every text/background and UI pair; minimum control size 24 px; colour is always paired with a non-colour cue.
+- Informs: MG-311, MG-312
+
+**S389** W3C WAI (2026 (updated 4 October 2026)). *Understanding Success Criterion 1.4.11: Non-text Contrast*. W3C WAI Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html>. Accessed 2026-11-30; verification: official page (Live retrieval).
+
+- Claim (Sections on user interface components, adjacent colours, focus indicators, exceptions): Visual information needed to identify controls and their states, and focus indicators, needs 3:1 against adjacent colours; inactive (disabled) components are exempt; text in graphics follows 1.4.3 instead.
+- Limitations / opposing findings: Informative guidance, not normative; web-oriented.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Token pairs of kind 'ui' (borders, focus ring, track colour on canvas, status glyphs) are checked at 3:1; disabled text is excluded and labelled as such.
+- Informs: MG-312
+
+**S390** Masataka Okabe, Kei Ito (2002 (modified 2008)). *Color Universal Design (CUD): How to make figures and presentations that are friendly to Colorblind people*. J*FLY data depository (University of Cologne mirror). No DOI; <https://jfly.uni-koeln.de/color/>. Accessed 2026-11-30; verification: official page (Live retrieval of the page).
+
+- Claim (Palette figure and accompanying advice): Recommends a palette of hues distinguishable by people with common colour-vision deficiencies and warns that simulations do not reproduce individual vision, that thin lines and small blue or yellow text are hard to read, and that colour-blind people should be consulted.
+- Limitations / opposing findings: The palette values appear only as an image on the page (not copied); simulation is approximate; no consultation with colour-blind users has been performed for this project.
+- Provenance / licence: Principle cited; palette values not copied; MidiGenesis track colours are original values chosen and checked by script.
+- Decision: Original 12-colour track palette spaced in hue and lightness, verified by simulated-deficiency distance check, always paired with track number/name label and pattern.
+- Informs: MG-312
+
+**S391** Gustavo M. Machado, Manuel M. Oliveira, Leandro A. F. Fernandes (2009). *A Physiologically-based Model for Simulation of Color Vision Deficiency*. IEEE Transactions on Visualization and Computer Graphics 15(6):1291-1298. DOI 10.1109/TVCG.2009.113; <https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the authors' project page with the published simulation matrices).
+
+- Claim (Matrices table, severity 1.0 (protanopia, deuteranopia, tritanopia); errata note): Provides 3x3 RGB matrices simulating protan, deutan and tritan deficiencies at severities 0 to 1, with 1.0 representing dichromacy.
+- Limitations / opposing findings: The project page does not state whether matrices apply to linear or gamma-encoded RGB; we apply them to linearised sRGB as a heuristic screen, not a model of any individual's vision.
+- Provenance / licence: Numeric matrices cited as published scientific data and used in an independent check script.
+- Decision: Design token checker requires every pair of track palette colours to remain separated (minimum distance) under all three simulated dichromacies.
+- Informs: MG-312
+
+**S392** The Qt Company (Qt 6 (living document)). *QPalette Class*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qpalette.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference).
+
+- Claim (enum ColorRole, enum ColorGroup): QPalette defines colour roles (Window, WindowText, Base, AlternateBase, ToolTipBase, ToolTipText, PlaceholderText, Text, Button, ButtonText, BrightText, Highlight, HighlightedText, Link, LinkVisited, Accent since Qt 6.6 and bevel roles) in Active, Inactive and Disabled groups.
+- Limitations / opposing findings: Accent requires Qt 6.6+; the project baseline is Qt 6.5+, so Accent is optional.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Token JSON includes a qpalette mapping per theme using these role names so a later Qt feature can load it without a translation table; Accent marked optional.
+- Informs: MG-312
+
+**S393** The Qt Company (Qt 6 (living document)). *QStyleHints Class (colorScheme, accessibility)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qstylehints.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference).
+
+- Claim (Property colorScheme; property accessibility): colorScheme (Qt 6.5) follows the system light/dark scheme; setColorScheme/unsetColorScheme are Qt 6.8; explicit palette entries set by the application are not overwritten when the scheme changes; accessibility hints (Qt 6.10) expose platform settings such as high contrast.
+- Limitations / opposing findings: Overrides are hints not supported on every platform; newer APIs exceed the Qt 6.5 baseline.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Themes are explicit user choices (light, dark, high contrast) with 'follow system' as default where the Qt version supports it; no automatic theme change without a visible setting.
+- Informs: MG-312
+
+**S394** Microsoft (2021 (updated 2026-07-14)). *Typography in Windows*. Microsoft Learn, Windows apps design. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography>. Accessed 2026-11-30; verification: official page (Live retrieval of the page).
+
+- Claim (Type ramp table; Typography best practices in Windows 11): Windows 11 uses Segoe UI Variable with a type ramp (caption 12/16, body 14/20, body large 18/24, subtitle 20/28, title 28/36, title large 40/52, display 68/92 effective pixels), sentence case, semibold for emphasis, minimum 12 px regular or 14 px semibold.
+- Limitations / opposing findings: Written for WinUI/XAML; Qt Widgets use point sizes and the system font, so values are mapped approximately.
+- Provenance / licence: Cited and paraphrased only; font not bundled.
+- Decision: Typography tokens follow the Windows ramp sizes in pixels with the system UI font family (no bundled font), sentence case labels, no italics for status.
+- Informs: MG-312
+
+**S395** Microsoft (2026 (updated 2026-08-29)). *Contrast themes (Windows apps)*. Microsoft Learn, Windows apps accessibility. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes>. Accessed 2026-11-30; verification: official page (Live retrieval of the page).
+
+- Claim (Contrast colors table; Best practices; Hard-coded colors): Contrast themes use a constrained palette (typically 7:1 or more) of system colours (window, window text, hotlight, gray text, highlight, highlight text, button face, button text) that users can customise; apps should not hard-code colours in high contrast and must keep foreground/background pairings.
+- Limitations / opposing findings: WinUI guidance; Qt mapping of these system colours depends on the Qt version and style.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: High-contrast theme tokens are defined as semantic pairs with a 7:1 text target and documented mapping to the Windows system colour roles; when the OS contrast theme is active the system colours take precedence.
+- Informs: MG-312
+
+**S396** Tim Neusesser, Evan Sunwall (Nielsen Norman Group) (2023). *Error-Message Guidelines*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/error-message-guidelines/>. Accessed 2026-11-30; verification: official page (Live retrieval of the article page).
+
+- Claim (Sections Visibility, Communication, Efficiency): Show errors near their source with redundant non-colour indicators, match presentation to severity, use plain language describing the specific problem, offer constructive next steps, avoid blame, and preserve the user's input.
+- Limitations / opposing findings: Web-form oriented practitioner guidance.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Every recovery message states what happened, what is safe, what is not saved and the next action; never blames the user; keeps unsent prompt text.
+- Informs: MG-313
+
+**S397** Microsoft (2022 (page updated 2025-07-24)). *Error Messages (Windows desktop UX guidelines)*. Microsoft Learn, Win32 UX guide. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-error>. Accessed 2026-11-30; verification: official page (Live retrieval of the page).
+
+- Claim (Introduction; 'Is this the right user interface?'; Hall of Shame commentary): Effective error messages say that a problem occurred, why, and give a solution the user can perform; errors that can be prevented or corrected automatically should be; background-task problems belong in status areas rather than modal dialogs.
+- Limitations / opposing findings: Written for Windows 7 era applications; still current guidance page but not WinUI-specific.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Trust messages use problem/cause/solution structure; background task failures appear in the header status area and task list, modal dialogs only when work is blocked.
+- Informs: MG-313
+
+**S398** Aurora Harley (Nielsen Norman Group) (2018). *Visibility of System Status (Usability Heuristic #1)*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/visibility-system-status/>. Accessed 2026-11-30; verification: official page (Live retrieval of the article page).
+
+- Claim (Main sections on feedback and transparency): Users need to know the current system state to decide what to do; feedback confirms whether actions worked and reduces repeated actions; silently changing state erodes trust while explaining status and offering choices builds it.
+- Limitations / opposing findings: General practitioner article; no music-software data.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Save, network and task states are always visible with distinct labels (saving, saved, not saved, uncertain); no silent state changes or invented progress.
+- Informs: MG-313
 
 ### Round 3 sources S300-S309 (MG-302, MG-303)
 
@@ -1322,10 +1495,20 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 | MG-296 | S122, S123 |
 | MG-297 | No external source needed: offline release regression reruns the project's own test suites. |
 | MG-298 | S066, S069, S071, S076, S078, S083, S084 |
-| MG-299 | S045, S064, S073, S075, S079, S082, S170, S171, S172 |
+| MG-299 | S045, S064, S073, S075, S079, S082, S170, S171, S172, S200, S201 |
 | MG-300 | No external source needed: documentation and samples are original project material (no copied songs). |
 | MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |
+
+### Round 3 features (sources added so far)
+
+| Feature | Sources or rationale |
+|---|---|
 | MG-302 | S300, S301, S302 |
+| MG-309 | S380, S381, S382, S383 |
+| MG-310 | S380, S384, S385, S386 |
+| MG-311 | S387, S388, S382 |
+| MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
+| MG-313 | S380, S385, S386, S396, S397, S398 |
 
 ## Excluded candidates (not counted)
 
