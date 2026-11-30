@@ -16,4 +16,9 @@ inline constexpr std::size_t kMaxToolTextBytes = 512;       // free-text fields 
 // score.summary, score.sections, score.notes, score.harmony, score.motifs, metrics.catalog, engines.search (MG-186)
 void registerInspectionTools(ToolRegistry& r);
 
+// generator.describe, generator.run, generator.melody|bass|drums|chords|arpeggio (read only) and generator.apply (candidate
+// write) (MG-187). Contract: specs/187-mg-187-generator-tools/contracts/generator-tools.md
+inline constexpr std::size_t kMaxGeneratedNotes = 3000;
+void registerGeneratorTools(ToolRegistry& r);
+
 }  // namespace mg::mcp

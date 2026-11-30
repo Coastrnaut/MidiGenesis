@@ -157,6 +157,31 @@ Read-only views (side effect `read_only`; nothing in the session, project, candi
 - Bounded context: free-text fields are cut to 512 bytes (ending in `...`) and every result is at most 256 KiB of compact JSON;
   a larger result is refused with `mcp.inspect.too_large` instead of being truncated silently.
 
+## Generator tools (MG-187)
+
+Contract: `specs/187-mg-187-generator-tools/contracts/generator-tools.md`. Discovery is `engines.search` (MG-186).
+
+- `generator.describe` (read_only, `catalog.read`): catalog record of a strategy with every parameter's range, default and
+  meaning, and the method origin.
+- `generator.run` (read_only, `catalog.read`): runs any registered strategy over a stated context — `key` {`tonic`, `scale`}
+  (default C major), `meter` (default 4/4), `bpm` (default 120), `start_bar`, `bars` (1..64, default 8), `chords` (one per bar,
+  cycled; chord symbols such as `Dm7` or roman numerals in the key such as `ii7`; default the tonic triad), `low`/`high`
+  (defaults by role), `role`, required `seed`, and `params` (`[{name, value}]`, validated against the strategy). Returns `notes`
+  (at most 3 000) and `provenance`: tool, strategy, version, category, seed, substream (= strategy id), all parameters used
+  (defaults filled), method origin, context and the catalog fingerprint (SHA-256 of the canonical note list). Same inputs and
+  seed → identical result; with the catalog fixture context the fingerprint equals `docs/catalog/strategies.md`.
+- Convenience tools with a closed strategy list and a default: `generator.melody` (lead; `contour_arch`), `generator.bass`
+  (`bass_octave`), `generator.drums` (drums, percussion; `drums_four_on_floor`), `generator.chords` (chords, piano, pad,
+  strings; first `hp_*`), `generator.arpeggio` (`arp_up`). They behave exactly like `generator.run`.
+- `generator.apply` (candidate_write; `candidate.write`, `score.read`): `session_id`, `project_id`, optional `candidate_id`,
+  `base_revision`, `track`, `strategy`, `seed` and either `section` or `from_bar`/`to_bar`. It applies the MGL transaction
+  `adjust_track {engine}` + `regenerate_phrase {seed}` through `candidate.create`'s path, so locked tracks, sections and notes
+  and the base revision are enforced and the project and its file are unchanged. The track's plan parameters are kept (no
+  parameter overrides in this path); a region where a section override selects another engine is refused
+  (`mcp.generator.section_override`) so provenance always names the strategy used.
+- Errors: `registry.unknown|disabled|unknown_param|param_range`, `mcp.generator.duplicate_param|too_many_notes|region|
+  section_override`, `mcp.context.bad_tonic|unknown_scale|bad_chord|register` (with the JSON pointer of the argument).
+
 ## Registering the server (Windows, documented recipe — not exercised against the real apps here)
 
 The executable `midigenesis_mcp.exe` is built by MG-184. Use absolute paths; the server reads only the roots given on its

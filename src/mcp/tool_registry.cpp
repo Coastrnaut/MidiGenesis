@@ -252,6 +252,7 @@ ToolRegistry builtinRegistry() {
     registerMglTools(r);
     registerWorkspaceTools(r);
     registerInspectionTools(r);
+    registerGeneratorTools(r);
     return r;
 }
 
