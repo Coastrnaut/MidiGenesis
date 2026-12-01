@@ -34,3 +34,7 @@
 ## Dependencies
 
 T001 -> T002 -> US1 -> US2 -> US3 -> polish. MVP = US1 + US2 (acceptance).
+
+## Phase 6: Convergence
+
+- [ ] T014 Refuse a task id that has no durable task row once the store port exposes task rows (MG-359 merged), in src/orchestration/candidate_store.cpp checkCommon, with a test in tests/unit/test_candidate_store.cpp, per Clarifications (task rows) (partial)
