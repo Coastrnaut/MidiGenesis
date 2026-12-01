@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <set>
 
 namespace mg::ws {
 
@@ -150,6 +151,22 @@ Status fail(const char* code, std::string message) { return Status::fail(code, s
 
 // Read queries shared by readers and transactions (no virtual inheritance: MSVC C4250 under /WX).
 #define MG_MEMORY_READ_METHODS                                                                                                Result<std::optional<WorkspaceRecord>> workspace() override { return st().workspace; }                                  Result<std::vector<BranchRecord>> branches() override { return st().branches; }                                         Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override { return findRevision(st(), id); }        Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override {                                 return findCheckpoint(st(), branch);                                                                                }                                                                                                                       Result<std::uint64_t> maxSequence() override { return st().maxSequence; }                                               Result<std::vector<EventRecord>> events(std::size_t limit) override { return newestEvents(st(), limit); }
+
+// True when `ancestor` is `id` or reachable from it through parent links (MG-377 head-advance rule).
+bool descendsFrom(const State& s, const RevisionId& id, const RevisionId& ancestor) {
+    std::vector<RevisionId> stack{id};
+    std::set<RevisionId> seen;
+    while (!stack.empty()) {
+        RevisionId cur = stack.back();
+        stack.pop_back();
+        if (cur == ancestor) return true;
+        if (!seen.insert(cur).second) continue;
+        auto it = s.revisions.find(cur);
+        if (it == s.revisions.end()) continue;
+        for (const auto& p : it->second.parents) stack.push_back(p);
+    }
+    return false;
+}
 
 std::optional<RevisionRecord> findRevision(const State& s, const RevisionId& id) {
     auto it = s.revisions.find(id);
@@ -331,6 +348,9 @@ public:
         if (!s_.revisions.count(head)) return fail("ws.store.constraint", "head revision does not exist");
         for (auto& b : s_.branches)
             if (b.id == branch) {
+                // MG-377: no destructive rewrite - a head only advances to itself or a descendant.
+                if (b.head && !descendsFrom(s_, head, *b.head))
+                    return fail("ws.store.constraint", "a branch head may only advance to a descendant of " + b.head->str());
                 b.head = head;
                 return okStatus();
             }

@@ -14,6 +14,28 @@ versions, alternatives, branch heads, undo/redo and restore as a new version; no
 (schema: revisions, revision parents, branches), MG-320 (canonical envelope and content hashes), MG-321 (verified blob
 store) and MG-322 (service). ADR 0008: only the service and storage implementations write version records.
 
+## Clarifications
+
+### Session 2026-11-30
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals. No owner
+blocker.
+
+- Q: Where may a branch head move? → A: Only to a descendant of its current head (a direct child on every commit;
+  a fast-forward to a further descendant is allowed for a future promote). The storage layer enforces it as well as
+  the service, so a second writer path cannot move a head backwards or sideways (`ws.store.constraint`).
+- Q: How is the whole graph enumerated without a new table or listing query? → A: By walking parent links from every
+  branch head (heads only advance and nothing is deleted, so every version is reachable); the walk count must equal
+  the highest sequence, which also proves there are no unreachable or missing versions.
+- Q: Does the check repair anything or run automatically on open? → A: No. It is an explicit read-only operation
+  (service `verifyGraph`, structure only by default, content verification on request) returning findings; opening a
+  workspace is unchanged.
+- Q: How are damaged graphs demonstrated without production write paths that could damage them? → A: The structural
+  check is a pure function over plain records, so tests hand it hand-built broken record sets; content damage uses the
+  existing blob-corruption test hook of the in-memory store.
+- Q: What is the nearest common ancestor when several exist (criss-cross merges)? → A: The common ancestor with the
+  highest sequence (unique, deterministic). Richer merge-base rules are left to MG-384/MG-385.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My song history is a trustworthy record (Priority: P1)
@@ -146,6 +168,8 @@ version, whether one version is an ancestor of another, and the nearest common a
 - Garbage collection, pruning, history squashing or repair tools.
 - Diff and merge semantics (MG-383..MG-385), named versions (MG-380), branch switching (MG-382).
 - Any new database table or migration (the MG-319 schema already holds the graph).
+- Any new studio UI: no widget, shortcut or focus change, so keyboard and accessibility behaviour are unchanged
+  (history views come with later version features). No network access of any kind.
 
 ### Error states
 

@@ -20,6 +20,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::ws {
@@ -128,6 +129,11 @@ public:
     Result<CheckpointRecord> checkpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft,
                                         const Actor& caller);
     Result<std::optional<CheckpointInfo>> latestCheckpoint(std::string_view branch);
+
+    // MG-377 revision graph of one read snapshot (also on read-only workspaces). verifyGraph reports structural
+    // findings and, with `content`, re-verifies every version's component hashes; it never writes or repairs.
+    Result<RevisionGraph> graph();
+    Result<GraphReport> verifyGraph(bool content = false);
 
     WorkspaceStore& store() { return *store_; }
 

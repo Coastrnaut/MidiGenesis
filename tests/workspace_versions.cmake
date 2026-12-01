@@ -1,0 +1,11 @@
+# Round 3 persistent versions and alternatives (MG-377..MG-381). Included from tests/CMakeLists.txt. Qt-free checks link
+# only mg_core and run in every preset including core-only; the SQLite variant is the Qt test test_workspace_versions.
+
+# MG-377: revision graph - immutable nodes, parent links and branch heads; acyclicity, sequence and branch-chain
+# findings on damaged record sets, content-hash validation, storage refusal of history rewriting, atomic head updates,
+# ancestor and nearest-common-ancestor queries against a hand-computed oracle.
+add_executable(workspace_revision_graph_core_check core_standalone/workspace_revision_graph_check.cpp)
+target_link_libraries(workspace_revision_graph_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_revision_graph_core_check)
+add_test(NAME core.workspace_revision_graph_standalone COMMAND workspace_revision_graph_core_check)
+set_tests_properties(core.workspace_revision_graph_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_graph_check: OK")
