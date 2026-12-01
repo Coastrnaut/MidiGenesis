@@ -1,0 +1,5 @@
+# MG-579 docs_check links/models (main checkout's Release midigenesis.exe as the required tool; no commands run)
+# command: python -I scripts/docs_check.py --midigenesis C:/GIT/MidiGenesis/build/windows-msvc/Release/midigenesis.exe --only links,models --root .
+docs check: 0 blocks/0 commands verified, 0 count markers, 0 generated pages, 0 samples, 1463 links; 0 defects
+
+exit code: 0

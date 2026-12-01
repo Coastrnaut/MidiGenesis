@@ -472,6 +472,9 @@ them to be non-empty.
 | S940 | ctest(1) command-line reference | official page | 2026-12-01 | MG-570 |
 | S941 | SKIP_RETURN_CODE test property | official page | 2026-12-01 | MG-570 |
 | S942 | gh run view | official page | 2026-12-01 | MG-570 |
+| S970 | Qt for Windows - Deployment | official page | 2026-12-01 | MG-579 |
+| S971 | Redistribute Visual C++ Files | official page | 2026-12-01 | MG-579 |
+| S972 | Windows Sandbox | official page | 2026-12-01 | MG-579 |
 
 ## URL equivalences
 

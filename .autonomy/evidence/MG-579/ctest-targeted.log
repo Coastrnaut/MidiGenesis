@@ -1,0 +1,45 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-add0bf0face53f081/build/windows-msvc
+      Start 588: governance.final_reconcile
+      Start 587: governance.final_reconcile_negative
+      Start 598: research.round3_negative
+      Start 539: governance.distribution
+      Start 589: governance.release_readiness_negative
+      Start 567: governance.research_register
+ 1/20 Test #588: governance.final_reconcile ..............   Passed    0.96 sec
+      Start 562: governance.owner_scripts
+ 2/20 Test #567: governance.research_register ............   Passed    4.05 sec
+      Start 571: governance.research_backlog_negative
+ 3/20 Test #562: governance.owner_scripts ................   Passed    3.93 sec
+      Start 592: governance.release_docs_negative
+ 4/20 Test #571: governance.research_backlog_negative ....   Passed    1.62 sec
+      Start 590: governance.release_readiness
+ 5/20 Test #590: governance.release_readiness ............   Passed    0.21 sec
+      Start 623: research.review_gate_negative
+ 6/20 Test #623: research.review_gate_negative ...........   Passed    0.33 sec
+      Start 570: governance.research_backlog
+ 7/20 Test #592: governance.release_docs_negative ........   Passed    1.51 sec
+      Start 591: governance.release_docs
+ 8/20 Test #570: governance.research_backlog .............   Passed    0.17 sec
+      Start 563: governance.owner_scripts_selftest
+ 9/20 Test #563: governance.owner_scripts_selftest .......   Passed    0.07 sec
+      Start 622: research.review_gate
+10/20 Test #591: governance.release_docs .................   Passed    0.15 sec
+      Start 594: research.round3_mg305
+11/20 Test #622: research.review_gate ....................   Passed    0.08 sec
+      Start 597: research.round3_mg308
+12/20 Test #594: research.round3_mg305 ...................   Passed    0.09 sec
+      Start 593: research.round3_mg304
+13/20 Test #597: research.round3_mg308 ...................   Passed    0.07 sec
+      Start 595: research.round3_mg306
+14/20 Test #593: research.round3_mg304 ...................   Passed    0.07 sec
+      Start 596: research.round3_mg307
+15/20 Test #595: research.round3_mg306 ...................   Passed    0.07 sec
+16/20 Test #596: research.round3_mg307 ...................   Passed    0.07 sec
+17/20 Test #589: governance.release_readiness_negative ...   Passed    9.19 sec
+18/20 Test #539: governance.distribution .................   Passed   11.25 sec
+19/20 Test #598: research.round3_negative ................   Passed   20.41 sec
+20/20 Test #587: governance.final_reconcile_negative .....   Passed   43.42 sec
+
+100% tests passed out of 20
+
+Total Test time (real) =  43.50 sec
