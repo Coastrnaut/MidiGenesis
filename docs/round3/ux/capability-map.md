@@ -110,6 +110,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `candidateDecisionsSections` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 also take section changes in these bars |
 | `candidateDecisionsPreview` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 preview the exact result and every safety problem (Alt+P); nothing saved |
 | `candidateDecisionsAccept` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 accept exactly the previewed part (Alt+A); disabled while unsafe |
+| `candidateDecisionsReason` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-509 reason for rejecting or restoring (optional) |
+| `candidateDecisionsReject` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 reject the selected candidate (Alt+J); music kept, options shown |
+| `candidateDecisionsRestore` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-509 withdraw the rejection (Alt+R); history keeps both decisions |
 | `candidateDecisionsRefresh` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 re-read the saved candidates (Alt+U) |
 | `candidateDecisionsDetail` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 details of the last decision (origin, receipt) |
 | `candidateDecisionsStatus` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 status sentence of the last action |

@@ -28,6 +28,10 @@ inline constexpr std::uint64_t kMinBudgetBytes = 1ull * 1024 * 1024;
 inline constexpr std::uint64_t kMaxBudgetBytes = 1ull * 1024 * 1024 * 1024 * 1024;
 inline constexpr const char* kStorageBudgetEvent = "storage.budget";
 inline constexpr const char* kHistoryCleanupEvent = "history.cleanup";
+// MG-509 reject-and-retain records (subject = the candidate version); their fold is the current rejection. They never
+// change eligibility; cleanupCandidates marks currently rejected candidates as `rejected`.
+inline constexpr const char* kCandidateRejectedEvent = "candidate.rejected";
+inline constexpr const char* kCandidateReinstatedEvent = "candidate.reinstated";
 inline constexpr const char* kCleanupSchema = "mg.cleanup/1";
 inline constexpr std::size_t kMaxCleanupCandidates = 32;  // keeps one cleanup record within the 16 KiB event bound
 
@@ -90,6 +94,8 @@ struct CleanupCandidate {
 };
 // Every assistant candidate with eligibility, newest first. Errors: ws.store.*.
 Result<std::vector<CleanupCandidate>> cleanupCandidates(StoreReader& reader);
+// MG-509: candidates whose newest reject-and-retain record is a rejection, newest rejection first. Errors: ws.store.*.
+Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& reader);
 
 struct CleanupPlan {
     std::vector<RevisionId> revisions;  // sorted
