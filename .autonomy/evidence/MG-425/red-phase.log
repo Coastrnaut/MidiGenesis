@@ -1,0 +1,13 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-af14609098ad1970f/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target pianoroll_guides_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-af14609098ad1970f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-af14609098ad1970f/tests/CMakeLists.txt
+  pianoroll_guides_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_guides_check.cpp(17,1): error C1083: Cannot open include file: 'midigenesis/pianoroll/guides.h': No such file or directory [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_guides_check.vcxproj]

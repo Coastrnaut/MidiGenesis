@@ -1,0 +1,73 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af14609098ad1970f/build/windows-msvc
+      Start 547: core.pianoroll_scene
+      Start 549: core.pianoroll_layers
+      Start 548: core.pianoroll_viewport
+      Start 551: core.pianoroll_palette_oracle
+      Start 550: core.pianoroll_palette
+      Start 552: core.pianoroll_multitrack
+      Start 553: core.pianoroll_ghosts
+      Start 554: core.pianoroll_focus
+      Start 555: core.pianoroll_multiedit
+      Start 305: test_layered_roll_create
+      Start 306: test_layered_roll_focus
+      Start 557: core.pianoroll_keyboard
+      Start 331: test_layered_roll_navigation_scale125
+      Start 332: test_layered_roll_navigation_scale150
+      Start 333: test_layered_roll_navigation_scale200
+      Start 308: test_layered_roll_move
+ 1/34 Test #305: test_layered_roll_create ................   Passed    0.56 sec
+ 2/34 Test #306: test_layered_roll_focus .................   Passed    0.48 sec
+ 3/34 Test #332: test_layered_roll_navigation_scale150 ...   Passed    0.08 sec
+ 4/34 Test #331: test_layered_roll_navigation_scale125 ...   Passed    0.13 sec
+ 5/34 Test #333: test_layered_roll_navigation_scale200 ...   Passed    0.08 sec
+      Start 556: core.pianoroll_overlap
+      Start 309: test_layered_roll_multiedit
+      Start 558: core.pianoroll_keyboard_oracle
+      Start 310: test_layered_roll_navigation
+      Start 311: test_layered_roll_overlap
+ 6/34 Test #547: core.pianoroll_scene ....................   Passed    3.86 sec
+ 7/34 Test #549: core.pianoroll_layers ...................   Passed    3.25 sec
+ 8/34 Test #550: core.pianoroll_palette ..................   Passed    2.73 sec
+ 9/34 Test #548: core.pianoroll_viewport .................   Passed    2.89 sec
+10/34 Test #551: core.pianoroll_palette_oracle ...........   Passed    2.76 sec
+11/34 Test #552: core.pianoroll_multitrack ...............   Passed    2.69 sec
+12/34 Test #553: core.pianoroll_ghosts ...................   Passed    2.50 sec
+13/34 Test #554: core.pianoroll_focus ....................   Passed    2.06 sec
+14/34 Test #555: core.pianoroll_multiedit ................   Passed    1.52 sec
+15/34 Test #557: core.pianoroll_keyboard .................   Passed    0.96 sec
+16/34 Test #308: test_layered_roll_move ..................   Passed    0.69 sec
+17/34 Test #310: test_layered_roll_navigation ............   Passed    0.09 sec
+18/34 Test #309: test_layered_roll_multiedit .............   Passed    0.15 sec
+      Start 312: test_layered_roll_raster
+      Start 560: core.pianoroll_navigation
+      Start 313: test_layered_roll_selection
+      Start 561: core.pianoroll_selection
+      Start 307: test_layered_roll_keyboard
+      Start 562: core.pianoroll_create
+      Start 563: core.pianoroll_move
+      Start 314: test_layered_roll_snap
+      Start 559: core.pianoroll_snap
+      Start 304: test_layered_roll_clipboard
+      Start 564: core.pianoroll_clipboard
+19/34 Test #556: core.pianoroll_overlap ..................   Passed    2.62 sec
+20/34 Test #558: core.pianoroll_keyboard_oracle ..........   Passed    2.30 sec
+21/34 Test #311: test_layered_roll_overlap ...............   Passed    2.26 sec
+22/34 Test #312: test_layered_roll_raster ................   Passed    2.16 sec
+23/34 Test #313: test_layered_roll_selection .............   Passed    2.05 sec
+24/34 Test #307: test_layered_roll_keyboard ..............   Passed    1.48 sec
+25/34 Test #314: test_layered_roll_snap ..................   Passed    0.38 sec
+26/34 Test #560: core.pianoroll_navigation ...............   Passed    2.10 sec
+27/34 Test #561: core.pianoroll_selection ................   Passed    1.76 sec
+28/34 Test #562: core.pianoroll_create ...................   Passed    0.94 sec
+29/34 Test #563: core.pianoroll_move .....................   Passed    0.58 sec
+30/34 Test #559: core.pianoroll_snap .....................   Passed    0.22 sec
+31/34 Test #304: test_layered_roll_clipboard .............   Passed    0.06 sec
+32/34 Test #564: core.pianoroll_clipboard ................   Passed    0.10 sec
+      Start 300: test_key_audition
+33/34 Test #300: test_key_audition .......................   Passed    0.50 sec
+      Start 303: test_layered_roll_audition_bridge
+34/34 Test #303: test_layered_roll_audition_bridge .......   Passed    0.21 sec
+
+100% tests passed out of 34
+
+Total Test time (real) =   7.46 sec

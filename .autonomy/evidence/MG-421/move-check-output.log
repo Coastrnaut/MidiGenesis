@@ -1,0 +1,9 @@
+﻿edit path: OK
+hit parts: 4043 pixels compared with the oracle, 1008 start-handle pixels
+constraint: 2400 drags (2057 time only, 343 pitch only)
+start handle: 2400 drags, 2132 edits, 755 snapped starts on the grid
+cancellation: 2400 cancelled presses/drags (cancel 625, scope 569, tool 599, sync 607), 2400 selections restored, 0 edits
+locks and lengths: 2400 drags, 1473 refused at press, 696 applied, 0 refused at apply, 164 lock races refused
+keyboard: OK
+descriptions: OK
+pianoroll_move_check: OK

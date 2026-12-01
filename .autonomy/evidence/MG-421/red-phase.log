@@ -1,0 +1,224 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-af14609098ad1970f/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target pianoroll_move_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-af14609098ad1970f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-af14609098ad1970f/tests/CMakeLists.txt
+  pianoroll_move_check.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(37,15): error C2065: 'kStartHandleMinWidthPx': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(38,29): error C2838: 'ResizeStart': illegal qualified name in member declaration [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(38,29): error C2065: 'ResizeStart': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(38,42): error C2607: static assertion failed [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(40,28): error C2838: 'ResizeStart': illegal qualified name in member declaration [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(40,28): error C2065: 'ResizeStart': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(40,41): error C2607: static assertion failed [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(77,24): error C2838: 'ResizeStart': illegal qualified name in member declaration [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(77,24): error C2065: 'ResizeStart': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(135,16): error C2065: 'kStartHandleMinWidthPx': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(136,56): error C2838: 'ResizeStart': illegal qualified name in member declaration [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(136,56): error C2065: 'ResizeStart': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(161,46): error C2838: 'ResizeStart': illegal qualified name in member declaration [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(161,46): error C2065: 'ResizeStart': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(229,13): error C2039: 'setConstrain': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(230,9): error C2039: 'constrained': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(237,9): error C2039: 'axis': is not a member of 'mg::roll::DragPreview' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(50,8):
+      see declaration of 'mg::roll::DragPreview'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(237,9): error C2653: 'Axis': is not a class or namespace name [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(237,9): error C2065: 'None': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(239,13): error C2039: 'axis': is not a member of 'mg::roll::DragPreview' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(50,8):
+      see declaration of 'mg::roll::DragPreview'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(239,13): error C2653: 'Axis': is not a class or namespace name [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(239,13): error C2065: 'Time': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(242,13): error C2039: 'axis': is not a member of 'mg::roll::DragPreview' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(50,8):
+      see declaration of 'mg::roll::DragPreview'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(242,13): error C2653: 'Axis': is not a class or namespace name [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(242,13): error C2065: 'Pitch': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(246,13): error C2039: 'setConstrain': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(248,9): error C2039: 'axis': is not a member of 'mg::roll::DragPreview' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(50,8):
+      see declaration of 'mg::roll::DragPreview'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(248,9): error C2653: 'Axis': is not a class or namespace name [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(248,9): error C2065: 'None': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(249,13): error C2039: 'setConstrain': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(276,64): error C2838: 'ResizeStart': illegal qualified name in member declaration [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(276,64): error C2065: 'ResizeStart': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(286,27): error C2838: 'ResizeStart': illegal qualified name in member declaration [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(286,27): error C2065: 'ResizeStart': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(289,9): error C2838: 'ResizeStart': illegal qualified name in member declaration [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(289,9): error C2065: 'ResizeStart': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(343,15): error C2039: 'setConstrain': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(369,5): error C2171: operator '!' cannot be applied to an operand of type 'void' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(369,5): error C2451: a conditional expression of type 'void' is not valid [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(369,5):
+      Expressions of type void cannot be converted to other types
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(376,5): error C2296: '&&': not valid as left operand has type 'void' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(474,5): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(474,5): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(474,5): error C2039: 'End': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(474,5): error C2065: 'End': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(477,25): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(477,53): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(477,59): error C2039: 'End': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(477,59): error C2065: 'End': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(485,11): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(485,39): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(485,45): error C2039: 'Start': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(485,45): error C2065: 'Start': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(486,5): error C2838: 'ResizeStart': illegal qualified name in member declaration [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(486,5): error C2065: 'ResizeStart': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(490,11): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(490,39): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(490,45): error C2039: 'Start': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(490,45): error C2065: 'Start': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(492,11): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(492,39): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(492,45): error C2039: 'End': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(492,45): error C2065: 'End': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(494,11): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(494,39): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(494,45): error C2039: 'Start': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(494,45): error C2065: 'Start': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(496,11): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(496,39): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(496,45): error C2039: 'End': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(496,45): error C2065: 'End': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(500,11): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(500,39): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(500,45): error C2039: 'End': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(500,45): error C2065: 'End': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(502,11): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(502,39): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(502,45): error C2039: 'Start': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(502,45): error C2065: 'Start': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(504,11): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(504,39): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(504,45): error C2039: 'Start': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(504,45): error C2065: 'Start': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(506,11): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(506,39): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(506,45): error C2039: 'Start': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(506,45): error C2065: 'Start': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(516,5): error C2039: 'resizeEdge': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(516,5): error C3083: 'Edge': the symbol to the left of a '::' must be a type [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(516,5): error C2039: 'End': is not a member of 'mg::roll::RollGesture' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(59,7):
+      see declaration of 'mg::roll::RollGesture'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(516,5): error C2065: 'End': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(523,5): error C3861: 'describePreview': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(529,5): error C3861: 'describePreview': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(529,5): warning C4130: '==': logical operation on address of string constant [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(530,7): error C2039: 'axis': is not a member of 'mg::roll::DragPreview' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(50,8):
+      see declaration of 'mg::roll::DragPreview'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(530,14): error C2653: 'Axis': is not a class or namespace name [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(530,20): error C2065: 'Time': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(532,5): error C3861: 'describePreview': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(532,5): warning C4130: '==': logical operation on address of string constant [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(533,7): error C2039: 'axis': is not a member of 'mg::roll::DragPreview' [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\include\midigenesis\pianoroll\gesture.h(50,8):
+      see declaration of 'mg::roll::DragPreview'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(533,14): error C2653: 'Axis': is not a class or namespace name [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(533,20): error C2065: 'Pitch': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(536,5): error C3861: 'describePreview': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\tests\core_standalone\pianoroll_move_check.cpp(536,5): error C1003: error count exceeds 100; stopping compilation [C:\GIT\MidiGenesis\.claude\worktrees\agent-af14609098ad1970f\build\windows-msvc\tests\pianoroll_move_check.vcxproj]
+  mocs_compilation_Release.cpp
+  Generating Code...
