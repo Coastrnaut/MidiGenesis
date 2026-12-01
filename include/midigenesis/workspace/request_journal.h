@@ -8,6 +8,17 @@
 //   returned only after the commit succeeded, so a result is "available" only when it is durable at process level.
 // - recover() marks dispatched attempts without a candidate uncertain (crash between response and commit), with their
 //   tasks, one event each, idempotently. It never dispatches, retries or deletes anything.
+// Task status and the MG-357/359 lifecycle: a task of an orchestration session (policy mg.session/1) is moved ONLY by
+// appending its next task.transition event (permitted actor per the MG-357 table) together with the tasks.status
+// projection, in the journal's own transaction, so SessionService::load always replays to the stored status. Receipt:
+// running -> waiting_approval (system submit_for_review) or uncertain -> waiting_approval (system reconcile); failure
+// and incomplete response: running -> failed (system); recover: running -> uncertain (system mark_uncertain); the
+// person's retry: uncertain/failed/interrupted -> queued; abandon: -> cancelled (user). beginDispatch requires an active
+// session and a running task (a ready task is started by the system) and records the MG-359 task.dispatch_intent, so the
+// restart rule marks the task uncertain after a crash; otherwise it refuses with ws.journal.task_state and nothing is
+// sent. An outcome with no legal move (e.g. a late receipt for an interrupted task, or a paused session) leaves the task
+// untouched; the journal event then carries "task_lifecycle":"no_legal_move". Tasks outside orchestration sessions (no
+// lifecycle history) keep the MG-339..341 status projection.
 // The journal performs no network access and never dispatches requests. Part of mg_core: no Qt, no network.
 #include <cstddef>
 #include <functional>
