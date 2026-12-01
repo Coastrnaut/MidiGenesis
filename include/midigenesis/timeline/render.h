@@ -8,7 +8,9 @@
 #include <vector>
 
 #include "midigenesis/pianoroll/drawlist.h"
+#include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/palette.h"
+#include "midigenesis/pianoroll/scene.h"
 #include "midigenesis/pianoroll/viewport.h"
 #include "midigenesis/timeline/hierarchy.h"
 #include "midigenesis/timeline/markers.h"
@@ -49,6 +51,14 @@ struct TimelineFrame {
     const Timeline* timeline = nullptr;
     const std::vector<SectionMarker>* markers = nullptr;
     std::optional<std::size_t> focusedMarker;
+    // MG-434 track lanes: the MG-407 scene of the same snapshot (density), the MG-410 palette/theme and the MG-409
+    // layer model (custom colours) so lanes use the piano roll's track styles; the shared selection's tracks.
+    const roll::Scene* scene = nullptr;
+    const roll::TrackPalette* palette = nullptr;  // null: the built-in MG-410 token palette
+    roll::Theme theme = roll::Theme::Light;
+    const roll::TrackLayerModel* layers = nullptr;
+    StableId activeTrack = 0;
+    std::vector<StableId> selectedTracks;
 };
 
 // Label fitted to `px` pixels (truncated with "..."), empty when px < kMinLabelPx.

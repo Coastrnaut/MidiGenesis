@@ -284,7 +284,8 @@ int drawList() {
         if (b.layer == roll::DrawLayer::Selection && dl.styles[b.style].outline == roll::Outline::Thick) focusOutline = true;
         if (b.layer == roll::DrawLayer::Label)
             for (const auto& t : b.texts)
-                if (t.text != "Sections") noLabelOverflow = noLabelOverflow && t.x >= l.headerWidth - 1;  // row header excepted
+                if (t.text != "Sections" && t.y < l.lanesY())  // marker-row labels only (row header and lane headers excepted)
+                    noLabelOverflow = noLabelOverflow && t.x >= l.headerWidth - 1;
     }
     const auto order = markerDrawOrder(ms);
     std::vector<roll::RectCmd> want;

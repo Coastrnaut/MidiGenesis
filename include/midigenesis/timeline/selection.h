@@ -1,0 +1,50 @@
+#pragma once
+// Shared selection model (MG-434 tracks; MG-435 adds ranges). Qt-free view state: one instance per studio window,
+// used by every view; never persisted, never part of the song or its undo history, holds no music.
+// Listeners are called synchronously, once per effective change, after the serial is incremented; no-ops are silent.
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/pianoroll/layers.h"
+#include "midigenesis/timeline/hierarchy.h"
+
+namespace mg::tl {
+
+class SharedSelection {
+public:
+    using Listener = std::function<void(const SharedSelection&)>;
+    std::size_t subscribe(Listener l);
+    void unsubscribe(std::size_t token);
+
+    const std::vector<StableId>& tracks() const { return tracks_; }  // sorted, unique
+    StableId activeTrack() const { return active_; }                // 0 = none; otherwise in tracks()
+    std::uint64_t serial() const { return serial_; }
+    bool isSelected(StableId id) const;
+
+    // additive=false: tracks = {id}; additive=true: tracks += id. active = id. id 0 clears everything.
+    bool selectTrack(StableId id, bool additive = false);
+    bool setActiveTrack(StableId id);  // 0 or a selected track; otherwise refused (false, no change)
+    bool clearTracks();
+    bool reconcile(const Timeline& tl);  // drop tracks that are no longer lanes
+
+protected:
+    void changed();  // increments the serial and notifies
+
+private:
+    std::vector<StableId> tracks_;
+    StableId active_ = 0;
+    std::uint64_t serial_ = 0;
+    std::size_t nextToken_ = 1;
+    std::map<std::size_t, Listener> listeners_;
+};
+
+// Applies the shared active track to the piano-roll layer model. Returns the layer model's own status
+// (pianoroll.layer_hidden, pianoroll.unknown_track); on failure neither model changes.
+Status syncActiveLayer(const SharedSelection& sel, roll::TrackLayerModel& layers);
+
+}  // namespace mg::tl

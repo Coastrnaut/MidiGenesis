@@ -3,6 +3,8 @@
 
 #include <algorithm>
 
+#include "midigenesis/timeline/lanes.h"
+
 namespace mg::tl {
 
 namespace {
@@ -115,6 +117,58 @@ roll::DrawList buildTimelineDrawList(const TimelineFrame& f, const TimelineLayou
         }
     } else {
         b.text(DrawLayer::Label, th.text, hx + 4, my + 4, "No sections");
+    }
+
+    // MG-434 track lanes.
+    const std::vector<TrackLane>* lanes = f.timeline ? &f.timeline->lanes() : nullptr;
+    if (!lanes || lanes->empty()) {
+        b.text(DrawLayer::Label, th.text, hx + 4, l.lanesY() + 4, "No tracks");
+        return b.dl;
+    }
+    const roll::TrackPalette& pal = f.palette ? *f.palette : roll::TrackPalette::builtin();
+    const bool solo = anySolo(*f.timeline);
+    Rgba barInk = th.text;
+    barInk.a = 160;
+    for (std::size_t i = 0; i < lanes->size(); ++i) {
+        const TrackLane& lane = (*lanes)[i];
+        const int top = laneTop(l, i);
+        if (top >= l.height) break;  // lanes below the visible height are not drawn (still keyboard-selectable)
+        const roll::TrackStyle st = laneStyle(pal, lane.trackId, f.theme, f.layers);
+        b.rect(DrawLayer::Grid, fill(th.grid), 0, top + l.laneHeight - 1, l.width, 1);
+        const LaneCues cues = laneCues(lane, solo);
+        const std::string head = cues.badges.empty() ? lane.name : lane.name + "  " + cues.badges;
+        const std::string fitted = fitLabel(head, l.headerWidth - 8);
+        if (!fitted.empty()) b.text(DrawLayer::Label, th.text, 4, top + 6, fitted);
+        // clip blocks in the piano roll's colour and pattern for this track ID
+        for (const Clip& c : lane.clips) {
+            const roll::PixelRect r = clipRect(c, cv, top, l.laneHeight);
+            const std::int64_t x0 = std::max<std::int64_t>(r.x, -1), x1 = std::min<std::int64_t>(r.x + r.w, cv.width + 1);
+            if (x1 <= x0) continue;
+            DrawStyle s;
+            s.fill = st.color;
+            s.stroke = roll::labelInk(st.color);
+            s.pattern = st.pattern;
+            b.rect(DrawLayer::Ghost, s, x0 + hx, r.y, x1 - x0, r.h);
+        }
+        // density thumbnail: one bar per non-empty column, scaled to the lane maximum
+        if (f.scene) {
+            const DensityStrip d = densityStrip(f.scene->track(lane.trackId), cv);
+            if (d.max > 0) {
+                DrawBatch& bars = b.batch(DrawLayer::Overlay, roll::CmdKind::Rects, fill(barInk));
+                const std::int64_t span = std::max(1, l.laneHeight - 6);
+                for (std::size_t x = 0; x < d.counts.size(); ++x) {
+                    if (d.counts[x] == 0) continue;
+                    const std::int64_t h = std::max<std::int64_t>(1, std::int64_t(d.counts[x]) * span / d.max);
+                    bars.rects.push_back({std::int32_t(std::int64_t(x) + hx), std::int32_t(top + l.laneHeight - 3 - h), 1, std::int32_t(h), 0});
+                }
+            }
+        }
+        // shared selection: active lane Thick, other selected lanes Thin (outline only)
+        const bool selected = std::find(f.selectedTracks.begin(), f.selectedTracks.end(), lane.trackId) != f.selectedTracks.end();
+        if (lane.trackId == f.activeTrack && f.activeTrack != 0)
+            b.rect(DrawLayer::Selection, fill(Rgba{0, 0, 0, 0}, th.focus, Outline::Thick), 0, top, l.width, l.laneHeight);
+        else if (selected)
+            b.rect(DrawLayer::Selection, fill(Rgba{0, 0, 0, 0}, th.focus, Outline::Thin), 0, top, l.width, l.laneHeight);
     }
     return b.dl;
 }
