@@ -4,6 +4,7 @@
 #include "pianoroll_accel.h"
 
 #include <QKeyEvent>
+#include <QTimer>
 #include <QListWidget>
 #include <QStringList>
 #include <algorithm>
@@ -156,10 +157,22 @@ void LayeredRollWidget::setRenderPreference(RenderPreference pref, const RenderP
 void LayeredRollWidget::applyRenderDecision() {
     RenderProbe probe = probeInjected_ ? injectedProbe_ : (renderPref_ == RenderPreference::Off ? RenderProbe{} : probeRendering());
     probe.contextLostBefore = probe.contextLostBefore || contextLostBefore_;
+    probe.remoteSession = probe.remoteSession || remoteNow_;  // MG-549: a remote session seen by the watch
+    const BackendDecision before = decision_;
     decision_ = decideBackend(renderPref_, probe);
     const bool wantGl = decision_.path == RenderPath::Accelerated;
+    // MG-549: the remote-session watch runs only while the accelerated path is chosen.
+    if (wantGl && !remoteTimer_) {
+        remoteTimer_ = new QTimer(this);
+        remoteTimer_->setInterval(kRemoteRecheckMs);
+        connect(remoteTimer_, &QTimer::timeout, this, &LayeredRollWidget::recheckRenderEnvironment);
+    }
+    if (remoteTimer_) {
+        if (wantGl) remoteTimer_->start();
+        else remoteTimer_->stop();
+    }
 #if defined(MG_HAVE_QT_OPENGL)
-    if (wantGl && !glSurface_) {
+    if (wantGl && !glSurface_ && glSurfaceEnabled_) {
         auto* s = new RollGlSurface(this);
         s->setGeometry(rect());
         connect(s, &RollGlSurface::contextLost, this, &LayeredRollWidget::onContextLost, Qt::QueuedConnection);
@@ -174,6 +187,7 @@ void LayeredRollWidget::applyRenderDecision() {
     }
     updateAccessibleText();
     emit renderPathChanged();
+    if (const std::string text = describeFallback(before, decision_); !text.empty()) emit renderFallback(QString::fromStdString(text));
 }
 
 void LayeredRollWidget::onContextLost() {
@@ -181,6 +195,16 @@ void LayeredRollWidget::onContextLost() {
     contextLostBefore_ = true;  // Auto will not retry in this session
     applyRenderDecision();      // the probe now carries context_lost -> software
 }
+
+void LayeredRollWidget::recheckRenderEnvironment() {
+    if (decision_.path != RenderPath::Accelerated || remoteNow_) return;
+    const bool remote = remoteReader_ ? remoteReader_() : isRemoteSessionNow();
+    if (!remote) return;
+    remoteNow_ = true;  // stays for the session: no automatic return to the accelerated path
+    applyRenderDecision();
+}
+
+void LayeredRollWidget::setRemoteSessionReaderForTest(std::function<bool()> reader) { remoteReader_ = std::move(reader); }
 
 void LayeredRollWidget::simulateContextLossForTest() {
     contextLostBefore_ = true;

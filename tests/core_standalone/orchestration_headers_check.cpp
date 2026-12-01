@@ -9,6 +9,8 @@
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/dependency_invalidation.h"
 #include "midigenesis/orchestration/edit_sync.h"
+#include "midigenesis/orchestration/full_song_workflow.h"  // MG-466: parallel_roles.h coexists with coordinator.h
+#include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/footprint.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/role_context.h"

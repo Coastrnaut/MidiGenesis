@@ -543,6 +543,12 @@ Result<std::optional<ProviderBudgetRecord>> readSessionBudget(const Impl& impl, 
                               "max_cost_micros, currency, created_at FROM provider_budgets WHERE kind = 'session' AND session_label = ?",
                               {text(std::string(label))}));
 }
+Result<std::vector<ProviderBudgetRecord>> readSessionBudgets(const Impl& impl) {
+    return budgetsOf(runSql(impl,
+                            "SELECT id, kind, parent_id, session_label, role, max_requests, max_input_tokens, max_output_tokens, "
+                            "max_cost_micros, currency, created_at FROM provider_budgets WHERE kind = 'session' ORDER BY rowid",
+                            {}));
+}
 Result<std::vector<ProviderBudgetRecord>> readRoleBudgets(const Impl& impl, const BudgetId& session) {
     return budgetsOf(runSql(impl,
                             "SELECT id, kind, parent_id, session_label, role, max_requests, max_input_tokens, max_output_tokens, "
@@ -1077,6 +1083,7 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
     Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view label) override {                       \
         return readSessionBudget(impl_, label);                                                                        \
     }                                                                                                                  \
+    Result<std::vector<ProviderBudgetRecord>> sessionBudgets() override { return readSessionBudgets(impl_); }          \
     Result<std::vector<ProviderBudgetRecord>> roleBudgets(const BudgetId& s) override { return readRoleBudgets(impl_, s); } \
     Result<std::optional<ProviderAttemptRecord>> providerAttempt(const ProviderAttemptId& id) override {               \
         return readAttempt(impl_, id);                                                                                 \

@@ -112,7 +112,7 @@ void TestDockConsolidation::mergedDocksHoldTheSameWidgets() {
     QCOMPARE(prov->objectName(), QStringLiteral("providersTabs"));
     QCOMPARE(comp->objectName(), QStringLiteral("composerTabs"));
     QCOMPARE(prov->count(), 2);
-    QCOMPARE(comp->count(), 2);
+    QVERIFY(comp->count() >= 2);  // Session and Workbench first; later composer features (MG-462+) add their own tabs after them
     QCOMPARE(inner(prov->widget(0)), static_cast<QWidget*>(w.models()));
     QCOMPARE(inner(prov->widget(1)), static_cast<QWidget*>(w.providerStudio()));
     QCOMPARE(inner(comp->widget(0)), static_cast<QWidget*>(w.composerSession()));
