@@ -94,5 +94,6 @@ Tested by `test_export_assistant` and `core.export_assistant_standalone`.
 
 ## Next steps
 
+- [Professional guide](professional.md): the piano roll in depth, arrangement, versions, alternatives and shortcuts.
 - [Workspace format guide](workspace-format.md): how songs are stored, backups and restore.
 - [Troubleshooting](troubleshooting.md).
