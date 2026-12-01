@@ -282,6 +282,11 @@ void MainWindow::build() {
     saveBadge_->setFocusPolicy(Qt::TabFocus);
     statusBar()->addPermanentWidget(saveBadge_);
     connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
+    connect(doc_, &StudioDocument::journalLarge, this, [this](qint64 bytes) {  // MG-344
+        statusBar()->showMessage(tr("The workspace journal is large (%1 MB): another reader keeps it from being folded back. "
+                                    "Close other windows or tools reading this song, or reopen it. Saved versions are not affected.")
+                                     .arg(bytes / (1024 * 1024)));
+    });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
     updateSaveBadge();
     autosave_ = new QTimer(this);
