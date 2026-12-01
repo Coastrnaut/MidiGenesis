@@ -27,7 +27,12 @@ if(Python3_EXECUTABLE)
     # MG-545: interaction-latency report checker (fixtures) and the recorded native report of this host.
     add_test(NAME perf.interaction_latency_checker
              COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/interaction_latency_check.py" --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf")
-    set_tests_properties(perf.interaction_latency_checker PROPERTIES PASS_REGULAR_EXPRESSION "interaction_latency_check: selftest OK cases=10" TIMEOUT 120)
+    set_tests_properties(perf.interaction_latency_checker PROPERTIES PASS_REGULAR_EXPRESSION "interaction_latency_check: selftest OK cases=18" TIMEOUT 120)
+    # MG-547 drag-release fix: the recorded report after the fix (schema v2, store_ui_block rows).
+    add_test(NAME perf.interaction_latency_fix_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/interaction_latency_check.py"
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-545/fix-after.json" --record)
+    set_tests_properties(perf.interaction_latency_fix_record PROPERTIES PASS_REGULAR_EXPRESSION "interaction_latency_check: OK rows=18" TIMEOUT 120)
     add_test(NAME perf.interaction_latency_record
              COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/interaction_latency_check.py"
                      "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-545/latency.json" --record)
