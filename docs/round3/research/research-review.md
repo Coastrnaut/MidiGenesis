@@ -226,6 +226,8 @@ them to be non-empty.
 | S611 | Logic Pro X User Guide: Move notes in the Piano Roll Editor | official page | 2026-11-30 | MG-421 |
 | S612 | Live 12 Reference Manual: Editing MIDI, 10.5.1 Editing Notes (cop... | official page | 2026-11-30 | MG-422 |
 | S613 | Logic Pro X User Guide: Copy notes in the Piano Roll Editor | official page | 2026-11-30 | MG-422 |
+| S614 | Live 12 Reference Manual: Editing MIDI, 10.5.12 Editing Velocities | official page | 2026-11-30 | MG-423 |
+| S615 | Logic Pro X User Guide: Edit note velocity in the Piano Roll Editor | official page | 2026-11-30 | MG-423 |
 
 ## URL equivalences
 
