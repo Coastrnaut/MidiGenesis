@@ -4716,7 +4716,8 @@
       "test": "tests/qt/test_provider_factory.cpp failoverOnlyOnUnusableKeys (401, 403 switch; 429, 400 spend limit, 529 do not).",
       "informs": [
         "MG-482",
-        "MG-484"
+        "MG-484",
+        "MG-493"
       ]
     },
     {
@@ -6282,7 +6283,8 @@
       "alternatives": "Relying on provider limits alone (rejected: they are organization-wide and monthly, not the musician's per-session ceiling); reserving expected rather than worst-case output (rejected: admits overspend under concurrency).",
       "test": "tests/core_standalone/provider_budget_check.cpp checkConcurrentSessionLimit and checkRoleAndDimensions.",
       "informs": [
-        "MG-485"
+        "MG-485",
+        "MG-493"
       ]
     },
     {
@@ -7814,6 +7816,12 @@
       "sources": [
         "S454",
         "S337"
+      ]
+    },
+    "MG-493": {
+      "sources": [
+        "S400",
+        "S531"
       ]
     }
   },

@@ -192,6 +192,13 @@ mg_apply_flags(transcript_vault_core_check)
 add_test(NAME core.transcript_vault_standalone COMMAND transcript_vault_core_check)
 set_tests_properties(core.transcript_vault_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transcript_vault_check: OK")
 
+# MG-493: Qt-free provider failover policy check (decision table, pause log, authorization, accounting).
+add_executable(failover_policy_core_check core_standalone/failover_policy_check.cpp)
+target_link_libraries(failover_policy_core_check PRIVATE mg_core)
+mg_apply_flags(failover_policy_core_check)
+add_test(NAME core.failover_policy_standalone COMMAND failover_policy_core_check)
+set_tests_properties(core.failover_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "failover_policy_check: OK")
+
 # MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
 add_executable(workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
 target_link_libraries(workspace_read_model_core_check PRIVATE mg_core)
