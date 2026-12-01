@@ -59,9 +59,10 @@ KNOWN_DYNAMIC = {
     ("context_inspector.cpp", "b->setObjectName(QString::fromLatin1(name));"),  # MG-398 inspectorButton() helper body
     ("global_transport_bar.cpp", "b->setObjectName(name);"),  # MG-396 button() helper body
     ("global_transport_bar.cpp", "l->setObjectName(name);"),  # MG-396 readoutLabel() helper body
+    ("template_panel.cpp", 'w->setObjectName(qs("promptTemplateParam_" + p.id));'),  # MG-449 template parameter editors
 }
 # Dynamic families: one map row with a trailing '*' covers every generated name.
-DYNAMIC_FAMILIES = {"generatorParam_*": "generator_browser.cpp"}
+DYNAMIC_FAMILIES = {"generatorParam_*": "generator_browser.cpp", "promptTemplateParam_*": "template_panel.cpp"}
 
 LIT = re.compile(r'^\s*(?:QStringLiteral\()?"([A-Za-z_][A-Za-z0-9_]*)"\)?\s*$')
 SET_LIT = re.compile(r'setObjectName\(\s*(?:QStringLiteral\(\s*)?"([A-Za-z_][A-Za-z0-9_]*)"')

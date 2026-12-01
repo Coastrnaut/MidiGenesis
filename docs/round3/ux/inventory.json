@@ -2064,6 +2064,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Replace the brief?",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Replace the brief?",
+      "modal": true,
+      "entries": [
+        "function:TemplatePanel::TemplatePanel"
+      ],
+      "files": [
+        "src/gui/template_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Restore backup",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -5756,6 +5770,7 @@
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Recover",
+      "dialog:QMessageBox:Replace the brief?",
       "dialog:QMessageBox:Restore backup",
       "dialog:QMessageBox:Restore version",
       "dialog:QMessageBox:Start a new composer session",
@@ -5768,6 +5783,6 @@
     "actions": 70,
     "docks": 16,
     "controls": 219,
-    "dialogs": 40
+    "dialogs": 41
   }
 }

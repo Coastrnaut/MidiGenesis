@@ -5170,6 +5170,31 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/composer_quickstart_check.cpp (folder-name and location tables).
 - Decision: MG-448: proposeFolderName replaces reserved characters, trims trailing spaces and periods, suffixes device names; checkLocation refuses relative paths (including C:x and dot components), reserved components and paths over 240 bytes.
 - Informs: MG-448
+### Round 3 prompt template sources (MG-449)
+
+**S802** Nicholas Boucher and Ross Anderson (2021 (arXiv 2111.00169; accepted at the 32nd USENIX Security Symposium, 2023)). *Trojan Source: Invisible Vulnerabilities*. arXiv preprint (cs.CR). No DOI; <https://arxiv.org/abs/2111.00169>. Accessed 2026-12-01; verification: abstract (One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-449 research); full text not read)
+
+- Claim (Abstract): Subtleties of text encoding can make the logical order of characters differ from the order in which they are displayed, so text looks different to a human reviewer than to the program that processes it.
+- Method: Security research paper (attack description and evaluation across compilers and editors).
+- Limitations / opposing findings: Studies source code and compilers, not prompts or music software; only the abstract was read.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Prompt templates must not contain characters whose effect on what a provider receives differs from what the musician sees; refusing them keeps the preview identical to the sent text.
+- Alternatives: Allow and display such characters (rejected for short prompt text with no legitimate need); strip them silently (rejected: changes the template without telling anyone).
+- Test: tests/core_standalone/composer_templates_check.cpp (hidden-character table on bodies, names and choices; typed values).
+- Decision: MG-449: templates and typed values containing bidirectional controls, zero-width or other invisible characters are refused.
+- Informs: MG-449
+
+**S803** Unicode Consortium (2024 (2024-01-29)). *UTS #55: Unicode Source Code Handling (Version 2, Revision 5)*. Unicode Technical Standard #55. No DOI; <https://www.unicode.org/reports/tr55/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-449 research; first 100,000 characters read))
+
+- Claim (1.2.3 and 1.3.2 (bidirectional reordering and spoofing); 4.1 and 4.2 (display of default-ignorable and directional formatting characters); 5.2): Directional formatting characters can make text appear in an order different from its logical structure, enabling spoofing; default-ignorable characters are invisible yet change processing; editors should offer to reveal them while keeping their effect, and tools can convert text to an unambiguous plain form.
+- Method: Standards document (recommendations for editors and tools).
+- Limitations / opposing findings: Written for programming-language source code; it does not recommend forbidding these characters in general, only careful display and tooling.
+- Provenance / licence: Standard paraphrased; nothing copied.
+- Design hypothesis: For short, shipped prompt templates the simplest unambiguous form is to refuse default-ignorable, tag, private-use and directional formatting characters, so every character of a template is visible in its preview.
+- Alternatives: Reveal them with visible markers in the preview (more complex, still confusing in a brief).
+- Test: tests/core_standalone/composer_templates_check.cpp (code points U+00AD, U+200B, U+200E, U+202E, U+2060, U+2066, U+FEFF, U+E0041, U+E000 refused).
+- Decision: MG-449: the template safety scan lists the clarified code point classes and refuses them in every template string and typed value.
+- Informs: MG-449
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5333,6 +5358,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
 | MG-447 | S800 (reused: S327, S641) |
 | MG-448 | S801 (reused: S607, S674, S368) |
+| MG-449 | S802, S803 (reused: S439, S441, S800) |
 
 ## Excluded candidates (not counted)
 

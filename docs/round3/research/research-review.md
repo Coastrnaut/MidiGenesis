@@ -373,6 +373,8 @@ them to be non-empty.
 | S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
 | S800 | Prompting best practices: Structure prompts with XML tags (Claude Platform documentation) | official page | 2026-12-01 | MG-447 |
 | S801 | Naming Files, Paths, and Namespaces (Win32 apps) | official page | 2026-12-01 | MG-448 |
+| S802 | Trojan Source: Invisible Vulnerabilities | abstract | 2026-12-01 | MG-449 |
+| S803 | UTS #55: Unicode Source Code Handling (Version 2, Revision 5) | official page | 2026-12-01 | MG-449 |
 
 ## URL equivalences
 
