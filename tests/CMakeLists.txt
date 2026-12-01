@@ -178,6 +178,14 @@ mg_apply_flags(workspace_read_model_core_check)
 add_test(NAME core.workspace_read_model_standalone COMMAND workspace_read_model_core_check)
 set_tests_properties(core.workspace_read_model_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_read_model_check: OK")
 
+# MG-337: Qt-free durability policy check (mode classification, UNC detection, event payload, save tracker, writer-queue
+# integration with an observed and a failing commit), every preset including core-only.
+add_executable(workspace_durability_core_check core_standalone/workspace_durability_check.cpp)
+target_link_libraries(workspace_durability_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_durability_core_check)
+add_test(NAME core.workspace_durability_standalone COMMAND workspace_durability_core_check)
+set_tests_properties(core.workspace_durability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_durability_check: OK")
+
 # MG-176+: Qt-free provider operations check (budget, resilience, privacy, audit), also in the core-only preset.
 add_executable(provider_ops_check core_standalone/provider_ops_check.cpp)
 target_link_libraries(provider_ops_check PRIVATE mg_core)
@@ -386,6 +394,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
     mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
     target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
+    # MG-337: durability policy on real files (recorded modes, refusal, explicit fallback, statement hook at COMMIT).
+    mg_add_qtest(test_workspace_durability workspace_qt/test_workspace_durability.cpp)
+    target_link_libraries(test_workspace_durability PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
     add_executable(workspace_lock_holder tools/workspace_lock_holder.cpp)
     target_link_libraries(workspace_lock_holder PRIVATE mg_workspace_qt)
