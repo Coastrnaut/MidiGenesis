@@ -12643,8 +12643,14 @@
       "real_validation": {
         "state": "pending",
         "scope": "clean Windows VM launch",
-        "evidence": [],
-        "note": "Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action)."
+        "evidence": [
+          {
+            "kind": "owner-step",
+            "path": "docs/guides/owner-validation.md",
+            "sha256": "5010285ab4db2c2814131075f15d7e0f5d106d14dbe0b5584205e7adadaf1f5a"
+          }
+        ],
+        "note": "owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)"
       },
       "next_action": "run Spec Kit workflow and implement"
     },
@@ -15012,16 +15018,21 @@
         "Hosted CI green (run 46370442125); XSD validation blocked on owner approval (real_validation=blocked)"
       ],
       "real_validation": {
-        "state": "blocked",
+        "state": "pass",
         "scope": "real CI and MusicXML validation",
         "evidence": [
           {
             "kind": "ci+xsd",
             "path": ".autonomy/evidence/MG-142/ci-run-46370442125.json",
             "sha256": "57d9b9415075839f1df5ad0b318323bc8857fccc45efca08f969bf44251a69a4"
+          },
+          {
+            "kind": "real-integration",
+            "path": ".autonomy/evidence/MG-142/owner-xsd-20261201/xsd-validation-notes.md",
+            "sha256": "f7bae48070a65f0d2263d5f87cab610fe975ce1414967c58485119e5caee32e5"
           }
         ],
-        "note": "Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made."
+        "note": "Owner approved the MusicXML 4.0 XSDs (2026-12-01); 10/10 exports valid under MSXML 6 and .NET System.Xml.Schema against the official W3C v4.0 schemas (hashes equal the vendored copy); negative control rejected; hosted CI pass on run 46370442125 kept"
       },
       "next_action": "run Spec Kit workflow and implement"
     },
@@ -30635,8 +30646,14 @@
       "real_validation": {
         "state": "pending",
         "scope": "clean Windows VM",
-        "evidence": [],
-        "note": "Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step)."
+        "evidence": [
+          {
+            "kind": "owner-step",
+            "path": "docs/guides/owner-validation.md",
+            "sha256": "5010285ab4db2c2814131075f15d7e0f5d106d14dbe0b5584205e7adadaf1f5a"
+          }
+        ],
+        "note": "owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)"
       },
       "next_action": "Re-gate after owner-decision amendment (OD-1..OD-5, 2026-11-30)"
     },
@@ -35792,8 +35809,14 @@
       "real_validation": {
         "state": "pending",
         "scope": "optional actual hardware power-cut validation; simulated tests separate",
-        "evidence": [],
-        "note": "owner action: optional real hardware power-cut run; simulated process-kill tests pass"
+        "evidence": [
+          {
+            "kind": "owner-step",
+            "path": "docs/guides/owner-validation.md",
+            "sha256": "5010285ab4db2c2814131075f15d7e0f5d106d14dbe0b5584205e7adadaf1f5a"
+          }
+        ],
+        "note": "owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
     },
@@ -43161,8 +43184,14 @@
       "real_validation": {
         "state": "pending",
         "scope": "native GPU and remote desktop evidence",
-        "evidence": [],
-        "note": "owner action: run the hardware GPU and remote-desktop checks; software llvmpipe and raster parity pass"
+        "evidence": [
+          {
+            "kind": "remote-desktop",
+            "path": ".autonomy/evidence/MG-429/owner-rdp-20261201-waiting.md",
+            "sha256": "54a4751a90fa7bec6a1f2ed64d8a40acd9f807c5c48b5ec0f4924da29f9f3a68"
+          }
+        ],
+        "note": "RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
     },
@@ -49729,8 +49758,14 @@
       "real_validation": {
         "state": "pending",
         "scope": "actual MIDI input device",
-        "evidence": [],
-        "note": "Mock-device tests pass; actual MIDI device validation is an owner step (not performed)."
+        "evidence": [
+          {
+            "kind": "owner-step",
+            "path": ".autonomy/evidence/MG-523/owner-loopmidi-20261201/virtual-midi-notes.md",
+            "sha256": "84f5943b11253397803aa7c414281b46cb77cb6b6b3996c28f07794674f7f8c8"
+          }
+        ],
+        "note": "owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
     },
@@ -49930,8 +49965,14 @@
       "real_validation": {
         "state": "pending",
         "scope": "actual MIDI output device",
-        "evidence": [],
-        "note": "Mock-device tests pass; actual MIDI device validation is an owner step (not performed)."
+        "evidence": [
+          {
+            "kind": "owner-step",
+            "path": ".autonomy/evidence/MG-523/owner-loopmidi-20261201/virtual-midi-notes.md",
+            "sha256": "84f5943b11253397803aa7c414281b46cb77cb6b6b3996c28f07794674f7f8c8"
+          }
+        ],
+        "note": "owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
     },
@@ -51619,8 +51660,14 @@
       "real_validation": {
         "state": "pending",
         "scope": "owner Narrator walkthrough",
-        "evidence": [],
-        "note": "owner action: run Narrator scripts NR1-NR5 and high-contrast HC1-HC3 from docs/round3/evaluation/accessibility-review.md"
+        "evidence": [
+          {
+            "kind": "automated-scan",
+            "path": ".autonomy/evidence/MG-541/owner-axe-20261201/axe-windows-notes.md",
+            "sha256": "74811a2e1085038b33ac3fecf854e2ae4c2e1c49dcf3e118f9c25a90eea3d809"
+          }
+        ],
+        "note": "automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to)"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
     },
@@ -51721,8 +51768,14 @@
       "real_validation": {
         "state": "pending",
         "scope": "owner accessibility walkthrough",
-        "evidence": [],
-        "note": "owner action: keyboard-only pass, Narrator and FastPass rows in docs/round3/ux/accessibility-gate.md"
+        "evidence": [
+          {
+            "kind": "automated-scan",
+            "path": ".autonomy/evidence/MG-541/owner-axe-20261201/axe-windows-notes.md",
+            "sha256": "74811a2e1085038b33ac3fecf854e2ae4c2e1c49dcf3e118f9c25a90eea3d809"
+          }
+        ],
+        "note": "Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
     },
@@ -53217,7 +53270,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-01T17:52:12+00:00",
+  "updated_utc": "2026-12-01T18:19:31+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,

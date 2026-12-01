@@ -17,26 +17,25 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-092 | real rendered audio comparison | pending | Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed |
 | MG-099 | real audio device smoke | pending | Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending |
 | MG-104 | observed DAW imports | blocked | No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending |
-| MG-123 | clean Windows VM launch | pending | Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action). |
+| MG-123 | clean Windows VM launch | pending | owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified) |
 | MG-127 | human listening review | pending | Human listening review not performed. |
 | MG-129 | real overnight campaign | pending | Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed. |
 | MG-135 | clean machine install | pending | not started |
-| MG-142 | real CI and MusicXML validation | blocked | Hosted CI PASS: windows-ci run 46370442125 on 69a7a84 (windows-2022, Qt 6.8.3, Debug+Release ctest) after fixing the Qt 6.8 unnamed table-corner-button accessibility failure. MusicXML XSD validation BLOCKED: owner action - approve obtaining musicxml.xsd 4.0 + xlink.xsd + xml.xsd under the W3C Community Final Specification Agreement; no schema-validity claim is made. |
 | MG-286 | real model and human comparison | pending | Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181. |
 | MG-294 | real speaker and approved instrument validation | pending | Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session). |
 | MG-295 | actual DAW import | pending | Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md). |
-| MG-299 | clean Windows VM | pending | Clean Windows Sandbox/VM install procedure written (docs/licenses/packaging-review.md); not yet run (owner step). |
+| MG-299 | clean Windows VM | pending | owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified) |
 | MG-302 | native actual GUI screenshot inventory | pending | not started |
 | MG-314 | native measured task baseline | pending | not started |
-| MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | owner action: optional real hardware power-cut run; simulated process-kill tests pass |
+| MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run |
 | MG-375 | approved real Claude/Qwen full-song run | pending | Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-resume evidence in .autonomy/evidence/MG-494/real-notes.md |
-| MG-429 | native GPU and remote desktop evidence | pending | owner action: run the hardware GPU and remote-desktop checks; software llvmpipe and raster parity pass |
+| MG-429 | native GPU and remote desktop evidence | pending | RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console |
 | MG-431 | native visual/interaction smoke | pending | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
-| MG-521 | actual MIDI input device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
-| MG-523 | actual MIDI output device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
+| MG-521 | actual MIDI input device | pending | owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready |
+| MG-523 | actual MIDI output device | pending | owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready |
 | MG-526 | actual speaker/DAW validation as available | pending | Actual offline renderer evidence recorded; speaker listening, DAW import and hardware device loss are owner-pending. |
-| MG-540 | owner Narrator walkthrough | pending | owner action: run Narrator scripts NR1-NR5 and high-contrast HC1-HC3 from docs/round3/evaluation/accessibility-review.md |
-| MG-541 | owner accessibility walkthrough | pending | owner action: keyboard-only pass, Narrator and FastPass rows in docs/round3/ux/accessibility-gate.md |
+| MG-540 | owner Narrator walkthrough | pending | automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to) |
+| MG-541 | owner accessibility walkthrough | pending | Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending |
 | MG-567 | clean machine transfer if available | pending | not started |
 | MG-569 | owner feedback/listening, optional | pending | not started |
 | MG-571 | owner release approvals and real validation | pending | not started |
@@ -198,4 +197,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-542 (Performance baseline): divergence: independent of MG-539..541 (accessibility features in an agent branch, disjoint files): MG-542 measures performance only and uses none of their code
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 
-Totals: 2 blocked feature(s), 27 real-validation sub-gate(s) awaiting the owner, 151 recorded decision(s).
+Totals: 2 blocked feature(s), 26 real-validation sub-gate(s) awaiting the owner, 151 recorded decision(s).
