@@ -37,7 +37,7 @@ them to be non-empty.
 | S301 | QGuiApplication Class (Qt 6 documentation): supported command line ... | official page | 2026-11-30 | MG-302 |
 | S302 | QKeySequence Class (Qt 6 documentation): SequenceFormat and standar... | official page | 2026-11-30 | MG-302 |
 | S303 | Task Analysis: Support Users in Achieving Their Goals | official page | 2026-11-30 | MG-303 |
-| S310 | Guidelines for Human-AI Interaction | full text | 2026-11-30 | MG-304, MG-310, MG-313 |
+| S310 | Guidelines for Human-AI Interaction | full text | 2026-11-30 | MG-304, MG-310, MG-313, MG-441, MG-444 |
 | S311 | HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1... | official page | 2026-11-30 | MG-304 |
 | S312 | HAX Toolkit: Guidelines for Human-AI Interaction overview and toolk... | official page | 2026-11-30 | MG-304 |
 | S313 | 10 Usability Heuristics for User Interface Design | official page | 2026-11-30 | MG-305 |
@@ -224,6 +224,7 @@ them to be non-empty.
 | S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
 | S620 | Logic Pro X User Guide (10.4): Edit arrangement markers | official page | 2026-11-30 | MG-442, MG-443 |
 | S621 | Fender Studio Pro manual: Lock Tracks or Events | official page | 2026-11-30 | MG-443 |
+| S622 | Progress Indicators Make a Slow System Less Insufferable | official page | 2026-11-30 | MG-444 |
 
 ## URL equivalences
 
