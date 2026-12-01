@@ -1,0 +1,18 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a96623e3bc1ab1894\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a96623e3bc1ab1894\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a96623e3bc1ab1894/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target workspace_lock_holder
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a96623e3bc1ab1894/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a96623e3bc1ab1894/tests/CMakeLists.txt
+  workspace_lock_holder.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+workspace_lock_holder.obj : error LNK2019: unresolved external symbol "public: __cdecl mg::ws::ProjectLock::~ProjectLock(void)" (??1ProjectLock@ws@mg@@QEAA@XZ) referenced in function "public: static auto __cdecl `public: void __cdecl std::_Variant_base<struct mg::ws::OpenedWorkspace,struct mg::Error>::_Destroy(void)'::`3'::<lambda_1>::operator()<struct std::_Tagged<struct mg::ws::OpenedWorkspace &,0> >(struct std::_Tagged<struct mg::ws::OpenedWorkspace &,0>)" (??$?RU?$_Tagged@AEAUOpenedWorkspace@ws@mg@@$0A@@std@@@<lambda_1>@?2??_Destroy@?$_Variant_base@UOpenedWorkspace@ws@mg@@UError@3@@std@@QEAAXXZ@SA?A_PU?$_Tagged@AEAUOpenedWorkspace@ws@mg@@$0A@@3@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a96623e3bc1ab1894\build\windows-msvc\tests\workspace_lock_holder.vcxproj]
+workspace_lock_holder.obj : error LNK2019: unresolved external symbol "public: class mg::Result<struct mg::Unit> __cdecl mg::ws::ProjectLock::release(void)" (?release@ProjectLock@ws@mg@@QEAA?AV?$Result@UUnit@mg@@@3@XZ) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-a96623e3bc1ab1894\build\windows-msvc\tests\workspace_lock_holder.vcxproj]
+workspace_lock_holder.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::ws::OpenedWorkspace> __cdecl mg::ws::openWorkspaceDirectory(class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > const &)" (?openWorkspaceDirectory@ws@mg@@YA?AV?$Result@UOpenedWorkspace@ws@mg@@@2@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-a96623e3bc1ab1894\build\windows-msvc\tests\workspace_lock_holder.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a96623e3bc1ab1894\build\windows-msvc\Release\workspace_lock_holder.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a96623e3bc1ab1894\build\windows-msvc\tests\workspace_lock_holder.vcxproj]
