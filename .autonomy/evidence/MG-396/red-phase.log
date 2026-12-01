@@ -1,0 +1,10 @@
+# MG-396 red phase 2026-12-01 (after 32074695; tests written first; stub src/shell/transport_bar.cpp; core-only Debug build)
+  mg_core.vcxproj -> build\windows-msvc-core\src\Debug\mg_core.lib
+  shell_transport_check.vcxproj -> build\windows-msvc-core\tests\Debug\shell_transport_check.exe
+--- run
+CHECK failed: r.position == "1.1.0" && r.tempo == "120 BPM" && r.key == "D minor" && r.meter == "4/4" && r.state == "Playing"
+  (tests\core_standalone\shell_transport_check.cpp:76)
+exit 1
+--- tests/gui/test_global_transport.cpp written before the bar: it references gui::GlobalTransportBar,
+StudioShell::transportBar() and the actions actionTransportLoop / actionTransportToStart, none of which existed at
+this point (the Qt test target could not compile).

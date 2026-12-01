@@ -1,0 +1,47 @@
+# Round 3 Studio 2.0 shell (MG-392..MG-396). Included from tests/CMakeLists.txt. Qt-free checks link only mg_core and
+# run in every preset including core-only; the Qt shell tests live in tests/gui (globbed) and are marked serial here.
+
+# MG-392: shared presentation model and command dispatcher (five-view revision oracle, refusal table, log bound).
+add_executable(shell_presentation_check core_standalone/shell_presentation_check.cpp)
+target_link_libraries(shell_presentation_check PRIVATE mg_core)
+mg_apply_flags(shell_presentation_check)
+add_test(NAME core.shell_presentation COMMAND shell_presentation_check)
+set_tests_properties(core.shell_presentation PROPERTIES PASS_REGULAR_EXPRESSION "shell_presentation_check: OK" TIMEOUT 300)
+
+# MG-393: workspace switcher state (restore table, digits, 125 one-dispatch switches with the song view unchanged).
+add_executable(shell_switcher_check core_standalone/shell_switcher_check.cpp)
+target_link_libraries(shell_switcher_check PRIVATE mg_core)
+mg_apply_flags(shell_switcher_check)
+add_test(NAME core.shell_switcher COMMAND shell_switcher_check)
+set_tests_properties(core.shell_switcher PROPERTIES PASS_REGULAR_EXPRESSION "shell_switcher_check: OK" TIMEOUT 300)
+
+# MG-394: Simple mode brief compiler and first-song flow (refusals, overrides, offline compose, state table, journey).
+add_executable(shell_simple_check core_standalone/shell_simple_check.cpp)
+target_link_libraries(shell_simple_check PRIVATE mg_core)
+mg_apply_flags(shell_simple_check)
+add_test(NAME core.shell_simple COMMAND shell_simple_check)
+set_tests_properties(core.shell_simple PROPERTIES PASS_REGULAR_EXPRESSION "shell_simple_check: OK" TIMEOUT 300)
+
+# MG-395: workspace layouts (panel catalog, Simple subset of Professional, Professional union = catalog, keys).
+add_executable(shell_layout_check core_standalone/shell_layout_check.cpp)
+target_link_libraries(shell_layout_check PRIVATE mg_core)
+mg_apply_flags(shell_layout_check)
+add_test(NAME core.shell_layout COMMAND shell_layout_check)
+set_tests_properties(core.shell_layout PROPERTIES PASS_REGULAR_EXPRESSION "shell_layout_check: OK" TIMEOUT 300)
+
+# MG-396: global transport readout (2,000 random positions vs a tick-stepping reference; key/meter/tempo; loop range).
+add_executable(shell_transport_check core_standalone/shell_transport_check.cpp)
+target_link_libraries(shell_transport_check PRIVATE mg_core)
+mg_apply_flags(shell_transport_check)
+add_test(NAME core.shell_transport COMMAND shell_transport_check)
+set_tests_properties(core.shell_transport PROPERTIES PASS_REGULAR_EXPRESSION "shell_transport_check: OK" TIMEOUT 300)
+
+if(MIDIGENESIS_BUILD_QT)
+    # Suites that start the studio window (and its single transport) run serially.
+    foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode
+                                    test_global_transport)
+        if(TEST ${_mg_shell_test})
+            set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+        endif()
+    endforeach()
+endif()

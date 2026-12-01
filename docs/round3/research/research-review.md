@@ -293,6 +293,16 @@ them to be non-empty.
 | S667 | Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, s... | official page | 2026-12-01 | MG-429 |
 | S668 | QPainter Class (Qt 6): Performance section | official page | 2026-12-01 | MG-430 |
 | S669 | Nested Containment List (NCList): a new algorithm for acceleratin... | abstract | 2026-12-01 | MG-430 |
+| S670 | Presentation Model | official page | 2026-12-01 | MG-392 |
+| S671 | QAction Class (Qt 6 documentation) | official page | 2026-12-01 | MG-392 |
+| S672 | Tabs, Used Right | official page | 2026-12-01 | MG-393 |
+| S673 | QTabBar Class (Qt 6 documentation) | official page | 2026-12-01 | MG-393 |
+| S674 | Wizards: Definition and Design Recommendations | official page | 2026-12-01 | MG-394 |
+| S675 | Designing Empty States in Complex Applications: 3 Guidelines | official page | 2026-12-01 | MG-394 |
+| S676 | QDockWidget Class (Qt 6 documentation) | official page | 2026-12-01 | MG-395 |
+| S677 | Customization vs. Personalization in the User Experience | official page | 2026-12-01 | MG-395 |
+| S678 | Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and ... | official page | 2026-12-01 | MG-396 |
+| S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
 | S700 | VACUUM (SQLite SQL language reference): VACUUM with an INTO clause | official page | 2026-12-01 | MG-347 |
 | S701 | MoveFileExW function (winbase.h) | official page | 2026-12-01 | MG-347 |
 | S702 | Removing backup snapshots (restic documentation) | official page | 2026-12-01 | MG-348 |

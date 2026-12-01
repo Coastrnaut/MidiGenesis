@@ -1,0 +1,19 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ae993ddbb57e86810/build/windows-msvc
+    Start 348: test_shell_presentation
+1/7 Test #348: test_shell_presentation ..........   Passed    0.34 sec
+    Start 350: test_studio
+2/7 Test #350: test_studio ......................   Passed    2.27 sec
+    Start 325: test_keyboard_action_map
+3/7 Test #325: test_keyboard_action_map .........   Passed    1.42 sec
+    Start 314: test_document_workspace
+    Start 615: core.shell_presentation
+4/7 Test #615: core.shell_presentation ..........   Passed    0.01 sec
+5/7 Test #314: test_document_workspace ..........   Passed    0.25 sec
+    Start 310: test_accessible_naming
+6/7 Test #310: test_accessible_naming ...........   Passed    0.45 sec
+    Start 318: test_focus_traversal
+7/7 Test #318: test_focus_traversal .............   Passed    1.13 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   6.01 sec

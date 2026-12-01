@@ -39,10 +39,13 @@
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/transcripts.h"
+#include "shell_presentation.h"
 
 class QTimer;
 
 namespace mg::gui {
+
+class StudioShell;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -66,6 +69,9 @@ public:
         int autosaveDebounceMs = 500;  // MG-342: completed edits in a workspace are stored after this pause (0..2000)
         int checkpointIntervalMs = 10000;
         bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
+        // MG-393 migration flag (autocreator.md section 7): "classic" (default, empty) keeps the classic studio;
+        // "studio2" builds the Studio 2.0 shell (workspace tabs and pages) around the same document, docks and actions.
+        QString shell;
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
@@ -121,6 +127,12 @@ public:
     ComposerWorkbench* composerWorkbench() { return workbench_; }  // MG-293 "Composer workbench" dock
     KeyActionMap* keyActionMap() { return keymap_; }  // MG-527 keyboard action map
     FocusNavigator* focusNavigator() { return nav_; }  // MG-528 focus regions, Tab order and F6
+    // MG-392: the shared presentation model (revision-tagged song view, workspace/level view state) and the command
+    // dispatcher every entry point uses. Undo and Redo run through it.
+    ShellPresentation* presentation() { return presentation_; }
+    // MG-393: the Studio 2.0 shell when started with shell "studio2", else null (classic studio).
+    StudioShell* studioShell() { return shell_; }
+    QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }
     void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
     void togglePlayback();
     void stopPlayback();
@@ -236,6 +248,9 @@ private:
     ComposerWorkbench* workbench_ = nullptr;
     KeyActionMap* keymap_ = nullptr;  // MG-527
     FocusNavigator* nav_ = nullptr;   // MG-528
+    ShellPresentation* presentation_ = nullptr;  // MG-392
+    StudioShell* shell_ = nullptr;               // MG-393 (studio2 only)
+    friend class StudioShell;                    // the shell hosts the central editors and reads the options
     QString theme_ = "light";
     bool reducedMotion_ = false;
     std::function<bool()> recoveryDecider_;
