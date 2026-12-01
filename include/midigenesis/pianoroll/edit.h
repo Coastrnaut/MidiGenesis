@@ -45,7 +45,10 @@ inline constexpr std::size_t kMaxEditTargets = 100'000;
 
 // Timing (MG-417): sets each target's start and length to explicit values (quantize); one NoteTiming per target.
 // Create (MG-420): adds new notes (`creations`, no targets); IDs are allocated from the song when applied.
-enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing, Create };
+// ResizeStart (MG-421): adds `deltaTick` to each target's start and subtracts it from its length (end fixed).
+// VelocityValues (MG-423): sets each target's velocity to an explicit value (velocities[i] pairs with targets[i]).
+// ArticulationSet (MG-424): sets `articulation` on every target (only articulation changes).
+enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing, Create, ResizeStart, VelocityValues, ArticulationSet };
 
 struct NoteTarget {
     StableId noteId = 0;
@@ -60,24 +63,33 @@ struct NoteTiming {
     bool operator==(const NoteTiming&) const = default;
 };
 
+struct NoteVelocity {
+    StableId noteId = 0;
+    int velocity = 100;  // 1..127
+    bool operator==(const NoteVelocity&) const = default;
+};
+
 struct NewNote {
     StableId trackId = 0;
     Tick start = 0;
     Tick duration = 0;
     int pitch = 60;
     int velocity = 100;
+    Articulation articulation = Articulation::Normal;  // MG-422: kept by copy/paste (appended)
     bool operator==(const NewNote&) const = default;
 };
 
 struct NoteEdit {
     EditKind kind = EditKind::Move;
     std::vector<NoteTarget> targets;
-    Tick deltaTick = 0;       // Move
+    Tick deltaTick = 0;       // Move, ResizeStart
     int deltaPitch = 0;       // Move
     Tick deltaDuration = 0;   // Resize
     int deltaVelocity = 0;    // Velocity
     std::vector<NoteTiming> timings;  // Timing: timings[i].noteId == targets[i].noteId
     std::vector<NewNote> creations;    // Create: notes to add (targets empty)
+    std::vector<NoteVelocity> velocities;  // VelocityValues: velocities[i].noteId == targets[i].noteId
+    Articulation articulation = Articulation::Normal;  // ArticulationSet
     std::string scopeToken;   // EditScope::token() the gesture was made in
     std::size_t trackCount() const;  // distinct target tracks
     std::string label() const;       // undo label, e.g. "Move 3 notes in 2 tracks"
@@ -88,7 +100,9 @@ struct NoteEdit {
 // pianoroll.edit_empty, pianoroll.edit_too_large, pianoroll.edit_duplicate_target, pianoroll.edit_noop,
 // pianoroll.scope_changed (token differs), pianoroll.out_of_scope, pianoroll.note_missing,
 // pianoroll.note_track_mismatch, pianoroll.track_locked, pianoroll.note_locked, pianoroll.edit_out_of_range,
-// pianoroll.edit_timing_mismatch (Timing: timings do not pair 1:1 with the targets).
+// pianoroll.edit_timing_mismatch (Timing: timings do not pair 1:1 with the targets),
+// pianoroll.edit_nonpositive_length (MG-421: a Resize or ResizeStart would leave a note shorter than one tick),
+// pianoroll.edit_velocity_mismatch / pianoroll.velocity_out_of_range (MG-423 VelocityValues: pairing, 1..127).
 // Create: pianoroll.edit_empty, pianoroll.edit_too_large, pianoroll.scope_changed, pianoroll.track_missing,
 // pianoroll.out_of_scope, pianoroll.track_locked, pianoroll.create_out_of_range.
 Status validateEdit(const Composition& song, const NoteEdit& edit, const EditScope& scope);
@@ -110,10 +124,16 @@ Status checkBulkConfirmation(const NoteEdit& edit, const EditScope& scope, std::
 // Seam for the durable workspace path (MG-327): the roll hands each completed gesture's edit to a sink. Today's GUI
 // sink applies it through StudioDocument::apply (one undo step); the workspace service will implement the same
 // interface with its revision transaction.
+struct ExpressionEdit;  // MG-424, midigenesis/pianoroll/expression.h
+
 class EditSink {
 public:
     virtual ~EditSink() = default;
     virtual Status submit(const NoteEdit& edit, const EditScope& scope) = 0;
+    // MG-424 controller / pitch-bend / pressure lane edits. Sinks that do not support them refuse (default).
+    virtual Status submitExpression(const ExpressionEdit&, const EditScope&) {
+        return Status::fail("pianoroll.expression_unsupported", "this editor cannot change controller lanes");
+    }
 };
 
 }  // namespace mg::roll

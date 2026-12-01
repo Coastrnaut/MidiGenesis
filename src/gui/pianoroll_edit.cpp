@@ -1,6 +1,8 @@
 // Layered piano roll editor binding (MG-413): StudioDocument <-> scene/layers/scope, EditSink implementation.
 #include "pianoroll_edit.h"
 
+#include "midigenesis/pianoroll/expression.h"
+
 #include <algorithm>
 
 #include "document.h"
@@ -108,11 +110,22 @@ void LayeredRollEditor::refresh() {
     auto built = Scene::build(song);
     if (built.ok()) scene_ = std::make_shared<const Scene>(std::move(built).take());
     preview_.reset();  // MG-417: a quantize preview never survives a song change (the view clears its overlay too)
+    view_->setSong(&song);  // MG-422: read-only access for copy and paste placement
     view_->setScene(scene_, &song.timeMap);
     view_->setLayerModel(layers_);
     view_->setDrawTrack(layers_.active());  // MG-420: notes are drawn into the active track
     view_->setEditScope(currentScope());
     view_->setScopeDescription(scopeDescription());
+}
+
+Status LayeredRollEditor::submitExpression(const ExpressionEdit& edit, const EditScope&) {
+    const EditScope scope = currentScope();
+    if (Status v = validateExpressionEdit(doc_->comp(), edit, scope); !v.ok()) return v;
+    QString error;
+    const bool ok = doc_->apply(QString::fromStdString(edit.label()),
+                                [&](Composition& c) { return applyExpressionEdit(c, edit, scope); }, &error);
+    if (!ok) return Status::fail("pianoroll.apply_failed", error.toStdString());
+    return okStatus();
 }
 
 Status LayeredRollEditor::submit(const NoteEdit& edit, const EditScope&) {
