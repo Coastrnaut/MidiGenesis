@@ -16575,6 +16575,10 @@
         "S972"
       ]
     },
+    "MG-580": {
+      "sources": [],
+      "rationale": "No external source needed: extends the repository's own MG-301 reconciliation to the ledger-declared 581-ID scope and reads the evidence index, owner review and MG-571 readiness gate; research note docs/round3/research/mg-580-final-reconciliation.md."
+    },
     "MG-507": {
       "sources": [
         "S900"

@@ -350,6 +350,14 @@ class Gate:
         }
 
 
+def summary(root: Path) -> dict:
+    """Compact result for other tools (MG-580 final reconciliation); raises Fatal on a missing input."""
+    r = Gate(root).run()
+    return {"verdict": r["verdict"], "decision": r["release"]["decision"],
+            "areas": {a["key"]: a["status"] for a in r["areas"]}, "owner_pending": r["owner_pending"],
+            "errors": [f"[{e['rule']}] {e['id']}" for e in r["errors"]]}
+
+
 def cell(s) -> str:
     return str(s if s is not None else "").replace("|", "/").replace("\n", " ")
 
