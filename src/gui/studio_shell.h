@@ -36,6 +36,7 @@ class LayeredRollEditor;
 class ArrangementTimelineView;
 class PianoKeyboardWidget;
 class TransportAuditionOutput;
+class SimpleComposePage;
 
 class StudioShell : public QObject {
     Q_OBJECT
@@ -58,6 +59,9 @@ public:
     // One interaction: dispatches actionWorkspace<Name> (same path as the tab, the menu and Ctrl+1..Ctrl+5).
     bool switchTo(mg::shell::Workspace w, mg::shell::CommandSource source = mg::shell::CommandSource::Script);
     QString workspaceStatus() const;  // e.g. "Workspace: Edit (2 of 5)"
+
+    // MG-394: the Simple mode page of the Compose workspace.
+    SimpleComposePage* composePage() const { return composePage_; }
 
     // Hosted editors (one instance each; views over the document, never owners).
     LayeredRollWidget* layeredRoll() const;
@@ -85,6 +89,7 @@ private:
     // Shared view state of the hosted editors; declared before the editors so it outlives them.
     mg::tl::SharedSelection selection_;
     mg::tl::SharedPlayhead playhead_;
+    SimpleComposePage* composePage_ = nullptr;  // MG-394
     // Edit
     QTabWidget* editViews_ = nullptr;
     QPointer<LayeredRollWidget> roll_;

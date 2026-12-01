@@ -24,6 +24,7 @@
 #include "pianoroll_keyboard.h"
 #include "pianoroll_raster.h"
 #include "roll_audition_bridge.h"
+#include "simple_compose_page.h"
 #include "timeline_view.h"
 
 namespace mg::gui {
@@ -61,15 +62,8 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     pages_->setObjectName(QStringLiteral("workspacePages"));
     pages_->setAccessibleName(tr("Workspace"));
     pageWidgets_.resize(shell::kWorkspaces.size(), nullptr);
-    auto* compose = new QWidget(pages_);  // MG-394 replaces the placeholder with the Simple compose page
-    {
-        compose->setObjectName(QStringLiteral("composePage"));
-        auto* lay = new QVBoxLayout(compose);
-        auto* hint = new QLabel(tr("Describe a song and create it with Generate > Compose (Ctrl+G)."), compose);
-        lay->addWidget(hint);
-        lay->addStretch(1);
-    }
-    pageWidgets_[0] = compose;
+    composePage_ = new SimpleComposePage(w_, pages_);  // MG-394: AI-first first-song flow
+    pageWidgets_[0] = composePage_;
     pageWidgets_[1] = buildEditPage(legacy);
     pageWidgets_[2] = buildArrangePage();
     pageWidgets_[3] = buildAnalyzePage();

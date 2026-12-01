@@ -258,6 +258,8 @@ them to be non-empty.
 | S671 | QAction Class (Qt 6 documentation) | official page | 2026-12-01 | MG-392 |
 | S672 | Tabs, Used Right | official page | 2026-12-01 | MG-393 |
 | S673 | QTabBar Class (Qt 6 documentation) | official page | 2026-12-01 | MG-393 |
+| S674 | Wizards: Definition and Design Recommendations | official page | 2026-12-01 | MG-394 |
+| S675 | Designing Empty States in Complex Applications: 3 Guidelines | official page | 2026-12-01 | MG-394 |
 
 ## URL equivalences
 
