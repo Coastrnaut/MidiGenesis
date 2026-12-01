@@ -150,8 +150,7 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
         refresh();
     });
     prompt_->installEventFilter(this);  // MG-539: Ctrl+Enter creates; Enter keeps typing line breaks
-    // MG-539: Space presses the focused button (Windows convention) instead of the window's Play/Pause key.
-    for (QPushButton* b : {create_, cancel_, next_, alt_, saveBtn_, more_}) b->installEventFilter(this);
+    // Space on these buttons presses them: the application-wide ButtonSpaceGuard (MG-541) handles it.
     connect(more_, &QPushButton::clicked, this, [this] {
         if (auto* a = w_->findChild<QAction*>(QStringLiteral("actionCompose"))) a->trigger();
     });
@@ -236,13 +235,6 @@ void SimpleComposePage::showEvent(QShowEvent* e) {
 }
 
 bool SimpleComposePage::eventFilter(QObject* watched, QEvent* e) {
-    if (e->type() == QEvent::ShortcutOverride && watched != prompt_ && qobject_cast<QPushButton*>(watched)) {
-        auto* k = static_cast<QKeyEvent*>(e);
-        if ((k->key() == Qt::Key_Space || k->key() == Qt::Key_Select) && k->modifiers() == Qt::NoModifier) {
-            e->accept();  // the button handles the key; the Play/Pause shortcut does not fire
-            return true;
-        }
-    }
     if (watched == prompt_ && e->type() == QEvent::KeyPress) {
         auto* k = static_cast<QKeyEvent*>(e);
         const bool enter = k->key() == Qt::Key_Return || k->key() == Qt::Key_Enter;

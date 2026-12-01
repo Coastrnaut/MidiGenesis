@@ -221,7 +221,7 @@ source revision; then change the script's status to `performed (see records/<fil
 
 | ID | Category | Limitation | Owner feature |
 |---|---|---|---|
-| L1 | automated-finding | Space presses the focused button only on the Compose page; elsewhere a focused push button can still receive the window's Play/Pause key instead (found by MG-539's test). | MG-541 |
+| L1 | automated-finding | Resolved by MG-541 (Space now presses any focused button); the owner should still note in NR1..NR5 if Space ever starts playback while a button has focus. Found by MG-539's test. | MG-541 |
 | L2 | automated-finding | The approval inbox with reject is not built; NR3 can approve or leave a proposal but not reject it in an inbox. | MG-454 |
 | L3 | platform | No automated screen-reader run exists; the accessibility tree is checked, not what Narrator speaks. | MG-540 |
 | L4 | platform | Narrator wording and scan-mode behaviour vary by Windows build and voice; one owner pass on one machine is one observation. | MG-540 |

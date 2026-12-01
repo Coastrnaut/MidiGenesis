@@ -361,6 +361,7 @@ them to be non-empty.
 | S782 | Understanding Success Criterion 1.3.3: Sensory Characteristics (W... | official page | 2026-12-01 | MG-539 |
 | S783 | Contrast themes - Windows apps | official page | 2026-12-01 | MG-540 |
 | S784 | Change color contrast in Windows | official page | 2026-12-01 | MG-540 |
+| S785 | QEvent Class (Qt 6): QEvent::ShortcutOverride | official page | 2026-12-01 | MG-541 |
 
 ## URL equivalences
 

@@ -1,0 +1,40 @@
+********* Start testing of TestAccessibilityGate *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestAccessibilityGate::initTestCase()
+QWARN  : TestAccessibilityGate::classicShell() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestAccessibilityGate::classicShell() This plugin does not support propagateSizeHints()
+QINFO  : TestAccessibilityGate::classicShell() classic: 171 controls, 0 traps, 67 buttons, 0 without Space, 0 naming defects
+PASS   : TestAccessibilityGate::classicShell()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibilityGate::studio2Shell() This plugin does not support propagateSizeHints()
+QINFO  : TestAccessibilityGate::studio2Shell() studio2: 205 controls, 0 traps, 80 buttons, 0 without Space, 0 naming defects
+PASS   : TestAccessibilityGate::studio2Shell()
+QINFO  : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast() light: 32 cue states, 0 colour-only pairs; 20 contrast rows, 0 failing
+QINFO  : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast() dark: 32 cue states, 0 colour-only pairs; 20 contrast rows, 0 failing
+QINFO  : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast() high-contrast: 32 cue states, 0 colour-only pairs; 20 contrast rows, 0 failing
+PASS   : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast()
+QWARN  : TestAccessibilityGate::guardOnlyTakesSpaceForFocusedButtons() This plugin does not support propagateSizeHints()
+PASS   : TestAccessibilityGate::guardOnlyTakesSpaceForFocusedButtons()
+PASS   : TestAccessibilityGate::cleanupTestCase()
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 8408ms
+********* Finished testing of TestAccessibilityGate *********
