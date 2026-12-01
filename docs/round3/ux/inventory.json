@@ -216,7 +216,7 @@
       "menu": "menu:File",
       "text": "Create Named Backup...",
       "objectName": "actionBackupNamed",
-      "mnemonic": "N",
+      "mnemonic": "C",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -228,7 +228,7 @@
       "menu": "menu:File",
       "text": "Backup Status...",
       "objectName": "actionBackupStatus",
-      "mnemonic": "S",
+      "mnemonic": "T",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -5314,24 +5314,7 @@
       "control:MidiDevicesDialog/QPushButton:Close"
     ],
     "duplicate_shortcuts": [],
-    "duplicate_mnemonics": [
-      {
-        "scope": "menu:File",
-        "mnemonic": "N",
-        "ids": [
-          "action:actionNew",
-          "action:actionBackupNamed"
-        ]
-      },
-      {
-        "scope": "menu:File",
-        "mnemonic": "S",
-        "ids": [
-          "action:actionSave",
-          "action:actionBackupStatus"
-        ]
-      }
-    ],
+    "duplicate_mnemonics": [],
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
       "dialog:ConsentDialog",
