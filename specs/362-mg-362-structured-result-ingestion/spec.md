@@ -81,6 +81,8 @@ When output is invalid, the person sees a safe summary: the outcome, the number 
 - A staged proposal prepared against a different base than the task's base: quarantined as stale.
 - A staged proposal on the main branch: quarantined (agents never write main).
 - A truncated, refused or failed provider response: quarantined with the provider failure code; nothing to repair here (repair turns stay with MG-173).
+- The main branch head moved while the tool run was in progress (the MG-361 bridge reports it): the run is quarantined (`ingest.main_changed`).
+- An addition names a track whose name is shared by two tracks of the base score: quarantined (ambiguous track).
 - Whole-song scope: bars are bounded by the song length plus a fixed margin, not unbounded.
 
 ## Requirements *(mandatory)*
@@ -96,12 +98,12 @@ When output is invalid, the person sees a safe summary: the outcome, the number 
 - **FR-007**: Every tool call recorded in a tool-loop run MUST be checked: offered name, object input within bounds, input valid against the offered schema, no injection marker; every tool result MUST be checked for bounds, encoding and injection markers.
 - **FR-008**: Every staged proposal from a run MUST be loaded from the workspace and verified by hash, MUST be on a draft branch (not main), MUST name the task's base token, and MUST pass FR-003..FR-005 against the base version.
 - **FR-009**: Outcomes MUST be one of accepted, summarized or quarantined; quarantined outcomes carry issues with code, path and a fixed message only (never model text) and no candidate.
-- **FR-010**: Findings MUST be bounded, cleaned of control and bidirectional characters, and point to bars within the task scope; out-of-scope findings are dropped with an issue.
+- **FR-010**: Findings MUST be bounded, cleaned of control and bidirectional characters, and point to bars within the task scope; an out-of-scope finding is an issue and quarantines the result (FR-014).
 - **FR-011**: Ingestion MUST NOT execute anything from the response, MUST NOT write to any branch, and MUST NOT approve; tool-produced changes stay staged proposals that only the person can approve through compare-and-commit.
 - **FR-012**: The system MUST be able to record an ingestion outcome on a task as one append-only event with outcome, counts, issue codes/paths, result hash, footprint description and staged proposal ids, holding no model text.
+- **FR-013**: Ingestion MUST be deterministic: the same response, base and scope give the same outcome, issues, candidate and hash.
 - **FR-014**: Ingestion MUST be all-or-nothing per result and per tool run: any issue quarantines the whole result or run, and every staged proposal of a quarantined run is withheld from approval (it stays on its draft branch).
 - **FR-015**: A modification MAY change only pitch, start, duration and velocity of an existing note; the summary is kept only for accepted or summarized outcomes, bounded to 2000 bytes and cleaned.
-- **FR-013**: Ingestion MUST be deterministic: the same response, base and scope give the same outcome, issues, candidate and hash.
 
 ### Key Entities
 
