@@ -2462,7 +2462,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied.
 - Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
 - Decision: Layer model keeps one active track edited by default and other visible tracks as context, with per-layer editable flags for an explicit multi-track editing policy; non-colour cues are required in addition (MG-410) because grey-versus-colour alone would encode state only in colour.
-- Informs: MG-409
+- Informs: MG-409, MG-411, MG-412, MG-413, MG-414
 
 **S427** W3C Web Accessibility Initiative (AG Working Group) (2023 (Understanding WCAG 2.2, current)). *Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)*. W3C WAI Understanding documents. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the Understanding page).
 
@@ -2732,6 +2732,81 @@ Added 2026-11-30 for the keyboard action map, focus traversal and accessible nam
 - Test: tests/gui/test_accessible_naming.cpp plantedDefectsAreReported (label.hidden); tests/gui/test_studio.cpp accessibilitySmoke.
 - Decision: MG-529: an explicit accessibleName on a text label replaces its text, so the label naming policy moves captions into accessibleDescription; the scan judges QAccessibleInterface::text(Name), the value actually exposed.
 - Informs: MG-529
+### Round 3 layered editing sources (MG-411..MG-415)
+
+Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, explicit multi-track editing and overlap selection; feature notes: docs/round3/research/.
+
+**S501** Apple Inc. (2018 (Logic Pro X 10.4 help, still published)). *Logic Pro User Guide: View multiple MIDI regions in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcpa8ff98b7.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-411); the current support.apple.com page lists the same topic but its body did not render to automated retrieval.).
+
+- Claim (Page 'View multiple MIDI regions in the Piano Roll Editor' (whole page: showing several regions, help tag, region start lines, single-region view)): Notes from several MIDI regions can be shown at once in the Piano Roll (by selecting several regions or by link modes for a folder or project); notes from different regions can be selected and edited together; a help tag reports the number of selected events and the number of regions they come from; each region's start is marked by a vertical line in the region colour; double-clicking a note temporarily shows only that note's region.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Version 10.4 help page; the current guide body was not retrievable automatically; product documentation of one commercial DAW, not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Musicians expect several tracks' notes in one roll with per-track colour identity, and a visible count of how many notes from how many tracks an action affects.
+- Alternatives: One roll per track; merged roll without track identity.
+- Test: core.pianoroll_multitrack (every visible track drawn with identity; layer order); MG-414 scope summary counts notes per track.
+- Decision: The layered roll draws all visible tracks together with track identity recoverable for every drawn note; bulk edits show the number of notes and tracks in scope (MG-414).
+- Informs: MG-411, MG-414
+
+**S500** Image-Line Software (2026 (FL Studio online manual, current)). *FL Studio Online Manual: Piano roll (Ghost Notes, Ghost Note Menu, Editable ghosts option)*. FL Studio Online Manual (official). No DOI; <https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/pianoroll.htm>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual page on 2026-11-30 (MG-412).).
+
+- Claim (Sections 'Piano roll Controls', 'Using the Piano roll', 'Ghost Notes', 'Ghost Note Menu (Icon)'): The piano roll shows ghost notes from other channels of the pattern and from overlapping pattern clips; in-pattern ghosts are drawn as solid blocks and out-of-pattern ghosts as open blocks; a toolbar control chooses which channels, tracks or clips show ghosts (show all/none); a dedicated gesture on a ghost note switches to the channel that owns it; an 'Editable ghosts' option, off unless chosen, lets ghost notes be edited like normal notes.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied; the editable-ghosts option is a counter-example to our focus rule and is recorded as a rejected alternative.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Context notes from other tracks help orientation, but editing them should require an explicit choice; a quick way to identify (and switch to) a ghost's track reduces mode errors.
+- Alternatives: Editable ghosts in focus mode (rejected: violates MG-412 acceptance); hiding ghosts entirely (that is layer visibility, MG-409).
+- Test: core.pianoroll_ghosts: focus hit tests never return context candidates; inspection marks ghosts context and not editable; ghost outline pass and dimming option.
+- Decision: Ghosts are context only in focus mode (never editable hit-test candidates); an inspection hit test identifies a ghost's track; dimming is optional with a visibility floor; outlines are drawn after all ghost fills so overlaps stay distinguishable.
+- Informs: MG-412, MG-413
+
+**S502** The Qt Company (2026 (Qt 6 documentation, current)). *QUndoCommand Class (Qt 6): command compression (id, mergeWith) and pushing commands*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qundocommand.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class reference on 2026-11-30 (MG-413).).
+
+- Claim (Detailed Description (command compression, macros, stack ownership); Member Function Documentation: id(), mergeWith(), isObsolete()): Undo commands represent single user actions pushed onto an undo stack that owns them; pushing after an undo discards the undone commands; consecutive commands with the same non-negative id may be merged by mergeWith so that undoing the merged command equals undoing both; several commands can be grouped as a macro; obsolete commands are removed on push.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Describes Qt's undo framework mechanics, not a usability finding; MidiGenesis uses its own snapshot undo (StudioDocument/UndoHistory) and later the workspace revision path.
+- Provenance / licence: Cited and paraphrased only; no documentation text or code copied.
+- Design hypothesis: An edit should be recorded once per completed user action; continuous pointer movement belongs to transient view state, not to the undo history, so no merging of per-move commands is needed.
+- Alternatives: Write on every mouse move and merge undo commands (rejected: document writes per pointer event, violates the Round 3 rule).
+- Test: core.pianoroll_focus (50 moves -> one edit result); test_layered_roll_focus (one document change and one undo step per drag; exact undo).
+- Decision: The gesture controller keeps drag state transient and emits one NoteEdit on release; the sink applies it as one undoable document step labelled with the action and counts.
+- Informs: MG-413, MG-414
+
+**S504** Page Laubheimer (Nielsen Norman Group) (2019). *Modes in User Interfaces: When They Help and When They Hurt Users*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/modes/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the article on 2026-11-30 (MG-413).).
+
+- Claim (Sections Definition; Common Mode Errors and Usability Problems; Discoverability Problems and Modes; Summary (recommendations on mode indicators, labels, constructive messages, quasimodes)): A mode makes the same input produce different results depending on system state; mode slips happen when users lose track of the active mode; recommendations include at least two visible indicators of the active mode, clear naming and labels, avoiding modes where errors are costly, constructive messages when input seems intended for another mode, sparing use of confirmations, and quasimodes (held keys) as a way to avoid slips at some cost in discoverability.
+- Method: Practitioner guidance article synthesising usability observations.
+- Limitations / opposing findings: Expert guidance, not a controlled study of music editors; recommendations are general.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Focus and multi-track editing are modes; showing the mode and scope in text and visuals, and explaining refused input, reduces edits applied to the wrong tracks.
+- Alternatives: Silent refusal of input on context notes; implicit multi-track editing by selection.
+- Test: test_layered_roll_focus: status/accessible text names the mode and active track; context click yields a message naming the owning track. MG-414: scope summary shown before bulk edits.
+- Decision: The roll states the mode and target tracks as text in addition to the visual foreground/ghost cue; refused gestures explain why and how to proceed; multi-track editing requires an explicit switch and a shown scope.
+- Informs: MG-413, MG-414
+
+**S505** Page Laubheimer (Nielsen Norman Group) (2015). *Preventing User Errors: Avoiding Conscious Mistakes*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/user-mistakes/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the article on 2026-11-30 (MG-414).).
+
+- Claim (Sections The 2 Gulfs; Preview Results; Preventing Both Mistakes and Slips (Remove Memory Burdens, Confirm Before Destructive Actions, Support Undo, Warn Before Errors Are Made)): Mistakes arise when the user's mental model does not match the system and users cannot see how actions change state; recommended remedies include previewing results before committing, confirming consequential or destructive actions with specifically labelled controls while avoiding overuse of confirmations (which trains users to dismiss them), supporting undo as a safety net, and warning before errors are made.
+- Method: Practitioner guidance article synthesising usability observations.
+- Limitations / opposing findings: Expert guidance, not a controlled study of music editors; it does not prescribe how often a scope confirmation should be requested.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Showing the multi-track scope (tracks in and out, with reasons) and confirming it once per scope before the first bulk edit, plus exact undo, reduces unintended edits to other tracks without confirmation fatigue.
+- Alternatives: Confirm every bulk edit (confirmation fatigue); no confirmation and rely on undo only (scope not visible before acting).
+- Test: core.pianoroll_multiedit (unconfirmed bulk edits refused; confirmation bound to scope token; exact undo); test_layered_roll_multiedit (banner text, Enter confirms, undo exact).
+- Decision: Multi-track mode shows a scope description at all times; the first edit touching more than one track requires confirming the current scope; any scope change requires re-confirmation; every applied edit is one exact undo step.
+- Informs: MG-414, MG-415
+
+**S503** W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force) (2024 (APG, current)). *WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Interaction)*. W3C WAI ARIA Authoring Practices Guide. No DOI; <https://www.w3.org/WAI/ARIA/apg/patterns/listbox/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the pattern page on 2026-11-30 (MG-415).).
+
+- Claim (Section Keyboard Interaction: single-select listbox (focus on entry, Down/Up Arrow, Home/End, type-ahead, selection follows focus)): For a single-select listbox, focus enters on the selected option or the first option; Down/Up Arrow move focus to the next/previous option; Home/End (optional, recommended for longer lists) move to the first/last option; type-ahead is recommended; selection may optionally follow focus, which can help in some situations and hurt accessibility in others.
+- Method: Normative-style authoring guidance from the W3C accessibility working group.
+- Limitations / opposing findings: Web (ARIA) guidance applied to a native desktop list as a design target, not a conformance claim; no screen-reader test was performed for this feature.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: A pick list for overlapping notes that follows the familiar listbox keyboard model (arrows, Home/End, Enter to choose, Escape to cancel) is operable without a mouse and predictable for keyboard and assistive-technology users.
+- Alternatives: Context menu (modal popup); selection following focus (would change the note selection while browsing the list).
+- Test: core.pianoroll_overlap (cycling with wrap, first/last, accept/cancel); test_layered_roll_overlap (keyboard-only workflow on the widget, focus return).
+- Decision: The overlap pick list is a focusable single-select list named 'Overlapping notes'; arrows and Tab cycle (with wrap), Home/End jump, Enter picks, Escape cancels; selection does not follow focus - the note selection changes only on Enter or click.
+- Informs: MG-415
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -2947,6 +3022,11 @@ Added 2026-11-30 for the keyboard action map, focus traversal and accessible nam
 | MG-514 | S482, S483 |
 | MG-515 | S484, S151, S482 |
 | MG-516 | S485, S150 |
+| MG-411 | S501, S426 |
+| MG-412 | S500, S426 |
+| MG-413 | S502, S504, S426, S500 |
+| MG-414 | S505, S501, S502, S504, S426 |
+| MG-415 | S503, S505 |
 
 ## Excluded candidates (not counted)
 

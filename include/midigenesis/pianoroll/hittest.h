@@ -25,7 +25,9 @@ struct LayerOrder {
     const LayerView* find(StableId trackId) const;
 };
 
-enum class HitPolicy : std::uint8_t { ActiveTrackOnly, AllEditable };
+// ActiveTrackOnly = focus mode (MG-412/MG-413): only the active layer; AllEditable = explicit multi-track editing
+// (MG-414); Inspect (MG-412) = every visible layer for identification, context candidates never editable.
+enum class HitPolicy : std::uint8_t { ActiveTrackOnly, AllEditable, Inspect };
 enum class HitPart : std::uint8_t { None, Body, ResizeEnd };
 
 inline constexpr int kResizeHandlePx = 4;
@@ -35,6 +37,7 @@ struct HitCandidate {
     StableId trackId = 0;
     HitPart part = HitPart::None;
     bool editable = false;
+    bool context = false;  // MG-412: from a non-active (ghost) layer
     bool operator==(const HitCandidate&) const = default;
 };
 

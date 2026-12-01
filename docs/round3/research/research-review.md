@@ -182,6 +182,12 @@ them to be non-empty.
 | S495 | Keyboard accessibility (Windows apps) | official page | 2026-11-30 | MG-528 |
 | S496 | Expose basic accessibility information (Windows apps) | official page | 2026-11-30 | MG-529 |
 | S497 | QWidget Class: accessibleName and accessibleDescription (Qt 6) | official page | 2026-11-30 | MG-529 |
+| S500 | FL Studio Online Manual: Piano roll (Ghost Notes, Ghost Note Menu... | official page | 2026-11-30 | MG-412, MG-413 |
+| S501 | Logic Pro User Guide: View multiple MIDI regions in the Piano Rol... | official page | 2026-11-30 | MG-411, MG-414 |
+| S502 | QUndoCommand Class (Qt 6): command compression (id, mergeWith) an... | official page | 2026-11-30 | MG-413, MG-414 |
+| S503 | WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Int... | official page | 2026-11-30 | MG-415 |
+| S504 | Modes in User Interfaces: When They Help and When They Hurt Users | official page | 2026-11-30 | MG-413, MG-414 |
+| S505 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-11-30 | MG-414, MG-415 |
 
 ## URL equivalences
 
