@@ -34,6 +34,7 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "consentdialog.h"
+#include "studio_shell.h"
 #include "transcript_controls.h"
 
 namespace mg::gui {
@@ -64,9 +65,14 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
     }
     // ---- end MG-327 ----
+    if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
 }
 
 MainWindow::~MainWindow() {
+    // MG-393: the shell detaches its views from the presentation model and the shared selection; destroy it while
+    // they (and the docks and editors it references) still exist.
+    delete shell_;
+    shell_ = nullptr;
     // MG-482: the session's provider chain holds a consent gate registered on consent_; destroy the panel (which waits
     // for its run) while the consent store still exists, not later with the other child widgets.
     auto* sessionService = session_ ? session_->service() : nullptr;  // MG-330: the service holds the provider chain
@@ -285,6 +291,10 @@ void MainWindow::build() {
         return b == QMessageBox::Save ? 0 : b == QMessageBox::Discard ? 1 : 2;
     };
     recoveryDecider_ = [this] { return QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?")) == QMessageBox::Yes; };
+    // MG-393 migration flag: the Studio 2.0 shell is built only on request; classic stays the default.
+    if (opt_.shell == QStringLiteral("studio2")) shell_ = new StudioShell(this);
+    else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
+        statusBar()->showMessage(tr("Unknown shell \"%1\"; the classic studio is shown (use classic or studio2).").arg(opt_.shell));
     buildMenus();
 }
 
@@ -424,6 +434,7 @@ void MainWindow::buildMenus() {
     act(help, tr("&About"), "actionAbout", QKeySequence(), [this] {
         QMessageBox::about(this, tr("About MidiGenesis"), tr("MidiGenesis %1 — local-first algorithmic MIDI composition. MIT licensed.").arg(MIDIGENESIS_VERSION));
     });
+    if (shell_) shell_->installMenus();  // MG-393: shell commands are part of the keyboard action map
     // MG-527: keyboard action map over every menu command and panel shortcut; user overrides are per-user settings.
     keymap_ = new KeyActionMap(this);
     {

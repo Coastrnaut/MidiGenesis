@@ -8,9 +8,16 @@ mg_apply_flags(shell_presentation_check)
 add_test(NAME core.shell_presentation COMMAND shell_presentation_check)
 set_tests_properties(core.shell_presentation PROPERTIES PASS_REGULAR_EXPRESSION "shell_presentation_check: OK" TIMEOUT 300)
 
+# MG-393: workspace switcher state (restore table, digits, 125 one-dispatch switches with the song view unchanged).
+add_executable(shell_switcher_check core_standalone/shell_switcher_check.cpp)
+target_link_libraries(shell_switcher_check PRIVATE mg_core)
+mg_apply_flags(shell_switcher_check)
+add_test(NAME core.shell_switcher COMMAND shell_switcher_check)
+set_tests_properties(core.shell_switcher PROPERTIES PASS_REGULAR_EXPRESSION "shell_switcher_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Suites that start the studio window (and its single transport) run serially.
-    foreach(_mg_shell_test IN ITEMS test_shell_presentation)
+    foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher)
         if(TEST ${_mg_shell_test})
             set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         endif()

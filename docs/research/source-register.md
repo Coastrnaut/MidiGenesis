@@ -3601,6 +3601,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: mg::shell::CommandDispatcher registers commands by the existing action object names; Undo and Redo dispatch through it from the menu actions.
 - Informs: MG-392
 
+**S672** Evan Sunwall (Nielsen Norman Group) (2024 (reviewed 2026)). *Tabs, Used Right*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/tabs-used-right/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-393).)
+
+- Claim (Guidelines on when to use tabs, indicating the selected tab, labels and single-row layout): Tabs suit a small number of clearly grouped views that users do not need to compare at once; the selected tab should be shown with more than one cue; labels should be one or two plain words; tabs should stay in one row directly above the panel they control.
+- Method: Practitioner usability guidelines drawn from NN/g research and reviews.
+- Limitations / opposing findings: Web and app guidance, not a study of DAW workspaces; no task data for this studio.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Five one-word workspace tabs in one row under the header, with the current tab marked by selection, bold text and its accessible state, make switching a single interaction.
+- Alternatives: A drop-down workspace selector; separate windows per workspace.
+- Test: test_workspace_switcher (one click or one key switches; accessible names; persisted selection).
+- Decision: The shell shows Compose, Edit, Arrange, Analyze and History as a single-row tab bar with one-word labels and Ctrl+1..Ctrl+5 keys.
+- Informs: MG-393
+
+**S673** The Qt Company (2026 (Qt 6 documentation, current)). *QTabBar Class (Qt 6 documentation)*. Qt 6 documentation (official). No DOI; <https://doc.qt.io/qt-6/qtabbar.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the class page on 2026-12-01 (MG-393).)
+
+- Claim (Detailed Description; currentChanged; setTabData; setAccessibleTabName): QTabBar emits currentChanged with the new index whenever the current tab changes, stores per-tab data, supports an accessible name per tab and mnemonic keyboard navigation.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: API behaviour only; the page does not state whether the bar owns page widgets (it does not hold pages, unlike QTabWidget).
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A bare tab bar bound to the shared view state (not a tab widget that owns pages) keeps the workspace selection in one place and lets page widgets stay owned by the shell.
+- Alternatives: QTabWidget owning the workspace pages.
+- Test: test_workspace_switcher (tab data equals workspace id; accessible tab names).
+- Decision: The switcher is a QTabBar whose tab data is the workspace id; currentChanged sets the shared model's workspace; pages live in a separate stacked widget.
+- Informs: MG-393
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3867,6 +3891,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-335 | S594, S595 |
 | MG-336 | S596 |
 | MG-392 | S670, S671 |
+| MG-393 | S672, S673 |
 
 ## Excluded candidates (not counted)
 

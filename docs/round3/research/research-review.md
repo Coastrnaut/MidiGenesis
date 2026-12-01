@@ -256,6 +256,8 @@ them to be non-empty.
 | S619 | Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2) | official page | 2026-11-30 | MG-425 |
 | S670 | Presentation Model | official page | 2026-12-01 | MG-392 |
 | S671 | QAction Class (Qt 6 documentation) | official page | 2026-12-01 | MG-392 |
+| S672 | Tabs, Used Right | official page | 2026-12-01 | MG-393 |
+| S673 | QTabBar Class (Qt 6 documentation) | official page | 2026-12-01 | MG-393 |
 
 ## URL equivalences
 
