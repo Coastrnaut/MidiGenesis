@@ -887,7 +887,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: New event types may be added.
 - Provenance / licence: Anthropic documentation, proprietary; reference only, not copied.
 - Decision: SSE parser ignores unknown events, accumulates input_json deltas parsed at block stop, treats error events as failure without applying partial output; cancellation aborts socket; fuzz + recorded-stream fixtures.
-- Informs: MG-168, MG-175, MG-177
+- Informs: MG-168, MG-175, MG-177, MG-371
 
 **S071** Anthropic (living document). *Errors; Rate limits*. Claude Platform Docs. No DOI; <https://platform.claude.com/docs/en/api/errors>. Accessed 2026-11-30; verification: official page (https://platform.claude.com/docs/en/api/errors ; https://platform.claude.com/docs/en/api/rate-limits).
 
@@ -4199,6 +4199,92 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: core.workspace_branch_creation_standalone; test_workspace_versions branchFromRetainedRevision
 - Decision: MG-381: an alternative is created from any retained revision, named version or branch head by adding only a branch record whose head and fork point name that revision; the source branch head, its versions and all content blobs are unchanged, and an existing branch name is refused (no force reset).
 - Informs: MG-381
+### Round 3 session mode sources (MG-367)
+
+**S680** Eric Horvitz (1999). *Principles of Mixed-Initiative User Interfaces*. Proceedings of CHI '99, ACM SIGCHI Conference on Human Factors in Computing Systems, Pittsburgh, PA. DOI 10.1145/302979.303030; <https://erichorvitz.com/chi99horvitz.pdf>. Accessed 2026-12-01; verification: full text (One read-only fetch of the author's PDF on 2026-12-01 (MG-367 research); pages 1-2 read (the twelve critical factors).).
+
+- Claim (Section 'Principles for mixed-initiative UI', critical factors (6) efficient direct invocation and termination, (7) minimizing the cost of poor guesses, (9) agent-user collaboration to refine results): Automated services coupled with direct manipulation work best when users can directly invoke or terminate the service, when poor guesses are cheap to reject, and when users can complete or refine what the agent produced.
+- Limitations / opposing findings: Written for a scheduling assistant in 1999; no measurement of approval workflows; the principles are design heuristics, not quantified effects.
+- Provenance / licence: Author's copy paraphrased; nothing copied.
+- Design hypothesis: Approve / reject / revise with no canonical write on reject keeps the cost of a poor agent guess at one decision.
+- Alternatives: Auto-apply with undo (rejected: the canonical version would change before the person decided).
+- Test: tests/unit/test_guided_mode.cpp (three-candidate scenario); tests/core_standalone/guided_mode_check.cpp
+- Decision: MG-367: every proposed patch is approved, rejected or sent back for revision by the person; a rejection writes nothing. MG-370/MG-371: pause and cancel are direct, immediate controls (factor 6).
+- Informs: MG-367, MG-370, MG-371
+
+**S681** Raja Parasuraman, Thomas B. Sheridan, Christopher D. Wickens (2000). *A model for types and levels of human interaction with automation*. IEEE Transactions on Systems, Man, and Cybernetics, Part A: Systems and Humans 30(3), 286-297. DOI 10.1109/3468.844354; <https://doi.org/10.1109/3468.844354>. Accessed 2026-12-01; verification: bibliographic record (Bibliographic records and a research-index synopsis read on 2026-12-01 (MG-367 research); the publisher page returned no readable content and the full text was not read.).
+
+- Claim (Model overview (as summarized by the bibliographic record): four functions - information acquisition, information analysis, decision/action selection, action implementation - each automatable at levels from fully manual to fully automatic): Automation can be applied separately to acquiring information, analysing it, selecting a decision and implementing the action, each at its own level from manual to fully automatic.
+- Limitations / opposing findings: Only the bibliographic record and a synopsis were read; level definitions and the paper's evaluative criteria are not relied on.
+- Provenance / licence: Bibliographic facts only; nothing copied.
+- Design hypothesis: Separating 'generate a candidate' (automated) from 'select and implement the canonical change' (the person) gives three modes with one invariant: main changes only by the person.
+- Alternatives: One global automation switch (rejected: it cannot express collaborative staging on a protected draft).
+- Test: tests/unit/test_guided_mode.cpp; MG-368/MG-369 mode tests
+- Decision: MG-367/MG-368/MG-369: the three session modes differ in who selects and implements a canonical change: guided keeps selection and implementation with the person for every patch; collaborative automates staging on a draft but not promotion; autonomous automates the whole draft but never promotion to main.
+- Informs: MG-367, MG-368, MG-369
+
+### Round 3 session mode sources (MG-368)
+
+**S682** GitHub (living document). *About protected branches*. GitHub Docs. No DOI; <https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-368 research); sections on required reviews and push restrictions read.).
+
+- Claim (Sections 'Require pull request reviews before merging' and 'Restrict who can push to matching branches'): A protected branch can require a number of approving reviews before a merge, a reviewer's request for changes blocks the merge until resolved, and pushes can be restricted to named people.
+- Limitations / opposing findings: Describes source-code collaboration on a hosted service, not music editing; MidiGenesis applies only the protection pattern (draft work, explicit approved merge).
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Treating main like a protected branch with required approval keeps every canonical change attributable to the person.
+- Alternatives: Auto-merge after the last milestone (rejected: the merge is a separate decision in autocreator.md section 6).
+- Test: tests/unit/test_collaborative_mode.cpp; tests/core_standalone/collaborative_mode_check.cpp
+- Decision: MG-368: main is protected during collaborative sessions - agents write only the session's draft, and the merge into main requires every milestone approved and the person's explicit compare-and-commit merge.
+- Informs: MG-368
+
+### Round 3 session mode sources (MG-369)
+
+**S683** Erik Schluntz, Barry Zhang (Anthropic) (2024). *Building effective agents*. Anthropic Engineering, 19 December 2024. No DOI; <https://www.anthropic.com/engineering/building-effective-agents>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-369 research); section 'Agents' read.).
+
+- Claim (Section 'Agents' (under 'Building blocks, workflows, and agents')): Agents commonly include stopping conditions such as a maximum number of iterations to keep control, may pause at checkpoints for human feedback, cost more and can compound errors when autonomous, and should be tested in sandboxed environments with guardrails.
+- Limitations / opposing findings: General guidance for LLM agents, not music software; no numeric limits are recommended.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Explicit stopping conditions plus a sandboxed draft keep an autonomous run bounded and reviewable.
+- Alternatives: Unbounded runs with after-the-fact review (rejected: no unauthorized spending).
+- Test: tests/unit/test_autonomous_mode.cpp; tests/core_standalone/autonomous_mode_check.cpp
+- Decision: MG-369: autonomous sessions need an explicit start with request, time and cost limits checked before every request, run on an isolated draft, save progress, and are promoted to main only by the person.
+- Informs: MG-369
+
+### Round 3 session mode sources (MG-370)
+
+**S684** Hector Garcia-Molina, Kenneth Salem (1987). *Sagas*. Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data, pages 249-259. DOI 10.1145/38713.38742; <https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf>. Accessed 2026-12-01; verification: full text (One read-only fetch of a course-hosted copy on 2026-12-01 (MG-370 research); pages 249-250 (abstract, section 1 and the start of section 2) read; DOI confirmed by bibliographic records.).
+
+- Claim (Abstract; section 1 Introduction (pages 249-250)): A long-lived transaction can be written as a sequence of transactions that commit individually and may interleave with others; the system guarantees that either all of them complete or compensating transactions amend a partial execution.
+- Limitations / opposing findings: Only the first two pages were read; compensation design and recovery details later in the paper are not relied on. MidiGenesis never compensates automatically; the person decides.
+- Provenance / licence: Paper paraphrased; nothing copied; the PDF is not stored in the repository.
+- Design hypothesis: Committing per task and resuming forward avoids both lost work and duplicate work after a pause or crash.
+- Alternatives: Abort running steps on pause and redo them later (rejected: loses work and may duplicate charges).
+- Test: tests/unit/test_pause_resume.cpp; tests/workspace_qt/test_pause_resume_sqlite.cpp
+- Decision: MG-370: a session is a sequence of individually committed task steps; pause waits for running steps to commit and resume continues forward from the committed state, never re-running completed steps or resending unknown requests.
+- Informs: MG-370
+
+### Round 3 session mode sources (MG-371)
+
+**S685** Microsoft (2026). *Cancellation in Managed Threads*. Microsoft Learn, .NET documentation (updated 2026). No DOI; <https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-371 research); introduction and the listening sections read.).
+
+- Claim (Introduction; 'Operation Cancellation Versus Object Cancellation'; 'Listening by Polling'; 'Listening by Registering a Callback'; 'Listening by Using a Wait Handle'): A token source issues one cancellation request to every copy of its token; listeners respond by polling, by registered callbacks (which should be fast and are used to unblock operations such as web requests) or by waiting on a handle; a cancelled token cannot be reset.
+- Limitations / opposing findings: .NET API documentation; MidiGenesis uses the equivalent C++20 standard facilities (S686), not .NET.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Cooperative cancellation with three listening styles stops every worker promptly without forcing unsafe termination.
+- Alternatives: A bare atomic flag (rejected: waits do not wake and providers are not told).
+- Test: tests/unit/test_cancellation.cpp
+- Decision: MG-371: one cancellation signal per session run reaches providers by callback, stream consumers by polling between events and waiting workers by an interruptible wait.
+- Informs: MG-371
+
+**S686** cppreference.com contributors (living document). *std::stop_token*. cppreference.com, C++ reference (thread support library). No DOI; <https://en.cppreference.com/w/cpp/thread/stop_token>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-371 research); page overview, member functions and notes read.).
+
+- Claim (Page overview; member functions stop_requested and stop_possible; notes on std::stop_callback and condition_variable_any interruptible waits): C++20 provides std::stop_token as a thread-safe view of a stop state owned by std::stop_source; std::stop_callback runs a function when a stop is requested; the token interrupts condition_variable_any waits.
+- Limitations / opposing findings: A reference site, not the ISO standard text; behaviour relied on is limited to the documented basics, exercised by tests on MSVC.
+- Provenance / licence: Reference paraphrased; nothing copied.
+- Design hypothesis: Standard primitives give a thread-safe, prompt signal without custom synchronization code.
+- Alternatives: A custom mutex and flag class (rejected: more code, same semantics).
+- Test: tests/unit/test_cancellation.cpp (wait ends within 1 s of cancel)
+- Decision: MG-371: the cancellation signal is built on std::stop_source, std::stop_token and std::stop_callback; waits use condition_variable_any with the token.
+- Informs: MG-371
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -4600,6 +4686,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-394 | S674, S675 |
 | MG-395 | S676, S677 |
 | MG-396 | S678, S679 |
+| MG-367 | S680, S681 |
+| MG-368 | S682, S681 |
+| MG-369 | S683, S681 |
+| MG-370 | S684, S680 |
+| MG-371 | S685, S686, S070, S680 |
 
 ## Excluded candidates (not counted)
 
