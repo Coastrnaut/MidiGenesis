@@ -1,0 +1,223 @@
+{
+ "bars": 24,
+ "duration_seconds": 61.866687999999996,
+ "end_tick": 46080,
+ "format": "mg.stems",
+ "meters": [
+  {
+   "denominator": 4,
+   "numerator": 4,
+   "tick": 0
+  },
+  {
+   "denominator": 4,
+   "numerator": 3,
+   "tick": 23040
+  }
+ ],
+ "options": {
+  "articulation_map": {
+   "entries": {
+    "accent": {
+     "mode": "none"
+    },
+    "legato": {
+     "mode": "none"
+    },
+    "marcato": {
+     "mode": "none"
+    },
+    "normal": {
+     "mode": "none"
+    },
+    "staccato": {
+     "mode": "none"
+    },
+    "tenuto": {
+     "mode": "none"
+    }
+   },
+   "id": "none",
+   "lead_ticks": 30,
+   "length_ticks": 30,
+   "velocity": 100
+  },
+  "exclude_muted": false,
+  "lanes": []
+ },
+ "ppq": 480,
+ "song": {
+  "bytes": 9154,
+  "file": "prod-tempo-meter.mid",
+  "sha256": "7a8138fcf7c0f51791034bb9eca19345015752e3d3bd999df28ff56b2c413007",
+  "tracks": 7
+ },
+ "stems": [
+  {
+   "articulation": "none",
+   "articulation_events": 0,
+   "bytes": 2026,
+   "channel": 10,
+   "duration_seconds": 61.866687999999996,
+   "excluded": null,
+   "file": "stems/01-drums.mid",
+   "first_tick": 7680,
+   "gm_name": "GM percussion (channel 10)",
+   "index": 1,
+   "keyswitch_clamped": 0,
+   "keyswitch_count": 0,
+   "lanes": [],
+   "last_tick": 38340,
+   "mixed_chords": 0,
+   "muted": false,
+   "name": "drums",
+   "note_count": 222,
+   "pitch_max": 50,
+   "pitch_min": 36,
+   "program": 0,
+   "role": "drums",
+   "sha256": "0b77453fe6c6242b5e1b92ff501dd0c5b1402251c6db29ff887ba3efd1584597"
+  },
+  {
+   "articulation": "none",
+   "articulation_events": 0,
+   "bytes": 1589,
+   "channel": 1,
+   "duration_seconds": 61.866687999999996,
+   "excluded": null,
+   "file": "stems/02-bass.mid",
+   "first_tick": 0,
+   "gm_name": "Synth Bass 1",
+   "index": 2,
+   "keyswitch_clamped": 0,
+   "keyswitch_count": 0,
+   "lanes": [],
+   "last_tick": 38390,
+   "mixed_chords": 0,
+   "muted": false,
+   "name": "bass",
+   "note_count": 160,
+   "pitch_max": 52,
+   "pitch_min": 33,
+   "program": 38,
+   "role": "bass",
+   "sha256": "3469e60c3d3c4e8f2cd39f6fa386a1588e1a021f8c0f80a218d765872f6615fb"
+  },
+  {
+   "articulation": "none",
+   "articulation_events": 0,
+   "bytes": 1190,
+   "channel": 2,
+   "duration_seconds": 61.866687999999996,
+   "excluded": null,
+   "file": "stems/03-lead.mid",
+   "first_tick": 0,
+   "gm_name": "Lead 2 (sawtooth)",
+   "index": 3,
+   "keyswitch_clamped": 0,
+   "keyswitch_count": 0,
+   "lanes": [],
+   "last_tick": 38402,
+   "mixed_chords": 0,
+   "muted": false,
+   "name": "lead",
+   "note_count": 114,
+   "pitch_max": 91,
+   "pitch_min": 67,
+   "program": 81,
+   "role": "lead",
+   "sha256": "8d7a0537167bd32b0aece91fc809402edd312df2fd0da110a62fca276f24de5b"
+  },
+  {
+   "articulation": "none",
+   "articulation_events": 0,
+   "bytes": 543,
+   "channel": 3,
+   "duration_seconds": 61.866687999999996,
+   "excluded": null,
+   "file": "stems/04-pad.mid",
+   "first_tick": 0,
+   "gm_name": "Pad 2 (warm)",
+   "index": 4,
+   "keyswitch_clamped": 0,
+   "keyswitch_count": 0,
+   "lanes": [],
+   "last_tick": 46080,
+   "mixed_chords": 0,
+   "muted": false,
+   "name": "pad",
+   "note_count": 48,
+   "pitch_max": 71,
+   "pitch_min": 48,
+   "program": 89,
+   "role": "pad",
+   "sha256": "32f7392c7e45c2c084dcb9221c94d56835e27d1c8f035c44ff356e1472a749ba"
+  },
+  {
+   "articulation": "none",
+   "articulation_events": 0,
+   "bytes": 2202,
+   "channel": 4,
+   "duration_seconds": 61.866687999999996,
+   "excluded": null,
+   "file": "stems/05-arpeggio.mid",
+   "first_tick": 0,
+   "gm_name": "Lead 2 (sawtooth)",
+   "index": 5,
+   "keyswitch_clamped": 0,
+   "keyswitch_count": 0,
+   "lanes": [],
+   "last_tick": 38359,
+   "mixed_chords": 0,
+   "muted": false,
+   "name": "arpeggio",
+   "note_count": 256,
+   "pitch_max": 83,
+   "pitch_min": 60,
+   "program": 81,
+   "role": "arpeggio",
+   "sha256": "2ae2c2630c74c7988f95d9e8c800df9f4de3a7717d92799d4e386a360392cb1c"
+  },
+  {
+   "articulation": "none",
+   "articulation_events": 0,
+   "bytes": 2229,
+   "channel": 5,
+   "duration_seconds": 61.866687999999996,
+   "excluded": null,
+   "file": "stems/06-chords.mid",
+   "first_tick": 0,
+   "gm_name": "Electric Piano 1",
+   "index": 6,
+   "keyswitch_clamped": 0,
+   "keyswitch_count": 0,
+   "lanes": [],
+   "last_tick": 38222,
+   "mixed_chords": 0,
+   "muted": false,
+   "name": "chords",
+   "note_count": 240,
+   "pitch_max": 71,
+   "pitch_min": 48,
+   "program": 4,
+   "role": "chords",
+   "sha256": "2115d2bfcc79a4f744e64796d174b9fa0a5052de72cf585b23b2954275d7e20b"
+  }
+ ],
+ "tempos": [
+  {
+   "bar": 1,
+   "bpm": 100.0,
+   "tick": 0,
+   "us_per_quarter": 600000
+  },
+  {
+   "bar": 9,
+   "bpm": 89.9999550000225,
+   "tick": 15360,
+   "us_per_quarter": 666667
+  }
+ ],
+ "title": "Tempo meter check",
+ "version": 1
+}

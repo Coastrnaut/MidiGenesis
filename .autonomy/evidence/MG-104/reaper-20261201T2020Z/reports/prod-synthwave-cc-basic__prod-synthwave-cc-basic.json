@@ -1,0 +1,322 @@
+{
+  "import_seconds": 0.436613,
+  "input": "prod-synthwave-cc-basic__prod-synthwave-cc-basic.mid",
+  "insert_media_return": 1,
+  "method": "reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0",
+  "project_markers": [
+    {
+      "name": "intro",
+      "qn": 0,
+      "region": false,
+      "sec": 0
+    },
+    {
+      "name": "verse",
+      "qn": 16,
+      "region": false,
+      "sec": 9.6
+    },
+    {
+      "name": "chorus",
+      "qn": 48,
+      "region": false,
+      "sec": 28.8
+    },
+    {
+      "name": "outro",
+      "qn": 80,
+      "region": false,
+      "sec": 48
+    }
+  ],
+  "reaper_version": "7.86/x64",
+  "tempo_timesig_markers": [
+    {
+      "beat": 0,
+      "bpm": 100,
+      "index": 0,
+      "linear": false,
+      "measure": 0,
+      "qn": 0,
+      "sec": 0,
+      "timesig_den": 4,
+      "timesig_num": 4
+    }
+  ],
+  "track_count": 6,
+  "tracks": [
+    {
+      "index": 0,
+      "items": [
+        {
+          "end_qn": 80,
+          "is_midi": true,
+          "length_sec": 48,
+          "midi": {
+            "cc_lanes": [],
+            "first_note_qn": 16,
+            "first_note_sec": 9.6,
+            "last_note_end_qn": 79.875,
+            "last_note_end_sec": 47.925,
+            "note_channels": [
+              9
+            ],
+            "notes": 222,
+            "other_channel_events": {},
+            "pitch_max": 50,
+            "pitch_min": 36,
+            "program_changes": [],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "drums",
+          "takes": 1
+        }
+      ],
+      "name": "drums"
+    },
+    {
+      "index": 1,
+      "items": [
+        {
+          "end_qn": 80,
+          "is_midi": true,
+          "length_sec": 48,
+          "midi": {
+            "cc_lanes": [
+              {
+                "cc": 20,
+                "count": 1,
+                "first_qn": 0.008333,
+                "first_value": 0,
+                "last_qn": 0.008333,
+                "last_value": 0
+              }
+            ],
+            "first_note_qn": 0.008333,
+            "first_note_sec": 0.005,
+            "last_note_end_qn": 79.979167,
+            "last_note_end_sec": 47.9875,
+            "note_channels": [
+              0
+            ],
+            "notes": 160,
+            "other_channel_events": {},
+            "pitch_max": 52,
+            "pitch_min": 33,
+            "program_changes": [
+              {
+                "channel": 0,
+                "program": 38,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "bass",
+          "takes": 1
+        }
+      ],
+      "name": "bass"
+    },
+    {
+      "index": 2,
+      "items": [
+        {
+          "end_qn": 81,
+          "is_midi": true,
+          "length_sec": 48.6,
+          "midi": {
+            "cc_lanes": [
+              {
+                "cc": 20,
+                "count": 1,
+                "first_qn": 0,
+                "first_value": 0,
+                "last_qn": 0,
+                "last_value": 0
+              }
+            ],
+            "first_note_qn": 0,
+            "first_note_sec": 0,
+            "last_note_end_qn": 80.004167,
+            "last_note_end_sec": 48.0025,
+            "note_channels": [
+              1
+            ],
+            "notes": 114,
+            "other_channel_events": {},
+            "pitch_max": 91,
+            "pitch_min": 67,
+            "program_changes": [
+              {
+                "channel": 1,
+                "program": 81,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "lead",
+          "takes": 1
+        }
+      ],
+      "name": "lead"
+    },
+    {
+      "index": 3,
+      "items": [
+        {
+          "end_qn": 96,
+          "is_midi": true,
+          "length_sec": 57.6,
+          "midi": {
+            "cc_lanes": [
+              {
+                "cc": 20,
+                "count": 1,
+                "first_qn": 0.002083,
+                "first_value": 0,
+                "last_qn": 0.002083,
+                "last_value": 0
+              }
+            ],
+            "first_note_qn": 0.002083,
+            "first_note_sec": 0.00125,
+            "last_note_end_qn": 96,
+            "last_note_end_sec": 57.6,
+            "note_channels": [
+              2
+            ],
+            "notes": 48,
+            "other_channel_events": {},
+            "pitch_max": 71,
+            "pitch_min": 48,
+            "program_changes": [
+              {
+                "channel": 2,
+                "program": 89,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "pad",
+          "takes": 1
+        }
+      ],
+      "name": "pad"
+    },
+    {
+      "index": 4,
+      "items": [
+        {
+          "end_qn": 80,
+          "is_midi": true,
+          "length_sec": 48,
+          "midi": {
+            "cc_lanes": [
+              {
+                "cc": 20,
+                "count": 1,
+                "first_qn": 16.004167,
+                "first_value": 0,
+                "last_qn": 16.004167,
+                "last_value": 0
+              }
+            ],
+            "first_note_qn": 16.004167,
+            "first_note_sec": 9.6025,
+            "last_note_end_qn": 79.914583,
+            "last_note_end_sec": 47.94875,
+            "note_channels": [
+              3
+            ],
+            "notes": 256,
+            "other_channel_events": {},
+            "pitch_max": 83,
+            "pitch_min": 60,
+            "program_changes": [
+              {
+                "channel": 3,
+                "program": 81,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "arpeggio",
+          "takes": 1
+        }
+      ],
+      "name": "arpeggio"
+    },
+    {
+      "index": 5,
+      "items": [
+        {
+          "end_qn": 80,
+          "is_midi": true,
+          "length_sec": 48,
+          "midi": {
+            "cc_lanes": [
+              {
+                "cc": 20,
+                "count": 1,
+                "first_qn": 15.995833,
+                "first_value": 0,
+                "last_qn": 15.995833,
+                "last_value": 0
+              }
+            ],
+            "first_note_qn": 15.995833,
+            "first_note_sec": 9.5975,
+            "last_note_end_qn": 79.629167,
+            "last_note_end_sec": 47.7775,
+            "note_channels": [
+              4
+            ],
+            "notes": 240,
+            "other_channel_events": {},
+            "pitch_max": 71,
+            "pitch_min": 48,
+            "program_changes": [
+              {
+                "channel": 4,
+                "program": 4,
+                "qn": 0
+              }
+            ],
+            "text_sysex_by_type": {
+              "3": 1
+            }
+          },
+          "position_qn": 0,
+          "position_sec": 0,
+          "take_name": "chords",
+          "takes": 1
+        }
+      ],
+      "name": "chords"
+    }
+  ]
+}

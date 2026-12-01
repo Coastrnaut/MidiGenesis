@@ -1,0 +1,3616 @@
+{
+  "files": {
+    "bundle-tempo-meter__full_composition.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 80 QN, End Of Track at 96.0 QN",
+            "bass: item ends at 80 QN, End Of Track at 96.0 QN",
+            "lead: item ends at 81 QN, End Of Track at 96.0 QN",
+            "arpeggio: item ends at 80 QN, End Of Track at 96.0 QN",
+            "chords: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 2 same-key overlapping note pairs in the file",
+            "pad: 18 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 7,
+      "notes": 1040,
+      "reaper_tracks": 6
+    },
+    "bundle-tempo-meter__tracks__01_drums.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 80 QN, End Of Track at 84.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['drums']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 222,
+      "reaper_tracks": 1
+    },
+    "bundle-tempo-meter__tracks__02_bass.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "bass: item ends at 80 QN, End Of Track at 84.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['bass']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 160,
+      "reaper_tracks": 1
+    },
+    "bundle-tempo-meter__tracks__03_lead.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "lead: item ends at 81 QN, End Of Track at 84.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 2 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['lead']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 114,
+      "reaper_tracks": 1
+    },
+    "bundle-tempo-meter__tracks__04_pad.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "pad: 18 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['pad']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 48,
+      "reaper_tracks": 1
+    },
+    "bundle-tempo-meter__tracks__05_arpeggio.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "arpeggio: item ends at 80 QN, End Of Track at 84.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['arpeggio']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 256,
+      "reaper_tracks": 1
+    },
+    "bundle-tempo-meter__tracks__06_chords.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "chords: item ends at 80 QN, End Of Track at 84.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['chords']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 240,
+      "reaper_tracks": 1
+    },
+    "bundle-trance-104__full_composition.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 576 QN, End Of Track at 640.0 QN",
+            "bass: item ends at 576 QN, End Of Track at 640.0 QN",
+            "piano: item ends at 577 QN, End Of Track at 640.0 QN",
+            "lead: item ends at 576 QN, End Of Track at 640.0 QN",
+            "strings: item ends at 577 QN, End Of Track at 640.0 QN",
+            "arpeggio: item ends at 576 QN, End Of Track at 640.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": false,
+          "differences": [
+            "strings: last_note_end_qn REAPER 575.989583 vs file 576.0875"
+          ],
+          "state": "finding"
+        },
+        "last_note_end_sec": {
+          "agree": false,
+          "differences": [
+            "strings: last_note_end_sec REAPER 269.995117 vs file 270.041015625"
+          ],
+          "state": "finding"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "piano: 8 same-key overlapping note pairs in the file",
+            "lead: 56 same-key overlapping note pairs in the file",
+            "strings: 68 same-key overlapping note pairs in the file",
+            "pad: 148 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 8,
+      "notes": 6995,
+      "reaper_tracks": 7
+    },
+    "bundle-trance-104__tracks__01_drums.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 576 QN, End Of Track at 640.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['drums']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 1839,
+      "reaper_tracks": 1
+    },
+    "bundle-trance-104__tracks__02_bass.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "bass: item ends at 576 QN, End Of Track at 640.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['bass']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 1152,
+      "reaper_tracks": 1
+    },
+    "bundle-trance-104__tracks__03_piano.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "piano: item ends at 577 QN, End Of Track at 640.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "piano: 8 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['piano']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 672,
+      "reaper_tracks": 1
+    },
+    "bundle-trance-104__tracks__04_lead.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "lead: item ends at 576 QN, End Of Track at 640.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 56 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['lead']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 945,
+      "reaper_tracks": 1
+    },
+    "bundle-trance-104__tracks__05_strings.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "strings: item ends at 577 QN, End Of Track at 640.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": false,
+          "differences": [
+            "strings: last_note_end_qn REAPER 575.989583 vs file 576.0875"
+          ],
+          "state": "finding"
+        },
+        "last_note_end_sec": {
+          "agree": false,
+          "differences": [
+            "strings: last_note_end_sec REAPER 269.995117 vs file 270.041015625"
+          ],
+          "state": "finding"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "strings: 68 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['strings']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 224,
+      "reaper_tracks": 1
+    },
+    "bundle-trance-104__tracks__06_pad.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "pad: 148 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['pad']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 371,
+      "reaper_tracks": 1
+    },
+    "bundle-trance-104__tracks__07_arpeggio.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "arpeggio: item ends at 576 QN, End Of Track at 640.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['arpeggio']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 1792,
+      "reaper_tracks": 1
+    },
+    "classical-7.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 13 same-key overlapping note pairs in the file",
+            "strings: 31 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 5,
+      "notes": 761,
+      "reaper_tracks": 4
+    },
+    "dnb-11.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "bass: item ends at 384 QN, End Of Track at 448.0 QN",
+            "lead: item ends at 381 QN, End Of Track at 448.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "pad: 19 same-key overlapping note pairs in the file",
+            "lead: 5 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 5,
+      "notes": 2605,
+      "reaper_tracks": 4
+    },
+    "jazz-2950.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": false,
+          "differences": [
+            "drums: last_note_end_qn REAPER 127.791667 vs file 127.875"
+          ],
+          "state": "finding"
+        },
+        "last_note_end_sec": {
+          "agree": false,
+          "differences": [
+            "drums: last_note_end_sec REAPER 54.767802 vs file 54.803516625"
+          ],
+          "state": "finding"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "drums: 8 same-key overlapping note pairs in the file",
+            "piano: 4 same-key overlapping note pairs in the file",
+            "lead: 28 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 5,
+      "notes": 1097,
+      "reaper_tracks": 4
+    },
+    "prod-jazz-user-map__prod-jazz-user-map.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": false,
+          "differences": [
+            "drums: last_note_end_qn REAPER 127.791667 vs file 127.875"
+          ],
+          "state": "finding"
+        },
+        "last_note_end_sec": {
+          "agree": false,
+          "differences": [
+            "drums: last_note_end_sec REAPER 54.767802 vs file 54.803516625"
+          ],
+          "state": "finding"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "drums: 8 same-key overlapping note pairs in the file",
+            "piano: 4 same-key overlapping note pairs in the file",
+            "lead: 28 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 5,
+      "notes": 1100,
+      "reaper_tracks": 4
+    },
+    "prod-jazz-user-map__stems__01-drums.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": false,
+          "differences": [
+            "drums: last_note_end_qn REAPER 127.791667 vs file 127.875"
+          ],
+          "state": "finding"
+        },
+        "last_note_end_sec": {
+          "agree": false,
+          "differences": [
+            "drums: last_note_end_sec REAPER 54.767802 vs file 54.803516625"
+          ],
+          "state": "finding"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "drums: 8 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['drums']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 185,
+      "reaper_tracks": 1
+    },
+    "prod-jazz-user-map__stems__02-bass.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['bass']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 129,
+      "reaper_tracks": 1
+    },
+    "prod-jazz-user-map__stems__03-piano.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "piano: 4 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['piano']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 577,
+      "reaper_tracks": 1
+    },
+    "prod-jazz-user-map__stems__04-lead.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 28 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['lead']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 209,
+      "reaper_tracks": 1
+    },
+    "prod-synthwave-cc-basic__prod-synthwave-cc-basic.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 80 QN, End Of Track at 96.0 QN",
+            "bass: item ends at 80 QN, End Of Track at 96.0 QN",
+            "lead: item ends at 81 QN, End Of Track at 96.0 QN",
+            "arpeggio: item ends at 80 QN, End Of Track at 96.0 QN",
+            "chords: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 2 same-key overlapping note pairs in the file",
+            "pad: 18 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 7,
+      "notes": 1040,
+      "reaper_tracks": 6
+    },
+    "prod-synthwave-default__prod-synthwave-default.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 80 QN, End Of Track at 96.0 QN",
+            "bass: item ends at 80 QN, End Of Track at 96.0 QN",
+            "lead: item ends at 81 QN, End Of Track at 96.0 QN",
+            "arpeggio: item ends at 80 QN, End Of Track at 96.0 QN",
+            "chords: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 2 same-key overlapping note pairs in the file",
+            "pad: 18 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 7,
+      "notes": 1040,
+      "reaper_tracks": 6
+    },
+    "prod-synthwave-keyswitch-lanes__prod-synthwave-keyswitch-lanes.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 80 QN, End Of Track at 96.0 QN",
+            "bass: item ends at 80 QN, End Of Track at 96.0 QN",
+            "lead: item ends at 81 QN, End Of Track at 96.0 QN",
+            "arpeggio: item ends at 80 QN, End Of Track at 96.0 QN",
+            "chords: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 2 same-key overlapping note pairs in the file",
+            "pad: 18 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 7,
+      "notes": 1045,
+      "reaper_tracks": 6
+    },
+    "prod-synthwave-keyswitch-lanes__stems__01-drums.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['drums']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 222,
+      "reaper_tracks": 1
+    },
+    "prod-synthwave-keyswitch-lanes__stems__02-bass.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "bass: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['bass']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 161,
+      "reaper_tracks": 1
+    },
+    "prod-synthwave-keyswitch-lanes__stems__03-lead.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "lead: item ends at 81 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 2 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['lead']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 115,
+      "reaper_tracks": 1
+    },
+    "prod-synthwave-keyswitch-lanes__stems__04-pad.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "pad: 18 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['pad']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 49,
+      "reaper_tracks": 1
+    },
+    "prod-synthwave-keyswitch-lanes__stems__05-arpeggio.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "arpeggio: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['arpeggio']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 257,
+      "reaper_tracks": 1
+    },
+    "prod-synthwave-keyswitch-lanes__stems__06-chords.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "chords: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Untitled'] vs file ['chords']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 241,
+      "reaper_tracks": 1
+    },
+    "prod-tempo-meter__prod-tempo-meter.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 80 QN, End Of Track at 96.0 QN",
+            "bass: item ends at 80 QN, End Of Track at 96.0 QN",
+            "lead: item ends at 81 QN, End Of Track at 96.0 QN",
+            "arpeggio: item ends at 80 QN, End Of Track at 96.0 QN",
+            "chords: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 2 same-key overlapping note pairs in the file",
+            "pad: 18 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 7,
+      "notes": 1040,
+      "reaper_tracks": 6
+    },
+    "prod-tempo-meter__stems__01-drums.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['drums']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 222,
+      "reaper_tracks": 1
+    },
+    "prod-tempo-meter__stems__02-bass.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "bass: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['bass']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 160,
+      "reaper_tracks": 1
+    },
+    "prod-tempo-meter__stems__03-lead.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "lead: item ends at 81 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 2 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['lead']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 114,
+      "reaper_tracks": 1
+    },
+    "prod-tempo-meter__stems__04-pad.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "pad: 18 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['pad']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 48,
+      "reaper_tracks": 1
+    },
+    "prod-tempo-meter__stems__05-arpeggio.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "arpeggio: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['arpeggio']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 256,
+      "reaper_tracks": 1
+    },
+    "prod-tempo-meter__stems__06-chords.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "chords: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": false,
+          "differences": [
+            "track names REAPER ['Tempo meter check'] vs file ['chords']"
+          ],
+          "state": "finding"
+        }
+      },
+      "file_tracks": 2,
+      "notes": 240,
+      "reaper_tracks": 1
+    },
+    "synthwave-295.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 80 QN, End Of Track at 96.0 QN",
+            "bass: item ends at 80 QN, End Of Track at 96.0 QN",
+            "lead: item ends at 81 QN, End Of Track at 96.0 QN",
+            "arpeggio: item ends at 80 QN, End Of Track at 96.0 QN",
+            "chords: item ends at 80 QN, End Of Track at 96.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "last_note_end_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "lead: 2 same-key overlapping note pairs in the file",
+            "pad: 18 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 7,
+      "notes": 1040,
+      "reaper_tracks": 6
+    },
+    "trance-104.mid": {
+      "checks": {
+        "controllers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "first_note_sec": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "item_end": {
+          "agree": false,
+          "differences": [
+            "drums: item ends at 576 QN, End Of Track at 640.0 QN",
+            "bass: item ends at 576 QN, End Of Track at 640.0 QN",
+            "piano: item ends at 577 QN, End Of Track at 640.0 QN",
+            "lead: item ends at 576 QN, End Of Track at 640.0 QN",
+            "strings: item ends at 577 QN, End Of Track at 640.0 QN",
+            "arpeggio: item ends at 576 QN, End Of Track at 640.0 QN"
+          ],
+          "state": "info"
+        },
+        "last_note_end": {
+          "agree": false,
+          "differences": [
+            "strings: last_note_end_qn REAPER 575.989583 vs file 576.0875"
+          ],
+          "state": "finding"
+        },
+        "last_note_end_sec": {
+          "agree": false,
+          "differences": [
+            "strings: last_note_end_sec REAPER 269.995117 vs file 270.041015625"
+          ],
+          "state": "finding"
+        },
+        "markers": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_channels": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "note_counts": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "pitch_range": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "programs": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "same_key_overlaps": {
+          "agree": false,
+          "differences": [
+            "piano: 8 same-key overlapping note pairs in the file",
+            "lead: 56 same-key overlapping note pairs in the file",
+            "strings: 68 same-key overlapping note pairs in the file",
+            "pad: 148 same-key overlapping note pairs in the file"
+          ],
+          "state": "info"
+        },
+        "tempo": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_count": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        },
+        "track_names": {
+          "agree": true,
+          "differences": [],
+          "state": "agree"
+        }
+      },
+      "file_tracks": 8,
+      "notes": 6995,
+      "reaper_tracks": 7
+    }
+  },
+  "known_findings": {
+    "last_note_end": "same-key overlapping notes on one channel: REAPER shortens the earlier note, so the last note-off moves; counts and starts still agree",
+    "last_note_end_sec": "follows last_note_end",
+    "track_names": "single-track files (stems, per-track bundle files): REAPER names the track after the first track-name event in the file, which is the song title on the conductor track"
+  }
+}

@@ -1,0 +1,37 @@
+$ midigenesis generate --preset progressive_trance --seed 104 --out <exports>\trance-104.mid --project <exports>\trance-104.mgproj
+wrote <exports>\trance-104.mid bars=160 tracks=7 notes=6995 seconds=300 engine=algorithmic
+exit 0
+$ midigenesis generate --preset synthwave --seed 295 --form intro:4,verse:8,chorus:8,outro:4 --out <exports>\synthwave-295.mid --project <exports>\synthwave-295.mgproj
+wrote <exports>\synthwave-295.mid bars=24 tracks=6 notes=1040 seconds=57.6 engine=algorithmic
+exit 0
+$ midigenesis generate --preset jazz --seed 2950 --out <exports>\jazz-2950.mid --project <exports>\jazz-2950.mgproj
+wrote <exports>\jazz-2950.mid bars=32 tracks=4 notes=1097 seconds=54.8571 engine=algorithmic
+exit 0
+$ midigenesis generate --preset classical --seed 7 --out <exports>\classical-7.mid --project <exports>\classical-7.mgproj
+wrote <exports>\classical-7.mid bars=48 tracks=4 notes=761 seconds=120 engine=algorithmic
+exit 0
+$ midigenesis generate --preset drum_and_bass --seed 11 --out <exports>\dnb-11.mid --project <exports>\dnb-11.mgproj
+wrote <exports>\dnb-11.mid bars=112 tracks=4 notes=2605 seconds=156.279 engine=algorithmic
+exit 0
+$ midigenesis export <exports>\trance-104.mgproj --dir <exports> --name bundle-trance-104 --no-audio
+bundle <exports>\bundle-trance-104 files=18
+exit 0
+# tempo-meter.mgproj = synthwave-295.mgproj with tempos [{'tick': 0, 'microsPerQuarter': 600000}, {'tick': 15360, 'microsPerQuarter': 666667}] and meters [{'bar': 0, 'numerator': 4, 'denominator': 4}, {'bar': 12, 'numerator': 3, 'denominator': 4}] (ppq 480, meter bar base 0); metadata.request removed
+$ midigenesis export <exports>\tempo-meter.mgproj --dir <exports> --name bundle-tempo-meter --no-audio
+bundle <exports>\bundle-tempo-meter files=17
+exit 0
+$ midigenesis midi-export <exports>\tempo-meter.mgproj --dir <exports> --name prod-tempo-meter
+midi-export <exports>\prod-tempo-meter stems=6 excluded=0 keyswitches=0 lane_events=0 song_sha256=7a8138fcf7c0f51791034bb9eca19345015752e3d3bd999df28ff56b2c413007
+exit 0
+$ midigenesis midi-export <exports>\synthwave-295.mgproj --dir <exports> --name prod-synthwave-default
+midi-export <exports>\prod-synthwave-default stems=6 excluded=0 keyswitches=0 lane_events=0 song_sha256=153a53303c74f427894edc2683d27d452c117e217d4bf7ede331be54144c9821
+exit 0
+$ midigenesis midi-export <exports>\synthwave-295.mgproj --dir <exports> --name prod-synthwave-keyswitch-lanes --articulations keyswitch-basic --lanes <repo>\tests\fixtures\production\lanes_expression.json
+midi-export <exports>\prod-synthwave-keyswitch-lanes stems=6 excluded=0 keyswitches=5 lane_events=78 song_sha256=d06ddb26d271b9a875a8044b7014fcac204c518d8964bf4f9c45b1d0a846260e
+exit 0
+$ midigenesis midi-export <exports>\synthwave-295.mgproj --dir <exports> --name prod-synthwave-cc-basic --articulations cc-basic
+midi-export <exports>\prod-synthwave-cc-basic stems=6 excluded=0 keyswitches=0 lane_events=0 song_sha256=0d686f3518609a3552288e70e2bf538b682c95cb10d99609b71c231b50389fec
+exit 0
+$ midigenesis midi-export <exports>\jazz-2950.mgproj --dir <exports> --name prod-jazz-user-map --articulations <repo>\tests\fixtures\production\artmap_valid.json
+midi-export <exports>\prod-jazz-user-map stems=4 excluded=0 keyswitches=3 lane_events=0 song_sha256=b577ceeb1b1497e37bd7afca843094f9777273d7425876e2f0f0063a7b9e02e0
+exit 0
