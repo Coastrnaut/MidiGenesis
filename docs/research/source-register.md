@@ -5200,6 +5200,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-455: the detail shows a validated summary under 'Summary supplied with the result' with a disclaimer that it is not the model's internal reasoning, never reads transcripts, and always shows the exact changes and recorded provenance.
 - Informs: MG-455
 
+### Round 3 inline correction source (MG-456)
+
+**S814** Luc Moreau, Paolo Missier (editors), W3C (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-456 research))
+
+- Claim (Section 5.2.1 Derivation (wasDerivedFrom); Section 5.2.2 Revision (wasRevisionOf)): A derivation is a transformation of an entity into another, an update resulting in a new entity, or the construction of a new entity from a pre-existing one; a revision is a derivation whose resulting entity is a revised version of some original and should contain substantial content from it.
+- Method: Standards document (provenance data model).
+- Limitations / opposing findings: A generic provenance model; it prescribes no storage format or music semantics.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Treating a correction as a new entity revised from the original, with an explicit parent -> child link and the request that caused it, preserves the original and makes the history followable.
+- Alternatives: Update the candidate in place (rejected: loses the original and breaks approval of it); copy without a link (rejected: no lineage).
+- Test: tests/core_standalone/inline_correction_check.cpp (parent byte-identical, one lineage link, lineage chain); tests/gui/test_inline_correction_panel.cpp
+- Decision: MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.
+- Informs: MG-456
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5365,6 +5379,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-453 | S811 (reused: S560) |
 | MG-454 | S812 (reused: S310) |
 | MG-455 | S813 (reused: S310) |
+| MG-456 | S814 (reused: S811) |
 
 ## Excluded candidates (not counted)
 

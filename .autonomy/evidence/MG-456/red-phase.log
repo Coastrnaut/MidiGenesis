@@ -1,0 +1,19 @@
+6b8cf811a805c9a83af31b1be159f714c03be9eb
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc
+    Start 379: test_inline_correction_panel
+    Start 742: core.inline_correction
+1/2 Test #379: test_inline_correction_panel .....***Failed    0.11 sec
+
+2/2 Test #742: core.inline_correction ...........***Failed  Required regular expression not found. Regex=[inline_correction_check: OK
+]  0.05 sec
+CHECK failed: requestCorrection(song, ids, parent.recordHash, in, TaskActor::agent("bass_specialist"), ws::UtcTime{1}).error().code == "orch.correction.not_permitted" (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa5f99a4c8f0de530\tests\core_standalone\inline_correction_check.cpp:74)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.31 sec
+
+The following tests FAILED:
+	379 - test_inline_correction_panel (Failed)
+	742 - core.inline_correction (Failed)
+Errors while running CTest
