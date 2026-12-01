@@ -1,0 +1,9 @@
+# MG-395 red phase 2026-12-01 (after 54ad8215; tests written first; stub src/shell/layout.cpp; core-only Debug build)
+  mg_core.vcxproj -> build\windows-msvc-core\src\Debug\mg_core.lib
+  shell_layout_check.vcxproj -> build\windows-msvc-core\tests\Debug\shell_layout_check.exe
+--- run
+CHECK failed: all.size() == 21 (tests\core_standalone\shell_layout_check.cpp:33)
+exit 1
+--- tests/gui/test_professional_mode.cpp written before the implementation: it references StudioShell::setLevel,
+levelToggle(), editTimeline(), velocityLane(), expressionLane() and the actions actionToggleLevel / actionResetLayout,
+none of which existed at this point (the Qt test target could not compile).

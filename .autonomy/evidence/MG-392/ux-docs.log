@@ -1,0 +1,104 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ae993ddbb57e86810/build/windows-msvc
+      Start 362: ux.inventory_negative
+      Start 367: policy.repo_hygiene
+      Start 390: governance.research_register
+      Start 391: ux.task_analysis
+      Start 392: ux.task_analysis_negative
+      Start 393: governance.research_backlog
+      Start 394: governance.research_backlog_negative
+      Start 408: research.round3_mg304
+      Start 409: research.round3_mg305
+      Start 410: research.round3_mg306
+      Start 411: research.round3_mg307
+      Start 412: research.round3_mg308
+      Start 413: research.round3_negative
+      Start 422: ux.capability_map
+      Start 423: ux.capability_map_negative
+      Start 424: ux.glossary
+ 1/26 Test #391: ux.task_analysis .......................   Passed    0.23 sec
+      Start 425: ux.glossary_negative
+ 2/26 Test #408: research.round3_mg304 ..................   Passed    0.33 sec
+ 3/26 Test #409: research.round3_mg305 ..................   Passed    0.31 sec
+      Start 426: ux.wireframes
+      Start 427: ux.wireframes_negative
+ 4/26 Test #412: research.round3_mg308 ..................   Passed    0.30 sec
+      Start 430: ux.trust_language
+ 5/26 Test #410: research.round3_mg306 ..................   Passed    0.33 sec
+      Start 431: ux.trust_language_negative
+ 6/26 Test #411: research.round3_mg307 ..................   Passed    0.37 sec
+      Start 432: ux.usability_baseline_negative
+ 7/26 Test #424: ux.glossary ............................   Passed    0.37 sec
+      Start 433: research.review_gate
+ 8/26 Test #362: ux.inventory_negative ..................   Passed    0.54 sec
+      Start 434: research.review_gate_negative
+ 9/26 Test #422: ux.capability_map ......................***Failed  Required regular expression not found. Regex=[capability map: [0-9]+ mapped, [0-9]+ extracted, 0 orphans, 0 stale, 0 defects
+]  0.44 sec
+ERROR orphan expressionLane: control in expression_lane.cpp has no capability row
+ERROR orphan velocityLane: control in velocity_lane.cpp has no capability row
+MG-302 cross-check: 58 inventory names checked from inventory.json
+capability map: 383 mapped, 372 extracted, 2 orphans, 0 stale, 2 defects
+
+10/26 Test #430: ux.trust_language ......................   Passed    0.33 sec
+11/26 Test #393: governance.research_backlog ............   Passed    0.73 sec
+12/26 Test #433: research.review_gate ...................   Passed    0.29 sec
+13/26 Test #426: ux.wireframes ..........................   Passed    0.56 sec
+14/26 Test #434: research.review_gate_negative ..........   Passed    0.51 sec
+15/26 Test #432: ux.usability_baseline_negative .........   Passed    0.71 sec
+16/26 Test #392: ux.task_analysis_negative ..............   Passed    2.84 sec
+17/26 Test #394: governance.research_backlog_negative ...   Passed    4.83 sec
+18/26 Test #431: ux.trust_language_negative .............   Passed    5.14 sec
+19/26 Test #425: ux.glossary_negative ...................   Passed    5.61 sec
+20/26 Test #390: governance.research_register ...........   Passed    6.92 sec
+21/26 Test #427: ux.wireframes_negative .................   Passed    6.85 sec
+22/26 Test #423: ux.capability_map_negative .............***Failed   15.12 sec
+...F.....F..........
+======================================================================
+FAIL: test_baseline_passes (__main__.CapabilityMapTests.test_baseline_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ae993ddbb57e86810\tests\scripts\test_ux_capability_check.py", line 54, in test_baseline_passes
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan expressionLane: control in expression_lane.cpp has no capability row
+ERROR orphan velocityLane: control in velocity_lane.cpp has no capability row
+MG-302 cross-check: skipped (no inventory JSON under docs/round3/ux/)
+capability map: 383 mapped, 372 extracted, 2 orphans, 0 stale, 2 defects
+
+
+======================================================================
+FAIL: test_inventory_present_and_mapped (__main__.CapabilityMapTests.test_inventory_present_and_mapped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ae993ddbb57e86810\tests\scripts\test_ux_capability_check.py", line 150, in test_inventory_present_and_mapped
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan expressionLane: control in expression_lane.cpp has no capability row
+ERROR orphan velocityLane: control in velocity_lane.cpp has no capability row
+MG-302 cross-check: 2 inventory names checked from baseline-inventory.json
+capability map: 383 mapped, 372 extracted, 2 orphans, 0 stale, 2 defects
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 14.778s
+
+FAILED (failures=2)
+
+23/26 Test #413: research.round3_negative ...............   Passed   25.18 sec
+24/26 Test #367: policy.repo_hygiene ....................   Passed   40.99 sec
+      Start 363: ux.inventory_drift
+25/26 Test #363: ux.inventory_drift .....................   Passed   33.59 sec
+      Start 364: ux.usability_baseline
+26/26 Test #364: ux.usability_baseline ..................   Passed   38.38 sec
+
+92% tests passed, 2 tests failed out of 26
+
+Total Test time (real) = 113.05 sec
+
+The following tests FAILED:
+	422 - ux.capability_map (Failed)
+	423 - ux.capability_map_negative (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --preset windows-msvc-release -R "^ux\.|research|go ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ae993ddbb57e86810/build/windows-msvc-core
+    Start 332: core.shell_presentation
+    Start 333: core.shell_switcher
+1/2 Test #332: core.shell_presentation ..........   Passed    0.07 sec
+2/2 Test #333: core.shell_switcher ..............   Passed    0.03 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.14 sec

@@ -14,6 +14,7 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QSessionManager>
+#include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPushButton>
@@ -36,6 +37,7 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "consentdialog.h"
+#include "studio_shell.h"
 #include "transcript_controls.h"
 
 namespace mg::gui {
@@ -94,9 +96,14 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         updateSaveBadge();
     }
     // ---- end MG-327 ----
+    if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
 }
 
 MainWindow::~MainWindow() {
+    // MG-393: the shell detaches its views from the presentation model and the shared selection; destroy it while
+    // they (and the docks and editors it references) still exist.
+    delete shell_;
+    shell_ = nullptr;
     // MG-482: the session's provider chain holds a consent gate registered on consent_; destroy the panel (which waits
     // for its run) while the consent store still exists, not later with the other child widgets.
     auto* sessionService = session_ ? session_->service() : nullptr;  // MG-330: the service holds the provider chain
@@ -202,6 +209,19 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
     doc_->setJournalPath(opt_.journalPath);
+    // MG-392: one shared presentation model and command dispatcher per window; it publishes the document's revision.
+    presentation_ = new ShellPresentation(doc_, this);
+    (void)presentation_->dispatcher().add({"actionUndo", tr("Undo").toStdString(), true, true},
+                                          [this](const shell::CommandContext&) { doc_->undo(); return okStatus(); },
+                                          [this] { return doc_->canUndo(); });
+    (void)presentation_->dispatcher().add({"actionRedo", tr("Redo").toStdString(), true, true},
+                                          [this](const shell::CommandContext&) { doc_->redo(); return okStatus(); },
+                                          [this] { return doc_->canRedo(); });
+    // MG-396: transport commands (behaviour unchanged: the same play/pause and stop paths).
+    (void)presentation_->dispatcher().add({"actionPlay", tr("Play/Pause").toStdString()},
+                                          [this](const shell::CommandContext&) { togglePlayback(); return okStatus(); });
+    (void)presentation_->dispatcher().add({"actionStop", tr("Stop").toStdString()},
+                                          [this](const shell::CommandContext&) { stopPlayback(); return okStatus(); });
     timeline_ = new TimelineWidget(doc_, this);
     roll_ = new PianoRollWidget(doc_, this);
     // MG-520: a keyboard strip beside the roll (same rows) auditions keys; the transport is attached once it exists.
@@ -460,6 +480,10 @@ void MainWindow::build() {
         return b == QMessageBox::Save ? 0 : b == QMessageBox::Discard ? 1 : 2;
     };
     recoveryDecider_ = [this] { return QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?")) == QMessageBox::Yes; };
+    // MG-393 migration flag: the Studio 2.0 shell is built only on request; classic stays the default.
+    if (opt_.shell == QStringLiteral("studio2")) shell_ = new StudioShell(this);
+    else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
+        statusBar()->showMessage(tr("Unknown shell \"%1\"; the classic studio is shown (use classic or studio2).").arg(opt_.shell));
     buildMenus();
 }
 
@@ -505,8 +529,12 @@ void MainWindow::buildMenus() {
     // MG-527: Windows defines no standard Quit key (Alt+F4 is the window manager's close); Ctrl+Q is the command's key.
     act(file, tr("&Quit"), "actionQuit", QKeySequence(Qt::CTRL | Qt::Key_Q), [this] { close(); });
     auto* edit = menuBar()->addMenu(tr("&Edit"));
-    act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this] { doc_->undo(); });
-    act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this] { doc_->redo(); });
+    // MG-392: Undo and Redo go through the shared command dispatcher (same checks from every entry point).
+    auto triggerSource = [] {
+        return qobject_cast<QMenu*>(QApplication::activePopupWidget()) ? shell::CommandSource::Menu : shell::CommandSource::Shortcut;
+    };
+    act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionUndo"), triggerSource()); });
+    act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionRedo"), triggerSource()); });
     // MG-342: explicit retry after a storage failure (enabled only then; no automatic retry loop).
     retrySave_ = act(edit, tr("Retry sa&ve"), "actionRetrySave", QKeySequence(), [this] {
         QString why;
@@ -566,8 +594,9 @@ void MainWindow::buildMenus() {
     });
     // MG-527: Tools keeps Alt+T (Windows convention); Transport moved from the conflicting Alt+T to Alt+N.
     auto* transport = menuBar()->addMenu(tr("Tra&nsport"));
-    act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this] { togglePlayback(); });
-    act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this] { stopPlayback(); });
+    // MG-396: Play/Pause and Stop run through the shared dispatcher (header buttons in the Studio 2.0 shell use it too).
+    act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionPlay"), triggerSource()); });
+    act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionStop"), triggerSource()); });
     // MG-525: keyboard transport (S608: status announced without moving focus). [ and ] stay typable in text fields.
     act(transport, tr("Return to s&tart"), "actionReturnToStart", QKeySequence(Qt::CTRL | Qt::Key_Home), [this] { returnToStart(); });
     act(transport, tr("Pre&vious bar"), "actionPreviousBar", QKeySequence(Qt::Key_BracketLeft), [this] { stepBar(-1); });
@@ -641,6 +670,7 @@ void MainWindow::buildMenus() {
     act(help, tr("&About"), "actionAbout", QKeySequence(), [this] {
         QMessageBox::about(this, tr("About MidiGenesis"), tr("MidiGenesis %1 — local-first algorithmic MIDI composition. MIT licensed.").arg(MIDIGENESIS_VERSION));
     });
+    if (shell_) shell_->installMenus();  // MG-393: shell commands are part of the keyboard action map
     // MG-527: keyboard action map over every menu command and panel shortcut; user overrides are per-user settings.
     keymap_ = new KeyActionMap(this);
     {
@@ -710,6 +740,7 @@ void MainWindow::saveLayout() {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     s->setValue("window/geometry", saveGeometry());
     s->setValue("window/state", saveState());
+    if (shell_) shell_->saveCurrentLayout();  // MG-395: the arrangement of the current workspace and level
     s->setValue("ui/theme", theme_);
     s->setValue("ui/reducedMotion", reducedMotion_);
     s->sync();

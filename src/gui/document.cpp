@@ -57,6 +57,7 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     saveTimer_ = new QTimer(this);
     saveTimer_->setSingleShot(true);
     connect(saveTimer_, &QTimer::timeout, this, &StudioDocument::onSaveTimer);
+    connect(this, &StudioDocument::changed, this, [this] { ++displaySeq_; });
     checkpointTimer_ = new QTimer(this);
     checkpointTimer_->setInterval(1000);
     connect(checkpointTimer_, &QTimer::timeout, this, &StudioDocument::onCheckpointTimer);
@@ -74,7 +75,7 @@ const Composition& StudioDocument::comp() const { return ws_ ? ws_->autosave->sh
 bool StudioDocument::attached() const { return ws_ != nullptr; }
 bool StudioDocument::workspaceReadOnly() const { return ws_ && ws_->bridge->readOnly(); }
 ws::DocumentBridge* StudioDocument::bridge() { return ws_ ? &*ws_->bridge : nullptr; }
-bool StudioDocument::canUndo() const { return ws_ ? ws_->bridge->canUndo() : history_.canUndo(); }
+bool StudioDocument::canUndo() const { return ws_ ? (ws_->autosave->hasPending() || ws_->bridge->canUndo()) : history_.canUndo(); }  // pending edits are stored by undo() first
 bool StudioDocument::canRedo() const { return ws_ ? ws_->bridge->canRedo() : history_.canRedo(); }
 bool StudioDocument::dirty() const { return ws_ ? ws_->autosave->hasPending() : dirty_; }
 
@@ -88,6 +89,12 @@ QString StudioDocument::revisionToken() const {
         emit const_cast<StudioDocument*>(this)->saveStateChanged();
     }
     return qs(ws_->bridge->token());
+}
+
+QString StudioDocument::displayToken() const {
+    if (!ws_) return QStringLiteral("legacy-%1").arg(legacySeq_);
+    const QString committed = qs(ws_->bridge->token());
+    return ws_->autosave->hasPending() ? committed + QStringLiteral("+pending-%1").arg(displaySeq_) : committed;
 }
 
 bool StudioDocument::fail(const QString& code, const QString& message, QString* error) {

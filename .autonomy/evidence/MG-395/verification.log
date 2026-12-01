@@ -1,0 +1,107 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ae993ddbb57e86810/build/windows-msvc
+      Start 367: ux.usability_baseline
+ 1/51 Test #367: ux.usability_baseline ...................   Passed   33.00 sec
+      Start 427: ux.capability_map_negative
+      Start 431: ux.wireframes_negative
+      Start 429: ux.glossary_negative
+      Start 435: ux.trust_language_negative
+      Start 396: ux.task_analysis_negative
+      Start 436: ux.usability_baseline_negative
+      Start 430: ux.wireframes
+      Start 365: ux.inventory_negative
+      Start 428: ux.glossary
+      Start 434: ux.trust_language
+      Start 395: ux.task_analysis
+      Start 620: core.shell_switcher
+      Start 426: ux.capability_map
+      Start 328: test_layered_roll_create
+      Start 331: test_layered_roll_keyboard
+      Start 335: test_layered_roll_overlap
+ 2/51 Test #328: test_layered_roll_create ................   Passed    0.20 sec
+ 3/51 Test #331: test_layered_roll_keyboard ..............   Passed    0.13 sec
+      Start 329: test_layered_roll_focus
+      Start 332: test_layered_roll_move
+ 4/51 Test #620: core.shell_switcher .....................   Passed    0.47 sec
+ 5/51 Test #395: ux.task_analysis ........................   Passed    0.52 sec
+ 6/51 Test #434: ux.trust_language .......................   Passed    0.53 sec
+ 7/51 Test #428: ux.glossary .............................   Passed    0.54 sec
+ 8/51 Test #365: ux.inventory_negative ...................   Passed    0.55 sec
+ 9/51 Test #430: ux.wireframes ...........................   Passed    0.55 sec
+10/51 Test #426: ux.capability_map .......................   Passed    0.41 sec
+11/51 Test #335: test_layered_roll_overlap ...............   Passed    0.21 sec
+12/51 Test #329: test_layered_roll_focus .................   Passed    0.12 sec
+      Start 327: test_layered_roll_clipboard
+      Start 619: core.shell_presentation
+      Start 333: test_layered_roll_multiedit
+      Start 334: test_layered_roll_navigation
+      Start 336: test_layered_roll_raster
+      Start 337: test_layered_roll_selection
+      Start 353: test_timeline_view
+      Start 330: test_layered_roll_guides
+      Start 338: test_layered_roll_snap
+13/51 Test #436: ux.usability_baseline_negative ..........   Passed    1.33 sec
+14/51 Test #332: test_layered_roll_move ..................   Passed    0.82 sec
+15/51 Test #327: test_layered_roll_clipboard .............   Passed    0.73 sec
+16/51 Test #333: test_layered_roll_multiedit .............   Passed    0.47 sec
+17/51 Test #334: test_layered_roll_navigation ............   Passed    0.40 sec
+18/51 Test #336: test_layered_roll_raster ................   Passed    0.33 sec
+19/51 Test #337: test_layered_roll_selection .............   Passed    0.26 sec
+20/51 Test #353: test_timeline_view ......................   Passed    0.19 sec
+21/51 Test #330: test_layered_roll_guides ................   Passed    0.11 sec
+      Start 360: test_layered_roll_navigation_scale125
+      Start 362: test_layered_roll_navigation_scale200
+      Start 361: test_layered_roll_navigation_scale150
+      Start 621: core.shell_simple
+      Start 315: test_energy_curve_panel
+      Start 317: test_expression_lane
+      Start 320: test_harmony_lane_panel
+      Start 341: test_motif_lane_panel
+      Start 347: test_section_edit_panel
+22/51 Test #619: core.shell_presentation .................   Passed    0.99 sec
+23/51 Test #360: test_layered_roll_navigation_scale125 ...   Passed    0.39 sec
+24/51 Test #362: test_layered_roll_navigation_scale200 ...   Passed    0.38 sec
+25/51 Test #361: test_layered_roll_navigation_scale150 ...   Passed    0.38 sec
+26/51 Test #338: test_layered_roll_snap ..................   Passed    0.43 sec
+27/51 Test #315: test_energy_curve_panel .................   Passed    0.31 sec
+28/51 Test #317: test_expression_lane ....................   Passed    0.25 sec
+29/51 Test #341: test_motif_lane_panel ...................   Passed    0.11 sec
+      Start 354: test_track_manager_panel
+      Start 357: test_velocity_lane
+      Start 622: core.shell_layout
+30/51 Test #396: ux.task_analysis_negative ...............   Passed    1.92 sec
+31/51 Test #621: core.shell_simple .......................   Passed    0.55 sec
+32/51 Test #320: test_harmony_lane_panel .................   Passed    0.36 sec
+33/51 Test #347: test_section_edit_panel .................   Passed    0.24 sec
+34/51 Test #354: test_track_manager_panel ................   Passed    0.16 sec
+35/51 Test #357: test_velocity_lane ......................   Passed    0.10 sec
+36/51 Test #622: core.shell_layout .......................   Passed    0.10 sec
+37/51 Test #435: ux.trust_language_negative ..............   Passed    3.81 sec
+38/51 Test #429: ux.glossary_negative ....................   Passed    3.97 sec
+39/51 Test #431: ux.wireframes_negative ..................   Passed    4.69 sec
+40/51 Test #427: ux.capability_map_negative ..............   Passed    9.27 sec
+      Start 368: ux.studio2_first_song
+41/51 Test #368: ux.studio2_first_song ...................   Passed    4.86 sec
+      Start 366: ux.inventory_drift
+42/51 Test #366: ux.inventory_drift ......................   Passed    1.97 sec
+      Start 350: test_simple_mode
+43/51 Test #350: test_simple_mode ........................   Passed    2.44 sec
+      Start 352: test_studio
+44/51 Test #352: test_studio .............................   Passed    2.95 sec
+      Start 359: test_workspace_switcher
+45/51 Test #359: test_workspace_switcher .................   Passed    1.59 sec
+      Start 318: test_focus_traversal
+46/51 Test #318: test_focus_traversal ....................   Passed    1.29 sec
+      Start 325: test_keyboard_action_map
+47/51 Test #325: test_keyboard_action_map ................   Passed    1.26 sec
+      Start 349: test_shell_presentation
+48/51 Test #349: test_shell_presentation .................   Passed    0.38 sec
+      Start 310: test_accessible_naming
+49/51 Test #310: test_accessible_naming ..................   Passed    0.56 sec
+      Start 326: test_layered_roll_audition_bridge
+50/51 Test #326: test_layered_roll_audition_bridge .......   Passed    0.25 sec
+      Start 343: test_professional_mode
+51/51 Test #343: test_professional_mode ..................   Passed    3.36 sec
+
+100% tests passed out of 51
+
+Total Test time (real) =  63.50 sec

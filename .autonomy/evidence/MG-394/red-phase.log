@@ -1,0 +1,9 @@
+# MG-394 red phase 2026-12-01 (after 05120260; tests written first; stub src/shell/simple.cpp; core-only Debug build)
+  mg_core.vcxproj -> build\windows-msvc-core\src\Debug\mg_core.lib
+  shell_simple_check.vcxproj -> build\windows-msvc-core\tests\Debug\shell_simple_check.exe
+--- run
+CHECK failed: !e && e.error().code == "shell.simple.empty_brief" (tests\core_standalone\shell_simple_check.cpp:34)
+exit 1
+--- tests/gui/test_simple_mode.cpp written before the page: it references gui::SimpleComposePage and
+StudioShell::composePage(), which did not exist at this point (the Qt test target could not compile).
+--- the harness journey (ux.studio2_first_song) was specified before the tool mode existed.
