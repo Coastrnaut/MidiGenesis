@@ -84,6 +84,28 @@ midigenesis_ws library forget  ID --index FILE [--json]
 - The library file holds identities, titles, counts, times and the locations under the folders you chose to index;
   no song content and no credentials.
 
+## Workspace health (MG-335)
+
+```text
+midigenesis_ws health DIR [--min-free-mb N] [--json]
+```
+
+- Reports whether the stored data is intact (integrity, foreign keys, stored-object hashes), the last saved version
+  (number, time, author, branch), the free space available to you versus the safety margin (default 64 MiB), whether
+  the workspace is read-only and why (open in another session, opened read-only, file not writable), and whether new
+  changes can be saved. Every problem comes with what is safe and what to do. The check never writes and never takes
+  the project lock.
+- Exit 0 when saving is allowed, 5 when the data is damaged or could not be checked, 7 when saving is refused for
+  space or read-only reasons.
+- Every write of `midigenesis_ws` (`command` write requests, `import`) is guarded: the integrity check runs when the
+  workspace is opened for writing, the free space is checked before each write, and a save that failed with disk
+  full, an I/O, permission or corruption error stops further saves until the workspace is checked again. A refused
+  or failed save never changes the versions already saved. `--min-free-mb N` sets the margin for these commands.
+  Each `midigenesis_ws` run checks the workspace again when it opens it, so after fixing the cause you simply run the
+  command again.
+- Disk-full behaviour is tested by simulation (a margin above the drive's free space, and an injected store failure),
+  not by filling a real drive.
+
 ## Exit codes
 
 0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),

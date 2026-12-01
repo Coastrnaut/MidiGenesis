@@ -532,6 +532,103 @@ private slots:
         QCOMPARE(runCli({"library", "rebuild", "--index", u8(deepIndex), "--root", u8(deepRoot), "--depth", "9"}).code, mg::wscli::kExitUsage);
     }
 
+    // MG-335: health report and guarded writes on real files.
+    void healthReportAndGuardedWrites() {
+        const QString dir = tmp_.filePath("health.mgworkspace");
+        QCOMPARE(runCli({"create", u8(dir), "--title", "Health"}).code, 0);
+        const QString db = QDir(dir).filePath("workspace.sqlite"), lock = QDir(dir).filePath("workspace.lock");
+        auto historyOf = [&](const QString& d) { return runCli({"history", u8(d), "--json"}).out; };
+        auto commitReq = [&](const QString& d, int pitch) {
+            const std::string token = runCli({"history", u8(d), "--json"}).json()["revisions"].asArray()[0]["token"].asString();
+            mg::Json p = mg::Json::object();
+            p["branch"] = "main";
+            p["base"] = token;
+            p["kind"] = "manual_edit";
+            p["reason"] = "health test";
+            p["score"] = mg::toJson(scoreWith(pitch));
+            return makeCommand("change.commit", p).dump();
+        };
+        QCOMPARE(runCli({"command", u8(dir), "--request", "-"}, commitReq(dir, 60)).code, 0);
+
+        // Clean: writes allowed, last save shown; the check changes nothing.
+        const QByteArray dbBefore = fileHash(db), lockBefore = fileHash(lock);
+        Out h = runCli({"health", u8(dir), "--json"});
+        QCOMPARE(h.code, 0);
+        QVERIFY(h.json()["writesAllowed"].asBool());
+        QCOMPARE(h.json()["integrity"].asString(), std::string("ok"));
+        QCOMPARE(h.json()["lastCommit"]["sequence"].asInt(), std::int64_t(2));
+        QCOMPARE(h.json()["lastCommit"]["author"].asString(), std::string("user"));
+        QVERIFY(h.json()["freeBytes"].isInt());
+        QCOMPARE(fileHash(db), dbBefore);
+        QCOMPARE(fileHash(lock), lockBefore);
+
+        // Held by another session: read-only cause with the holder, exit 7.
+        {
+            auto held = ProjectLock::tryAcquire(u8(dir), "studio-under-test");
+            QVERIFY(held.ok() && held->lock);
+            h = runCli({"health", u8(dir), "--json"});
+            QCOMPARE(h.code, mg::wscli::kExitRefused);
+            QCOMPARE(h.json()["readOnly"].asString(), std::string("held_by_other_session"));
+            QVERIFY(h.out.find("studio-under-test") != std::string::npos);
+        }
+
+        // Low space (margin above the drive's free space): writes refused before anything is written.
+        const std::string before = historyOf(dir);
+        const Out low = runCli({"command", u8(dir), "--request", "-", "--min-free-mb", "1000000000"}, commitReq(dir, 61));
+        QCOMPARE(low.code, mg::wscli::kExitRefused);
+        QCOMPARE(QString::fromStdString(low.json()["error"]["code"].asString()), QStringLiteral("ws.health.low_space"));
+        QCOMPARE(historyOf(dir), before);
+        QCOMPARE(runCli({"health", u8(dir), "--min-free-mb", "1000000000"}).code, mg::wscli::kExitRefused);
+        QCOMPARE(runCli({"import", u8(tmp_.filePath("nothing.mgproj")), "--into", u8(tmp_.filePath("h-imp")), "--min-free-mb", "x"}).code,
+                 mg::wscli::kExitUsage);
+
+        // File marked read-only: reported with its cause.
+        QVERIFY(QFile::setPermissions(db, QFileDevice::ReadOwner | QFileDevice::ReadUser));
+        h = runCli({"health", u8(dir), "--json"});
+        QCOMPARE(h.json()["readOnly"].asString(), std::string("file_not_writable"));
+        QCOMPARE(h.code, mg::wscli::kExitRefused);
+        QVERIFY(QFile::setPermissions(db, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser | QFileDevice::WriteUser));
+
+        // Damaged copy: problems listed (exit 5); a write is refused and the copy's bytes do not change.
+        const QString copyDir = tmp_.filePath("health-damaged.mgworkspace");
+        QVERIFY(QDir().mkpath(copyDir));
+        const QString copy = QDir(copyDir).filePath("workspace.sqlite");
+        QVERIFY(QFile::copy(db, copy));
+        {
+            QFile f(copy);
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            QVERIFY(f.size() > 12288);
+            QVERIFY(f.seek(8192));
+            QCOMPARE(f.write(QByteArray(4096, static_cast<char>(0x5A))), qint64(4096));
+        }
+        const QByteArray damaged = fileHash(copy);
+        h = runCli({"health", u8(copyDir), "--json"});
+        QCOMPARE(h.code, mg::wscli::kExitValidation);
+        QVERIFY(!h.json()["writesAllowed"].asBool());
+        QVERIFY(h.json()["problems"].size() >= 1);
+        QCOMPARE(fileHash(copy), damaged);
+        mg::Json p = mg::Json::object();
+        p["name"] = "after-damage";
+        p["kind"] = "draft";
+        p["from"] = "main";
+        const Out refused = runCli({"command", u8(copyDir), "--request", "-"}, makeCommand("branch.create", p).dump());
+        QCOMPARE(refused.code, mg::wscli::kExitValidation);
+        const std::string refusedCode = refused.json()["error"]["code"].asString();
+        QVERIFY2(refusedCode == "ws.health.corrupt" || refusedCode == "ws.store.corrupt", refusedCode.c_str());
+        QCOMPARE(fileHash(copy), damaged);
+        // The intact original still accepts the same write.
+        QCOMPARE(runCli({"command", u8(dir), "--request", "-"}, makeCommand("branch.create", p).dump()).code, 0);
+        // Header-damaged copy that cannot be opened at all: reported damaged, exit 5.
+        const QString dead = tmp_.filePath("health-dead.mgworkspace");
+        QVERIFY(QDir().mkpath(dead));
+        {
+            QFile f(QDir(dead).filePath("workspace.sqlite"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QByteArray(8192, 'z'));
+        }
+        QCOMPARE(runCli({"health", u8(dead)}).code, mg::wscli::kExitValidation);
+    }
+
     void usageAndVersion() {
         QCOMPARE(runCli({}).code, mg::wscli::kExitUsage);
         QCOMPARE(runCli({"frobnicate"}).code, mg::wscli::kExitUsage);

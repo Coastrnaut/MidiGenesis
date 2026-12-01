@@ -17,6 +17,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/library_index.h"
 #include "midigenesis/workspace/service.h"
@@ -96,7 +97,10 @@ int usage(std::ostream& o) {
          "  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
-         "  midigenesis_ws command DIR --request FILE|-   (mg.workspace.command/1 request; response on stdout)\n"
+         "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N]   (mg.workspace.command/1 request; response on stdout)\n"
+         "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
+         "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/guides/workspace-cli.md)\n"
+         "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
          "exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused (in use, stale, locked, read-only, busy, existing target)\n";
     return kExitUsage;
 }
@@ -437,6 +441,97 @@ int cmdCreate(Ctx& c, const Args& a) {
     return kExitOk;
 }
 
+// ---------------- health (MG-335) ----------------
+std::optional<std::uint64_t> freeBytesAt(const std::string& dir) {
+    std::error_code ec;
+    const auto info = fs::space(pathFromUtf8(dir), ec);
+    if (ec) return std::nullopt;
+    return static_cast<std::uint64_t>(info.available);  // the space available to this user (quotas included)
+}
+
+Result<std::uint64_t> minFreeFrom(const Args& a) {
+    if (!a.has("min-free-mb")) return kDefaultMinFreeBytes;
+    try {
+        const auto mb = std::stoull(a.get("min-free-mb"));
+        if (mb > (1ull << 30)) throw std::out_of_range("too large");
+        return static_cast<std::uint64_t>(mb) * 1024ull * 1024ull;
+    } catch (...) {
+        return Result<std::uint64_t>::fail("ws.cli.usage", "--min-free-mb must be a number of MiB");
+    }
+}
+
+IntegrityState guardIntegrity(SqliteWorkspaceStore& store) {
+    auto problems = store.integrityProblems();
+    if (!problems.ok()) return IntegrityState::Unknown;
+    return problems->empty() ? IntegrityState::Ok : IntegrityState::Problems;
+}
+
+Result<std::unique_ptr<HealthGuardedStore>> guardedStore(SqliteWorkspaceStore& store, const std::string& dir, const Args& a) {
+    auto minFree = minFreeFrom(a);
+    if (!minFree.ok()) return minFree.error();
+    return std::make_unique<HealthGuardedStore>(store, [dir] { return freeBytesAt(dir); }, minFree.value());
+}
+
+int cmdHealth(Ctx& c, const Args& a) {
+    if (a.positional.size() != 1) return usage(c.err);
+    const std::string dir = a.positional[0];
+    auto minFree = minFreeFrom(a);
+    if (!minFree.ok()) return refuse(c, minFree.error(), kExitUsage);
+    HealthFacts facts;
+    facts.minFreeBytes = minFree.value();
+    facts.freeBytes = freeBytesAt(dir);
+    auto store = openReadOnly(dir);
+    if (!store.ok()) {
+        const std::string& code = store.error().code;
+        if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace") return refuse(c, store.error());
+        facts.integrity = IntegrityState::Problems;  // the file exists but cannot be opened: damaged
+        facts.problems.push_back(code + ": " + store.error().message);
+    }
+    std::optional<WorkspaceService> svc;
+    if (store.ok()) {
+        auto p = store.value()->integrityProblems();
+        if (!p.ok()) {
+            facts.integrity = IntegrityState::Unknown;
+            facts.problems.push_back(p.error().code + ": " + p.error().message);
+        } else {
+            facts.integrity = p->empty() ? IntegrityState::Ok : IntegrityState::Problems;
+            facts.problems = p.value();
+        }
+        auto s = WorkspaceService::open(*store.value());
+        if (s.ok()) svc.emplace(std::move(s).take());
+    }
+    auto probe = probeLock(dir);
+    std::error_code ec;
+    const fs::path db = pathFromUtf8(dir) / kDatabaseFileName;
+    const auto perms = fs::status(db, ec).permissions();
+    if (probe.ok() && probe->held) {
+        facts.readOnly = ReadOnlyCause::HeldByOtherSession;
+        facts.readOnlyDetail = probe->holder ? holderText(*probe->holder) : std::string();
+    } else if (!ec && (perms & fs::perms::owner_write) == fs::perms::none) {
+        facts.readOnly = ReadOnlyCause::FileNotWritable;
+        facts.readOnlyDetail = "the database file is marked read-only";
+    }
+    const HealthReport r = assessHealth(svc ? &*svc : nullptr, facts);
+    if (c.json) {
+        c.out << healthToJson(r).dump(1) << "\n";
+    } else {
+        c.out << "integrity  " << integrityStateName(r.integrity) << "\n";
+        for (const auto& p : r.problems) c.out << "  problem: " << p << "\n";
+        if (r.lastCommit)
+            c.out << "last save  #" << r.lastCommit->sequence << " " << r.lastCommit->id.str() << " by " << r.lastCommit->author << " at "
+                  << formatUtc(r.lastCommit->at) << " on " << r.lastCommit->branch << "\n";
+        c.out << "free space " << (r.freeBytes ? std::to_string(*r.freeBytes / (1024ull * 1024ull)) + " MiB" : std::string("unknown"))
+              << " (margin " << r.minFreeBytes / (1024ull * 1024ull) << " MiB)\n";
+        c.out << "read-only  " << readOnlyCauseName(r.readOnly) << "\n";
+        c.out << "can save   " << (r.writesAllowed ? "yes" : "no") << "\n";
+        for (const auto& i : r.issues) c.out << i.code << ": " << i.message << ". " << i.action << "\n";
+        c.out << "nothing was changed by this check\n";
+    }
+    if (r.writesAllowed) return kExitOk;
+    if (r.integrity != IntegrityState::Ok) return kExitValidation;
+    return kExitRefused;
+}
+
 // ---------------- import (MG-333) ----------------
 Json readJson(const LegacyRead& r, const CommitResult& cr) {
     Json j = Json::object();
@@ -493,6 +588,10 @@ int cmdImport(Ctx& c, const Args& a) {
     if (existed && (!fs::is_directory(target, ec) || !fs::is_empty(target, ec)))
         return refuse(c, {"ws.cli.exists", "imports go only into a new or empty directory; nothing was changed"});
 
+    auto minFreeArg = minFreeFrom(a);
+    if (!minFreeArg.ok()) return refuse(c, minFreeArg.error(), kExitUsage);
+    const std::uint64_t importMinFree = minFreeArg.value();
+
     // Read and validate every source before the target is touched.
     std::optional<LegacyRead> primary, journal;
     if (!a.positional.empty()) {
@@ -517,7 +616,9 @@ int cmdImport(Ctx& c, const Args& a) {
         if (!opened.ok()) {
             failure = opened.error();
         } else {
-            auto svc = WorkspaceService::create(*opened->store, a.get("title", mainSrc.title.empty() ? std::string("Imported song") : mainSrc.title));
+            // MG-335: free-space gate on every import write (--min-free-mb was validated before the target was touched).
+            HealthGuardedStore guard(*opened->store, [dir] { return freeBytesAt(dir); }, importMinFree);
+            auto svc = WorkspaceService::create(guard, a.get("title", mainSrc.title.empty() ? std::string("Imported song") : mainSrc.title));
             if (!svc.ok()) {
                 failure = svc.error();
             } else {
@@ -842,17 +943,26 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
 
     OpenedWorkspace opened;  // declared first: the store closes before the lock is released
     std::shared_ptr<WorkspaceStore> store;
+    std::unique_ptr<HealthGuardedStore> guard;
+    WorkspaceStore* target = nullptr;
     if (isWriteCommand(name)) {
         auto o = openForWrite(dir);
         if (!o.ok()) return refuse(c, o.error());
         opened = std::move(o).take();
         store = opened.store;
+        // MG-335: every write goes through the health guard (integrity checked at open, free space before each write).
+        auto g = guardedStore(*opened.store, dir, a);
+        if (!g.ok()) return refuse(c, g.error(), kExitUsage);
+        guard = std::move(g).take();
+        if (auto refusal = guard->recheck(guardIntegrity(*opened.store)); !refusal.ok()) return refuse(c, refusal.error());
+        target = guard.get();
     } else {
         auto o = openReadOnly(dir);
         if (!o.ok()) return refuse(c, o.error());
         store = std::shared_ptr<WorkspaceStore>(std::move(o).take());
+        target = store.get();
     }
-    auto svc = WorkspaceService::open(*store);
+    auto svc = WorkspaceService::open(*target);
     if (!svc.ok()) return refuse(c, svc.error());
     const Json response = executeCommand(svc.value(), req.value(), hostActor(Host::Cli));
     c.out << response.dump(1) << "\n";
@@ -876,6 +986,8 @@ int exitCodeFor(const std::string& code) {
     if (code == "ws.cli.export") return kExitExport;
     if (code == "ws.import.format" || code == "ws.import.none") return kExitUsage;
     if (code == "ws.import.plan" || code == "ws.import.journal") return kExitValidation;
+    if (code == "ws.health.corrupt" || code == "ws.health.integrity_unknown") return kExitValidation;
+    if (code == "ws.health.low_space" || code == "ws.health.save_failed" || code == "ws.health.read_only") return kExitRefused;
     return kExitIo;
 }
 
@@ -901,6 +1013,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "command") return cmdCommand(c, a, in);
         if (sub == "import") return cmdImport(c, a);
         if (sub == "library") return cmdLibrary(c, args);
+        if (sub == "health") return cmdHealth(c, a);
     } catch (const std::exception& e) {
         return refuse(c, {"ws.cli.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written"}, kExitIo);
     }

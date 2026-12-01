@@ -3025,6 +3025,28 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-334: library entries are keyed by workspace identity, moved workspaces are resolved by identity under the indexed folders (default depth 4), several locations of one identity are reported ambiguous rather than chosen, and a remembered location now holding another identity is rejected.
 - Informs: MG-334
 
+**S594** Microsoft (living document (updated 2025)). *GetDiskFreeSpaceExW function (fileapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getdiskfreespaceexw>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-335 research)).
+
+- Claim (Parameters (lpFreeBytesAvailableToCaller, lpTotalNumberOfFreeBytes); Remarks): The function reports the volume's total free bytes and, separately, the free bytes available to the user of the calling thread; with per-user quotas the latter can be smaller; any directory on the volume may be passed.
+- Limitations / opposing findings: Describes the Win32 call; the implementation uses std::filesystem::space, whose 'available' field is the caller's available space on this platform; values can change between check and write.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Refusing saves below a margin of user-available space prevents disk-full failures in the middle of a commit in common cases.
+- Alternatives: Total free bytes (rejected: ignores quotas); no pre-check (rejected: only reacts after a failure).
+- Test: tests/core_standalone/workspace_health_check.cpp; tests/workspace_qt/test_ws_cli.cpp healthReportAndGuardedWrites
+- Decision: MG-335: the save margin (default 64 MiB) is compared with the space available to the user, checked before every write; unknown space is reported but does not refuse saving.
+- Informs: MG-335
+
+**S595** SQLite project (D. R. Hipp et al.) (living document). *PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements)*. sqlite.org. No DOI; <https://www.sqlite.org/pragma.html#pragma_integrity_check>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-335 research); integrity_check and quick_check sections read.).
+
+- Claim (PRAGMA integrity_check; PRAGMA quick_check): integrity_check scans the database for out-of-order or malformed records, missing pages, missing or extra index entries, UNIQUE/CHECK/NOT NULL violations, freelist problems and unused or doubly used pages, returning 'ok' or one row per problem (default limit 100); it does not find foreign-key violations (foreign_key_check does); quick_check is faster but skips UNIQUE and index-content checks.
+- Limitations / opposing findings: A check reports damage it can see; it cannot prove the absence of all corruption, and it does not repair.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Refusing writes to a database that fails its integrity check avoids making damage worse while keeping intact history readable.
+- Alternatives: quick_check before every save (rejected: skips index checks and costs O(N) per save); no check (rejected: writes into damaged files).
+- Test: tests/workspace_qt/test_ws_cli.cpp healthReportAndGuardedWrites (damaged copy)
+- Decision: MG-335: writing commands run the full check (integrity_check, foreign_key_check and blob re-hash) when they open a workspace and refuse to write when it reports problems or cannot run; health reports the problems; nothing is repaired.
+- Informs: MG-335
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3263,6 +3285,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-332 | S590, S591 |
 | MG-333 | S592 |
 | MG-334 | S593 |
+| MG-335 | S594, S595 |
 
 ## Excluded candidates (not counted)
 
