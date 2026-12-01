@@ -23,7 +23,7 @@ QString joined(const std::vector<std::string>& v) {
 AgentHandoffPanel::AgentHandoffPanel(ws::WorkspaceService& song, orch::SessionService& sessions, QWidget* parent)
     : QWidget(parent), song_(&song), sessions_(&sessions) {
     setObjectName("agentHandoffPanel");
-    setAccessibleName(tr("Agent hand-offs"));
+    setAccessibleName(tr("Role hand-offs"));
     auto* root = new QVBoxLayout(this);
     table_ = new QTableWidget(0, 6, this);
     table_->setObjectName("agentHandoffTable");
@@ -49,7 +49,7 @@ AgentHandoffPanel::AgentHandoffPanel(ws::WorkspaceService& song, orch::SessionSe
     root->addWidget(text_, 1);
     status_ = new QLabel(this);
     status_->setObjectName("agentHandoffStatus");
-    status_->setAccessibleDescription(tr("Agent hand-off status"));
+    status_->setAccessibleDescription(tr("Role hand-off status"));
     status_->setWordWrap(true);
     root->addWidget(status_);
     connect(table_, &QTableWidget::currentCellChanged, this, [this](int row, int, int, int) { showDetail(row); });

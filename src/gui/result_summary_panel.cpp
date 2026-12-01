@@ -18,7 +18,7 @@ QString q(const std::string& s) { return QString::fromStdString(s); }
 ResultSummaryPanel::ResultSummaryPanel(ws::WorkspaceService& song, orch::SessionService& sessions, QWidget* parent)
     : QWidget(parent), song_(&song), sessions_(&sessions) {
     setObjectName("resultSummaryPanel");
-    setAccessibleName(tr("Agent result summaries"));
+    setAccessibleName(tr("Role result summaries"));
     auto* root = new QVBoxLayout(this);
     counts_ = new QLabel(this);
     counts_->setObjectName("resultSummaryCounts");
