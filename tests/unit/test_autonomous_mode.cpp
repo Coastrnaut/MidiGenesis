@@ -116,7 +116,8 @@ private slots:
         QCOMPARE(u.stopped, AutonomyStop::Calls);
         // One stop record, however often it was refused.
         int stops = 0;
-        for (const auto& e : r.store.read().take()->eventsFor(r.sid.str()).take())
+        const auto events = r.store.read().take()->eventsFor(r.sid.str()).take();
+        for (const auto& e : events)
             if (e.kind == kAutoStoppedEvent) ++stops;
         QCOMPARE(stops, 1);
         // Reopened services see the same counters and the same stop.
@@ -132,7 +133,8 @@ private slots:
         QVERIFY(r.request("form@song", 0, 7).ok());
         QCOMPARE(r.request("form@song", 0, 8).error().code, std::string("orch.auto.limit"));  // 5 of 5
         int perVersion[3] = {0, 0, 0};
-        for (const auto& e : r.store.read().take()->eventsFor(r.sid.str()).take())
+        const auto laterEvents = r.store.read().take()->eventsFor(r.sid.str()).take();
+        for (const auto& e : laterEvents)
             if (e.kind == kAutoStoppedEvent) ++perVersion[Json::parse(e.payload).take()["version"].asInt()];
         QCOMPARE(perVersion[1], 1);
         QCOMPARE(perVersion[2], 1);

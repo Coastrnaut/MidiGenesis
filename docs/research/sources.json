@@ -8630,7 +8630,8 @@
       "alternatives": "Auto-apply with undo (rejected: the canonical version would change before the person decided).",
       "test": "tests/unit/test_guided_mode.cpp (three-candidate scenario); tests/core_standalone/guided_mode_check.cpp",
       "informs": [
-        "MG-367"
+        "MG-367",
+        "MG-370"
       ]
     },
     {
@@ -8708,6 +8709,31 @@
       "test": "tests/unit/test_autonomous_mode.cpp; tests/core_standalone/autonomous_mode_check.cpp",
       "informs": [
         "MG-369"
+      ]
+    },
+    {
+      "id": "S684",
+      "category": "algorithmic",
+      "title": "Sagas",
+      "authors": "Hector Garcia-Molina, Kenneth Salem",
+      "year": "1987",
+      "venue": "Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data, pages 249-259",
+      "doi": "10.1145/38713.38742",
+      "url": "https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only fetch of a course-hosted copy on 2026-12-01 (MG-370 research); pages 249-250 (abstract, section 1 and the start of section 2) read; DOI confirmed by bibliographic records.",
+      "method": "Database systems paper proposing a transaction model; analytical, not an empirical study.",
+      "locator": "Abstract; section 1 Introduction (pages 249-250)",
+      "claim": "A long-lived transaction can be written as a sequence of transactions that commit individually and may interleave with others; the system guarantees that either all of them complete or compensating transactions amend a partial execution.",
+      "limitations": "Only the first two pages were read; compensation design and recovery details later in the paper are not relied on. MidiGenesis never compensates automatically; the person decides.",
+      "provenance_license": "Paper paraphrased; nothing copied; the PDF is not stored in the repository.",
+      "decision": "MG-370: a session is a sequence of individually committed task steps; pause waits for running steps to commit and resume continues forward from the committed state, never re-running completed steps or resending unknown requests.",
+      "design_hypothesis": "Committing per task and resuming forward avoids both lost work and duplicate work after a pause or crash.",
+      "alternatives": "Abort running steps on pause and redo them later (rejected: loses work and may duplicate charges).",
+      "test": "tests/unit/test_pause_resume.cpp; tests/workspace_qt/test_pause_resume_sqlite.cpp",
+      "informs": [
+        "MG-370"
       ]
     }
   ],
@@ -10578,6 +10604,12 @@
       "sources": [
         "S683",
         "S681"
+      ]
+    },
+    "MG-370": {
+      "sources": [
+        "S684",
+        "S680"
       ]
     }
   },
