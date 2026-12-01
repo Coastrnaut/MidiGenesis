@@ -28,3 +28,10 @@ target_link_libraries(next_action_check PRIVATE mg_core)
 mg_apply_flags(next_action_check)
 add_test(NAME core.next_action COMMAND next_action_check)
 set_tests_properties(core.next_action PROPERTIES PASS_REGULAR_EXPRESSION "next_action_check: OK" TIMEOUT 300)
+
+# MG-461: provider handoff (classification, structured context preview, consent and budget rechecked, nothing sent).
+add_executable(provider_handoff_check core_standalone/provider_handoff_check.cpp)
+target_link_libraries(provider_handoff_check PRIVATE mg_core)
+mg_apply_flags(provider_handoff_check)
+add_test(NAME core.provider_handoff COMMAND provider_handoff_check)
+set_tests_properties(core.provider_handoff PROPERTIES PASS_REGULAR_EXPRESSION "provider_handoff_check: OK" TIMEOUT 300)

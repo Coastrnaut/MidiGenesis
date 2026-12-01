@@ -11529,6 +11529,31 @@
       "informs": [
         "MG-460"
       ]
+    },
+    {
+      "id": "S823",
+      "category": "hci",
+      "title": "Confirmation Dialogs Can Prevent User Errors (If Not Overused)",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "2018 (last reviewed 2026-08-07)",
+      "venue": "nngroup.com article",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/confirmation-dialog/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-461 research)",
+      "claim": "Confirmation dialogs help only when reserved for consequential actions (irreversible, destroying work or costing money) and when they are specific: they name what will happen, label buttons with outcomes, avoid a default affirmative, and are backed by recovery where possible; overuse trains people to click through.",
+      "locator": "Article body (when to confirm; be specific; button labels; defaults; recovery)",
+      "method": "Practitioner guidance from usability research experience.",
+      "limitations": "General guidance; no study of AI provider handoffs or consent for data sharing; the consent prompt itself is MG-486.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Handing tasks to another provider can send song data elsewhere and cost money, so it is confirmed only at the moment it matters (consent for that provider when Hand off is pressed), preceded by a specific preview (which tasks move, which stay and why, the exact context, the budget), and nothing changes when consent is declined.",
+      "alternatives": "Ask for consent while browsing targets (rejected: early prompts are clicked through); no preview (rejected: the decision would not be specific).",
+      "test": "tests/gui/test_provider_handoff_dialog.cpp previewConsentApplyReopen (consent asked only on Hand off, declined changes nothing, preview lists moves and stays).",
+      "decision": "MG-461: specific preview first; consent check only on Hand off for provider targets; offline needs none; declining changes nothing.",
+      "informs": [
+        "MG-461"
+      ]
     }
   ],
   "feature_map": {
@@ -13810,6 +13835,11 @@
     "MG-460": {
       "sources": [
         "S822"
+      ]
+    },
+    "MG-461": {
+      "sources": [
+        "S823"
       ]
     }
   },
