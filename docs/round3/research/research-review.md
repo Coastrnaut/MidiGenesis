@@ -351,6 +351,7 @@ them to be non-empty.
 | S743 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-373 |
 | S744 | Event Sourcing | official page | 2026-12-01 | MG-374 |
 | S745 | Writing effective tools for agents - with agents | official page | 2026-12-01 | MG-375 |
+| S800 | git-log: show commit logs | official page | 2026-12-01 | MG-387 |
 
 ## URL equivalences
 
