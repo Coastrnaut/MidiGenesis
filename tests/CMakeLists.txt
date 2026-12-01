@@ -548,6 +548,13 @@ mg_apply_flags(pause_resume_check)
 add_test(NAME core.pause_resume COMMAND pause_resume_check)
 set_tests_properties(core.pause_resume PROPERTIES PASS_REGULAR_EXPRESSION "pause_resume_check: OK")
 
+# MG-371: Qt-free cancellation check (every preset incl. core-only).
+add_executable(cancellation_check core_standalone/cancellation_check.cpp)
+target_link_libraries(cancellation_check PRIVATE mg_core)
+mg_apply_flags(cancellation_check)
+add_test(NAME core.cancellation COMMAND cancellation_check)
+set_tests_properties(core.cancellation PROPERTIES PASS_REGULAR_EXPRESSION "cancellation_check: OK")
+
 # MG-367: Qt-free guided mode check (every preset incl. core-only).
 add_executable(guided_mode_check core_standalone/guided_mode_check.cpp)
 target_link_libraries(guided_mode_check PRIVATE mg_core)
@@ -645,6 +652,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-370: pause and resume on real files across close and reopen.
     mg_add_qtest(test_pause_resume_sqlite workspace_qt/test_pause_resume_sqlite.cpp)
     target_link_libraries(test_pause_resume_sqlite PRIVATE mg_workspace_qt)
+    # MG-371: cancellation on real files across close and reopen.
+    mg_add_qtest(test_cancellation_sqlite workspace_qt/test_cancellation_sqlite.cpp)
+    target_link_libraries(test_cancellation_sqlite PRIVATE mg_workspace_qt)
     # MG-367: guided-mode decisions and plan approval on real files across close and reopen.
     mg_add_qtest(test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
     target_link_libraries(test_guided_sqlite PRIVATE mg_workspace_qt)
