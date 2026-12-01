@@ -4414,6 +4414,93 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-401: Ctrl+K command palette (rebindable through the MG-527 editor) over the keyboard action map's window commands, music-term aliases, unavailable commands listed with reasons and never run.
 - Informs: MG-401
 
+**S760** The Qt Company (2026). *QSplitter Class (Qt 6)*. Qt 6 documentation, Qt Widgets module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qsplitter.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-402 research); Detailed Description, childrenCollapsible, setCollapsible, saveState/restoreState and Security Considerations read.).
+
+- Claim (Detailed Description (resizing between minimum size hint and maximum size; saving layouts); Properties: childrenCollapsible; setCollapsible(); setSizes(); Security Considerations (restoreState checks only format and version)): Splitter children resize between their minimum size hint and maximum size; collapsible children can be dragged to zero, and collapsibility can be set per child; saveState returns a versioned byte array and restoreState reports failure; restoreState validates only the outer format and version, so it should receive only state the same application saved.
+- Limitations / opposing findings: API reference, not a usability study; behaviour of the installed Qt 6 version is what the test exercises; saved state is a per-user view preference, never shared input.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: A resizable, persistent split lets the musician give the roll more room on a 720-pixel-high window without losing the strip or lanes.
+- Alternatives: Fixed heights (current: wastes room on small windows); one dock per lane (more window chrome).
+- Test: tests/gui/test_responsive_layout.cpp (editSplitter)
+- Decision: MG-402: the Edit page parts share one vertical splitter; the roll child is not collapsible and keeps a 640x300 minimum; the strip and lanes may collapse; sizes are saved per level and a failed restore keeps the default sizes.
+- Informs: MG-402
+
+**S761** Microsoft (2026). *Screen sizes and breakpoints for responsive design (Windows apps)*. Microsoft Learn, Windows apps design guidance (page dated 2026-07-13). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-402 research); Breakpoints and Effective pixels and scale factor read.).
+
+- Claim (Introduction (design for the app window, not the screen); Breakpoints table (large class from 1008 effective pixels, PC window sizes 1366x768 and 1920x1080); Effective pixels and scale factor (scaling plateaus 100% to 400%)): Design for a few width classes of the app window rather than for every screen; sizes are in effective pixels that the system scales by plateaus such as 100%, 150% and 200%, so a layout defined in effective pixels holds at every scale.
+- Limitations / opposing findings: Written for XAML apps; Qt Widgets uses logical pixels with the toolkit scale factor, which the tests use as the equivalent; the 1280x720 floor is a project choice, not from the source.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Defining the guarantee in logical window size covers 1280x720 at 100%, 1920x1080 at 150% and 2560x1440 at 200% with one test.
+- Alternatives: A hard 1280x720 minimum window size (rejected: prevents snapping the window to half of a 1920-wide screen); per-scale layouts.
+- Test: tests/gui/test_responsive_layout.cpp (criticalControlsAt1280x720 at QT_SCALE_FACTOR 1, 1.5 and 2)
+- Decision: MG-402: the shell guarantees its critical controls at 1280x720 logical pixels at 100/150/200% scale; smaller windows fold panel areas (bottom, right, left) instead of clipping; no fixed minimum window size.
+- Informs: MG-402
+
+**S762** Microsoft (2026). *Icons in Windows apps*. Microsoft Learn, Windows apps development guidance (page dated 2026-09-19). No DOI; <https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/icons>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-403 research); Know when to use icons, Use the right type of icon, PathIcon and BitmapIcon/ImageIcon read.).
+
+- Claim (Know when to use icons (only when the meaning is clear and the shape simple at small sizes); Use the right type of icon (vector shapes stay sharp; bitmaps blur when scaled); BitmapIcon (monochrome icons drawn in the foreground colour follow visual states); examples pairing an icon with a text label): Use icons only where their meaning is clear and simple at small sizes; prefer vector icons, which stay sharp at any size and resolution, over bitmaps; monochrome icons drawn in the foreground colour follow the control's state and theme, while full-colour images do not; icons can be combined with a text label.
+- Limitations / opposing findings: Written for WinUI/XAML; the shell is Qt Widgets, so the guidance is applied by analogy (QPainter vector drawing in the palette colour); the guidance gives no measurable recognition target.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied. The shell uses the project's own MG-312 icon drawings, not Segoe Fluent Icons or any other icon font.
+- Design hypothesis: Vector monochrome icons in the theme's text colour stay sharp at 100-200% and keep the contrast of the text they accompany in light, dark and high-contrast themes.
+- Alternatives: Segoe Fluent Icons font (rejected: a system font outside the project's original artwork, absent on Windows 10 20H2 and earlier); PNG sets per scale (rejected: blur, three files per icon); Qt SVG module (rejected: extra runtime module; the icons use a tiny SVG subset).
+- Test: tests/core_standalone/shell_icons_check.cpp; tests/gui/test_theme_tokens.cpp
+- Decision: MG-403: the 16 original MG-312 icons are drawn as vectors in the control's current palette colour at any scale (no image files, no icon font); every icon sits next to its text or spoken name, never alone.
+- Informs: MG-403
+
+**S763** The Qt Company (2026). *QIconEngine Class (Qt 6)*. Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qiconengine.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-403 research); Detailed Description, paint(), pixmap() and scaledPixmap() read.).
+
+- Claim (Detailed Description; Member Function Documentation: paint() (pure virtual), pixmap() (default calls paint), scaledPixmap() (scale is usually the device pixel ratio; size in device-independent pixels)): A QIcon is drawn by its engine; a custom engine implements paint() and can provide pixmaps per size, mode, state and scale, where the scale is normally the display's device pixel ratio and sizes are device-independent.
+- Limitations / opposing findings: API reference only; the engine cannot see the widget it is drawn for, so a theme change re-creates icons with the new colour.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Painting at the device pixel ratio keeps icons sharp at 150% and 200% without per-scale assets.
+- Alternatives: Fixed 16 px pixmaps scaled by Qt (blurry at 150%); QSvgRenderer (extra module).
+- Test: tests/gui/test_theme_tokens.cpp (icons at three toolkit scales)
+- Decision: MG-403: a small icon engine paints each semantic icon from its parsed vector shapes at the requested size and device pixel ratio, in the colour of the current theme (disabled state uses the disabled text colour).
+- Informs: MG-403
+
+**S764** SQLite project (2026). *UPSERT (SQLite SQL language)*. SQLite documentation, SQL As Understood By SQLite. No DOI; <https://www.sqlite.org/lang_upsert.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-404 research); sections 2 Description, 2.1 Examples, 3 Limitations and 4 History read.).
+
+- Claim (2 Description (ON CONFLICT DO UPDATE, excluded. qualifier, uniqueness constraints only); 3 Limitations (DO UPDATE uses ABORT); 4 History (3.24.0, 2018-06-04)): An INSERT with ON CONFLICT(target) DO UPDATE SET col = excluded.col updates the existing row when a uniqueness or primary-key constraint would fail; it applies to uniqueness constraints only, and any violation inside the update aborts the whole statement.
+- Limitations / opposing findings: Reference documentation; the project's own CHECK constraints (value at most 4096 bytes) still apply and abort the statement, which the service turns into an error.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: A single-row upsert keeps view saving cheap and idempotent and cannot touch the song history.
+- Alternatives: DELETE then INSERT (two statements); a view revision in the history (rejected: fills the history with view noise and changes the head).
+- Test: tests/core_standalone/shell_view_session_check.cpp; tests/gui/test_session_view_restore.cpp
+- Decision: MG-404: one view preference row per (scope, key) is written with a single UPSERT on the view_preferences primary key inside a write transaction; no revision, event or decision row is written.
+- Informs: MG-404
+
+**S765** Microsoft (2026). *Store and retrieve settings and other app data (Windows apps)*. Microsoft Learn, Windows apps development guidance (page dated 2026-04-08). No DOI; <https://learn.microsoft.com/en-us/windows/apps/develop/data/store-and-retrieve-app-data>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-404 research); introduction (app data vs user data), Settings, Local app data and Versioning your app data read.).
+
+- Claim (Introduction (app data: runtime state, settings, preferences; user data: documents the user values); Settings (store user preferences and application state); Local app data; Versioning your app data): Runtime state and user preferences are app data, distinct from user data such as documents; app data should not hold anything the user would see as irreplaceable, and its format should carry a version so a later app can migrate or ignore it.
+- Limitations / opposing findings: Written for packaged apps and their ApplicationData API; the studio is unpackaged and uses QSettings and the workspace's view_preferences table instead; the guidance is applied by analogy.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping view state out of the song keeps the music revision unchanged by any view change and lets a damaged view be discarded safely.
+- Alternatives: Saving the view inside the song file or revision (rejected: changes the music revision and the history on every scroll).
+- Test: tests/core_standalone/shell_view_session_check.cpp (version, damaged text, no revision)
+- Decision: MG-404: the view session is a versioned view preference, never part of a revision, the score, the history or an export of the music; a value of another version is ignored, and losing it never loses music.
+- Informs: MG-404
+
+**S766** Microsoft (2018). *Positioning Objects on Multiple Display Monitors (Win32 apps)*. Microsoft Learn, Win32 GDI guidance (page dated 2018-05-31, updated 2025-03-11). No DOI; <https://learn.microsoft.com/en-us/windows/win32/gdi/positioning-objects-on-multiple-display-monitors>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-405 research); the monitor table and the paragraphs on positioning and saving window placement read.).
+
+- Claim (Monitor table (a new window goes on the monitor holding its largest part); 'To position an object on a multiple monitor system'; paragraph on saving and restoring window placement (check that the position is still valid; the primary monitor when the monitor is gone); use the monitor's work area): A window belongs on one monitor, chosen as the one containing its largest part; a saved window position must be checked before reuse because the monitor may have moved or been removed, in which case the primary monitor is used; positions should use the monitor's work area rather than the virtual screen.
+- Limitations / opposing findings: Win32-level guidance; the studio uses Qt screens (available geometry) in logical pixels; real multi-monitor runs are owner-pending.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Checking the title strip against current work areas guarantees a reopened window can always be grabbed and moved, even after a monitor is unplugged.
+- Alternatives: Trusting the saved geometry (window can open invisible on a removed monitor); always centring on the primary monitor (loses the second-monitor setup).
+- Test: tests/core_standalone/shell_aux_windows_check.cpp (placement table)
+- Decision: MG-405: an auxiliary window reopens at its saved rectangle only while a usable part of its title strip lies on a current monitor's work area; otherwise it moves onto the monitor it overlaps most, or the primary one, keeping its size but shrunk to fit.
+- Informs: MG-405
+
+**S767** The Qt Company (2026). *QScreen Class (Qt 6)*. Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qscreen.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-405 research); Properties (geometry, availableGeometry, virtualGeometry) and Detailed Description read.).
+
+- Claim (Properties: geometry, availableGeometry (excludes task bar and system menus), virtualGeometry; virtualSiblings(); virtualSiblingAt()): Each screen reports its full geometry and its available geometry, which excludes areas reserved by the window manager such as the task bar; screens sharing a virtual desktop use one coordinate system so windows can move between them.
+- Limitations / opposing findings: On X11 the available geometry is only accurate on single-monitor systems (not relevant on Windows); the documentation does not cover hot-plug signals (QGuiApplication).
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Using available geometry keeps reopened windows clear of the task bar on every monitor.
+- Alternatives: Full screen geometry (a title strip could land under the task bar).
+- Test: tests/gui/test_aux_windows.cpp (placement on the offscreen screens)
+- Decision: MG-405: the placement rule receives every screen's available geometry (primary first) in the shared virtual-desktop coordinates.
+- Informs: MG-405
 ### Round 3 backup, restore and disk fault sources (MG-347..MG-351)
 
 **S700** SQLite developers (Hipp et al.) (living document). *VACUUM (SQLite SQL language reference): VACUUM with an INTO clause*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lang_vacuum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
@@ -4910,6 +4997,27 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)
 - Decision: MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.
 - Informs: MG-355
+**S768** The Qt Company (2026). *QSettings Class (Qt 6)*. Qt 6 documentation, Qt Core module. No DOI; <https://doc.qt.io/qt-6/qsettings.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-406 research); Detailed Description (platform storage, key syntax, groups, fallback mechanism) and value() read.).
+
+- Claim (Detailed Description: Platform-Specific Notes (Windows registry or INI under the user profile); Key Syntax (slash-separated keys, groups as prefixes); Fallback Mechanism (user application, user organisation, system application, system organisation; only the first is written); value(key, defaultValue)): Per-user settings live in one store per organisation and application, keys are slash-separated paths grouped by prefix, a missing key yields the caller's default, and lookups fall back through user and system locations while writes go to the user's application location only.
+- Limitations / opposing findings: Describes storage, not migration between application versions; the studio uses an explicit settings file in tests.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: One store with shared keys cannot drift between shells, and absent keys never break startup.
+- Alternatives: Copying classic settings into a Studio 2.0 group at first start (two copies drift apart).
+- Test: tests/core_standalone/shell_integration_check.cpp (preference table); tests/gui/test_shell_parity.cpp (carry-over both ways)
+- Decision: MG-406: both shells read the same per-user keys (key overrides, theme choice, reduced motion, follow playhead, MIDI devices, export assistant, window geometry) instead of copying them; keys written by older builds fall back to defaults; a prefix table classifies every key group as shared or per shell.
+- Informs: MG-406
+
+**S769** The Qt Company (2026). *QMainWindow Class (Qt 6)*. Qt 6 documentation, Qt Widgets module. No DOI; <https://doc.qt.io/qt-6/qmainwindow.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-406 research); saveState(), restoreState() and restoreDockWidget() read.).
+
+- Claim (saveState(int version): tool bars and dock widgets identified by objectName; restoreState(state, version): returns false and leaves the window unchanged on a version mismatch; only pass trusted data; restoreDockWidget()): A saved main-window state identifies tool bars and docks by object name and carries a version number; restoring with a different version leaves the window unchanged, and the data should only come from a previous save.
+- Limitations / opposing findings: The page does not say what happens to saved docks that no longer exist; the shells' different panel sets are therefore kept apart rather than relying on restore behaviour.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Separate keys per panel set make switching shells in either direction harmless.
+- Alternatives: One shared key (Studio 2.0 would show consolidated classic docks or hide its own).
+- Test: tests/gui/test_shell_parity.cpp (arrangement per shell)
+- Decision: MG-406: the classic studio keeps its arrangement under window/state and Studio 2.0 under window/studio2/state (in addition to its per-workspace layouts), so switching shells never applies one panel set's arrangement to the other.
+- Informs: MG-406
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -5272,6 +5380,76 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.
 - Informs: MG-496
 
+### Round 3 plan editing source (MG-452)
+
+**S810** Page Laubheimer, Nielsen Norman Group (2015). *Preventing User Errors: Avoiding Conscious Mistakes*. nngroup.com. No DOI; <https://www.nngroup.com/articles/user-mistakes/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-452 research))
+
+- Claim (Preview Results; Warn Before Errors Are Made; Support Undo; Confirm Before Destructive Actions): Mistakes come from a wrong mental model of the system; the article recommends previewing the result of wide-scope or slow actions before committing, warning while input is entered rather than after submission, supporting undo so people can experiment, and using confirmations sparingly because frequent prompts are dismissed habitually.
+- Method: Practitioner usability guidance from a research consultancy; no new study reported.
+- Limitations / opposing findings: General interface guidance, not specific to music software or AI planning; no quantitative effect sizes.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Starting a task graph is a wide-scope action (it plans every task and may lead to paid work), so people make fewer mistakes when they can validate and preview the exact plan, see problems by field while editing, and keep the old plan when trying an alternative.
+- Alternatives: Start immediately and rely on rejecting the plan afterwards (kept as the existing guided flow, but costlier); a confirmation dialog only (rejected: habitual dismissal).
+- Test: tests/core_standalone/plan_editing_check.cpp (preview oracle, stored nothing); tests/gui/test_plan_editor_panel.cpp (problems by field, typing stores nothing)
+- Decision: MG-452: the plan editor validates and previews the exact task graph without storing anything, lists problems as text by field, keeps every revision, rejection and alternative, and only an explicit Start creates the session.
+- Informs: MG-452
+
+### Round 3 region instruction source (MG-453)
+
+**S811** Ableton AG (2024 (living manual, version 12)). *Ableton Live 12 Reference Manual: MIDI Tools*. ableton.com. No DOI; <https://www.ableton.com/en/live-manual/12/midi-tools/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-453 research))
+
+- Claim (11.1 Using MIDI Tools; 11.2 Transformation Tools; 11.3 Generative Tools): Transformation tools act on the selected notes, otherwise on the time selection, otherwise on the clip loop, and replace the notes they act on; generative tools fill the time selection (or the clip loop); with Auto Apply off, parameters can be adjusted before pressing Apply, and note changes can be undone.
+- Method: Vendor documentation read for interaction conventions; no product testing.
+- Limitations / opposing findings: Describes one product's behaviour, not a usability evaluation; the manual's overview and section text differ on whether generated notes always replace existing ones.
+- Provenance / licence: Ableton documentation paraphrased; no text, artwork or UI copied.
+- Design hypothesis: A region instruction is predictable when it uses the same precedence musicians know from note tools: chosen notes first (only they may be changed), otherwise the chosen bars and tracks; showing the scope before anything is applied plays the role of Auto Apply off.
+- Alternatives: Whole-track scope only (rejected: unrelated edits); chosen notes only (rejected: cannot add notes in the region).
+- Test: tests/core_standalone/region_instructions_check.cpp (scope oracle, patch matrix); tests/gui/test_region_instruction_panel.cpp
+- Decision: MG-453: an instruction covers chosen notes (modify/remove only those) or every note starting in the chosen bars and tracks; additions stay inside the bars and tracks; the exact scope and payload are shown before anything could be sent.
+- Informs: MG-453
+
+### Round 3 approval inbox source (MG-454)
+
+**S812** GitHub, Inc. (2026 (living documentation)). *Reviewing proposed changes in a pull request (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-454 research))
+
+- Claim (About reviewing pull requests; Starting a review; Marking a file as viewed; Submitting your review): Reviewers examine each changed file in a diff view, may comment on lines, mark files as viewed, and finish by submitting a review that comments, approves or requests changes; the submitted review is published with its status, and authors cannot approve their own pull requests.
+- Method: Vendor documentation of a code review workflow; no usability study.
+- Limitations / opposing findings: Software code review, not music; describes one platform's conventions.
+- Provenance / licence: GitHub documentation paraphrased; nothing copied.
+- Design hypothesis: A single queue of proposed changes, each reviewed against its exact differences and closed by a recorded approve or reject decision that the proposer cannot make, gives the person the same control over AI proposals.
+- Alternatives: Separate pending lists per composition mode (rejected: scattered); approving whole sessions at once (rejected: hides individual changes).
+- Test: tests/core_standalone/approval_inbox_check.cpp; tests/gui/test_approval_inbox_panel.cpp
+- Decision: MG-454: one inbox of waiting plans, candidates and milestones, each with its exact change summary and comparison; approve and reject are recorded person-only decisions; agents can never decide.
+- Informs: MG-454
+
+### Round 3 proposal detail source (MG-455)
+
+**S813** Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman (2023). *Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting*. NeurIPS 2023 (arXiv:2305.04388). No DOI; <https://arxiv.org/abs/2305.04388>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-455 research))
+
+- Claim (Abstract): Chain-of-thought explanations can be plausible yet systematically misrepresent the true reason for a model's prediction: biasing features added to inputs (for example, reordering few-shot answer options) heavily influence explanations without being mentioned, and models rationalize biased answers; accuracy fell by up to 36% on BIG-Bench Hard tasks in the reported setting.
+- Method: Controlled experiments with biased few-shot prompts on 13 BIG-Bench Hard tasks and a social-bias task (GPT-3.5, Claude 1.0).
+- Limitations / opposing findings: Older models and specific biasing setups; read at abstract level only; says nothing about music.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Showing a model's stated summary as its reasoning would overclaim; labelling it as the result's own statement and placing it beside verifiable evidence (exact changes, measures, recorded provenance) keeps the person's judgement grounded in what actually changed.
+- Alternatives: Present the text as the model's reasoning (rejected: may be unfaithful); hide all model text (rejected: loses useful bar-linked findings).
+- Test: tests/core_standalone/proposal_detail_check.cpp (heading, disclaimer, absence of reasoning claims); tests/gui/test_proposal_detail_panel.cpp
+- Decision: MG-455: the detail shows a validated summary under 'Summary supplied with the result' with a disclaimer that it is not the model's internal reasoning, never reads transcripts, and always shows the exact changes and recorded provenance.
+- Informs: MG-455
+
+### Round 3 inline correction source (MG-456)
+
+**S814** Luc Moreau, Paolo Missier (editors), W3C (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-456 research))
+
+- Claim (Section 5.2.1 Derivation (wasDerivedFrom); Section 5.2.2 Revision (wasRevisionOf)): A derivation is a transformation of an entity into another, an update resulting in a new entity, or the construction of a new entity from a pre-existing one; a revision is a derivation whose resulting entity is a revised version of some original and should contain substantial content from it.
+- Method: Standards document (provenance data model).
+- Limitations / opposing findings: A generic provenance model; it prescribes no storage format or music semantics.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Treating a correction as a new entity revised from the original, with an explicit parent -> child link and the request that caused it, preserves the original and makes the history followable.
+- Alternatives: Update the candidate in place (rejected: loses the original and breaks approval of it); copy without a link (rejected: no lineage).
+- Test: tests/core_standalone/inline_correction_check.cpp (parent byte-identical, one lineage link, lineage chain); tests/gui/test_inline_correction_panel.cpp
+- Decision: MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.
+- Informs: MG-456
+
 **S830** People + AI Research (PAIR), Google (undated (living guidebook)). *People + AI Guidebook: Errors + Graceful Failure*. pair.withgoogle.com. No DOI; <https://pair.withgoogle.com/chapter/errors-failing/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-462 research))
 
 - Claim (Provide paths forward from failure; Return control to the user; Categorize user-perceived errors): When an AI system fails, provide paths forward; often the easiest is to return control to the person, with the situational awareness, next steps and instructions needed for the handoff; error messages should explain the specific limitation while inviting the person to continue.
@@ -5437,6 +5615,10 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-532 | S391, S427 |
 | MG-533 | S692, S389, S395 |
 | MG-534 | S693, S694, S428, S424 |
+| MG-402 | S760, S761 |
+| MG-403 | S762, S763 |
+| MG-404 | S764, S765 |
+| MG-405 | S766, S767 |
 | MG-530 | S710, S711 |
 | MG-535 | S712 |
 | MG-536 | S713 |
@@ -5454,6 +5636,12 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-354 | S772, S773, S771 |
 | MG-355 | S774, S454 |
 | MG-356 | S459 |
+| MG-406 | S768, S769 |
+| MG-452 | S810 (reused: S310, S680) |
+| MG-453 | S811 (reused: S560) |
+| MG-454 | S812 (reused: S310) |
+| MG-455 | S813 (reused: S310) |
+| MG-456 | S814 (reused: S811) |
 
 ## Excluded candidates (not counted)
 
