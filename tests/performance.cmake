@@ -32,6 +32,14 @@ if(Python3_EXECUTABLE)
              COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/interaction_latency_check.py"
                      "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-545/latency.json" --record)
     set_tests_properties(perf.interaction_latency_record PROPERTIES PASS_REGULAR_EXPRESSION "interaction_latency_check: OK rows=15" TIMEOUT 120)
+    # MG-546: workspace-scale report checker (fixtures) and the recorded native report of this host.
+    add_test(NAME perf.workspace_scale_checker
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_scale_check.py" --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf")
+    set_tests_properties(perf.workspace_scale_checker PROPERTIES PASS_REGULAR_EXPRESSION "workspace_scale_check: selftest OK cases=10" TIMEOUT 120)
+    add_test(NAME perf.workspace_scale_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_scale_check.py"
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-546/scale.json" --record)
+    set_tests_properties(perf.workspace_scale_record PROPERTIES PASS_REGULAR_EXPRESSION "workspace_scale_check: OK sizes=2 plans=[0-9]+" TIMEOUT 120)
 endif()
 
 # MG-543: stress-case catalogue (Qt-free, every preset): counts, recorded fingerprints, bounds, SMF re-import.
@@ -98,5 +106,19 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
         set_tests_properties(perf.interaction_latency_smoke PROPERTIES PASS_REGULAR_EXPRESSION "interaction_latency smoke: OK" TIMEOUT 900
             RUN_SERIAL TRUE
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+    # MG-546: workspace database scale (Qt Core + Qt Sql through mg_workspace_qt); smoke with 60/120 versions.
+    add_executable(workspace_scale_bench tools/workspace_scale_bench.cpp)
+    target_link_libraries(workspace_scale_bench PRIVATE mg_workspace_qt mg_core Qt6::Sql psapi)
+    target_compile_definitions(workspace_scale_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
+    mg_apply_flags(workspace_scale_bench)
+    if(Python3_EXECUTABLE)
+        add_test(NAME perf.workspace_scale_smoke
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:workspace_scale_bench>"
+                         "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/workspace_scale_smoke_$<CONFIG>.json"
+                         "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/workspace_scale_check.py"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/workspace_scale_smoke.cmake")
+        set_tests_properties(perf.workspace_scale_smoke PROPERTIES PASS_REGULAR_EXPRESSION "workspace_scale smoke: OK" TIMEOUT 900
+            RUN_SERIAL TRUE ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 endif()

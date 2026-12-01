@@ -4087,6 +4087,30 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-545: interaction_latency_bench delivers QMouseEvents with sendEvent and ends each sample with QWidget::repaint.
 - Informs: MG-545
 
+**S758** SQLite project (living document). *EXPLAIN QUERY PLAN*. sqlite.org documentation. DOI none; <https://www.sqlite.org/eqp.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-546 research); table and index lookups, temporary sorting and the format caveat were read.)
+
+- Claim (Sections on table and index scans, temporary sorting B-trees; introductory caveat): EXPLAIN QUERY PLAN reports one line per table access: SCAN visits all rows (possibly in index order), SEARCH visits a subset through an index or the rowid; USING INDEX / USING COVERING INDEX name the index; USE TEMP B-TREE FOR ORDER BY means the rows are sorted in a temporary b-tree, which an index can often avoid. The output format is for interactive analysis and has changed between versions.
+- Method: Engine documentation.
+- Limitations / opposing findings: Format not a stable interface (changed in 3.24.0 and 3.36.0); the check therefore records the SQLite version and tolerates wording; a plan shows access paths, not times.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A statement whose plan searches an index (no full SCAN of a growing table, no temporary sort of it) keeps its cost bounded by the rows it returns as history grows; the plan is the engine's own evidence.
+- Alternatives: Time lookups at two sizes only (cannot tell an index from a fast scan at small sizes); read the schema by hand (misses the planner's actual choice).
+- Test: perf.workspace_scale_smoke and perf.workspace_scale_record (every profiled statement indexed); test_workspace_schema.py test_migration_0007_history_indexes
+- Decision: MG-546: workspace_scale_bench records EXPLAIN QUERY PLAN for the store's growing-table statements; scans and sorts found on schema 6 are fixed by migration 0007.
+- Informs: MG-546
+
+**S759** SQLite project (living document). *The SQLite Query Optimizer Overview*. sqlite.org documentation. DOI none; <https://www.sqlite.org/optoverview.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-546 research); sections 2, 2.1, 10 and 10.1 were read.)
+
+- Claim (Section 2 (WHERE clause analysis), 2.1 (index term usage examples), 10 (ORDER BY optimizations), 10.1 (partial ORDER BY via index)): Index columns are usable for WHERE terms as a left-most prefix constrained by equality (the right-most usable column may carry an inequality); the planner can satisfy ORDER BY from an index to avoid sorting and weighs that against other uses of indexes.
+- Method: Engine documentation.
+- Limitations / opposing findings: Describes the planner in general; whether a given statement uses a given index is confirmed only by its plan (S758).
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Indexing the equality column first and the ORDER BY column second (rowid is implied in every index) lets the planner both find and order the rows from the index, removing the scan and the temporary sort.
+- Alternatives: Rewrite the queries (changes store code paths in several places); cache results in memory (unbounded growth, stale reads).
+- Test: test_workspace_schema.py test_migration_0007_history_indexes (plans use the new indexes, no TEMP B-TREE)
+- Decision: MG-546: migration 0007 adds checkpoints(branch_id, created_at), events(kind), proposals(status) and decisions(created_at).
+- Informs: MG-546
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
