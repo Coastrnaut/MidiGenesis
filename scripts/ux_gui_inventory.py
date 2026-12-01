@@ -29,6 +29,7 @@ HELPERS = [
     ("provider_studio.cpp", "named", 1, "control"),
     ("mgl_editor.cpp", "button", 1, "control"),
     ("panels.cpp", "spin", 0, "control"),
+    ("studio_shell.cpp", "shellAction", 1, "action"),  # MG-393 Studio 2.0 shell menu commands
 ]
 # Non-literal setObjectName sites that are helper bodies (or a documented dynamic family).
 KNOWN_DYNAMIC = {
@@ -45,6 +46,7 @@ KNOWN_DYNAMIC = {
     ("mgl_editor.cpp", "b->setObjectName(name);"),
     ("panels.cpp", "sb->setObjectName(name);"),
     ("provider_studio.cpp", "w->setObjectName(objectName);"),
+    ("studio_shell.cpp", "a->setObjectName(QString::fromLatin1(name));"),  # MG-393 shellAction() helper body
 }
 # Dynamic families: one map row with a trailing '*' covers every generated name.
 DYNAMIC_FAMILIES = {"generatorParam_*": "generator_browser.cpp"}

@@ -173,10 +173,10 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `jobManager` | control | Jobs dock content | Global | Both | Header task status > task list | 1 |  |
 | `keyFilePath` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioKeyFilePath`; consolidate in the Provider studio (flag for MG-302/303) |
 | `keyFileStatus` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
-| `layeredPianoRoll` | control | Not yet placed (raster widget, MG-407) | Edit | Both | Edit workspace centre once the studio shell hosts it (MG-392..406); replaces `pianoRoll` after parity | 1 | MG-407 render contract only; not added to the main window yet |
+| `layeredPianoRoll` | control | Studio 2.0 shell, Edit workspace > Layered roll (MG-393); not in the classic window | Edit | Both | Edit tab (default editor); replaces `pianoRoll` after parity | 1 | MG-407 raster roll; classic window unchanged |
 | `overlapPickList` | control | Not yet placed (layered roll overlay, MG-415) | Edit | Both | Opens inside the layered roll when a press hits overlapping notes; keyboard Up/Down/Enter/Escape | 1 | Hosted with `layeredPianoRoll`; not in the main window yet |
 | `pianoKeyboardMenu` | control | Not yet placed (layered roll keyboard context menu, MG-416) | Edit | Both | Right-click or Shift+F10 on the layered roll keyboard (Edit view); middle-C label setting | 2 | Hosted with `layeredPianoRoll`; not in the main window yet |
-| `arrangementTimelineView` | control | Not yet placed (timeline view, MG-432..436) | Arrange | Both | Arrange workspace centre once the studio shell hosts it (MG-392..406) | 1 | Read-only arrangement view; not docked yet |
+| `arrangementTimelineView` | control | Studio 2.0 shell, Arrange workspace (MG-393); not in the classic window | Arrange | Both | Arrange tab or Ctrl+3 | 1 | Read-only arrangement view |
 | `timelineScrollBar` | control | Not yet placed (timeline view, MG-436) | Arrange | Both | Part of `arrangementTimelineView`; keyboard scroll and fit commands | 1 | Hosted with the timeline view |
 | `sectionEditPanel` | control | Not yet placed (section editing panel, MG-437) | Arrange | Both | Arrange workspace > Section editing once the studio shell hosts it (MG-392..406) | 2 | MG-437 Section editing panel; not docked yet |
 | `sectionEditSection` | control | Not yet placed (section editing panel, MG-437) | Arrange | Both | Arrange workspace > Section editing once the studio shell hosts it (MG-392..406) | 2 | MG-437 section choice; not docked yet |
@@ -406,6 +406,31 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `keymapClear` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 |  |
 | `keymapReset` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 |  |
 | `keymapStatus` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 2 | Text reason for every refusal |
+| `actionWorkspaceCompose` | action | View > Workspaces > Compose (Studio 2.0 shell, `--shell=studio2`) | Global | Both | Compose tab, Ctrl+1 or View menu > Workspaces | 1 | MG-393; switching changes only what is shown |
+| `actionWorkspaceEdit` | action | View > Workspaces > Edit (Studio 2.0 shell) | Global | Both | Edit tab, Ctrl+2 or View menu > Workspaces | 1 | MG-393 |
+| `actionWorkspaceArrange` | action | View > Workspaces > Arrange (Studio 2.0 shell) | Global | Both | Arrange tab, Ctrl+3 or View menu > Workspaces | 1 | MG-393 |
+| `actionWorkspaceAnalyze` | action | View > Workspaces > Analyze (Studio 2.0 shell) | Global | Both | Analyze tab, Ctrl+4 or View menu > Workspaces | 1 | MG-393 |
+| `actionWorkspaceHistory` | action | View > Workspaces > History (Studio 2.0 shell) | Global | Both | History tab, Ctrl+5 or View menu > Workspaces | 1 | MG-393 |
+| `studioShell` | control | Studio 2.0 shell central area (header above the workspace pages) | Global | Both | Always visible in the Studio 2.0 shell | 0 | MG-393 container |
+| `shellHeader` | control | Studio 2.0 shell header | Global | Both | Always visible in the Studio 2.0 shell; F6 reaches it | 0 | MG-393 workspace tabs (MG-396 adds the transport) |
+| `workspaceTabs` | control | Studio 2.0 shell header | Global | Both | Always visible; Tab to the bar, Left/Right switch | 0 | MG-393 Compose, Edit, Arrange, Analyze, History |
+| `workspacePages` | control | Studio 2.0 shell central area | Global | Both | Always visible; shows the current workspace | 0 | MG-393 |
+| `composePage` | control | Studio 2.0 shell, Compose workspace | Compose | Both | Compose tab or Ctrl+1 | 1 | MG-393 page; MG-394 Simple mode content |
+| `editPage` | control | Studio 2.0 shell, Edit workspace | Edit | Both | Edit tab or Ctrl+2 | 1 | MG-393 |
+| `editViews` | control | Studio 2.0 shell, Edit workspace | Edit | Both | Edit tab; Layered roll and Single-track roll tabs | 1 | MG-393 keeps the classic single-track roll and timeline |
+| `layeredRollArea` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab (default editor) | 1 | MG-393 hosts `layeredPianoRoll` with `pianoKeyboard` |
+| `arrangePage` | control | Studio 2.0 shell, Arrange workspace | Arrange | Both | Arrange tab or Ctrl+3 | 1 | MG-393 hosts `arrangementTimelineView` |
+| `analyzePage` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab or Ctrl+4 | 1 | MG-393 |
+| `analyzeSummary` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab | 1 | Song summary at the current revision |
+| `analyzeShowQuality` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab > Show quality | 2 | Opens the Quality panel |
+| `analyzeShowEvaluation` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab > Show evaluation | 2 | Opens the Evaluation panel |
+| `historyPage` | control | Studio 2.0 shell, History workspace | History | Both | History tab or Ctrl+5 | 1 | MG-393 |
+| `historyRevision` | control | Studio 2.0 shell, History workspace | History | Both | History tab | 1 | Current revision and where it is saved |
+| `historyUndo` | control | Studio 2.0 shell, History workspace | History | Both | History tab > Undo; also Ctrl+Z | 2 | Same command as Edit > Undo (dispatcher) |
+| `historyRedo` | control | Studio 2.0 shell, History workspace | History | Both | History tab > Redo; also Ctrl+Y | 2 | Same command as Edit > Redo (dispatcher) |
+| `historyList` | control | Studio 2.0 shell, History workspace | History | Both | History tab | 1 | Revisions shown this session; revision graph in later features |
+| `velocityLane` | control | Not yet placed (velocity lane under the layered roll, MG-423) | Edit | Professional | Edit workspace bottom lanes in the professional level (MG-395); View menu > Workspaces > Edit, level switch | 2 | Velocity bars of the roll's notes; one undo step per gesture |
+| `expressionLane` | control | Not yet placed (controller/expression lane under the layered roll, MG-424) | Edit | Professional | Edit workspace bottom lanes in the professional level (MG-395); View menu > Workspaces > Edit, level switch | 2 | Sustain, CC, pitch bend, pressure, articulation lanes |
 | `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
 | `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |

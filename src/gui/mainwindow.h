@@ -38,6 +38,8 @@ class QTimer;
 
 namespace mg::gui {
 
+class StudioShell;
+
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -52,6 +54,9 @@ public:
         std::shared_ptr<qt::CredentialStore> credentialStore;  // MG-172: empty = Windows Credential Manager
         QString credentialTarget;                               // MG-172: empty = MG-169 default target
         QString workspaceDir;  // MG-327 migration flag: attach the document to this song workspace folder (empty = legacy)
+        // MG-393 migration flag (autocreator.md section 7): "classic" (default, empty) keeps the classic studio;
+        // "studio2" builds the Studio 2.0 shell (workspace tabs and pages) around the same document, docks and actions.
+        QString shell;
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
@@ -102,6 +107,9 @@ public:
     // MG-392: the shared presentation model (revision-tagged song view, workspace/level view state) and the command
     // dispatcher every entry point uses. Undo and Redo run through it.
     ShellPresentation* presentation() { return presentation_; }
+    // MG-393: the Studio 2.0 shell when started with shell "studio2", else null (classic studio).
+    StudioShell* studioShell() { return shell_; }
+    QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }
     void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
     void togglePlayback();
     void stopPlayback();
@@ -194,6 +202,8 @@ private:
     KeyActionMap* keymap_ = nullptr;  // MG-527
     FocusNavigator* nav_ = nullptr;   // MG-528
     ShellPresentation* presentation_ = nullptr;  // MG-392
+    StudioShell* shell_ = nullptr;               // MG-393 (studio2 only)
+    friend class StudioShell;                    // the shell hosts the central editors and reads the options
     QString theme_ = "light";
     bool reducedMotion_ = false;
     std::function<bool()> recoveryDecider_;
