@@ -162,14 +162,43 @@ class _Tables:
                 ok = k.Process32NextW(snap, ctypes.byref(e))
         finally:
             k.CloseHandle(snap)
+        # Windows does not reparent orphans: an unrelated older process can carry a parent id that has since been
+        # reused for the watched program. A child is only accepted if it was created after its claimed parent.
+        created = {}
+
+        def ctime(p):
+            if p not in created:
+                created[p] = self._creation_time(p)
+            return created[p]
+
         found, grew = {root_pid}, True
         while grew:
             grew = False
             for pid, ppid in parent.items():
                 if ppid in found and pid not in found and pid != ppid:
+                    c, pc = ctime(pid), ctime(ppid)
+                    if c is not None and pc is not None and c < pc:
+                        continue  # stale parent id (older process): not a descendant
                     found.add(pid)
                     grew = True
         return found
+
+    def _creation_time(self, pid: int):
+        """Process creation time as a FILETIME integer, or None when the process cannot be opened."""
+        k = self.k32
+        k.OpenProcess.restype = wintypes.HANDLE
+        k.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        k.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+        h = k.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return None
+        try:
+            t = [wintypes.FILETIME() for _ in range(4)]
+            if not k.GetProcessTimes(h, *[ctypes.byref(x) for x in t]):
+                return None
+            return (t[0].dwHighDateTime << 32) | t[0].dwLowDateTime
+        finally:
+            k.CloseHandle(h)
 
 
 # ---------------------------------------------------------------- watcher

@@ -208,6 +208,14 @@ them to be non-empty.
 | S541 | Live 12 Reference Manual, 38 Computer Audio Resources and Strateg... | official page | 2026-11-30 | MG-518 |
 | S542 | QCache Class (Qt Core, Qt 6) | official page | 2026-11-30 | MG-518 |
 | S543 | Low Latency Audio (Windows drivers) | official page | 2026-11-30 | MG-519 |
+| S550 | Result and Error Codes | official page | 2026-11-30 | MG-337 |
+| S551 | FlushFileBuffers function (fileapi.h) | official page | 2026-11-30 | MG-337, MG-338 |
+| S552 | All File Systems Are Not Created Equal: On the Complexity of Craf... | abstract | 2026-11-30 | MG-337, MG-338 |
+| S553 | How SQLite Is Tested | official page | 2026-11-30 | MG-338, MG-339 |
+| S554 | TerminateProcess function (processthreadsapi.h) | official page | 2026-11-30 | MG-339, MG-340 |
+| S555 | QProcess Class (Qt 6) | official page | 2026-11-30 | MG-339, MG-340 |
+| S556 | The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempot... | official page | 2026-11-30 | MG-340, MG-341 |
+| S557 | Streaming messages (Claude API documentation) | official page | 2026-11-30 | MG-341 |
 | S560 | Live 12 Reference Manual: Editing MIDI, 10.1 The MIDI Note Editor... | official page | 2026-11-30 | MG-416 |
 | S561 | QKeyEvent Class (Qt 6): isAutoRepeat | official page | 2026-11-30 | MG-416 |
 | S562 | Live 12 Reference Manual: 6.10 Using the Editing Grid; Editing MI... | official page | 2026-11-30 | MG-417 |
@@ -222,15 +230,21 @@ them to be non-empty.
 | S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
 | S572 | MusicXML 4.0 Reference: the <harmony> element | official page | 2026-11-30 | MG-439 |
 | S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
-| S550 | Result and Error Codes | official page | 2026-11-30 | MG-337 |
-| S551 | FlushFileBuffers function (fileapi.h) | official page | 2026-11-30 | MG-337, MG-338 |
-| S552 | All File Systems Are Not Created Equal: On the Complexity of Cra... | abstract | 2026-11-30 | MG-337, MG-338 |
-| S553 | How SQLite Is Tested | official page | 2026-11-30 | MG-338, MG-339 |
-| S554 | TerminateProcess function (processthreadsapi.h) | official page | 2026-11-30 | MG-339, MG-340 |
-| S555 | QProcess Class (Qt 6) | official page | 2026-11-30 | MG-339, MG-340 |
-| S556 | The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempo... | official page | 2026-11-30 | MG-340, MG-341 |
-| S557 | Streaming messages (Claude API documentation) | official page | 2026-11-30 | MG-341 |
-| S640 | QTimer Class (Qt 6) | official page | 2026-11-30 | MG-342 |
+| S580 | Tool use with Claude (section: Pricing) | official page | 2026-11-30 | MG-361 |
+| S581 | Tool search tool | official page | 2026-11-30 | MG-361 |
+| S582 | Structured outputs (sections: JSON Schema limitations; Schema com... | official page | 2026-11-30 | MG-361 |
+| S583 | Strict tool use | official page | 2026-11-30 | MG-361 |
+| S584 | Tool Use (LM Studio OpenAI-compatible API) | official page | 2026-11-30 | MG-361 |
+| S585 | Model Context Protocol specification 2025-06-18: Server features ... | official page | 2026-11-30 | MG-361 |
+| S586 | Less is More: Optimizing Function Calling for LLM Execution on Ed... | abstract | 2026-11-30 | MG-361 |
+| S590 | MoveFileExW function (winbase.h) | official page | 2026-11-30 | MG-332 |
+| S591 | Write-Ahead Logging, section 5 Read-Only Databases | official page | 2026-11-30 | MG-332 |
+| S592 | RFC 6901 JavaScript Object Notation (JSON) Pointer | full text | 2026-11-30 | MG-333 |
+| S593 | Distributed Link Tracking and Object Identifiers | official page | 2026-11-30 | MG-334 |
+| S594 | GetDiskFreeSpaceExW function (fileapi.h) | official page | 2026-11-30 | MG-335 |
+| S595 | PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements) | official page | 2026-11-30 | MG-335 |
+| S596 | Technology Radar: Architectural fitness function | official page | 2026-11-30 | MG-336 |
+| S640 | QTimer Class (Qt 6) | official page | 2026-11-30 | MG-342, MG-343 |
 | S641 | What is AutoSave? (Microsoft 365 support) | official page | 2026-11-30 | MG-342 |
 | S642 | Help protect your files in case of a crash (Microsoft 365 support... | official page | 2026-11-30 | MG-343 |
 | S643 | QElapsedTimer Class (Qt 6) | official page | 2026-11-30 | MG-343 |

@@ -3202,6 +3202,84 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Default length = one grid step of the current division at the start position (snap on) or one beat (snap off); default velocity = the last velocity the musician set or used on the active track's notes (falls back to 100); Alt places and sizes without snapping.
 - Informs: MG-420
 
+### Round 3 workspace integration sources (MG-332..MG-336)
+
+**S590** Microsoft (living document (updated 2025)). *MoveFileExW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-332 research)).
+
+- Claim (Parameters, dwFlags table (MOVEFILE_REPLACE_EXISTING, MOVEFILE_COPY_ALLOWED, MOVEFILE_WRITE_THROUGH)): With the replace-existing flag, renaming onto an existing file name replaces that file (subject to access rights); a move to another volume needs the copy-allowed flag and is then performed as a copy followed by a delete; the write-through flag makes the call wait until the move is on disk.
+- Limitations / opposing findings: Reference page; it does not state crash atomicity of a same-volume rename, so the export only relies on writing a complete temporary sibling before the rename.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: An interrupted export never leaves a truncated target file and never touches the workspace.
+- Alternatives: Direct write to the target (rejected: torn file on failure); copy-allowed cross-volume temporary (rejected: becomes copy plus delete).
+- Test: tests/workspace_qt/test_ws_cli.cpp exportRefusals, exportMgprojRoundtripsScoreHash
+- Decision: MG-332: exports are written to a temporary sibling in the target folder (same volume) and renamed onto the target; an existing target is replaced only with --overwrite, and nothing is written inside the workspace directory.
+- Informs: MG-332
+
+**S591** SQLite project (D. R. Hipp et al.) (living document). *Write-Ahead Logging, section 5 Read-Only Databases*. sqlite.org. No DOI; <https://www.sqlite.org/wal.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-332 research); section 5 read.).
+
+- Claim (Section 5, Read-Only Databases): Since SQLite 3.22.0 a WAL-mode database can be read without write permission when the -shm and -wal files already exist and are readable, or the directory is writable so SQLite can create them, or the immutable parameter is used; the page still recommends switching to a rollback journal before placing a database on read-only media.
+- Limitations / opposing findings: Describes engine behaviour, not Qt's QSQLITE options; companion files may be created next to the database by a read-only connection.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Read-only inspection never changes the database or lock file, also while another session writes.
+- Alternatives: Open writable with the lock (rejected: would block the studio from becoming the writer); copy the database first (rejected: copying a live WAL database is unsafe).
+- Test: tests/workspace_qt/test_ws_cli.cpp readCommandsLeaveFilesUnchanged, readsWorkWhileHeldAndLeaveFilesUnchanged
+- Decision: MG-332: inspect, validate and export open the workspace database read-only without the project lock; the user guide states that SQLite may create the -wal/-shm companion files while the database file and the lock file stay byte-identical.
+- Informs: MG-332
+
+**S592** P. Bryan (ed.), K. Zyp, M. Nottingham (ed.) (IETF) (2013). *RFC 6901 JavaScript Object Notation (JSON) Pointer*. IETF RFC 6901 (Standards Track). No DOI; <https://www.rfc-editor.org/rfc/rfc6901.html>. Accessed 2026-11-30; verification: full text (Read-only fetch of the RFC text on 2026-11-30 (MG-333 research); sections 3 and 4 read.).
+
+- Claim (Section 3 Syntax; Section 4 Evaluation): A JSON Pointer is a sequence of reference tokens, each preceded by a slash; a literal tilde in a token is written ~0 and a literal slash ~1 (decoded ~1 first, then ~0); array tokens are zero-based decimal indices without leading zeros.
+- Limitations / opposing findings: Defines the path notation only; it says nothing about which fields a MidiGenesis project may hold.
+- Provenance / licence: IETF RFC text paraphrased; nothing copied.
+- Design hypothesis: A standard, unambiguous path lets the musician and tests locate each dropped field in the original file.
+- Alternatives: Dotted paths (rejected: ambiguous for keys containing dots); field names without paths (rejected: not locatable).
+- Test: tests/core_standalone/workspace_legacy_import_check.cpp checkDroppedPaths, checkProjectUnknownFieldsAndCorruption
+- Decision: MG-333: every project field the v1 score model does not read is reported by its JSON Pointer path (with ~0/~1 escaping), so the musician sees exactly what was not imported.
+- Informs: MG-333
+
+**S593** Microsoft (living document (updated 2025)). *Distributed Link Tracking and Object Identifiers*. Microsoft Learn, Win32 file I/O documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/fileio/distributed-link-tracking-and-object-identifiers>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-334 research)).
+
+- Claim (Introduction; Object Identifiers; Link Tracking Features): References stored as paths break when a file or a containing folder is renamed or moved; the link tracking service follows moved files by an object identifier that rename, backup and restore keep but copy operations do not; shell shortcuts also use a heuristic search starting four directory levels below the last location, which may not succeed and can be slow.
+- Limitations / opposing findings: Describes NTFS link tracking for shortcuts and OLE links, not application libraries; MidiGenesis does not use object identifiers, and copied workspaces keep their identity unlike copied NTFS files.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Identity-based resolution survives moves and renames without ever opening the wrong song.
+- Alternatives: Path-keyed library (rejected: breaks on move); heuristic matching by title and size (rejected: could pick the wrong song).
+- Test: tests/core_standalone/workspace_library_check.cpp checkResolve; tests/workspace_qt/test_ws_cli.cpp libraryRebuildResolveAndInterrupted
+- Decision: MG-334: library entries are keyed by workspace identity, moved workspaces are resolved by identity under the indexed folders (default depth 4), several locations of one identity are reported ambiguous rather than chosen, and a remembered location now holding another identity is rejected.
+- Informs: MG-334
+
+**S594** Microsoft (living document (updated 2025)). *GetDiskFreeSpaceExW function (fileapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getdiskfreespaceexw>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-335 research)).
+
+- Claim (Parameters (lpFreeBytesAvailableToCaller, lpTotalNumberOfFreeBytes); Remarks): The function reports the volume's total free bytes and, separately, the free bytes available to the user of the calling thread; with per-user quotas the latter can be smaller; any directory on the volume may be passed.
+- Limitations / opposing findings: Describes the Win32 call; the implementation uses std::filesystem::space, whose 'available' field is the caller's available space on this platform; values can change between check and write.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Refusing saves below a margin of user-available space prevents disk-full failures in the middle of a commit in common cases.
+- Alternatives: Total free bytes (rejected: ignores quotas); no pre-check (rejected: only reacts after a failure).
+- Test: tests/core_standalone/workspace_health_check.cpp; tests/workspace_qt/test_ws_cli.cpp healthReportAndGuardedWrites
+- Decision: MG-335: the save margin (default 64 MiB) is compared with the space available to the user, checked before every write; unknown space is reported but does not refuse saving.
+- Informs: MG-335
+
+**S595** SQLite project (D. R. Hipp et al.) (living document). *PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements)*. sqlite.org. No DOI; <https://www.sqlite.org/pragma.html#pragma_integrity_check>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-335 research); integrity_check and quick_check sections read.).
+
+- Claim (PRAGMA integrity_check; PRAGMA quick_check): integrity_check scans the database for out-of-order or malformed records, missing pages, missing or extra index entries, UNIQUE/CHECK/NOT NULL violations, freelist problems and unused or doubly used pages, returning 'ok' or one row per problem (default limit 100); it does not find foreign-key violations (foreign_key_check does); quick_check is faster but skips UNIQUE and index-content checks.
+- Limitations / opposing findings: A check reports damage it can see; it cannot prove the absence of all corruption, and it does not repair.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Refusing writes to a database that fails its integrity check avoids making damage worse while keeping intact history readable.
+- Alternatives: quick_check before every save (rejected: skips index checks and costs O(N) per save); no check (rejected: writes into damaged files).
+- Test: tests/workspace_qt/test_ws_cli.cpp healthReportAndGuardedWrites (damaged copy)
+- Decision: MG-335: writing commands run the full check (integrity_check, foreign_key_check and blob re-hash) when they open a workspace and refuse to write when it reports problems or cannot run; health reports the problems; nothing is repaired.
+- Informs: MG-335
+
+**S596** Thoughtworks Technology Advisory Board (2017 (Nov 2017 and May 2018 editions)). *Technology Radar: Architectural fitness function*. Thoughtworks Technology Radar (web). No DOI; <https://www.thoughtworks.com/radar/techniques/architectural-fitness-function>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-336 research); the radar entry only, not the cited book.).
+
+- Claim (Technique entry (ring Trial; Nov 2017 and May 2018 editions)): An architectural fitness function, borrowed from evolutionary computing, measures how close a design is to its goals and gives an objective check of architectural characteristics; it can include unit tests, metrics and monitors, and lets architects communicate, verify and maintain those characteristics automatically and continuously.
+- Limitations / opposing findings: A short radar blip that points to the book Building Evolutionary Architectures (not read); the entry is no longer on the current edition, so its assessment may be dated.
+- Provenance / licence: Thoughtworks web page paraphrased; nothing copied.
+- Design hypothesis: Checks that run in every gate keep the one-authority property from eroding as features add front ends.
+- Alternatives: Code review only (rejected: not repeatable); runtime tracing of edits (rejected: requires exercising every path).
+- Test: tests/scripts/test_arch_check.py (MG-336 cases); tests/scripts/test_edit_paths_check.py; governance.architecture; governance.edit_paths
+- Decision: MG-336: the single-authority and boundary properties of the workspace are enforced by automated checks in every gate (architecture rules with ADR 0008 and the edit-path inventory check) instead of review-only conventions.
+- Informs: MG-336
 ### Round 3 durability and crash recovery sources (MG-337..MG-341) (8)
 
 Added 2026-11-30 for the durability policy, atomic revision commit, durable proposal receipt, request intent journal and in-flight uncertainty; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
@@ -3293,6 +3371,90 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Test: tests/core_standalone/workspace_inflight_check.cpp
 - Decision: MG-341: a response that ends without its completion marker (or with an error event) is recorded as response_incomplete - possibly charged, never saved - and offered to the person as Retry (with acknowledgement for billable endpoints) or Abandon; nothing is resent automatically.
 - Informs: MG-341
+
+**S580** Anthropic (living document). *Tool use with Claude (section: Pricing)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Pricing): Tool use requests are billed on all input tokens, which include the tools parameter (tool names, descriptions and schemas), the tool_use and tool_result blocks, and an automatically added tool-use system prompt whose size depends on the model.
+- Limitations / opposing findings: Living vendor page; token counts per tool are not given and vary by model; says nothing about local models.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping the offered definitions small bounds the per-request token overhead of tool use for Claude roles.
+- Alternatives: Offer the whole registry on every request (rejected: definition tokens on every call); a server-side tool search (rejected for now: not available for the local Qwen path and adds a second mechanism).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: each role is offered a small curated tool subset (at most 12 tools), never the whole registry, because every offered definition is sent and billed on every request of the tool loop.
+- Informs: MG-361
+
+
+**S581** Anthropic (living document). *Tool search tool*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Introduction (context bloat; tool selection accuracy); Limits and best practices): Loading every tool definition up front causes context bloat, and the vendor reports that tool selection accuracy degrades once more than about 30 to 50 tools are available; it recommends loading only the few tools a request needs.
+- Limitations / opposing findings: Vendor statement without a published method or dataset in the page; concerns Claude models, not local models.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Small role-specific sets keep tool selection accurate and focused on the role's musical task.
+- Alternatives: Deferred loading with tool search (rejected for now: Claude-only server tool, not usable for local Qwen).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: per-role sets are capped at 12 tools, well below the range where the vendor reports degradation; the cap is checked by validation.
+- Informs: MG-361
+
+
+**S582** Anthropic (living document). *Structured outputs (sections: JSON Schema limitations; Schema complexity limits)*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/build-with-claude/structured-outputs>. Accessed 2026-11-30; verification: official page (Two read-only page fetches on 2026-11-30 (MG-361 research)).
+
+- Claim (JSON Schema limitations (Not supported); Schema complexity limits (Explicit limits)): Strict schemas do not support numeric and string bound keywords, oneOf, not, recursion or array constraints beyond minItems 0 or 1, and objects must set additionalProperties to false; per request at most 20 strict tools, 24 optional parameters in total and 16 union-typed parameters are allowed, summed across all strict schemas.
+- Limitations / opposing findings: Living vendor page; additional internal grammar-size limits are not quantified; applies to the Claude API, not to local servers.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Projected schemas let roles use strict tool calls without exceeding the documented limits, while the registry's full schema keeps the exact bounds.
+- Alternatives: Non-strict tools (rejected: MG-174 requires strict tools); sending registry schemas unchanged (rejected: unsupported keywords).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: the bridge projects each registry input schema to the strict subset (unsupported keywords dropped, additionalProperties false everywhere, only listed optional parameters kept) and validation checks the 20 / 24 / 16 limits per role; full registry validation still runs in the tool handler.
+- Informs: MG-361
+
+
+**S583** Anthropic (living document). *Strict tool use*. platform.claude.com documentation. No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Introduction; How it works; Data retention): With strict set on a tool definition, the model's tool inputs are constrained to the input schema and the tool name is always one of the provided tools; the compiled schema is cached for up to 24 hours.
+- Limitations / opposing findings: Living vendor page; guarantees hold for the Claude API only.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Constrained tool inputs plus bridge-bound context make a model unable to redirect a tool to another workspace, file or branch.
+- Alternatives: Letting the model pass session or project ids (rejected: confused-deputy risk).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: offered tools are strict; schemas carry no identity, path, session or project fields (the bridge binds those), so a schema-valid call cannot name a target the role was not given.
+- Informs: MG-361
+
+
+**S584** LM Studio (living document). *Tool Use (LM Studio OpenAI-compatible API)*. lmstudio.ai documentation. No DOI; <https://lmstudio.ai/docs/developer/openai-compat/tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (Tool use overview; native versus default support): LM Studio accepts OpenAI-style tool definitions; models with native tool support use their chat template, others get a default system prompt; tool definitions are placed into the prompt, and smaller or untrained models can emit malformed calls that cannot be parsed.
+- Limitations / opposing findings: Living product page; no quantitative accuracy data; behavior depends on the loaded model and template.
+- Provenance / licence: LM Studio documentation paraphrased; nothing copied.
+- Design hypothesis: A short, role-specific tool list leaves more of a local model's context for the music and lowers the chance of malformed or wrong calls.
+- Alternatives: A separate, larger tool list for Claude only (rejected for now: two behaviors to test; MG-375 may revisit).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: the same small role sets serve the local Qwen path; malformed or unknown calls are refused by the MG-174 loop and never execute a handler.
+- Informs: MG-361
+
+
+**S585** Model Context Protocol project (2025). *Model Context Protocol specification 2025-06-18: Server features - Tools*. modelcontextprotocol.io. No DOI; <https://modelcontextprotocol.io/specification/2025-06-18/server/tools>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-361 research)).
+
+- Claim (User Interaction Model; Data Types (annotations warning); Security Considerations): The specification recommends a human in the loop who can deny tool invocations, a UI showing which tools are exposed, validation of all tool inputs, treating tool annotations as untrusted, and logging tool usage for audit.
+- Limitations / opposing findings: Normative for MCP clients and servers; this is the 2025-06-18 revision (S525 cites the newer 2026-07-28 revision of the same page, used by MG-331); the in-app bridge reuses the tool registry but not the transport.
+- Provenance / licence: Specification paraphrased; nothing copied.
+- Design hypothesis: Recording exposed tools and staging every change keeps the person in control of what a role could do and did.
+- Alternatives: Trusting tool annotations for classification (rejected: the specification says they are untrusted).
+- Test: tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)
+- Decision: MG-361: tools are classified from the registry's own side-effect and capability metadata (never from free-text annotations), every input is validated twice (offered strict schema, full registry schema), the exposed tool names are recorded per task, and propose results become staged proposals that only the person approves.
+- Informs: MG-361
+
+
+**S586** V. Paramanayakam, A. Karatzas, I. Anagnostopoulos, D. Stamoulis (2024). *Less is More: Optimizing Function Calling for LLM Execution on Edge Devices*. arXiv 2411.15399 (accepted at DATE 2025). No DOI; <https://arxiv.org/abs/2411.15399>. Accessed 2026-11-30; verification: abstract (Read-only fetch of the arXiv abstract page on 2026-11-30 (MG-361 research)).
+
+- Claim (Abstract): Offering a model fewer, dynamically selected tools improved function-calling success on edge hardware and reduced execution time (up to about 70 percent) and power (up to about 40 percent), without fine-tuning.
+- Limitations / opposing findings: Abstract only; general function-calling benchmarks, not music; hardware and model set differ from a local 27B Qwen server.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Role-specific subsets improve tool-call success for the local model compared with the full registry.
+- Alternatives: Full registry with a larger local context window (rejected for now; MG-375 can compare).
+- Test: MG-375 (planned comparison of plan-only and tool-use variants); here only the structural bounds are tested.
+- Decision: MG-361: supports curated per-role subsets for the local model path; the benefit for MidiGenesis is not claimed and is measured by MG-375.
+- Informs: MG-361
+
 
 ### Round 3 saving and recovery sources (MG-342..MG-346)
 
@@ -3583,6 +3745,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-491 | S533, S534, S454 |
 | MG-492 | S454, S337 |
 | MG-493 | S400, S531 |
+| MG-361 | S580, S581, S582, S583, S584, S585, S586 |
 
 | MG-327 | S520, S521, S523 |
 | MG-329 | S523 |
@@ -3598,6 +3761,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-439 | S572 |
 | MG-440 | S573 |
 | MG-441 | S062, S310 |
+| MG-332 | S590, S591 |
+| MG-333 | S592 |
+| MG-334 | S593 |
+| MG-335 | S594, S595 |
+| MG-336 | S596 |
 
 ## Excluded candidates (not counted)
 

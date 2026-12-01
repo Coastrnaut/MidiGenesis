@@ -10,52 +10,53 @@ implementation is complete. Generated unchecked; the lead reviews.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is every attempt state mapped to exactly one outcome? [Completeness, Spec §FR-001, Data model]
-- [ ] CHK002 - Are the offered choices defined for each pending outcome? [Completeness, Spec §FR-004]
-- [ ] CHK003 - Are the effects of each choice on attempt, task, journal and budget specified? [Completeness, Spec §FR-007..FR-009]
-- [ ] CHK004 - Is the explanation content (charge statement) specified for billable and non-billable cases? [Completeness, Contract]
+- [x] CHK001 - Is every attempt state mapped to exactly one outcome? [Completeness, Spec §FR-001, Data model]
+- [x] CHK002 - Are the offered choices defined for each pending outcome? [Completeness, Spec §FR-004]
+- [x] CHK003 - Are the effects of each choice on attempt, task, journal and budget specified? [Completeness, Spec §FR-007..FR-009]
+- [x] CHK004 - Is the explanation content (charge statement) specified for billable and non-billable cases? [Completeness, Contract]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "in flight" distinguished from "unknown" by a stated rule? [Clarity, Clarifications]
-- [ ] CHK006 - Is "incomplete response" defined by an observable condition? [Clarity, Spec §FR-002, research]
-- [ ] CHK007 - Is the acknowledgement requirement scoped (billable only)? [Clarity, Spec §FR-007, Clarifications]
+- [x] CHK005 - Is "in flight" distinguished from "unknown" by a stated rule? [Clarity, Clarifications]
+- [x] CHK006 - Is "incomplete response" defined by an observable condition? [Clarity, Spec §FR-002, research]
+- [x] CHK007 - Is the acknowledgement requirement scoped (billable only)? [Clarity, Spec §FR-007, Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK008 - Are budget effects of abandon consistent with MG-340 counting rules? [Consistency, Spec §FR-009]
-- [ ] CHK009 - Is the "never dispatched twice" rule consistent with retry creating a new attempt? [Consistency, Spec §FR-007]
+- [x] CHK008 - Are budget effects of abandon consistent with MG-340 counting rules? [Consistency, Spec §FR-009]
+- [x] CHK009 - Is the "never dispatched twice" rule consistent with retry creating a new attempt? [Consistency, Spec §FR-007]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 - Are SC-001..SC-003 measurable with a request log rather than self-reported state? [Measurability]
+- [x] CHK010 - Are SC-001..SC-003 measurable with a request log rather than self-reported state? [Measurability]
 
 ## Scenario Coverage
 
-- [ ] CHK011 - Are second resolution, unoffered choice and non-person callers covered? [Coverage, Edge Cases, Spec §FR-006, FR-010]
-- [ ] CHK012 - Is a late response for a resolved attempt covered? [Coverage, Edge Cases]
-- [ ] CHK013 - Is a retry exceeding the budget covered? [Coverage, Edge Cases]
+- [x] CHK011 - Are second resolution, unoffered choice and non-person callers covered? [Coverage, Edge Cases, Spec §FR-006, FR-010]
+- [x] CHK012 - Is a late response for a resolved attempt covered? [Coverage, Edge Cases]
+- [x] CHK013 - Is a retry exceeding the budget covered? [Coverage, Edge Cases]
 
 ## Non-Functional Requirements
 
-- [ ] CHK014 - Is "no send on reopen, recovery or listing" stated? [Security, Spec §FR-005]
-- [ ] CHK015 - Is human control (person-only, explicit) stated? [Human control, Spec §FR-006]
-- [ ] CHK016 - Is the UI ownership (keyboard/screen-reader rendering of the choices) assigned to later features? [Accessibility, Assumptions]
-- [ ] CHK017 - Is honesty about possible charges stated (no hiding, no exactly-once claim)? [Honesty, Clarifications]
+- [x] CHK014 - Is "no send on reopen, recovery or listing" stated? [Security, Spec §FR-005]
+- [x] CHK015 - Is human control (person-only, explicit) stated? [Human control, Spec §FR-006]
+- [x] CHK016 - Is the UI ownership (keyboard/screen-reader rendering of the choices) assigned to later features? [Accessibility, Assumptions]
+- [x] CHK017 - Is honesty about possible charges stated (no hiding, no exactly-once claim)? [Honesty, Clarifications]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK018 - Are dependencies on MG-339 recovery and MG-340 journal/migration explicit? [Dependency, Design basis]
-- [ ] CHK019 - Is the stand-in sender documented as offline? [Assumption]
+- [x] CHK018 - Are dependencies on MG-339 recovery and MG-340 journal/migration explicit? [Dependency, Design basis]
+- [x] CHK019 - Is the stand-in sender documented as offline? [Assumption]
 
 ## Additional audit (regression, invariants, privacy)
 
-- [ ] CHK020 - Are prior MG-339/MG-340 behaviours (receipt, recovery, no re-dispatch) required to stay unchanged? [Coverage, Spec §SC-004]
-- [ ] CHK021 - Is it stated that resolutions never change song versions, locks or revision tokens? [Consistency, Gap]
-- [ ] CHK022 - Are privacy limits on recorded resolutions (actor label only, no prompt or response text) stated? [Privacy, Data model]
-- [ ] CHK023 - Is the transaction boundary for retry (resolution + new intent together) specified? [Durability, Spec §FR-007, Plan]
+- [x] CHK020 - Are prior MG-339/MG-340 behaviours (receipt, recovery, no re-dispatch) required to stay unchanged? [Coverage, Spec §SC-004]
+- [x] CHK021 - Is it stated that resolutions never change song versions, locks or revision tokens? [Consistency, Gap]
+- [x] CHK022 - Are privacy limits on recorded resolutions (actor label only, no prompt or response text) stated? [Privacy, Data model]
+- [x] CHK023 - Is the transaction boundary for retry (resolution + new intent together) specified? [Durability, Spec §FR-007, Plan]
 
 ## Notes
 
 - Generated by /speckit-checklist; items intentionally unchecked for the lead reviewer.
 - Gap resolved during the second run: CHK021 addressed by FR-011 (no version/lock changes) added to spec.md.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; durability/orchestration rules cross-checked against the fault-injection, crash and lifecycle tests and the lead-assigned integration (unified store, budget link, move-only permit).

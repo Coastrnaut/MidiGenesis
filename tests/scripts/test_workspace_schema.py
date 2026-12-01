@@ -19,6 +19,7 @@ DDL5 = ROOT / "src" / "workspace" / "schema" / "0005_request_journal.sql"
 DDL2 = ROOT / "src" / "workspace" / "schema" / "0002_provider_budget.sql"
 DDL3 = ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql"  # MG-490
 DDL4 = ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql"  # MG-491
+DDL6 = ROOT / "src" / "workspace" / "schema" / "0006_request_journal_provider_link.sql"  # MG-340/MG-485 link
 FIX = ROOT / "tests" / "fixtures" / "workspace" / "schema"
 SCHEMA_CPP = ROOT / "src" / "workspace" / "schema.cpp"
 REQUIRED = ["schema_migrations", "workspace", "blobs", "revisions", "revision_parents", "branches", "sessions", "tasks",
@@ -183,6 +184,31 @@ class SchemaOracle(unittest.TestCase):
             with self.subTest(case=name):
                 with self.assertRaises(sqlite3.DatabaseError):
                     con.execute(stmt, args)
+        self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_migration_0006_request_journal_provider_link(self):
+        ddl5 = DDL5.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        ddl6 = DDL6.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertIn(f'"{hashlib.sha256(ddl6.encode("utf-8")).hexdigest()}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                      "0006_request_journal_provider_link.sql changed: add a new migration instead of editing a released one")
+        self.assertNotIn("PRAGMA foreign_keys", ddl6)
+        con = seeded()
+        con.executescript("BEGIN;" + ddl5 + ddl6 + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 6)
+        fks = {(fk[3], fk[2], fk[6]) for fk in con.execute("PRAGMA foreign_key_list('request_journal')")}
+        self.assertIn(("provider_attempt_id", "provider_attempts", "RESTRICT"), fks)
+        idx = {r[1]: r[2] for r in con.execute("PRAGMA index_list('request_journal')")}
+        self.assertEqual(idx.get("request_journal_provider_attempt"), 1)
+        task = con.execute("select id from tasks limit 1").fetchone()[0]
+        att = "att_" + "0" * 8 + "-0000-7000-8000-" + "0" * 12
+        ts = "2026-11-30T00:00:00.000Z"
+        con.execute("insert into attempts (id, task_id, dispatch_state, reserved_budget_micros, usage_known, created_at, updated_at) "
+                    "values (?, ?, 'intent', 0, 0, ?, ?)", (att, task, ts, ts))
+        con.execute("insert into request_journal (attempt_id, billable, request_digest, created_at, updated_at) values (?, 1, ?, ?, ?)",
+                    (att, "a" * 64, ts, ts))
+        self.assertIsNone(con.execute("select provider_attempt_id from request_journal").fetchone()[0])
+        with self.assertRaises(sqlite3.DatabaseError):
+            con.execute("update request_journal set provider_attempt_id = 'pat_missing'")
         self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
 
     def test_pinned_hash_matches(self):

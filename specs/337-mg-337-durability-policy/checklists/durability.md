@@ -10,52 +10,53 @@ implementation is complete. Generated unchecked; the lead reviews.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all three effective settings and the engine version that must be read back enumerated? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is every classification outcome (durable, fallback, read-only, refused) defined with its exact conditions? [Completeness, Spec §FR-002]
-- [ ] CHK003 - Is the content of the durability record (fields, warnings, classification) fully specified? [Completeness, Spec §FR-003, Data model]
-- [ ] CHK004 - Are all save-status states and the only permitted transition into "saved" specified? [Completeness, Spec §FR-006]
-- [ ] CHK005 - Is the behaviour defined when writing the durability record itself fails? [Gap, Clarifications]
+- [x] CHK001 - Are all three effective settings and the engine version that must be read back enumerated? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is every classification outcome (durable, fallback, read-only, refused) defined with its exact conditions? [Completeness, Spec §FR-002]
+- [x] CHK003 - Is the content of the durability record (fields, warnings, classification) fully specified? [Completeness, Spec §FR-003, Data model]
+- [x] CHK004 - Are all save-status states and the only permitted transition into "saved" specified? [Completeness, Spec §FR-006]
+- [x] CHK005 - Is the behaviour defined when writing the durability record itself fails? [Gap, Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK006 - Is "full or stronger" synchronous quantified with the accepted levels? [Clarity, Assumptions]
-- [ ] CHK007 - Is "network location" defined precisely enough to classify any path, including extended-length forms? [Clarity, Spec §FR-005, Clarifications]
-- [ ] CHK008 - Is "explicit fallback choice" defined as an opt-in with a stated default? [Clarity, Spec §FR-009]
-- [ ] CHK009 - Is "sticky" defined by the exact event that clears a failure? [Clarity, Spec §FR-007]
+- [x] CHK006 - Is "full or stronger" synchronous quantified with the accepted levels? [Clarity, Assumptions]
+- [x] CHK007 - Is "network location" defined precisely enough to classify any path, including extended-length forms? [Clarity, Spec §FR-005, Clarifications]
+- [x] CHK008 - Is "explicit fallback choice" defined as an opt-in with a stated default? [Clarity, Spec §FR-009]
+- [x] CHK009 - Is "sticky" defined by the exact event that clears a failure? [Clarity, Spec §FR-007]
 
 ## Requirement Consistency
 
-- [ ] CHK010 - Do the refusal error codes in the requirements agree with the MG-323 codes they preserve? [Consistency, Spec §FR-010]
-- [ ] CHK011 - Is the read-only behaviour consistent between User Story 2 and the edge cases? [Consistency, Spec §US2, Edge Cases]
-- [ ] CHK012 - Are revision and lock invariants stated as unchanged and consistent with the single compare-and-commit path? [Consistency, Assumptions]
+- [x] CHK010 - Do the refusal error codes in the requirements agree with the MG-323 codes they preserve? [Consistency, Spec §FR-010]
+- [x] CHK011 - Is the read-only behaviour consistent between User Story 2 and the edge cases? [Consistency, Spec §US2, Edge Cases]
+- [x] CHK012 - Are revision and lock invariants stated as unchanged and consistent with the single compare-and-commit path? [Consistency, Assumptions]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 - Can SC-001 be measured with an independent reader rather than the product itself? [Measurability, Spec §SC-001]
-- [ ] CHK014 - Does SC-002 define the observation point ("at or before the final commit step") objectively? [Measurability, Spec §SC-002]
-- [ ] CHK015 - Is "0 silent fallbacks" verifiable for both a simulated and an unsimulated refusal? [Measurability, Spec §SC-003]
+- [x] CHK013 - Can SC-001 be measured with an independent reader rather than the product itself? [Measurability, Spec §SC-001]
+- [x] CHK014 - Does SC-002 define the observation point ("at or before the final commit step") objectively? [Measurability, Spec §SC-002]
+- [x] CHK015 - Is "0 silent fallbacks" verifiable for both a simulated and an unsimulated refusal? [Measurability, Spec §SC-003]
 
 ## Scenario Coverage
 
-- [ ] CHK016 - Are exception flows for disk full, permission denied and I/O error at the final commit addressed? [Coverage, Edge Cases]
-- [ ] CHK017 - Is the recovery flow after a failed save (a later successful commit) specified? [Coverage, Spec §US1]
-- [ ] CHK018 - Are prior behaviours (migrations, read-only opens, pragma refusals) covered as regression requirements? [Coverage, Spec §FR-010, SC-004]
+- [x] CHK016 - Are exception flows for disk full, permission denied and I/O error at the final commit addressed? [Coverage, Edge Cases]
+- [x] CHK017 - Is the recovery flow after a failed save (a later successful commit) specified? [Coverage, Spec §US1]
+- [x] CHK018 - Are prior behaviours (migrations, read-only opens, pragma refusals) covered as regression requirements? [Coverage, Spec §FR-010, SC-004]
 
 ## Non-Functional Requirements
 
-- [ ] CHK019 - Is the absence of any network activity stated as a requirement? [Security, Spec §FR-011]
-- [ ] CHK020 - Are privacy constraints on the record and messages (no path, no personal data) stated? [Privacy, Spec §FR-012]
-- [ ] CHK021 - Are accessibility and keyboard requirements explicitly assigned to the consuming UI feature rather than left undefined? [Accessibility, Assumptions]
-- [ ] CHK022 - Is the human-control rule (pausing billable work while persistence failed) specified? [Human control, Spec §FR-007]
+- [x] CHK019 - Is the absence of any network activity stated as a requirement? [Security, Spec §FR-011]
+- [x] CHK020 - Are privacy constraints on the record and messages (no path, no personal data) stated? [Privacy, Spec §FR-012]
+- [x] CHK021 - Are accessibility and keyboard requirements explicitly assigned to the consuming UI feature rather than left undefined? [Accessibility, Assumptions]
+- [x] CHK022 - Is the human-control rule (pausing billable work while persistence failed) specified? [Human control, Spec §FR-007]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK023 - Is the limit of the evidence (process kill and simulated faults only, no power-cut claim) stated? [Assumption, Assumptions]
-- [ ] CHK024 - Is the use of a simulated WAL refusal documented as a test stand-in with its limitation? [Assumption]
-- [ ] CHK025 - Are dependencies on MG-322/MG-323/MG-324 and the later shell features identified? [Dependency, Design basis]
+- [x] CHK023 - Is the limit of the evidence (process kill and simulated faults only, no power-cut claim) stated? [Assumption, Assumptions]
+- [x] CHK024 - Is the use of a simulated WAL refusal documented as a test stand-in with its limitation? [Assumption]
+- [x] CHK025 - Are dependencies on MG-322/MG-323/MG-324 and the later shell features identified? [Dependency, Design basis]
 
 ## Notes
 
 - Generated by /speckit-checklist; items intentionally unchecked for the lead reviewer.
 - Gaps resolved during generation: FR-011 (no network) and FR-012 (no path in record) added; accessibility and
   invariant assumptions made explicit in spec.md.
+- Lead review 2026-11-30 (lead session, independent of the implementing agent; not a human or owner approval): all items judged satisfied; durability/orchestration rules cross-checked against the fault-injection, crash and lifecycle tests and the lead-assigned integration (unified store, budget link, move-only permit).

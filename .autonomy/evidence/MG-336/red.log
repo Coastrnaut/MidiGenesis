@@ -1,0 +1,17 @@
+﻿# MG-336 red phase: new negative tests before edit_paths_check.py, the inventory, the new rules and ADR 0008 exist; base 3389214 plus uncommitted tests
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.345s
+
+FAILED (failures=5)
+
+    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+AssertionError: 0 != 1 : architecture clean (11 source files, 14 rules, 7 ADRs, 6 linked targets)
+
+
+----------------------------------------------------------------------
+Ran 35 tests in 16.737s
+
+FAILED (failures=9)
+

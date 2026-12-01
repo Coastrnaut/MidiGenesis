@@ -30,12 +30,15 @@ int checkShippedSchema() {
     const auto& ms = migrations();
     // MG-319 initial + MG-485 provider budget ledger + MG-490 audit + MG-491 transcripts + MG-340 request journal; each
     // migration is pinned and sets its own user_version.
-    CHECK(ms.size() == static_cast<std::size_t>(kSchemaVersion) && kSchemaVersion == 5);
+    // + 6: request journal link to the provider ledger (MG-340/MG-485 integration).
+    static_assert(kSchemaVersion == 6);
+    CHECK(ms.size() == static_cast<std::size_t>(kSchemaVersion));
     CHECK(ms[0].version == 1 && ms[0].name == "initial");
     CHECK(ms[1].version == 2 && ms[1].name == "provider_budget");
     CHECK(ms[2].version == 3 && ms[2].name == "provider_audit");
     CHECK(ms[3].version == 4 && ms[3].name == "provider_transcripts");
     CHECK(ms[4].version == 5 && ms[4].name == "request_journal");
+    CHECK(ms[5].version == 6 && ms[5].name == "request_journal_provider_link");
     CHECK(mg::sha256Hex(std::string(ms[4].sql)) == "8ab533a5f8755f7d0d6354a76bb65df83ea64bbb6218a963d8c1a6dd8be33d19");  // 0005 unchanged
     CHECK(mg::sha256Hex(std::string(ms[2].sql)) == "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9");  // 0003 unchanged
     CHECK(mg::sha256Hex(std::string(ms[1].sql)) == "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595");  // 0002 unchanged
@@ -55,6 +58,13 @@ int checkShippedSchema() {
     for (const auto& i : issues) std::fprintf(stderr, "issue %s: %s\n", i.code.c_str(), i.message.c_str());
     CHECK(issues.empty());
     const auto info = parseSchema(ddl);
+    {  // 0006: the ALTER TABLE link column is parsed as a request_journal foreign key into provider_attempts
+        bool linked = false;
+        for (const auto& t : info.tables)
+            for (const auto& c : t.columns)
+                if (t.name == "request_journal" && c.name == "provider_attempt_id") linked = c.referencesTable == "provider_attempts" && c.referencesColumn == "id";
+        CHECK(linked);
+    }
     CHECK(info.tables.size() >= requiredTables().size() + 1);  // + request_journal (MG-340)
     std::size_t fks = 0, cols = 0;
     for (const auto& t : info.tables) {
@@ -115,18 +125,20 @@ int checkNegativeDdl() {
 
 int checkMigrationPlanning() {
     auto from0 = planMigrations(0);
-    CHECK(from0.ok() && from0->size() == 5 && from0->front().version == 1 && from0->back().version == 5);
-    auto from1 = planMigrations(1);  // a version-1 workspace upgrades with 0002..0005
-    CHECK(from1.ok() && from1->size() == 4 && from1->front().version == 2);
+    CHECK(from0.ok() && from0->size() == 6 && from0->front().version == 1 && from0->back().version == 6);
+    auto from1 = planMigrations(1);  // a version-1 workspace upgrades with 0002..0006
+    CHECK(from1.ok() && from1->size() == 5 && from1->front().version == 2);
     auto from2 = planMigrations(2);
-    CHECK(from2.ok() && from2->size() == 3 && from2->front().version == 3);
+    CHECK(from2.ok() && from2->size() == 4 && from2->front().version == 3);
     auto from3 = planMigrations(3);  // MG-491
-    CHECK(from3.ok() && from3->size() == 2 && from3->front().version == 4);
+    CHECK(from3.ok() && from3->size() == 3 && from3->front().version == 4);
     auto from4 = planMigrations(4);  // MG-340
-    CHECK(from4.ok() && from4->size() == 1 && from4->front().version == 5);
-    auto from5 = planMigrations(5);
-    CHECK(from5.ok() && from5->empty());
-    CHECK(planMigrations(6).error().code == "ws.schema.newer");
+    CHECK(from4.ok() && from4->size() == 2 && from4->front().version == 5);
+    auto from5 = planMigrations(5);  // MG-340/MG-485 link
+    CHECK(from5.ok() && from5->size() == 1 && from5->front().version == 6);
+    auto from6 = planMigrations(6);
+    CHECK(from6.ok() && from6->empty());
+    CHECK(planMigrations(7).error().code == "ws.schema.newer");
     CHECK(planMigrations(-1).error().code == "ws.schema.version");
     CHECK(std::string(kMinSqliteVersion) == "3.37.0");
     return 0;
