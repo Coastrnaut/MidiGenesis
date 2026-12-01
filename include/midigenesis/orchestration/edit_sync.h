@@ -47,6 +47,10 @@ Result<SyncReport> synchronize(ws::WorkspaceService& service, ws::IdGenerator& i
                                const ws::Snapshot& previousHead, const ws::Snapshot& head, ws::UtcTime at);
 
 // The person's document bridge with a synchronization pass after every gesture that produced a new version.
+// MG-382: the tasks belong to the branch the document was attached to (the session's target, its "home" branch). Passes
+// run only while the home branch is active; on any other branch gestures and switches report ran = false and store
+// nothing, so pending work never moves to another branch. Returning home runs one pass from the last head observed on
+// the home branch (nothing when it did not move).
 class SyncedDocument {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -58,6 +62,7 @@ public:
     Result<SyncReport> undo();
     Result<SyncReport> redo();
     Result<SyncReport> switchBranch(std::string branch);
+    const ws::BranchId& homeBranch() const { return home_; }
 
     ws::DocumentBridge& bridge() { return *bridge_; }
     const std::vector<SyncTask>& tasks() const { return tasks_; }
@@ -66,7 +71,9 @@ public:
 
 private:
     SyncedDocument(ws::WorkspaceService& service, ws::DocumentBridge bridge, std::vector<SyncTask> tasks, ws::IdGenerator& ids, Clock clock)
-        : service_(&service), bridge_(std::move(bridge)), tasks_(std::move(tasks)), ids_(&ids), clock_(std::move(clock)) {}
+        : service_(&service), bridge_(std::move(bridge)), tasks_(std::move(tasks)), ids_(&ids), clock_(std::move(clock)) {
+        home_ = bridge_->head().branch.id;
+    }
     Result<SyncReport> after(const ws::Snapshot& previous);
     ws::WorkspaceService* service_;
     std::optional<ws::DocumentBridge> bridge_;
@@ -74,6 +81,8 @@ private:
     ws::IdGenerator* ids_;
     Clock clock_;
     std::optional<SyncReport> last_;
+    ws::BranchId home_;
+    std::optional<ws::Snapshot> lastHome_;  // the home head observed when the document last left the home branch
 };
 
 }  // namespace mg::orch

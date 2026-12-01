@@ -121,6 +121,7 @@ ToolOutcome propose(const Json& a, ToolContext& ctx) {
     out["candidate_revision"] = Json(saved->revision.str());
     out["candidate_hash"] = Json(saved->hash);
     out["candidate_branch"] = Json(saved->branch);
+    out["origin_branch"] = Json(saved->origin.str());  // MG-382: approvable only on this branch
     out["base_revision"] = Json(base);
     out["note"] = Json("stored as a candidate; only the person can approve it in the studio");
     return ok(std::move(out));
@@ -162,7 +163,7 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
                           {"reason", stringSchema(1, 500, "one line describing the change")}},
                          {"base_revision", "score"}),
             parse(R"J({"type":"object","required":["candidate_revision","candidate_hash","candidate_branch","base_revision","note"],"properties":{
-              "candidate_revision":{"type":"string"},"candidate_hash":{"type":"string"},"candidate_branch":{"type":"string"},
+              "candidate_revision":{"type":"string"},"candidate_hash":{"type":"string"},"candidate_branch":{"type":"string"},"origin_branch":{"type":"string"},
               "base_revision":{"type":"string"},"note":{"type":"string"}}})J"),
             {"candidate.write"}, SideEffect::CandidateWrite, propose);
 }

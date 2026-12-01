@@ -6,7 +6,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Merge main until MG-377..MG-381 (revision_graph.h, UndoState, createBranchFromVersion) are present in the worktree
-- [ ] T002 [P] Register research sources S730, S731 in docs/research/sources.json, docs/research/source-register.md, docs/round3/research/research-review.md and write docs/round3/research/mg-382-branch-switch.md
+- [ ] T002 [P] Register research source S730 in docs/research/sources.json, docs/research/source-register.md, docs/round3/research/research-review.md and write docs/round3/research/mg-382-branch-switch.md
 
 ## Phase 2: Foundational
 

@@ -73,6 +73,14 @@ Result<SyncedDocument> SyncedDocument::attach(ws::WorkspaceService& service, std
 }
 
 Result<SyncReport> SyncedDocument::after(const ws::Snapshot& previous) {
+    if (!(bridge_->head().branch.id == home_)) {  // MG-382: the session's work stays on its own branch
+        SyncReport rep;
+        rep.previousToken = previous.token.str();
+        rep.headToken = bridge_->head().token.str();
+        rep.head = bridge_->head().revision.id;
+        last_ = rep;
+        return rep;
+    }
     const ws::UtcTime at = clock_ ? clock_() : ws::utcNow();
     auto rep = synchronize(*service_, *ids_, tasks_, previous, bridge_->head(), at);
     if (rep.ok()) last_ = rep.value();
@@ -98,9 +106,13 @@ Result<SyncReport> SyncedDocument::redo() {
 }
 
 Result<SyncReport> SyncedDocument::switchBranch(std::string branch) {
-    const ws::Snapshot previous = bridge_->head();
+    ws::Snapshot previous = bridge_->head();
+    const bool leavingHome = previous.branch.id == home_;
     auto next = ws::DocumentBridge::attach(*service_, std::move(branch));
     if (!next.ok()) return next.error();
+    const bool arrivingHome = next.value().head().branch.id == home_;
+    if (leavingHome && !arrivingHome) lastHome_ = previous;
+    if (arrivingHome && !leavingHome && lastHome_) previous = *lastHome_;  // pass from the last home head seen
     bridge_.emplace(std::move(next).take());
     return after(previous);
 }

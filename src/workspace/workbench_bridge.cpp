@@ -64,7 +64,7 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     req.scope = clip(scope, kMaxScopeBytes);
     auto c = service.commit(req, agent);
     if (!c.ok()) return c.error();
-    return SavedCandidate{branch->name, c->revision, c->token.contentHash};
+    return SavedCandidate{branch->name, c->revision, c->token.contentHash, head.branch.id};
 }
 
 Result<RevisionEnvelope> loadStoredCandidate(WorkspaceService& service, const RevisionId& revision, const std::string& hash) {
@@ -76,10 +76,10 @@ Result<RevisionEnvelope> loadStoredCandidate(WorkspaceService& service, const Re
 }
 
 Result<CommitResult> acceptStoredCandidate(DocumentBridge& bridge, const RevisionId& revision, const std::string& hash,
-                                           std::string_view baseToken, std::string label) {
+                                           std::string_view baseToken, std::string label, const std::optional<BranchId>& origin) {
     auto env = loadStoredCandidate(bridge.service(), revision, hash);
     if (!env.ok()) return env.error();
-    auto c = bridge.commitEnvelope(std::move(env).take(), ChangeKind::Approval, baseToken, std::move(label));
+    auto c = bridge.commitEnvelope(std::move(env).take(), ChangeKind::Approval, baseToken, std::move(label), origin);
     if (!c.ok()) return c;
     if (c->token.contentHash != hash || bridge.head().revision.envelopeHash != hash)
         return Result<CommitResult>::fail("ws.workbench.hash", "the accepted version does not match the preview");
@@ -112,6 +112,7 @@ Result<WorkbenchPreview> previewOnWorkspace(WorkspaceService& service, const Sna
     out.txDigest = out.preview.txDigest;
     out.baseToken = head.token.str();
     out.baseRevision = head.revision.id;
+    out.originBranch = head.branch.id;  // MG-382: accepted only on this branch
     if (!options.persist) {
         out.saveError = "not saved (preview only)";
         return out;
@@ -144,7 +145,8 @@ Result<CommitResult> acceptPreview(DocumentBridge& bridge, const WorkbenchPrevie
     if (!preview.saved || !preview.candidateRevision)
         return Result<CommitResult>::fail("ws.workbench.not_saved",
                                           "this preview was not saved as a candidate; compare again in a writable workspace");
-    return acceptStoredCandidate(bridge, *preview.candidateRevision, preview.previewHash, preview.baseToken, std::move(label));
+    return acceptStoredCandidate(bridge, *preview.candidateRevision, preview.previewHash, preview.baseToken, std::move(label),
+                                 preview.originBranch);
 }
 
 }  // namespace mg::ws

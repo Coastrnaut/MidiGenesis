@@ -159,6 +159,7 @@ Json candidateRecordToJson(const CandidateRecord& r) {
     j["patchHash"] = Json(r.patchHash);
     j["evaluation"] = ev;
     j["createdAt"] = Json(r.createdAt.ms);
+    if (r.branch) j["branch"] = Json(r.branch->str());  // MG-382: only when set, so earlier records keep their bytes
     return j;
 }
 
@@ -197,6 +198,11 @@ Result<CandidateRecord> candidateRecordFromJson(const Json& j) {
     r.evaluation.candidateMetrics = metricsFrom(ev["metrics"]["candidate"]);
     if (!j["createdAt"].isInt()) return bad("createdAt");
     r.createdAt = ws::UtcTime{j["createdAt"].asInt()};
+    if (j.contains("branch")) {  // MG-382 origin branch
+        auto b = ws::BranchId::parse(j["branch"].asString());
+        if (!b.ok()) return bad("branch");
+        r.branch = b.value();
+    }
     if (auto s = checkProvenance(r.provenance); !s.ok()) return bad("provenance");
     return r;
 }
@@ -236,7 +242,7 @@ Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws
             auto snap = service.snapshotAt(b.head->str());
             if (snap.ok() && snap.value().token.contentHash == hash && !snap.value().revision.parents.empty() &&
                 snap.value().revision.parents.front() == base.revision.id) {
-                orphan = ws::SavedCandidate{b.name, *b.head, hash};
+                orphan = ws::SavedCandidate{b.name, *b.head, hash, base.branch.id};
                 break;
             }
         }
@@ -252,6 +258,7 @@ Result<StoredCandidate> storeIngestedCandidate(ws::WorkspaceService& service, ws
     rec.baseToken = base.token.str();
     rec.candidateRevision = saved.value().revision;
     rec.candidateBranch = saved.value().branch;
+    rec.branch = base.branch.id;  // MG-382: the branch this candidate was prepared for
     rec.candidateHash = saved.value().hash;
     rec.resultHash = accepted.resultHash;
     rec.evaluation = evaluateCandidate(base.envelope.score, *accepted.candidate, accepted.footprint);
@@ -280,6 +287,7 @@ Result<StoredCandidate> storeStagedCandidate(ws::WorkspaceService& service, ws::
     rec.baseToken = base.token.str();
     rec.candidateRevision = rev.value();
     rec.candidateBranch = verified.ref.branch;
+    rec.branch = base.branch.id;  // MG-382
     rec.candidateHash = verified.ref.hash;
     rec.resultHash = verified.resultHash;
     rec.evaluation = evaluateCandidate(base.envelope.score, env.value().score, verified.footprint);
@@ -323,7 +331,7 @@ Result<LoadedCandidate> loadCandidate(ws::WorkspaceService& service, std::string
 }
 
 Result<ws::CommitResult> approveCandidate(ws::DocumentBridge& person, const CandidateRecord& record, std::string label) {
-    return ws::acceptStoredCandidate(person, record.candidateRevision, record.candidateHash, record.baseToken, std::move(label));
+    return ws::acceptStoredCandidate(person, record.candidateRevision, record.candidateHash, record.baseToken, std::move(label), record.branch);
 }
 
 }  // namespace mg::orch

@@ -142,6 +142,9 @@ public:
     void setRecoveryDecider(std::function<bool()> f) { recoveryDecider_ = std::move(f); }
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }  // 0 save, 1 discard, 2 cancel
     QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
+    QLabel* branchBadgeLabel() { return branchBadge_; }  // MG-382
+    // MG-382: asks for the branch (accessible list dialog) and switches the document to it; `chosen` skips the dialog.
+    bool switchBranchInteractive(const QString& chosen = {});
     QAction* retrySaveAction() { return retrySave_; }
     bool checkRecovery();
     Status openProject(const QString& path);
@@ -209,6 +212,7 @@ private:
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
     class QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
+    class QLabel* branchBadge_ = nullptr;  // MG-382: active branch as text (attached workspaces only)
     QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure
     void updateSaveBadge();
     qt::TransportService* transport_ = nullptr;

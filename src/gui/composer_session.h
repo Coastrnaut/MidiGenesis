@@ -127,6 +127,7 @@ private:
     QString status_, providerMode_ = "offline";
     QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
     QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
+    QString docBranch_;  // MG-382: branch id the session works on ("" in legacy mode); approvals elsewhere refused
     StartParams params_;
     QString origin_;   // brief | plan
     std::optional<ws::SessionRecord> restored_;  // MG-330: a session restored from the workspace (no coordinator)
