@@ -24,6 +24,9 @@ public:
     qint64 frame() const { return frame_; }
     void setLoop(qint64 startFrame, qint64 endFrame);  // end <= start disables looping
     qint64 frames() const;
+    const QByteArray& pcm() const { return pcm_; }  // MG-517: the exact 16-bit samples being played (master meter)
+    int channels() const { return channels_; }
+    int sampleRate() const { return sampleRate_; }
     bool atEnd() const override;
     qint64 bytesAvailable() const override;
 

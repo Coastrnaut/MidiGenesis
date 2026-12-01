@@ -6257,7 +6257,9 @@
       "test": "tests/qt/test_transport_service.cpp seekPauseStopMirrorPlayer, preemptionStopsAndNotifiesFirst; tests/unit/test_transport_state.cpp identicalScriptForEveryOwner.",
       "decision": "MG-512: one TransportService owns the only preview player; pause keeps the position, stop releases output and returns to 0, and every state change is signalled so the studio shows the actual owner and state.",
       "informs": [
-        "MG-512"
+        "MG-512",
+        "MG-517",
+        "MG-519"
       ]
     },
     {
@@ -6380,6 +6382,30 @@
       "decision": "MG-516: mute/solo are song playback flags with the combining-solo, mute-wins rule shown in words per track; MIDI volume/pan are tick-0 CC7/CC10 song values written to exported MIDI; trim and preview mute are session-only preview values never saved or exported.",
       "informs": [
         "MG-516"
+      ]
+    },
+    {
+      "id": "S540",
+      "category": "evaluation",
+      "title": "Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 loudness normalization (Tech 3341 v4)",
+      "authors": "European Broadcasting Union (EBU), PLOUD drafting group",
+      "year": "2023",
+      "venue": "EBU Tech 3341, Geneva, November 2023",
+      "doi": "none",
+      "url": "https://tech.ebu.ch/docs/tech/tech3341.pdf",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "One read-only fetch of the public PDF on 2026-11-30 (MG-517 research); sections 2.1-2.9 read; the PDF was not committed",
+      "claim": "Momentary loudness uses a 0.4 s sliding window and short-term loudness a 3 s window. The update rate for live meters must be at least 10 Hz. No further attack or release slowdown is applied in EBU Mode, and a meter using other parameters must say clearly that EBU Mode is not in effect. Calibration uses a 1 kHz stereo sine at -18 dBFS peak.",
+      "locator": "Section 2.2 Integration - times and methods, meter ballistics; 2.8 Display requirements; 2.9 Calibration and Table 1",
+      "limitations": "Specifies loudness (LUFS) meters; the MidiGenesis meters are sample peak/RMS level meters and do not claim EBU Mode compliance.",
+      "provenance_license": "EBU technical publication, paraphrased; nothing copied or committed.",
+      "decision": "MG-517: meters show measured peak/RMS per 50 ms window without ballistics, refresh at 10 Hz while playing, and the label says 'peak/RMS dBFS (not loudness)'.",
+      "design_hypothesis": "No ballistics means every shown value was measured; a 10 Hz refresh meets the live-meter update rate.",
+      "alternatives": "LUFS meter (deferred); decaying peak ballistics (rejected: values that were never measured).",
+      "test": "tests/unit/test_meters.cpp stemsEqualIndependentOracle, logicalModeIsLabelled",
+      "informs": [
+        "MG-517"
       ]
     }
   ],
@@ -7845,6 +7871,17 @@
       "sources": [
         "S150",
         "S485"
+      ]
+    },
+    "MG-517": {
+      "sources": [
+        "S540",
+        "S480"
+      ]
+    },
+    "MG-519": {
+      "sources": [
+        "S480"
       ]
     }
   },

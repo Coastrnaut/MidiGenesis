@@ -211,6 +211,13 @@ void MainWindow::build() {
         mixer_ = new TrackMixerPanel(doc_, this);
         tabifyDockWidget(q, dock(mixer_, tr("Track mixer"), "trackMixerDock", Qt::BottomDockWidgetArea));
         connect(mixer_, &TrackMixerPanel::previewMixChanged, this, [this] { transport_->invalidate(transport::TransportOwner::Song); });
+        // MG-517: observed per-track meters in the mixer; measured when song audio is loaded while the dock is open.
+        meters_ = new qt::MeterService(transport_, this);
+        mixer_->setMeterService(meters_);
+        if (auto* md = findChild<QDockWidget*>("trackMixerDock"))
+            connect(md, &QDockWidget::visibilityChanged, this, [this](bool visible) {
+                if (visible && transport_->isOwner(transport::TransportOwner::Song) && !meters_->measured()) measureMeters();
+            });
         j->raise();
     }
     {
@@ -359,10 +366,17 @@ void MainWindow::togglePlayback() {
     const QString key = QString("song|%1").arg(QString::fromStdString(mixer_->previewMix().key()));
     auto st = transport_->claimAndLoad(TransportOwner::Song, "song", key, c, {}, instrumentPreview_->backend().get());  // offline render (MG-294 backend); respects mute/solo
     if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
+    if (mixer_->isVisible() && !meters_->measured()) measureMeters();  // MG-517 (stems of the same backend)
     st = transport_->play();
     const QString synth = instrumentPreview_->resolution().usingFluidSynth ? tr("FluidSynth %1").arg(instrumentPreview_->resolution().fluidVersion)
                                                                           : tr("original oscillator synth");
     statusBar()->showMessage(st ? tr("%1 (%2)").arg(transport_->describe(), synth) : QString::fromStdString(st.error().message));
+}
+
+Status MainWindow::measureMeters() {
+    auto st = meters_->measure(doc_->comp(), mixer_->previewMix(), {}, instrumentPreview_->backend().get());
+    mixer_->refreshMeters();
+    return st;
 }
 
 void MainWindow::stopPlayback() {

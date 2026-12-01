@@ -814,7 +814,8 @@
       "menu_action": "action:actionTrackMixer",
       "controls": [
         "control:trackMixerDock/mixerTable",
-        "control:trackMixerDock/mixerResetPreview"
+        "control:trackMixerDock/mixerResetPreview",
+        "control:trackMixerDock/mixerMeterReset"
       ]
     },
     {
@@ -3190,6 +3191,20 @@
       "focusable": true
     },
     {
+      "id": "control:trackMixerDock/mixerMeterReset",
+      "owner": "dock:trackMixerDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Reset clip indicators",
+      "tool_tip": "",
+      "accessible_name": "Reset the latched CLIP indicators",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockJobs/QTableWidget:Jobs",
       "owner": "dock:dockJobs",
       "type": "QTableWidget",
@@ -4164,7 +4179,7 @@
     "menus": 7,
     "actions": 25,
     "docks": 16,
-    "controls": 193,
+    "controls": 194,
     "dialogs": 18
   }
 }
