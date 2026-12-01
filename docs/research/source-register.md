@@ -6017,6 +6017,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-506: ranking by the person's chosen criteria (weighted mean of known values, unknowns listed), optional choices criterion, optional variety by maximal marginal relevance with the fingerprint similarity; deterministic tie-breaks, explanations and an inputs fingerprint; writes and approves nothing.
 - Informs: MG-506
 
+### Round 3 new user workflow source (MG-553)
+
+**S932** Martin Kleppmann, Adam Wiggins, Peter van Hardenberg, Mark McGranaghan (Ink & Switch) (2019). *Local-first software: you own your data, in spite of the cloud*. Onward! 2019 (ACM SIGPLAN), pp. 154-178. DOI 10.1145/3359591.3359737; <https://www.inkandswitch.com/essay/local-first/>. Accessed 2026-12-01; verification: full text (One read-only fetch of the authors' web version on 2026-12-01 (MG-553 research); citation, the seven ideals and the note on optional servers were read.)
+
+- Claim (Seven ideals for local-first software; note on the role of servers): Local-first software keeps the primary copy of the data on the person's device: work responds without waiting for a server, can be read and written offline, stays accessible if the vendor disappears, is private by default and remains under the person's control; servers may hold secondary copies but are not the source of truth or required for work.
+- Method: Design essay with case studies and prototypes by an industrial research lab.
+- Limitations / opposing findings: Argues for an architecture; it does not measure first-run behaviour of a desktop music application and much of it concerns sync and collaboration, which MidiGenesis does not offer.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A first launch that works without any account, key or provider, and that stores the first song in a durable workspace on the person's computer before composing, keeps the song the person's from the first minute.
+- Alternatives: Treat an unsaved in-memory song as acceptable at first launch (rejected: work is not durable until a manual save); require a provider sign-in at first launch (rejected: offline default).
+- Test: task_success_harness journeys new_user and new_user_workspace; usability.new_user_record (acceptance no_credentials and workspace_before_compose)
+- Decision: MG-553: the new-user journeys assert zero credential writes or prompts on both launch paths and a durable committed workspace before the first compose action on the workspace path; the default launch's missing in-app workspace creation is recorded as a gap owned by MG-448.
+- Informs: MG-553
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6235,6 +6249,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-504 | S892 (reused: S039, S310) |
 | MG-505 | S893 (reused: S327, S814, S438, S791) |
 | MG-506 | S894 (reused: S111, S039, S310) |
+| MG-553 | S932 (reused: S931) |
 
 ## Excluded candidates (not counted)
 

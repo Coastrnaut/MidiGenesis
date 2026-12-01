@@ -43,11 +43,31 @@ Reading: the edit time includes the 500 ms autosave pause before the oracle sees
 includes offline composing. Restore counts three expected refusals over three runs (the cancelled restore list changes
 nothing). The resume reopen is counted as one primary launch step without pointer input.
 
+## MG-553 new-user journeys (record `.autonomy/evidence/MG-553/new-user.json`)
+
+Both journeys start from a first launch: fresh settings, no provider profiles, an empty credential store that counts
+reads and writes, no audio device. Release, same host, 3 runs; busy fraction 0.97 before the timed runs.
+
+| Journey | Steps | Primary | Clicks | Key chords | Typed chars | Dialogs | Completion rate | Step error rate | Expected refusals | Gap steps | Time ms median (min-max) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| new_user (default launch) | 7 | 5 | 4 | 3 | 32 | 2 | 1.0 | 0 | 3 | 3 | 861 (761-864) |
+| new_user_workspace (workspace launch) | 5 | 4 | 2 | 1 | 15 | 0 | 1.0 | 0 | 0 | 0 | 964 (929-1031) |
+
+Acceptance (every run): **no credentials required** - met on both paths (0 credential writes, no credential, key or
+consent dialog, no network object; the store was read 6 times for status display). **Durable workspace before
+composing** - met on the workspace launch (writable workspace, a non-empty SQLite database file in the song folder
+(the file name is the storage adapter's choice) and a committed initial version
+before the first compose click; the song became the next committed version, confirmed by a second reader); a **gap**
+on the default first launch, where no in-app command creates a song workspace (owner MG-448) and the song is composed
+into an unsaved legacy document until it is saved as a project file. The default path's saved file reopened with the
+same song; its cancelled-save probe wrote nothing and kept the song.
+
 ## Gaps (controls not reachable in the Studio 2.0 shell on this build)
 
 | Journey | Step | Missing | Owner |
 |---|---|---|---|
 | compare | candidate_comparison_panels | candidate browser, labelled before/after diff, side-by-side rolls and A/B audition (MG-497..MG-501) | MG-511 |
+| new_user | create_song_workspace | a command that creates a song workspace from a first launch (the MG-448 quick-start wizard "New song" is not wired into the shell) | MG-448 |
 
 ## Findings while scripting
 
