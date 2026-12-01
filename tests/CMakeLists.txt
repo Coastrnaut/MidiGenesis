@@ -743,6 +743,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-367: guided-mode decisions and plan approval on real files across close and reopen.
     mg_add_qtest(test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
     target_link_libraries(test_guided_sqlite PRIVATE mg_workspace_qt)
+    # MG-496: provider integration gate over a real project file with the curated MCP role tools (tests/qt glob adds it).
+    target_link_libraries(test_provider_integration_gate PRIVATE mg_workspace_qt mg_mcp)
     # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
     target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
