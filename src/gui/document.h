@@ -173,6 +173,7 @@ public:
 signals:
     void changed();
     void saveStateChanged();  // MG-342: the save badge may have changed
+    void projectOpened();     // MG-404: a song workspace was attached or a .mgproj file was opened (legacy)
     void journalLarge(qint64 bytes);  // MG-344: the journal stayed at or above the warning size after maintenance
 
 private:

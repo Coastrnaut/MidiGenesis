@@ -37,6 +37,10 @@
 #include "harmony_lane_panel.h"
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/consolidation.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/service.h"
+#include <QCryptographicHash>
+#include <QFileInfo>
 #include "motif_lane_panel.h"
 #include "section_edit_panel.h"
 #include "track_manager_panel.h"
@@ -123,6 +127,18 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     fitTimer_->setInterval(60);
     connect(fitTimer_, &QTimer::timeout, this, [this] { fitToWindow(); });
     w_->installEventFilter(this);
+    // MG-404: the song's view is stored about a second after the last view change (never per mouse event).
+    viewSave_ = new QTimer(this);
+    viewSave_->setSingleShot(true);
+    viewSave_->setInterval(1000);
+    connect(viewSave_, &QTimer::timeout, this, [this] { (void)saveViewSession(); });
+    connect(w_->document(), &StudioDocument::projectOpened, this, [this] {
+        viewReady_ = false;
+        if (restored_) (void)restoreViewSession();  // later opens; the first one runs after restoreState()
+    });
+    if (roll_) connect(roll_, &LayeredRollWidget::viewportChanged, this, [this] { scheduleViewSave(); });
+    if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector")))
+        connect(insp, &QDockWidget::visibilityChanged, this, [this] { scheduleViewSave(); });
 
     // One view per workspace page on the shared model: every page reads every published revision (MG-392).
     auto& model = w_->presentation()->model();
@@ -383,6 +399,7 @@ void StudioShell::buildShellDocks() {
     connect(manager, &TrackManagerPanel::layersChanged, this, [this] {
         if (rollEditor_) rollEditor_->setLayers(layers_);
         applyTheme(theme_);  // MG-403: custom track colours reach the roll palette too
+        scheduleViewSave();  // MG-404: track visibility is part of the song's view
         for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
             if (tl) tl->update();
     });
@@ -725,6 +742,7 @@ void StudioShell::onViewState() {
     }
     applyLayout();
     if (w_->statusBar()) w_->statusBar()->showMessage(workspaceStatus());
+    scheduleViewSave();  // MG-404
     emit workspaceChanged(i);
 }
 
@@ -771,6 +789,137 @@ void StudioShell::refreshHistory() {
     }
     if (historyUndo_) historyUndo_->setEnabled(doc->canUndo());
     if (historyRedo_) historyRedo_->setEnabled(doc->canRedo());
+}
+
+// ---- MG-404 session view restore ----
+
+void StudioShell::scheduleViewSave() {
+    if (viewReady_ && !viewRestoring_ && viewSave_) viewSave_->start();
+}
+
+QString StudioShell::legacyViewKey() const {
+    const QString path = w_->document()->path();
+    if (path.isEmpty()) return {};
+    // A hash of the absolute path: the settings never hold the path itself.
+    const QByteArray digest = QCryptographicHash::hash(QFileInfo(path).absoluteFilePath().toUtf8(), QCryptographicHash::Sha256).toHex();
+    return QStringLiteral("viewSession/") + QString::fromLatin1(digest.left(16));
+}
+
+shell::ViewSession StudioShell::captureViewSession() const {
+    shell::ViewSession v;
+    v.workspace = workspace();
+    v.level = level();
+    if (roll_) {
+        const roll::Viewport& vp = roll_->viewport();
+        v.zoomNum = vp.zoom.num;
+        v.zoomDen = vp.zoom.den;
+        v.rowHeight = vp.rowHeight;
+        v.scrollX = vp.scrollX;
+        v.scrollY = vp.scrollY;
+    }
+    if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector"))) v.inspectorVisible = !insp->isHidden();
+    if (rollEditor_) {
+        for (const auto& l : rollEditor_->layers().layers())
+            if (!l.visible) v.hiddenTracks.push_back(l.trackId);
+        v.activeTrack = rollEditor_->layers().active();
+    }
+    return v;
+}
+
+void StudioShell::applyViewSession(shell::ViewSession v) {
+    viewRestoring_ = true;
+    std::vector<StableId> ids;
+    for (const auto& t : w_->document()->comp().tracks) ids.push_back(t.id);
+    (void)shell::reconcileViewSession(v, ids);  // never invents tracks, never hides them all
+    (void)setLevel(v.level);
+    (void)switchTo(v.workspace);
+    if (rollEditor_) {
+        roll::TrackLayerModel layers = rollEditor_->layers();
+        for (StableId id : ids) {
+            const bool hide = std::find(v.hiddenTracks.begin(), v.hiddenTracks.end(), id) != v.hiddenTracks.end();
+            (void)layers.setVisible(id, !hide);
+            (void)layers_.setVisible(id, !hide);
+        }
+        if (v.activeTrack != 0) (void)layers.setActive(v.activeTrack);
+        rollEditor_->setLayers(layers);
+    }
+    if (roll_) {
+        roll::Viewport vp = roll_->viewport();
+        vp.zoom = roll::Zoom{v.zoomNum, v.zoomDen};
+        vp.rowHeight = v.rowHeight;
+        vp.scrollX = v.scrollX;
+        vp.scrollY = v.scrollY;
+        vp.clampScroll();
+        if (vp.validate().ok()) roll_->setViewport(vp);
+    }
+    if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector"))) {
+        if (v.inspectorVisible) {
+            unfoldForPanel(insp->objectName());
+            insp->show();
+            insp->raise();
+        } else {
+            insp->hide();
+        }
+    }
+    viewRestoring_ = false;
+}
+
+bool StudioShell::restoreViewSession() {
+    viewReady_ = false;
+    viewMessage_.clear();
+    StudioDocument* doc = w_->document();
+    std::optional<std::string> text;
+    if (doc->attached()) {
+        ws::WorkspaceService* svc = doc->workspaceService();
+        ws::DocumentBridge* bridge = doc->bridge();
+        if (svc && bridge) {
+            auto stored = svc->viewPreference(shell::viewScopeForBranch(bridge->head().branch.id.str()), std::string(shell::kViewSessionKey));
+            if (stored.ok()) text = stored.value();
+        }
+    } else if (const QString key = legacyViewKey(); !key.isEmpty()) {
+        auto s = settings();
+        if (s->contains(key)) text = s->value(key).toString().toStdString();
+    }
+    bool applied = false;
+    if (text) {
+        auto view = shell::decodeViewSession(*text);
+        if (view.ok()) {
+            applyViewSession(view.value());
+            applied = true;
+            viewMessage_ = tr("The view of this song was restored.");
+        } else {
+            viewMessage_ = tr("The saved view of this song could not be read (%1); the current view is kept.").arg(QString::fromStdString(view.error().code));
+            w_->statusBar()->showMessage(viewMessage_);
+        }
+    }
+    viewReady_ = true;
+    return applied;
+}
+
+bool StudioShell::saveViewSession() {
+    if (!viewReady_) return false;
+    StudioDocument* doc = w_->document();
+    const auto text = shell::encodeViewSession(captureViewSession());
+    if (!text.ok()) return false;
+    if (doc->attached()) {
+        if (doc->workspaceReadOnly()) return false;  // another window owns the song: never written
+        ws::WorkspaceService* svc = doc->workspaceService();
+        ws::DocumentBridge* bridge = doc->bridge();
+        if (!svc || !bridge) return false;
+        const Status st = svc->setViewPreference(shell::viewScopeForBranch(bridge->head().branch.id.str()), std::string(shell::kViewSessionKey), text.value());
+        if (!st.ok()) {
+            viewMessage_ = tr("The view of this song was not saved (%1); the song itself is not affected.").arg(QString::fromStdString(st.error().code));
+            w_->statusBar()->showMessage(viewMessage_);
+            return false;
+        }
+        return true;
+    }
+    const QString key = legacyViewKey();
+    if (key.isEmpty()) return false;  // untitled: nothing to remember the view by
+    auto s = settings();
+    s->setValue(key, QString::fromStdString(text.value()));
+    s->sync();
+    return true;
 }
 
 // ---- MG-403 theme ----

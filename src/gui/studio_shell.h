@@ -18,6 +18,7 @@
 #include "midigenesis/shell/commands.h"
 #include "midigenesis/shell/presentation.h"
 #include "midigenesis/shell/responsive.h"
+#include "midigenesis/shell/view_session.h"
 #include "midigenesis/timeline/navigation.h"
 #include "midigenesis/timeline/selection.h"
 
@@ -117,6 +118,16 @@ public:
     void applyTheme(mg::roll::Theme t);
     mg::roll::Theme theme() const { return theme_; }
 
+    // ---- MG-404 session view restore ----
+    // The view of the open song (workspace, level, roll zoom and scroll, hidden and active tracks, inspector) per project
+    // and branch: song workspace -> its view preferences (scope "branch:<id>"); .mgproj file -> per-user settings keyed by
+    // a hash of the path; untitled -> nothing. Saving or restoring never changes the song or its revision.
+    mg::shell::ViewSession captureViewSession() const;
+    void applyViewSession(mg::shell::ViewSession v);
+    bool restoreViewSession();  // true when a saved view was applied
+    bool saveViewSession();     // true when a view was stored (false: untitled, read-only or a refused write)
+    QString lastViewMessage() const { return viewMessage_; }
+
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
 
@@ -164,6 +175,13 @@ private:
     bool redirectPanel(const QString& oldDock);  // MG-399
     void applyLayout(bool force = false);
     mg::roll::Theme theme_ = mg::roll::Theme::Light;  // MG-403
+    // MG-404
+    QTimer* viewSave_ = nullptr;
+    bool viewRestoring_ = false;
+    bool viewReady_ = false;  // the project's view was restored (or there was none): from now on changes are saved
+    QString viewMessage_;
+    void scheduleViewSave();
+    QString legacyViewKey() const;
     QPointer<TrackManagerPanel> trackManager_;        // MG-403
     // MG-402
     QSplitter* editSplitter_ = nullptr;
