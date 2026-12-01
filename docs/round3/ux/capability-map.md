@@ -457,6 +457,19 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `dockEnergyCurve` | dock | Studio 2.0 shell, bottom (Arrange, Professional level) | Arrange | Professional | View menu > Panels > Energy curve; level switch | 2 | MG-395 hosts `energyCurvePanel` |
 | `levelToggle` | control | Studio 2.0 shell header | Global | Both | Always visible in the header; Ctrl+Shift+L | 1 | MG-395 Professional level button |
 | `editTimeline` | control | Studio 2.0 shell, Edit workspace above the layered roll (Professional level) | Edit | Professional | Edit tab at the Professional level; level switch | 2 | Second read-only `arrangementTimelineView` sharing selection and playhead |
+| `actionTransportToStart` | action | Transport > Return to start (Studio 2.0 shell) | Global | Both | Header To start button or Transport menu | 1 | MG-396 seeks the loaded song to its start |
+| `actionTransportLoop` | action | Transport > Loop (Studio 2.0 shell) | Global | Both | Header Loop button, Ctrl+L or Transport menu | 1 | MG-396 selected bars or whole song; again turns it off |
+| `globalTransport` | control | Studio 2.0 shell header | Global | Both | Always visible in every workspace | 0 | MG-396 one transport bar for all workspaces |
+| `transportToStart` | control | Studio 2.0 shell header transport | Global | Both | Header; Tab to the button | 1 | Same command as Transport > Return to start |
+| `transportPlay` | control | Studio 2.0 shell header transport | Global | Both | Header; Space | 1 | Same command as Transport > Play/Pause |
+| `transportStop` | control | Studio 2.0 shell header transport | Global | Both | Header; period | 1 | Same command as Transport > Stop |
+| `transportLoop` | control | Studio 2.0 shell header transport | Global | Both | Header; Ctrl+L | 1 | Same command as Transport > Loop |
+| `transportSeek` | control | Studio 2.0 shell header transport | Global | Both | Header; Tab to the slider, arrow and page keys | 1 | Seeks the loaded song only |
+| `transportPosition` | control | Studio 2.0 shell header transport | Global | Both | Always visible | 0 | bar.beat.tick at the playhead |
+| `transportTempo` | control | Studio 2.0 shell header transport | Global | Both | Always visible | 0 | Tempo at the playhead (read-only) |
+| `transportKey` | control | Studio 2.0 shell header transport | Global | Both | Always visible | 0 | Key at the playhead (read-only) |
+| `transportMeter` | control | Studio 2.0 shell header transport | Global | Both | Always visible | 0 | Meter at the playhead (read-only) |
+| `transportState` | control | Studio 2.0 shell header transport | Global | Both | Always visible | 0 | Playing, Paused or Stopped; notes stale audio |
 | `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
 | `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |

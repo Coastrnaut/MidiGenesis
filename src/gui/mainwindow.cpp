@@ -104,6 +104,11 @@ void MainWindow::build() {
     (void)presentation_->dispatcher().add({"actionRedo", tr("Redo").toStdString(), true, true},
                                           [this](const shell::CommandContext&) { doc_->redo(); return okStatus(); },
                                           [this] { return doc_->canRedo(); });
+    // MG-396: transport commands (behaviour unchanged: the same play/pause and stop paths).
+    (void)presentation_->dispatcher().add({"actionPlay", tr("Play/Pause").toStdString()},
+                                          [this](const shell::CommandContext&) { togglePlayback(); return okStatus(); });
+    (void)presentation_->dispatcher().add({"actionStop", tr("Stop").toStdString()},
+                                          [this](const shell::CommandContext&) { stopPlayback(); return okStatus(); });
     timeline_ = new TimelineWidget(doc_, this);
     roll_ = new PianoRollWidget(doc_, this);
     // MG-520: a keyboard strip beside the roll (same rows) auditions keys; the transport is attached once it exists.
@@ -388,8 +393,9 @@ void MainWindow::buildMenus() {
     });
     // MG-527: Tools keeps Alt+T (Windows convention); Transport moved from the conflicting Alt+T to Alt+N.
     auto* transport = menuBar()->addMenu(tr("Tra&nsport"));
-    act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this] { togglePlayback(); });
-    act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this] { stopPlayback(); });
+    // MG-396: Play/Pause and Stop run through the shared dispatcher (header buttons in the Studio 2.0 shell use it too).
+    act(transport, tr("&Play/Pause"), "actionPlay", QKeySequence(Qt::Key_Space), [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionPlay"), triggerSource()); });
+    act(transport, tr("&Stop"), "actionStop", QKeySequence(Qt::Key_Period), [this, triggerSource] { presentation_->dispatch(QStringLiteral("actionStop"), triggerSource()); });
     auto* view = menuBar()->addMenu(tr("&View"));
     // MG-527: every View command has a distinct access key.
     act(view, tr("&Light theme"), "actionThemeLight", QKeySequence(), [this] { applyTheme("light"); });

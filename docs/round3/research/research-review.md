@@ -262,6 +262,8 @@ them to be non-empty.
 | S675 | Designing Empty States in Complex Applications: 3 Guidelines | official page | 2026-12-01 | MG-394 |
 | S676 | QDockWidget Class (Qt 6 documentation) | official page | 2026-12-01 | MG-395 |
 | S677 | Customization vs. Personalization in the User Experience | official page | 2026-12-01 | MG-395 |
+| S678 | Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and ... | official page | 2026-12-01 | MG-396 |
+| S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
 
 ## URL equivalences
 

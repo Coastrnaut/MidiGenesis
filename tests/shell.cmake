@@ -29,9 +29,17 @@ mg_apply_flags(shell_layout_check)
 add_test(NAME core.shell_layout COMMAND shell_layout_check)
 set_tests_properties(core.shell_layout PROPERTIES PASS_REGULAR_EXPRESSION "shell_layout_check: OK" TIMEOUT 300)
 
+# MG-396: global transport readout (2,000 random positions vs a tick-stepping reference; key/meter/tempo; loop range).
+add_executable(shell_transport_check core_standalone/shell_transport_check.cpp)
+target_link_libraries(shell_transport_check PRIVATE mg_core)
+mg_apply_flags(shell_transport_check)
+add_test(NAME core.shell_transport COMMAND shell_transport_check)
+set_tests_properties(core.shell_transport PROPERTIES PASS_REGULAR_EXPRESSION "shell_transport_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Suites that start the studio window (and its single transport) run serially.
-    foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode)
+    foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode
+                                    test_global_transport)
         if(TEST ${_mg_shell_test})
             set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         endif()

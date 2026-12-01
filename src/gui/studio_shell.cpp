@@ -22,7 +22,10 @@
 #include <algorithm>
 
 #include "accessible_naming.h"
+#include "editors.h"
 #include "energy_curve_panel.h"
+#include "global_transport_bar.h"
+#include "midigenesis/shell/transport_bar.h"
 #include "expression_lane.h"
 #include "harmony_lane_panel.h"
 #include "midigenesis/shell/layout.h"
@@ -152,6 +155,10 @@ void StudioShell::buildHeader() {
     });
     row->addWidget(tabs_);
     row->addStretch(1);
+    // MG-396: the one transport bar of every workspace (outside the pages, so view changes never touch it).
+    transportBar_ = new GlobalTransportBar(w_, header_);
+    connect(transportBar_, &GlobalTransportBar::playheadMoved, this, [this](qint64 tick) { (void)playhead_.setTick(static_cast<Tick>(tick)); });
+    row->addWidget(transportBar_);
     // MG-395: presentation level (Simple / Professional); changes panels only.
     levelToggle_ = new QToolButton(header_);
     levelToggle_->setObjectName(QStringLiteral("levelToggle"));
@@ -388,6 +395,31 @@ void StudioShell::resetLayout() {
 
 void StudioShell::registerCommands() {
     auto& disp = w_->presentation()->dispatcher();
+    // MG-396: transport commands of the shell (the single transport; song material only).
+    (void)disp.add({"actionTransportToStart", "Return to start"}, [this](const shell::CommandContext&) {
+        if (w_->transport()->isOwner(transport::TransportOwner::Song)) w_->transport()->seek(0.0);
+        if (transportBar_) transportBar_->refresh();
+        return okStatus();
+    });
+    (void)disp.add({"actionTransportLoop", "Loop"}, [this](const shell::CommandContext&) -> Status {
+        auto* t = w_->transport();
+        if (!t->isOwner(transport::TransportOwner::Song))
+            return Status::fail("shell.transport.not_loaded", "Play the song first, then turn on the loop");
+        const auto snap = t->snapshot();
+        if (snap.loopEnd > snap.loopStart) {
+            t->setLoop(0.0, 0.0);  // off
+        } else {
+            std::optional<std::pair<Tick, Tick>> sel;
+            if (TimelineWidget* tl = w_->timeline(); tl && tl->selectionEnd() > tl->selectionStart())
+                sel = std::make_pair(tl->selectionStart(), tl->selectionEnd());
+            auto range = shell::loopRange(w_->document()->comp(), sel);
+            if (!range) return Status(range.error());
+            // The loaded audio ends with the last sound; a bar-rounded end past it is clamped to the loaded duration.
+            t->setLoop(range->start, std::min(range->end, snap.duration));
+        }
+        if (transportBar_) transportBar_->refresh();
+        return okStatus();
+    });
     // MG-395: presentation level (view state only).
     (void)disp.add({"actionToggleLevel", "Professional level", false, false}, [this](const shell::CommandContext&) {
         auto& m = w_->presentation()->model();
@@ -421,6 +453,21 @@ void StudioShell::installMenus() {
         a->setStatusTip(tr("Show the %1 workspace; the song, selection and transport stay as they are").arg(wsLabel(ws)));
         group->addAction(a);
         connect(a, &QAction::triggered, this, [this, ws] { switchTo(ws, triggerSource()); });
+    }
+    // MG-396: transport commands in the Transport menu (Play/Pause and Stop already there).
+    if (QMenu* transportMenu = menuTitled(w_, QStringLiteral("Transport"))) {
+        QAction* toStart = shellAction(transportMenu, "actionTransportToStart", tr("Return to s&tart"));
+        toStart->setStatusTip(tr("Move the playhead to the start of the song"));
+        connect(toStart, &QAction::triggered, this, [this] {
+            (void)w_->presentation()->dispatch(QStringLiteral("actionTransportToStart"), triggerSource());
+        });
+        QAction* loop = shellAction(transportMenu, "actionTransportLoop", tr("&Loop"));
+        loop->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_L));
+        loop->setStatusTip(tr("Loop the selected bars, or the whole song; again to turn the loop off"));
+        connect(loop, &QAction::triggered, this, [this] {
+            if (!w_->presentation()->dispatch(QStringLiteral("actionTransportLoop"), triggerSource()))
+                w_->statusBar()->showMessage(w_->presentation()->lastRefusal());
+        });
     }
     // MG-395: level and layout commands.
     view->addSeparator();
