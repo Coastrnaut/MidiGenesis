@@ -1,0 +1,28 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  loop_region.cpp
+  ab_audition.cpp
+  agent_filters.cpp
+  agent_findings.cpp
+  agent_handoff.cpp
+  candidate_browser.cpp
+  candidate_note_diff.cpp
+  result_summaries.cpp
+  stage_history.cpp
+  task_conflicts.cpp
+  compare_sync.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  visualization_integration_check.cpp
+  visualization_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\visualization_integration_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  agent_filters_check.cpp
+  agent_filters_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\agent_filters_check.exe
+build exit 0

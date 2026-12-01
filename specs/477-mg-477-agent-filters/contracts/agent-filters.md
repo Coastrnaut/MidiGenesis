@@ -7,7 +7,7 @@
   — pure; visible records in input order; five facets in enum order with every present or selected value and its count.
 - `std::string providerLabel(std::string_view profile, const ai::ProviderProfileRegistry*)` — "Offline (native
   algorithms)", "<label> (<model>)" for a configured profile, "profile <id> (not configured on this computer)".
-- `std::string AgentFilterResult::summary()` — "Showing V of M tasks" (+ " (no agent tasks yet)" when M = 0, + " - clear
+- `std::string AgentFilterResult::summary()` — "Showing V of M tasks" (+ "; no role tasks yet" when M = 0, + "; clear
   the filters to see all tasks" when V = 0 < M).
 - `AgentRecord::text()` — one readable line: role title, key, region in words, tracks, state in words, provider id.
 - Nothing in this header writes, sends or starts anything.

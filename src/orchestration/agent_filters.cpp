@@ -202,7 +202,7 @@ std::string agentFacetValueLabel(AgentFacet f, const std::string& value, const a
 
 std::string AgentFilterResult::summary() const {
     std::string s = "Showing " + std::to_string(visible.size()) + " of " + std::to_string(total) + " tasks";
-    if (total == 0) s += "; no agent tasks yet";
+    if (total == 0) s += "; no role tasks yet";
     else if (visible.empty()) s += "; clear the filters to see all tasks";
     return s;
 }

@@ -24,7 +24,7 @@ constexpr int kValueRole = Qt::UserRole + 1;
 AgentFiltersPanel::AgentFiltersPanel(orch::SessionService& sessions, const ai::ProviderProfileRegistry* registry, QWidget* parent)
     : QWidget(parent), sessions_(&sessions), registry_(registry) {
     setObjectName("agentFiltersPanel");
-    setAccessibleName(tr("Agent filters"));
+    setAccessibleName(tr("Role task filters"));
     auto* root = new QVBoxLayout(this);
     auto* grid = new QGridLayout();
     for (auto f : orch::allAgentFacets()) {
@@ -58,7 +58,7 @@ AgentFiltersPanel::AgentFiltersPanel(orch::SessionService& sessions, const ai::P
     root->addWidget(summary_);
     results_ = new QTreeWidget(this);
     results_->setObjectName("agentFiltersResults");
-    results_->setAccessibleName(tr("Agent tasks shown by the filters"));
+    results_->setAccessibleName(tr("Role tasks shown by the filters"));
     results_->setHeaderLabels({tr("Role"), tr("Task"), tr("Region"), tr("Tracks"), tr("Status"), tr("Provider")});
     results_->setRootIsDecorated(false);
     results_->setAllColumnsShowFocus(true);
@@ -74,7 +74,7 @@ AgentFiltersPanel::AgentFiltersPanel(orch::SessionService& sessions, const ai::P
     clear_->setAccessibleName(tr("Clear every filter and show all tasks"));
     refresh_ = new QPushButton(tr("Refresh (Alt+U)"), this);
     refresh_->setObjectName("agentFiltersRefresh");
-    refresh_->setAccessibleName(tr("Read the agent tasks again, keeping the filters"));
+    refresh_->setAccessibleName(tr("Read the role tasks again, keeping the filters"));
     buttons->addWidget(clear_);
     buttons->addWidget(refresh_);
     buttons->addStretch(1);
@@ -105,7 +105,7 @@ void AgentFiltersPanel::refresh() {
     auto r = orch::loadAgentRecords(*sessions_);
     if (!r.ok()) {
         records_ = {};
-        notes_->setText(tr("The agent tasks could not be read: %1").arg(q(r.error().message)));
+        notes_->setText(tr("The role tasks could not be read: %1").arg(q(r.error().message)));
     } else {
         records_ = std::move(r).take();
         QStringList n;

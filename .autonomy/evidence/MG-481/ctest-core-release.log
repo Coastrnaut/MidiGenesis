@@ -1,0 +1,42 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 406
+    Start 406: core.agent_filters
+
+406: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\agent_filters_check.exe
+406: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core/tests
+406: Environment variables: 
+406:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+406: Test timeout computed to be: 300
+test 410
+    Start 410: core.visualization_integration
+
+410: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\visualization_integration_check.exe
+410: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core/tests
+410: Environment variables: 
+410:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+410: Test timeout computed to be: 300
+406: oracle: 310 filters, 7129 facet values checked, 0 differences
+406: timing: 512 records, 5 facets, 144 visible, 1.119 ms
+406: agent_filters_check: OK
+1/2 Test #406: core.agent_filters ...............   Passed    0.18 sec
+410: views before reopening: 0 differences
+410: history: 50 records before, 53 after, 2 restart transitions added
+410: views after reopening: 0 differences
+410: visualization_integration_check: OK
+2/2 Test #410: core.visualization_integration ...   Passed    0.22 sec
+
+The following tests passed:
+	core.agent_filters
+	core.visualization_integration
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.41 sec
+ctest exit 0

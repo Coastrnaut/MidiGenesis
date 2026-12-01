@@ -37,3 +37,17 @@ target_link_libraries(reviewer_dashboard_check PRIVATE mg_core)
 mg_apply_flags(reviewer_dashboard_check)
 add_test(NAME core.reviewer_dashboard COMMAND reviewer_dashboard_check)
 set_tests_properties(core.reviewer_dashboard PROPERTIES PASS_REGULAR_EXPRESSION "reviewer_dashboard_check: OK" TIMEOUT 300)
+
+# MG-481: visualization integration gate - one seeded session (four roles with scripted candidates, a recorded conflict,
+# a failed and retried task, a queue move, a skip, a role configuration applied through the handoff, two tasks running
+# at close) mapped by every merged view before and after a restart; history = before + the restart transitions; every
+# contribution backed by a durable record; read-only reopen writes nothing; no provider attempt.
+add_executable(visualization_integration_check core_standalone/visualization_integration_check.cpp)
+target_link_libraries(visualization_integration_check PRIVATE mg_core)
+mg_apply_flags(visualization_integration_check)
+add_test(NAME core.visualization_integration COMMAND visualization_integration_check)
+set_tests_properties(core.visualization_integration PROPERTIES PASS_REGULAR_EXPRESSION "visualization_integration_check: OK" TIMEOUT 300)
+# The GUI side of the gate opens a real SQLite workspace file (tests/gui glob adds the target).
+if(TARGET test_visualization_integration)
+    target_link_libraries(test_visualization_integration PRIVATE mg_workspace_qt Qt6::Sql)
+endif()

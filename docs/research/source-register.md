@@ -5099,6 +5099,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-480: coverage per section and measured findings with their lists; no score, grade or percentage of quality.
 - Informs: MG-480
 
+### Round 3 visualization integration source (MG-481)
+
+**S867** The Qt Company (2026 (living documentation, Qt 6)). *Qt Test Overview (Qt 6 documentation)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qtest-overview.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-481 research))
+
+- Claim (GUI Testing; Keyboard and Mouse Simulation; Offscreen Testing; Data-Driven Testing): Qt Test provides basic GUI testing through keyboard and mouse simulation, can run widget tests without showing anything on screen through the offscreen platform plugin (noted as fully supported only on X11), and supports data-driven test functions.
+- Method: Vendor documentation of a test framework.
+- Limitations / opposing findings: Automation only: it exercises widgets, not people; offscreen support is documented as complete only on X11 although the project runs its Windows GUI tests offscreen.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Building every merged agent view offscreen over a reopened on-disk workspace and reading their text shows whether the views map the durable records, without claiming anything about usability.
+- Alternatives: Screenshot comparison (rejected: brittle and says nothing about the records); a human walkthrough (out of scope: owner-only and not automated).
+- Test: tests/gui/test_visualization_integration.cpp; tests/core_standalone/visualization_integration_check.cpp
+- Decision: MG-481: the integration gate builds the merged views offscreen over a reopened SQLite workspace file and compares them with durable records; the core check repeats the mapping on the memory store.
+- Informs: MG-481
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -6066,6 +6080,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-454 | S812 (reused: S310) |
 | MG-455 | S813 (reused: S310) |
 | MG-456 | S814 (reused: S811) |
+| MG-481 | S867 |
 | MG-480 | S866 (reused: S807) |
 | MG-479 | S864 (reused: S311) |
 | MG-478 | S862, S863 (reused: S791) |

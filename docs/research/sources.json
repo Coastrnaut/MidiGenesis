@@ -12818,6 +12818,31 @@
       "informs": [
         "MG-480"
       ]
+    },
+    {
+      "id": "S867",
+      "category": "api-spec",
+      "title": "Qt Test Overview (Qt 6 documentation)",
+      "authors": "The Qt Company",
+      "year": "2026 (living documentation, Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qtest-overview.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-481 research)",
+      "claim": "Qt Test provides basic GUI testing through keyboard and mouse simulation, can run widget tests without showing anything on screen through the offscreen platform plugin (noted as fully supported only on X11), and supports data-driven test functions.",
+      "locator": "GUI Testing; Keyboard and Mouse Simulation; Offscreen Testing; Data-Driven Testing",
+      "method": "Vendor documentation of a test framework.",
+      "limitations": "Automation only: it exercises widgets, not people; offscreen support is documented as complete only on X11 although the project runs its Windows GUI tests offscreen.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Building every merged agent view offscreen over a reopened on-disk workspace and reading their text shows whether the views map the durable records, without claiming anything about usability.",
+      "alternatives": "Screenshot comparison (rejected: brittle and says nothing about the records); a human walkthrough (out of scope: owner-only and not automated).",
+      "test": "tests/gui/test_visualization_integration.cpp; tests/core_standalone/visualization_integration_check.cpp",
+      "decision": "MG-481: the integration gate builds the merged views offscreen over a reopened SQLite workspace file and compares them with durable records; the core check repeats the mapping on the memory store.",
+      "informs": [
+        "MG-481"
+      ]
     }
   ],
   "feature_map": {
@@ -15325,6 +15350,11 @@
       "sources": [
         "S866",
         "S807"
+      ]
+    },
+    "MG-481": {
+      "sources": [
+        "S867"
       ]
     }
   },
