@@ -73,7 +73,7 @@ Running synchronization twice for the same version changes nothing the second ti
 - **FR-001**: Every manual edit, undo, redo and branch switch MUST be followed by a synchronization pass against the resulting current version of the session's target branch.
 - **FR-002**: A pass MUST label tasks whose required inputs changed (MG-364) and, for each pending candidate (not stale-labelled and not already rebased or staged for the current version), rebase it or stage it as a conflict (MG-365).
 - **FR-003**: Approving a candidate prepared on an older version MUST be refused as stale; only a candidate rebased onto the current version can be approved, and its approval MUST preserve all later manual changes.
-- **FR-004**: An agent commit prepared against an older version MUST be refused as stale (no overwrite).
+- **FR-004**: An agent result MUST never overwrite the accepted song: agents cannot commit to the main branch at all, and a person's approval prepared against an older version is refused as stale.
 - **FR-005**: A pass MUST return a summary: current version, tasks labelled stale, candidates rebased, staged for review and unchanged.
 - **FR-006**: Passes MUST be idempotent per version, MUST NOT dispatch work, approve or move branches, and on a read-only workspace MUST report without storing.
 

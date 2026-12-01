@@ -6900,7 +6900,8 @@
       "test": "tests/core_standalone/workspace_document_bridge_check.cpp checkSharedStaleAndLockTable",
       "decision": "MG-327: the document bridge passes the observed or proposal base token unchanged to compare-and-commit; stale requests are refused with ws.service.stale and the head is unchanged.",
       "informs": [
-        "MG-327"
+        "MG-327",
+        "MG-366"
       ]
     },
     {
@@ -9602,7 +9603,8 @@
     },
     "MG-366": {
       "sources": [
-        "S634"
+        "S634",
+        "S520"
       ]
     }
   },

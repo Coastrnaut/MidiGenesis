@@ -459,6 +459,13 @@ mg_apply_flags(conflict_resolution_check)
 add_test(NAME core.conflict_resolution COMMAND conflict_resolution_check)
 set_tests_properties(core.conflict_resolution PROPERTIES PASS_REGULAR_EXPRESSION "conflict_resolution_check: OK")
 
+# MG-366: Qt-free manual edit synchronization check (every preset incl. core-only).
+add_executable(edit_sync_check core_standalone/edit_sync_check.cpp)
+target_link_libraries(edit_sync_check PRIVATE mg_core)
+mg_apply_flags(edit_sync_check)
+add_test(NAME core.edit_sync COMMAND edit_sync_check)
+set_tests_properties(core.edit_sync PROPERTIES PASS_REGULAR_EXPRESSION "edit_sync_check: OK")
+
 if(MIDIGENESIS_BUILD_QT)
     function(mg_add_qtest name)
         add_executable(${name} ${ARGN})
