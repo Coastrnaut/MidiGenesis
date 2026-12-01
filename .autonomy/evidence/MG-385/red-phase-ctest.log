@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/build/windows-msvc
+    Start 669: core.workspace_merge_conflicts_standalone
+1/1 Test #669: core.workspace_merge_conflicts_standalone ...***Failed  Required regular expression not found. Regex=[workspace_merge_conflicts_check: OK
+]  0.09 sec
+CHECK failed: rows.size() == 5 (C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\tests\core_standalone\workspace_merge_conflicts_check.cpp:82)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.22 sec
+
+The following tests FAILED:
+	669 - core.workspace_merge_conflicts_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:723
++ ... Length)) }; ctest --preset windows-msvc-release -R "workspace_merge_c ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

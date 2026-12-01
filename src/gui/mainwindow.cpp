@@ -37,6 +37,7 @@
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "consentdialog.h"
+#include "merge_dialog.h"
 #include "studio_shell.h"
 #include "transcript_controls.h"
 
@@ -544,6 +545,15 @@ void MainWindow::buildMenus() {
     // MG-382: make another branch (alternative, draft or main) the active one; pending work stays with its branch.
     act(edit, tr("Switch &branch..."), "actionSwitchBranch", QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_B),
         [this] { (void)switchBranchInteractive(); });
+    // MG-385: merge another branch or a named version into the active branch (prepare, review conflicts, merge).
+    act(edit, tr("&Merge from branch..."), "actionMergeFromBranch", QKeySequence(), [this] {
+        if (!doc_->attached()) {
+            statusBar()->showMessage(tr("Merging needs a song workspace."));
+            return;
+        }
+        MergeDialog dlg(doc_, roll_ ? static_cast<StableId>(roll_->track()) : StableId{0}, this);
+        if (dlg.exec() == QDialog::Accepted) statusBar()->showMessage(dlg.statusText());
+    });
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
