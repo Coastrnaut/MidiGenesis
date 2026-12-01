@@ -230,6 +230,8 @@ them to be non-empty.
 | S615 | Logic Pro X User Guide: Edit note velocity in the Piano Roll Editor | official page | 2026-11-30 | MG-423 |
 | S616 | MIDI 1.0 Control Change Messages (Data Bytes) | official page | 2026-11-30 | MG-424 |
 | S617 | Live 12 Reference Manual: Clip Envelopes, 27.4 MIDI Controller Cl... | official page | 2026-11-30 | MG-424 |
+| S618 | Live 12 Reference Manual: Editing MIDI, 10.6 Folding and Scales (... | official page | 2026-11-30 | MG-425 |
+| S619 | Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2) | official page | 2026-11-30 | MG-425 |
 
 ## URL equivalences
 

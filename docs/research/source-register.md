@@ -3298,6 +3298,30 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Expression lanes draw straight lines as points on the roll's grid (one beat without snapping), replacing the lane's points inside the drawn span; Alt-drag erases a span; every gesture is one edit through the edit sink.
 - Informs: MG-424
 
+**S618** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.6 Folding and Scales (Scale Mode, Highlight Scale, Fold to Scale)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-425); section 10.6 read.)
+
+- Claim (10.6 Folding and Scales: Scale Mode, Highlight Scale (K), Fold to Scale (G)): With a clip scale set, the note editor can highlight the key tracks that belong to the selected scale, with a stronger highlight for the root on the piano ruler, toggled with a key (K) or menu; folding to the scale hides other key tracks except those holding notes; the section describes no chord highlighting.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; one scale per clip rather than key changes along the timeline; no chord guides; colour cues only as described; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Marking the rows of the scale in force (and its tonic) behind the notes helps musicians place and check pitches, and a single key toggles it without changing any note.
+- Alternatives: Fold to scale (hides rows; not adopted); snapping notes to the scale (changes notes; out of scope).
+- Test: core.pianoroll_guides (scale regions over key changes vs an independent per-column reference); test_layered_roll_guides (K toggles).
+- Decision: The roll draws scale guides for the key in force at each time (initial key, then each key change from its bar) with a dotted pattern and outlined tonic rows, toggled with K; chord guides extend the idea to the song's chord progression (J); both start off and never change notes.
+- Informs: MG-425
+
+**S619** W3C Web Accessibility Initiative (2023 (WCAG 2.2 Understanding document, current)). *Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)*. W3C WAI Understanding WCAG 2.2 (official). No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the Understanding page on 2026-11-30 (MG-425).)
+
+- Claim (Success Criterion 1.4.1 Use of Color (Level A): intent and sufficient techniques): Colour must not be the only visual means of conveying information, so that people with colour vision deficiencies, partial sight or limited-colour displays can perceive it; sufficient techniques add text, icons, numbers or patterns alongside colour.
+- Method: Standards body guidance (accessibility success criterion with techniques).
+- Limitations / opposing findings: Web content guidance applied to a native drawing surface by analogy; it does not prescribe specific patterns; not a usability study.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Giving scale and chord marks distinct fill patterns, outlines for the tonic/root and text labels for each region keeps the guides readable without relying on colour.
+- Alternatives: Colour tints only; legend-only explanation.
+- Test: core.pianoroll_guides (every guide batch patterned or outlined; every visible region labelled); test_layered_roll_guides.
+- Decision: Scale guides use a dotted pattern, chord guides a diagonal pattern, tonic and root rows a thick outline, and each region a text label ("Key: C major", chord symbol); the accessible description states the key and chord at the reference position.
+- Informs: MG-425
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3526,6 +3550,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-422 | S612, S613 |
 | MG-423 | S614, S615 |
 | MG-424 | S616, S617 |
+| MG-425 | S618, S619 |
 | MG-432 | S510, S511 |
 | MG-433 | S510, S513 |
 | MG-434 | S510, S427 |

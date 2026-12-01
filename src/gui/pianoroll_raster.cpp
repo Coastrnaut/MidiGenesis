@@ -337,7 +337,22 @@ DrawList LayeredRollWidget::currentDrawList() const {
         t.texts.push_back({4, 2, scopeText_.toStdString()});
         dl.batches.push_back(std::move(t));
     }
+    // MG-425: scale and chord guides under the notes (read-only; nothing when both are off).
+    if (guides_.any() && song_) dl = withGuides(dl, guideLayer(harmonyRegions(*song_), guides_, vp_, theme_));
     return dl;
+}
+
+void LayeredRollWidget::setGuideSettings(const GuideSettings& s) {
+    guides_ = s;
+    updateAccessibleText();
+}
+
+QString LayeredRollWidget::guideText() const {
+    if (!song_) return guides_.any() ? tr("Guides: no song.") : tr("Guides off.");
+    Tick at = std::max<Tick>(0, vp_.tickAtX(0));
+    if (scene_ && gesture_.cursor())
+        if (const NoteItem* n = scene_->findNote(gesture_.cursor())) at = n->start;
+    return QString::fromStdString(describeGuides(harmonyRegions(*song_), guides_, at));
 }
 
 void LayeredRollWidget::setEditScope(const EditScope& scope) {
@@ -372,6 +387,7 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
+    d += QLatin1Char(' ') + guideText();  // MG-425
     // MG-422: clipboard contents and paste mapping.
     if (!clipboard_.empty())
         d += QLatin1Char(' ') + tr("Clipboard: %1; paste %2.").arg(QString::fromStdString(clipboard_.describe()),
@@ -731,6 +747,19 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         }
         if (!ctrl && k == Qt::Key_Z) { fitSelection(); return; }
         if (!ctrl && k == Qt::Key_X) { fitSong(); return; }
+        // MG-425: K toggles the scale guide, J the chord guide (display only).
+        if (!ctrl && !shift && k == Qt::Key_K) {
+            setGuideSettings({!guides_.scale, guides_.chord});
+            statusText_ = guideText();
+            updateAccessibleText();
+            return;
+        }
+        if (!ctrl && !shift && k == Qt::Key_J) {
+            setGuideSettings({guides_.scale, !guides_.chord});
+            statusText_ = guideText();
+            updateAccessibleText();
+            return;
+        }
     }
     if (e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace) {
         handle(gesture_.deleteSelection());
