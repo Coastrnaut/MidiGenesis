@@ -1,0 +1,101 @@
+#pragma once
+// Agent findings view (MG-472). Contract: specs/472-mg-472-agent-findings-view/contracts/agent-findings.md.
+// One list of the findings the specialists of a durable song session (MG-359) left in storage, read from three
+// append-only sources only: critic findings records (this feature: an MG-216 critic report of a task, stored as one
+// content-addressed blob of kind diagnostic plus one critic.findings event, so severity, measured values and cited notes
+// survive restart), the bar-linked findings of candidate rationale records (MG-455) and the cited finding of every
+// evaluated critique round (MG-374). Nothing is recomputed: severity is shown only when a record holds one (levels
+// high/medium/low from fixed cut-offs, always as words), otherwise "severity not recorded". Each finding resolves to a
+// navigation target on the head of the session's branch (track, bars, ticks, sections covering the bars, cited notes
+// still present or missing) so an editor can jump straight to the note or section. Metric findings carry the metric
+// registry caveats (direction, kind, advisory range, unknown conditions) and the measurement basis; stated findings are
+// labelled as the result's own statement, never as a measurement or as the model's reasoning. Viewing stores nothing,
+// reads no transcript or raw response and contacts no provider. Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kCriticFindingsSchema = "mg.critic.findings/1";
+inline constexpr const char* kCriticFindingsEvent = "critic.findings";
+inline constexpr std::size_t kMaxFindingTextBytes = 500;
+inline constexpr double kHighSeverity = 0.67;
+inline constexpr double kMediumSeverity = 0.34;
+inline constexpr const char* kStatedFindingCaveat =
+    "Stated by the result itself; not a measurement and not the model's reasoning.";
+inline constexpr const char* kUnregisteredMetricCaveat = "This metric is not in the registry; no caveats are available.";
+
+enum class FindingSource { Critic, Result, CritiqueRound };
+std::string_view findingSourceName(FindingSource s);  // critic | result | critique_round
+
+enum class SeverityLevel { High, Medium, Low, NotRecorded };
+std::string_view severityLevelName(SeverityLevel l);  // high | medium | low | not recorded
+// High >= 0.67, Medium >= 0.34, Low otherwise; NotRecorded without a value.
+SeverityLevel severityLevelOf(std::optional<double> severity);
+
+// Stores `report` (its findings, metrics, unknowns and basis) for the durable task `task`. Returns 1 when stored, 0 for
+// an empty report or an identical existing record of the task. Errors: orch.findings.record (bar or bars < 1, severity
+// or confidence outside 0..1, text or suggestion over 500 bytes or with control characters, more than 64 findings),
+// orch.findings.task (no durable task row), ws.service.read_only, ws.store.*.
+Result<std::size_t> recordCriticFindings(ws::WorkspaceService& song, ws::IdGenerator& ids, const ws::TaskId& task, const CriticReport& report,
+                                         ws::UtcTime at);
+
+struct NavigationTarget {
+    std::string track;               // "" = every track
+    int fromBar = 1, toBar = 1;      // 1-based inclusive
+    Tick fromTick = 0, toTick = 0;   // [fromTick, toTick)
+    std::vector<std::string> sections;  // labels of song sections overlapping the bars, song order
+    std::vector<StableId> notes;        // cited notes present in the score
+    std::vector<StableId> missingNotes; // cited notes no longer present
+    bool inSong = true;                 // fromBar lies within the song
+    std::string text() const;           // e.g. "Bass, bars 6-6 (verse), notes 12"
+};
+// Resolves bars (1-based first bar and count >= 1; smaller values are clamped to 1) and note ids against `score`.
+NavigationTarget resolveTarget(const Composition& score, const std::string& track, int bar, int bars, const std::vector<StableId>& notes);
+
+// Registry caveats of a metric plus the measurement basis; kUnregisteredMetricCaveat for an unknown id.
+std::vector<std::string> metricCaveats(std::string_view metric);
+
+struct AgentFinding {
+    FindingSource source = FindingSource::Critic;
+    ws::TaskId task;
+    std::string taskKey, role;
+    std::string metric;  // "" for stated findings
+    std::string kind;    // bar | track | phrase | stated
+    std::optional<double> severity;  // as recorded
+    SeverityLevel level = SeverityLevel::NotRecorded;
+    std::optional<double> value, typical, deviation, confidence;
+    std::string explanation, suggestion;
+    bool locked = false;
+    std::vector<StableId> noteIds;
+    std::string track;
+    int bar = 1, bars = 1;
+    std::string candidate;  // result findings: the candidate record hash
+    std::string record;     // the stored record (blob hash or event id)
+    std::vector<std::string> caveats;
+    NavigationTarget target;
+    ws::UtcTime at;
+    std::string where() const;  // "Bass, bars 6-6 (verse)"
+    std::string text() const;   // one readable line with severity word, role, where, explanation, source
+};
+
+struct FindingsView {
+    ws::SessionId session;
+    std::string branch;
+    std::vector<AgentFinding> findings;  // recorded severity desc (not recorded last), bar, track, source, record order
+    std::vector<std::string> notes;      // damaged records, with task and reason
+    std::string text() const;
+};
+// Errors: orch.session.not_found, orch.session.corrupt, ws.*. Stores nothing.
+Result<FindingsView> buildFindingsView(ws::WorkspaceService& song, SessionService& sessions, const ws::SessionId& session);
+
+}  // namespace mg::orch

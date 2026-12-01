@@ -1,0 +1,29 @@
+command: python -I scripts/ux_capability_check.py (exit 1)
+ERROR orphan agentHandoffDetail: control in agent_handoff_panel.cpp has no capability row
+ERROR orphan agentHandoffPanel: control in agent_handoff_panel.cpp has no capability row
+ERROR orphan agentHandoffStatus: control in agent_handoff_panel.cpp has no capability row
+ERROR orphan agentHandoffTable: control in agent_handoff_panel.cpp has no capability row
+ERROR orphan agentHandoffText: control in agent_handoff_panel.cpp has no capability row
+ERROR orphan resultSummaryCounts: control in result_summary_panel.cpp has no capability row
+ERROR orphan resultSummaryPanel: control in result_summary_panel.cpp has no capability row
+ERROR orphan resultSummaryStatus: control in result_summary_panel.cpp has no capability row
+ERROR orphan resultSummaryTable: control in result_summary_panel.cpp has no capability row
+ERROR orphan resultSummaryText: control in result_summary_panel.cpp has no capability row
+ERROR orphan stageHistoryPanel: control in stage_history_panel.cpp has no capability row
+ERROR orphan stageHistoryStages: control in stage_history_panel.cpp has no capability row
+ERROR orphan stageHistoryStatus: control in stage_history_panel.cpp has no capability row
+ERROR orphan stageHistoryText: control in stage_history_panel.cpp has no capability row
+ERROR orphan stageHistoryTimeline: control in stage_history_panel.cpp has no capability row
+ERROR orphan taskConflictCompare: control in task_conflict_panel.cpp has no capability row
+ERROR orphan taskConflictOverlaps: control in task_conflict_panel.cpp has no capability row
+ERROR orphan taskConflictPanel: control in task_conflict_panel.cpp has no capability row
+ERROR orphan taskConflictProposals: control in task_conflict_panel.cpp has no capability row
+ERROR orphan taskConflictRebaseA: control in task_conflict_panel.cpp has no capability row
+ERROR orphan taskConflictRebaseB: control in task_conflict_panel.cpp has no capability row
+ERROR orphan taskConflictRejectA: control in task_conflict_panel.cpp has no capability row
+ERROR orphan taskConflictRejectB: control in task_conflict_panel.cpp has no capability row
+ERROR orphan taskConflictResult: control in task_conflict_panel.cpp has no capability row
+ERROR orphan taskConflictStatus: control in task_conflict_panel.cpp has no capability row
+ERROR orphan taskConflictText: control in task_conflict_panel.cpp has no capability row
+MG-302 cross-check: 90 inventory names checked from inventory.json
+capability map: 714 mapped, 727 extracted, 26 orphans, 0 stale, 26 defects

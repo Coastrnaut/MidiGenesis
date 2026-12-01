@@ -1,0 +1,9 @@
+1/8 Test #359: test_agent_findings_panel ..........   Passed    0.52 sec
+2/8 Test #763: core.agent_findings ................   Passed    0.55 sec
+3/8 Test #101: core.candidate_store ...............   Passed    0.27 sec
+4/8 Test #235: test_orch_critic ...................   Passed    0.20 sec
+5/8 Test #761: core.proposal_detail ...............   Passed    0.14 sec
+6/8 Test #424: test_proposal_detail_panel .........   Passed    0.20 sec
+7/8 Test #199: test_metric_registry ...............   Passed    0.38 sec
+8/8 Test  #44: core.durable_critique_standalone ...   Passed    5.67 sec
+100% tests passed out of 8

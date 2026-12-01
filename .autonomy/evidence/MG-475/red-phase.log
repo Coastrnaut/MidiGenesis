@@ -1,0 +1,7 @@
+source revision (worktree HEAD; stubs and tests uncommitted): 3517b8cde3faa074047b4b6eadfca3b4e0cc50ad
+command: ctest --preset windows-msvc-release -R <the ten MG-472..476 tests> -j 10 --output-on-failure (red phase: failing stub definitions)
+ 2/10 Test #432: test_result_summary_panel ........***Failed    1.18 sec
+ 9/10 Test #766: core.result_summaries ............***Failed  Required regular expression not found. Regex=[result_summaries_check: OK
+CHECK failed: person.edit(score, "manual edit bar 5").ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\tests\core_standalone\result_summaries_check.cpp:91)
+CHECK failed: person.edit(score, "manual edit bar 5").ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\tests\core_standalone\result_summaries_check.cpp:91)
+0% tests passed, 10 tests failed out of 10

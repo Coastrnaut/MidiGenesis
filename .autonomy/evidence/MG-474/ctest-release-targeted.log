@@ -1,0 +1,11 @@
+ 1/10 Test #453: test_task_conflict_panel .........   Passed    0.27 sec
+ 2/10 Test #153: test_guided_mode .................   Passed    0.27 sec
+ 3/10 Test #101: core.candidate_store .............   Passed    0.47 sec
+ 4/10 Test #109: core.guided_mode .................   Passed    0.49 sec
+ 5/10 Test #760: core.approval_inbox ..............   Passed    0.46 sec
+ 6/10 Test #103: core.conflict_resolution .........   Passed    0.35 sec
+ 7/10 Test #125: test_candidate_store .............   Passed    0.24 sec
+ 8/10 Test #765: core.task_conflicts ..............   Passed    0.48 sec
+ 9/10 Test #132: test_conflict_resolution .........   Passed    0.18 sec
+10/10 Test #362: test_approval_inbox_panel ........   Passed    0.18 sec
+100% tests passed out of 10
