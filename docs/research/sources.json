@@ -8728,6 +8728,54 @@
       "informs": [
         "MG-379"
       ]
+    },
+    {
+      "id": "S655",
+      "category": "api-spec",
+      "title": "git-tag: create, list, delete or verify tags",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-tag",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-380 research); DESCRIPTION and DISCUSSION (On Re-tagging) read.",
+      "claim": "A tag is a reference that names a specific object, usually a commit; lightweight tags are plain names while annotated tags store tagger, date and message; the manual advises against moving a tag others may have seen and recommends a new name instead.",
+      "locator": "DESCRIPTION; DISCUSSION - On Re-tagging",
+      "limitations": "Git tags are shared references in distributed repositories; a local song workspace has a single owner, so the re-tagging social problem is weaker.",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-380: a named version is a bookmark naming one immutable revision together with its content hash; a name is never silently moved to other content - renaming or re-pointing is an explicit remove-then-name recorded in history.",
+      "design_hypothesis": "Names that always resolve to the same verified content are trustworthy reference points for restore and comparison.",
+      "alternatives": "Mutable labels that follow the branch head (rejected: a name could silently change meaning); names stored only in view preferences (rejected: not part of history, lost in exports).",
+      "test": "core.workspace_named_versions_standalone",
+      "informs": [
+        "MG-380"
+      ]
+    },
+    {
+      "id": "S657",
+      "category": "api-spec",
+      "title": "git-check-ref-format: ensures that a reference name is well formed",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-check-ref-format",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-380 research); the numbered rules in DESCRIPTION read.",
+      "claim": "Reference names follow explicit rules: no ASCII control characters, no space, tilde, caret, colon, question mark, asterisk, open bracket or backslash, no consecutive dots or slashes, no leading or trailing slash, no trailing dot and no '@{' sequence.",
+      "locator": "DESCRIPTION, rules 1-10",
+      "limitations": "The rules protect Git's revision syntax and file-system storage of refs; musicians' version names need readable Unicode and spaces, so only the control-character and length aspects carry over.",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-380: version names are 1..128 bytes of valid UTF-8 without control characters, trimmed of surrounding spaces and unique ignoring ASCII case; spaces and non-ASCII letters are allowed because names are labels, never file names or query syntax.",
+      "design_hypothesis": "A small, explicit validity rule avoids confusable or invisible names without forcing technical naming on musicians.",
+      "alternatives": "Git ref rules verbatim (rejected: forbid spaces and readable names); no rule (rejected: control characters and invisible duplicates).",
+      "test": "core.workspace_named_versions_standalone (name validation)",
+      "informs": [
+        "MG-380"
+      ]
     }
   ],
   "feature_map": {
@@ -10601,6 +10649,12 @@
     "MG-379": {
       "sources": [
         "S654"
+      ]
+    },
+    "MG-380": {
+      "sources": [
+        "S655",
+        "S657"
       ]
     }
   },

@@ -156,6 +156,39 @@ private slots:
         for (const auto& rec : g->records()) QVERIFY(svc->revisionMetadata(rec.id.str()).ok());
     }
 
+    // MG-380: names persist in the database file and resolve to the content they were given to.
+    void namesAfterReopen() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        RevisionId named;
+        std::string namedHash;
+        {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            QVERIFY(store.ok());
+            auto svc = WorkspaceService::create(*store.value(), "Names");
+            QVERIFY(svc.ok());
+            auto e = svc->commit(change(svc->snapshot("main").value(), scoreWith(0)), Actor::user());
+            QVERIFY(e.ok());
+            named = e->revision;
+            namedHash = svc->snapshotAt(named.str())->revision.envelopeHash;
+            QVERIFY(svc->nameVersion(named.str(), "Demo for the band", Actor::user()).ok());
+            QVERIFY(svc->nameVersion(named.str(), "Old take", Actor::user()).ok());
+            QVERIFY(svc->removeVersionName("old TAKE", Actor::user()).ok());
+            QVERIFY(svc->commit(change(svc->snapshot("main").value(), scoreWith(5)), Actor::user()).ok());
+            QCOMPARE(svc->nameVersion(named.str(), "demo for the band", Actor::user()).error().code, std::string("ws.version.exists"));
+        }
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY(store.ok());
+        auto svc = WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        auto list = svc->namedVersions();
+        QVERIFY(list.ok() && list->size() == 1);
+        QCOMPARE(list->front().name, std::string("Demo for the band"));
+        auto snap = svc->snapshotNamed("DEMO FOR THE BAND");
+        QVERIFY(snap.ok() && snap->revision.id == named);
+        QCOMPARE(snap->revision.envelopeHash, namedHash);
+    }
+
     // MG-379: undo/redo state survives closing and reopening the database file; each step restores exact content.
     void undoAfterReopen() {
         QTemporaryDir dir;

@@ -3699,6 +3699,28 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-379: undo and redo append versions (undo is itself history), while the familiar linear undo/redo semantics are kept as explicit stacks whose state is derived from durable per-version records, so they survive a restart; a new change clears redo as in common editors.
 - Informs: MG-379
 
+**S655** Git project (living document). *git-tag: create, list, delete or verify tags*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-tag>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-380 research); DESCRIPTION and DISCUSSION (On Re-tagging) read.).
+
+- Claim (DESCRIPTION; DISCUSSION - On Re-tagging): A tag is a reference that names a specific object, usually a commit; lightweight tags are plain names while annotated tags store tagger, date and message; the manual advises against moving a tag others may have seen and recommends a new name instead.
+- Limitations / opposing findings: Git tags are shared references in distributed repositories; a local song workspace has a single owner, so the re-tagging social problem is weaker.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Names that always resolve to the same verified content are trustworthy reference points for restore and comparison.
+- Alternatives: Mutable labels that follow the branch head (rejected: a name could silently change meaning); names stored only in view preferences (rejected: not part of history, lost in exports).
+- Test: core.workspace_named_versions_standalone
+- Decision: MG-380: a named version is a bookmark naming one immutable revision together with its content hash; a name is never silently moved to other content - renaming or re-pointing is an explicit remove-then-name recorded in history.
+- Informs: MG-380
+
+**S657** Git project (living document). *git-check-ref-format: ensures that a reference name is well formed*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-check-ref-format>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-380 research); the numbered rules in DESCRIPTION read.).
+
+- Claim (DESCRIPTION, rules 1-10): Reference names follow explicit rules: no ASCII control characters, no space, tilde, caret, colon, question mark, asterisk, open bracket or backslash, no consecutive dots or slashes, no leading or trailing slash, no trailing dot and no '@{' sequence.
+- Limitations / opposing findings: The rules protect Git's revision syntax and file-system storage of refs; musicians' version names need readable Unicode and spaces, so only the control-character and length aspects carry over.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: A small, explicit validity rule avoids confusable or invisible names without forcing technical naming on musicians.
+- Alternatives: Git ref rules verbatim (rejected: forbid spaces and readable names); no rule (rejected: control characters and invisible duplicates).
+- Test: core.workspace_named_versions_standalone (name validation)
+- Decision: MG-380: version names are 1..128 bytes of valid UTF-8 without control characters, trimmed of surrounding spaces and unique ignoring ASCII case; spaces and non-ASCII letters are allowed because names are labels, never file names or query syntax.
+- Informs: MG-380
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4028,6 +4050,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-364 | S633 |
 | MG-365 | S634 |
 | MG-366 | S634, S520 |
+| MG-380 | S655, S657 |
 
 ## Excluded candidates (not counted)
 

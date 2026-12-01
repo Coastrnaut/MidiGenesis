@@ -139,6 +139,21 @@ struct UndoState {
     bool canRedo() const { return redoTarget.has_value(); }
 };
 
+// MG-380 named versions: a person's bookmark on one immutable version. Recorded as append-only events (version.named,
+// version.unnamed) keyed by the workspace id; the active set is their fold. A name never moves silently: reusing an
+// active name (ignoring ASCII case and surrounding spaces) is refused; moving it is remove-then-name.
+inline constexpr std::size_t kMaxVersionNameBytes = 128;
+struct NamedVersion {
+    std::string name;          // as given, trimmed
+    RevisionId revision;
+    std::string envelopeHash;  // content identity recorded when named
+    std::string author;        // Actor label
+    UtcTime createdAt;
+    EventId event;
+};
+// Trims ASCII spaces; 1..128 bytes of valid UTF-8 without control characters. Errors: ws.version.name.
+Result<std::string> normalizeVersionName(std::string_view name);
+
 struct CheckpointInfo {
     CheckpointRecord record;
     std::optional<std::string> draft;
@@ -198,6 +213,19 @@ public:
     // MG-379 undo/redo state of a branch head (one snapshot; at most three record lookups). A branch starts with empty
     // stacks at its fork point. Errors: ws.service.branch, ws.service.metadata (damaged undo record), ws.store.*.
     Result<UndoState> undoState(std::string_view branch);
+
+    // MG-380 named versions (person only for changes). nameVersion errors: ws.service.read_only,
+    // ws.service.not_permitted, ws.version.name, ws.version.exists, ws.service.revision, ws.store.*. removeVersionName
+    // errors: ws.service.read_only, ws.service.not_permitted, ws.version.unknown, ws.store.*.
+    Result<NamedVersion> nameVersion(std::string_view revision, std::string_view name, const Actor& caller);
+    Status removeVersionName(std::string_view name, const Actor& caller);
+    // Active names in naming order (one snapshot).
+    Result<std::vector<NamedVersion>> namedVersions();
+    // ASCII case-insensitive lookup. Errors: ws.version.unknown, ws.version.name.
+    Result<NamedVersion> findVersionName(std::string_view name);
+    // Verified content of a named version. Errors: ws.version.unknown, ws.version.content (the stored version's content
+    // identity differs from the recorded one), ws.blob.*, ws.envelope.*.
+    Result<Snapshot> snapshotNamed(std::string_view name);
 
     WorkspaceStore& store() { return *store_; }
 

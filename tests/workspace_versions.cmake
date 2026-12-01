@@ -26,3 +26,11 @@ target_link_libraries(workspace_persistent_undo_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_persistent_undo_core_check)
 add_test(NAME core.workspace_persistent_undo_standalone COMMAND workspace_persistent_undo_core_check)
 set_tests_properties(core.workspace_persistent_undo_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_persistent_undo_check: OK")
+
+# MG-380: named versions - bookmarks on any retained version that persist and resolve to the recorded content; no
+# silent move of an active name; remove-then-name kept in history; name rules; person only; damage reported.
+add_executable(workspace_named_versions_core_check core_standalone/workspace_named_versions_check.cpp)
+target_link_libraries(workspace_named_versions_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_named_versions_core_check)
+add_test(NAME core.workspace_named_versions_standalone COMMAND workspace_named_versions_core_check)
+set_tests_properties(core.workspace_named_versions_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_named_versions_check: OK")
