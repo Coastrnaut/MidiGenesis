@@ -1,0 +1,30 @@
+MG-556 Collaborative workflow - verification (2026-12-01, worktree on fc265cbf (main merged) + working tree)
+
+Builds
+  cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 6 -> exit 0 (/W4 /WX clean; full tree
+  rebuilt after the large main merge; -j 6 per the lead). MG-556 changes only the test harness, CMake test registration
+  and documents. Qt-free core not rebuilt in this worktree for MG-556 (no core source changed by MG-556; the merged main
+  changes are verified by their own agents and the lead gate).
+
+Tests
+  ctest --preset windows-msvc-release -R "^usability\." -j 6 -> 100% tests passed out of 7
+    (checker selftest cases=14, smoke with 11 journeys, records of MG-552..MG-556)
+  ctest --preset windows-msvc-release -R "^(governance|docs|policy)\." -j 6 -> 56 of 58 passed; governance.round3_migration and
+    governance.final_reconcile fail on the merged main snapshot: real-validation evidence digest mismatch for
+    .autonomy/evidence/MG-104/reaper-20261201T2020Z/README.md and .autonomy/evidence/MG-295/daw-import-reaper.md (files
+    changed on main by the MG-104 REAPER re-import while the ledger digests are the lead's; main has since updated these
+    files again). Not caused by MG-556 (no ledger or evidence of other features touched); reported to the lead.
+
+Checkers
+  task_success_check.py .autonomy/evidence/MG-556/collaborative.json --record --require collaborative
+    --require-acceptance "collaborative:draft_persists=met;collaborative:main_protected=met" -> OK journeys=1 runs=3
+  research_check.py -> OK
+
+Recorded run (scripted automation of the UI; not a usability result; agent side is a scripted MOCK, no provider)
+  task_success_harness --journeys collaborative --runs 3 --revision fc265cbf+working-tree
+  No other benchmark or harness process was running (tasklist check first). Host busy fraction 0.60 before the runs.
+
+Red phase: .autonomy/evidence/MG-556/red-phase.log (record check fails without the record; the MG-555 build reports
+the journey as unknown).
+Checklists left unchecked for the lead: requirements.md (16), collaborative.md (15).
+Not run: Debug build/tests (owner rule); no provider calls; offscreen only.

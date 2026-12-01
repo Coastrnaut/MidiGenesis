@@ -35,6 +35,12 @@ if(Python3_EXECUTABLE)
                      "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-555/guided.json" --record --require guided
                      --require-acceptance "guided:main_only_when_authorized=met;guided:decisions_saved=met")
     set_tests_properties(usability.guided_record PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: OK journeys=1 runs=3" TIMEOUT 120)
+    # MG-556: collaborative record (draft and its staged results persist across a reopen; main never changes).
+    add_test(NAME usability.collaborative_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-556/collaborative.json" --record --require collaborative
+                     --require-acceptance "collaborative:draft_persists=met;collaborative:main_protected=met")
+    set_tests_properties(usability.collaborative_record PROPERTIES PASS_REGULAR_EXPRESSION "task_success_check: OK journeys=1 runs=3" TIMEOUT 120)
 endif()
 
 # MG-552: the harness itself (links the studio GUI library) and a counts-only smoke of every journey (one run).
@@ -42,7 +48,8 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     add_executable(task_success_harness tools/task_harness/main.cpp tools/task_harness/harness.cpp tools/task_harness/journeys_base.cpp
                                         tools/task_harness/journeys_new_user.cpp
                                         tools/task_harness/journeys_professional.cpp
-                                        tools/task_harness/journeys_guided.cpp)
+                                        tools/task_harness/journeys_guided.cpp
+                                        tools/task_harness/journeys_collaborative.cpp)
     target_link_libraries(task_success_harness PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     target_compile_definitions(task_success_harness PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(task_success_harness)
@@ -52,7 +59,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                  COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:task_success_harness>"
                          "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/task_success_smoke_$<CONFIG>.json"
                          "-DPLAN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
-                         "-DREQUIRE=first_song,edit,arrangement,compare,restore,resume,new_user,new_user_workspace,professional,guided"
+                         "-DREQUIRE=first_song,edit,arrangement,compare,restore,resume,new_user,new_user_workspace,professional,guided,collaborative"
                          "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/task_success_check.py"
                          -P "${CMAKE_CURRENT_SOURCE_DIR}/usability/task_success_smoke.cmake")
         set_tests_properties(usability.task_success_smoke PROPERTIES PASS_REGULAR_EXPRESSION "task_success smoke: OK" TIMEOUT 900

@@ -154,6 +154,7 @@ void registerBaseJourneys(std::vector<Journey>& out);  // MG-552: first_song, ed
 void registerNewUserJourneys(std::vector<Journey>& out);  // MG-553: new_user, new_user_workspace
 void registerProfessionalJourneys(std::vector<Journey>& out);  // MG-554: professional
 void registerGuidedJourneys(std::vector<Journey>& out);  // MG-555: guided
+void registerCollaborativeJourneys(std::vector<Journey>& out);  // MG-556: collaborative
 
 // Shared helpers for journeys.
 int noteCount(const Composition& c);

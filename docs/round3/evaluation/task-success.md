@@ -107,6 +107,27 @@ exactly one version with the person's candidate approval. **All decisions saved*
 database at the end: plan approve, candidate reject, candidate approve, candidate reject, all by the person; the two
 waiting candidates and the earlier decisions survived the reopen.
 
+## MG-556 collaborative journey (record `.autonomy/evidence/MG-556/collaborative.json`)
+
+A collaborative song session on draft branch `draft-1` (created from main) with the mode fixture song and plan. **The
+agent side is a scripted MOCK** (method `mock`, no provider): per milestone it finishes the planned tasks and, for bass
+tasks, stores a candidate and stages it on the draft through the product's collaborative staging. Release, same host,
+3 runs; busy fraction 0.60 before the timed runs.
+
+| Journey | Steps | Primary | Clicks | Key chords | Typed chars | Dialogs | Completion rate | Step error rate | Expected refusals | Gap steps | Time ms median (min-max) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| collaborative | 20 | 14 | 16 | 15 | 0 | 0 | 1.0 | 0 | 0 | 0 | 898 (784-925) |
+
+Steps: View > Composer workbench; Approvals tab (Ctrl+Tab), approve the plan; Run policy tab, Collaborative, Suggest
+stage milestones (four: Foundation, Parts, Arrangement, Review), Apply; MOCK agent finishes Foundation; Approvals tab,
+Refresh, approve Foundation; MOCK agent works Parts (three bass results staged on the draft); Ctrl+Q; reopen; Approvals
+tab, approve Parts. Arrangement and Review stay unapproved (partial approval).
+
+Acceptance (every run): **draft persists** - met: the draft held its starting 2 versions plus the 3 staged results;
+its head and the session's staged results read from the workspace database were identical before closing and after
+reopening. **Main remains protected** - met: main's head and version count were identical at all eight checks, from the
+plan approval to the approval of the second milestone after the reopen.
+
 ## Gaps (controls not reachable in the Studio 2.0 shell on this build)
 
 | Journey | Step | Missing | Owner |
