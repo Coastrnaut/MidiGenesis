@@ -597,12 +597,16 @@ void StudioShell::restoreState() {
     auto s = settings();
     // Read both saved values before applying either: applying one saves the current state of the other.
     const auto savedLevel = shell::restoreLevel(s->value(QString::fromUtf8(shell::kLevelSettingKey.data())).toString().toStdString());
-    const auto saved = shell::restoreWorkspace(s->value(QString::fromUtf8(shell::kWorkspaceSettingKey.data())).toString().toStdString());
+    const std::string storedWorkspace = s->value(QString::fromUtf8(shell::kWorkspaceSettingKey.data())).toString().toStdString();
+    const auto saved = shell::restoreWorkspace(storedWorkspace);
     (void)setLevel(savedLevel.level);
     restored_ = true;
     (void)w_->presentation()->dispatch(wsAction(saved.workspace), CommandSource::Script);
     onViewState();
     if (saved.invalid) w_->statusBar()->showMessage(tr("The saved workspace was not recognised; showing Compose."));
+    if (composePage_) composePage_->refreshGuide();  // MG-539: the key map exists now
+    // MG-539: on a first run (no stored choice) the keyboard starts in the song description.
+    if (shell::isFirstRun(storedWorkspace) && composePage_ && workspace() == Workspace::Compose) composePage_->focusDescriptionOnShow();
 }
 
 QWidget* StudioShell::page(Workspace w) const { return pageWidgets_[static_cast<std::size_t>(w)]; }

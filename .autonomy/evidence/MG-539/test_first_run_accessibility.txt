@@ -1,0 +1,22 @@
+********* Start testing of TestFirstRunAccessibility *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestFirstRunAccessibility::initTestCase()
+QWARN  : TestFirstRunAccessibility::keyboardJourneyAttachedWorkspace() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestFirstRunAccessibility::keyboardJourneyAttachedWorkspace() This plugin does not support propagateSizeHints()
+QINFO  : TestFirstRunAccessibility::keyboardJourneyAttachedWorkspace() attached journey: pointer events: 0, revision w1-2-f3b97a02dcb7df09d7913a93c5e8e780b871b8131abbafea125cdf4ad5c5f182
+PASS   : TestFirstRunAccessibility::keyboardJourneyAttachedWorkspace()
+QWARN  : TestFirstRunAccessibility::keyboardJourneyUnattachedFile() This plugin does not support propagateSizeHints()
+QINFO  : TestFirstRunAccessibility::keyboardJourneyUnattachedFile() unattached journey: pointer events: 0, dialogs 3
+PASS   : TestFirstRunAccessibility::keyboardJourneyUnattachedFile()
+QWARN  : TestFirstRunAccessibility::listeningIsOptional() This plugin does not support propagateSizeHints()
+QWARN  : TestFirstRunAccessibility::listeningIsOptional() This plugin does not support propagateSizeHints()
+PASS   : TestFirstRunAccessibility::listeningIsOptional()
+QWARN  : TestFirstRunAccessibility::refusalsKeepFocus() This plugin does not support propagateSizeHints()
+PASS   : TestFirstRunAccessibility::refusalsKeepFocus()
+QWARN  : TestFirstRunAccessibility::storedWorkspaceKeepsFocus() This plugin does not support propagateSizeHints()
+PASS   : TestFirstRunAccessibility::storedWorkspaceKeepsFocus()
+PASS   : TestFirstRunAccessibility::guideNamesBoundKeys()
+PASS   : TestFirstRunAccessibility::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 1319ms
+********* Finished testing of TestFirstRunAccessibility *********

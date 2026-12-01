@@ -356,6 +356,9 @@ them to be non-empty.
 | S743 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-373 |
 | S744 | Event Sourcing | official page | 2026-12-01 | MG-374 |
 | S745 | Writing effective tools for agents - with agents | official page | 2026-12-01 | MG-375 |
+| S780 | Keyboard accessibility - Windows apps | official page | 2026-12-01 | MG-539 |
+| S781 | Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2... | official page | 2026-12-01 | MG-539, MG-541 |
+| S782 | Understanding Success Criterion 1.3.3: Sensory Characteristics (W... | official page | 2026-12-01 | MG-539 |
 
 ## URL equivalences
 

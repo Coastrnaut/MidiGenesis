@@ -4663,6 +4663,40 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/workspace_revision_restore_check.cpp; tests/gui/test_studio_restore.cpp
 - Decision: MG-386: restore appends one version with exactly the chosen content (hash equal), records the target and a restore decision, and leaves every version reachable.
 - Informs: MG-386
+
+**S780** Microsoft (living document (page dated 2026-11-10)). *Keyboard accessibility - Windows apps*. Microsoft Learn, Windows apps design: accessibility. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-539 research)).
+
+- Claim (Keyboard navigation among UI elements; Keyboard alternatives to pointer actions; Keyboard shortcuts): Keyboard access is a primary interaction model: every control that can be activated by pointer must be reachable by Tab and invokable by keyboard (Space and Enter), tab order should follow the visual reading order and be tested, and shortcuts for frequent commands must be discoverable through visible UI, tooltips, automation metadata and help, not only documented.
+- Limitations / opposing findings: Written for WinUI/XAML apps; it does not prescribe a submit key for multi-line text or first-run focus; no user measurement.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A first-song page whose every step is a Tab-reachable button or a shown key combination, with the combinations printed on the page from the live key map, lets a keyboard-only person finish the journey without discovering hidden keys.
+- Alternatives: Keys documented only in the F1 reference; a modal onboarding wizard.
+- Test: core.shell_first_run; test_first_run_accessibility (0 pointer events; guide keys bound)
+- Decision: MG-539: Ctrl+Enter create in the description, Tab order Create > Listen > Open in Edit > Save song, and a keyboard guide built from the MG-527 key map on the Compose page.
+- Informs: MG-539
+
+**S781** W3C Web Accessibility Initiative (living document). *Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-539 research)).
+
+- Claim (Intent; Benefits): Level A: keyboard focus that can move into a component must be able to move out of it with the keyboard; restricting focus (for example in a modal dialog) is acceptable only when the way out is known, and Escape is the usual exit.
+- Limitations / opposing findings: Targets web content; used here as a desktop design target, not a conformance claim.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A multi-line description field that keeps Tab for focus movement and uses Ctrl+Enter to submit is never a trap, while Enter still breaks lines.
+- Alternatives: Enter submits and Shift+Enter breaks a line; Tab inserts a tab character.
+- Test: test_first_run_accessibility (refusalsKeepFocus: Tab and Shift+Tab leave the description; Enter types a line break)
+- Decision: MG-539: Tab and Shift+Tab always leave the description; Ctrl+Enter creates.
+- Informs: MG-539, MG-541
+
+**S782** W3C Web Accessibility Initiative (living document). *Understanding Success Criterion 1.3.3: Sensory Characteristics (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-539 research)).
+
+- Claim (Intent): Level A: instructions must not rely only on shape, size, visual location, orientation or sound; a cue given by sound (such as a tone meaning a task is done) needs a text equivalent so people who cannot hear it can still proceed.
+- Limitations / opposing findings: Targets web content instructions; a music studio is inherently audio-centred, so the criterion is applied to task feedback, not to the music itself.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: If every result of the first-song journey (created, failed, cancelled, saved, playback did not start) is stated in text and listening is one option among others, a person without audio output completes the journey.
+- Alternatives: Listen as the only next action; a sound when the song is ready.
+- Test: core.shell_first_run (playback-unavailable state and text); test_first_run_accessibility (listeningIsOptional)
+- Decision: MG-539: Open in Edit and Save song next to Listen; a text state when playback does not start.
+- Informs: MG-539
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4963,6 +4997,8 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
+| MG-539 | S780, S781, S782 |
+| MG-541 | S781 |
 |---|---|
 | MG-302 | S300, S301, S302 |
 | MG-303 | S303 |
