@@ -5863,6 +5863,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-565: 40 randomized runs with real threads and recorded seeds follow the deterministic enumeration.
 - Informs: MG-565
 
+### Round 3 provider consent and privacy race source (MG-566)
+
+**S924** European Parliament and Council of the European Union (2016). *Regulation (EU) 2016/679 (General Data Protection Regulation), Article 7(3) and Article 5(1)(c)*. Official Journal of the European Union, L 119. No DOI; <https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng>. Accessed 2026-12-01; verification: full text (Read-only fetches on 2026-12-01 (MG-566 research): the EUR-Lex page returned no text to the fetcher, so Article 7 was read from the gdpr-info.eu reproduction)
+
+- Claim (Article 7(3); Article 5(1)(c)): Consent may be withdrawn at any time; withdrawal does not affect the lawfulness of processing based on consent before it, and withdrawing must be as easy as giving consent. Article 5(1)(c) requires data to be adequate, relevant and limited to what is necessary.
+- Method: Primary legal text.
+- Limitations / opposing findings: Read through an unofficial reproduction; no legal compliance claim is made; musical prompts are usually not personal data. Used as a design principle only.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: After the person revokes consent nothing new is sent (queued requests refused before the transport, the running one cancelled), results completed before the revocation stay stored, and requests carry only the minimized, redacted payload.
+- Alternatives: Discarding completed results on revocation (rejected: destroys the person's work); keeping queued requests alive until restart (rejected).
+- Test: tests/qt/test_fault_consent_race.cpp
+- Decision: MG-566: revocation stops every new transmission at once, keeps completed results, survives restart (the persistent grant is gone), and the transmitted body equals the minimized preview.
+- Informs: MG-566
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6069,6 +6083,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-563 | S920 (reused: S550) |
 | MG-564 | S921 (reused: S360, S368) |
 | MG-565 | S922, S923 |
+| MG-566 | S924 (reused: S435, S438) |
 
 ## Excluded candidates (not counted)
 
