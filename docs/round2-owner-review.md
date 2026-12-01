@@ -32,12 +32,12 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-375 | approved real Claude/Qwen full-song run | pending | owner action: approve budget for the real Claude/Qwen plan-only vs tool-use comparison run |
 | MG-429 | native GPU and remote desktop evidence | pending | owner action: run the hardware GPU and remote-desktop checks; software llvmpipe and raster parity pass |
 | MG-431 | native visual/interaction smoke | pending | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
-| MG-496 | approved real Claude/Qwen smoke if needed | pending | not started |
+| MG-496 | approved real Claude/Qwen smoke if needed | pending | owner action: approve consent and spend for one real Claude or LM Studio Qwen smoke run through the MG-181 smoke tool |
 | MG-521 | actual MIDI input device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
 | MG-523 | actual MIDI output device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
 | MG-526 | actual speaker/DAW validation as available | pending | Actual offline renderer evidence recorded; speaker listening, DAW import and hardware device loss are owner-pending. |
-| MG-540 | owner Narrator walkthrough | pending | not started |
-| MG-541 | owner accessibility walkthrough | pending | not started |
+| MG-540 | owner Narrator walkthrough | pending | owner action: run Narrator scripts NR1-NR5 and high-contrast HC1-HC3 from docs/round3/evaluation/accessibility-review.md |
+| MG-541 | owner accessibility walkthrough | pending | owner action: keyboard-only pass, Narrator and FastPass rows in docs/round3/ux/accessibility-gate.md |
 | MG-567 | clean machine transfer if available | pending | not started |
 | MG-569 | owner feedback/listening, optional | pending | not started |
 | MG-571 | owner release approvals and real validation | pending | not started |
