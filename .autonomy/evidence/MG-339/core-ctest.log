@@ -1,0 +1,25 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc-core
+      Start 28: core.workspace_writer_standalone
+ 1/10 Test #28: core.workspace_writer_standalone .......   Passed    4.26 sec
+      Start 23: core.workspace_identity_standalone
+      Start 29: core.workspace_read_model_standalone
+      Start 24: core.workspace_schema_standalone
+      Start 25: core.workspace_envelope_standalone
+      Start 26: core.workspace_blob_standalone
+      Start 27: core.workspace_service_standalone
+      Start 30: core.workspace_durability_standalone
+      Start 31: core.workspace_atomic_standalone
+      Start 32: core.workspace_receipt_standalone
+ 2/10 Test #25: core.workspace_envelope_standalone .....   Passed    0.23 sec
+ 3/10 Test #24: core.workspace_schema_standalone .......   Passed    0.27 sec
+ 4/10 Test #27: core.workspace_service_standalone ......   Passed    0.15 sec
+ 5/10 Test #26: core.workspace_blob_standalone .........   Passed    0.19 sec
+ 6/10 Test #30: core.workspace_durability_standalone ...   Passed    0.11 sec
+ 7/10 Test #31: core.workspace_atomic_standalone .......   Passed    0.07 sec
+ 8/10 Test #32: core.workspace_receipt_standalone ......   Passed    0.04 sec
+ 9/10 Test #23: core.workspace_identity_standalone .....   Passed    1.01 sec
+10/10 Test #29: core.workspace_read_model_standalone ...   Passed    1.53 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =   5.92 sec

@@ -2,7 +2,8 @@
 
 Applies src/workspace/schema/0001_initial.sql and 0002_provider_budget.sql (MG-485) to an in-memory database with foreign keys enforced, loads the valid seed
 fixture, then proves the negative fixtures fail (orphan references, bounds, enums, typed-id prefixes, STRICT types,
-RESTRICT deletes) and that the migration fixtures behave (empty -> v1, re-apply refused, pinned hash).
+RESTRICT deletes) and that the migration fixtures behave (empty -> v1, re-apply refused, pinned hash). MG-340: applies
+migration 0005 (request_journal) on top of v1 and checks version, indexing, constraints and its pinned hash.
 Never touches the network; Python's sqlite3 is not a runtime dependency of MidiGenesis.
 """
 import hashlib
@@ -14,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DDL = ROOT / "src" / "workspace" / "schema" / "0001_initial.sql"
+DDL5 = ROOT / "src" / "workspace" / "schema" / "0005_request_journal.sql"
 DDL2 = ROOT / "src" / "workspace" / "schema" / "0002_provider_budget.sql"
 DDL3 = ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql"  # MG-490
 DDL4 = ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql"  # MG-491
@@ -144,6 +146,44 @@ class SchemaOracle(unittest.TestCase):
             con2.execute("ROLLBACK")
         self.assertEqual(con2.execute("select count(*) from sqlite_master").fetchone()[0], 0)
         self.assertEqual(con2.execute("PRAGMA user_version").fetchone()[0], 0)
+
+    def test_migration_0005_request_journal(self):
+        ddl5 = DDL5.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertIn(f'"{hashlib.sha256(ddl5.encode("utf-8")).hexdigest()}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                      "0005_request_journal.sql changed: add a new migration instead of editing a released one")
+        self.assertNotIn("PRAGMA foreign_keys", ddl5)
+        self.assertNotIn("application_id", ddl5)
+        con = seeded()
+        con.executescript("BEGIN;" + ddl5 + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 5)
+        sql = con.execute("select sql from sqlite_master where name='request_journal'").fetchone()[0]
+        self.assertIn("STRICT", sql.upper())
+        idx = {r[1] for r in con.execute("PRAGMA index_list('request_journal')")}
+        self.assertIn("request_journal_retry", idx)
+        for fk in con.execute("PRAGMA foreign_key_list('request_journal')"):
+            self.assertEqual((fk[2], fk[6]), ("attempts", "RESTRICT"))
+        # Valid row for a fresh attempt on the seeded task.
+        task = con.execute("select id from tasks limit 1").fetchone()[0]
+        att = "att_" + "0" * 8 + "-0000-7000-8000-" + "0" * 12
+        ts = "2026-11-30T00:00:00.000Z"
+        con.execute("insert into attempts (id, task_id, dispatch_state, reserved_budget_micros, usage_known, created_at, updated_at) "
+                    "values (?, ?, 'intent', 10, 0, ?, ?)", (att, task, ts, ts))
+        con.execute("insert into request_journal (attempt_id, billable, request_digest, created_at, updated_at) values (?, 1, ?, ?, ?)",
+                    (att, "a" * 64, ts, ts))
+        self.assertEqual(con.execute("select response_state from request_journal").fetchone()[0], "none")
+        bad = [("digest", "insert into request_journal (attempt_id, billable, request_digest, created_at, updated_at) "
+                          "values (?, 1, 'XYZ', ?, ?)", (att, ts, ts)),
+               ("orphan", "insert into request_journal (attempt_id, billable, request_digest, created_at, updated_at) "
+                          "values ('att_missing', 1, ?, ?, ?)", ("b" * 64, ts, ts)),
+               ("self-retry", "update request_journal set retry_of = attempt_id", ()),
+               ("state", "update request_journal set response_state = 'partial'", ()),
+               ("resolution", "update request_journal set resolution = 'maybe'", ()),
+               ("billable", "update request_journal set billable = 2", ())]
+        for name, stmt, args in bad:
+            with self.subTest(case=name):
+                with self.assertRaises(sqlite3.DatabaseError):
+                    con.execute(stmt, args)
+        self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
 
     def test_pinned_hash_matches(self):
         digest = hashlib.sha256(ddl_text().encode("utf-8")).hexdigest()

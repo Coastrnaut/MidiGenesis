@@ -1,0 +1,50 @@
+﻿MG-341 red phase (journal MG-341 stubs), base 5e6b618bb783ee1c3432d3c46fc260540292bbfe, 2026-11-30T21:48:12.9936846-05:00
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc
+    Start  34: core.workspace_inflight_standalone
+1/2 Test  #34: core.workspace_inflight_standalone ...***Failed  Required regular expression not found. Regex=[workspace_inflight_check: OK
+]  0.04 sec
+CHECK failed: classifyOutcome(a, e, false) == Outcome::InFlight (C:\GIT\MidiGenesis\.claude\worktrees\agent-a1c82768e324ac8e8\tests\core_standalone\workspace_inflight_check.cpp:70)
+
+    Start 264: test_workspace_crash
+2/2 Test #264: test_workspace_crash .................***Failed    0.63 sec
+A crash occurred in C:\GIT\MidiGenesis\.claude\worktrees\agent-a1c82768e324ac8e8\build\windows-msvc\Release\test_workspace_crash.exe.
+Function time: 59ms Total time: 542ms
+
+Exception address: 0x00007FFD7F60569A
+Exception code   : 0xe06d7363
+Nearby symbol    : RaiseException
+
+Stack:
+#  1: QTest::CrashHandler::prepareStackTrace() - 0x00007FFD200A9F50
+#  2: UnhandledExceptionFilter() - 0x00007FFD7F64F8B0
+#  3: strncpy() - 0x00007FFD8237C790
+#  4: _C_specific_handler() - 0x00007FFD823376A0
+#  5: _chkstk() - 0x00007FFD8237AAA0
+#  6: RtlWow64GetCurrentMachine() - 0x00007FFD822D6330
+#  7: RtlRaiseException() - 0x00007FFD82229DB0
+#  8: RaiseException() - 0x00007FFD7F605610
+#  9: Unable to obtain symbol
+# 10: RtlCaptureContext2() - 0x00007FFD82336D40
+# 11: QTest::qRun() - 0x00007FFD2008B5B0
+# 12: QTest::qExec() - 0x00007FFD20088B60
+# 13: Unable to obtain symbol
+# 14: Unable to obtain symbol
+# 15: BaseThreadInitThunk() - 0x00007FFD8006DD90
+# 16: RtlUserThreadStart() - 0x00007FFD822D9C30
+
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.80 sec
+
+The following tests FAILED:
+	 34 - core.workspace_inflight_standalone (Failed)
+	264 - test_workspace_crash (Failed)
+ctest : Errors while running CTest
+At line:1 char:536
++ ... ng utf8 $f; ctest --test-dir build\windows-msvc -C Release -R "worksp ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

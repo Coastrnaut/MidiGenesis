@@ -245,6 +245,17 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
                                                          : "agent_patch changes come only from agents");
     if (req.kind == ChangeKind::Approval && caller.kind != ActorKind::User)
         return R::fail("ws.service.not_permitted", "only the person can approve");
+    // MG-338: a decision recorded with the version it produced.
+    if (req.decision) {
+        const DecisionInput& d = *req.decision;
+        if (d.kind == DecisionKind::Reject)
+            return R::fail("ws.service.decision", "a rejection creates no version and is not recorded on the commit path");
+        if (d.rationale.size() > kMaxReasonBytes) return R::fail("ws.service.decision", "decision rationale is limited to 2000 bytes");
+        if (d.proposal && (d.kind != DecisionKind::Approve || (req.kind != ChangeKind::Approval && req.kind != ChangeKind::Merge)))
+            return R::fail("ws.service.decision", "only an approve decision of an approval or merge may name a proposal");
+        if ((d.kind == DecisionKind::Approve || d.kind == DecisionKind::Promote || d.kind == DecisionKind::Lock) && caller.kind != ActorKind::User)
+            return R::fail("ws.service.not_permitted", "only the person can approve, promote or lock");
+    }
     if (req.kind == ChangeKind::Merge) {
         if (req.mergeParents.empty() || req.mergeParents.size() > kMaxMergeParents)
             return R::fail("ws.service.merge", "a merge names 1..7 additional parents");
@@ -268,6 +279,14 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
                                                "' is at " + current + "; prepare it again");
     auto base = loadEnvelope(rd, head.value());
     if (!base.ok()) return base.error();
+    if (req.decision && req.decision->proposal) {
+        auto prop = rd.proposal(*req.decision->proposal);
+        if (!prop.ok()) return prop.error();
+        if (!prop.value()) return R::fail("ws.service.proposal", "no proposal " + req.decision->proposal->str());
+        if (prop.value()->status != ProposalStatus::Pending)
+            return R::fail("ws.service.proposal", "proposal " + prop.value()->id.str() + " is " +
+                                                      std::string(proposalStatusName(prop.value()->status)) + ", not pending");
+    }
 
     // Locks: only a person's explicit lock change (or undo/redo/restore of one) may change the lock summary; locked
     // material that stays locked must be unchanged.
@@ -313,6 +332,12 @@ Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, cons
     auto evtId = ids_->next<IdKind::Event>();
     if (!revId.ok()) return revId.error();
     if (!evtId.ok()) return evtId.error();
+    std::optional<DecisionId> decId;
+    if (request.decision) {
+        auto d = ids_->next<IdKind::Decision>();
+        if (!d.ok()) return d.error();
+        decId = d.value();
+    }
     auto tx = store_->write();
     if (!tx.ok()) {
         if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
@@ -347,15 +372,27 @@ Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, cons
     for (const auto& m : request.mergeParents) r.parents.push_back(m);
     if (auto s = w.insertRevision(r); !s.ok()) return s.error();
     if (auto s = w.setBranchHead(p->branch.id, r.id); !s.ok()) return s.error();
-    EventRecord ev{evtId.value(), "revision.committed", r.id.str(),
-                   eventPayload(caller, {{"branch", Json(p->branch.id.str())},
-                                         {"kind", Json(std::string(changeKindName(request.kind)))},
-                                         {"revision", Json(r.id.str())},
-                                         {"sequence", Json(r.sequence)}}),
-                   t};
+    // MG-338: the decision and the proposal approval belong to the same transaction as the version.
+    if (request.decision) {
+        const DecisionInput& d = *request.decision;
+        DecisionRecord rec{*decId, d.kind, d.proposal, p->head.id, r.id, caller.label(), d.rationale, t};
+        if (auto s = w.insertDecision(rec); !s.ok()) return s.error();
+        if (d.proposal)
+            if (auto s = w.setProposalStatus(*d.proposal, ProposalStatus::Pending, ProposalStatus::Approved, t); !s.ok()) return s.error();
+    }
+    std::string payload = eventPayload(caller, {{"branch", Json(p->branch.id.str())},
+                                                {"kind", Json(std::string(changeKindName(request.kind)))},
+                                                {"revision", Json(r.id.str())},
+                                                {"sequence", Json(r.sequence)}});
+    if (decId) {  // only commits that carry a decision name it (existing payloads unchanged)
+        Json j = Json::parse(payload).value();
+        j["decision"] = decId->str();
+        payload = j.dump();
+    }
+    EventRecord ev{evtId.value(), "revision.committed", r.id.str(), std::move(payload), t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
-    return CommitResult{r.id, r.sequence, tokenOf(r), ev.id};
+    return CommitResult{r.id, r.sequence, tokenOf(r), ev.id, decId};
 }
 
 Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,
