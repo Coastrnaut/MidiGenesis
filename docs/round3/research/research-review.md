@@ -420,6 +420,10 @@ them to be non-empty.
 | S872 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |
 | S873 | git-gc: cleanup unnecessary files and optimize the local repository | official page | 2026-12-01 | MG-389 |
 | S874 | git-bundle: move objects and refs by archive | official page | 2026-12-01 | MG-390 |
+| S910 | Terminating a Process (Win32 apps) | official page | 2026-12-01 | MG-558, MG-559, MG-560, MG-561, MG-562 |
+| S911 | Crash-Only Software | abstract | 2026-12-01 | MG-558, MG-559, MG-560 |
+| S912 | Torturing Databases for Fun and Profit | abstract | 2026-12-01 | MG-558, MG-561, MG-562 |
+| S913 | ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging | bibliographic record | 2026-12-01 | MG-561 |
 
 ## URL equivalences
 

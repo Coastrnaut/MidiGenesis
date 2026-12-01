@@ -1,0 +1,13 @@
+MG-558 Crash before dispatch - evidence log
+Process-kill simulation only (TerminateProcess on a real helper process). No hardware power cut performed or claimed (MG-351 owner step).
+Providers: scripted, labelled mocks behind the MG-482 factory adapter seam; nothing sent to any real endpoint. Host under parallel worktree build load.
+
+test_crash_before_dispatch: 9/9 slots pass (test_crash_before_dispatch.txt)
+  K1 after-intent: raw reopen == acknowledged; studio reopen 0 transport attempts; outcome never_sent (send/abandon); accounted 13130 micros unchanged; ledger keeps 1 request reserved (FR-012 dual view, not a refund)
+  K2 after-dispatch-mark: raw == acknowledged; 0 attempts; outcome unknown (retry/abandon, "may already have been charged"); accounted unchanged
+  K3 in-pipeline-before-transport: raw == acknowledged; 0 attempts; outcome unknown; ledger attempt still dispatched (charged at reservation); accounted unchanged
+  explicit: Send (K1) -> exactly 1 attempt, charged once; Retry w/o ack refused (ws.journal.confirmation), agent/system refused (ws.journal.not_permitted), acked retry -> exactly 1 attempt
+  repeated reopen: no change, 0 attempts; read-only opener cannot recover
+  sensitivity: auto dispatch (transport+budget+canonical violations), extra version, unlocked track, refunded figure, lost attempt record -> all reported
+Finding F1 (fixed): in-flight request in a song without studio checkpoints was classified clean on reopen and stayed invisible; startup scan now dirty when a dispatched request's task is still running -> Recover marks it uncertain; graceful close (task already uncertain) stays interrupted. Core preset 400/400. Red: red-startup-recovery.log; regression core.workspace_recovery_standalone.
+Regressions: ctest-release.log 100/100 pass (workspace, recovery, crash, journal, resume, shutdown, provider gate, approval inbox, in-flight, retry, studio disk fault). Core-only Release preset: core-ctest.log 400/400. governance/docs 54/54 pass. research_check OK (523 sources).
