@@ -6031,6 +6031,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-553: the new-user journeys assert zero credential writes or prompts on both launch paths and a durable committed workspace before the first compose action on the workspace path; the default launch's missing in-app workspace creation is recorded as a gap owned by MG-448.
 - Informs: MG-553
 
+### Round 3 professional workflow source (MG-554)
+
+**S933** Page Laubheimer (Nielsen Norman Group) (2020). *Flexibility and Efficiency of Use (Usability Heuristic #7)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/flexibility-efficiency-heuristic/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-554 research); the heuristic, accelerators, customization and the caveats were read.)
+
+- Claim (Multiple methods for one task; accelerators; caveats): A system should serve novices and experts: novices need guidance and labelled menus, experts need faster routes such as keyboard shortcuts; accelerators should be discoverable (for example shown next to the menu command) but stay out of a novice's way; shortcuts rely on memory, so efficiency-only design hurts learnability, and whether an accelerator pays off depends on task frequency and interaction cost.
+- Method: Expert practitioner article.
+- Limitations / opposing findings: General heuristic, no measurement of music editing; recommends deciding with evidence from one's own users, which scripted automation does not provide.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Scripting the expert path with the studio's accelerators and counting key chords apart from pointer clicks shows what the expert route costs compared with the novice journeys, without claiming that experts find it faster.
+- Alternatives: Menu-only professional journey (rejected: that is the novice path); timing only (rejected: interaction counts are the stable measure).
+- Test: task_success_harness journey professional; usability.professional_record
+- Decision: MG-554: the professional journey uses Ctrl+2, X, Alt+Down and Up for layered edits and reports key chords separately from clicks; shared revision and active-track-only changes are checked per edit.
+- Informs: MG-554
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6250,6 +6264,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-505 | S893 (reused: S327, S814, S438, S791) |
 | MG-506 | S894 (reused: S111, S039, S310) |
 | MG-553 | S932 (reused: S931) |
+| MG-554 | S933 (reused: S931) |
 
 ## Excluded candidates (not counted)
 

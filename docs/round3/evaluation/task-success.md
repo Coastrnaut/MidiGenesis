@@ -62,6 +62,29 @@ on the default first launch, where no in-app command creates a song workspace (o
 into an unsaved legacy document until it is saved as a project file. The default path's saved file reopened with the
 same song; its cancelled-save probe wrote nothing and kept the song.
 
+## MG-554 professional journey (record `.autonomy/evidence/MG-554/professional.json`)
+
+The song is the composer workbench fixture plan's three-track song (lock removed, finding F2). Release, same host, 3
+runs; busy fraction 0.31 before the timed runs.
+
+| Journey | Steps | Primary | Clicks | Key chords | Typed chars | Dialogs | Completion rate | Step error rate | Expected refusals | Gap steps | Time ms median (min-max) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| professional | 19 | 13 | 18 | 7 | 27 | 1 | 1.0 | 0 | 3 | 3 | 1211 (1172-1215) |
+
+Steps: Ctrl+2; click a visible note of the active track, Up; Alt+Down to the next track; click the roll and X to fit
+when its notes are out of view; click a note, Up; View > Composer workbench, Regions tab, bars 2-3 typed, request typed,
+Show scope, Save; View > Composer workbench again (the AI composer's tab row scrolls and the Workbench tab is out of
+view), Proposals tab, Generate; File > Export production MIDI into a folder.
+
+Acceptance (every run): **all edits share one revision chain** - met: each edit is one new version on branch main
+whose parent is the previous head, shown version = committed version. **No accidental inactive-track change** - met:
+each edit changed exactly one note (+1 semitone) in the track that was active, nothing else. The region request was
+stored (listed as saved) without a new version or a song change; the export wrote 4 MIDI files and changed neither the
+song nor its versions; a second reader of the workspace saw the same song.
+
+Generate is an **expected refusal** in every run: the manual edits detached the plan (plan state `detached`), so the
+workbench disables Generate - finding F3 below. The candidate comparison panels remain a gap (MG-511).
+
 ## Gaps (controls not reachable in the Studio 2.0 shell on this build)
 
 | Journey | Step | Missing | Owner |
@@ -83,6 +106,12 @@ same song; its cancelled-save probe wrote nothing and kept the song.
   fixture plan (harmony `LOCK BAR 2`) through `ComposerWorkbench::loadPlanText` is refused with `ws.service.locked`
   ("lock changes need kind lock_change") because the change is committed as an ordinary edit. The compare journey's
   untimed precondition uses the same plan without the lock. Owner: workbench and workspace bridge (MG-329 area).
+
+- **F3 (open, reported): after manual edits the workbench says no plan is stored.** Once roll edits detach the plan
+  (plan state `detached`), the composer workbench disables Generate and shows "No plan is stored with this piece; load
+  a plan to get proposals." The detachment and its reason (which the workbench reports as `workbench.plan_detached`
+  when Generate is called directly) are not shown on that path, so a person is told to load a plan that the song
+  still references. Owner: composer workbench (MG-293/MG-328 area).
 
 ## Limitations
 

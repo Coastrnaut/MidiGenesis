@@ -152,6 +152,7 @@ private:
 // Journey registration (one function per feature).
 void registerBaseJourneys(std::vector<Journey>& out);  // MG-552: first_song, edit, arrangement, compare, restore, resume
 void registerNewUserJourneys(std::vector<Journey>& out);  // MG-553: new_user, new_user_workspace
+void registerProfessionalJourneys(std::vector<Journey>& out);  // MG-554: professional
 
 // Shared helpers for journeys.
 int noteCount(const Composition& c);
