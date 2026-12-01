@@ -1,0 +1,1 @@
+MG-388 red phase: core.workspace_candidate_promotion_standalone built against stubs (promoteCandidate, listCandidateVersions, stagePromotion, commitPromotion) and failed at the first check (candidate list empty); see red-phase-build.log and red-phase-ctest.log.

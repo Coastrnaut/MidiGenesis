@@ -44,6 +44,7 @@
         "action:actionSwitchBranch",
         "action:actionRestoreVersion",
         "action:actionMergeFromBranch",
+        "action:actionPromoteCandidate",
         "action:actionSearchHistory"
       ]
     },
@@ -360,6 +361,18 @@
       "text": "Merge from branch...",
       "objectName": "actionMergeFromBranch",
       "mnemonic": "M",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionPromoteCandidate",
+      "menu": "menu:Edit",
+      "text": "Promote candidate...",
+      "objectName": "actionPromoteCandidate",
+      "mnemonic": "P",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -1961,6 +1974,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QInputDialog:Promote candidate",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Promote candidate",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::promoteCandidateInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QInputDialog:Restore version",
       "kind": "source-scan",
       "class": "QInputDialog",
@@ -2059,6 +2086,20 @@
       ],
       "files": [
         "src/gui/transcript_controls.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Promote candidate",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Promote candidate",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::promoteCandidateInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
       ],
       "controls": []
     },
@@ -5676,6 +5717,7 @@
       "action:actionSaveRecoveryCopy",
       "action:actionRestoreVersion",
       "action:actionMergeFromBranch",
+      "action:actionPromoteCandidate",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -5769,11 +5811,13 @@
       "dialog:QFileDialog:Save alternative as new song",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
+      "dialog:QInputDialog:Promote candidate",
       "dialog:QInputDialog:Restore version",
       "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
+      "dialog:QMessageBox:Promote candidate",
       "dialog:QMessageBox:Recover",
       "dialog:QMessageBox:Restore backup",
       "dialog:QMessageBox:Restore version",
@@ -5784,9 +5828,9 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 71,
+    "actions": 72,
     "docks": 16,
     "controls": 219,
-    "dialogs": 40
+    "dialogs": 42
   }
 }

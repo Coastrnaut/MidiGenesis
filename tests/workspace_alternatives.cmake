@@ -63,3 +63,12 @@ target_link_libraries(workspace_history_search_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_history_search_core_check)
 add_test(NAME core.workspace_history_search_standalone COMMAND workspace_history_search_core_check)
 set_tests_properties(core.workspace_history_search_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_search_check: OK" TIMEOUT 600)
+
+# MG-388: candidate promotion - named alternative in one save (world of every other branch, name and stored content
+# unchanged, candidate hash retained, promote decision and record), staged patch writes nothing and its acceptance adds
+# one version with the candidate as second parent; stale, locked, contained and nine refusal cases write nothing.
+add_executable(workspace_candidate_promotion_core_check core_standalone/workspace_candidate_promotion_check.cpp)
+target_link_libraries(workspace_candidate_promotion_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_candidate_promotion_core_check)
+add_test(NAME core.workspace_candidate_promotion_standalone COMMAND workspace_candidate_promotion_core_check)
+set_tests_properties(core.workspace_candidate_promotion_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_candidate_promotion_check: OK")

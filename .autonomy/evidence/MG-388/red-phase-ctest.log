@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc
+    Start 721: core.workspace_candidate_promotion_standalone
+1/1 Test #721: core.workspace_candidate_promotion_standalone ...***Failed  Required regular expression not found. Regex=[workspace_candidate_promotion_check: OK
+]  0.03 sec
+CHECK failed: listed.ok() && listed->size() == 1 && listed->front().revision == saved->revision && listed->front().role == "bass" && listed->front().provider == qwen && listed->front().hash == candHash (C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\tests\core_standalone\workspace_candidate_promotion_check.cpp:116)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.16 sec
+
+The following tests FAILED:
+	721 - core.workspace_candidate_promotion_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:433
++ ... hpo.output; ctest --preset windows-msvc-release -R workspace_candidat ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

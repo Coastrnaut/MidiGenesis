@@ -90,6 +90,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionSwitchBranch` | action | Edit > Switch branch... (Ctrl+Alt+B) | History | Both | Edit menu or Ctrl+Alt+B; a list of the song's branches | 2 | MG-382: pending work stays with its branch; the switch itself writes nothing |
 | `actionMergeFromBranch` | action | Edit > Merge from branch... | History | Both | Edit menu > Merge from branch; opens the merge dialog | 2 | MG-385: prepare writes nothing; conflicts default to keep current |
 | `actionRestoreVersion` | action | Edit > Restore version... | History | Both | Edit menu > Restore version: list, preview summary, confirm | 3 | MG-386: restores as a new version; nothing deleted |
+| `actionPromoteCandidate` | action | Edit > Promote candidate... | History | Both | Edit menu > Promote candidate: list, keep as named alternative or stage into the active branch | 3 | MG-388: main unchanged until accepted; candidate hash retained |
 | `actionSearchHistory` | action | Edit > Search history... (Ctrl+Alt+H) | History | Both | Edit menu or Ctrl+Alt+H; opens the history search dialog | 1 | MG-387: filters every retained version; reads only |
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
 | `actionSave` | action | File > Save (Ctrl+S) | Global | Both | Header save-state control, File menu or Ctrl+S | 1 | Header shows saved/saving/failed (MG-313 labels) |

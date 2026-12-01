@@ -154,6 +154,30 @@ struct NamedVersion {
 // Trims ASCII spaces; 1..128 bytes of valid UTF-8 without control characters. Errors: ws.version.name.
 Result<std::string> normalizeVersionName(std::string_view name);
 
+// MG-388 candidate promotion to a named alternative: the person keeps an assistant's saved candidate version (author
+// agent:<role>) as a new alternative branch whose head and fork point are that very version, optionally naming it, with
+// a `promote` decision (base = the candidate's first parent, result = the candidate) and a `candidate.promoted` record,
+// all in one transaction. The candidate's content must equal `candidateHash` and verify; a given MG-363 record (blob of
+// kind candidate) must name the same version and content. Nothing else changes.
+inline constexpr const char* kCandidatePromotedEvent = "candidate.promoted";
+inline constexpr const char* kPromotionSchema = "mg.promotion/1";
+struct PromotionRequest {
+    std::string candidate;        // "rev_..."
+    std::string candidateHash;    // expected envelope content hash
+    std::string alternativeName;  // new branch: 1..128 bytes, unique ignoring ASCII case
+    std::string versionName;      // optional MG-380 name for the candidate version ("" = none)
+    std::string rationale;        // <= 2000 bytes
+    std::optional<std::string> recordHash;  // MG-363 candidate record
+};
+struct PromotionResult {
+    BranchRecord branch;
+    DecisionId decision;
+    EventId event;
+    std::optional<NamedVersion> name;
+    RevisionId candidate;
+    std::string candidateHash;
+};
+
 struct CheckpointInfo {
     CheckpointRecord record;
     std::optional<std::string> draft;
@@ -230,6 +254,11 @@ public:
     // Verified content of a named version. Errors: ws.version.unknown, ws.version.content (the stored version's content
     // identity differs from the recorded one), ws.blob.*, ws.envelope.*.
     Result<Snapshot> snapshotNamed(std::string_view name);
+
+    // MG-388: see PromotionRequest. Errors: ws.service.read_only, ws.service.not_permitted, ws.service.text,
+    // ws.service.revision, ws.promote.candidate, ws.promote.hash, ws.promote.record, ws.service.name, ws.version.name,
+    // ws.version.exists, ws.blob.*, ws.envelope.*, ws.store.*. Any error stores nothing.
+    Result<PromotionResult> promoteCandidate(const PromotionRequest& request, const Actor& caller);
 
     WorkspaceStore& store() { return *store_; }
 

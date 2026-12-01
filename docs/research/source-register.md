@@ -4973,6 +4973,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-387: history search combines filters by AND, lists newest first by the unique workspace version sequence (not by time, which can tie), and decides whether a version touched an instrument or section from its change against its first parent.
 - Informs: MG-387
 
+**S801** Scott Chacon and Ben Straub (Git project) (2014, living edition). *Pro Git, section 5.3 Distributed Git - Maintaining a Project*. Pro Git, 2nd edition (git-scm.com). No DOI; <https://git-scm.com/book/en/v2/Distributed-Git-Maintaining-a-Project>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-388 research); Working in Topic Branches, Determining What Is Introduced, Integrating Contributed Work read.).
+
+- Claim (Working in Topic Branches; Determining What Is Introduced; Integrating Contributed Work (Merging Workflows)): Contributed work is tried in a temporary topic branch so it can be adjusted or abandoned without disturbing the main line; before integrating, the maintainer reviews only what the topic introduces by comparing it with its common ancestor (triple-dot diff), and merges into the stable line only after review.
+- Limitations / opposing findings: Describes text patches and human maintainers in Git projects; it does not address musical content, locks or assistant provenance.
+- Provenance / licence: Book text (CC BY-NC-SA 3.0) paraphrased; nothing copied.
+- Design hypothesis: Keeping candidates on their own branch and integrating only reviewed, ancestor-based patches keeps the main line untouched until the person accepts and keeps the candidate's identity in the history.
+- Alternatives: Apply candidates directly to main (rejected: no review step); two-way overwrite with the candidate score (rejected: would revert later main edits); copy the candidate into a new version (rejected: loses its identity).
+- Test: core.workspace_candidate_promotion_standalone; test_studio_promotion
+- Decision: MG-388: an assistant's candidate stays on its own draft branch; the person promotes it either to a named alternative (a new branch head at the very candidate version) or as a staged three-way patch against the target from the common ancestor; the target changes only on the person's acceptance, with the candidate as merge parent.
+- Informs: MG-388
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5133,6 +5144,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-385 | S733 |
 | MG-386 | S734 |
 | MG-387 | S800 |
+| MG-388 | S801 |
 
 ## Excluded candidates (not counted)
 
