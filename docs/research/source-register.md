@@ -4213,6 +4213,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/workspace_branch_switch_check.cpp; tests/gui/test_studio_branch_switch.cpp
 - Decision: MG-382: a switch writes no history record; the pending edit is stored on the leaving branch first and a failed save refuses the switch; pending work of another branch is refused by one origin guard.
 - Informs: MG-382
+### Round 3 version diff source (MG-383)
+
+**S731** Git project (living document (current at access)). *git-diff documentation (OPTIONS -M/--find-renames similarity index)*. git-scm.com reference manual. No DOI; <https://git-scm.com/docs/git-diff>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-383 research)).
+
+- Claim (OPTIONS: -M[<n>], --find-renames[=<n>]): Rename detection pairs a deleted and an added file as a rename when their content is similar enough; the similarity threshold is configurable with a default of 50 percent, and 100 percent limits detection to exact renames.
+- Method: Reference documentation of a version-control tool.
+- Limitations / opposing findings: Applies to text files without identities; says nothing about musical material; the page does not call the method heuristic but defines it by a similarity threshold.
+- Provenance / licence: Git documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Because song notes and tracks already carry stable IDs, a move can be reported exactly by identity instead of being inferred from similarity, avoiding ambiguous matches between repeated notes.
+- Alternatives: Similarity-based matching of notes (rejected: ambiguous); position-only matching (used only for chords and sections, which have no IDs).
+- Test: tests/core_standalone/workspace_version_diff_check.cpp
+- Decision: MG-383: notes and tracks are compared by stable ID (a changed start or track is one move); chords by start tick and sections by start bar; locks reported apart from content.
+- Informs: MG-383
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4564,6 +4577,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-395 | S676, S677 |
 | MG-396 | S678, S679 |
 | MG-382 | S730 |
+| MG-383 | S731 |
 
 ## Excluded candidates (not counted)
 
