@@ -9645,6 +9645,31 @@
       "informs": [
         "MG-397"
       ]
+    },
+    {
+      "id": "S722",
+      "category": "daw-practice",
+      "title": "Logic Pro 10.2.1 Help: Inspector",
+      "authors": "Apple Inc.",
+      "year": "living document (Logic Pro 10.2.1 help)",
+      "venue": "Apple Logic Pro Help (help.apple.com)",
+      "doi": "none",
+      "url": "https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpe9cc3b1d.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-398 research); the current Logic Pro guide page was fetched too but its body was not in the returned text, so the archived 10.2.1 help page is cited.",
+      "claim": "The inspector shows and edits parameters of the selected region, the selected track and other items; which inspectors and parameters appear depends on the selection and on the working area with key focus; region parameters change playback without altering the region's data.",
+      "locator": "Inspector (overview page)",
+      "method": "Vendor product documentation.",
+      "limitations": "Older Logic version; describes Apple's product, not evidence of usability; MidiGenesis edits change the song (as committed versions) rather than playback-only parameters.",
+      "provenance_license": "Paraphrased; nothing copied; no screenshots or artwork used.",
+      "design_hypothesis": "One inspector whose content follows the shared selection (notes, range, active track) is a familiar DAW convention and avoids separate property panels per object.",
+      "alternatives": "Separate panels per object type; properties only in the track manager.",
+      "test": "core.shell_inspector; test_context_inspector",
+      "decision": "MG-398: the Studio 2.0 Inspector dock shows the selected notes, else the selected range, else the active track, with lock state as text; its edits are committed through the document/workspace path.",
+      "informs": [
+        "MG-398"
+      ]
     }
   ],
   "feature_map": {
@@ -11630,6 +11655,11 @@
       "sources": [
         "S720",
         "S721"
+      ]
+    },
+    "MG-398": {
+      "sources": [
+        "S722"
       ]
     }
   },

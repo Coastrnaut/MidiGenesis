@@ -4137,6 +4137,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-397: short text labels with complete tooltips and spoken names, "Saving..." while writing, Retry save in the header when saving failed; the classic status-bar badge stays.
 - Informs: MG-397
 
+**S722** Apple Inc. (living document (Logic Pro 10.2.1 help)). *Logic Pro 10.2.1 Help: Inspector*. Apple Logic Pro Help (help.apple.com). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpe9cc3b1d.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-398 research); the current Logic Pro guide page was fetched too but its body was not in the returned text, so the archived 10.2.1 help page is cited.).
+
+- Claim (Inspector (overview page)): The inspector shows and edits parameters of the selected region, the selected track and other items; which inspectors and parameters appear depends on the selection and on the working area with key focus; region parameters change playback without altering the region's data.
+- Limitations / opposing findings: Older Logic version; describes Apple's product, not evidence of usability; MidiGenesis edits change the song (as committed versions) rather than playback-only parameters.
+- Provenance / licence: Paraphrased; nothing copied; no screenshots or artwork used.
+- Design hypothesis: One inspector whose content follows the shared selection (notes, range, active track) is a familiar DAW convention and avoids separate property panels per object.
+- Alternatives: Separate panels per object type; properties only in the track manager.
+- Test: core.shell_inspector; test_context_inspector
+- Decision: MG-398: the Studio 2.0 Inspector dock shows the selected notes, else the selected range, else the active track, with lock state as text; its edits are committed through the document/workspace path.
+- Informs: MG-398
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4374,6 +4385,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S327, S310, S396, S397, S398 |
 | MG-397 | S720, S721 |
+| MG-398 | S722 |
 | MG-416 | S560, S561 |
 | MG-417 | S562, S563 |
 | MG-418 | S564, S565 |

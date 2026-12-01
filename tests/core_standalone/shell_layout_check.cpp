@@ -1,6 +1,7 @@
 // Qt-free workspace layout check (MG-395): links only mg_core; runs in every preset.
 // Acceptance: all advanced existing functions available; no new project on mode switch.
-// - catalog: the 16 classic docks (object names as in the classic studio) plus the shell's 5 arrangement docks, unique;
+// - catalog: the 16 classic docks (object names as in the classic studio) plus the shell's 5 arrangement docks and
+//   the MG-398 Inspector, unique;
 // - every default layout names only catalog docks, without duplicates;
 // - Simple layout of each workspace is a subset of its Professional layout;
 // - the union of the Professional layouts is the whole catalog (every panel has a professional home);
@@ -30,7 +31,8 @@ int main() {
         CHECK(!p.label.empty());
         CHECK(findPanel(p.dock) == &p);
     }
-    CHECK(all.size() == 21);
+    CHECK(all.size() == 22);
+    CHECK(findPanel("dockInspector") && findPanel("dockInspector")->shellOnly);
     int classicCount = 0;
     for (const char* c : classic) {
         const PanelInfo* p = findPanel(c);
@@ -70,6 +72,7 @@ int main() {
     CHECK(has(Workspace::Edit, "dockTrackManager") && has(Workspace::Arrange, "dockTrackManager"));    // track manager
     CHECK(has(Workspace::Arrange, "dockSectionEdit") && has(Workspace::Arrange, "dockHarmonyLane"));   // arrangement
     CHECK(has(Workspace::Edit, "dockChords") && has(Workspace::Edit, "dockSectionEdit"));             // inspector
+    CHECK(has(Workspace::Edit, "dockInspector") && has(Workspace::Arrange, "dockInspector"));         // MG-398
     CHECK(has(Workspace::Analyze, "dockQuality") && has(Workspace::Analyze, "dockEvaluation"));       // analysis
     CHECK(centralPage(Workspace::Edit) == "editPage" && centralPage(Workspace::Arrange) == "arrangePage");  // roll, timeline
     CHECK(showsProfessionalParts(Level::Professional) && !showsProfessionalParts(Level::Simple));

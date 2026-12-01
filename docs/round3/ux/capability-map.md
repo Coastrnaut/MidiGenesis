@@ -556,6 +556,25 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `headerRetrySave` | control | Studio 2.0 project header | Global | Both | Shown only while saving has failed; also Edit > Retry save | 1 | Same command as Edit > Retry save |
 | `headerDrafts` | control | Studio 2.0 project header | Global | Both | Always visible | 0 | MG-343 draft checkpoints (time or failure); never a version |
 | `headerProviders` | control | Studio 2.0 project header | Global | Both | Always visible | 0 | Offline or provider kinds in use and provider jobs running; contacts nothing |
+| `actionShowInspector` | action | View > Panels > Context inspector (Studio 2.0 shell) | Edit | Both | View menu > Panels | 2 | MG-398 |
+| `dockInspector` | dock | Studio 2.0 shell, right (Edit and Arrange, Professional level) | Edit | Professional | View menu > Panels > Context inspector; level switch | 2 | MG-398 hosts `contextInspector` |
+| `contextInspector` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector; level switch | 2 | Follows the shared selection (notes, range, active track); holds no selection of its own |
+| `inspectorTitle` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 2 | What is inspected |
+| `inspectorProperties` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 2 | Properties with lock state as text |
+| `inspectorLocks` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 2 | Track, note, chord, section and region locks with reasons |
+| `inspectorVelocity` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Velocity 1-127 for the selected notes |
+| `inspectorVelocityApply` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | One version per Apply; refused on locked material |
+| `inspectorTranspose` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Semitones -24..+24 |
+| `inspectorTransposeApply` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | One version per Apply; refused on locked material |
+| `inspectorLockNotes` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Lock change by the person |
+| `inspectorUnlockNotes` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Lock change by the person |
+| `inspectorTrackName` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector; Enter applies | 3 | MG-438 name rules |
+| `inspectorRenameApply` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Same operation as the track manager rename |
+| `inspectorInstrument` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | General MIDI program 0-127 |
+| `inspectorInstrumentApply` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Same operation as the track manager instrument |
+| `inspectorLockTrack` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Lock change by the person |
+| `inspectorUnlockTrack` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 3 | Lock change by the person |
+| `inspectorStatus` | control | Studio 2.0 Inspector dock (Professional Edit and Arrange) | Edit | Professional | View menu > Panels > Context inspector | 2 | Result or refusal reason of the last edit |
 | `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
 | `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |

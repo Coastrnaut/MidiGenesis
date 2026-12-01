@@ -117,6 +117,7 @@ transport stay as they are.
 | `actionShowHarmonyLane` | View > Panels > Harmony lane | window | none | Alt+V, P, H |
 | `actionShowMotifLane` | View > Panels > Motif lane | window | none | Alt+V, P, O |
 | `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
+| `actionShowInspector` | View > Panels > Context inspector | window | none | Alt+V, P, X |
 
 The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the
 workspace). The Professional button in the header is the same command as View > Professional level (MG-395); View >

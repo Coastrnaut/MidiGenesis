@@ -1,0 +1,19 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  project_header.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ade5b958be22aaf8b\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ade5b958be22aaf8b/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_inspector_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ade5b958be22aaf8b/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ade5b958be22aaf8b/tests/CMakeLists.txt
+  shell_inspector_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+shell_inspector_check.obj : error LNK2019: unresolved external symbol "class std::basic_string_view<char,struct std::char_traits<char> > __cdecl mg::shell::inspectKindId(enum mg::shell::InspectKind)" (?inspectKindId@shell@mg@@YA?AV?$basic_string_view@DU?$char_traits@D@std@@@std@@W4InspectKind@12@@Z) referenced in function "int __cdecl `anonymous namespace'::contractTable(void)" (?contractTable@?A0xc3bd788f@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ade5b958be22aaf8b\build\windows-msvc\tests\shell_inspector_check.vcxproj]
+shell_inspector_check.obj : error LNK2019: unresolved external symbol "struct mg::shell::Inspection __cdecl mg::shell::inspect(struct mg::Composition const &,struct mg::shell::InspectorSelection const &)" (?inspect@shell@mg@@YA?AUInspection@12@AEBUComposition@2@AEBUInspectorSelection@12@@Z) referenced in function "int __cdecl `anonymous namespace'::contractTable(void)" (?contractTable@?A0xc3bd788f@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ade5b958be22aaf8b\build\windows-msvc\tests\shell_inspector_check.vcxproj]
+shell_inspector_check.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::Unit> __cdecl mg::shell::applyInspectorEdit(struct mg::Composition &,struct mg::shell::InspectorEdit const &)" (?applyInspectorEdit@shell@mg@@YA?AV?$Result@UUnit@mg@@@2@AEAUComposition@2@AEBUInspectorEdit@12@@Z) referenced in function "public: __cdecl `int __cdecl `anonymous namespace'::edits(void)'::`2'::<lambda_1>::operator()(struct mg::shell::InspectorEdit const &,char const *)const " (??R<lambda_1>@?1??edits@?A0xc3bd788f@@YAHXZ@QEBA@AEBUInspectorEdit@shell@mg@@PEBD@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ade5b958be22aaf8b\build\windows-msvc\tests\shell_inspector_check.vcxproj]
+shell_inspector_check.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::shell::inspectorEditLabel(struct mg::shell::InspectorEdit const &)" (?inspectorEditLabel@shell@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUInspectorEdit@12@@Z) referenced in function "int __cdecl `anonymous namespace'::edits(void)" (?edits@?A0xc3bd788f@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ade5b958be22aaf8b\build\windows-msvc\tests\shell_inspector_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ade5b958be22aaf8b\build\windows-msvc\Release\shell_inspector_check.exe : fatal error LNK1120: 4 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ade5b958be22aaf8b\build\windows-msvc\tests\shell_inspector_check.vcxproj]

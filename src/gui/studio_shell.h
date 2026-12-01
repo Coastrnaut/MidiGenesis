@@ -40,6 +40,7 @@ class TransportAuditionOutput;
 class SimpleComposePage;
 class GlobalTransportBar;
 class ProjectHeaderBar;
+class ContextInspectorPanel;
 class VelocityLaneWidget;
 class ExpressionLaneWidget;
 
@@ -82,6 +83,8 @@ public:
     GlobalTransportBar* transportBar() const { return transportBar_; }
     // MG-397: the global project header row (song, branch, revision, save state, drafts, providers).
     ProjectHeaderBar* projectHeader() const { return projectHeader_; }
+    // MG-398: the context inspector (dock `dockInspector`).
+    ContextInspectorPanel* inspector() const;
 
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
@@ -115,6 +118,7 @@ private:
     SimpleComposePage* composePage_ = nullptr;  // MG-394
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
     ProjectHeaderBar* projectHeader_ = nullptr;   // MG-397
+    QPointer<ContextInspectorPanel> inspector_;   // MG-398 (the dock may be destroyed before the shell)
     // MG-395
     QToolButton* levelToggle_ = nullptr;
     QPointer<ArrangementTimelineView> editTimeline_;
