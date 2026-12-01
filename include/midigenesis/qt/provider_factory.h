@@ -3,7 +3,7 @@
 // OpenAI-compatible adapters (enforced by scripts/arch_check.py rule provider-adapter-factory-only, ADR 0007). Every
 // chain it builds composes, outermost first:
 //
-//   validation -> audit (MG-180) -> privacy (MG-179) -> budget (MG-176) -> [persistent budget (MG-485, when bound)] ->
+//   validation -> audit (MG-180) -> [persistent audit (MG-490, when bound)] -> privacy (MG-179) -> budget (MG-176) -> [persistent budget (MG-485, when bound)] ->
 //   consent gate (MG-171, when a store is
 //   given) -> account failover (key-file accounts, Claude only; 401/403 only) -> optional inner guard -> adapter
 //
@@ -32,6 +32,7 @@
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/qt/payload.h"
 
@@ -96,6 +97,15 @@ struct ProviderChainOptions {
         std::string providerProfile;
     };
     std::optional<PersistentBudget> persistentBudget;
+    // MG-490: workspace audit. When set, layer "persistent_audit" sits directly inside "audit" and appends one
+    // transcript-free row per exchange (with the MG-485 attempt id when "persistent_budget" is also bound).
+    struct PersistentAudit {
+        std::shared_ptr<mg::ws::ProviderAuditPort> port;
+        std::string sessionLabel;
+        std::string role;
+        std::string providerProfile;
+    };
+    std::optional<PersistentAudit> persistentAudit;
 };
 
 // What the observer sees for every built chain: no URL, credential, prompt or e-mail.
@@ -146,6 +156,14 @@ private:
     std::vector<std::string> layers_;
     std::unique_ptr<mg::ai::SessionAudit> ownAudit_;
     std::shared_ptr<mg::ws::ProviderBudgetPort> persistentPort_;  // MG-485; declared before owned_ so it outlives the layers
+    std::shared_ptr<mg::ws::ProviderAuditPort> auditPort_;        // MG-490; same lifetime rule
+    mg::ws::PersistentAuditProvider* persistentAudit_ = nullptr;
+
+public:
+    // MG-490: the persistent audit layer (null when the chain has no workspace audit binding).
+    const mg::ws::PersistentAuditProvider* persistentAudit() const { return persistentAudit_; }
+
+private:
     mg::ai::SessionAudit* audit_ = nullptr;
     // Owned layers, innermost first (destroyed in reverse order, outermost first).
     std::vector<std::unique_ptr<mg::ai::ModelProvider>> owned_;
@@ -167,7 +185,7 @@ public:
     void setObserver(std::function<void(const ChainRecord&)> o);
     // Codes: factory.adapter_config, factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
     // factory.adapter_null, budget.invalid_limits, isolation.invalid_limits (MG-489), factory.persistent_budget (MG-485:
-    // a binding without a port). No I/O; nothing is sent.
+    // a binding without a port; factory.persistent_audit for an MG-490 audit binding without a port). No I/O; nothing is sent.
     Result<std::unique_ptr<ProviderChain>> build(ProviderChainOptions o) const;
 
 private:

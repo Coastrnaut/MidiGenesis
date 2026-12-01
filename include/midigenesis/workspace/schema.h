@@ -15,7 +15,7 @@
 
 namespace mg::ws {
 
-inline constexpr int kSchemaVersion = 2;  // 1: MG-319 initial; 2: MG-485 provider budget ledger
+inline constexpr int kSchemaVersion = 3;  // 1: MG-319 initial; 2: MG-485 provider budget ledger; 3: MG-490 audit
 inline constexpr std::int32_t kApplicationId = 1296520011;  // 0x4D47574B "MGWK"
 inline constexpr const char* kMinSqliteVersion = "3.37.0";
 

@@ -133,6 +133,42 @@ struct ProviderAttemptRecord {
     UtcTime createdAt, updatedAt;
 };
 
+// ---------------- MG-490 provider audit records (migration 0003) ----------------
+
+enum class AuditOutcome { Completed, Failed, Refused };
+
+// One append-only, transcript-free audit row per provider exchange.
+struct ProviderAuditRecord {
+    std::int64_t seq = 0;  // assigned by the store
+    std::optional<ProviderAttemptId> attempt;
+    std::string sessionLabel, role, providerProfile;
+    std::string providerName, providerKind;
+    bool mock = false;
+    std::string model;
+    std::string requestId;  // redacted
+    std::string schemaHash, requestHash;
+    std::optional<std::string> responseHash;  // completed only
+    std::vector<std::string> tools;           // names only
+    std::string stopReason;
+    AuditOutcome outcome = AuditOutcome::Failed;
+    std::string failureKind, failureCode;
+    int httpStatus = 0;
+    bool usageKnown = false;
+    std::optional<std::int64_t> inputTokens, outputTokens;
+    // One-time link to the exact musical result.
+    std::optional<std::string> resultHash;
+    std::optional<CandidateId> candidate;
+    std::optional<RevisionId> revision;
+    UtcTime createdAt;
+    std::optional<UtcTime> linkedAt;
+};
+
+struct ResultLink {
+    std::string resultHash;  // content-addressed blob that must be stored
+    std::optional<CandidateId> candidate;
+    std::optional<RevisionId> revision;
+};
+
 class StoreReader {
 public:
     virtual ~StoreReader() = default;
@@ -151,6 +187,13 @@ public:
     virtual Result<std::optional<ProviderAttemptRecord>> providerAttempt(const ProviderAttemptId& id) = 0;
     virtual Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& session) = 0;  // creation order
     virtual Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() = 0;  // reserved or dispatched
+
+    // MG-490 provider audit (oldest first).
+    virtual Result<std::optional<ProviderAuditRecord>> providerAudit(std::int64_t seq) = 0;
+    virtual Result<std::vector<ProviderAuditRecord>> providerAuditEntries(std::size_t limit) = 0;
+    virtual Result<std::vector<ProviderAuditRecord>> providerAuditForSession(std::string_view sessionLabel) = 0;
+    virtual Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view resultHash) = 0;
+    virtual Result<bool> candidateExists(const CandidateId& id) = 0;
 };
 
 class StoreTransaction : public StoreReader {
@@ -166,6 +209,9 @@ public:
     virtual Status insertProviderBudget(const ProviderBudgetRecord& b) = 0;
     virtual Status insertProviderAttempt(const ProviderAttemptRecord& a) = 0;
     virtual Status updateProviderAttempt(const ProviderAttemptRecord& a) = 0;
+    // MG-490. Append returns the assigned sequence; link sets the result columns once (linkedAt = `at`).
+    virtual Result<std::int64_t> appendProviderAudit(const ProviderAuditRecord& e) = 0;
+    virtual Status linkProviderAudit(std::int64_t seq, const ResultLink& link, UtcTime at) = 0;
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;
 };

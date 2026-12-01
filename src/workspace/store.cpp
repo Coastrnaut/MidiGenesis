@@ -2,6 +2,7 @@
 #include "midigenesis/workspace/store.h"
 
 #include <algorithm>
+#include <functional>
 #include <map>
 
 namespace mg::ws {
@@ -78,6 +79,8 @@ struct MemoryWorkspaceStore::State {
     std::uint64_t maxSequence = 0;
     std::vector<ProviderBudgetRecord> budgets;    // MG-485, creation order
     std::vector<ProviderAttemptRecord> attempts;  // MG-485, creation order
+    std::vector<ProviderAuditRecord> audit;       // MG-490, sequence order
+    std::int64_t lastAuditSeq = 0;
 };
 
 namespace {
@@ -215,6 +218,19 @@ bool attemptRowValid(const ProviderAttemptRecord& a) {
     return true;
 }
 
+std::vector<ProviderAuditRecord> auditWhere(const State& s, const std::function<bool(const ProviderAuditRecord&)>& keep,
+                                            std::size_t limit = static_cast<std::size_t>(-1)) {
+    std::vector<ProviderAuditRecord> out;
+    for (const auto& e : s.audit)
+        if (out.size() < limit && keep(e)) out.push_back(e);
+    return out;
+}
+std::optional<ProviderAuditRecord> findAudit(const State& s, std::int64_t seq) {
+    for (const auto& e : s.audit)
+        if (e.seq == seq) return e;
+    return std::nullopt;
+}
+
 #define MG_MEMORY_PROVIDER_READ_METHODS                                                                                \
     Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) override { return findBudget(st(), id); } \
     Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view label) override {                       \
@@ -229,7 +245,18 @@ bool attemptRowValid(const ProviderAttemptRecord& a) {
     Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& session) override {                    \
         return findAttempts(st(), session);                                                                            \
     }                                                                                                                  \
-    Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() override { return findOpenAttempts(st()); }
+    Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() override { return findOpenAttempts(st()); }   \
+    Result<std::optional<ProviderAuditRecord>> providerAudit(std::int64_t seq) override { return findAudit(st(), seq); } \
+    Result<std::vector<ProviderAuditRecord>> providerAuditEntries(std::size_t limit) override {                        \
+        return auditWhere(st(), [](const ProviderAuditRecord&) { return true; }, limit);                              \
+    }                                                                                                                  \
+    Result<std::vector<ProviderAuditRecord>> providerAuditForSession(std::string_view label) override {                \
+        return auditWhere(st(), [&](const ProviderAuditRecord& e) { return e.sessionLabel == label; });                \
+    }                                                                                                                  \
+    Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view hash) override {                  \
+        return auditWhere(st(), [&](const ProviderAuditRecord& e) { return e.resultHash && *e.resultHash == hash; });  \
+    }                                                                                                                  \
+    Result<bool> candidateExists(const CandidateId&) override { return false; } /* candidates arrive with MG-363 */
 
 class MemoryReader final : public StoreReader {
 public:
@@ -346,6 +373,31 @@ public:
                 return okStatus();
             }
         return fail("ws.store.constraint", "unknown provider attempt");
+    }
+    Result<std::int64_t> appendProviderAudit(const ProviderAuditRecord& e) override {
+        if (done_) return closed().error();
+        if (e.attempt && !findAttempt(s_, *e.attempt)) return fail("ws.store.constraint", "audit references a missing attempt").error();
+        if (e.resultHash || e.linkedAt) return fail("ws.store.constraint", "a new audit row carries no link").error();
+        ProviderAuditRecord row = e;
+        row.seq = ++s_.lastAuditSeq;
+        s_.audit.push_back(row);
+        return row.seq;
+    }
+    Status linkProviderAudit(std::int64_t seq, const ResultLink& link, UtcTime at) override {
+        if (done_) return closed();
+        if (!s_.blobs.count(link.resultHash)) return fail("ws.store.constraint", "result blob missing");
+        if (link.revision && !s_.revisions.count(*link.revision)) return fail("ws.store.constraint", "revision missing");
+        if (link.candidate) return fail("ws.store.constraint", "candidate missing");
+        for (auto& e : s_.audit)
+            if (e.seq == seq) {
+                if (e.resultHash) return fail("ws.store.constraint", "audit row already linked");
+                e.resultHash = link.resultHash;
+                e.candidate = link.candidate;
+                e.revision = link.revision;
+                e.linkedAt = at;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown audit row");
     }
     Status commit() override {
         if (done_) return closed();
