@@ -318,6 +318,11 @@ them to be non-empty.
 | S684 | Sagas | full text | 2026-12-01 | MG-370 |
 | S685 | Cancellation in Managed Threads | official page | 2026-12-01 | MG-371 |
 | S686 | std::stop_token | official page | 2026-12-01 | MG-371 |
+| S690 | Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2) | official page | 2026-12-01 | MG-531 |
+| S691 | WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard intera... | official page | 2026-12-01 | MG-531 |
+| S692 | Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2) | official page | 2026-12-01 | MG-533 |
+| S693 | High DPI Desktop Application Development on Windows | official page | 2026-12-01 | MG-534 |
+| S694 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-534 |
 
 ## URL equivalences
 

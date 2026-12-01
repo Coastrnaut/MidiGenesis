@@ -510,6 +510,13 @@ target_link_libraries(streaming_core_check PRIVATE mg_core)
 mg_apply_flags(streaming_core_check)
 add_test(NAME core.streaming_standalone COMMAND streaming_core_check)
 set_tests_properties(core.streaming_standalone PROPERTIES PASS_REGULAR_EXPRESSION "streaming_check: OK")
+# MG-526: audio integration gate, Qt-free part (tempo-map oracle, actual render fingerprints, transport rules,
+# streaming, guided export, MIDI schedule and safe reset), every preset including core-only. Writes a temp folder.
+add_executable(audio_integration_check core_standalone/audio_integration_check.cpp)
+target_link_libraries(audio_integration_check PRIVATE mg_core)
+mg_apply_flags(audio_integration_check)
+add_test(NAME core.audio_integration COMMAND audio_integration_check)
+set_tests_properties(core.audio_integration PROPERTIES PASS_REGULAR_EXPRESSION "audio_integration_check: OK" TIMEOUT 300)
 
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
@@ -740,6 +747,24 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_layered_roll_audition_bridge PROPERTIES RUN_SERIAL TRUE)
 
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RUN_SERIAL TRUE)
+
+    # MG-526: the audio integration gate starts studio windows (transport, mock MIDI devices, guided export).
+    set_tests_properties(test_audio_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-531: arrangement timeline views and the overlay panel over an on-disk workspace (one window activates focus).
+    set_tests_properties(test_accessible_arrangement PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-533: studio windows switch themes and audit the live palette.
+    set_tests_properties(test_contrast_audit PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-534: the DPI suite runs once per display scale (toolkit scale factor on the offscreen platform); the glob's
+    # plain registration is the 100% run.
+    set_tests_properties(test_dpi_scaling PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
+    foreach(_scale "125;1.25" "150;1.5" "200;2")
+        list(GET _scale 0 _pct)
+        list(GET _scale 1 _factor)
+        add_test(NAME test_dpi_scaling_${_pct} COMMAND test_dpi_scaling)
+        set_tests_properties(test_dpi_scaling_${_pct} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+            ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_factor}")
+    endforeach()
 
     # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
     set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)

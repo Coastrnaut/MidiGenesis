@@ -10,6 +10,7 @@
 
 #include "document.h"
 #include "midigenesis/arrange/agent_overlay.h"
+#include "midigenesis/timeline/hierarchy.h"
 
 class QLabel;
 class QListWidget;
@@ -32,10 +33,15 @@ public:
     QStringList detailLines() const;
     QString statusText() const;
     const arrange::AgentOverlay& overlay() const { return overlay_; }
+    // MG-531: the whole arrangement (tracks by sections with recorded work) as text; also the grid's description.
+    QString arrangementListing() const { return listing_; }
 
 private:
     void rebuildGrid();
     void showCell(int row, int column);
+    QString spokenCell(int track, int section, const tl::Timeline* timeline) const;
+    QString arrangementListingText(const tl::Timeline& timeline) const;
+    QString listing_;
 
     StudioDocument* doc_;
     arrange::AgentOverlay overlay_;

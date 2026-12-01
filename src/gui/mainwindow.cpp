@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 
 #include "midigenesis/export/production_midi.h"
+#include "theme_palette.h"
 
 #include <QAction>
 #include <algorithm>
@@ -24,6 +25,7 @@
 #include <QSplitter>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QScrollArea>
 #include <QStyleFactory>
 #include <QTimer>
 
@@ -145,7 +147,10 @@ Status MainWindow::stepBar(int delta) {  // MG-525
     }
     const Composition& c = doc_->comp();
     const int bars = std::max(1, c.totalBars());
-    const int bar = std::clamp(transport_->musicalPosition().bar + delta, 0, bars - 1);
+    // MG-526: a position a rounding error short of a bar line (seconds of a 90 BPM map) counts as on that bar line, so
+    // Next then Previous returns to the same bar (the gate found it landing one bar early).
+    const int here = c.timeMap.positionAtSeconds(transport_->snapshot().position + 5e-4).bar;
+    const int bar = std::clamp(here + delta, 0, bars - 1);
     transport_->seek(c.timeMap.tickToSeconds(c.timeMap.barToTick(bar)));  // keeps playing when it was playing
     transportStatus_->refresh();
     return okStatus();
@@ -239,7 +244,14 @@ void MainWindow::build() {
     auto dock = [this](QWidget* w, const QString& title, const QString& name, Qt::DockWidgetArea area) {
         auto* d = new QDockWidget(title, this);
         d->setObjectName(name);
-        d->setWidget(w);
+        // MG-534: each panel sits in a frameless scroll area, so a tall panel (large font or display scale) scrolls
+        // inside its dock instead of forcing the window taller than the screen; it never shrinks below its minimum size.
+        auto* scroll = new QScrollArea(d);
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setFocusPolicy(Qt::NoFocus);
+        scroll->setWidget(w);
+        d->setWidget(scroll);
         d->setAccessibleName(title);
         addDockWidget(area, d);
         return d;
@@ -747,19 +759,8 @@ bool MainWindow::restoreLayout() {
 }
 
 void MainWindow::applyTheme(const QString& name) {
-    QPalette p = QStyleFactory::create("Fusion") ? QStyleFactory::create("Fusion")->standardPalette() : QApplication::palette();
-    if (name == "dark") {
-        p.setColor(QPalette::Window, QColor(37, 37, 38)); p.setColor(QPalette::WindowText, Qt::white);
-        p.setColor(QPalette::Base, QColor(30, 30, 30)); p.setColor(QPalette::Text, Qt::white);
-        p.setColor(QPalette::Button, QColor(53, 53, 53)); p.setColor(QPalette::ButtonText, Qt::white);
-        p.setColor(QPalette::Highlight, QColor(42, 130, 218)); p.setColor(QPalette::HighlightedText, Qt::black);
-    } else if (name == "high-contrast") {
-        p.setColor(QPalette::Window, Qt::black); p.setColor(QPalette::WindowText, Qt::white);
-        p.setColor(QPalette::Base, Qt::black); p.setColor(QPalette::Text, Qt::yellow);
-        p.setColor(QPalette::Button, Qt::black); p.setColor(QPalette::ButtonText, Qt::white);
-        p.setColor(QPalette::Highlight, Qt::cyan); p.setColor(QPalette::HighlightedText, Qt::black);
-        p.setColor(QPalette::Mid, Qt::white);
-    }
+    // MG-533: every theme takes its colours from the MG-312 design tokens (audited by test_contrast_audit).
+    const QPalette p = tokenPalette(name);
     setPalette(p);
     for (auto* w : findChildren<QWidget*>()) w->setPalette(p);
     theme_ = name == "dark" || name == "high-contrast" ? name : "light";

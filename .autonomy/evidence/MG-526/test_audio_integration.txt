@@ -1,0 +1,35 @@
+********* Start testing of TestAudioIntegration *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestAudioIntegration::initTestCase()
+QWARN  : TestAudioIntegration::fullSongPlayback() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QINFO  : TestAudioIntegration::fullSongPlayback() [ACTUAL] song render (original oscillator synth): frames=1690501 seconds=38.333356 peak=-6.87 dBFS sha256=e80e8b07771a77f422e8e9d7f6f815b61545156512169a58056ed70d3dfc5ff9
+QINFO  : TestAudioIntegration::fullSongPlayback() [LOGICAL] playing without an output device: Playing: song at 1.1.0
+PASS   : TestAudioIntegration::fullSongPlayback()
+QINFO  : TestAudioIntegration::regionAudition() [LOGICAL] region loop bars 9-12: 16..26.666672 s; status 'Playing · bar 9, beat 1 of 16 · track Piano'
+PASS   : TestAudioIntegration::regionAudition()
+QINFO  : TestAudioIntegration::abSwitchingAndMeters() [ACTUAL] A/B: 6 switches, 2 renders, 4 cache hits, A=e80e8b07771a77f4 B=5fa3abdfcad135b0
+QINFO  : TestAudioIntegration::abSwitchingAndMeters() [ACTUAL] after the edit: song re-rendered, sha256 f3c3f02bcf20ce5b ; candidate reused from the cache
+PASS   : TestAudioIntegration::abSwitchingAndMeters()
+QINFO  : TestAudioIntegration::streamingEqualsWholeRender() [ACTUAL] streamed 1690501 frames, equal to the whole render
+PASS   : TestAudioIntegration::streamingEqualsWholeRender()
+QINFO  : TestAudioIntegration::previewAndKeyAudition() [LOGICAL] preview and key audition share the transport; nothing left playing after release/cancel
+PASS   : TestAudioIntegration::previewAndKeyAudition()
+QINFO  : TestAudioIntegration::guidedExport() [ACTUAL] guided export: 12 files; song WAV samples equal the transport audio (sha256 e80e8b07771a77f4); MIDI notes 240
+PASS   : TestAudioIntegration::guidedExport()
+QINFO  : TestAudioIntegration::midiOutputLoss() [MOCK] MIDI output lost after 118 messages: playback stopped, 0 sends afterwards, song unchanged; status 'MIDI output: Synth A disconnected'
+PASS   : TestAudioIntegration::midiOutputLoss()
+QWARN  : TestAudioIntegration::midiInputLoss() This plugin does not support propagateSizeHints()
+QWARN  : TestAudioIntegration::midiInputLoss() This plugin does not support raise()
+QWARN  : TestAudioIntegration::midiInputLoss() This plugin does not support raise()
+QINFO  : TestAudioIntegration::midiInputLoss() [MOCK] MIDI input lost during a take: 2 note(s) kept for review, song unchanged; status 'Recording stopped, input lost: 2 notes are ready to review'
+PASS   : TestAudioIntegration::midiInputLoss()
+QINFO  : TestAudioIntegration::ownerPendingListed() [OWNER-PENDING] speaker listening of the gate song and the exported WAV (not executed, not claimed)
+QINFO  : TestAudioIntegration::ownerPendingListed() [OWNER-PENDING] DAW import of the guided export folder (not executed, not claimed)
+QINFO  : TestAudioIntegration::ownerPendingListed() [OWNER-PENDING] hardware MIDI output unplugged during playback (not executed, not claimed)
+QINFO  : TestAudioIntegration::ownerPendingListed() [OWNER-PENDING] hardware MIDI input unplugged during recording (not executed, not claimed)
+QINFO  : TestAudioIntegration::ownerPendingListed() [OWNER-PENDING] audio output device removed during playback (not executed, not claimed)
+PASS   : TestAudioIntegration::ownerPendingListed()
+PASS   : TestAudioIntegration::cleanupTestCase()
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 2332ms
+********* Finished testing of TestAudioIntegration *********

@@ -1,0 +1,10 @@
+﻿noncolor_cues_check.exe : defect timeline.clip: unlocked vs locked (same outline, pattern and text (colour would be 
+the only cue))
+At line:1 char:680
++ ... Length)) }; & .\build\windows-msvc-core\tests\Debug\noncolor_cues_che ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (defect timeline... the only cue)):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+CHECK failed: defects.empty() 
+(C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\tests\core_standalone\noncolor_cues_check.cpp:35)
