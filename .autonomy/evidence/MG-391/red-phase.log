@@ -1,0 +1,1 @@
+﻿MG-391 red/sensitivity phase: the gate's first run (first-run.log) passed on code already merged for MG-377..MG-390, so the red evidence is the sensitivity run: core.workspace_history_integration_planted_loss deletes one version outside the service and the gate fails at that step (red-phase-planted-loss.log: 'CHECK failed (seed 1 step 9 ...)' then 'planted loss detected').

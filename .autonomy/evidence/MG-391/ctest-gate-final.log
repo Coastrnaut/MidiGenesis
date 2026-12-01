@@ -1,0 +1,11 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc
+    Start 737: core.workspace_history_integration_standalone
+    Start 738: core.workspace_history_integration_planted_loss
+1/3 Test #738: core.workspace_history_integration_planted_loss ...   Passed    0.02 sec
+2/3 Test #737: core.workspace_history_integration_standalone .....   Passed    8.17 sec
+    Start 772: test_history_integration
+3/3 Test #772: test_history_integration ..........................   Passed    0.61 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   8.92 sec

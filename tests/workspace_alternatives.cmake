@@ -89,3 +89,14 @@ target_link_libraries(workspace_history_manifest_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_history_manifest_core_check)
 add_test(NAME core.workspace_history_manifest_standalone COMMAND workspace_history_manifest_core_check)
 set_tests_properties(core.workspace_history_manifest_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_manifest_check: OK")
+
+# MG-391: history integration gate - 200 seeds x 30 random operations of the versions phase with invariants after every
+# step (no history loss outside explicit cleanup, clean graph, locked note unchanged, stale and lock-bypass attempts
+# refused with the store unchanged, restart reproduces heads, undo states, names and history).
+add_executable(workspace_history_integration_core_check core_standalone/workspace_history_integration_check.cpp)
+target_link_libraries(workspace_history_integration_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_history_integration_core_check)
+add_test(NAME core.workspace_history_integration_standalone COMMAND workspace_history_integration_core_check)
+set_tests_properties(core.workspace_history_integration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_integration_check: OK" TIMEOUT 900)
+add_test(NAME core.workspace_history_integration_planted_loss COMMAND workspace_history_integration_core_check --planted-loss)
+set_tests_properties(core.workspace_history_integration_planted_loss PROPERTIES PASS_REGULAR_EXPRESSION "planted loss detected")
