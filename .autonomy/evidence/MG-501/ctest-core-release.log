@@ -1,0 +1,15 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc-core
+    Start 387: core.candidate_browser
+    Start 388: core.note_diff
+    Start 389: core.compare_sync
+    Start 390: core.ab_audition
+    Start 391: core.loop_region
+1/5 Test #388: core.note_diff ...................   Passed    0.24 sec
+2/5 Test #389: core.compare_sync ................   Passed    0.18 sec
+3/5 Test #390: core.ab_audition .................   Passed    0.10 sec
+4/5 Test #391: core.loop_region .................   Passed    0.05 sec
+5/5 Test #387: core.candidate_browser ...........   Passed   23.66 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =  23.77 sec

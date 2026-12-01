@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 764: core.candidate_browser
+    Start 366: test_candidate_browser_panel
+1/2 Test #366: test_candidate_browser_panel .....   Passed    1.00 sec
+2/2 Test #764: core.candidate_browser ...........   Passed   29.66 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =  29.98 sec

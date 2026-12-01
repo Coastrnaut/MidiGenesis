@@ -1,0 +1,19 @@
+# MG-497 red phase: stub browseCandidates/filterCandidates (uncommitted stub on 48d4d01d), ctest --preset windows-msvc-release
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 366: test_candidate_browser_panel
+    Start 764: core.candidate_browser
+1/2 Test #366: test_candidate_browser_panel .....***Failed    0.13 sec
+
+2/2 Test #764: core.candidate_browser ...........***Failed  Required regular expression not found. Regex=[candidate_browser_check: OK
+]  0.07 sec
+CHECK failed: empty.value().text().find("No candidates are stored for this song.") != std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\tests\core_standalone\candidate_browser_check.cpp:79)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.40 sec
+
+The following tests FAILED:
+	366 - test_candidate_browser_panel (Failed)
+	764 - core.candidate_browser (Failed)
+Errors while running CTest

@@ -1,0 +1,17 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 354: test_ab_audition
+1/6 Test #354: test_ab_audition .................   Passed    0.11 sec
+    Start 770: core.ab_audition
+    Start 288: test_transport_state
+    Start 327: test_transport_cache
+    Start 328: test_transport_service
+2/6 Test #288: test_transport_state .............   Passed    0.10 sec
+3/6 Test #770: core.ab_audition .................   Passed    0.12 sec
+4/6 Test #327: test_transport_cache .............   Passed    0.09 sec
+5/6 Test #328: test_transport_service ...........   Passed    0.11 sec
+    Start 416: test_midi_output
+6/6 Test #416: test_midi_output .................   Passed    0.56 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   0.96 sec

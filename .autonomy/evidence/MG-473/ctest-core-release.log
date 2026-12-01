@@ -1,0 +1,8 @@
+command: ctest --preset windows-msvc-core-release -R ^core.agent_handoff$ (exit 0)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa230ad7124b2003a/build/windows-msvc-core
+    Start 388: core.agent_handoff
+1/1 Test #388: core.agent_handoff ...............   Passed    0.34 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.39 sec

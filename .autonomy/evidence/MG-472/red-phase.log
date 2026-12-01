@@ -1,0 +1,7 @@
+source revision (worktree HEAD; stubs and tests uncommitted): 3517b8cde3faa074047b4b6eadfca3b4e0cc50ad
+command: ctest --preset windows-msvc-release -R <the ten MG-472..476 tests> -j 10 --output-on-failure (red phase: failing stub definitions)
+ 5/10 Test #359: test_agent_findings_panel ........***Failed    1.36 sec
+ 6/10 Test #763: core.agent_findings ..............***Failed  Required regular expression not found. Regex=[agent_findings_check: OK
+CHECK failed: severityLevelOf(0.67) == SeverityLevel::High && severityLevelOf(0.669) == SeverityLevel::Medium (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\tests\core_standalone\agent_findings_check.cpp:85)
+CHECK failed: severityLevelOf(0.67) == SeverityLevel::High && severityLevelOf(0.669) == SeverityLevel::Medium (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\tests\core_standalone\agent_findings_check.cpp:85)
+0% tests passed, 10 tests failed out of 10

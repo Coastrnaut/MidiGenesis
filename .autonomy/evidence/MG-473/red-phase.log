@@ -1,0 +1,7 @@
+source revision (worktree HEAD; stubs and tests uncommitted): 3517b8cde3faa074047b4b6eadfca3b4e0cc50ad
+command: ctest --preset windows-msvc-release -R <the ten MG-472..476 tests> -j 10 --output-on-failure (red phase: failing stub definitions)
+ 1/10 Test #360: test_agent_handoff_panel .........***Failed    1.27 sec
+ 7/10 Test #764: core.agent_handoff ...............***Failed  Required regular expression not found. Regex=[agent_handoff_check: OK
+CHECK failed: hv.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\tests\core_standalone\agent_handoff_check.cpp:117)
+CHECK failed: hv.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\tests\core_standalone\agent_handoff_check.cpp:117)
+0% tests passed, 10 tests failed out of 10

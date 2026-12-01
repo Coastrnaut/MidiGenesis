@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 718: core.pianoroll_proposal
+    Start 367: test_candidate_diff_panel
+    Start 407: test_layered_roll_proposal
+    Start 767: core.note_diff
+    Start 442: test_side_by_side_panel
+    Start 768: core.compare_sync
+    Start 399: test_layered_roll_gate
+1/7 Test #767: core.note_diff ...................   Passed    0.38 sec
+2/7 Test #367: test_candidate_diff_panel ........   Passed    0.76 sec
+3/7 Test #407: test_layered_roll_proposal .......   Passed    0.59 sec
+4/7 Test #768: core.compare_sync ................   Passed    0.41 sec
+5/7 Test #442: test_side_by_side_panel ..........   Passed    0.54 sec
+6/7 Test #718: core.pianoroll_proposal ..........   Passed    1.79 sec
+7/7 Test #399: test_layered_roll_gate ...........   Passed    8.15 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   8.83 sec

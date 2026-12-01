@@ -1,0 +1,5 @@
+command: python -I scripts/research_check.py (exit 0)
+categories: accessibility=39, algorithmic=25, api-spec=166, cognition=10, daw-practice=39, design-system=7, evaluation=27, format-spec=27, hci=60, legal-license=14, math-stochastic=24, mir-features=6, orchestration=11, protocol=10, rhythm=9, security=21, theory=7
+verification: abstract=42, bibliographic record=62, full text=28, official page=367, publisher page=3
+excluded candidates: 19
+OK: 502 sources, 165/165 features covered (140 by source, 25 by rationale)
