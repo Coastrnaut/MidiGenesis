@@ -377,6 +377,7 @@ void MainWindow::build() {
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
+    applyMemoryBudget();  // MG-548
     {
         // MG-521: MIDI input opens a device only when the person chooses one; the remembered name only preselects it.
         midiInput_ = new qt::MidiInputService(opt_.midiInputPortFactory ? opt_.midiInputPortFactory() : qt::makeWinMmInputPort(), this);
@@ -960,6 +961,52 @@ int MainWindow::startProviderComposeJob(const QString& name, std::function<Resul
     });
     emit providerJobsChanged();
     return id;
+}
+
+// ---- MG-548 memory budget ----
+// Caps from settings (megabytes); invalid values keep the defaults and say so. The history notice and render refusals
+// are reported once each as a plain status message (and kept in memoryNotices()).
+void MainWindow::applyMemoryBudget() {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    MemoryBudget budget;
+    const QVariant u = s->value(QStringLiteral("memory/undoHistoryMb"));
+    const QVariant r = s->value(QStringLiteral("memory/renderCacheMb"));
+    if (u.isValid() || r.isValid()) {
+        bool okU = true, okR = true;
+        const qlonglong um = u.isValid() ? u.toLongLong(&okU) : qlonglong(kDefaultUndoHistoryBytes / kMiB);
+        const qlonglong rm = r.isValid() ? r.toLongLong(&okR) : qlonglong(kDefaultRenderCacheBytes / kMiB);
+        auto b = okU && okR ? memoryBudgetFromMegabytes(um, rm) : Result<MemoryBudget>::fail("memory.options", "not a number");
+        if (b.ok()) {
+            budget = b.value();
+        } else {
+            postMemoryNotice(tr("The memory limits in the settings are not valid (16 MB to 64 GB); the defaults are used: undo history "
+                                "%1 MB, rendered audio %2 MB.")
+                                 .arg(kDefaultUndoHistoryBytes / kMiB)
+                                 .arg(kDefaultRenderCacheBytes / kMiB));
+        }
+    }
+    (void)doc_->setMemoryBudget(budget);
+    transport_->renderCache()->setMaxBytes(static_cast<std::size_t>(budget.renderCacheBytes));
+    renderRefused_ = transport_->renderCache()->stats().refused;
+    connect(transport_, &qt::TransportService::stateChanged, this, [this] {
+        const auto refused = transport_->renderCache()->stats().refused;
+        if (refused > renderRefused_)
+            postMemoryNotice(tr("Rendered audio is not kept: it is larger than the %1 MB memory limit, so playing it again renders it again.")
+                                 .arg(doc_->memoryBudget().renderCacheBytes / kMiB));
+        renderRefused_ = refused;
+    });
+    connect(doc_, &StudioDocument::changed, this, [this] {
+        const QString n = doc_->memoryNotice();
+        if (!n.isEmpty() && n != lastHistoryNotice_) {
+            lastHistoryNotice_ = n;
+            postMemoryNotice(n);
+        }
+    });
+}
+
+void MainWindow::postMemoryNotice(const QString& text) {
+    memoryNotices_ << text;
+    statusBar()->showMessage(text, 10000);
 }
 
 int MainWindow::providerJobsActive() const {

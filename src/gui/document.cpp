@@ -65,6 +65,7 @@ QString qs(const std::string& s) { return QString::fromStdString(s); }
 
 StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     comp_.title = "Untitled";
+    history_.setByteCap(budget_.undoHistoryBytes);  // MG-548
     history_.push(comp_, "new");
     clock_.start();
     saveTimer_ = new QTimer(this);
@@ -277,6 +278,18 @@ void StudioDocument::setOffThreadStoreAllowed(bool allowed) {
     ws_->autosave->setAsyncStore(allowed && ws_->writer && ws_->autosave->options().debounceMs > 0);
 }
 
+Status StudioDocument::setMemoryBudget(const MemoryBudget& budget) {
+    if (auto st = validateMemoryBudget(budget); !st) return st;
+    budget_ = budget;
+    history_.setByteCap(budget_.undoHistoryBytes);
+    return okStatus();
+}
+
+QString StudioDocument::memoryNotice() const {
+    if (ws_ || history_.droppedForMemory() == 0) return {};
+    return qs(describeHistoryLimit(history_.size() > 0 ? history_.size() - 1 : 0, history_.droppedForMemory(), budget_.undoHistoryBytes));
+}
+
 bool StudioDocument::storesOffUiThread() const { return ws_ && ws_->autosave->asyncStore(); }
 bool StudioDocument::storeInFlight() const { return ws_ && ws_->inflight.has_value(); }
 
@@ -452,6 +465,7 @@ Status StudioDocument::load(const QString& path) {
     }
     comp_ = c.value();
     history_ = UndoHistory(200);
+    history_.setByteCap(budget_.undoHistoryBytes);  // MG-548
     history_.push(comp_, "open");
     path_ = path;
     dirty_ = false;
