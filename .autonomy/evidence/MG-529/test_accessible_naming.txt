@@ -1,0 +1,23 @@
+********* Start testing of TestAccessibleNaming *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestAccessibleNaming::initTestCase()
+QWARN  : TestAccessibleNaming::plantedDefectsAreReported() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestAccessibleNaming::plantedDefectsAreReported() This plugin does not support propagateSizeHints()
+PASS   : TestAccessibleNaming::plantedDefectsAreReported()
+QWARN  : TestAccessibleNaming::windowScanHasNoDefects() This plugin does not support propagateSizeHints()
+QINFO  : TestAccessibleNaming::windowScanHasNoDefects() window naming scan: 296 actionable controls checked
+PASS   : TestAccessibleNaming::windowScanHasNoDefects()
+QWARN  : TestAccessibleNaming::dialogScanHasNoDefects() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibleNaming::dialogScanHasNoDefects() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibleNaming::dialogScanHasNoDefects() This plugin does not support propagateSizeHints()
+QWARN  : TestAccessibleNaming::dialogScanHasNoDefects() This plugin does not support propagateSizeHints()
+QINFO  : TestAccessibleNaming::dialogScanHasNoDefects() dialog naming scan: 29 actionable controls checked
+PASS   : TestAccessibleNaming::dialogScanHasNoDefects()
+QWARN  : TestAccessibleNaming::statusLabelsSpeakTheirText() This plugin does not support propagateSizeHints()
+PASS   : TestAccessibleNaming::statusLabelsSpeakTheirText()
+QWARN  : TestAccessibleNaming::trackRowsAreSpoken() This plugin does not support propagateSizeHints()
+PASS   : TestAccessibleNaming::trackRowsAreSpoken()
+PASS   : TestAccessibleNaming::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 340ms
+********* Finished testing of TestAccessibleNaming *********

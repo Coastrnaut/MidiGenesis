@@ -484,6 +484,13 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-512: suites that start the studio window and drive its single transport run serially.
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer PROPERTIES RUN_SERIAL TRUE)
 
+    # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
+    set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+    # MG-528: activates the studio window and its dialogs and drives Tab/F6 through every control.
+    set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
+    set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
     if(WIN32)
         add_library(projectm_stub SHARED stubs/projectm_stub.cpp)
@@ -1114,3 +1121,6 @@ endif()
 
 # Round 3 layered piano roll model and render contract (MG-407..MG-410): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/pianoroll.cmake")
+
+# Round 3 arrangement timeline read model (MG-432..MG-436): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/timeline.cmake")

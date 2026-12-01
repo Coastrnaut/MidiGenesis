@@ -1,0 +1,9 @@
+# Research: MG-529 Accessible naming
+
+Inputs: MG-308 checklist A11Y-01, A11Y-02, A11Y-03 and A11Y-16 (S335, S337, S340). New sources: S496 (Microsoft, Expose basic accessibility information) and S497 (Qt QWidget accessibleName and accessibleDescription).
+
+- Decision: judge the name Qt exposes (`QAccessibleInterface::text(Name)`), not the widget property. Rationale: assistive technology reads the UI Automation Name that Qt's bridge fills from this interface. The property alone misses Qt's text fallbacks (S337, S340). Alternative: property-only checks, as in the MG-119 smoke test (kept as a subset).
+- Decision: names must not repeat the role, and must say what the control does. Rationale: screen readers append the control type, so a repeated role doubles it (S496). The name is the primary identifier and should be short; extra context goes into the description (S496, S497).
+- Decision: status labels expose their live text as the name and their caption as the description. Rationale: an explicit accessible name replaces the text (S497), and today it hides the status. Alternative: update the accessible name to "caption: text" on every change (rejected because every panel would need code at every update site).
+- Decision: colour words are computed from palette hex values by hue and lightness bands, in the Qt-free core. Rationale: colour must not be the only cue (WCAG 1.4.1, A11Y-03), and the MG-410 palette has no names. The wording is approximate, and the track number and pattern are the exact cues. Alternative: a fixed name table per palette slot (rejected because it would drift when tokens change).
+- Decision: an explicit exclusion table for the concurrent agent's files. Rationale: it avoids conflicting edits while keeping defects visible. Each exclusion must still match a real defect, so a stale exclusion fails.

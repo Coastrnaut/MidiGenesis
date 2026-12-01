@@ -117,7 +117,9 @@ void TestKeyFilePanel::controlsHaveAccessibleNames() {
                              "accountNotice", "accountEmail", "accountKey", "saveAccountToKeyFile", "saveAccountToCredentialManager"}) {
         auto* wdg = w.models()->findChild<QWidget*>(name);
         QVERIFY2(wdg, name);
-        QVERIFY2(!wdg->accessibleName().isEmpty(), name);
+        // MG-529: status labels are spoken by their live text and keep their caption as the description.
+        if (auto* l = qobject_cast<QLabel*>(wdg)) QVERIFY2(!l->accessibleDescription().isEmpty() && l->accessibleName().isEmpty(), name);
+        else QVERIFY2(!wdg->accessibleName().isEmpty(), name);
     }
     QCOMPARE(w.models()->findChild<QLineEdit*>("accountKey")->echoMode(), QLineEdit::Password);
     QVERIFY(w.models()->findChild<QLineEdit*>("keyFilePath")->text().isEmpty());  // not used by default

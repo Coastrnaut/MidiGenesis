@@ -1,0 +1,18 @@
+# MG-413 red phase: edit/gesture APIs declared with stubs (validate ok, gestures None, empty scope)
+# date 2026-12-01T00:49:55Z revision 1c74098 (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "core\.pianoroll_focus" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+    Start 474: core.pianoroll_focus
+1/1 Test #474: core.pianoroll_focus .............***Failed  Required regular expression not found. Regex=[pianoroll_focus_check: OK
+]  0.05 sec
+CHECK failed: s.mode == EditMode::Focus && s.tracks == std::vector<StableId>{f.b} && s.excluded.empty() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a3091436b3dde4677\tests\core_standalone\pianoroll_focus_check.cpp:45)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.17 sec
+
+The following tests FAILED:
+	474 - core.pianoroll_focus (Failed)
+Errors while running CTest
+exit 8

@@ -1,0 +1,18 @@
+# MG-412 red phase: Inspect policy/context flag declared but not implemented, no ghost outline pass, effectiveGhostAlpha stub
+# date 2026-12-01T00:40:41Z revision bdba84f (plus uncommitted feature changes)
+$ ctest --preset windows-msvc-release -R "core\.pianoroll_ghosts" -j 16 --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3091436b3dde4677/build/windows-msvc
+    Start 473: core.pianoroll_ghosts
+1/1 Test #473: core.pianoroll_ghosts ............***Failed  Required regular expression not found. Regex=[pianoroll_ghosts_check: OK
+]  0.17 sec
+CHECK failed: insp.candidates.size() == covering (C:\GIT\MidiGenesis\.claude\worktrees\agent-a3091436b3dde4677\tests\core_standalone\pianoroll_ghosts_check.cpp:74)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.32 sec
+
+The following tests FAILED:
+	473 - core.pianoroll_ghosts (Failed)
+Errors while running CTest
+exit 8
