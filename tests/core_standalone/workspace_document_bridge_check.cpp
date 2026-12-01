@@ -171,13 +171,16 @@ int checkUndoRedo() {
     CHECK(b->undo().ok() && !b->score().tracks.front().notes[2].locked);
     CHECK(b->redo().ok() && b->score().tracks.front().notes[2].locked);
     CHECK(b->head().envelope.locks.notes.size() == 1);
-    // Another writer commits: refresh observes it and clears the session lists, so undo cannot jump over that change.
+    // Another writer commits: refresh observes it. MG-379: the undo state is the branch's durable state, so the other
+    // writer's change is the next undo step - undo cannot jump over that change - and redo is cleared by it.
     auto other = DocumentBridge::attach(svc.value());
+    const RevisionId beforeOther = other->head().revision.id;
     CHECK(other->edit(transposed(other->score(), 1, 0), "other").ok());
     CHECK(b->canUndo());
     auto changed = b->refresh();
-    CHECK(changed.ok() && changed.value() && !b->canUndo() && !b->canRedo());
-    CHECK(CODE(b->undo(), "ws.bridge.empty"));
+    CHECK(changed.ok() && changed.value() && b->canUndo() && !b->canRedo());
+    CHECK(b->undoState().undoTarget == beforeOther);
+    CHECK(b->undo().ok() && b->head().revision.envelopeHash == svc->snapshotAt(beforeOther.str())->revision.envelopeHash);
     return 0;
 }
 

@@ -1209,6 +1209,28 @@ public:
     }
     Status setBranchHead(const BranchId& branch, const RevisionId& head) override {
         if (done_) return closed();
+        // MG-377: no destructive rewrite - a head only advances to itself or a descendant (direct child fast path, then
+        // a recursive ancestor walk over revision_parents).
+        auto cur = runSql(impl_, "SELECT head_revision FROM branches WHERE id = ?", {text(branch.str())});
+        if (!cur.ok()) return cur.error();
+        if (!cur.value().next()) return Status::fail("ws.store.constraint", "unknown branch " + branch.str());
+        if (!cur.value().value(0).isNull()) {
+            const std::string old = str(cur.value().value(0));
+            if (old != head.str()) {
+                auto direct = runSql(impl_, "SELECT 1 FROM revision_parents WHERE revision_id = ? AND parent_id = ?",
+                                     {text(head.str()), text(old)});
+                if (!direct.ok()) return direct.error();
+                if (!direct.value().next()) {
+                    auto anc = runSql(impl_,
+                                      "WITH RECURSIVE anc(id) AS (SELECT ? UNION SELECT p.parent_id FROM revision_parents p "
+                                      "JOIN anc ON p.revision_id = anc.id) SELECT 1 FROM anc WHERE id = ? LIMIT 1",
+                                      {text(head.str()), text(old)});
+                    if (!anc.ok()) return anc.error();
+                    if (!anc.value().next())
+                        return Status::fail("ws.store.constraint", "a branch head may only advance to a descendant of " + old);
+                }
+            }
+        }
         auto q = runSql(impl_, "UPDATE branches SET head_revision = ? WHERE id = ?", {text(head.str()), text(branch.str())});
         if (!q.ok()) return q.error();
         if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown branch " + branch.str());
