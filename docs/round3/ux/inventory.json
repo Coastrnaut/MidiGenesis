@@ -24,6 +24,7 @@
         "action:actionSave",
         "action:actionExportBundle",
         "action:actionExportProductionMidi",
+        "action:actionExportAssistant",
         "action:actionQuit"
       ]
     },
@@ -63,7 +64,16 @@
       "mnemonic": "N",
       "actions": [
         "action:actionPlay",
-        "action:actionStop"
+        "action:actionStop",
+        "action:actionReturnToStart",
+        "action:actionPreviousBar",
+        "action:actionNextBar",
+        "action:actionAnnouncePosition",
+        "action:actionRecordArm",
+        "action:actionRecord",
+        "action:actionPlayExternal",
+        "action:actionMidiPanic",
+        "action:actionMidiDevices"
       ]
     },
     {
@@ -171,6 +181,18 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "Write the song, one MIDI file per track, stem metadata and a DAW import checklist",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionExportAssistant",
+      "menu": "menu:File",
+      "text": "Guided export...",
+      "objectName": "actionExportAssistant",
+      "mnemonic": "G",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Choose song MIDI, track MIDI, stem metadata and audio previews; nothing is overwritten without asking",
       "shows_dock": ""
     },
     {
@@ -313,6 +335,114 @@
       "mnemonic": "S",
       "shortcut": ".",
       "shortcut_native": ".",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionReturnToStart",
+      "menu": "menu:Transport",
+      "text": "Return to start",
+      "objectName": "actionReturnToStart",
+      "mnemonic": "T",
+      "shortcut": "Ctrl+Home",
+      "shortcut_native": "Ctrl+Home",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionPreviousBar",
+      "menu": "menu:Transport",
+      "text": "Previous bar",
+      "objectName": "actionPreviousBar",
+      "mnemonic": "V",
+      "shortcut": "[",
+      "shortcut_native": "[",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionNextBar",
+      "menu": "menu:Transport",
+      "text": "Next bar",
+      "objectName": "actionNextBar",
+      "mnemonic": "E",
+      "shortcut": "]",
+      "shortcut_native": "]",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionAnnouncePosition",
+      "menu": "menu:Transport",
+      "text": "Announce position",
+      "objectName": "actionAnnouncePosition",
+      "mnemonic": "O",
+      "shortcut": "Ctrl+Shift+Space",
+      "shortcut_native": "Ctrl+Shift+Space",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRecordArm",
+      "menu": "menu:Transport",
+      "text": "Record arm active track",
+      "objectName": "actionRecordArm",
+      "mnemonic": "A",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRecord",
+      "menu": "menu:Transport",
+      "text": "Record",
+      "objectName": "actionRecord",
+      "mnemonic": "R",
+      "shortcut": "Ctrl+Shift+R",
+      "shortcut_native": "Ctrl+Shift+R",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionPlayExternal",
+      "menu": "menu:Transport",
+      "text": "Play on external MIDI device",
+      "objectName": "actionPlayExternal",
+      "mnemonic": "X",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionMidiPanic",
+      "menu": "menu:Transport",
+      "text": "MIDI panic (all notes off)",
+      "objectName": "actionMidiPanic",
+      "mnemonic": "N",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionMidiDevices",
+      "menu": "menu:Transport",
+      "text": "MIDI devices...",
+      "objectName": "actionMidiDevices",
+      "mnemonic": "D",
+      "shortcut": "",
+      "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -1188,6 +1318,29 @@
       "controls": []
     },
     {
+      "id": "dialog:ExportAssistantDialog",
+      "kind": "live",
+      "class": "mg::gui::ExportAssistantDialog",
+      "title": "Guided export",
+      "modal": false,
+      "entries": [
+        "action:actionExportAssistant"
+      ],
+      "files": [],
+      "controls": [
+        "control:ExportAssistantDialog/exportSongMidi",
+        "control:ExportAssistantDialog/exportTrackMidi",
+        "control:ExportAssistantDialog/exportStemMetadata",
+        "control:ExportAssistantDialog/exportAudioPreviews",
+        "control:ExportAssistantDialog/exportFolder",
+        "control:ExportAssistantDialog/exportBrowse",
+        "control:ExportAssistantDialog/exportName",
+        "control:ExportAssistantDialog/exportPlan",
+        "control:ExportAssistantDialog/exportRun",
+        "control:ExportAssistantDialog/QPushButton:Close"
+      ]
+    },
+    {
       "id": "dialog:ExtensionsDialog",
       "kind": "live",
       "class": "mg::gui::ExtensionsDialog",
@@ -1227,6 +1380,23 @@
       ]
     },
     {
+      "id": "dialog:MidiDevicesDialog",
+      "kind": "live",
+      "class": "mg::gui::MidiDevicesDialog",
+      "title": "MIDI devices",
+      "modal": false,
+      "entries": [
+        "action:actionMidiDevices"
+      ],
+      "files": [],
+      "controls": [
+        "control:MidiDevicesDialog/midiInputDevice",
+        "control:MidiDevicesDialog/midiRefresh",
+        "control:MidiDevicesDialog/QPushButton:Close",
+        "control:MidiDevicesDialog/midiOutputDevice"
+      ]
+    },
+    {
       "id": "dialog:PayloadInspectorDialog",
       "kind": "source-scan",
       "class": "PayloadInspectorDialog",
@@ -1251,6 +1421,20 @@
       ],
       "files": [
         "src/gui/evaluation.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QFileDialog:Export into",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Export into",
+      "modal": true,
+      "entries": [
+        "function:ExportAssistantDialog::ExportAssistantDialog"
+      ],
+      "files": [
+        "src/gui/export_assistant_dialog.cpp"
       ],
       "controls": []
     },
@@ -1402,9 +1586,11 @@
       "title": "",
       "modal": true,
       "entries": [
+        "function:ExportAssistantDialog::askReplace",
         "function:TrackManagerPanel::confirmRemoval"
       ],
       "files": [
+        "src/gui/export_assistant_dialog.cpp",
         "src/gui/track_manager_panel.cpp"
       ],
       "controls": []
@@ -4165,6 +4351,156 @@
       "focusable": true
     },
     {
+      "id": "control:ExportAssistantDialog/exportSongMidi",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Full song MIDI",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Full song MIDI",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportTrackMidi",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "One MIDI file per track",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "One MIDI file per track",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportStemMetadata",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Stem metadata and DAW import checklist",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Stem metadata and DAW import checklist",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportAudioPreviews",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Audio previews (song and each track, WAV)",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Audio previews (song and each track, WAV)",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportFolder",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Destination folder",
+      "spoken_name": "Destination folder",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportBrowse",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Browse...",
+      "tool_tip": "",
+      "accessible_name": "Choose the destination folder",
+      "spoken_name": "Choose the destination folder",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportName",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Export name",
+      "spoken_name": "Export name",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportPlan",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Files to be written",
+      "spoken_name": "Files to be written",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportRun",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Export",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Export",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/QPushButton:Close",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
       "owner": "dialog:CompositionWizard",
       "type": "QPlainTextEdit",
@@ -4538,6 +4874,66 @@
       "enabled": true,
       "hidden": false,
       "focusable": true
+    },
+    {
+      "id": "control:MidiDevicesDialog/midiInputDevice",
+      "owner": "dialog:MidiDevicesDialog",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "MIDI input device",
+      "spoken_name": "MIDI input device",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:MidiDevicesDialog/midiRefresh",
+      "owner": "dialog:MidiDevicesDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Refresh list",
+      "tool_tip": "",
+      "accessible_name": "Refresh MIDI devices",
+      "spoken_name": "Refresh MIDI devices",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:MidiDevicesDialog/QPushButton:Close",
+      "owner": "dialog:MidiDevicesDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:MidiDevicesDialog/midiOutputDevice",
+      "owner": "dialog:MidiDevicesDialog",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "MIDI output device",
+      "spoken_name": "MIDI output device",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
     }
   ],
   "local_shortcuts": [
@@ -4654,6 +5050,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Home",
+      "ids": [
+        "action:actionReturnToStart"
+      ]
+    },
+    {
       "sequence": "Ctrl+N",
       "ids": [
         "action:actionNew"
@@ -4681,6 +5083,18 @@
       "sequence": "Ctrl+S",
       "ids": [
         "action:actionSave"
+      ]
+    },
+    {
+      "sequence": "Ctrl+Shift+R",
+      "ids": [
+        "action:actionRecord"
+      ]
+    },
+    {
+      "sequence": "Ctrl+Shift+Space",
+      "ids": [
+        "action:actionAnnouncePosition"
       ]
     },
     {
@@ -4712,6 +5126,18 @@
       "ids": [
         "action:actionPlay"
       ]
+    },
+    {
+      "sequence": "[",
+      "ids": [
+        "action:actionPreviousBar"
+      ]
+    },
+    {
+      "sequence": "]",
+      "ids": [
+        "action:actionNextBar"
+      ]
     }
   ],
   "gaps": {
@@ -4719,11 +5145,16 @@
     "actions_without_shortcut": [
       "action:actionExportBundle",
       "action:actionExportProductionMidi",
+      "action:actionExportAssistant",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
       "action:actionGenerateExtension",
       "action:actionKeyboardShortcuts",
+      "action:actionRecordArm",
+      "action:actionPlayExternal",
+      "action:actionMidiPanic",
+      "action:actionMidiDevices",
       "action:actionThemeLight",
       "action:actionThemeDark",
       "action:actionThemeHighContrast",
@@ -4763,6 +5194,7 @@
       "control:dockJobs/QTableWidget:Jobs",
       "control:dockLibrary/QLineEdit:Search library",
       "control:dockLibrary/QTableWidget:Library results",
+      "control:ExportAssistantDialog/QPushButton:Close",
       "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
       "control:CompositionWizard/QComboBox:Genre",
       "control:CompositionWizard/QComboBox:Key",
@@ -4778,7 +5210,8 @@
       "control:CompositionWizard/QPushButton:Cancel",
       "control:ExtensionsDialog/QPushButton:Close",
       "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
-      "control:KeyboardShortcutsDialog/QPushButton:Close"
+      "control:KeyboardShortcutsDialog/QPushButton:Close",
+      "control:MidiDevicesDialog/QPushButton:Close"
     ],
     "duplicate_shortcuts": [],
     "duplicate_mnemonics": [],
@@ -4787,6 +5220,7 @@
       "dialog:ConsentDialog",
       "dialog:PayloadInspectorDialog",
       "dialog:QFileDialog:Export evaluation",
+      "dialog:QFileDialog:Export into",
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:FluidSynth library",
       "dialog:QFileDialog:Load key file",
@@ -4804,9 +5238,9 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 41,
+    "actions": 51,
     "docks": 16,
-    "controls": 202,
-    "dialogs": 24
+    "controls": 216,
+    "dialogs": 27
   }
 }

@@ -1016,7 +1016,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).
 - Provenance / licence: MIDI Association page; paraphrased, not committed.
 - Decision: Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.
-- Informs: MG-295, MG-515, MG-520
+- Informs: MG-295, MG-515, MG-520, MG-521, MG-523
 
 
 ### Round 3 workspace storage (18)
@@ -1135,7 +1135,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Describes Git's SHA-1 object format; MidiGenesis only borrows the header-plus-content idea.
 - Provenance / licence: Book text CC BY-NC-SA; paraphrased, nothing copied.
 - Decision: Blob hash = SHA-256 of 'mgblob1 <kind> <size>' NUL content, so identical payloads of one kind deduplicate and kinds cannot alias.
-- Informs: MG-321
+- Informs: MG-321, MG-363
 
 
 **S373** Git project (living document). *Git hash function transition*. git-scm.com. No DOI; <https://git-scm.com/docs/hash-function-transition>. Accessed 2026-11-30; verification: official page (https://git-scm.com/docs/hash-function-transition).
@@ -2972,7 +2972,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Alternatives: Last writer wins (rejected: silent overwrite); pessimistic per-edit locking (rejected: the project lock already admits one writer process).
 - Test: tests/core_standalone/workspace_document_bridge_check.cpp checkSharedStaleAndLockTable
 - Decision: MG-327: the document bridge passes the observed or proposal base token unchanged to compare-and-commit; stale requests are refused with ws.service.stale and the head is unchanged.
-- Informs: MG-327
+- Informs: MG-327, MG-366
 
 **S521** The Qt Company (living document (Qt 6)). *QUndoStack Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qundostack.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-327 research).).
 
@@ -3644,6 +3644,118 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Informs: MG-446
 
 
+### Round 3 MIDI device, recording, export and playback accessibility sources (MG-521..MG-525)
+
+**S600** Microsoft (2024). *midiInOpen function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midiinopen>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-521 research)).
+
+- Claim (Parameters (fdwOpen: CALLBACK_FUNCTION); Return value; Remarks): midiInOpen opens one input device by an index from 0 to midiInGetNumDevs minus one. With CALLBACK_FUNCTION the driver calls a procedure with MIM_OPEN, MIM_CLOSE, MIM_DATA, MIM_ERROR and related messages. Opening a device that is already in use fails with MMSYSERR_ALLOCATED, and an index out of range fails with MMSYSERR_BADDEVICEID.
+- Limitations / opposing findings: Device indices are not stable identities: they can change when devices are added or removed, so the adapter matches by name. The page does not say which thread the callback runs on or what it may call.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Re-resolving by name before every open avoids opening the wrong device after hot-plug.
+- Alternatives: Remembering the index only (rejected: indices shift).
+- Test: tests/gui/test_midi_input.cpp deviceSelectionAndErrors
+- Decision: MG-521: the WinMM adapter opens by index after re-resolving the remembered device name. Busy and out-of-range errors become user-facing reasons (midi.device_busy, midi.device_missing). The callback only copies the message and posts it to the service thread.
+- Informs: MG-521
+
+**S601** Microsoft (2021). *MIM_DATA message (Mmsystem.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/multimedia/mim-data>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-521 research)).
+
+- Claim (Parameters (dwMidiMessage, dwTimestamp); Remarks): dwParam1 packs the status byte in the lowest byte and the two data bytes above it. dwParam2 is the time the driver received the message, in milliseconds from zero at midiInStart. Input from a port has running status expanded, so every message carries its status byte. System-exclusive data does not arrive as MIM_DATA.
+- Limitations / opposing findings: Millisecond resolution only. The page says nothing about clock drift relative to other clocks.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Driver timestamps keep the timing of a take independent of event-loop delays.
+- Alternatives: Stamping on arrival in the Qt thread (rejected: adds event-loop jitter).
+- Test: tests/unit/test_midi_live.cpp decodesPackedShortMessages; tests/unit/test_midi_recording.cpp
+- Decision: MG-521/522: the decoder reads status and data bytes from the packed value. Recording uses the driver timestamp (ms since start) as the take clock, so capture timing does not depend on the UI thread. System-exclusive data is ignored.
+- Informs: MG-521, MG-522
+
+**S602** Microsoft (living page). *Windows MIDI Services overview*. microsoft.github.io/MIDI. No DOI; <https://microsoft.github.io/MIDI/overview>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-521 research)).
+
+- Claim (Changes from the past; Backwards compatibility; SDK Reference for Software Developers): Windows MIDI Services reroutes the existing WinMM and WinRT MIDI 1.0 APIs through the new MIDI service instead of straight to device drivers. As a result, WinMM applications no longer lock ports, can share them with other clients, and can reach ports created from MIDI 2.0 endpoints at the MIDI 1.0 level. New capabilities such as scheduled messages and virtual devices need the new SDK.
+- Limitations / opposing findings: The SDK is not part of the installed Windows 10.0.26100 SDK; only the older WinRT Windows.Devices.Midi headers are present. Port-sharing behaviour depends on the service being installed on the machine.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: WinMM keeps a single native path on every supported Windows build and gains port sharing where the service is installed.
+- Alternatives: Windows MIDI Services App SDK (not installed; needs a separate SDK and runtime); WinRT Windows.Devices.Midi (rejected: needs app/COM apartment set-up and offers no extra value for MIDI 1.0).
+- Test: docs/round3/research/mg-521-midi-input.md (API decision)
+- Decision: MG-521/523: the adapters use WinMM (mmeapi.h, Winmm.lib). This works with and without Windows MIDI Services, and the new SDK is recorded as unavailable. No MIDI 2.0 features are claimed.
+- Informs: MG-521, MG-523
+
+**S605** Ableton (2024). *Live 12 Reference Manual, 10.5.11 Quantizing Notes*. ableton.com. No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-522 research)).
+
+- Claim (10 Editing MIDI; 10.5.11 Quantizing Notes): Notes can be quantized while recording, by snapping to the grid, or with a quantize tool. The tool sets the grid value and whether note starts and ends move, and an Amount control moves notes only a percentage of the way toward the grid, so the result does not have to sound strictly quantized.
+- Limitations / opposing findings: Product manual; describes one DAW's behaviour, not a standard.
+- Provenance / licence: Ableton documentation paraphrased; nothing copied.
+- Design hypothesis: Quantizing as a preview with a strength control keeps the timing of the performance under the musician's control.
+- Alternatives: Always quantizing on input (rejected: destroys the performance and cannot be undone before committing).
+- Test: tests/unit/test_midi_recording.cpp quantizePreviewDoesNotMutate
+- Decision: MG-522: the take review shows a quantize preview (grid and strength in percent, starts only) alongside the raw take. The user keeps either the raw or the quantized notes, and the preview never edits the song.
+- Informs: MG-522
+
+**S603** Microsoft (2024). *midiOutShortMsg function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutshortmsg>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-523 research)).
+
+- Claim (Parameters (dwMsg packing); Return value; Remarks): A short message is packed with the status byte in the lowest byte and the data bytes above it. The call may not return until the message has been sent. It can fail with MIDIERR_NOTREADY when the hardware is busy, or MMSYSERR_INVALHANDLE when the handle is invalid.
+- Limitations / opposing findings: Synchronous send with no timestamped scheduling, so timing comes from the caller's clock.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Caller-side scheduling with a monotonic clock is testable through a mock clock and a mock port.
+- Alternatives: midiStream* buffered output (deferred: harder to stop instantly and to test).
+- Test: tests/gui/test_midi_output.cpp
+- Decision: MG-523: the output scheduler sends messages from the service thread at their due time, using a monotonic clock. Send failures are reported, and an invalid handle is treated as device loss followed by a safe stop.
+- Informs: MG-523
+
+**S604** Microsoft (2024). *midiOutReset function (mmeapi.h)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutreset>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-523 research)).
+
+- Claim (Remarks): midiOutReset turns off every note on every channel. It does this by sending a note-off for each note on each channel and switching the sustain controller off on each channel. Pending system-exclusive buffers are returned without an EOX byte.
+- Limitations / opposing findings: It does not reset other controllers or programs.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Explicit messages make the reset observable on the mock port; midiOutReset is a backstop on real hardware.
+- Alternatives: midiOutReset alone (rejected: not observable in mock tests and leaves controllers set).
+- Test: tests/gui/test_midi_output.cpp safeResetSilencesEveryChannel
+- Decision: MG-523: a safe reset first sends explicit note-offs for the notes the scheduler knows are sounding. It then sends sustain off, All Notes Off (CC 123), All Sound Off (CC 120) and Reset All Controllers (CC 121) on all 16 channels, and on the real device it finishes with midiOutReset.
+- Informs: MG-523
+
+**S606** Microsoft (2020). *Confirmations (Windows desktop design guidelines)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-confirm>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-524 research)).
+
+- Claim (Design concepts (Provide all the information); Guidelines: Commit buttons, Default values): Confirm only actions with significant or unintended consequences that cannot easily be undone, and give enough information to decide, such as which files are affected. Use Yes/No or specific commit buttons rather than OK/Cancel. For risky actions, make the safe choice (do not proceed) the default.
+- Limitations / opposing findings: Written for Windows 7; Microsoft notes that the presentation is dated, although the principles still apply.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Naming the affected files and defaulting to the safe choice prevents accidental overwrites without adding needless dialogs.
+- Alternatives: Always confirming (rejected: routine confirmations train people to click through them).
+- Test: tests/gui/test_export_assistant.cpp overwriteNeedsExplicitConfirmation
+- Decision: MG-524: overwriting existing files requires a confirmation that names the files to be replaced, with buttons labelled 'Replace files' and 'Cancel' and Cancel as the default. An empty or new target folder needs no confirmation.
+- Informs: MG-524
+
+**S607** Microsoft (2020). *Wizards (Windows desktop design guidelines)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/win-wizards>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-524 research)).
+
+- Claim (Is this the right user interface?; Guidelines: Commit buttons, Wizard pages (Commit pages, Summary pages)): Use a wizard only for a multi-step task, and prefer a single dialog when the choices need not be made in order. The commit button should name the action (for example, Print) rather than Next or Finish. A summary before committing is justified when the action is not obvious from the input or carries risk.
+- Limitations / opposing findings: Written for Windows 7 (dated presentation).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: A single dialog showing the file plan fits a task whose choices are independent of each other.
+- Alternatives: Multi-page QWizard (rejected: the choices are independent and not sequential).
+- Test: tests/gui/test_export_assistant.cpp planListsEveryFile
+- Decision: MG-524: the export assistant is one dialog rather than a multi-page wizard. It lists the items to export, the target folder, and a plan of every file that will be written, and its commit button is labelled 'Export'.
+- Informs: MG-524
+
+**S608** W3C WAI (2023). *Understanding SC 4.1.3: Status Messages (WCAG 2.2)*. w3.org. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-525 research)).
+
+- Claim (Intent; Examples (status message examples)): A status message reports the result of an action, a waiting state, progress or errors without changing the context. It must be programmatically identifiable so that assistive technology can present it without the message taking focus. Progress updates and result counts are typical examples.
+- Limitations / opposing findings: Web guidance; desktop applications apply it by analogy through the platform accessibility API.
+- Provenance / licence: W3C WAI documentation paraphrased; nothing copied.
+- Design hypothesis: Announcing transport changes without moving focus keeps keyboard users in place while still informing them.
+- Alternatives: Moving focus to the transport on play (rejected: changes context); announcing every tick (rejected: too verbose).
+- Test: tests/gui/test_playback_accessibility.cpp
+- Decision: MG-525: the transport status is a named, focus-less status label (role StatusBar). It reports state, position, track and loop to assistive technology through name and description change events, sent on state changes and at most once per second while playing. Updates never move the focus.
+- Informs: MG-525
+
+**S609** The Qt Company (living page). *QAccessible Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qaccessible.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-525 research)).
+
+- Claim (updateAccessibility(); enum Event (NameChanged, DescriptionChanged, Alert); enum Role (StatusBar)): Servers call updateAccessibility to tell clients about changes, and should check isActive first to skip costly notifications. NameChanged and DescriptionChanged events report property changes. StatusBar is a role for status bars.
+- Limitations / opposing findings: The class page does not say how each screen reader announces these events.
+- Provenance / licence: The Qt Company documentation paraphrased; nothing copied.
+- Design hypothesis: Change events tied to real changes let a screen reader report status without chatter.
+- Alternatives: Custom live-region emulation (not available in Qt Widgets).
+- Test: tests/gui/test_playback_accessibility.cpp
+- Decision: MG-525: the status label sends DescriptionChanged with QAccessible::updateAccessibility only when the text has changed, and does not change focus.
+- Informs: MG-525
+
 ### Round 3 accessible arrangement sources (MG-531)
 
 **S690** W3C Web Accessibility Initiative (AG Working Group) (2024). *Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-531 research); Success Criterion and Intent sections read.).
@@ -3843,6 +3955,56 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-321 | S369, S371, S372, S373 |
 | MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |
 
+### Round 3 orchestration result sources (MG-362..MG-366)
+
+**S630** OWASP Cheat Sheet Series (2026 (living document)). *Input Validation Cheat Sheet*. OWASP Cheat Sheet Series (cheatsheetseries.owasp.org). No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-362 research))
+
+- Claim (Input Validation Strategies (syntactic and semantic validation; Allowlist vs Denylist); Parse Safely, Then Validate; Common Pitfalls): Validation should cover both syntax (expected type and format) and semantics (whether the value makes sense for the operation, e.g. an end after a start); allowlists that define what is accepted are preferred over denylists; size and parser-depth limits apply before parsing and values are validated before business processing or storage; data from internal sources is validated when it crosses a trust boundary.
+- Method: Practitioner security guidance (community-maintained cheat sheet).
+- Limitations / opposing findings: Web-application oriented; it does not address model output or musical semantics specifically, and it is a living document whose wording may change.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: Treating each role result and each tool call/result as untrusted input crossing a trust boundary, validated by bounded parsing, then a closed schema (allowlist of fields), then musical semantics (ranges, existing ids, scope, locks), prevents invalid or out-of-scope music from reaching a candidate.
+- Alternatives: Denylist screening only (rejected: the guidance prefers allowlists); semantic checks only in the approval UI (rejected: too late, candidates would already exist).
+- Test: tests/unit/test_result_ingestion.cpp invalidOutputIsQuarantined (30 fixtures), tests/core_standalone/result_ingestion_check.cpp.
+- Decision: MG-362: ingestion layers are isolation (size, encoding, injection, offered tools), closed-schema validation, then semantic checks in code; any failure quarantines the whole result with codes and paths only.
+- Informs: MG-362
+
+**S631** Anthropic (2026 (living document)). *Handle tool calls (tool_result blocks and is_error)*. Claude Platform documentation (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-362 research))
+
+- Claim (Handling results from client tools (tool_use fields, steps 1-5, tool_result fields, formatting requirements, warning on untrusted content); Handling errors with is_error): A client tool_use block carries an id, a name and an input that conforms to the tool's input schema; the caller answers every tool_use block with one tool_result naming its tool_use_id, results first in the next user turn, optionally with is_error for failed or invalid calls, and should bound retries; tool results often carry content from outside the caller's control and should be treated as untrusted because of indirect prompt injection.
+- Method: Vendor API documentation (living document).
+- Limitations / opposing findings: Describes the Claude Messages API; local OpenAI-compatible servers use a different wire format (mapped by MG-174), and the page gives no guarantee about model behaviour.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Re-checking every recorded tool call (offered name, schema, bounds) and every tool result (one answer per earlier call id, bounds, encoding, injection markers) at ingestion makes tool use subject to the same trust boundary as a final answer.
+- Alternatives: Trusting the tool loop's in-flight checks alone (rejected: ingestion must be independent of the loop that produced the transcript).
+- Test: tests/unit/test_result_ingestion.cpp toolRunStagesOnlyValidCandidates; tests/unit/test_mcp_role_ingestion.cpp.
+- Decision: MG-362: ingestToolRun applies response isolation to every tool call with the offered tools as allowlist and to every tool result, requires each result to answer exactly one earlier call, and quarantines the whole run on any issue.
+- Informs: MG-362
+
+**S633** Free Software Foundation (GNU make maintainers) (2026 (living manual)). *GNU make manual, 2.3 How make Processes a Makefile*. GNU make manual (gnu.org). No DOI; <https://www.gnu.org/software/make/manual/html_node/How-Make-Works.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-364 research))
+
+- Claim (Section 2.3 How make Processes a Makefile): make remakes a target when it does not exist or when one of its prerequisites (for an object file, its source or an included header) is newer than the target; rules that the goal does not depend on are not processed unless requested explicitly.
+- Method: Official tool documentation (behaviour description).
+- Limitations / opposing findings: Describes file timestamps in a build tool, not musical dependencies; make has no notion of partially overlapping regions or of labelling instead of rebuilding.
+- Provenance / licence: GNU manual (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Declaring each task's upstream inputs (harmony bars, motifs, locks, notes, constraints, plan) and marking stale only the tasks whose declared inputs changed keeps unrelated work intact, as a build only remakes targets whose prerequisites changed.
+- Alternatives: Invalidate every pending task on any change (rejected: discards unrelated work); hashing every input of every task (deferred: less explainable than declared reads).
+- Test: tests/unit/test_dependency_invalidation.cpp changeMatrix (exact stale/retained pattern per change kind).
+- Decision: MG-364: tasks and candidates are stale exactly when an upstream change intersects their declared read set; unaffected work is retained untouched and stale work gets an append-only label naming the dependency and bars or ids.
+- Informs: MG-364
+
+**S634** Git project (git-scm.com) (2026 (living documentation)). *git-rebase documentation (DESCRIPTION)*. Git reference manual, git-scm.com. No DOI; <https://git-scm.com/docs/git-rebase>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-365 research))
+
+- Claim (DESCRIPTION section): git rebase replays a branch's commits, one by one and in order, on top of a new starting point and then moves the branch to the result; when a commit conflicts, the rebase stops at that commit and leaves the resolution to the user, who can resolve and continue, skip the commit or abort and return to the original state.
+- Method: Official tool documentation (behaviour description).
+- Limitations / opposing findings: Describes text-file version control with line-based conflicts; musical changes here are replayed as note patches by stable ids, conflicts are determined by footprints and declared reads rather than text overlap, and nothing is ever auto-merged.
+- Provenance / licence: Git documentation (GPL-2.0) paraphrased; nothing copied.
+- Design hypothesis: Replaying an agent proposal onto the person's newer version when nothing collides, and stopping with every reason when something does, preserves the person's manual changes without discarding disjoint agent work.
+- Alternatives: Discard every proposal prepared on an older version (rejected: loses disjoint work); automatic three-way merge of conflicting notes (rejected: forbidden by autocreator section 5).
+- Test: tests/unit/test_conflict_resolution.cpp disjointCandidateIsRebasedAndApprovable, conflictsAreStagedForReview; tests/unit/test_edit_sync.cpp.
+- Decision: MG-365/MG-366: candidates are rebased (same patch by stable ids, every ingestion check rerun, stored as a new candidate on the current version) when no write, id, read, lock, constraint, plan or track conflict exists; otherwise staged for review with all reasons; after every manual gesture the pending candidates are re-evaluated this way.
+- Informs: MG-365, MG-366
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -3938,6 +4100,16 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-444 | S622, S310 |
 | MG-445 | S623, S510 |
 | MG-446 | S624, S085 |
+| MG-362 | S630, S631 |
+| MG-363 | S372 |
+| MG-364 | S633 |
+| MG-365 | S634 |
+| MG-366 | S634, S520 |
+| MG-521 | S600, S601, S602, S151 |
+| MG-522 | S605, S601 |
+| MG-523 | S603, S604, S602, S151 |
+| MG-524 | S606, S607 |
+| MG-525 | S608, S609 |
 | MG-531 | S690, S691, S336 |
 
 ## Excluded candidates (not counted)

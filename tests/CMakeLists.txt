@@ -474,6 +474,30 @@ target_link_libraries(render_cache_core_check PRIVATE mg_core)
 mg_apply_flags(render_cache_core_check)
 add_test(NAME core.render_cache_standalone COMMAND render_cache_core_check)
 set_tests_properties(core.render_cache_standalone PROPERTIES PASS_REGULAR_EXPRESSION "render_cache_check: OK")
+# MG-521: Qt-free MIDI short-message codec check (decode/pack round trip, system messages dropped), every preset.
+add_executable(midi_live_core_check core_standalone/midi_live_check.cpp)
+target_link_libraries(midi_live_core_check PRIVATE mg_core)
+mg_apply_flags(midi_live_core_check)
+add_test(NAME core.midi_live_standalone COMMAND midi_live_core_check)
+set_tests_properties(core.midi_live_standalone PROPERTIES PASS_REGULAR_EXPRESSION "midi_live_check: OK")
+# MG-522: Qt-free MIDI recording check (capture, tempo-map placement, quantize preview oracle, additive lock-checked take).
+add_executable(midi_recording_core_check core_standalone/midi_recording_check.cpp)
+target_link_libraries(midi_recording_core_check PRIVATE mg_core)
+mg_apply_flags(midi_recording_core_check)
+add_test(NAME core.midi_recording_standalone COMMAND midi_recording_core_check)
+set_tests_properties(core.midi_recording_standalone PROPERTIES PASS_REGULAR_EXPRESSION "midi_recording_check: OK")
+# MG-523: Qt-free external MIDI output schedule and safe reset check, every preset.
+add_executable(midi_output_core_check core_standalone/midi_output_check.cpp)
+target_link_libraries(midi_output_core_check PRIVATE mg_core)
+mg_apply_flags(midi_output_core_check)
+add_test(NAME core.midi_output_standalone COMMAND midi_output_core_check)
+set_tests_properties(core.midi_output_standalone PROPERTIES PASS_REGULAR_EXPRESSION "midi_output_check: OK")
+# MG-524: Qt-free export assistant check (plan, byte identity with MG-295, explicit overwrite, staging clean-up), every preset.
+add_executable(export_assistant_core_check core_standalone/export_assistant_check.cpp)
+target_link_libraries(export_assistant_core_check PRIVATE mg_core)
+mg_apply_flags(export_assistant_core_check)
+add_test(NAME core.export_assistant_standalone COMMAND export_assistant_core_check)
+set_tests_properties(core.export_assistant_standalone PROPERTIES PASS_REGULAR_EXPRESSION "export_assistant_check: OK")
 # MG-519: Qt-free streaming check (chunked worker stream equals the whole render), every preset.
 add_executable(streaming_core_check core_standalone/streaming_check.cpp)
 target_link_libraries(streaming_core_check PRIVATE mg_core)
@@ -492,6 +516,41 @@ add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
 set_tests_properties(cli.usage_exit_code PROPERTIES WILL_FAIL TRUE)
+
+# MG-362: Qt-free structured result ingestion check (every preset incl. core-only).
+add_executable(result_ingestion_check core_standalone/result_ingestion_check.cpp)
+target_link_libraries(result_ingestion_check PRIVATE mg_core)
+mg_apply_flags(result_ingestion_check)
+add_test(NAME core.result_ingestion COMMAND result_ingestion_check)
+set_tests_properties(core.result_ingestion PROPERTIES PASS_REGULAR_EXPRESSION "result_ingestion_check: OK")
+
+# MG-363: Qt-free candidate storage check (every preset incl. core-only).
+add_executable(candidate_store_check core_standalone/candidate_store_check.cpp)
+target_link_libraries(candidate_store_check PRIVATE mg_core)
+mg_apply_flags(candidate_store_check)
+add_test(NAME core.candidate_store COMMAND candidate_store_check)
+set_tests_properties(core.candidate_store PROPERTIES PASS_REGULAR_EXPRESSION "candidate_store_check: OK")
+
+# MG-364: Qt-free dependency invalidation check (every preset incl. core-only).
+add_executable(dependency_invalidation_check core_standalone/dependency_invalidation_check.cpp)
+target_link_libraries(dependency_invalidation_check PRIVATE mg_core)
+mg_apply_flags(dependency_invalidation_check)
+add_test(NAME core.dependency_invalidation COMMAND dependency_invalidation_check)
+set_tests_properties(core.dependency_invalidation PROPERTIES PASS_REGULAR_EXPRESSION "dependency_invalidation_check: OK")
+
+# MG-365: Qt-free conflict resolution check (every preset incl. core-only).
+add_executable(conflict_resolution_check core_standalone/conflict_resolution_check.cpp)
+target_link_libraries(conflict_resolution_check PRIVATE mg_core)
+mg_apply_flags(conflict_resolution_check)
+add_test(NAME core.conflict_resolution COMMAND conflict_resolution_check)
+set_tests_properties(core.conflict_resolution PROPERTIES PASS_REGULAR_EXPRESSION "conflict_resolution_check: OK")
+
+# MG-366: Qt-free manual edit synchronization check (every preset incl. core-only).
+add_executable(edit_sync_check core_standalone/edit_sync_check.cpp)
+target_link_libraries(edit_sync_check PRIVATE mg_core)
+mg_apply_flags(edit_sync_check)
+add_test(NAME core.edit_sync COMMAND edit_sync_check)
+set_tests_properties(core.edit_sync PROPERTIES PASS_REGULAR_EXPRESSION "edit_sync_check: OK")
 
 if(MIDIGENESIS_BUILD_QT)
     function(mg_add_qtest name)
@@ -571,6 +630,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
     mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-363: candidate storage on real files (close, reopen, list, load, approve; transcripts disabled).
+    mg_add_qtest(test_candidate_store_sqlite workspace_qt/test_candidate_store_sqlite.cpp)
+    target_link_libraries(test_candidate_store_sqlite PRIVATE mg_workspace_qt)
     # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
     target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
@@ -624,6 +686,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-512: suites that start the studio window and drive its single transport run serially.
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_layered_roll_audition_bridge PROPERTIES RUN_SERIAL TRUE)
+
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RUN_SERIAL TRUE)
 
     # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
     set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)

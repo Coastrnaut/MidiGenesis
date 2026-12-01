@@ -244,6 +244,16 @@ them to be non-empty.
 | S594 | GetDiskFreeSpaceExW function (fileapi.h) | official page | 2026-11-30 | MG-335 |
 | S595 | PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements) | official page | 2026-11-30 | MG-335 |
 | S596 | Technology Radar: Architectural fitness function | official page | 2026-11-30 | MG-336 |
+| S600 | midiInOpen function (mmeapi.h) | official page | 2026-11-30 | MG-521 |
+| S601 | MIM_DATA message (Mmsystem.h) | official page | 2026-11-30 | MG-521, MG-522 |
+| S602 | Windows MIDI Services overview | official page | 2026-11-30 | MG-521, MG-523 |
+| S603 | midiOutShortMsg function (mmeapi.h) | official page | 2026-11-30 | MG-523 |
+| S604 | midiOutReset function (mmeapi.h) | official page | 2026-11-30 | MG-523 |
+| S605 | Live 12 Reference Manual, 10.5.11 Quantizing Notes | official page | 2026-11-30 | MG-522 |
+| S606 | Confirmations (Windows desktop design guidelines) | official page | 2026-11-30 | MG-524 |
+| S607 | Wizards (Windows desktop design guidelines) | official page | 2026-11-30 | MG-524 |
+| S608 | Understanding SC 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-11-30 | MG-525 |
+| S609 | QAccessible Class (Qt 6) | official page | 2026-11-30 | MG-525 |
 | S610 | Live 12 Reference Manual: Editing MIDI, 10.5.4 Moving Notes and 1... | official page | 2026-11-30 | MG-421 |
 | S611 | Logic Pro X User Guide: Move notes in the Piano Roll Editor | official page | 2026-11-30 | MG-421 |
 | S612 | Live 12 Reference Manual: Editing MIDI, 10.5.1 Editing Notes (cop... | official page | 2026-11-30 | MG-422 |
@@ -259,6 +269,10 @@ them to be non-empty.
 | S622 | Progress Indicators Make a Slow System Less Insufferable | official page | 2026-11-30 | MG-444 |
 | S623 | Considerations for Visualizing Comparison | official page | 2026-11-30 | MG-445 |
 | S624 | PROV-DM: The PROV Data Model | official page | 2026-11-30 | MG-446 |
+| S630 | Input Validation Cheat Sheet | official page | 2026-11-30 | MG-362 |
+| S631 | Handle tool calls (tool_result blocks and is_error) | official page | 2026-11-30 | MG-362 |
+| S633 | GNU make manual, 2.3 How make Processes a Makefile | official page | 2026-11-30 | MG-364 |
+| S634 | git-rebase documentation (DESCRIPTION) | official page | 2026-11-30 | MG-365, MG-366 |
 | S690 | Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2) | official page | 2026-12-01 | MG-531 |
 | S691 | WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard inter... | official page | 2026-12-01 | MG-531 |
 
