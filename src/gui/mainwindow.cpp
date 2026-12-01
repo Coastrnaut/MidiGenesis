@@ -43,6 +43,7 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
+#include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -611,6 +612,16 @@ void MainWindow::buildMenus() {
         if (target.isEmpty()) return;
         QMessageBox::information(this, tr("Export portable archive"), exportArchive(target));
     })->setStatusTip(tr("Save the whole song with its history as one verified .mgarchive file"));
+    // MG-354: a received archive becomes a NEW song workspace folder after every check passes (nothing is overwritten).
+    act(file, tr("&Import Portable Archive as New Workspace..."), "actionImportArchive", QKeySequence(), [this] {
+        const QString archive = QFileDialog::getOpenFileName(this, tr("Choose a portable archive"), QString(),
+                                                             tr("MidiGenesis archive (*.mgarchive)"));
+        if (archive.isEmpty()) return;
+        const QString target = QFileDialog::getSaveFileName(this, tr("New song workspace folder"), QString(), QString(), nullptr,
+                                                            QFileDialog::DontConfirmOverwrite);
+        if (target.isEmpty()) return;
+        QMessageBox::information(this, tr("Import portable archive"), importArchive(archive, target));
+    })->setStatusTip(tr("Check a portable archive completely and import it into a new song workspace folder"));
     act(file, tr("Backup S&tatus..."), "actionBackupStatus", QKeySequence(), [this] {
         const QString text = doc_->attached() ? doc_->backupStatusText() : tr("Backups are available for song workspaces.");
         QMessageBox::information(this, tr("Backup status"), text);
@@ -1300,6 +1311,18 @@ QString MainWindow::exportArchive(const QString& target) {
               "The open song is unchanged.")
         .arg(static_cast<qulonglong>(r.value().snapshot.snapshot.revisions.size()))
         .arg(static_cast<qulonglong>(r.value().bytes));
+}
+
+QString MainWindow::importArchive(const QString& archive, const QString& target) {
+    auto r = ws::importArchiveAsNewWorkspace(archive.toUtf8().toStdString(), target.toUtf8().toStdString(), ws::kDatabaseFileName,
+                                             ws::sqliteStoreOpener());
+    if (!r.ok())
+        return tr("The archive was not imported (%1): %2 Nothing was created and the open song is unchanged.")
+            .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
+    return tr("Imported %1 checked versions and %2 assets into a new song workspace folder. Open it as a song workspace to "
+              "continue there; the open song is unchanged.")
+        .arg(static_cast<qulonglong>(r.value().restore.versionsChecked))
+        .arg(static_cast<qulonglong>(r.value().assets));
 }
 
 QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {
