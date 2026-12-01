@@ -1,0 +1,25 @@
+﻿MG-432 red phase (stub src/timeline/hierarchy.cpp returns an empty model), 4499668521de0c8c49d65e1720e0c650d82fcea9 + uncommitted test/stub, 2026-11-30T19:24:43.7921102-05:00
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ad5b164d6783183bb/build/windows-msvc
+    Start 472: core.timeline_hierarchy
+    Start 473: core.timeline_readonly
+1/2 Test #472: core.timeline_hierarchy ..........***Failed  Required regular expression not found. Regex=[timeline_hierarchy_check: OK
+]  0.10 sec
+CHECK failed: tl.endTick() == end (C:\GIT\MidiGenesis\.claude\worktrees\agent-ad5b164d6783183bb\tests\core_standalone\timeline_hierarchy_check.cpp:66)
+CHECK failed: compareOracle(c, tl.value()) == 0 (C:\GIT\MidiGenesis\.claude\worktrees\agent-ad5b164d6783183bb\tests\core_standalone\timeline_hierarchy_check.cpp:236)
+CHECK failed: checkBuild(c) == 0 (C:\GIT\MidiGenesis\.claude\worktrees\agent-ad5b164d6783183bb\tests\core_standalone\timeline_hierarchy_check.cpp:245)
+
+2/2 Test #473: core.timeline_readonly ...........   Passed    0.09 sec
+
+50% tests passed, 1 tests failed out of 2
+
+Total Test time (real) =   0.34 sec
+
+The following tests FAILED:
+	472 - core.timeline_hierarchy (Failed)
+ctest : Errors while running CTest
+At line:1 char:530
++ ...  utf8 $log; ctest --preset windows-msvc-release -R "core\.timeline_"  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
