@@ -1665,7 +1665,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Use the toolkit's current guideline titles in the MG-304 matrix and its pattern catalogue as a lookup for UI options in downstream features.
 - Alternatives: Cite only the 2019 paper wording (risks drift from the maintained toolkit); cite the MSR blog summary (secondary).
 - Test: Every MG-304 matrix row cites S311 (checker rule); owners of downstream features re-check the living page when implementing.
-- Informs: MG-304
+- Informs: MG-304, MG-479
 
 **S312** Microsoft (HAX Toolkit) (2026 (living page; no update date shown)). *HAX Toolkit: Guidelines for Human-AI Interaction overview and toolkit components (Design Patterns, Workbook, Playbook)*. Microsoft HAX Toolkit website. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/>. Accessed 2026-11-30; verification: official page (Fetched the guidelines overview page (four interaction phases and links to the toolkit components); component pages were identified from its links but their content was not read.).
 
@@ -5085,6 +5085,100 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-471: badges use the kinds person, Claude, Qwen, local model, algorithmic, mock, replay, unknown provider and system, with the recorded model label and version; mock and replay badges never carry a model name.
 - Informs: MG-471
 
+### Round 3 agent filters sources (MG-477)
+
+**S860** Marti A. Hearst (2009). *Search User Interfaces, Chapter 8: Integrating Navigation with Search*. Cambridge University Press (online edition searchuserinterfaces.com). No DOI; <https://searchuserinterfaces.com/book/sui_ch8_navigation_and_search.html>. Accessed 2026-12-01; verification: full text (One read-only page fetch of the author's online edition on 2026-12-01 (MG-477 research))
+
+- Claim (Section 8.6 Faceted Navigation; 8.6.1 (Flamenco interface)): Faceted navigation describes each item along several independent facets; selections from different facets combine as a conjunction, and query previews (the number of items each facet label would return) let people see the effect of a choice before making it, avoiding the empty result sets typical of parametric search.
+- Method: Textbook synthesis of search interface research and usability studies.
+- Limitations / opposing findings: Library and web search collections, not task lists; the chapter does not define how several values of one facet combine.
+- Provenance / licence: Book text paraphrased; nothing copied.
+- Design hypothesis: Facets for role, section, track, status and provider, AND across facets with a count beside every value, let the musician narrow agent work without dead ends and trust that a count is what a choice shows.
+- Alternatives: A single free-text search (rejected: no counts, needs exact words); AND within a facet (rejected: a task has one role and one status, so two values would always show nothing).
+- Test: tests/core_standalone/agent_filters_check.cpp (brute-force oracle for visible records and every facet count); tests/gui/test_agent_filters_panel.cpp
+- Decision: MG-477: OR within a facet, AND across facets; every facet value shows the number of tasks visible if that facet's selection were exactly that value; values with zero matches stay listed.
+- Informs: MG-477
+
+**S861** W3C Web Accessibility Initiative (2023 (living document)). *Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2)*. w3.org. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-477 research))
+
+- Claim (Intent; Examples (search results count); modified status text): A short statement about the results of an action, such as how many search results were returned, is a status message when it appears without moving focus; it should be programmatically determinable so assistive technology can announce it, and when such text changes the whole string, not only the number, should be conveyed.
+- Method: Normative guidance with explanatory examples (W3C standard documentation).
+- Limitations / opposing findings: Written for web content; desktop applications use it as a design target, not as automatic conformance.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: A single summary sentence 'Showing V of M tasks', updated in place with its whole text as the accessible name, tells keyboard and screen-reader users the effect of each filter change without moving focus.
+- Alternatives: Announcing only the number (rejected: ambiguous); a dialog or focus move after each change (rejected: interrupts filtering).
+- Test: tests/gui/test_agent_filters_panel.cpp (summary text equals row count; accessible name holds the whole sentence)
+- Decision: MG-477: the summary label carries the whole sentence as text and accessible name and is updated after every change without moving focus.
+- Informs: MG-477
+
+### Round 3 task queue controls sources (MG-478)
+
+**S862** The Apache Software Foundation (2026 (living documentation, stable)). *DAGs: Control Flow - Trigger Rules and Branching (Apache Airflow documentation)*. airflow.apache.org. No DOI; <https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-478 research))
+
+- Claim (Control Flow: Trigger Rules; Branching): By default a task runs only when all its direct upstream tasks succeeded (all_success); skipped tasks propagate through this rule, so downstream tasks of a skipped task are skipped as well, which the documentation warns is rarely what is wanted after a branch.
+- Method: Vendor documentation of a workflow scheduler.
+- Limitations / opposing findings: Data pipeline scheduling, not music; Airflow offers other trigger rules that MidiGenesis does not have.
+- Provenance / licence: Apache documentation paraphrased; nothing copied.
+- Design hypothesis: Because every MidiGenesis prerequisite works like all_success, skipping a prerequisite silently strands every task that depends on it; refusing the skip and naming those tasks keeps the plan executable and the consequence visible.
+- Alternatives: Cascade the skip to every dependent automatically (rejected: cancels named work without the person choosing it); treat skipped prerequisites as satisfied (rejected: dependents would build on missing music).
+- Test: tests/core_standalone/queue_controls_check.cpp (skip preview equals the graph oracle for every task; skip refused while dependents are unfinished)
+- Decision: MG-478: a task can be skipped only when no unfinished task depends on it directly or indirectly; otherwise the skip is refused and every unfinished dependent is named.
+- Informs: MG-478
+
+**S863** GitHub, Inc. (2026 (living documentation)). *Using jobs in a workflow: Defining prerequisite jobs (GitHub Docs)*. docs.github.com. No DOI; <https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/using-jobs-in-a-workflow>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-478 research))
+
+- Claim (Defining prerequisite jobs): When a job that another job needs fails or is skipped, the dependent job is skipped too unless its condition says otherwise, and in a chain the effect reaches every job downstream; jobs without such links can run in any order.
+- Method: Vendor documentation of a CI workflow engine.
+- Limitations / opposing findings: Software automation, not music; describes one platform's conventions.
+- Provenance / licence: GitHub documentation paraphrased; nothing copied.
+- Design hypothesis: Only tasks with no dependency path between them may change order; a move that would put a task before one it needs is refused, so the queue always stays in dependency order.
+- Alternatives: Free drag-and-drop of any task (rejected: could put a task before its prerequisites); reorder by changing dependencies (rejected: plan editing is MG-452).
+- Test: tests/core_standalone/queue_controls_check.cpp (moves past dependent tasks refused; stored order reopened in dependency order)
+- Decision: MG-478: move earlier or later swaps a pending task with the nearest pending task in that direction only when no task passed over depends on it or is depended on by it.
+- Informs: MG-478
+
+### Round 3 per-role configuration source (MG-479)
+
+**S864** Jakob Nielsen, Nielsen Norman Group (2005). *The Power of Defaults*. nngroup.com. No DOI; <https://www.nngroup.com/articles/the-power-of-defaults/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-479 research))
+
+- Claim (The Top Hit's Attraction; Default Values Beyond Search): Users tend to keep default settings and rarely customize, so the default experience must be optimized and defaults chosen for usefulness; defaults steer behaviour, poor defaults increase errors, and defaults used to push choices must be used with restraint or they damage credibility.
+- Method: Expert article drawing on an eyetracking/search study and usability practice.
+- Limitations / opposing findings: Web and search interfaces from 2005; not about AI providers or music software.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Because people rely on defaults, changing one role's provider in one song must never silently change the default provider, other roles or existing tasks; the change and what stays the same are stated before saving.
+- Alternatives: Writing the per-user routing default when a role is configured (rejected: changes every song); applying the new provider to every task immediately (rejected: surprise reassignment).
+- Test: tests/core_standalone/role_configuration_check.cpp (routing JSON, other roles and tasks identical after saving); tests/gui/test_role_config_panel.cpp
+- Decision: MG-479: role settings are per song and per role, versioned, with a preview stating that the default, other roles and existing tasks are unchanged; tasks change only through an explicit apply.
+- Informs: MG-479
+
+### Round 3 reviewer dashboard source (MG-480)
+
+**S866** Martin Fowler (2012). *TestCoverage*. martinfowler.com (bliki). No DOI; <https://martinfowler.com/bliki/TestCoverage.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-480 research))
+
+- Claim (whole article (coverage as a target number vs. a tool for finding untested code)): Coverage analysis is useful for finding parts that were not examined, but it is of little use as a numeric statement of how good something is: a coverage target invites meeting the number, high numbers can come from weak checks, and whether checking is sufficient cannot be answered by the number.
+- Method: Practitioner essay.
+- Limitations / opposing findings: About software tests, not musical review; an opinion piece rather than a study.
+- Provenance / licence: Essay paraphrased; nothing copied.
+- Design hypothesis: A reviewer dashboard that shows which sections were reviewed at the current version and the measured findings themselves helps the musician find what was not examined without implying a quality level.
+- Alternatives: A single song-quality percentage (rejected: implies taste certainty and invites optimizing the number); hiding coverage gaps (rejected).
+- Test: tests/core_standalone/reviewer_dashboard_check.cpp (counts equal listed ids; wording scan for score and taste words)
+- Decision: MG-480: coverage per section and measured findings with their lists; no score, grade or percentage of quality.
+- Informs: MG-480
+
+### Round 3 visualization integration source (MG-481)
+
+**S867** The Qt Company (2026 (living documentation, Qt 6)). *Qt Test Overview (Qt 6 documentation)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qtest-overview.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-481 research))
+
+- Claim (GUI Testing; Keyboard and Mouse Simulation; Offscreen Testing; Data-Driven Testing): Qt Test provides basic GUI testing through keyboard and mouse simulation, can run widget tests without showing anything on screen through the offscreen platform plugin (noted as fully supported only on X11), and supports data-driven test functions.
+- Method: Vendor documentation of a test framework.
+- Limitations / opposing findings: Automation only: it exercises widgets, not people; offscreen support is documented as complete only on X11 although the project runs its Windows GUI tests offscreen.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Building every merged agent view offscreen over a reopened on-disk workspace and reading their text shows whether the views map the durable records, without claiming anything about usability.
+- Alternatives: Screenshot comparison (rejected: brittle and says nothing about the records); a human walkthrough (out of scope: owner-only and not automated).
+- Test: tests/gui/test_visualization_integration.cpp; tests/core_standalone/visualization_integration_check.cpp
+- Decision: MG-481: the integration gate builds the merged views offscreen over a reopened SQLite workspace file and compares them with durable records; the core check repeats the mapping on the memory store.
+- Informs: MG-481
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5406,7 +5500,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Client-side digest de-duplication (rejected: the client cannot know whether the provider processed the request).
 - Test: tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (decision needed, refused without acknowledgement) and linkedCharge.
 - Decision: MG-494: no automatic re-send of an unknown request or loop turn; a person's acknowledged retry is recorded.
-- Informs: MG-494
+- Informs: MG-494, MG-478
 
 **S792** Temporal Technologies (2026 (living documentation)). *Events and Event History (Temporal documentation)*. docs.temporal.io. No DOI; <https://docs.temporal.io/workflow-execution/event>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-494 research))
 
@@ -5616,7 +5710,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Only the raw MGL text (rejected: not understandable for most musicians); only prose (rejected: no exact view for experts).
 - Test: tests/core_standalone/composer_plan_card_check.cpp (lines, estimate label, advanced round trip).
 - Decision: MG-451: the card lists the plan in plain sentences, labels the duration as an estimate and offers the canonical MGL as a read-only advanced view of the same AST.
-- Informs: MG-451
+- Informs: MG-451, MG-480
 ### Round 3 AI composer workspace control sources (MG-457..MG-461)
 
 **S820** The Qt Company (2026 (living documentation, Qt 6)). *QSpinBox Class (Qt Widgets, Qt 6 documentation)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qspinbox.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-457 research))
@@ -6174,6 +6268,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-454 | S812 (reused: S310) |
 | MG-455 | S813 (reused: S310) |
 | MG-456 | S814 (reused: S811) |
+| MG-481 | S867 |
+| MG-480 | S866 (reused: S807) |
+| MG-479 | S864 (reused: S311) |
+| MG-478 | S862, S863 (reused: S791) |
+| MG-477 | S860, S861 |
 | MG-447 | S800 (reused: S327, S641) |
 | MG-448 | S801 (reused: S607, S674, S368) |
 | MG-449 | S802, S803 (reused: S439, S441, S800) |

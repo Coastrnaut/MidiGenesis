@@ -57,7 +57,7 @@ TaskConflictPanel::TaskConflictPanel(ws::WorkspaceService& song, orch::SessionSe
     rebaseB_->setObjectName("taskConflictRebaseB");
     rejectA_ = button(tr("Re&ject A"), tr("Reject proposal A"));
     rejectA_->setObjectName("taskConflictRejectA");
-    rejectB_ = button(tr("Rej&ect B"), tr("Reject proposal B"));
+    rejectB_ = button(tr("Reject B (&X)"), tr("Reject proposal B"));
     rejectB_->setObjectName("taskConflictRejectB");
     root->addLayout(row);
     result_ = new QPlainTextEdit(this);
