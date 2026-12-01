@@ -11403,6 +11403,31 @@
       "informs": [
         "MG-455"
       ]
+    },
+    {
+      "id": "S814",
+      "category": "format-spec",
+      "title": "PROV-DM: The PROV Data Model",
+      "authors": "Luc Moreau, Paolo Missier (editors), W3C",
+      "year": "2013",
+      "venue": "W3C Recommendation",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/prov-dm/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-456 research)",
+      "claim": "A derivation is a transformation of an entity into another, an update resulting in a new entity, or the construction of a new entity from a pre-existing one; a revision is a derivation whose resulting entity is a revised version of some original and should contain substantial content from it.",
+      "locator": "Section 5.2.1 Derivation (wasDerivedFrom); Section 5.2.2 Revision (wasRevisionOf)",
+      "method": "Standards document (provenance data model).",
+      "limitations": "A generic provenance model; it prescribes no storage format or music semantics.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "design_hypothesis": "Treating a correction as a new entity revised from the original, with an explicit parent -> child link and the request that caused it, preserves the original and makes the history followable.",
+      "alternatives": "Update the candidate in place (rejected: loses the original and breaks approval of it); copy without a link (rejected: no lineage).",
+      "test": "tests/core_standalone/inline_correction_check.cpp (parent byte-identical, one lineage link, lineage chain); tests/gui/test_inline_correction_panel.cpp",
+      "decision": "MG-456: a correction is stored as a new child candidate of the same task and base with a candidate.lineage record {parent, child, request}; the parent's records are never written.",
+      "informs": [
+        "MG-456"
+      ]
     }
   ],
   "feature_map": {
@@ -13670,6 +13695,11 @@
     "MG-455": {
       "sources": [
         "S813"
+      ]
+    },
+    "MG-456": {
+      "sources": [
+        "S814"
       ]
     }
   },

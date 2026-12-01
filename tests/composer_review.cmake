@@ -35,3 +35,12 @@ target_link_libraries(proposal_detail_check PRIVATE mg_core)
 mg_apply_flags(proposal_detail_check)
 add_test(NAME core.proposal_detail COMMAND proposal_detail_check)
 set_tests_properties(core.proposal_detail PROPERTIES PASS_REGULAR_EXPRESSION "proposal_detail_check: OK" TIMEOUT 300)
+
+# MG-456: inline correction - person-only requests, child candidates of the same task and base (parent byte-identical,
+# lineage link, chain), refusals outside the instruction / task scope / locks / equal results storing nothing, native
+# corrections skipping locked notes, approval of the child, reopen, read-only.
+add_executable(inline_correction_check core_standalone/inline_correction_check.cpp)
+target_link_libraries(inline_correction_check PRIVATE mg_core)
+mg_apply_flags(inline_correction_check)
+add_test(NAME core.inline_correction COMMAND inline_correction_check)
+set_tests_properties(core.inline_correction PROPERTIES PASS_REGULAR_EXPRESSION "inline_correction_check: OK" TIMEOUT 300)
