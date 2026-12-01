@@ -202,6 +202,7 @@ void MainWindow::build() {
         j->raise();
         connect(instrumentPreview_, &InstrumentPreviewPanel::backendChanged, this, [this] {
             transport_->invalidateAll();  // every rendered audio used the old instruments
+            transport_->renderCache()->clear();  // MG-518: no cached audio of the old instrument source
         });
         // MG-515: instrument browser (GM search, pitch audition through the shared transport with the current
         // instrument source, set track instrument as one undo step).
@@ -229,6 +230,8 @@ void MainWindow::build() {
     }
     connect(doc_, &StudioDocument::changed, this, [this] {
         transport_->invalidate(transport::TransportOwner::Song);  // never keep playing stale song material
+        transport_->renderCache()->invalidateScope("song");    // MG-518: an edit drops the earlier song audio
+        transport_->renderCache()->invalidatePrefix("stem:");  // and the meter stems of earlier versions
         setWindowTitle(QString("MidiGenesis Studio - %1%2").arg(QString::fromStdString(doc_->comp().title), doc_->dirty() ? " *" : ""));
         if (roll_->track() == 0 && !doc_->comp().tracks.empty()) roll_->setTrack(doc_->comp().tracks.front().id);
     });

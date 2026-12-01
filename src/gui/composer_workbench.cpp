@@ -240,6 +240,7 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
         return false;
     }
     proposals_.clear();
+    dropCandidateAudio();
     preview_.reset();
     selected_ = -1;
     proposalList_->clear();
@@ -311,6 +312,7 @@ void ComposerWorkbench::refreshPlan() {
 bool ComposerWorkbench::generateProposals() {
     auto set = wb::offlineProposals(doc_->comp(), static_cast<std::uint64_t>(seed_->value()));
     proposals_ = std::move(set.proposals);
+    dropCandidateAudio();  // MG-518: a new proposal set replaces every earlier candidate
     preview_.reset();
     selected_ = -1;
     proposalList_->blockSignals(true);
@@ -425,6 +427,7 @@ bool ComposerWorkbench::reviseSelected(const wb::OpRevision& r) {
         return false;
     }
     preview_.reset();  // any revision invalidates the comparison
+    dropCandidateAudio();
     compareView_->clear();
     refreshOps();
     refreshButtons();
@@ -477,6 +480,7 @@ bool ComposerWorkbench::approveSelected() {
         refuse("workbench.apply_failed", err);
         return false;
     }
+    dropCandidateAudio();  // MG-518: the approved candidate is now the song; its audition audio is dropped
     lastError_.clear();
     setStatus(tr("Approved as one undo step: %1").arg(label));
     refreshButtons();
@@ -584,5 +588,9 @@ void ComposerWorkbench::refuse(const QString& code, const QString& message) {
 }
 
 void ComposerWorkbench::setStatus(const QString& s) { status_->setText(s); }
+
+void ComposerWorkbench::dropCandidateAudio() {
+    if (transport_) transport_->renderCache()->invalidatePrefix("candidate:");
+}
 
 }  // namespace mg::gui

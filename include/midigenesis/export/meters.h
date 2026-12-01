@@ -17,6 +17,7 @@
 namespace mg::exporter {
 
 class SynthBackend;
+class RenderCache;
 
 inline constexpr double kMeterFloorDbfs = -120.0;
 inline constexpr double kClipThreshold = 0.999;  // full scale, the MG-100 descriptor convention
@@ -61,7 +62,8 @@ struct MeterTimeline {
 // Stems of `song` (with the preview mix applied) rendered with `backend` (nullptr = original oscillator).
 // Errors: meters.bad_window. A failed stem render marks only that track NotMeasured with the error code.
 Result<MeterTimeline> measureTrackMeters(const Composition& song, const PreviewMix& mix, const audio::RenderOptions& opt,
-                                         const SynthBackend* backend, double windowSeconds = kDefaultMeterWindowSeconds);
+                                         const SynthBackend* backend, double windowSeconds = kDefaultMeterWindowSeconds,
+                                         RenderCache* cache = nullptr);  // MG-518: stems cached under scope "stem:<track id>"
 // The stem render input for one track: preview mix applied, every other track muted, no solo. Exposed for oracles.
 Composition stemComposition(const Composition& song, const PreviewMix& mix, StableId track);
 

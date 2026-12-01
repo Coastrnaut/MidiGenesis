@@ -170,8 +170,8 @@ private slots:
         QCoreApplication::processEvents();
         auto* m = w.trackMixer();
         for (const char* n : {"mixerMeterMode", "mixerMasterMeter", "mixerMeterReset"}) {
-            auto* wdg = m->findChild<QWidget*>(n);
-            QVERIFY2(wdg && !wdg->accessibleName().isEmpty(), n);
+            auto* wdg = m->findChild<QWidget*>(n);  // MG-529: labels speak their text and keep the caption as description
+            QVERIFY2(wdg && !(wdg->accessibleName().isEmpty() && wdg->accessibleDescription().isEmpty()), n);
         }
         QVERIFY(m->meterModeText().contains("No song audio loaded"));
         const StableId a = w.document()->comp().tracks[0].id, b = w.document()->comp().tracks[1].id;

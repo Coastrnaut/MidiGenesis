@@ -10,6 +10,18 @@
 
 **Dependency and seams**: Depends on MG-517 (meters, which render per-track stems) and MG-512 (the shared transport that renders song, instrument previews and candidate auditions). The cache holds derived audio only. It is never a second source of truth: the song in the document (and the workspace revision, MG-322..326) remains authoritative, and a cached buffer is reused only when every input that changes the sound is identical.
 
+## Clarifications
+
+### Session 2026-11-30
+
+Resolved autonomously as documented, reversible defaults (worktree agent rules). None is an owner approval.
+
+- Q: Who owns the cache: each panel, or one shared instance? → A: One cache owned by the shared transport (MG-512), so the song, instrument previews, candidate auditions and the MG-517 meter stems all use it; a second cache would duplicate audio and invalidation rules.
+- Q: Which "revision" identifies a song: the workspace revision id or the content? → A: The SHA-256 of the canonical composition JSON that is actually rendered. It changes with every edit that can change the sound (and with metadata such as the title, which only costs a re-render). It does not depend on the MG-322 workspace path, which is not yet wired into the studio; when it is, the same content hash still applies.
+- Q: Which edits invalidate? → A: Every document change drops all song-scoped entries (a new revision misses anyway; dropping frees memory at once). A change of instrument source drops everything. Replacing, approving, rejecting or revising candidates in the composer workbench drops all `candidate:` entries.
+- Q: What happens to an audition that is already playing when its entry is evicted? → A: Nothing audible: entries are immutable and shared, so the player keeps its own reference; eviction only means the next load renders again.
+- Q: Is the cache persisted or capped by entry count? → A: Memory only, capped by bytes (default 256 MiB), least recently used first.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Play again without waiting (Priority: P1)

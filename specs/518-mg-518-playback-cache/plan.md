@@ -1,113 +1,54 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-518 Playback cache
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: worktree branch (spec dir `518-mg-518-playback-cache`) | **Date**: 2026-11-30 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+- **Core** (mg_core, `include/midigenesis/export/render_cache.h`, `src/export/render_cache.cpp`):
+  - `revisionHash(c)`: the SHA-256 of `toJson(c).dump()`, the canonical JSON.
+  - `renderSettingsKey(opt, mix)`: sample rate, tail, gain, limiter, max seconds, respect-mute and `PreviewMix::key()`.
+  - `instrumentId(backend)`: `kInstrumentSetId` for the oscillator, otherwise `backend->name()`. FluidSynth names include the version, file and SoundFont SHA-256 prefix.
+  - `RenderRegion` and `RenderKey`, with scope, revision, instrument, region, settings and `text()`.
+  - `RenderCache`: a byte-bounded LRU of `std::shared_ptr<const audio::Buffer>` with `find`, `insert` (refuses invalid keys, empty buffers and oversize buffers) and `getOrRender`. Invalidation goes through `invalidateScope(scope, keepRevision)`, `invalidatePrefix`, `invalidateInstrument` and `clear`. `setMaxBytes` and `stats` are also provided. A mutex guards all state (FR-008).
+  - `measureTrackMeters` (MG-517) gains an optional `RenderCache*`. Stems use the scope `stem:<track id>`.
+- **Qt support**:
+  - `PreviewPlayer::loadBuffer(const audio::Buffer&)` loads a buffer without rendering. `load()` now uses it.
+  - `TransportService` owns one `RenderCache` (`renderCache()`). `claimAndLoad` builds the key from the owner scope: `song`, `preview` or `candidate:<label>`. It reuses a hit with no render, and on a miss it renders, inserts and loads. `renderCount()` counts actual renders. The new `loadCount()` counts every load, hit or render, and `cacheHits()` counts hits.
+  - `MeterService` uses the transport's cache for stems, and `loadCount()` replaces `renderCount()` as its generation.
+- **GUI**:
+  - MainWindow: a document change drops `song` and `stem:` entries, and an instrument backend change clears the cache.
+  - ComposerWorkbench: `loadPlanText`, `generateProposals`, `reviseSelected` and `approveSelected` drop `candidate:` entries (FR-005).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, MSVC /W4 /WX, Qt 6
+**Storage**: memory only (FR-011)
+**Testing**:
+- `tests/unit/test_render_cache.cpp` (core): key coverage per change kind, LRU, byte bound, refusal, scope, prefix and instrument invalidation, render errors not cached, concurrent find/insert from 4 threads, and a randomized 1,000-operation bound check
+- `tests/core_standalone/render_cache_check.cpp`
+- `tests/qt/test_transport_cache.cpp`: a repeated claim after another owner is a hit that is sample-identical with no render; an edit (different content) misses; a different backend name misses; meter stems hit on the second measure
+- GUI: existing `test_studio` and `test_track_mixer` expectations (an edit re-renders), plus a workbench test that proposals invalidate `candidate:` entries
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core. No change to the rendered samples. Existing transport semantics stay the same (same key and fresh means no reload).
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: the cache is std-only. Pass.
+- No second master (the workspace principle): the cache holds derived audio keyed by content, not an authority. Pass.
+- Honest evidence: hit and miss counts are observable, and nothing is claimed about device playback. Pass.
 
-[Gates determined based on constitution file]
+## Thread boundaries
+
+The cache is shared between the GUI thread and the MG-519 worker. Every public method takes the mutex, and buffers are immutable `shared_ptr<const Buffer>`, so a reader never observes mutation.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/export/render_cache.h, src/export/render_cache.cpp (new)
+include/midigenesis/export/meters.h, src/export/meters.cpp (optional cache)
+include/midigenesis/qt/playback.h, src/qt/playback.cpp (loadBuffer)
+include/midigenesis/qt/transport.h, src/qt/transport.cpp (cache, counters)
+src/qt/meters.cpp; src/gui/mainwindow.cpp; src/gui/composer_workbench.cpp
+tests/unit/test_render_cache.cpp, tests/core_standalone/render_cache_check.cpp, tests/qt/test_transport_cache.cpp, tests/gui/test_composer_workbench.cpp
+docs/round3/research/mg-518-playback-cache.md (S541 Ableton freeze, S542 QCache)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
