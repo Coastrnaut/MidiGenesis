@@ -118,6 +118,7 @@ transport stay as they are.
 | `actionShowMotifLane` | View > Panels > Motif lane | window | none | Alt+V, P, O |
 | `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
 | `actionShowInspector` | View > Panels > Context inspector | window | none | Alt+V, P, X |
+| `actionShowNotifications` | View > Panels > Notifications | window | none | Alt+V, P, F |
 
 The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the
 workspace). The Professional button in the header is the same command as View > Professional level (MG-395); View >
@@ -127,4 +128,5 @@ to start and Loop (Ctrl+L); its position slider takes focus with Tab and moves w
 The project header above the tabs (MG-397) is read-only text except Retry save, which appears only while saving has
 failed and runs Edit > Retry save. In this shell View > Panels > Models and Provider studio open the AI providers
 dock on the matching tab, and Composer session / View > Composer workbench open the AI composer dock (MG-399); the
-keys and access paths are unchanged.
+keys and access paths are unchanged. The notification banner under the header (MG-400) never takes focus; its
+buttons are reached with Tab, and View > Panels > Notifications shows the history and details.

@@ -1,6 +1,7 @@
 #include "studio_shell.h"
 #include "project_header_bar.h"
 #include "context_inspector.h"
+#include "notification_area.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -148,6 +149,10 @@ void StudioShell::buildHeader() {
     // MG-397: song, branch, revision, save state, drafts and providers above the workspace tabs.
     projectHeader_ = new ProjectHeaderBar(w_, header_);
     column->addWidget(projectHeader_);
+    // MG-400: nonmodal notifications - the banner under the project header shows the most severe unresolved notice.
+    notifications_ = new NotificationHub(w_);
+    banner_ = new NotificationBanner(notifications_, header_);
+    column->addWidget(banner_);
     auto* rowHost = new QWidget(header_);
     column->addWidget(rowHost);
     auto* row = new QHBoxLayout(rowHost);
@@ -358,7 +363,11 @@ void StudioShell::buildShellDocks() {
     inspector_ = new ContextInspectorPanel(w_->document(), &selection_, w_);
     d = shellDock(w_, inspector_, tr("Inspector"), "dockInspector", Qt::RightDockWidgetArea);
     if (chords) w_->tabifyDockWidget(chords, d);
-    for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector"})
+    // MG-400: notification history, details and actual job counts, tabbed with the Jobs panel.
+    d = shellDock(w_, new NotificationsPanel(notifications_, w_, w_), tr("Notifications"), "dockNotifications", Qt::BottomDockWidgetArea);
+    if (auto* jobs = w_->findChild<QDockWidget*>(QStringLiteral("dockJobs"))) w_->tabifyDockWidget(jobs, d);
+    for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector",
+                             "dockNotifications"})
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
 
@@ -578,6 +587,8 @@ void StudioShell::installMenus() {
                 [this] { w_->showPanel(QStringLiteral("dockEnergyCurve")); });
         connect(shellAction(panels, "actionShowInspector", tr("Conte&xt inspector")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockInspector")); });  // MG-398
+        connect(shellAction(panels, "actionShowNotifications", tr("Noti&fications")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockNotifications")); });  // MG-400
     }
     onViewState();
 }

@@ -41,6 +41,8 @@ class SimpleComposePage;
 class GlobalTransportBar;
 class ProjectHeaderBar;
 class ContextInspectorPanel;
+class NotificationHub;
+class NotificationBanner;
 class VelocityLaneWidget;
 class ExpressionLaneWidget;
 
@@ -85,6 +87,9 @@ public:
     ProjectHeaderBar* projectHeader() const { return projectHeader_; }
     // MG-398: the context inspector (dock `dockInspector`).
     ContextInspectorPanel* inspector() const;
+    // MG-400: notification center hub and the banner under the project header.
+    NotificationHub* notifications() const { return notifications_; }
+    NotificationBanner* banner() const { return banner_; }
 
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
@@ -119,6 +124,8 @@ private:
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
     ProjectHeaderBar* projectHeader_ = nullptr;   // MG-397
     QPointer<ContextInspectorPanel> inspector_;   // MG-398 (the dock may be destroyed before the shell)
+    NotificationHub* notifications_ = nullptr;    // MG-400
+    NotificationBanner* banner_ = nullptr;        // MG-400
     // MG-395
     QToolButton* levelToggle_ = nullptr;
     QPointer<ArrangementTimelineView> editTimeline_;

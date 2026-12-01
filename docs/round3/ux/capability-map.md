@@ -586,6 +586,19 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `providersTabs` | control | Studio 2.0 AI providers dock | Global | Both | View menu > Panels > Models or Provider studio | 2 | MG-399 tabs Setup and Provider studio (the existing widgets) |
 | `dockComposer` | dock | Studio 2.0 shell, right (Compose, Professional level) | Compose | Both | View menu > Panels > Composer session; View menu > Composer workbench | 2 | MG-399 AI composer: Session and Workbench tabs |
 | `composerTabs` | control | Studio 2.0 AI composer dock | Compose | Both | View menu > Panels > Composer session; View menu > Composer workbench | 2 | MG-399 tabs Session and Workbench (the existing widgets) |
+| `actionShowNotifications` | action | View > Panels > Notifications (Studio 2.0 shell) | Global | Both | View menu > Panels | 2 | MG-400 |
+| `dockNotifications` | dock | Studio 2.0 shell, bottom (tabbed with Jobs; Compose and History, Professional level) | History | Both | View menu > Panels > Notifications; level switch | 2 | MG-400 hosts `notificationsPanel` |
+| `notificationsPanel` | control | Studio 2.0 Notifications dock | History | Both | View menu > Panels > Notifications | 2 | History, details and job counts |
+| `jobSummary` | control | Studio 2.0 Notifications dock | History | Both | View menu > Panels > Notifications | 2 | Actual job counts; no percentage or estimate |
+| `notificationsOpenJobs` | control | Studio 2.0 Notifications dock | History | Both | View menu > Panels > Notifications | 2 | Opens the Jobs panel |
+| `notificationList` | control | Studio 2.0 Notifications dock | History | Both | View menu > Panels > Notifications | 2 | Notices newest first, coalesced |
+| `notificationDetails` | control | Studio 2.0 Notifications dock | History | Both | View menu > Panels > Notifications; Tab to the details | 2 | What happened, what is safe, what is not saved, details |
+| `notificationBanner` | control | Studio 2.0 shell header, under the project header | Global | Both | Shown only for an unresolved warning or error | 0 | MG-400 nonmodal; announced without moving focus |
+| `notificationTitle` | control | Studio 2.0 notification banner | Global | Both | Shown with the banner | 0 |  |
+| `notificationBody` | control | Studio 2.0 notification banner | Global | Both | Shown with the banner | 0 | MG-313 fields |
+| `notificationAction` | control | Studio 2.0 notification banner | Global | Both | Shown with the banner | 1 | The notice's actions, e.g. Retry save (same command as Edit > Retry save) |
+| `notificationDetailsButton` | control | Studio 2.0 notification banner | Global | Both | Shown with the banner | 1 | Opens View > Panels > Notifications on this notice |
+| `notificationDismiss` | control | Studio 2.0 notification banner | Global | Both | Shown with the banner | 1 | Marks the notice resolved; kept in the history |
 | `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
 | `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |
