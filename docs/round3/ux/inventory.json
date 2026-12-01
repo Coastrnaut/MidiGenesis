@@ -24,6 +24,7 @@
         "action:actionSave",
         "action:actionExportBundle",
         "action:actionExportProductionMidi",
+        "action:actionExportAssistant",
         "action:actionQuit"
       ]
     },
@@ -176,6 +177,18 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "Write the song, one MIDI file per track, stem metadata and a DAW import checklist",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionExportAssistant",
+      "menu": "menu:File",
+      "text": "Guided export...",
+      "objectName": "actionExportAssistant",
+      "mnemonic": "G",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Choose song MIDI, track MIDI, stem metadata and audio previews; nothing is overwritten without asking",
       "shows_dock": ""
     },
     {
@@ -1253,6 +1266,29 @@
       "controls": []
     },
     {
+      "id": "dialog:ExportAssistantDialog",
+      "kind": "live",
+      "class": "mg::gui::ExportAssistantDialog",
+      "title": "Guided export",
+      "modal": false,
+      "entries": [
+        "action:actionExportAssistant"
+      ],
+      "files": [],
+      "controls": [
+        "control:ExportAssistantDialog/exportSongMidi",
+        "control:ExportAssistantDialog/exportTrackMidi",
+        "control:ExportAssistantDialog/exportStemMetadata",
+        "control:ExportAssistantDialog/exportAudioPreviews",
+        "control:ExportAssistantDialog/exportFolder",
+        "control:ExportAssistantDialog/exportBrowse",
+        "control:ExportAssistantDialog/exportName",
+        "control:ExportAssistantDialog/exportPlan",
+        "control:ExportAssistantDialog/exportRun",
+        "control:ExportAssistantDialog/QPushButton:Close"
+      ]
+    },
+    {
       "id": "dialog:ExtensionsDialog",
       "kind": "live",
       "class": "mg::gui::ExtensionsDialog",
@@ -1333,6 +1369,20 @@
       ],
       "files": [
         "src/gui/evaluation.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QFileDialog:Export into",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Export into",
+      "modal": true,
+      "entries": [
+        "function:ExportAssistantDialog::ExportAssistantDialog"
+      ],
+      "files": [
+        "src/gui/export_assistant_dialog.cpp"
       ],
       "controls": []
     },
@@ -1460,6 +1510,20 @@
       ],
       "files": [
         "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "function:ExportAssistantDialog::askReplace"
+      ],
+      "files": [
+        "src/gui/export_assistant_dialog.cpp"
       ],
       "controls": []
     },
@@ -4219,6 +4283,156 @@
       "focusable": true
     },
     {
+      "id": "control:ExportAssistantDialog/exportSongMidi",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Full song MIDI",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Full song MIDI",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportTrackMidi",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "One MIDI file per track",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "One MIDI file per track",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportStemMetadata",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Stem metadata and DAW import checklist",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Stem metadata and DAW import checklist",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportAudioPreviews",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Audio previews (song and each track, WAV)",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Audio previews (song and each track, WAV)",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportFolder",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Destination folder",
+      "spoken_name": "Destination folder",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportBrowse",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Browse...",
+      "tool_tip": "",
+      "accessible_name": "Choose the destination folder",
+      "spoken_name": "Choose the destination folder",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportName",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Export name",
+      "spoken_name": "Export name",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportPlan",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Files to be written",
+      "spoken_name": "Files to be written",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/exportRun",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Export",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Export",
+      "has_object_name": true,
+      "has_accessible_name": false,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:ExportAssistantDialog/QPushButton:Close",
+      "owner": "dialog:ExportAssistantDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
       "owner": "dialog:CompositionWizard",
       "type": "QPlainTextEdit",
@@ -4839,6 +5053,7 @@
     "actions_without_shortcut": [
       "action:actionExportBundle",
       "action:actionExportProductionMidi",
+      "action:actionExportAssistant",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -4887,6 +5102,7 @@
       "control:dockJobs/QTableWidget:Jobs",
       "control:dockLibrary/QLineEdit:Search library",
       "control:dockLibrary/QTableWidget:Library results",
+      "control:ExportAssistantDialog/QPushButton:Close",
       "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
       "control:CompositionWizard/QComboBox:Genre",
       "control:CompositionWizard/QComboBox:Key",
@@ -4912,11 +5128,13 @@
       "dialog:ConsentDialog",
       "dialog:PayloadInspectorDialog",
       "dialog:QFileDialog:Export evaluation",
+      "dialog:QFileDialog:Export into",
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:FluidSynth library",
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
+      "dialog:QMessageBox",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Recover",
@@ -4927,9 +5145,9 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 46,
+    "actions": 47,
     "docks": 16,
-    "controls": 206,
-    "dialogs": 23
+    "controls": 216,
+    "dialogs": 26
   }
 }

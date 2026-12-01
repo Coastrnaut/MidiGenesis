@@ -33,6 +33,7 @@
 #include "midi_devices_dialog.h"
 #include "midi_recorder.h"
 #include "take_review_dialog.h"
+#include "export_assistant_dialog.h"
 
 #include "midigenesis/workspace/transcripts.h"
 
@@ -95,6 +96,7 @@ public:
     MidiDevicesDialog* midiDevicesDialog();                       // MG-521 Transport > MIDI devices... (created on demand)
     MidiRecorder* midiRecorder() { return recorder_; }            // MG-522
     qt::MidiOutputService* midiOutput() { return midiOutput_; }   // MG-523 (opens nothing until a device is chosen)
+    ExportAssistantDialog* exportAssistant();                     // MG-524 File > Export assistant... (created on demand)
     // MG-523: sends the current song to the external MIDI output (stops the in-app transport first).
     Status playExternal();
     TakeReviewDialog* takeReviewDialog() { return takeReview_; }  // MG-522 (created when a take is first stopped)
@@ -202,6 +204,7 @@ private:
     MidiDevicesDialog* midiDevicesDialog_ = nullptr;  // MG-521
     MidiRecorder* recorder_ = nullptr;                 // MG-522
     qt::MidiOutputService* midiOutput_ = nullptr;      // MG-523
+    ExportAssistantDialog* exportAssistant_ = nullptr;  // MG-524
     TakeReviewDialog* takeReview_ = nullptr;           // MG-522
     void toggleRecording();                            // MG-522
     ProviderStudio* providerStudio_ = nullptr;  // MG-292

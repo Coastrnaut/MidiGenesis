@@ -7384,6 +7384,54 @@
       "informs": [
         "MG-523"
       ]
+    },
+    {
+      "id": "S606",
+      "category": "hci",
+      "title": "Confirmations (Windows desktop design guidelines)",
+      "authors": "Microsoft",
+      "year": "2020",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-confirm",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-524 research)",
+      "claim": "Confirm only actions with significant or unintended consequences that cannot easily be undone, and give enough information to decide, such as which files are affected. Use Yes/No or specific commit buttons rather than OK/Cancel. For risky actions, make the safe choice (do not proceed) the default.",
+      "locator": "Design concepts (Provide all the information); Guidelines: Commit buttons, Default values",
+      "limitations": "Written for Windows 7; Microsoft notes that the presentation is dated, although the principles still apply.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-524: overwriting existing files requires a confirmation that names the files to be replaced, with buttons labelled 'Replace files' and 'Cancel' and Cancel as the default. An empty or new target folder needs no confirmation.",
+      "design_hypothesis": "Naming the affected files and defaulting to the safe choice prevents accidental overwrites without adding needless dialogs.",
+      "alternatives": "Always confirming (rejected: routine confirmations train people to click through them).",
+      "test": "tests/gui/test_export_assistant.cpp overwriteNeedsExplicitConfirmation",
+      "informs": [
+        "MG-524"
+      ]
+    },
+    {
+      "id": "S607",
+      "category": "hci",
+      "title": "Wizards (Windows desktop design guidelines)",
+      "authors": "Microsoft",
+      "year": "2020",
+      "venue": "learn.microsoft.com",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/uxguide/win-wizards",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-524 research)",
+      "claim": "Use a wizard only for a multi-step task, and prefer a single dialog when the choices need not be made in order. The commit button should name the action (for example, Print) rather than Next or Finish. A summary before committing is justified when the action is not obvious from the input or carries risk.",
+      "locator": "Is this the right user interface?; Guidelines: Commit buttons, Wizard pages (Commit pages, Summary pages)",
+      "limitations": "Written for Windows 7 (dated presentation).",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-524: the export assistant is one dialog rather than a multi-page wizard. It lists the items to export, the target folder, and a plan of every file that will be written, and its commit button is labelled 'Export'.",
+      "design_hypothesis": "A single dialog showing the file plan fits a task whose choices are independent of each other.",
+      "alternatives": "Multi-page QWizard (rejected: the choices are independent and not sequential).",
+      "test": "tests/gui/test_export_assistant.cpp planListsEveryFile",
+      "informs": [
+        "MG-524"
+      ]
     }
   ],
   "feature_map": {
@@ -9040,6 +9088,12 @@
         "S604",
         "S602",
         "S151"
+      ]
+    },
+    "MG-524": {
+      "sources": [
+        "S606",
+        "S607"
       ]
     }
   },

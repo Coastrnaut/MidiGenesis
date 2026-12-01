@@ -3097,6 +3097,28 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-523: a safe reset first sends explicit note-offs for the notes the scheduler knows are sounding. It then sends sustain off, All Notes Off (CC 123), All Sound Off (CC 120) and Reset All Controllers (CC 121) on all 16 channels, and on the real device it finishes with midiOutReset.
 - Informs: MG-523
 
+**S606** Microsoft (2020). *Confirmations (Windows desktop design guidelines)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-confirm>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-524 research)).
+
+- Claim (Design concepts (Provide all the information); Guidelines: Commit buttons, Default values): Confirm only actions with significant or unintended consequences that cannot easily be undone, and give enough information to decide, such as which files are affected. Use Yes/No or specific commit buttons rather than OK/Cancel. For risky actions, make the safe choice (do not proceed) the default.
+- Limitations / opposing findings: Written for Windows 7; Microsoft notes that the presentation is dated, although the principles still apply.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Naming the affected files and defaulting to the safe choice prevents accidental overwrites without adding needless dialogs.
+- Alternatives: Always confirming (rejected: routine confirmations train people to click through them).
+- Test: tests/gui/test_export_assistant.cpp overwriteNeedsExplicitConfirmation
+- Decision: MG-524: overwriting existing files requires a confirmation that names the files to be replaced, with buttons labelled 'Replace files' and 'Cancel' and Cancel as the default. An empty or new target folder needs no confirmation.
+- Informs: MG-524
+
+**S607** Microsoft (2020). *Wizards (Windows desktop design guidelines)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/win-wizards>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-524 research)).
+
+- Claim (Is this the right user interface?; Guidelines: Commit buttons, Wizard pages (Commit pages, Summary pages)): Use a wizard only for a multi-step task, and prefer a single dialog when the choices need not be made in order. The commit button should name the action (for example, Print) rather than Next or Finish. A summary before committing is justified when the action is not obvious from the input or carries risk.
+- Limitations / opposing findings: Written for Windows 7 (dated presentation).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: A single dialog showing the file plan fits a task whose choices are independent of each other.
+- Alternatives: Multi-page QWizard (rejected: the choices are independent and not sequential).
+- Test: tests/gui/test_export_assistant.cpp planListsEveryFile
+- Decision: MG-524: the export assistant is one dialog rather than a multi-page wizard. It lists the items to export, the target folder, and a plan of every file that will be written, and its commit button is labelled 'Export'.
+- Informs: MG-524
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3339,6 +3361,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-521 | S600, S601, S602, S151 |
 | MG-522 | S605, S601 |
 | MG-523 | S603, S604, S602, S151 |
+| MG-524 | S606, S607 |
 
 ## Excluded candidates (not counted)
 

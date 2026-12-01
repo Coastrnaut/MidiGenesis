@@ -437,6 +437,12 @@ target_link_libraries(midi_output_core_check PRIVATE mg_core)
 mg_apply_flags(midi_output_core_check)
 add_test(NAME core.midi_output_standalone COMMAND midi_output_core_check)
 set_tests_properties(core.midi_output_standalone PROPERTIES PASS_REGULAR_EXPRESSION "midi_output_check: OK")
+# MG-524: Qt-free export assistant check (plan, byte identity with MG-295, explicit overwrite, staging clean-up), every preset.
+add_executable(export_assistant_core_check core_standalone/export_assistant_check.cpp)
+target_link_libraries(export_assistant_core_check PRIVATE mg_core)
+mg_apply_flags(export_assistant_core_check)
+add_test(NAME core.export_assistant_standalone COMMAND export_assistant_core_check)
+set_tests_properties(core.export_assistant_standalone PROPERTIES PASS_REGULAR_EXPRESSION "export_assistant_check: OK")
 # MG-519: Qt-free streaming check (chunked worker stream equals the whole render), every preset.
 add_executable(streaming_core_check core_standalone/streaming_check.cpp)
 target_link_libraries(streaming_core_check PRIVATE mg_core)
@@ -548,7 +554,7 @@ if(MIDIGENESIS_BUILD_QT)
         add_dependencies(${n} sample_extension)
     endforeach()
     # MG-512: suites that start the studio window and drive its single transport run serially.
-    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant PROPERTIES RUN_SERIAL TRUE)
 
     # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
     set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
