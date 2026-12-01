@@ -29,6 +29,8 @@
 #include "provider_studio.h"
 #include "track_mixer.h"
 
+#include "midigenesis/workspace/transcripts.h"
+
 class QTimer;
 
 namespace mg::gui {
@@ -133,6 +135,11 @@ public:
     qt::ExtensionHost& extensionHost() { return extHost_; }
     Status generateFromExtension(const QString& id);  // into the selected track and bar range, one undo step
 
+    // MG-492: the open workspace's transcript port (writer-queue path); null while no workspace project is open.
+    void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }
+    // Tools > Transcripts: the controls dialog for the open workspace, or a status message when there is none.
+    void openTranscriptControls();
+
 protected:
     void closeEvent(QCloseEvent* e) override;
     bool focusNextPrevChild(bool next) override;  // MG-528
@@ -144,6 +151,7 @@ private:
     // MG-486: the consent request for the Models panel's local endpoint and model (destination and model as sent).
     qt::ConsentRequest localConsentRequest(const qt::LlmEndpointConfig& cfg) const;
     Options opt_;
+    std::shared_ptr<mg::ws::TranscriptPort> transcriptPort_;  // MG-492
     StudioDocument* doc_;
     TimelineWidget* timeline_;
     PianoRollWidget* roll_;

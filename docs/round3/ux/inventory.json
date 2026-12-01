@@ -52,6 +52,7 @@
       "mnemonic": "T",
       "actions": [
         "action:actionExtensions",
+        "action:actionTranscriptControls",
         "action:actionGenerateExtension",
         "action:actionKeyboardShortcuts"
       ]
@@ -250,6 +251,18 @@
       "text": "Extensions...",
       "objectName": "actionExtensions",
       "mnemonic": "E",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTranscriptControls",
+      "menu": "menu:Tools",
+      "text": "Transcripts...",
+      "objectName": "actionTranscriptControls",
+      "mnemonic": "T",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -1395,6 +1408,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Delete transcripts",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Delete transcripts",
+      "modal": true,
+      "entries": [
+        "function:TranscriptControlsDialog::TranscriptControlsDialog"
+      ],
+      "files": [
+        "src/gui/transcript_controls.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Recover",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -1416,6 +1443,20 @@
       "modal": true,
       "entries": [
         "close"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:TranscriptControlsDialog",
+      "kind": "source-scan",
+      "class": "TranscriptControlsDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::openTranscriptControls"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -4591,6 +4632,7 @@
       "action:actionExportProductionMidi",
       "action:actionMakeVariations",
       "action:actionExtensions",
+      "action:actionTranscriptControls",
       "action:actionGenerateExtension",
       "action:actionKeyboardShortcuts",
       "action:actionThemeLight",
@@ -4662,15 +4704,17 @@
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
       "dialog:QMessageBox:Delete composition",
+      "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Recover",
-      "dialog:QMessageBox:Unsaved changes"
+      "dialog:QMessageBox:Unsaved changes",
+      "dialog:TranscriptControlsDialog"
     ]
   },
   "counts": {
     "menus": 8,
-    "actions": 40,
+    "actions": 41,
     "docks": 16,
     "controls": 199,
-    "dialogs": 19
+    "dialogs": 21
   }
 }
