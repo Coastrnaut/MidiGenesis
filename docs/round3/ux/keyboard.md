@@ -223,6 +223,9 @@ transport stay as they are.
 | `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
 | `actionShowInspector` | View > Panels > Context inspector | window | none | Alt+V, P, X |
 | `actionShowNotifications` | View > Panels > Notifications | window | none | Alt+V, P, F |
+| `actionShowRoleCatalog` | View > Roles > Catalog | window | none | Alt+V, R, A |
+| `actionShowRoleTaskCards` | View > Roles > Task cards | window | none | Alt+V, R, D |
+| `actionShowProgressMap` | View > Roles > Progress map | window | none | Alt+V, R, P |
 | `actionShowRoleFilters` | View > Roles > Filters | window | none | Alt+V, R, F |
 | `actionShowRoleQueue` | View > Roles > Queue | window | none | Alt+V, R, Q |
 | `actionShowRoleSettings` | View > Roles > Role settings | window | none | Alt+V, R, S |
@@ -249,9 +252,11 @@ of a folded area from View > Panels unfolds that area. The Edit page dividers be
 and the lanes are pointer controls; their keyboard equivalents are the fold commands and the Simple level.
 View > Undocked views (MG-405) opens another editor or analysis window of the same song (at most two of each); a
 window is reached with Alt+Tab and closed with Alt+F4, which stops nothing but that view.
-View > Roles (MG-481) opens the Roles dock at one view of the stored role work of the open song workspace (filters,
-queue, role settings, review coverage, findings, hand-offs, conflicts, results, stage history); the Session box above
-the views chooses the session. Inside a view: filters toggle with Space, Alt+L clears and Alt+U refreshes; the queue
+View > Roles (MG-481) opens the Roles dock at one view of the stored role work of the open song workspace (catalog,
+task cards, progress map, filters, queue, role settings, review coverage, findings, hand-offs, conflicts, results,
+stage history); the Session box above the views chooses the session (catalog, cards and progress map keep their own
+source choice). The task event strip (MG-470) sits under the arrangement timeline of the Arrange page: Tab reaches it,
+Left and Right move between events, Enter selects the task's bars and tracks in the shared selection. Inside a view: filters toggle with Space, Alt+L clears and Alt+U refreshes; the queue
 moves the selected pending task with Ctrl+Up and Ctrl+Down, retries with Alt+R and skips with Alt+K; role settings
 save with Alt+S and apply with Alt+A; review coverage refreshes with Alt+U. These keys act only while focus is in that
 view and never use a menu-bar access key (File, Edit, Generate, Tools, Transport, View, Help).

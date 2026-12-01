@@ -1,9 +1,10 @@
 #pragma once
 // MG-481: the Roles dock of the Studio 2.0 shell. One tabbed host for the role views of the open song workspace
-// (MG-467..MG-480): filters, queue, role settings, review coverage, findings, hand-offs, conflicts, results and stage
-// history, built over the document's durable song workspace and one session chosen in the host. Every view is a read
-// model of durable records (actions stay the person's, through the existing services). A .mgproj file or no song has
-// no durable sessions: the host says so in words and shows no view. Rebuilt when another song is opened.
+// (MG-467..MG-480): catalog, task cards, progress map, filters, queue, role settings, review coverage, findings,
+// hand-offs, conflicts, results and stage history, built over the document's durable song workspace and one session
+// chosen in the host. Every view is a read model of durable records (actions stay the person's, through the existing
+// services). A .mgproj file or no song has
+// no durable sessions: the host says so in words and shows only the role catalog. Rebuilt when another song is opened.
 #include <QPointer>
 #include <QString>
 #include <QStringList>
@@ -30,8 +31,8 @@ public:
 
     // Re-reads the document's workspace and sessions and rebuilds every view.
     void rebuild();
-    // Brings the view with this tab id to the front ("filters", "queue", "settings", "coverage", "findings",
-    // "handoffs", "conflicts", "results", "stages", ...). False when there is no such view (no song workspace).
+    // Brings the view with this tab id to the front ("catalog", "cards", "progress", "filters", "queue", "settings",
+    // "coverage", "findings", "handoffs", "conflicts", "results", "stages"). False when there is no such view.
     bool showView(const QString& id);
     bool selectSession(const QString& sessionId);
     QStringList viewIds() const;

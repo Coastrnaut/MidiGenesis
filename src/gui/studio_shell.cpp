@@ -1,5 +1,6 @@
 #include "studio_shell.h"
 #include "role_views_host.h"
+#include "task_event_strip.h"
 #include "aux_window.h"
 #include "project_header_bar.h"
 #include "context_inspector.h"
@@ -356,6 +357,12 @@ QWidget* StudioShell::buildArrangePage() {
         if (rollEditor_) (void)rollEditor_->setActiveTrack(static_cast<StableId>(id));
     });
     lay->addWidget(arrangeTimeline_, 1);
+    // MG-481: the MG-470 task event strip under the arrangement timeline, on its bar axis and shared selection.
+    taskStrip_ = new TaskEventStrip(w_->document(), arrangeTimeline_, &selection_, page);
+    lay->addWidget(taskStrip_);
+    connect(w_->document(), &StudioDocument::projectOpened, taskStrip_, [this] {
+        if (taskStrip_) taskStrip_->refresh();
+    });
     return page;
 }
 
@@ -831,6 +838,9 @@ void StudioShell::installMenus() {
         w_->showPanel(QStringLiteral("dockRoles"));
         if (roleViews_) (void)roleViews_->showView(QString::fromLatin1(view));
     };
+    connect(shellAction(roles, "actionShowRoleCatalog", tr("C&atalog")), &QAction::triggered, this, [openRoleView] { openRoleView("catalog"); });
+    connect(shellAction(roles, "actionShowRoleTaskCards", tr("Task car&ds")), &QAction::triggered, this, [openRoleView] { openRoleView("cards"); });
+    connect(shellAction(roles, "actionShowProgressMap", tr("&Progress map")), &QAction::triggered, this, [openRoleView] { openRoleView("progress"); });
     connect(shellAction(roles, "actionShowRoleFilters", tr("&Filters")), &QAction::triggered, this, [openRoleView] { openRoleView("filters"); });
     connect(shellAction(roles, "actionShowRoleQueue", tr("&Queue")), &QAction::triggered, this, [openRoleView] { openRoleView("queue"); });
     connect(shellAction(roles, "actionShowRoleSettings", tr("Role &settings")), &QAction::triggered, this, [openRoleView] { openRoleView("settings"); });
