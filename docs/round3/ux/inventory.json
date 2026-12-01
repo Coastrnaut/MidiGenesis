@@ -34,7 +34,8 @@
       "mnemonic": "E",
       "actions": [
         "action:actionUndo",
-        "action:actionRedo"
+        "action:actionRedo",
+        "action:actionRetrySave"
       ]
     },
     {
@@ -227,6 +228,18 @@
       "mnemonic": "R",
       "shortcut": "Ctrl+Y",
       "shortcut_native": "Ctrl+Y",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRetrySave",
+      "menu": "menu:Edit",
+      "text": "Retry save",
+      "objectName": "actionRetrySave",
+      "mnemonic": "V",
+      "shortcut": "",
+      "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -1481,6 +1494,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Export song",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Export song",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::MainWindow"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:FluidSynth library",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -1587,10 +1614,12 @@
       "modal": true,
       "entries": [
         "function:ExportAssistantDialog::askReplace",
+        "function:MainWindow::MainWindow",
         "function:TrackManagerPanel::confirmRemoval"
       ],
       "files": [
         "src/gui/export_assistant_dialog.cpp",
+        "src/gui/mainwindow.cpp",
         "src/gui/track_manager_panel.cpp"
       ],
       "controls": []
@@ -5146,6 +5175,7 @@
       "action:actionExportBundle",
       "action:actionExportProductionMidi",
       "action:actionExportAssistant",
+      "action:actionRetrySave",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -5222,6 +5252,7 @@
       "dialog:QFileDialog:Export evaluation",
       "dialog:QFileDialog:Export into",
       "dialog:QFileDialog:Export preview as MIDI",
+      "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:Save alternative as new song",
@@ -5238,9 +5269,9 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 51,
+    "actions": 52,
     "docks": 16,
     "controls": 216,
-    "dialogs": 27
+    "dialogs": 28
   }
 }
