@@ -40,5 +40,5 @@ T001-T005 first; US1, US2 same file (sequential); US3 after; polish last.
 ## Phase 7: Convergence
 
 - [X] T013 Add a core.next_action scenario where every Foundation task is finished in a collaborative session: next action approve_milestone per Spec Edge Cases (partial)
-- [X] T014 Add a core.next_action scenario with ready tasks while the run is paused: next action blocked, text says the run is not running per Spec Edge Cases (partial)
+- [X] T014 Add a core.next_action scenario with ready tasks while the run is paused: next action is the person's resume step, text says nothing runs (a paused run offers Resume before any blocked state) per Spec Edge Cases (partial)
 - [X] T015 Add a core.next_action scenario with an uncertain task after resume: next action decide_uncertain per FR-003 (partial)
