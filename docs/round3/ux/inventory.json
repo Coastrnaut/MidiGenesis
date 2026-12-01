@@ -65,6 +65,10 @@
       "actions": [
         "action:actionPlay",
         "action:actionStop",
+        "action:actionReturnToStart",
+        "action:actionPreviousBar",
+        "action:actionNextBar",
+        "action:actionAnnouncePosition",
         "action:actionRecordArm",
         "action:actionRecord",
         "action:actionPlayExternal",
@@ -331,6 +335,54 @@
       "mnemonic": "S",
       "shortcut": ".",
       "shortcut_native": ".",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionReturnToStart",
+      "menu": "menu:Transport",
+      "text": "Return to start",
+      "objectName": "actionReturnToStart",
+      "mnemonic": "T",
+      "shortcut": "Ctrl+Home",
+      "shortcut_native": "Ctrl+Home",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionPreviousBar",
+      "menu": "menu:Transport",
+      "text": "Previous bar",
+      "objectName": "actionPreviousBar",
+      "mnemonic": "V",
+      "shortcut": "[",
+      "shortcut_native": "[",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionNextBar",
+      "menu": "menu:Transport",
+      "text": "Next bar",
+      "objectName": "actionNextBar",
+      "mnemonic": "E",
+      "shortcut": "]",
+      "shortcut_native": "]",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionAnnouncePosition",
+      "menu": "menu:Transport",
+      "text": "Announce position",
+      "objectName": "actionAnnouncePosition",
+      "mnemonic": "O",
+      "shortcut": "Ctrl+Shift+Space",
+      "shortcut_native": "Ctrl+Shift+Space",
       "checkable": false,
       "status_tip": "",
       "shows_dock": ""
@@ -4982,6 +5034,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Home",
+      "ids": [
+        "action:actionReturnToStart"
+      ]
+    },
+    {
       "sequence": "Ctrl+N",
       "ids": [
         "action:actionNew"
@@ -5018,6 +5076,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Shift+Space",
+      "ids": [
+        "action:actionAnnouncePosition"
+      ]
+    },
+    {
       "sequence": "Ctrl+Y",
       "ids": [
         "action:actionRedo"
@@ -5045,6 +5109,18 @@
       "sequence": "Space",
       "ids": [
         "action:actionPlay"
+      ]
+    },
+    {
+      "sequence": "[",
+      "ids": [
+        "action:actionPreviousBar"
+      ]
+    },
+    {
+      "sequence": "]",
+      "ids": [
+        "action:actionNextBar"
       ]
     }
   ],
@@ -5145,7 +5221,7 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 47,
+    "actions": 51,
     "docks": 16,
     "controls": 216,
     "dialogs": 26

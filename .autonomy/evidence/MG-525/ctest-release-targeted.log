@@ -1,0 +1,193 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab53d520fac9c533d/build/windows-msvc
+      Start 220: test_production_midi
+      Start  61: cli.midi_export
+      Start 532: governance.quality_gate_negative
+      Start 371: governance.final_reconcile_negative
+      Start 350: governance.round2_audit
+      Start 339: governance.baseline_negative
+      Start 531: governance.quality_gate
+      Start 378: research.round3_negative
+ 1/94 Test #220: test_production_midi .......................   Passed    0.19 sec
+      Start 338: governance.distribution
+ 2/94 Test  #61: cli.midi_export ............................   Passed    0.18 sec
+      Start 379: docs.check
+ 3/94 Test #379: docs.check .................................   Passed   13.20 sec
+      Start 388: ux.capability_map_negative
+ 4/94 Test #378: research.round3_negative ...................   Passed   20.16 sec
+      Start 337: governance.sbom
+ 5/94 Test #338: governance.distribution ....................   Passed   21.46 sec
+      Start 345: governance.architecture
+ 6/94 Test #388: ux.capability_map_negative .................   Passed   15.86 sec
+      Start 346: governance.threat_model_negative
+ 7/94 Test #345: governance.architecture ....................   Passed   14.68 sec
+      Start 348: governance.protocol_negative
+ 8/94 Test #337: governance.sbom ............................   Passed   18.75 sec
+      Start 353: governance.round3_migration
+ 9/94 Test #346: governance.threat_model_negative ...........   Passed   12.03 sec
+      Start 354: governance.round3_migration_negative
+10/94 Test #353: governance.round3_migration ................   Passed    5.37 sec
+      Start 392: ux.wireframes_negative
+11/94 Test #348: governance.protocol_negative ...............   Passed   11.08 sec
+      Start 355: governance.research_register
+12/94 Test #354: governance.round3_migration_negative .......   Passed    6.54 sec
+      Start 344: governance.architecture_negative
+13/94 Test #531: governance.quality_gate ....................   Passed   48.35 sec
+      Start 368: governance.evaluation_protocol_negative
+14/94 Test #392: ux.wireframes_negative .....................   Passed    7.61 sec
+      Start 534: governance.offline_probe_negative
+15/94 Test #355: governance.research_register ...............   Passed    5.26 sec
+      Start 390: ux.glossary_negative
+16/94 Test #339: governance.baseline_negative ...............   Passed   52.80 sec
+      Start 396: ux.trust_language_negative
+17/94 Test #368: governance.evaluation_protocol_negative ....   Passed    4.58 sec
+      Start 370: governance.provider_privacy_negative
+18/94 Test #344: governance.architecture_negative ...........   Passed    5.76 sec
+      Start 380: docs.check_negative
+19/94 Test #534: governance.offline_probe_negative ..........   Passed    4.18 sec
+      Start 359: governance.research_backlog_negative
+20/94 Test #390: ux.glossary_negative .......................   Passed    4.65 sec
+      Start 535: governance.evidence_map_negative
+21/94 Test #396: ux.trust_language_negative .................   Passed    4.73 sec
+      Start 347: governance.threat_model
+22/94 Test #370: governance.provider_privacy_negative .......   Passed    4.60 sec
+      Start 113: test_export
+23/94 Test #380: docs.check_negative ........................   Passed    4.33 sec
+      Start 372: governance.final_reconcile
+24/94 Test #359: governance.research_backlog_negative .......   Passed    3.43 sec
+      Start 357: ux.task_analysis_negative
+25/94 Test #372: governance.final_reconcile .................   Passed    1.95 sec
+      Start 533: governance.offline_probe_selftest
+26/94 Test #535: governance.evidence_map_negative ...........   Passed    2.83 sec
+      Start 341: governance.active_scope_negative
+27/94 Test #113: test_export ................................   Passed    2.56 sec
+      Start 342: governance.active_scope
+28/94 Test #347: governance.threat_model ....................   Passed    3.55 sec
+      Start  80: core.export_assistant_standalone
+29/94 Test #342: governance.active_scope ....................   Passed    0.73 sec
+      Start 343: governance.ci_evidence
+30/94 Test #533: governance.offline_probe_selftest ..........   Passed    1.43 sec
+      Start 291: governance.workspace_sqlite_oracle
+31/94 Test #291: governance.workspace_sqlite_oracle .........   Passed    0.64 sec
+      Start  68: oracle.production_midi_negative
+32/94 Test #341: governance.active_scope_negative ...........   Passed    1.92 sec
+      Start 349: governance.protocol
+33/94 Test  #80: core.export_assistant_standalone ...........   Passed    0.96 sec
+      Start 397: ux.usability_baseline_negative
+34/94 Test #357: ux.task_analysis_negative ..................   Passed    2.79 sec
+      Start 362: governance.workspace_schema_oracle
+35/94 Test #362: governance.workspace_schema_oracle .........   Passed    0.25 sec
+      Start 340: governance.baseline_integrity
+36/94 Test #343: governance.ci_evidence .....................   Passed    1.47 sec
+      Start 536: governance.evidence_map
+37/94 Test #349: governance.protocol ........................   Passed    0.62 sec
+      Start 399: research.review_gate_negative
+38/94 Test #397: ux.usability_baseline_negative .............   Passed    0.64 sec
+      Start 391: ux.wireframes
+39/94 Test #340: governance.baseline_integrity ..............   Passed    0.22 sec
+      Start 363: governance.workspace_envelope_oracle
+40/94 Test #536: governance.evidence_map ....................   Passed    0.18 sec
+      Start 358: governance.research_backlog
+41/94 Test #391: ux.wireframes ..............................   Passed    0.11 sec
+      Start 387: ux.capability_map
+42/94 Test  #68: oracle.production_midi_negative ............   Passed    0.89 sec
+      Start 329: ux.inventory_negative
+43/94 Test #363: governance.workspace_envelope_oracle .......   Passed    0.17 sec
+      Start 389: ux.glossary
+44/94 Test #399: research.review_gate_negative ..............   Passed    0.34 sec
+      Start 395: ux.trust_language
+45/94 Test #358: governance.research_backlog ................   Passed    0.23 sec
+      Start 374: research.round3_mg305
+46/94 Test #387: ux.capability_map ..........................   Passed    0.25 sec
+      Start 364: governance.workspace_access
+47/94 Test #389: ux.glossary ................................   Passed    0.19 sec
+      Start 245: test_transport_state
+48/94 Test #395: ux.trust_language ..........................   Passed    0.19 sec
+      Start 189: test_midi
+49/94 Test #374: research.round3_mg305 ......................   Passed    0.20 sec
+50/94 Test #329: ux.inventory_negative ......................   Passed    0.31 sec
+51/94 Test #245: test_transport_state .......................   Passed    0.07 sec
+      Start 375: research.round3_mg306
+      Start 376: research.round3_mg307
+      Start 351: governance.owner_review
+52/94 Test #189: test_midi ..................................   Passed    0.05 sec
+      Start 352: governance.baseline_report
+53/94 Test #364: governance.workspace_access ................   Passed    0.21 sec
+      Start 377: research.round3_mg308
+54/94 Test #376: research.round3_mg307 ......................   Passed    0.14 sec
+      Start 398: research.review_gate
+55/94 Test #375: research.round3_mg306 ......................   Passed    0.15 sec
+      Start 373: research.round3_mg304
+56/94 Test #351: governance.owner_review ....................   Passed    0.18 sec
+      Start 369: governance.provider_privacy
+57/94 Test #352: governance.baseline_report .................   Passed    0.18 sec
+      Start 367: governance.evaluation_protocol
+58/94 Test #377: research.round3_mg308 ......................   Passed    0.17 sec
+      Start 284: test_transport_service
+59/94 Test #398: research.review_gate .......................   Passed    0.18 sec
+      Start  79: core.midi_output_standalone
+60/94 Test #373: research.round3_mg304 ......................   Passed    0.21 sec
+61/94 Test #369: governance.provider_privacy ................   Passed    0.18 sec
+      Start 415: oracle.production_midi_fixture
+      Start  77: core.midi_live_standalone
+62/94 Test #367: governance.evaluation_protocol .............   Passed    0.22 sec
+      Start 360: governance.workspace_adr
+63/94 Test  #79: core.midi_output_standalone ................   Passed    0.09 sec
+      Start 356: ux.task_analysis
+64/94 Test  #77: core.midi_live_standalone ..................   Passed    0.04 sec
+      Start 283: test_transport_cache
+65/94 Test #284: test_transport_service .....................   Passed    0.26 sec
+      Start 361: governance.workspace_adr_negative
+66/94 Test #415: oracle.production_midi_fixture .............   Passed    0.14 sec
+      Start 365: governance.workspace_access_negative
+67/94 Test #360: governance.workspace_adr ...................   Passed    0.15 sec
+      Start 366: governance.workspace_access_negative_sql
+68/94 Test #356: ux.task_analysis ...........................   Passed    0.15 sec
+      Start  66: cli.midi_export_bad_map
+69/94 Test  #66: cli.midi_export_bad_map ....................   Passed    0.05 sec
+      Start  78: core.midi_recording_standalone
+70/94 Test #365: governance.workspace_access_negative .......   Passed    0.17 sec
+71/94 Test #283: test_transport_cache .......................   Passed    0.22 sec
+      Start  65: cli.midi_export_bad_profile
+      Start  64: cli.midi_export_reserved_lane
+72/94 Test #361: governance.workspace_adr_negative ..........   Passed    0.19 sec
+      Start  63: cli.midi_export_missing_input
+73/94 Test #366: governance.workspace_access_negative_sql ...   Passed    0.13 sec
+74/94 Test  #78: core.midi_recording_standalone .............   Passed    0.05 sec
+      Start  62: cli.midi_export_usage
+75/94 Test  #63: cli.midi_export_missing_input ..............   Passed    0.01 sec
+76/94 Test  #62: cli.midi_export_usage ......................   Passed    0.01 sec
+77/94 Test  #65: cli.midi_export_bad_profile ................   Passed    0.04 sec
+78/94 Test  #64: cli.midi_export_reserved_lane ..............   Passed    0.04 sec
+79/94 Test #350: governance.round2_audit ....................   Passed   79.87 sec
+80/94 Test #532: governance.quality_gate_negative ...........   Passed  116.71 sec
+81/94 Test #371: governance.final_reconcile_negative ........   Passed  124.19 sec
+      Start 331: ux.usability_baseline
+82/94 Test #331: ux.usability_baseline ......................   Passed   73.92 sec
+      Start 336: governance.ledger_validator
+83/94 Test #336: governance.ledger_validator ................   Passed    6.77 sec
+      Start 322: test_studio
+84/94 Test #322: test_studio ................................   Passed   13.55 sec
+      Start 330: ux.inventory_drift
+85/94 Test #330: ux.inventory_drift .........................   Passed    3.00 sec
+      Start 299: test_focus_traversal
+86/94 Test #299: test_focus_traversal .......................   Passed    2.53 sec
+      Start 303: test_key_audition
+87/94 Test #303: test_key_audition ..........................   Passed    1.12 sec
+      Start 292: test_accessible_naming
+88/94 Test #292: test_accessible_naming .....................   Passed    0.92 sec
+      Start 298: test_export_assistant
+89/94 Test #298: test_export_assistant ......................   Passed    0.73 sec
+      Start 305: test_keyboard_action_map
+90/94 Test #305: test_keyboard_action_map ...................   Passed    3.43 sec
+      Start 314: test_midi_recording
+91/94 Test #314: test_midi_recording ........................   Passed    1.79 sec
+      Start 312: test_midi_input
+92/94 Test #312: test_midi_input ............................   Passed    1.54 sec
+      Start 313: test_midi_output
+93/94 Test #313: test_midi_output ...........................   Passed    1.72 sec
+      Start 316: test_playback_accessibility
+94/94 Test #316: test_playback_accessibility ................   Passed    0.86 sec
+
+100% tests passed out of 94
+
+Total Test time (real) = 236.27 sec

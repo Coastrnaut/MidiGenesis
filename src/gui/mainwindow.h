@@ -34,6 +34,7 @@
 #include "midi_recorder.h"
 #include "take_review_dialog.h"
 #include "export_assistant_dialog.h"
+#include "transport_status.h"
 
 #include "midigenesis/workspace/transcripts.h"
 
@@ -117,6 +118,12 @@ public:
     void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
     void togglePlayback();
     void stopPlayback();
+    // MG-525 keyboard transport. The song is loaded paused when it does not hold the transport, so nothing sounds;
+    // a bar step keeps playing when the song was playing. Errors: transport.empty (nothing to play).
+    void returnToStart();
+    Status stepBar(int delta);
+    void announcePosition();
+    TransportStatusLabel* transportStatus() { return transportStatus_; }
 
     void saveLayout();
     bool restoreLayout();
@@ -205,6 +212,8 @@ private:
     MidiRecorder* recorder_ = nullptr;                 // MG-522
     qt::MidiOutputService* midiOutput_ = nullptr;      // MG-523
     ExportAssistantDialog* exportAssistant_ = nullptr;  // MG-524
+    TransportStatusLabel* transportStatus_ = nullptr;   // MG-525
+    Status loadSongPaused();                            // MG-525
     TakeReviewDialog* takeReview_ = nullptr;           // MG-522
     void toggleRecording();                            // MG-522
     ProviderStudio* providerStudio_ = nullptr;  // MG-292

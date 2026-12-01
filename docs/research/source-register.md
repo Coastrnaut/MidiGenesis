@@ -3119,6 +3119,28 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-524: the export assistant is one dialog rather than a multi-page wizard. It lists the items to export, the target folder, and a plan of every file that will be written, and its commit button is labelled 'Export'.
 - Informs: MG-524
 
+**S608** W3C WAI (2023). *Understanding SC 4.1.3: Status Messages (WCAG 2.2)*. w3.org. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-525 research)).
+
+- Claim (Intent; Examples (status message examples)): A status message reports the result of an action, a waiting state, progress or errors without changing the context. It must be programmatically identifiable so that assistive technology can present it without the message taking focus. Progress updates and result counts are typical examples.
+- Limitations / opposing findings: Web guidance; desktop applications apply it by analogy through the platform accessibility API.
+- Provenance / licence: W3C WAI documentation paraphrased; nothing copied.
+- Design hypothesis: Announcing transport changes without moving focus keeps keyboard users in place while still informing them.
+- Alternatives: Moving focus to the transport on play (rejected: changes context); announcing every tick (rejected: too verbose).
+- Test: tests/gui/test_playback_accessibility.cpp
+- Decision: MG-525: the transport status is a named, focus-less status label (role StatusBar). It reports state, position, track and loop to assistive technology through name and description change events, sent on state changes and at most once per second while playing. Updates never move the focus.
+- Informs: MG-525
+
+**S609** The Qt Company (living page). *QAccessible Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qaccessible.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-525 research)).
+
+- Claim (updateAccessibility(); enum Event (NameChanged, DescriptionChanged, Alert); enum Role (StatusBar)): Servers call updateAccessibility to tell clients about changes, and should check isActive first to skip costly notifications. NameChanged and DescriptionChanged events report property changes. StatusBar is a role for status bars.
+- Limitations / opposing findings: The class page does not say how each screen reader announces these events.
+- Provenance / licence: The Qt Company documentation paraphrased; nothing copied.
+- Design hypothesis: Change events tied to real changes let a screen reader report status without chatter.
+- Alternatives: Custom live-region emulation (not available in Qt Widgets).
+- Test: tests/gui/test_playback_accessibility.cpp
+- Decision: MG-525: the status label sends DescriptionChanged with QAccessible::updateAccessibility only when the text has changed, and does not change focus.
+- Informs: MG-525
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3362,6 +3384,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-522 | S605, S601 |
 | MG-523 | S603, S604, S602, S151 |
 | MG-524 | S606, S607 |
+| MG-525 | S608, S609 |
 
 ## Excluded candidates (not counted)
 

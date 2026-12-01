@@ -7432,6 +7432,54 @@
       "informs": [
         "MG-524"
       ]
+    },
+    {
+      "id": "S608",
+      "category": "accessibility",
+      "title": "Understanding SC 4.1.3: Status Messages (WCAG 2.2)",
+      "authors": "W3C WAI",
+      "year": "2023",
+      "venue": "w3.org",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-525 research)",
+      "claim": "A status message reports the result of an action, a waiting state, progress or errors without changing the context. It must be programmatically identifiable so that assistive technology can present it without the message taking focus. Progress updates and result counts are typical examples.",
+      "locator": "Intent; Examples (status message examples)",
+      "limitations": "Web guidance; desktop applications apply it by analogy through the platform accessibility API.",
+      "provenance_license": "W3C WAI documentation paraphrased; nothing copied.",
+      "decision": "MG-525: the transport status is a named, focus-less status label (role StatusBar). It reports state, position, track and loop to assistive technology through name and description change events, sent on state changes and at most once per second while playing. Updates never move the focus.",
+      "design_hypothesis": "Announcing transport changes without moving focus keeps keyboard users in place while still informing them.",
+      "alternatives": "Moving focus to the transport on play (rejected: changes context); announcing every tick (rejected: too verbose).",
+      "test": "tests/gui/test_playback_accessibility.cpp",
+      "informs": [
+        "MG-525"
+      ]
+    },
+    {
+      "id": "S609",
+      "category": "api-spec",
+      "title": "QAccessible Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living page",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qaccessible.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-525 research)",
+      "claim": "Servers call updateAccessibility to tell clients about changes, and should check isActive first to skip costly notifications. NameChanged and DescriptionChanged events report property changes. StatusBar is a role for status bars.",
+      "locator": "updateAccessibility(); enum Event (NameChanged, DescriptionChanged, Alert); enum Role (StatusBar)",
+      "limitations": "The class page does not say how each screen reader announces these events.",
+      "provenance_license": "The Qt Company documentation paraphrased; nothing copied.",
+      "decision": "MG-525: the status label sends DescriptionChanged with QAccessible::updateAccessibility only when the text has changed, and does not change focus.",
+      "design_hypothesis": "Change events tied to real changes let a screen reader report status without chatter.",
+      "alternatives": "Custom live-region emulation (not available in Qt Widgets).",
+      "test": "tests/gui/test_playback_accessibility.cpp",
+      "informs": [
+        "MG-525"
+      ]
     }
   ],
   "feature_map": {
@@ -9094,6 +9142,12 @@
       "sources": [
         "S606",
         "S607"
+      ]
+    },
+    "MG-525": {
+      "sources": [
+        "S608",
+        "S609"
       ]
     }
   },

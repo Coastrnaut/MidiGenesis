@@ -1,0 +1,15 @@
+********* Start testing of TestPlaybackAccessibility *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestPlaybackAccessibility::initTestCase()
+QWARN  : TestPlaybackAccessibility::keyboardTransportMovesByBars() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+PASS   : TestPlaybackAccessibility::keyboardTransportMovesByBars()
+PASS   : TestPlaybackAccessibility::statusIsNamedAndNeverFocused()
+QWARN  : TestPlaybackAccessibility::focusNeverMovesDuringPlayback() This plugin does not support propagateSizeHints()
+PASS   : TestPlaybackAccessibility::focusNeverMovesDuringPlayback()
+PASS   : TestPlaybackAccessibility::announcementsAreThrottled()
+PASS   : TestPlaybackAccessibility::statusNamesAnAuditionOwner()
+PASS   : TestPlaybackAccessibility::announcePositionOnce()
+PASS   : TestPlaybackAccessibility::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 1988ms
+********* Finished testing of TestPlaybackAccessibility *********
