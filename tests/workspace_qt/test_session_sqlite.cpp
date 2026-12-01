@@ -18,7 +18,7 @@ using namespace mg::ws;
 namespace {
 std::string utf8(const QString& s) { return s.toUtf8().toStdString(); }
 std::string fingerprint(const SessionView& v) {
-    std::string s = std::string(sessionModeName(v.record.mode)) + "|" + v.record.branch.str() + "|" + std::string(sessionStageName(v.stage)) + "|" +
+    std::string s = std::string(sessionModeName(v.record.mode)) + "|" + v.record.branch.str() + "|" + std::string(durableSessionStageName(v.stage)) + "|" +
                     std::string(sessionStatusName(v.record.status)) + "|" + v.brief + "|" + std::to_string(v.checkpointSeconds) + "|" +
                     std::to_string(v.maxRevisionRounds) + "|" + std::to_string(v.seed) + "|" + v.graph.toJson().dump();
     for (const auto& t : v.tasks) {
@@ -57,7 +57,7 @@ private slots:
             QVERIFY(wsvc.ok());
             QVERIFY(wsvc.value().createBranch("draft-1", BranchKind::Draft, "main", Actor::user()).ok());
             SessionService svc(*store.value());
-            SessionConfig cfg;
+            DurableSessionConfig cfg;
             cfg.mode = SessionMode::Collaborative;
             cfg.branch = "draft-1";
             cfg.brief = "Slow ballad in D minor with a modulation to F major in the bridge.";
@@ -67,7 +67,7 @@ private slots:
             auto created = svc.create(cfg, planSongDag({{"intro", 1, 4}, {"verse", 5, 12}, {"chorus", 13, 20}}).value(), TaskActor::user());
             QVERIFY2(created.ok(), created.ok() ? "" : created.error().message.c_str());
             sid = created.value().record.id;
-            QVERIFY(svc.setStage(sid, SessionStage::Foundation, TaskActor::systemActor()).ok());
+            QVERIFY(svc.setStage(sid, DurableSessionStage::Foundation, TaskActor::systemActor()).ok());
             for (const char* k : {"form@song", "harmony@song", "motif@song"}) {
                 QVERIFY(move(svc, sid, k, TaskState::Ready, TaskActor::systemActor()).ok());
                 QVERIFY(move(svc, sid, k, TaskState::Running, TaskActor::systemActor()).ok());
@@ -104,7 +104,7 @@ private slots:
             QVERIFY2(loaded.ok(), loaded.ok() ? "" : loaded.error().message.c_str());
             QCOMPARE(fingerprint(loaded.value()), before);  // exact reconstruction, nothing changed by loading
             const auto& v = loaded.value();
-            QCOMPARE(v.stage, SessionStage::Foundation);
+            QCOMPARE(v.stage, DurableSessionStage::Foundation);
             QCOMPARE(v.record.mode, SessionMode::Collaborative);
             QCOMPARE(v.checkpointSeconds, 15);
             QCOMPARE(v.maxRevisionRounds, 3);
@@ -150,7 +150,7 @@ private slots:
         QVERIFY(store.ok());
         QVERIFY(WorkspaceService::create(*store.value(), "Constraints").ok());
         SessionService svc(*store.value());
-        SessionConfig cfg;
+        DurableSessionConfig cfg;
         cfg.mode = SessionMode::Guided;
         cfg.branch = "main";
         const auto sid = svc.create(cfg, planSongDag({{"a", 1, 8}}).value(), TaskActor::user()).value().record.id;

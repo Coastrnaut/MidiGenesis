@@ -1,0 +1,19 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a4ca20fcdc8c3a488/build/windows-msvc
+    Start 324: test_guided_sqlite
+    Start 137: test_guided_mode
+    Start 121: test_critic_guided
+    Start  95: core.guided_mode
+    Start  94: core.collaborative_mode
+    Start 113: test_collaborative_mode
+    Start 323: test_collaborative_sqlite
+1/7 Test  #95: core.guided_mode .................   Passed    0.26 sec
+2/7 Test #121: test_critic_guided ...............   Passed    0.42 sec
+3/7 Test #137: test_guided_mode .................   Passed    0.52 sec
+4/7 Test #324: test_guided_sqlite ...............   Passed    0.55 sec
+5/7 Test  #94: core.collaborative_mode ..........   Passed    0.24 sec
+6/7 Test #113: test_collaborative_mode ..........   Passed    0.39 sec
+7/7 Test #323: test_collaborative_sqlite ........   Passed    0.45 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   1.01 sec

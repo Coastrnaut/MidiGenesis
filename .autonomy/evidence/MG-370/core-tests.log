@@ -1,0 +1,25 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a4ca20fcdc8c3a488/build/windows-msvc-core
+      Start 24: core.orchestration_standalone
+      Start 94: core.collaborative_mode
+      Start 39: core.workspace_receipt_standalone
+      Start 40: core.workspace_intent_standalone
+      Start 97: core.guided_mode
+      Start 95: core.autonomous_mode
+      Start 41: core.workspace_inflight_standalone
+      Start  4: core.orchestration_tasks
+      Start  6: core.orchestration_headers
+      Start 96: core.pause_resume
+ 1/10 Test #97: core.guided_mode .....................   Passed    0.71 sec
+ 2/10 Test #94: core.collaborative_mode ..............   Passed    1.24 sec
+ 3/10 Test #95: core.autonomous_mode .................   Passed    0.54 sec
+ 4/10 Test  #4: core.orchestration_tasks .............   Passed    0.21 sec
+ 5/10 Test #40: core.workspace_intent_standalone .....   Passed    1.00 sec
+ 6/10 Test #39: core.workspace_receipt_standalone ....   Passed    1.10 sec
+ 7/10 Test #41: core.workspace_inflight_standalone ...   Passed    0.43 sec
+ 8/10 Test  #6: core.orchestration_headers ...........   Passed    0.07 sec
+ 9/10 Test #96: core.pause_resume ....................   Passed    0.22 sec
+10/10 Test #24: core.orchestration_standalone ........   Passed   16.37 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =  16.43 sec
