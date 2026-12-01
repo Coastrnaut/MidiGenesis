@@ -8,12 +8,15 @@
 // and gesture code do not change. Not wired into MainWindow (the old single-track roll stays the default editor).
 #include <QObject>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "midigenesis/pianoroll/edit.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/scene.h"
+#include "midigenesis/pianoroll/snap.h"
+#include "midigenesis/timeline/selection.h"
 
 namespace mg::gui {
 
@@ -42,6 +45,19 @@ public:
 
     Status submit(const mg::roll::NoteEdit& edit, const mg::roll::EditScope& scope) override;
 
+    // MG-417 quantize: preview the view's current selection (read-only; shown as an overlay with a summary), then
+    // apply it as ONE edit through submit() (one undo step) or cancel. Errors: pianoroll.empty_selection, the
+    // quantizePreview errors, pianoroll.no_preview (apply without a preview) and the edit errors.
+    Result<mg::roll::QuantizePreview> previewQuantize(const mg::roll::QuantizeOptions& options);
+    Status applyQuantize();
+    void cancelQuantize();
+    bool hasQuantizePreview() const { return preview_.has_value(); }
+
+    // MG-419: one shared selection across views. The roll's note selection is published to `sel` on every change;
+    // notes set there by another view (or the notes of a newly set timeline range) are adopted for the notes the roll
+    // may edit. Adopted selections are not re-published (no feedback loop). nullptr detaches. `sel` must outlive this.
+    void setSharedSelection(mg::tl::SharedSelection* sel);
+
 public slots:
     void confirmScope();  // confirms the CURRENT scope; any later scope change needs a new confirmation
     void refresh();  // rebuild scene from the document, reconcile layers, push scene/layers/scope to the view
@@ -54,6 +70,13 @@ private:
     mg::roll::EditMode mode_ = mg::roll::EditMode::Focus;
     std::vector<StableId> chosen_;
     std::string confirmed_;
+    std::optional<mg::roll::QuantizePreview> preview_;
+    mg::tl::SharedSelection* shared_ = nullptr;
+    std::size_t sharedToken_ = 0;
+    bool publishing_ = false, adopting_ = false;
+    std::string lastRange_;
+    void publishSelection();
+    void adoptShared(const mg::tl::SharedSelection& sel);
 };
 
 }  // namespace mg::gui

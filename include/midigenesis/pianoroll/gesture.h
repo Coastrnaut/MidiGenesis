@@ -10,6 +10,8 @@
 #include "midigenesis/pianoroll/edit.h"
 #include "midigenesis/pianoroll/hittest.h"
 #include "midigenesis/pianoroll/scene.h"
+#include "midigenesis/pianoroll/select.h"
+#include "midigenesis/pianoroll/snap.h"
 #include "midigenesis/pianoroll/viewport.h"
 
 namespace mg::roll {
@@ -34,6 +36,15 @@ struct GestureResult {
     std::string code;     // Kind::Refused: pianoroll.no_edit_scope | ghost_not_editable | note_locked | empty_selection
     std::string message;  // human-readable reason (also for the status line)
     std::vector<PickEntry> picks;  // Kind::Ambiguous
+};
+
+// MG-420 draw tool.
+enum class RollTool : std::uint8_t { Select, Draw };
+struct DrawPreview {
+    bool active = false;
+    StableId trackId = 0;
+    Tick start = 0, duration = 0, minDuration = 0;
+    int pitch = 60, velocity = 100;
 };
 
 struct DragPreview {
@@ -68,6 +79,46 @@ public:
     GestureResult nudge(const Scene& scene, Tick deltaTick, int deltaPitch);
     GestureResult changeVelocity(const Scene& scene, int deltaVelocity);
 
+    // MG-417 grid snapping. With snapping active (snapActive(settings, override)) a drag puts the pressed note's start
+    // (Move) or end (Resize; at least one grid step long) on the grid position nearest to its original value plus the
+    // total pointer displacement; the whole selection moves by the same delta. `map` must outlive the gesture use.
+    void setSnap(const SnapSettings& settings, const TimeMap* map);
+    void setSnapOverride(bool held) { snapOverride_ = held; }  // Alt held: inverts snapping for this gesture
+    const SnapSettings& snapSettings() const { return snap_; }
+    bool snapping() const { return snapMap_ != nullptr && snapActive(snap_, snapOverride_); }
+    // Moves the selection by `steps` grid positions of its anchor (earliest start; ties lowest ID). None when it would
+    // change nothing. Without an active snap the step is one beat (as nudge()).
+    GestureResult nudgeGrid(const Scene& scene, int steps);
+
+    // MG-419 selection tools. Modifiers for the next press: Shift adds (a note click adds without dragging; a lasso adds),
+    // Alt on empty space selects a time range; `additive` (Ctrl) toggles. A press on empty space starts a lasso (a
+    // plain press clears the selection first, as before); release applies it (no change for a drag under the threshold).
+    void setSelectModifiers(bool shift, bool alt) { shift_ = shift; alt_ = alt; }
+    bool marqueeActive() const { return state_ == State::Marquee; }
+    bool marqueeIsRange() const { return marqueeRange_; }
+    PixelRect marqueeRect() const;  // normalised, inclusive of both corner pixels
+    // Keyboard paths (each returns SelectionChanged or None; never an edit).
+    GestureResult stepCursor(const Scene& scene, CursorStep step, bool extend);  // Ctrl(+Shift)+arrows
+    GestureResult toggleCursor(const Scene& scene);                              // Ctrl+Space
+    GestureResult extendCursorTo(const Scene& scene, bool first);                // Ctrl+Shift+Home/End
+    GestureResult clearSelection();                                              // Escape
+    GestureResult selectIds(const Scene& scene, const std::vector<StableId>& ids, SelectMode mode,
+                            IdSelection* report = nullptr);
+    StableId cursor() const { return cursor_; }
+
+    // MG-420 draw tool. In Draw mode a press that does not hit an editable note of the scope starts a new note in the
+    // active track (refused when that track is not in the scope: locked, hidden, not editable, ...); moves preview
+    // the length; release yields exactly one Create edit; cancel (Escape, focus loss, leaving the pitch range) none.
+    void setTool(RollTool t) { cancel(); tool_ = t; }
+    RollTool tool() const { return tool_; }
+    void setActiveTrack(StableId trackId) { activeTrack_ = trackId; }
+    StableId activeTrack() const { return activeTrack_; }
+    int defaultVelocity() const { return defaultVelocity_; }
+    void setDefaultVelocity(int v) { defaultVelocity_ = v < 1 ? 1 : v > 127 ? 127 : v; }
+    const DrawPreview& drawPreview() const { return draw_; }
+    bool drawing() const { return state_ == State::Drawing; }
+    GestureResult createAtCursor(const Scene& scene, const Viewport& vp);  // Ctrl+Enter
+
     // MG-415 overlap pick list. setScope/syncSelection/cancelPick close it; nothing here edits the song.
     bool picking() const { return !picks_.empty(); }
     const std::vector<PickEntry>& pickList() const { return picks_; }
@@ -84,7 +135,7 @@ public:
     const DragPreview& preview() const { return preview_; }
 
 private:
-    enum class State : std::uint8_t { Idle, Pressed, Dragging };
+    enum class State : std::uint8_t { Idle, Pressed, Dragging, Marquee, Drawing };
     State state_ = State::Idle;
     EditScope scope_;
     std::vector<NoteTarget> selection_;
@@ -97,6 +148,21 @@ private:
     std::size_t pickIndex_ = 0;
     bool pickAdditive_ = false;
     std::int64_t pickX_ = 0, pickY_ = 0;
+    bool shift_ = false, alt_ = false;
+    bool marqueeRange_ = false;
+    SelectMode marqueeMode_ = SelectMode::Replace;
+    std::vector<NoteTarget> marqueeBase_;
+    std::int64_t curX_ = 0, curY_ = 0;
+    StableId cursor_ = 0;
+    RollTool tool_ = RollTool::Select;
+    StableId activeTrack_ = 0;
+    int defaultVelocity_ = 100;
+    DrawPreview draw_{};
+    GestureResult startDraw(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y);
+    GestureResult refuseDraw() const;
+    SnapSettings snap_{};
+    const TimeMap* snapMap_ = nullptr;
+    bool snapOverride_ = false;
     void select(NoteTarget t, bool additive);
     NoteEdit makeEdit(EditKind kind) const;
 };

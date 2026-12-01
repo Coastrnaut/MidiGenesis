@@ -2979,6 +2979,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.
 - Informs: MG-331
 
+<<<<<<< HEAD
 ### Round 3 playback sources (MG-517..MG-520)
 
 **S540** European Broadcasting Union (EBU), PLOUD drafting group (2023). *Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 loudness normalization (Tech 3341 v4)*. EBU Tech 3341, Geneva, November 2023. No DOI; <https://tech.ebu.ch/docs/tech/tech3341.pdf>. Accessed 2026-11-30; verification: full text (One read-only fetch of the public PDF on 2026-11-30 (MG-517 research); sections 2.1-2.9 read; the PDF was not committed).
@@ -3028,6 +3029,131 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-519: preview start latency is measured as the time until the first chunk is ready (offline render latency), reported separately from device render latency, which is not measured or claimed.
 - Informs: MG-519
 
+=======
+### Round 3 piano roll navigation sources (MG-416..MG-420)
+
+Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection tools and note creation; feature notes: docs/round3/research/.
+
+**S560** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.1 The MIDI Note Editor Layout and 10.4.2 Previewing Notes*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-416); sections 10.1 and 10.4.2 read.)
+
+- Claim (10.1 The MIDI Note Editor Layout (note ruler, piano ruler, octave range); 10.4.2 Previewing Notes): The vertical axis of the MIDI editor is a note ruler labelled by octave over the range C-2 to C8 that includes a piano keyboard representation (piano ruler); with the Preview switch on, clicking a key of the piano ruler plays that pitch, and notes are heard as they are added, selected or moved.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; the C-2..C8 octave labelling implies a middle-C-as-C3 convention that differs from scientific pitch notation; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A keyboard aligned with the pitch rows, labelled by octave and playable for preview, lets musicians identify and hear pitches before editing; because products label middle C differently, the convention must be visible and switchable.
+- Alternatives: Pitch numbers only (no keyboard); fixed single octave convention; no preview.
+- Test: core.pianoroll_keyboard (labels, layout alignment, audition state machine); core.pianoroll_keyboard_oracle (independent labels); test_layered_roll_keyboard.
+- Decision: The layered roll gets a 128-key keyboard sharing the roll's vertical mapping, labelled with a selectable middle-C convention (C4 default, C3, C5) and playable through a replaceable audition output with a guaranteed note-off.
+- Informs: MG-416
+
+**S561** The Qt Company (2025 (Qt 6 documentation, current)). *QKeyEvent Class (Qt 6): isAutoRepeat*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qkeyevent.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-416).)
+
+- Claim (Member Function Documentation: QKeyEvent::isAutoRepeat(); constructor autorep argument; Detailed Description): Key events go to the widget with keyboard focus when keys are pressed or released; isAutoRepeat() reports whether an event comes from an auto-repeating key rather than the initial press, and may be indeterminate for compressed events.
+- Method: Official API reference documentation.
+- Limitations / opposing findings: API documentation; does not state whether auto-repeat also produces release events on every platform, so the design must tolerate repeated press/release pairs.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Ignoring auto-repeated presses (and their paired releases) of the audition key prevents retriggering, so holding Space produces exactly one note-on and one note-off.
+- Alternatives: Retrigger on every repeat (audible stutter, many note-ons); timer-based debouncing (latency, timing dependent).
+- Test: test_layered_roll_keyboard (auto-repeated Space press/release sends nothing extra).
+- Decision: Space press with isAutoRepeat() false starts audition; auto-repeated press and release events are ignored; the non-repeat release stops it.
+- Informs: MG-416
+
+**S562** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: 6.10 Using the Editing Grid; Editing MIDI 10.2.1 Grid Snapping, 10.5.5 Changing Note Length, 10.5.11 Quantizing Notes*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (Read-only fetches of the Arrangement View (6.10) and Editing MIDI (10.2.1, 10.5.5, 10.5.11; https://www.ableton.com/en/manual/editing-midi/) chapters on 2026-11-30 (MG-417).)
+
+- Claim (6.10 Using the Editing Grid; 10.2.1 Grid Snapping; 10.5.5 Changing Note Length; 10.5.11 Quantizing Notes): The editing grid is zoom-adaptive or fixed; shortcuts narrow or widen it (doubling or halving line density) and toggle triplet mode and snapping; holding a modifier while editing bypasses snapping (or enables it temporarily when the grid is off); edits move freely up to the first grid line and then snap, keeping the note's original offset from the grid; note lengths snap the same way; quantizing chooses a grid value, whether starts and/or ends snap and an amount that moves notes only part of the way.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; offset-keeping magnet snapping is a design alternative this feature does not adopt (absolute snapping is used for exactness and predictability); no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Musicians expect a selectable grid value with triplets, a snapping toggle, a temporary per-gesture override modifier and a quantize with start/end/strength options; showing the effect before applying it prevents surprises.
+- Alternatives: Magnet snapping that keeps the offset; zoom-adaptive grid only; quantize applied immediately without preview.
+- Test: core.pianoroll_snap (exact positions, idempotent snapping, drift, override, quantize preview and edit); test_layered_roll_snap (Alt override, snapped drag, quantize preview then apply as one undo step).
+- Decision: The roll offers bar, beat and note-value grids (1/1..1/64, dotted, tuplets) per bar of the variable meter; snapping is absolute to the nearest exact grid position, toggled globally and inverted by Alt for one gesture; quantize shows a read-only preview (count and overlay) before one undoable edit.
+- Informs: MG-417
+
+**S563** Fender Musical Instruments Corporation (2025 (online manual, current)). *Fender Studio Pro Manual: The Grid (Quantize Panel, Rhythmic Values, Swing, Quantize Note Starts/Ends)*. Fender Studio Pro reference manual (official). No DOI; <https://fenderstudiopromanual.fender.com/en/Content/Editing_Topics/The_Grid.htm>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual page on 2026-11-30 (MG-417).)
+
+- Claim (The Grid; Quantize Panel; Rhythmic Values; Quantize Note Starts; Quantize Note Ends; Quantize Range): In bar timebase the grid follows the quantize value, from whole notes to 64th notes, with straight, triplet (3 in the space of 2), quintuplet (5 in the space of 4) and septuplet (7 in the space of 8) groupings; quantize strength for note starts defaults to 100 percent (fully onto the grid) and lower values move notes partway; a separate end strength lengthens or shortens notes; a range limits which notes are quantized.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; swing and range are not adopted in this feature; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: General tuplet grids (n in the space of m) and separate start/end quantize with a strength percentage cover common editing needs; exact integer positions require computing each tuplet position from its index rather than by repeated addition.
+- Alternatives: Triplets only; float-based positions; strength fixed at 100 percent.
+- Test: core.pianoroll_snap (5:4 and 7:8 tuplets, 7:4 with non-integer steps, strength rounding, start/end options).
+- Decision: Grid divisions accept any tuplet n:m with 1..15 and dotted values; quantize options are starts, ends and strength 1..100 percent (rounded toward the grid).
+- Informs: MG-417
+
+**S564** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.2 Zooming and Navigating in the MIDI Note Editor*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-418); section 10.2 read.)
+
+- Claim (10.2 Zooming and Navigating in the MIDI Note Editor): Dragging in the time ruler zooms and scrolls; Ctrl (Win) with the scroll wheel changes time zoom and Alt (Win) with the wheel changes key-track height; scrolling over the note ruler changes the visible octaves; double-clicking a ruler zooms to the selection (or to the clip's notes when nothing is selected); Page Up/Down scrolls an octave, +/- zoom around the time selection, Z zooms to the selection and X zooms out to the whole clip.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; the anchor point of wheel zoom is not stated; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Familiar wheel modifiers (Ctrl: time zoom, Alt: row height) plus keyboard zoom and fit commands make navigation transferable from common DAWs; anchoring zoom at the pointer keeps the musician's target in place.
+- Alternatives: Zoom buttons only; zoom around the view centre; Ctrl+wheel for vertical zoom.
+- Test: core.pianoroll_navigation (anchored zoom invariants, pan round trips, wheel accumulation, fits); test_layered_roll_navigation at several display scale factors.
+- Decision: Wheel: plain scrolls vertically, Shift horizontally, Ctrl zooms time at the pointer, Alt zooms rows at the pointer; keys: Ctrl+=/- time zoom, Ctrl+Shift+=/- row zoom, Z fit selection, X fit song, Page Up/Down one octave.
+- Informs: MG-418
+
+**S565** The Qt Company (2025 (Qt 6 documentation, current)). *QWheelEvent Class (Qt 6): angleDelta, pixelDelta, position*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qwheelevent.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-418).)
+
+- Claim (Property Documentation: angleDelta, pixelDelta; Member Function Documentation: angleDelta(), position()): angleDelta reports wheel rotation in eighths of a degree, with most mice stepping 15 degrees (120 units); finer-resolution wheels send smaller deltas, which an application can accumulate until a full step or apply proportionally; pixelDelta is only provided on some platforms and is unreliable on X11; position reports the cursor position within the window at the time of the event.
+- Method: Official API reference documentation.
+- Limitations / opposing findings: API documentation; it does not prescribe zoom or scroll amounts; pixelDelta is not used here because Windows wheels report angle deltas.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Accumulating angle deltas (zoom steps per full 120 units, scroll proportional with remainders kept) gives the same result for notched and high-resolution wheels.
+- Alternatives: Act on every event (fast drift on high-resolution wheels); use pixelDelta (not available on Windows mice).
+- Test: core.pianoroll_navigation (8 x 15 units equals 1 x 120 units for every action).
+- Decision: WheelNavigator accumulates angleDelta per action; zoom moves one ladder step per 120 units; scrolling moves 3 rows (vertical) or 48 logical pixels (horizontal) per 120 units with remainders kept.
+- Informs: MG-418
+
+**S566** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.5.2 Selecting Notes and Timespan*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-419); section 10.5.2 read.)
+
+- Claim (10.5.2 Selecting Notes and Timespan): Clicking a note selects it; dragging over notes or an empty area selects the notes inside the dragged area or timespan; Shift adds notes and Shift-click on a selected note removes it; Shift-clicking a key of the piano ruler selects all notes of that key; with the keyboard, Ctrl with Up/Down selects the nearest note and adding Shift extends the selection, Ctrl+A selects all and Escape deselects; Shift with Left/Right selects a timespan.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; it uses Shift for both adding and removing, unlike the Windows Ctrl toggle convention adopted here; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Rectangle (marquee) and timespan selection, key-row selection, keyboard note stepping with extend, select all and Escape to clear cover the common selection tasks with mouse and keyboard equivalents.
+- Alternatives: Click-only selection; free-form lasso polygon only.
+- Test: core.pianoroll_selection (rectangle/range/key-row selection, modifiers, keyboard stepping, clear; mouse-keyboard equivalence); test_layered_roll_selection.
+- Decision: Selection tools: rectangle drag on empty space, time range (Alt drag) and pitch-row selection, Shift extend / Ctrl toggle, Ctrl+Up/Down/Left/Right nearest-note stepping (Shift extends), Ctrl+A, Escape clears; all restricted to the edit scope.
+- Informs: MG-419
+
+**S567** Microsoft (2025 (page updated 2025-03-11; Windows 7 era guidance)). *Windows Desktop Design Guidelines: List Views (Usage patterns; Multiple-selection lists)*. Microsoft Learn, Win32 UX guide. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-list-views>. Accessed 2026-11-30; verification: official page (Read-only fetch of the guideline page on 2026-11-30 (MG-419).)
+
+- Claim (Usage patterns (extended selection mode); Guidelines: Multiple-selection lists): Extended selection lets users extend a selection by dragging, with Shift+click for contiguous ranges and Ctrl+click for non-adjacent items; the guide recommends displaying the number of selected items (or a more meaningful selection metric), which both gives feedback and shows that multiple selection is supported; it also warns that a standard multiple selection is easy to clear by accident.
+- Method: Platform design guidelines (expert guidance).
+- Limitations / opposing findings: Written for Windows 7 list controls and not updated since; guidance for lists applied by analogy to a piano roll; not usability evidence for music editors.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Following the Windows modifier convention (Shift extends, Ctrl toggles) and always showing the selection count (notes and tracks) makes multi-note selection predictable and visible.
+- Alternatives: Shift toggles (some DAWs); selection count only in a status bar on demand.
+- Test: core.pianoroll_selection (Shift extends, Ctrl toggles, selection summary text); test_layered_roll_selection (visible count updates for mouse and keyboard paths).
+- Decision: Shift extends (adds the rectangle or range), Ctrl toggles; the roll always shows 'N notes selected in M tracks' (accessible description and status), and clearing requires an explicit Escape or click on empty space.
+- Informs: MG-419
+
+**S568** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.4.1 Draw Mode*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-420); section 10.4.1 read.)
+
+- Claim (10.4.1 Draw Mode): Draw Mode is toggled with a key (B) or a button; in Draw Mode clicking and dragging in the note editor adds notes and clicking an existing note deletes it; a modifier switches between free melodic drawing and pitch-locked drawing.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; the default length and velocity of new notes are not stated; deleting by clicking in draw mode is not adopted here (deletion stays an explicit command); no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A dedicated, visibly indicated draw mode with a keyboard toggle separates note creation from selection, so a click on empty space in normal mode never creates notes by accident.
+- Alternatives: Double-click to create in selection mode; a draw modifier key held during clicks.
+- Test: core.pianoroll_create (draw gesture produces one Create edit on release, none on cancel, refused on locked/hidden/inactive tracks); test_layered_roll_create.
+- Decision: The roll has a Draw tool toggled by B (and a setter), shown in the mode text; in Draw mode a press on empty space of the active track's lane starts a note, dragging sets its length on the grid, release submits one Create edit through the EditSink; Escape cancels.
+- Informs: MG-420
+
+**S569** Apple Inc. (2016 (Logic Pro X 10.2.1 help, still published)). *Logic Pro X User Guide: Add notes in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa904cb3a.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-420).)
+
+- Claim (Page 'Add notes in the Piano Roll Editor' (Pencil tool; default note values; setting length by dragging)): Clicking with the Pencil tool places a note whose start follows the snap setting (a modifier places it at the exact click position); a new note takes the length, velocity and channel of the last created or edited note, with project defaults of 240 ticks, velocity 80 and channel 1; dragging after the click sets the length while a help tag shows it.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Older (10.2.1) help page of one commercial DAW; current pages may differ; not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: New notes that start on the snapped grid position, default to the current grid length and the last used velocity, and can be lengthened by dragging, reduce corrections after drawing.
+- Alternatives: Fixed length and velocity; free (unsnapped) placement by default.
+- Test: core.pianoroll_create (snapped start, grid-length default, drag length, last-used velocity, override modifier places exactly).
+- Decision: Default length = one grid step of the current division at the start position (snap on) or one beat (snap off); default velocity = the last velocity the musician set or used on the active track's notes (falls back to 100); Alt places and sizes without snapping.
+- Informs: MG-420
+>>>>>>> worktree-agent-ac7c9ba5d07f9f204
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -3215,6 +3341,11 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-311 | S387, S388, S382 |
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S327, S310, S396, S397, S398 |
+| MG-416 | S560, S561 |
+| MG-417 | S562, S563 |
+| MG-418 | S564, S565 |
+| MG-419 | S566, S567 |
+| MG-420 | S568, S569 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

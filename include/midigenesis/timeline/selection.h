@@ -39,6 +39,11 @@ public:
     bool setRange(RangeScope r);
     bool clearRange();
 
+    // MG-419: selected note IDs shared by every view (sorted unique; view state). Equal sets are no-ops.
+    const std::vector<StableId>& notes() const { return notes_; }
+    bool setNotes(std::vector<StableId> ids);
+    bool clearNotes();
+
 protected:
     void changed();  // increments the serial and notifies
 
@@ -46,6 +51,7 @@ private:
     std::vector<StableId> tracks_;
     StableId active_ = 0;
     std::optional<RangeScope> range_;
+    std::vector<StableId> notes_;
     std::uint64_t serial_ = 0;
     std::size_t nextToken_ = 1;
     std::map<std::size_t, Listener> listeners_;
