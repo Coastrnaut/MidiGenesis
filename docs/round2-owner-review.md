@@ -29,10 +29,9 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-302 | native actual GUI screenshot inventory | pending | not started |
 | MG-314 | native measured task baseline | pending | not started |
 | MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | owner action: optional real hardware power-cut run; simulated process-kill tests pass |
-| MG-375 | approved real Claude/Qwen full-song run | pending | owner action: approve budget for the real Claude/Qwen plan-only vs tool-use comparison run |
+| MG-375 | approved real Claude/Qwen full-song run | pending | Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-resume evidence in .autonomy/evidence/MG-494/real-notes.md |
 | MG-429 | native GPU and remote desktop evidence | pending | owner action: run the hardware GPU and remote-desktop checks; software llvmpipe and raster parity pass |
 | MG-431 | native visual/interaction smoke | pending | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
-| MG-496 | approved real Claude/Qwen smoke if needed | pending | owner action: approve consent and spend for one real Claude or LM Studio Qwen smoke run through the MG-181 smoke tool |
 | MG-521 | actual MIDI input device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
 | MG-523 | actual MIDI output device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
 | MG-526 | actual speaker/DAW validation as available | pending | Actual offline renderer evidence recorded; speaker listening, DAW import and hardware device loss are owner-pending. |
@@ -199,4 +198,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-542 (Performance baseline): divergence: independent of MG-539..541 (accessibility features in an agent branch, disjoint files): MG-542 measures performance only and uses none of their code
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 
-Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 151 recorded decision(s).
+Totals: 2 blocked feature(s), 27 real-validation sub-gate(s) awaiting the owner, 151 recorded decision(s).

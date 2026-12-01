@@ -38171,8 +38171,14 @@
       "real_validation": {
         "state": "pending",
         "scope": "approved real Claude/Qwen full-song run",
-        "evidence": [],
-        "note": "owner action: approve budget for the real Claude/Qwen plan-only vs tool-use comparison run"
+        "evidence": [
+          {
+            "kind": "real-model",
+            "path": ".autonomy/evidence/MG-375/real-notes.md",
+            "sha256": "af369df22c23ee047078b81fa37000688a415b19ef72db9055bb4ecd568c8219"
+          }
+        ],
+        "note": "Reduced real comparison (7 of 140 windows) on qwen/qwen3.8-27b and claude-opus-5-5 x2, measured only (Claude 0 tool calls, Qwen 13 tool calls); full 140-window run not done (about 84 s per Qwen request, about 4 h per variant); 1.337204 USD; total real spend 1.446825 of 10 USD; MG-494 real crash-resume evidence in .autonomy/evidence/MG-494/real-notes.md"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
     },
@@ -48332,10 +48338,16 @@
       "divergence": null,
       "notes": [],
       "real_validation": {
-        "state": "pending",
+        "state": "pass",
         "scope": "approved real Claude/Qwen smoke if needed",
-        "evidence": [],
-        "note": "owner action: approve consent and spend for one real Claude or LM Studio Qwen smoke run through the MG-181 smoke tool"
+        "evidence": [
+          {
+            "kind": "real-model",
+            "path": ".autonomy/evidence/MG-496/real-notes.md",
+            "sha256": "7e66922e106f6bb0294f7504d116fe0afb1e20ef068a3c492030d109ec55e4ec"
+          }
+        ],
+        "note": "Owner 2026-12-01 'Qwen + capped Claude': provider_smoke on qwen/qwen3.8-27b (accepted first request) and claude-opus-5-5 (accepted after one repair, req_011ChbHX8fm59whX5jmudNH1 / req_011ChbHXZ7RnYktCTreyUCW1), both validated and replayed; 0.040988 USD"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
     },
@@ -53205,7 +53217,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-01T17:47:03+00:00",
+  "updated_utc": "2026-12-01T17:52:12+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
