@@ -28,10 +28,16 @@ public:
     bool showStoredPlan();     // false when there is no workspace or no plan (the card says so)
     bool previewFromBrief();   // false when the brief cannot be planned (the card says why)
     void setAdvancedVisible(bool visible);
+    // MG-466 follow-up ("Edit plan"): emits editPlanRequested with composer::planDraftFromCard of the shown card and the
+    // brief panel's brief (when not empty); false when no card is shown. Writes nothing.
+    bool editPlan();
     QString cardText() const;
     QString advancedText() const;
     QString sourceText() const;
     const std::optional<composer::PlanCard>& card() const { return card_; }
+
+signals:
+    void editPlanRequested(const mg::orch::PlanDraft& draft);
 
 private:
     void showCard();
@@ -44,6 +50,7 @@ private:
     QPlainTextEdit* mgl_ = nullptr;
     QPushButton* stored_ = nullptr;
     QPushButton* preview_ = nullptr;
+    QPushButton* edit_ = nullptr;
     std::optional<composer::PlanCard> card_;
 };
 

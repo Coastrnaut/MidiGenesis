@@ -163,8 +163,16 @@ std::string projectText(const Composition& c) {
 
 Status saveProject(const std::string& path, const Composition& c) { return writeTextAtomic(path, projectText(c)); }
 
+Json::Limits projectJsonLimits() {
+    Json::Limits lim;
+    lim.maxBytes = kMaxProjectFileBytes;
+    lim.maxDepth = 128;
+    lim.maxElements = kMaxProjectJsonElements;
+    return lim;
+}
+
 Result<Composition> loadProject(const std::string& path) {
-    auto text = readText(path);
+    auto text = readText(path, kMaxProjectFileBytes);
     if (!text) return text.error();
     const std::string& s = text.value();
     auto nl = s.find('\n');
@@ -179,7 +187,7 @@ Result<Composition> loadProject(const std::string& path) {
     if (!body.empty() && body.back() == '\n') body.pop_back();
     if (sha256Hex(body) != header.value()["contentSha256"].asString())
         return Result<Composition>::fail("project.hash_mismatch", "project content hash mismatch (corrupted or truncated)");
-    auto j = Json::parse(body);
+    auto j = Json::parse(body, projectJsonLimits());
     if (!j) return j.error();
     return compositionFromJson(j.value());
 }

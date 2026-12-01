@@ -1,6 +1,8 @@
 // Approval inbox (MG-454). See include/midigenesis/orchestration/approval_inbox.h.
 #include "midigenesis/orchestration/approval_inbox.h"
 
+#include "midigenesis/orchestration/run_policy.h"
+
 #include <algorithm>
 #include <chrono>
 #include <map>
@@ -284,6 +286,39 @@ Result<ModeDecision> ApprovalInboxActions::decide(const InboxItem& item, Decisio
         }
     }
     return fail("orch.inbox.choice", "unknown item");
+}
+
+Result<InboxStaging> ApprovalInboxActions::stageResult(const ws::SessionId& session, std::string_view candidateRecordHash) {
+    RunPolicyService policy(*song_, *sessions_, *ids_, clock_);
+    auto loaded = loadCandidate(*song_, candidateRecordHash);
+    if (!loaded.ok()) return loaded.error();
+    // The version is read before staging: staging may finish the task, and the kept version is the one it worked under.
+    auto eff = policy.effectiveFor(loaded.value().record.task);
+    if (!eff.ok()) return eff.error();
+    auto staged = policy.stage(session, candidateRecordHash);
+    if (!staged.ok()) return staged.error();
+    InboxStaging out;
+    out.staging = staged.value();
+    out.policyVersion = eff.value().version;
+    switch (eff.value().policy.mode) {
+        case ws::SessionMode::Guided: out.mode = "guided"; break;
+        case ws::SessionMode::Collaborative: out.mode = "collaborative"; break;
+        case ws::SessionMode::Autonomous: out.mode = "autonomous"; break;
+    }
+    auto inbox = buildApprovalInbox(*song_, *sessions_);
+    if (!inbox.ok()) return inbox.error();
+    for (const auto& i : inbox.value().items)
+        if (i.kind == InboxItemKind::Patch && i.session == session && i.candidate == candidateRecordHash) out.waiting = true;
+    return out;
+}
+
+std::string InboxStaging::text() const {
+    std::string t = staging.outcome == StagingOutcome::Held ? "held for review" : "staged on the session draft";
+    t += " under run policy version " + std::to_string(policyVersion);
+    if (!mode.empty()) t += " (" + mode + ")";
+    if (staging.outcome == StagingOutcome::Held && !staging.cause.empty()) t += ", cause " + staging.cause;
+    t += waiting ? ": waits in the inbox" : ": not waiting in the inbox";
+    return t;
 }
 
 // ---------------- compare ----------------

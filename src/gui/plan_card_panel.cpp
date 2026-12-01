@@ -49,18 +49,37 @@ PlanCardPanel::PlanCardPanel(StudioDocument* doc, BriefPanel* brief, QWidget* pa
     preview_->setObjectName(QStringLiteral("planCardPreview"));
     preview_->setAccessibleName(tr("Preview plan from brief"));
     preview_->setAccessibleDescription(tr("Plans offline from the brief; nothing is saved or sent"));
+    // MG-466 follow-up: opens the MG-452 plan editor on the same plan (an unsaved draft; nothing is written here).
+    edit_ = new QPushButton(tr("Edit plan"), this);
+    edit_->setObjectName(QStringLiteral("planCardEdit"));
+    edit_->setAccessibleName(tr("Edit plan"));
+    edit_->setAccessibleDescription(tr("Opens this plan in the plan editor as an unsaved draft"));
     row->addWidget(stored_);
     row->addWidget(preview_);
+    row->addWidget(edit_);
     root->addLayout(row);
     exposeLabelTextTree(this);
     connect(advanced_, &QCheckBox::toggled, this, [this](bool on) { setAdvancedVisible(on); });
     connect(stored_, &QPushButton::clicked, this, [this] { showStoredPlan(); });
     connect(preview_, &QPushButton::clicked, this, [this] { previewFromBrief(); });
+    connect(edit_, &QPushButton::clicked, this, [this] { editPlan(); });
     preview_->setEnabled(brief_ != nullptr);
     showStoredPlan();
 }
 
+bool PlanCardPanel::editPlan() {
+    if (!card_) return false;
+    std::optional<composer::SongBrief> brief;
+    if (brief_) {
+        const composer::SongBrief b = brief_->brief();
+        if (!composer::briefIsEmpty(b)) brief = b;
+    }
+    emit editPlanRequested(composer::planDraftFromCard(*card_, brief));
+    return true;
+}
+
 void PlanCardPanel::showCard() {
+    if (edit_) edit_->setEnabled(card_.has_value());
     if (!card_) {
         text_->clear();
         mgl_->clear();

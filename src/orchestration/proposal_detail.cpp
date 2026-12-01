@@ -9,6 +9,7 @@
 
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/provider_audit.h"
 
 namespace mg::orch {
 
@@ -151,6 +152,47 @@ Result<std::optional<CandidateRationale>> candidateRationale(ws::WorkspaceServic
     auto rd = song.store().read();
     if (!rd.ok()) return rd.error();
     return findRationale(*rd.value(), loaded.value().record.task.str(), std::string(candidateRecordHash));
+}
+
+namespace {
+// Domain refusals are reported on the trace; storage and service failures stop the caller.
+bool isRefusal(const std::string& code) {
+    return code.rfind("orch.rationale.", 0) == 0 || code == "ws.audit.entry" || code == "ws.audit.linked" || code == "ws.audit.hash" ||
+           code == "ws.audit.result" || code == "ws.audit.candidate" || code == "ws.audit.revision";
+}
+}  // namespace
+
+Result<ProviderResultTrace> traceStoredResult(ws::WorkspaceService& song, ws::IdGenerator& ids, const StoredCandidate& stored,
+                                              const IngestResult& result, RationaleSource source, std::optional<std::int64_t> auditSeq,
+                                              ws::UtcTime at) {
+    ProviderResultTrace t;
+    if (!result.summary.empty() || !result.findings.empty()) {
+        CandidateRationale r;
+        r.candidate = stored.recordHash;
+        r.source = source;
+        r.summary = result.summary;
+        r.findings = result.findings;
+        auto rec = recordCandidateRationale(song, ids, r, at);
+        if (rec.ok()) t.rationale = rec.value();
+        else if (isRefusal(rec.error().code)) t.notes.push_back("rationale not recorded: " + rec.error().code + " " + rec.error().message);
+        else return rec.error();
+    }
+    if (auditSeq) {
+        if (song.readOnly()) return Result<ProviderResultTrace>::fail("ws.service.read_only", "the workspace is read-only; the audit row is not linked");
+        ws::ResultLink link;
+        link.resultHash = stored.recordHash;
+        link.revision = stored.record.candidateRevision;
+        auto s = ws::ProviderAuditLog(song.store()).link(*auditSeq, link);
+        if (s.ok()) {
+            t.auditLinked = true;
+            t.auditSeq = auditSeq;
+        } else if (isRefusal(s.error().code)) {
+            t.notes.push_back("audit row " + std::to_string(*auditSeq) + " not linked: " + s.error().code + " " + s.error().message);
+        } else {
+            return s.error();
+        }
+    }
+    return t;
 }
 
 std::string MetricRow::text() const {

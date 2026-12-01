@@ -6,10 +6,21 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 
 namespace mg {
+
+// Project import bounds (MG-551 follow-up, 2026-12-01). The general Json::Limits default (64 MiB, 10,000,000 elements)
+// refused a 1,000,000-note project (~9,000,000 elements, over 64 MiB of indented text). The project reader has its own
+// hard bounds instead: the file and its JSON text at most 256 MiB, nesting at most 128, at most 12,000,000 elements
+// (a 1,000,000-note song with headroom; worst-case parse memory stays bounded). Larger songs use the workspace or
+// the portable archive. Every other JSON reader keeps the general default.
+inline constexpr std::size_t kMaxProjectFileBytes = 256u * 1024u * 1024u;
+inline constexpr std::size_t kMaxProjectJsonElements = 12'000'000u;
+// The JSON bounds of a project body: kMaxProjectFileBytes, depth 128, kMaxProjectJsonElements.
+Json::Limits projectJsonLimits();
 
 // Project file = canonical composition JSON wrapped with a format header and content hash.
 Status saveProject(const std::string& path, const Composition& c);
