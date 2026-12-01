@@ -25,19 +25,30 @@ std::string replaced(std::string s, const std::string& from, const std::string& 
 }
 
 int checkShippedSchema() {
+    // MG-340: migrations 1 (initial) and 5 (request_journal); 2..4 are the provider-budget migrations of another
+    // branch and are merged in order by the lead. Versions strictly increase; the last one equals kSchemaVersion.
     const auto& ms = migrations();
-    CHECK(ms.size() == 1 && ms[0].version == 1 && ms[0].name == "initial");
-    const std::string ddl(ms[0].sql);
-    CHECK(ddl.rfind("-- MidiGenesis workspace schema", 0) == 0);
-    CHECK(ddl.find('\r') == std::string::npos);  // LF-normalised before hashing
-    CHECK(mg::sha256Hex(ddl) == ms[0].sha256);
-    CHECK(ddl.find("PRAGMA application_id = " + std::to_string(kApplicationId) + ";") != std::string::npos);
-    CHECK(ddl.find("PRAGMA user_version = " + std::to_string(kSchemaVersion) + ";") != std::string::npos);
-    const auto issues = validateSchema(ddl);
+    CHECK(ms.size() >= 2 && ms.front().version == 1 && ms.front().name == "initial");
+    CHECK(ms.back().version == kSchemaVersion && kSchemaVersion >= 5);
+    bool has5 = false;
+    std::string ddl;
+    for (std::size_t i = 0; i < ms.size(); ++i) {
+        if (i > 0) CHECK(ms[i].version > ms[i - 1].version);
+        const std::string text(ms[i].sql);
+        CHECK(text.rfind("-- MidiGenesis workspace schema", 0) == 0);
+        CHECK(text.find('\r') == std::string::npos);  // LF-normalised before hashing
+        CHECK(mg::sha256Hex(text) == ms[i].sha256);
+        CHECK(text.find("PRAGMA user_version = " + std::to_string(ms[i].version) + ";") != std::string::npos);
+        if (ms[i].version == 5) has5 = ms[i].name == "request_journal" && text.find("CREATE TABLE request_journal") != std::string::npos;
+        ddl += text + "\n";
+    }
+    CHECK(has5);
+    CHECK(std::string(ms.front().sql).find("PRAGMA application_id = " + std::to_string(kApplicationId) + ";") != std::string::npos);
+    const auto issues = validateSchema(ddl);  // the cumulative schema
     for (const auto& i : issues) std::fprintf(stderr, "issue %s: %s\n", i.code.c_str(), i.message.c_str());
     CHECK(issues.empty());
     const auto info = parseSchema(ddl);
-    CHECK(info.tables.size() == requiredTables().size());
+    CHECK(info.tables.size() >= requiredTables().size() + 1);  // + request_journal (MG-340)
     std::size_t fks = 0, cols = 0;
     for (const auto& t : info.tables) {
         CHECK(t.strict);
@@ -81,10 +92,13 @@ int checkNegativeDdl() {
 
 int checkMigrationPlanning() {
     auto from0 = planMigrations(0);
-    CHECK(from0.ok() && from0->size() == 1 && from0->front().version == 1);
+    CHECK(from0.ok() && from0->size() == migrations().size() && from0->front().version == 1);
     auto from1 = planMigrations(1);
-    CHECK(from1.ok() && from1->empty());
-    CHECK(planMigrations(2).error().code == "ws.schema.newer");
+    CHECK(from1.ok() && !from1->empty() && from1->back().version == kSchemaVersion);
+    for (const auto& m : from1.value()) CHECK(m.version > 1);
+    auto fromTop = planMigrations(kSchemaVersion);
+    CHECK(fromTop.ok() && fromTop->empty());
+    CHECK(planMigrations(kSchemaVersion + 1).error().code == "ws.schema.newer");
     CHECK(planMigrations(-1).error().code == "ws.schema.version");
     CHECK(std::string(kMinSqliteVersion) == "3.37.0");
     return 0;

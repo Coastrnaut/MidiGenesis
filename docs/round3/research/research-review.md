@@ -174,6 +174,7 @@ them to be non-empty.
 | S553 | How SQLite Is Tested | official page | 2026-11-30 | MG-338, MG-339 |
 | S554 | TerminateProcess function (processthreadsapi.h) | official page | 2026-11-30 | MG-339, MG-340 |
 | S555 | QProcess Class (Qt 6) | official page | 2026-11-30 | MG-339, MG-340 |
+| S556 | The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempo... | official page | 2026-11-30 | MG-340, MG-341 |
 
 ## URL equivalences
 

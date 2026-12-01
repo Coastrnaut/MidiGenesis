@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/durability.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/store.h"
@@ -55,6 +56,42 @@ struct AvailableProposal {
     std::string envelopeHash;
 };
 
+// MG-340: write-ahead request intent.
+struct IntentInput {
+    TaskId task;
+    std::int64_t reserveMicros = 0;                 // >= 0, conservative reservation
+    bool billable = true;
+    std::string requestDigest;                      // SHA-256 hex of the exact request bytes (64 lowercase hex)
+    std::optional<std::int64_t> budgetLimitMicros;  // the session's limit; the intent is refused above it
+    std::optional<AttemptId> retryOf;               // MG-341: an explicit retry of an earlier attempt
+};
+struct Intent {
+    AttemptId attempt;
+    EventId event;
+    std::int64_t sessionCountedMicros = 0;  // session usage including this reservation
+};
+// Proof that the dispatch mark of an attempt is committed. Only RequestJournal::beginDispatch creates one; a sender
+// (provider transport) takes a permit, so no request can be sent without a recorded intent and dispatch mark.
+class DispatchPermit {
+public:
+    const AttemptId& attempt() const { return attempt_; }
+    const std::string& requestDigest() const { return digest_; }
+
+private:
+    friend class RequestJournal;
+    DispatchPermit(AttemptId a, std::string d) : attempt_(std::move(a)), digest_(std::move(d)) {}
+    AttemptId attempt_;
+    std::string digest_;
+};
+struct BudgetUsage {
+    std::int64_t countedMicros = 0;       // what the limit is compared with
+    std::int64_t reservedOpenMicros = 0;  // intent, dispatched and uncertain reservations
+    std::int64_t knownSpentMicros = 0;    // reported costs
+    std::size_t attempts = 0;
+};
+// Amount an attempt counts against its session's budget (rules in specs/340-.../data-model.md).
+std::int64_t countedMicros(const AttemptRecord& a, const std::optional<JournalEntry>& e);
+
 class RequestJournal {
 public:
     using Clock = std::function<UtcTime()>;
@@ -71,10 +108,25 @@ public:
     Result<std::vector<ProposalRecord>> availableProposals(std::size_t limit);  // pending, oldest first
     Result<AvailableProposal> proposal(const ProposalId& id);                   // verified decode of the candidate
 
+    // ---- MG-340 request intent ----
+    // Persistence failures pause new intents (MG-337 FR-007). nullptr disables. The tracker must outlive the journal.
+    void setSaveTracker(const SaveTracker* tracker) { tracker_ = tracker; }
+    // Attempt (state intent, reservation) + journal entry + attempt.intent event in one transaction.
+    // Errors: ws.journal.invalid, ws.journal.not_found, ws.journal.budget, ws.journal.persistence, ws.service.read_only, ws.store.*.
+    Result<Intent> recordIntent(const IntentInput& in);
+    // intent -> dispatched (compare-and-set) + dispatched_at + attempt.dispatched event, committed before returning.
+    // Errors: ws.journal.state (not in state intent: never dispatched twice), ws.journal.not_found, ws.store.*.
+    Result<DispatchPermit> beginDispatch(const AttemptId& attempt);
+    // beginDispatch, then send(permit) only if the mark committed. The sender's own failure is returned as is; the
+    // attempt then stays dispatched (outcome unknown) until a receipt, failure or recovery records it.
+    Status dispatch(const AttemptId& attempt, const std::function<Status(const DispatchPermit&)>& send);
+    Result<BudgetUsage> budgetUsage(const SessionId& session);
+
     WorkspaceStore& store() { return *store_; }
 
 protected:
     UtcTime now() const;
+    const SaveTracker* tracker_ = nullptr;
     WorkspaceStore* store_;
     IdGenerator* ids_;
     Clock clock_;

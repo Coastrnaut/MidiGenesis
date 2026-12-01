@@ -6,10 +6,14 @@
 // Scenarios:
 //   receipt-before-commit  the response is validated and encoded in memory; nothing about it is committed
 //   receipt-after-commit   RequestJournal::recordReceipt returned success (receipt committed)
+//   intent-committed       (MG-340) recordIntent committed; nothing dispatched or sent
+//   dispatch-marked        (MG-340) the dispatch mark committed; the stand-in request was not sent yet
+//   after-send             (MG-340) the stand-in sender appended one line to <db>.requests.log (flushed and closed)
 // Offline; test-time only.
 #include <QCoreApplication>
 
 #include <cstdio>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -81,6 +85,34 @@ int main(int argc, char** argv) {
         if (auto r = tx.value()->commit(); !r.ok()) return fail(r.error());
     }
     RequestJournal journal(*store.value());
+    if (scenario == "intent-committed" || scenario == "dispatch-marked" || scenario == "after-send") {
+        IntentInput ii;
+        ii.task = task.id;
+        ii.reserveMicros = 2500;
+        ii.requestDigest = std::string(64, 'c');
+        auto intent = journal.recordIntent(ii);
+        if (!intent.ok()) return fail(intent.error());
+        mg::Json j = mg::Json::object();
+        j["attempt"] = intent->attempt.str();
+        j["session"] = s.id.str();
+        if (scenario == "dispatch-marked") {
+            auto permit = journal.beginDispatch(intent->attempt);
+            if (!permit.ok()) return fail(permit.error());
+        }
+        if (scenario == "after-send") {
+            auto sent = journal.dispatch(intent->attempt, [&](const DispatchPermit& p) {
+                std::ofstream log(db + ".requests.log", std::ios::app);  // stand-in for a provider request
+                log << p.attempt().str() << "\n";
+                log.close();
+                return log ? mg::okStatus() : mg::Status::fail("test.log", "request log not written");
+            });
+            if (!sent.ok()) return fail(sent.error());
+        }
+        auto usage = journal.budgetUsage(s.id);
+        if (!usage.ok()) return fail(usage.error());
+        j["counted"] = usage->countedMicros;
+        readyAndWait(scenario, j);
+    }
     ReceiptInput in;
     in.attempt = attempt.id;
     in.proposed = envelopeFromScore(score(5)).value();

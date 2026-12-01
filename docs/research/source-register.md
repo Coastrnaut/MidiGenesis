@@ -2644,6 +2644,21 @@ Added 2026-11-30 for the durable proposal receipt crash tests; Round 3 entries a
 - Decision: MG-339/MG-340: the crash test reads the child's READY line with waitForReadyRead and kills it with QProcess::kill (TerminateProcess), never terminate().
 - Informs: MG-339, MG-340
 
+### Round 3 request intent sources (MG-340) (1)
+
+Added 2026-11-30 for the request intent journal; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S556** Jayadeba Jena; Sanjay Dalal; Dmitrii Tishkin (IETF HTTPAPI Working Group) (2026 (Internet-Draft dated 2026-11-21)). *The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempotency-key-header-09)*. IETF Datatracker, Internet-Draft (work in progress). No DOI; <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/>. Accessed 2026-11-30; verification: official page (One read-only fetch of the Datatracker page on 2026-11-30 (MG-340 research)).
+
+- Claim (Section 1 (Introduction); sections 2.1-2.2 (syntax, uniqueness); 2.4 (fingerprint); 2.6-2.7 (behaviour, error scenarios)): POST and PATCH are not idempotent, so a client whose request timed out cannot tell whether it took effect or whether a retry is safe; the draft lets a client send a unique key so the server can recognise retries, answering a completed retry consistently, a concurrent retry with 409 and a key reused for a different payload (when fingerprinted) with 422.
+- Limitations / opposing findings: Work in progress, not an RFC; servers must implement it - MidiGenesis does not assume Claude's API or local OpenAI-compatible servers honour it.
+- Provenance / licence: IETF Trust document paraphrased; nothing copied or committed.
+- Design hypothesis: Separating 'never sent' from 'possibly sent' in durable state is the client-side complement to idempotency keys and avoids silent duplicate charges.
+- Alternatives: Rely on provider-side idempotency keys (rejected: not assumed available); automatic retry with backoff after restart (rejected: possible duplicate charges).
+- Test: tests/core_standalone/workspace_intent_check.cpp; tests/workspace_qt/test_workspace_crash.cpp
+- Decision: MG-340/MG-341: because the providers cannot be assumed to deduplicate, the client side records intent and a dispatch mark durably, never re-dispatches a dispatched attempt, and treats a crash after the mark as an uncertain (possibly billed) outcome that only an explicit user choice may retry as a new attempt.
+- Informs: MG-340, MG-341
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2834,7 +2849,8 @@ Added 2026-11-30 for the durable proposal receipt crash tests; Round 3 entries a
 | MG-337 | S550, S551, S552 |
 | MG-338 | S551, S552, S553 |
 | MG-339 | S553, S554, S555 |
-| MG-340 | S554, S555 |
+| MG-340 | S554, S555, S556 |
+| MG-341 | S556 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

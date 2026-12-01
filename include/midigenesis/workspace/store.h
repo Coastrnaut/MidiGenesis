@@ -117,6 +117,26 @@ struct AttemptRecord {
     UtcTime createdAt, updatedAt;
 };
 
+// MG-340/MG-341: request journal entry (migration 0005 request_journal), one per attempt.
+enum class ResponseState { None, Incomplete, Complete };
+enum class Resolution { Send, Retry, Abandon };
+std::string_view responseStateName(ResponseState v);  // none | incomplete | complete
+std::string_view resolutionName(Resolution v);        // send | retry | abandon
+std::optional<ResponseState> responseStateFromName(std::string_view n);
+std::optional<Resolution> resolutionFromName(std::string_view n);
+
+struct JournalEntry {
+    AttemptId attempt;
+    bool billable = true;
+    std::string requestDigest;  // SHA-256 hex (64 lowercase) of the exact request bytes; never the body
+    std::optional<AttemptId> retryOf;
+    std::optional<UtcTime> dispatchedAt;  // set by the committed dispatch mark
+    ResponseState responseState = ResponseState::None;
+    std::optional<Resolution> resolution;
+    std::optional<std::string> resolvedBy;  // Actor label, 1..32 bytes
+    UtcTime createdAt, updatedAt;
+};
+
 struct SessionRecord {
     SessionId id;
     BranchId branch;
@@ -204,6 +224,9 @@ public:
     virtual Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) = 0;
     // Oldest first; all statuses when `status` is empty.
     virtual Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) = 0;
+    // MG-340
+    virtual Result<std::optional<JournalEntry>> journalEntry(const AttemptId& attempt) = 0;
+    virtual Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) = 0;  // oldest first
 };
 
 class StoreTransaction : public StoreReader {
@@ -230,6 +253,9 @@ public:
     virtual Status transitionAttempt(const AttemptId& id, DispatchState expected, DispatchState next, const Usage& usage,
                                      const std::optional<std::string>& responseHash, UtcTime at) = 0;
     virtual Status setTaskStatus(const TaskId& id, TaskStatus status, const std::string& reason, UtcTime at) = 0;
+    // MG-340: ws.store.constraint when the attempt is missing or already has an entry (insert) / has none (update).
+    virtual Status insertJournalEntry(const JournalEntry& e) = 0;
+    virtual Status updateJournalEntry(const JournalEntry& e) = 0;
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;
 };
