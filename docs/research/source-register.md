@@ -5462,6 +5462,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-462: offline fallback offers with a fixed label, failure and consequence text; the choice is the person's only.
 - Informs: MG-462
 
+**S831** Anthropic (2026 (living documentation)). *Token counting (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/build-with-claude/token-counting>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-463 research))
+
+- Claim (How to count message tokens (note on estimates); Token counts on Claude Fable and Claude Mythos models (billing and migration note)): A pre-send token count is an estimate; the input tokens actually used when the message is created may differ by a small amount, and usage and billing reflect the model's own tokenizer counts, which differ between model generations.
+- Method: Vendor documentation.
+- Limitations / opposing findings: Describes one provider; local OpenAI-compatible servers report usage differently or not at all; says nothing about how failed or interrupted requests are billed.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Token numbers are labelled reported only when the provider returned usage; otherwise the worst-case reservation is shown as an estimate. Locally computed costs are estimates, never the bill.
+- Alternatives: Show pre-send estimates as spent tokens (rejected: can differ from the reported usage); hide attempts without usage (rejected: they may have been charged).
+- Test: tests/core_standalone/cost_token_view_check.cpp (token and cost sources vs the oracle); tests/gui/test_cost_token_panel.cpp (labels).
+- Decision: MG-463: the cost and token view labels every number's source and calls costs estimates from the person's prices.
+- Informs: MG-463
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5510,6 +5522,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-374 | S744 |
 | MG-375 | S745 |
 | MG-462 | S830 (reused: S310, S396) |
+| MG-463 | S831 (reused: S065, S074, S396) |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |

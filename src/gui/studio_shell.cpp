@@ -4,6 +4,7 @@
 #include "context_inspector.h"
 #include "notification_area.h"
 #include "offline_fallback_panel.h"
+#include "cost_token_panel.h"
 #include "document.h"
 #include "midigenesis/workspace/service.h"
 
@@ -479,6 +480,15 @@ void StudioShell::consolidateDocks() {
             composer);
         fallback->setProperty("mgTab", QStringLiteral("offline_fallback"));
         composer->addTab(fallback, tr("Offline fallback"));
+        // MG-463: read-only cost and token view of the song's durable provider ledger.
+        auto* costs = new CostTokenPanel(
+            [this]() -> ws::WorkspaceStore* {
+                auto* svc = w_->document() ? w_->document()->workspaceService() : nullptr;
+                return svc ? &svc->store() : nullptr;
+            },
+            {}, composer);
+        costs->setProperty("mgTab", QStringLiteral("cost_tokens"));
+        composer->addTab(costs, tr("Cost and tokens"));
     }
     // The four Models controls proven identical to Provider studio controls (parity tests) are hidden here only.
     // Look-alike pairs with different meaning stay visible; the Setup one says where it belongs.
