@@ -1137,8 +1137,22 @@ if(Python3_FOUND)
     # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
     # removed-model rule, internal links, sample compositions) and its negative self-test.
     add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"
-        --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:metric_tool>)
+        --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:metric_tool>
+        --ws $<TARGET_FILE:midigenesis_ws>)
     set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*; 0 defects")
+    # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
+    set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-572..MG-574: Round 3 user guides - schema tables and migration numbers, menu paths and keys, cited tests
+    # (registered names from ctest itself), workflow traceability, native screenshots and links; negative self-test.
+    foreach(_guide_feature 572)
+        add_test(NAME docs.round3_guide_mg${_guide_feature} COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_guides_check.py"
+            --feature MG-${_guide_feature} --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>)
+        set_tests_properties(docs.round3_guide_mg${_guide_feature} PROPERTIES TIMEOUT 300
+            PASS_REGULAR_EXPRESSION "round3 guide MG-${_guide_feature}: OK")
+    endforeach()
+    add_test(NAME docs.round3_guides_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_guides_check.py")
+    set_tests_properties(docs.round3_guides_negative PROPERTIES TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "round3 guides selftest: all [0-9]+ defects detected")
     add_test(NAME docs.check_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_docs_check.py" $<TARGET_FILE:midigenesis>)
     set_tests_properties(docs.check_negative PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
     add_test(NAME oracle.rng_reference COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/xoshiro_oracle.py" 0)

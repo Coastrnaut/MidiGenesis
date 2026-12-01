@@ -1,0 +1,4 @@
+# MG-572 red phase (before the guide exists), source revision 2e3b6dd1 + uncommitted checker
+$ python -I scripts/round3_guides_check.py --feature MG-572
+round3 guide MG-572: guide missing: docs/guides/workspace-format.md
+exit 2
