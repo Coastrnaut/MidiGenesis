@@ -7614,7 +7614,33 @@
       "alternatives": "Notes-only rearrangement (rejected: harmony and controllers desynchronise); skipping locked tracks silently (rejected: hidden partial result).",
       "test": "tests/core_standalone/arrangement_templates_check.cpp (placement oracle; lock refusals)",
       "informs": [
-        "MG-442"
+        "MG-442",
+        "MG-443"
+      ]
+    },
+    {
+      "id": "S621",
+      "category": "daw-practice",
+      "title": "Fender Studio Pro manual: Lock Tracks or Events",
+      "authors": "Fender Musical Instruments Corporation",
+      "year": "2026 (living manual)",
+      "venue": "fenderstudiopromanual.fender.com",
+      "doi": "none",
+      "url": "https://fenderstudiopromanual.fender.com/en/Content/Editing_Topics/Lock_Track_Lock_Event.htm",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-443 research).",
+      "method": "Vendor documentation read for interaction conventions; no product testing.",
+      "locator": "Track Lock; Event Lock (Time Lock, Edit Lock); how locks are shown; what remains allowed on a locked track",
+      "claim": "A locked track blocks adding, deleting, recording and pasting events and arranger moves, while mute, solo, reorder, colour and rename stay allowed; event locks separately block moving in time (time lock) and changing contents (edit lock); locks are shown with small icons; locking is recorded in undo history.",
+      "limitations": "Describes one product's behaviour, not a usability evaluation; MidiGenesis protects time ranges rather than whole events and uses one strict lock per region.",
+      "provenance_license": "Fender documentation paraphrased; no text, artwork or UI copied.",
+      "decision": "MG-443: a region lock refuses any change to protected material (add, delete, move, resize, alter) inside an exact range, leaves visibility and mixing untouched, is shown with a lock glyph and text (not colour alone), and adding or removing it is one undo step by the person.",
+      "design_hypothesis": "Musicians expect a lock to block content changes but not playback or mixing, and to see it with a non-colour cue.",
+      "alternatives": "Separate time and edit locks per region (deferred); hiding or muting locked material (rejected: locks are about protection, not visibility).",
+      "test": "tests/core_standalone/region_locks_check.cpp (boundary matrix); tests/gui/test_region_lock_panel.cpp",
+      "informs": [
+        "MG-443"
       ]
     }
   ],
@@ -9314,6 +9340,12 @@
         "S620",
         "S322",
         "S481"
+      ]
+    },
+    "MG-443": {
+      "sources": [
+        "S621",
+        "S620"
       ]
     }
   },

@@ -90,6 +90,7 @@ std::vector<std::string> lockKeys(const orch::LockSummary& l) {
     for (auto n : l.notes) out.push_back("note:" + std::to_string(n));
     for (auto c : l.chords) out.push_back("chord:" + std::to_string(c));
     for (const auto& s : l.sections) out.push_back("section:" + s);
+    for (const auto& r : l.regions) out.push_back("region:" + r);  // MG-443
     std::sort(out.begin(), out.end());
     return out;
 }

@@ -1,0 +1,8 @@
+﻿region_locks_check.exe : CHECK failed: setRegionLocks(c, {}).ok() && toJson(c).dump() == before 
+(C:\GIT\MidiGenesis\.claude\worktrees\agent-a3139ac6dc0c37cfe\tests\core_standalone\region_locks_check.cpp:98)
+At line:1 char:586
++ ...  -First 10; & build/windows-msvc/Release/region_locks_check.exe *> .a ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CHECK failed: s...s_check.cpp:98):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

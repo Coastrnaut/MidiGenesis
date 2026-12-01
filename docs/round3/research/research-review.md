@@ -222,7 +222,8 @@ them to be non-empty.
 | S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
 | S572 | MusicXML 4.0 Reference: the <harmony> element | official page | 2026-11-30 | MG-439 |
 | S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
-| S620 | Logic Pro X User Guide (10.4): Edit arrangement markers | official page | 2026-11-30 | MG-442 |
+| S620 | Logic Pro X User Guide (10.4): Edit arrangement markers | official page | 2026-11-30 | MG-442, MG-443 |
+| S621 | Fender Studio Pro manual: Lock Tracks or Events | official page | 2026-11-30 | MG-443 |
 
 ## URL equivalences
 

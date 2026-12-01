@@ -78,6 +78,9 @@ struct LockSummary {
     std::vector<StableId> notes;          // ids of locked notes (ascending)
     std::vector<std::size_t> chords;      // indices of locked chord events
     std::vector<std::string> sections;    // labels of locked sections
+    // MG-443 region locks: "<id>#<digest>" per lock, or "malformed#<hex>" (core/region_locks.h); serialized only when
+    // non-empty so summaries (and envelope hashes) of songs without region locks are unchanged.
+    std::vector<std::string> regions;
 };
 
 struct Snapshot {

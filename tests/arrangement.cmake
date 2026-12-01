@@ -49,3 +49,12 @@ target_link_libraries(arrangement_templates_check PRIVATE mg_core)
 mg_apply_flags(arrangement_templates_check)
 add_test(NAME core.arrangement_templates COMMAND arrangement_templates_check)
 set_tests_properties(core.arrangement_templates PROPERTIES PASS_REGULAR_EXPRESSION "arrangement_templates_check: OK" TIMEOUT 300)
+
+# MG-443: region locks - model and limits, exact-bound matrix (notes by sounding interval, controls by tick, chords),
+# kinds and track scoping, exemption, malformed fail-closed, unchanged summaries without locks, workspace: agents refused
+# inside / accepted outside, agents cannot change locks, person lock changes, reopen and restore, .mgproj round-trip.
+add_executable(region_locks_check core_standalone/region_locks_check.cpp)
+target_link_libraries(region_locks_check PRIVATE mg_core)
+mg_apply_flags(region_locks_check)
+add_test(NAME core.region_locks COMMAND region_locks_check)
+set_tests_properties(core.region_locks PROPERTIES PASS_REGULAR_EXPRESSION "region_locks_check: OK" TIMEOUT 300)
