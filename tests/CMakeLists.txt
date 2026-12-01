@@ -443,6 +443,21 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 
+    # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
+    # the real studio window offscreen with QTest input; scripts/ux_baseline.py checks counts against the committed
+    # docs/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
+    add_executable(ux_baseline tools/ux_baseline.cpp)
+    target_link_libraries(ux_baseline PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
+    set_target_properties(ux_baseline PROPERTIES AUTOMOC ON)
+    mg_apply_flags(ux_baseline)
+    if(Python3_EXECUTABLE)
+        add_test(NAME ux.usability_baseline COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_baseline.py" check
+                 --tool $<TARGET_FILE:ux_baseline> --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3)
+        set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+            PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+
     add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test)
     set_tests_properties(studio.startup PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

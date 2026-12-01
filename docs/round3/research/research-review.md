@@ -130,6 +130,11 @@ them to be non-empty.
 | S427 | Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2) | official page | 2026-11-30 | MG-410 |
 | S428 | High DPI (Qt 6) | official page | 2026-11-30 | MG-408 |
 | S429 | QRhiWidget Class (Qt 6.8) | official page | 2026-11-30 | MG-407 |
+| S430 | The Keystroke-Level Model for User Performance Time with Interact... | abstract | 2026-11-30 | MG-314 |
+| S431 | Using the Keystroke-Level Model to Estimate Execution Times | full text | 2026-11-30 | MG-314 |
+| S432 | QTest Namespace (Qt Test) | official page | 2026-11-30 | MG-314 |
+| S433 | QElapsedTimer Class | official page | 2026-11-30 | MG-314 |
+| S434 | Quantitative vs. Qualitative Usability Testing | official page | 2026-11-30 | MG-314 |
 | S450 | QPainter Class (Qt 6 documentation): Performance and paint devices | official page | 2026-11-30 | MG-316 |
 | S451 | QOpenGLWidget Class (Qt 6 documentation) | official page | 2026-11-30 | MG-316 |
 | S452 | 2D Painting Example (Qt OpenGL, Qt 6 documentation) | official page | 2026-11-30 | MG-316 |
