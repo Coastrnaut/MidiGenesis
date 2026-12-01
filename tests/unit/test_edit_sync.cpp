@@ -157,6 +157,22 @@ private slots:
         QCOMPARE(sw.value().headToken, f.svc->snapshot("alt").take().token.str());
     }
 
+    void syncTasksFromADurableSession() {
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "song").take();
+        SessionConfig cfg;
+        cfg.branch = "main";
+        auto session = SessionService(store).create(cfg, planSongDag({{"chorus", 9, 16}}).take(), TaskActor::user()).take();
+        const auto tasks = syncTasksFor(session);
+        QCOMPARE(tasks.size(), session.tasks.size());
+        for (std::size_t i = 0; i < tasks.size(); ++i) {
+            QCOMPARE(tasks[i].task, session.tasks[i].record.id);
+            QVERIFY(tasks[i].reads == readSetFor(session.tasks[i]));
+            QCOMPARE(tasks[i].scope.role, session.tasks[i].assignment.role);
+            QVERIFY(!tasks[i].final);
+        }
+    }
+
     void passesAreIdempotentSafeAndReadOnlyAware() {
         Fixture f;
         const auto before = f.head();
