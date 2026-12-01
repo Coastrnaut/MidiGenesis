@@ -210,7 +210,7 @@ private slots:
 
     void durableTaskRowsAreRequiredWhenAsked() {
         Workspace w;
-        SessionConfig cfg;
+        DurableSessionConfig cfg;
         cfg.branch = "main";
         auto session = SessionService(w.store).create(cfg, planSongDag({{"chorus", 9, 16}}).take(), TaskActor::user()).take();
         const SessionTaskView* bassTask = nullptr;

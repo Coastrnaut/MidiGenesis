@@ -41,7 +41,7 @@ int main() {
     check(workspace.ok(), "workspace");
     if (workspace.ok()) {
         SessionService sessions(store);
-        SessionConfig cfg;
+        DurableSessionConfig cfg;
         cfg.branch = "main";
         auto session = sessions.create(cfg, planSongDag({{"a", 1, 4}}).value(), TaskActor::user());
         check(session.ok(), "session");

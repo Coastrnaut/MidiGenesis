@@ -117,7 +117,7 @@ private slots:
     void readSetsOfDurableSessionTasks() {
         ws::MemoryWorkspaceStore store;
         auto svc = ws::WorkspaceService::create(store, "song").take();
-        SessionConfig cfg;
+        DurableSessionConfig cfg;
         cfg.branch = "main";
         auto session = SessionService(store).create(cfg, planSongDag({{"verse", 1, 8}, {"chorus", 9, 16}}).take(), TaskActor::user()).take();
         for (const auto& t : session.tasks) {
