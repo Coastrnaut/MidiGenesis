@@ -1298,7 +1298,9 @@ int cmdBench(const Args& a) {
                 std::string mgl;
                 auto comp = bench::generateRealArm(arm, prompt, seed, cfg, budget, p, &cell, &mgl);
                 // refused before sending (cap, halted run, uncertain earlier request): not a result, stop here
-                if (cell.error.rfind("real.", 0) == 0 && cell.error != "real.uncertain") {
+                // (also a refusal by the chain's own budget layer, e.g. budget.cost: nothing of the cell was answered)
+                const bool refusedBeforeAnything = cell.requests == 0 && !cell.error.empty() && cell.error.rfind("bench.", 0) != 0;
+                if ((cell.error.rfind("real.", 0) == 0 || refusedBeforeAnything) && cell.error != "real.uncertain") {
                     stopReason = cell.error;
                     break;
                 }
