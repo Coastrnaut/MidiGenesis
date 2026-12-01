@@ -1,0 +1,267 @@
+// MG-395 Professional mode in the Studio 2.0 shell (--shell=studio2): the level switch (header toggle, Ctrl+Shift+L,
+// View > Professional level) changes panels only - never the document, its history, revision, selection or transport;
+// every catalogued panel (the 16 classic docks and the shell's arrangement docks) has a Professional home and opens from
+// View > Panels at both levels; default layouts per workspace x level; the arrangement timeline above the layered roll
+// and the velocity/expression lanes below it only at the Professional level; Save/Reset layout per workspace and level.
+#include <QAction>
+#include <QDockWidget>
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QToolButton>
+#include <QtTest>
+#include <set>
+
+#include "expression_lane.h"
+#include "mainwindow.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/shell/layout.h"
+#include "studio_shell.h"
+#include "timeline_view.h"
+#include "velocity_lane.h"
+
+using namespace mg;
+using namespace mg::gui;
+using mg::shell::Level;
+using mg::shell::Workspace;
+
+namespace {
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    return o;
+}
+Composition song() {
+    Composition c;
+    c.title = "Pro";
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    t.role = TrackRole::Lead;
+    for (int i = 0; i < 16; ++i) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 480;
+        n.pitch = 60 + i % 7;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+void settle() {
+    for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+}
+std::set<QString> visibleCatalogDocks(MainWindow& w) {
+    std::set<QString> out;
+    for (const auto& p : shell::panelCatalog()) {
+        auto* d = w.findChild<QDockWidget*>(QString::fromUtf8(p.dock.data(), int(p.dock.size())));
+        if (d && !d->isHidden()) out.insert(d->objectName());
+    }
+    return out;
+}
+std::set<QString> expected(MainWindow& w, Workspace ws, Level l) {
+    std::set<QString> out;
+    for (auto d : shell::defaultPanels(ws, l)) {
+        const QString name = QString::fromUtf8(d.data(), int(d.size()));
+        if (w.findChild<QDockWidget*>(name)) out.insert(name);  // the Library dock may be unavailable
+    }
+    return out;
+}
+}  // namespace
+
+class TestProfessionalMode : public QObject {
+    Q_OBJECT
+private slots:
+    void levelSwitchKeepsTheSameProject();
+    void defaultLayoutsPerWorkspaceAndLevel();
+    void everyPanelAvailableAtBothLevels();
+    void professionalPartsOfTheEditPage();
+    void savedLayoutRoundTripRestartAndReset();
+};
+
+void TestProfessionalMode::levelSwitchKeepsTheSameProject() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StudioShell* s = w.studioShell();
+    w.document()->setComposition(song(), "seed");
+    QVERIFY(w.document()->apply("edit", [](Composition& c) { c.tracks[0].notes[0].pitch += 2; return okStatus(); }));
+    QVERIFY(s->selection().selectTrack(w.document()->comp().tracks[0].id));
+    w.findChild<QAction*>("actionPlay")->trigger();
+    QVERIFY(w.transport()->isPlaying());
+    StudioDocument* doc = w.document();
+    const QString rev = doc->revisionToken();
+    const std::string text = toJson(doc->comp()).dump();
+    const bool dirty = doc->dirty();
+    const auto selSerial = s->selection().serial();
+    auto* toggle = w.findChild<QAction*>("actionToggleLevel");
+    QVERIFY(toggle);
+    QCOMPARE(toggle->shortcut(), QKeySequence("Ctrl+Shift+L"));
+    int switches = 0;
+    for (Workspace ws : shell::kWorkspaces) {
+        QVERIFY(s->switchTo(ws));
+        for (int k = 0; k < 2; ++k) {
+            if (k == 0) toggle->trigger();
+            else QTest::mouseClick(s->levelToggle(), Qt::LeftButton);
+            settle();
+            ++switches;
+            QCOMPARE(w.document(), doc);  // no new project
+            QCOMPARE(doc->revisionToken(), rev);
+            QCOMPARE(toJson(doc->comp()).dump(), text);
+            QVERIFY(doc->canUndo());
+            QCOMPARE(doc->dirty(), dirty);
+            QCOMPARE(s->selection().serial(), selSerial);
+            QVERIFY(w.transport()->isPlaying());
+        }
+    }
+    QCOMPARE(switches, 10);
+    // and back the other way through the keyboard shortcut
+    for (Workspace ws : shell::kWorkspaces) {
+        QVERIFY(s->switchTo(ws));
+        QTest::keyClick(&w, Qt::Key_L, Qt::ControlModifier | Qt::ShiftModifier);
+        settle();
+        QTest::keyClick(&w, Qt::Key_L, Qt::ControlModifier | Qt::ShiftModifier);
+        settle();
+        switches += 2;
+        QCOMPARE(doc->revisionToken(), rev);
+        QCOMPARE(toJson(doc->comp()).dump(), text);
+    }
+    QCOMPARE(switches, 20);
+    // undo still undoes the edit made before all the switches
+    w.findChild<QAction*>("actionStop")->trigger();
+    w.findChild<QAction*>("actionUndo")->trigger();
+    QCOMPARE(doc->comp().tracks[0].notes[0].pitch, song().tracks[0].notes[0].pitch);
+}
+
+void TestProfessionalMode::defaultLayoutsPerWorkspaceAndLevel() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StudioShell* s = w.studioShell();
+    for (Level l : {Level::Simple, Level::Professional}) {
+        QVERIFY(s->setLevel(l));
+        for (Workspace ws : shell::kWorkspaces) {
+            QVERIFY(s->switchTo(ws));
+            settle();
+            QVERIFY2(visibleCatalogDocks(w) == expected(w, ws, l),
+                     qPrintable(QString("%1/%2").arg(QString::fromUtf8(shell::workspaceId(ws).data()), QString::fromUtf8(shell::levelId(l).data()))));
+        }
+    }
+    QCOMPARE(w.presentation()->model().level(), Level::Professional);
+    QVERIFY(w.findChild<QAction*>("actionToggleLevel")->isChecked());
+}
+
+void TestProfessionalMode::everyPanelAvailableAtBothLevels() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StudioShell* s = w.studioShell();
+    int opened = 0;
+    for (Level l : {Level::Simple, Level::Professional}) {
+        QVERIFY(s->setLevel(l));
+        for (const auto& p : shell::panelCatalog()) {
+            const QString name = QString::fromUtf8(p.dock.data(), int(p.dock.size()));
+            auto* dock = w.findChild<QDockWidget*>(name);
+            if (!dock) {
+                QCOMPARE(name, QString("dockLibrary"));  // only the library may be unavailable (no database)
+                continue;
+            }
+            QVERIFY(s->switchTo(Workspace::Compose));
+            settle();
+            // the View > Panels command of this dock
+            QAction* show = nullptr;
+            static const QStringList viewPanelCommands{"actionInstrumentPreview", "actionInstrumentBrowser", "actionTrackMixer",
+                                                       "actionComposerWorkbench"};
+            for (auto* a : w.findChildren<QAction*>()) {
+                if (!a->objectName().startsWith("actionShow") && !viewPanelCommands.contains(a->objectName())) continue;
+                dock->hide();
+                a->trigger();
+                settle();
+                if (!dock->isHidden()) { show = a; break; }
+            }
+            QVERIFY2(show, qPrintable("no View > Panels command opens " + name));
+            ++opened;
+        }
+    }
+    QVERIFY(opened >= 40);
+    // every panel has a professional home
+    std::set<std::string> homes;
+    for (Workspace ws : shell::kWorkspaces)
+        for (auto dname : shell::defaultPanels(ws, Level::Professional)) homes.insert(std::string(dname));
+    QCOMPARE(homes.size(), shell::panelCatalog().size());
+}
+
+void TestProfessionalMode::professionalPartsOfTheEditPage() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StudioShell* s = w.studioShell();
+    w.document()->setComposition(song(), "seed");
+    QVERIFY(s->switchTo(Workspace::Edit));
+    QVERIFY(s->setLevel(Level::Simple));
+    settle();
+    QVERIFY(s->editTimeline()->isHidden());
+    QVERIFY(s->velocityLane()->isHidden());
+    QVERIFY(s->expressionLane()->isHidden());
+    QVERIFY(s->setLevel(Level::Professional));
+    settle();
+    QVERIFY(!s->editTimeline()->isHidden());
+    QVERIFY(!s->velocityLane()->isHidden());
+    QVERIFY(!s->expressionLane()->isHidden());
+    QCOMPARE(s->velocityLane()->roll(), s->layeredRoll());
+    QVERIFY(!s->velocityLane()->bars().empty());  // lanes read the same song through the roll
+    QVERIFY(s->page(Workspace::Edit)->isAncestorOf(s->editTimeline()));
+}
+
+void TestProfessionalMode::savedLayoutRoundTripRestartAndReset() {
+    QTemporaryDir d;
+    {
+        MainWindow w(opts(d));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        StudioShell* s = w.studioShell();
+        QVERIFY(s->setLevel(Level::Professional));
+        QVERIFY(s->switchTo(Workspace::Analyze));
+        settle();
+        auto* eval = w.findChild<QDockWidget*>("dockEvaluation");
+        QVERIFY(!eval->isHidden());
+        eval->hide();  // the musician closes a default panel
+        w.findChild<QAction*>("actionSaveLayout")->trigger();
+        QVERIFY(s->switchTo(Workspace::Edit));
+        settle();
+        QVERIFY(s->switchTo(Workspace::Analyze));
+        settle();
+        QVERIFY(eval->isHidden());                                             // round trip keeps it
+        QVERIFY(!w.findChild<QDockWidget*>("dockQuality")->isHidden());
+    }
+    {
+        MainWindow w(opts(d));  // restart with the same per-user settings
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        StudioShell* s = w.studioShell();
+        QCOMPARE(w.presentation()->model().level(), Level::Professional);  // level restored
+        QCOMPARE(s->workspace(), Workspace::Analyze);
+        settle();
+        auto* eval = w.findChild<QDockWidget*>("dockEvaluation");
+        QVERIFY(eval->isHidden());
+        w.findChild<QAction*>("actionResetLayout")->trigger();
+        settle();
+        QVERIFY(!eval->isHidden());  // default again
+        QSettings st(d.filePath("settings.ini"), QSettings::IniFormat);
+        QVERIFY(!st.contains("shell/layout/analyze/professional"));
+    }
+}
+
+QTEST_MAIN(TestProfessionalMode)
+#include "test_professional_mode.moc"

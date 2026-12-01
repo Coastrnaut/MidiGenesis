@@ -8523,6 +8523,56 @@
       "informs": [
         "MG-394"
       ]
+    },
+    {
+      "id": "S676",
+      "category": "api-spec",
+      "title": "QDockWidget Class (Qt 6 documentation)",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6 documentation, current)",
+      "venue": "Qt 6 documentation (official)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qdockwidget.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "Read-only fetch of the class page on 2026-12-01 (MG-395).",
+      "locator": "Detailed Description; features; toggleViewAction",
+      "claim": "Dock widgets can be docked in a main window's areas or floated, their features control moving, floating and closing, and toggleViewAction returns a checkable action to show or close the dock.",
+      "method": "Vendor API documentation.",
+      "limitations": "The fetched page does not describe saveState/restoreState; layout persistence relies on the QMainWindow documentation (S383).",
+      "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+      "design_hypothesis": "Keeping every existing panel as the same dock object and only changing its visibility per workspace and level keeps every function reachable and lets the musician rearrange panels.",
+      "alternatives": "Rebuilding panels per workspace (duplicated state).",
+      "test": "test_professional_mode (every dock reachable; layouts saved per workspace and level; no new document on switch).",
+      "decision": "Professional mode shows track manager, arrangement, roll, inspector and analysis docks per workspace; layouts are saved per workspace and level; View > Panels still opens any dock.",
+      "informs": [
+        "MG-395"
+      ]
+    },
+    {
+      "id": "S677",
+      "category": "hci",
+      "title": "Customization vs. Personalization in the User Experience",
+      "authors": "Amy Schade (Nielsen Norman Group)",
+      "year": "2016",
+      "venue": "Nielsen Norman Group articles (official)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/customization-personalization/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "Read-only fetch of the article on 2026-12-01 (MG-395).",
+      "locator": "Customization: user control, interaction cost; build on a good base design",
+      "claim": "Customization lets users configure layout and content themselves, which gives control but costs effort; many users do not customise, so customization should build on a well-designed default rather than repair a weak one.",
+      "method": "Practitioner usability guidance drawn from NN/g research.",
+      "limitations": "General guidance; no data about professional music users; no statement on defaults for DAWs.",
+      "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+      "design_hypothesis": "A complete default professional layout per workspace, with optional saved changes and a reset, serves musicians who never rearrange panels as well as those who do.",
+      "alternatives": "An empty layout the user must assemble; a single fixed layout.",
+      "test": "test_professional_mode (default layout per workspace; saved layout restored; reset restores the default).",
+      "decision": "Each workspace has a default professional layout; Save layout stores the current arrangement for the current workspace and level; Reset layout returns to the default.",
+      "informs": [
+        "MG-395"
+      ]
     }
   ],
   "feature_map": {
@@ -10334,6 +10384,12 @@
       "sources": [
         "S674",
         "S675"
+      ]
+    },
+    "MG-395": {
+      "sources": [
+        "S676",
+        "S677"
       ]
     }
   },

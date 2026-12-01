@@ -26,6 +26,7 @@ class QSplitter;
 class QStackedWidget;
 class QTabBar;
 class QTabWidget;
+class QToolButton;
 class QWidget;
 
 namespace mg::gui {
@@ -37,6 +38,8 @@ class ArrangementTimelineView;
 class PianoKeyboardWidget;
 class TransportAuditionOutput;
 class SimpleComposePage;
+class VelocityLaneWidget;
+class ExpressionLaneWidget;
 
 class StudioShell : public QObject {
     Q_OBJECT
@@ -59,6 +62,19 @@ public:
     // One interaction: dispatches actionWorkspace<Name> (same path as the tab, the menu and Ctrl+1..Ctrl+5).
     bool switchTo(mg::shell::Workspace w, mg::shell::CommandSource source = mg::shell::CommandSource::Script);
     QString workspaceStatus() const;  // e.g. "Workspace: Edit (2 of 5)"
+
+    // ---- MG-395 presentation level and layouts ----
+    mg::shell::Level level() const;
+    // Makes `l` current (dispatches actionToggleLevel when it differs); true when `l` is current afterwards.
+    bool setLevel(mg::shell::Level l, mg::shell::CommandSource source = mg::shell::CommandSource::Script);
+    QToolButton* levelToggle() const { return levelToggle_; }
+    ArrangementTimelineView* editTimeline() const;  // arrangement above the layered roll (Professional)
+    VelocityLaneWidget* velocityLane() const { return velocity_; }
+    ExpressionLaneWidget* expressionLane() const { return expression_; }
+    // Stores the current dock arrangement for the current workspace and level (View > Save layout).
+    void saveCurrentLayout();
+    // Forgets the saved arrangement of the current workspace and level and applies the default (View > Reset layout).
+    void resetLayout();
 
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
@@ -90,6 +106,15 @@ private:
     mg::tl::SharedSelection selection_;
     mg::tl::SharedPlayhead playhead_;
     SimpleComposePage* composePage_ = nullptr;  // MG-394
+    // MG-395
+    QToolButton* levelToggle_ = nullptr;
+    QPointer<ArrangementTimelineView> editTimeline_;
+    VelocityLaneWidget* velocity_ = nullptr;
+    ExpressionLaneWidget* expression_ = nullptr;
+    mg::roll::TrackLayerModel layers_;  // track manager colours (view preferences), mirrored into the roll editor
+    int appliedWorkspace_ = -1, appliedLevel_ = -1;
+    void buildShellDocks();
+    void applyLayout(bool force = false);
     // Edit
     QTabWidget* editViews_ = nullptr;
     QPointer<LayeredRollWidget> roll_;

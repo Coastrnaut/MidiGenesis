@@ -502,6 +502,7 @@ void MainWindow::saveLayout() {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     s->setValue("window/geometry", saveGeometry());
     s->setValue("window/state", saveState());
+    if (shell_) shell_->saveCurrentLayout();  // MG-395: the arrangement of the current workspace and level
     s->setValue("ui/theme", theme_);
     s->setValue("ui/reducedMotion", reducedMotion_);
     s->sync();

@@ -3649,6 +3649,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: When the song has no notes the Simple Compose page shows its state, a short instruction and the prompt with Create song as the primary action.
 - Informs: MG-394
 
+**S676** The Qt Company (2026 (Qt 6 documentation, current)). *QDockWidget Class (Qt 6 documentation)*. Qt 6 documentation (official). No DOI; <https://doc.qt.io/qt-6/qdockwidget.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the class page on 2026-12-01 (MG-395).)
+
+- Claim (Detailed Description; features; toggleViewAction): Dock widgets can be docked in a main window's areas or floated, their features control moving, floating and closing, and toggleViewAction returns a checkable action to show or close the dock.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: The fetched page does not describe saveState/restoreState; layout persistence relies on the QMainWindow documentation (S383).
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Keeping every existing panel as the same dock object and only changing its visibility per workspace and level keeps every function reachable and lets the musician rearrange panels.
+- Alternatives: Rebuilding panels per workspace (duplicated state).
+- Test: test_professional_mode (every dock reachable; layouts saved per workspace and level; no new document on switch).
+- Decision: Professional mode shows track manager, arrangement, roll, inspector and analysis docks per workspace; layouts are saved per workspace and level; View > Panels still opens any dock.
+- Informs: MG-395
+
+**S677** Amy Schade (Nielsen Norman Group) (2016). *Customization vs. Personalization in the User Experience*. Nielsen Norman Group articles (official). No DOI; <https://www.nngroup.com/articles/customization-personalization/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the article on 2026-12-01 (MG-395).)
+
+- Claim (Customization: user control, interaction cost; build on a good base design): Customization lets users configure layout and content themselves, which gives control but costs effort; many users do not customise, so customization should build on a well-designed default rather than repair a weak one.
+- Method: Practitioner usability guidance drawn from NN/g research.
+- Limitations / opposing findings: General guidance; no data about professional music users; no statement on defaults for DAWs.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A complete default professional layout per workspace, with optional saved changes and a reset, serves musicians who never rearrange panels as well as those who do.
+- Alternatives: An empty layout the user must assemble; a single fixed layout.
+- Test: test_professional_mode (default layout per workspace; saved layout restored; reset restores the default).
+- Decision: Each workspace has a default professional layout; Save layout stores the current arrangement for the current workspace and level; Reset layout returns to the default.
+- Informs: MG-395
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3917,6 +3941,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-392 | S670, S671 |
 | MG-393 | S672, S673 |
 | MG-394 | S674, S675 |
+| MG-395 | S676, S677 |
 
 ## Excluded candidates (not counted)
 
