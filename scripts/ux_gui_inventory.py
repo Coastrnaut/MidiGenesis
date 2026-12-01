@@ -30,6 +30,10 @@ HELPERS = [
     ("mgl_editor.cpp", "button", 1, "control"),
     ("panels.cpp", "spin", 0, "control"),
     ("export_assistant_dialog.cpp", "box", 1, "control"),  # MG-524 check boxes
+    ("studio_shell.cpp", "shellAction", 1, "action"),  # MG-393 Studio 2.0 shell menu commands
+    ("studio_shell.cpp", "shellDock", 3, "dock"),      # MG-395 Studio 2.0 shell arrangement docks
+    ("global_transport_bar.cpp", "button", 1, "control"),        # MG-396 transport buttons
+    ("global_transport_bar.cpp", "readoutLabel", 1, "control"),  # MG-396 transport readouts
 ]
 # Non-literal setObjectName sites that are helper bodies (or a documented dynamic family).
 KNOWN_DYNAMIC = {
@@ -47,6 +51,10 @@ KNOWN_DYNAMIC = {
     ("export_assistant_dialog.cpp", "b->setObjectName(name);"),  # MG-524 box() helper body
     ("panels.cpp", "sb->setObjectName(name);"),
     ("provider_studio.cpp", "w->setObjectName(objectName);"),
+    ("studio_shell.cpp", "a->setObjectName(QString::fromLatin1(name));"),  # MG-393 shellAction() helper body
+    ("studio_shell.cpp", "d->setObjectName(QString::fromLatin1(name));"),  # MG-395 shellDock() helper body
+    ("global_transport_bar.cpp", "b->setObjectName(name);"),  # MG-396 button() helper body
+    ("global_transport_bar.cpp", "l->setObjectName(name);"),  # MG-396 readoutLabel() helper body
 }
 # Dynamic families: one map row with a trailing '*' covers every generated name.
 DYNAMIC_FAMILIES = {"generatorParam_*": "generator_browser.cpp"}

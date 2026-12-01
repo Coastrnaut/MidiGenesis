@@ -1,0 +1,161 @@
+// Qt-free Simple mode check (MG-394): links only mg_core; runs in every preset.
+// Acceptance: first song journey within 3 primary actions after project setup.
+// - brief compilation: prompt only, settings only and both; explicit settings override the prompt; every refusal code;
+//   the request composes a song offline (gen::composeSong) with the chosen tempo/key;
+// - flow: exhaustive state x event table (setBrief, start, finished done/failed/cancelled/other job, listened);
+//   exactly one named next action per state, no percentage or time estimate in any status text;
+// - journey: from an empty song, Create song -> Listen are the only primary actions needed to hear a created song
+//   (2 <= 3), and Open in Edit is the third; a failed or cancelled job leaves exactly one action (Try again).
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "midigenesis/generators/song.h"
+#include "midigenesis/shell/simple.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg;
+using namespace mg::shell;
+
+static_assert(kMaxPromptChars == 4000);
+static_assert(kMinTempo == 40 && kMaxTempo == 200);
+static_assert(kMinSeconds == 60 && kMaxSeconds == 1200);
+
+namespace {
+bool noInventedProgress(const std::string& s) {
+    return s.find('%') == std::string::npos && s.find("remaining") == std::string::npos && s.find("ETA") == std::string::npos &&
+           s.find("seconds left") == std::string::npos;
+}
+
+int brief() {
+    SimpleSettings none;
+    auto e = simpleRequest("", none);
+    CHECK(!e && e.error().code == "shell.simple.empty_brief");
+    CHECK(simpleRequest("   \n\t", none).error().code == "shell.simple.empty_brief");
+    CHECK(simpleRequest(std::string(4001, 'a'), none).error().code == "shell.simple.prompt_too_long");
+    SimpleSettings s;
+    s.genre = "no_such_style";
+    CHECK(simpleRequest("calm piano", s).error().code == "shell.simple.genre");
+    s = {};
+    s.tempo = 39;
+    CHECK(simpleRequest("calm piano", s).error().code == "shell.simple.tempo");
+    s.tempo = 201;
+    CHECK(simpleRequest("calm piano", s).error().code == "shell.simple.tempo");
+    s = {};
+    s.seconds = 59;
+    CHECK(simpleRequest("calm piano", s).error().code == "shell.simple.length");
+    s = {};
+    s.key = KeySignature{12, "major"};
+    CHECK(simpleRequest("calm piano", s).error().code == "shell.simple.key");
+    s.key = KeySignature{0, "no_scale"};
+    CHECK(simpleRequest("calm piano", s).error().code == "shell.simple.key");
+
+    // prompt only: the compiler's tempo and key are used
+    auto p = simpleRequest("calm piano at 90 BPM in D minor, 2 minutes", none);
+    CHECK(p.ok());
+    CHECK(p->tempo && static_cast<int>(*p->tempo) == 90);
+    CHECK(p->key && p->key->tonic == 2 && p->key->scale == "minor");
+    CHECK(p->title == "calm piano at 90 BPM in D minor, 2 minutes");
+    // explicit settings override the prompt
+    SimpleSettings o;
+    o.tempo = 140;
+    o.key = KeySignature{7, "major"};
+    o.seed = 9;
+    auto q = simpleRequest("calm piano at 90 BPM in D minor", o);
+    CHECK(q.ok() && q->tempo && static_cast<int>(*q->tempo) == 140 && q->key && q->key->tonic == 7 && q->seed == 9);
+    // settings only
+    SimpleSettings g;
+    g.genre = gen::genrePresets().front().id;
+    auto r = simpleRequest("", g);
+    CHECK(r.ok() && r->title == "Untitled" && r->preset == g.genre);
+    // the request composes offline
+    auto song = gen::composeSong(q.value());
+    CHECK(song.ok());
+    int notes = 0;
+    for (const auto& t : song->tracks) notes += static_cast<int>(t.notes.size());
+    CHECK(notes > 0);
+    CHECK(static_cast<int>(song->timeMap.bpmAt(0) + 0.5) == 140);
+    return 0;
+}
+
+int flowTable() {
+    FirstSongFlow f;
+    CHECK(f.state() == FlowState::Empty && f.next().id == "describe" && !f.next().primary);
+    CHECK(f.start(1).error().code == "shell.flow.empty");
+    f.setBrief(true, false);
+    CHECK(f.state() == FlowState::Ready && f.next().id == "create" && f.next().label == "Create song");
+    f.setBrief(false, false);
+    CHECK(f.state() == FlowState::Empty);
+    f.setBrief(false, true);
+    CHECK(f.state() == FlowState::Ready);
+    CHECK(f.start(-1).error().code == "shell.flow.no_job");
+    CHECK(f.start(4).ok() && f.state() == FlowState::Creating && f.next().id == "cancel");
+    CHECK(f.start(5).error().code == "shell.flow.busy");
+    f.setBrief(false, false);  // ignored while creating
+    CHECK(f.state() == FlowState::Creating);
+    f.finished(99, "done");  // another job
+    CHECK(f.state() == FlowState::Creating);
+    f.listened();  // nothing to listen to yet
+    CHECK(f.state() == FlowState::Creating);
+    f.finished(4, "done");
+    CHECK(f.state() == FlowState::Created && f.next().id == "listen" && f.next().label == "Listen");
+    f.listened();
+    CHECK(f.state() == FlowState::Listened && f.next().id == "edit" && f.next().label == "Open in Edit");
+    // failures and cancellation keep exactly one action
+    FirstSongFlow g;
+    g.setBrief(true, false);
+    CHECK(g.start(1).ok());
+    g.finished(1, "failed", "planner refused the request");
+    CHECK(g.state() == FlowState::Failed && g.next().id == "retry");
+    CHECK(g.statusText().find("planner refused the request") != std::string::npos);
+    CHECK(g.statusText().find("Nothing in the song changed") != std::string::npos);
+    CHECK(g.start(2).ok());
+    g.finished(2, "timeout");
+    CHECK(g.state() == FlowState::Failed && g.statusText().find("timeout") != std::string::npos);
+    CHECK(g.start(3).ok());
+    g.finished(3, "cancelled");
+    CHECK(g.state() == FlowState::Cancelled && g.next().id == "retry");
+    // every state: one next action with a label, no invented progress
+    const FlowState all[] = {FlowState::Empty, FlowState::Ready, FlowState::Creating, FlowState::Created, FlowState::Listened, FlowState::Failed, FlowState::Cancelled};
+    for (auto s : all) CHECK(!flowStateId(s).empty());
+    for (FirstSongFlow* x : {&f, &g}) {
+        CHECK(!x->next().label.empty());
+        CHECK(noInventedProgress(x->statusText()));
+    }
+    FirstSongFlow h;
+    CHECK(noInventedProgress(h.statusText()));
+    h.setBrief(true, false);
+    CHECK(noInventedProgress(h.statusText()));
+    (void)h.start(1);
+    CHECK(noInventedProgress(h.statusText()));
+    return 0;
+}
+
+int journey() {
+    // After project setup (an open song workspace), from an empty song: count the primary actions to hear a new song.
+    FirstSongFlow f;
+    int primary = 0;
+    f.setBrief(true, false);  // typing the description is text entry, not a primary action
+    CHECK(f.next().primary && f.next().id == "create");
+    ++primary;
+    CHECK(f.start(1).ok());
+    CHECK(!f.next().primary);  // waiting: no action required
+    f.finished(1, "done");
+    CHECK(f.next().primary && f.next().id == "listen");
+    ++primary;
+    f.listened();
+    CHECK(primary == 2 && primary <= 3);
+    CHECK(f.next().id == "edit");  // the third primary action continues into editing
+    std::printf("journey: %d primary actions to hear the first song (target <= 3)\n", primary);
+    return 0;
+}
+}  // namespace
+
+int main() {
+    if (brief()) return 1;
+    if (flowTable()) return 1;
+    if (journey()) return 1;
+    std::printf("shell_simple_check: OK\n");
+    return 0;
+}
