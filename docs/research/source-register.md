@@ -565,7 +565,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Small evaluation; folk-tale material; tension model details unverified.
 - Provenance / licence: IJCAI copyright; no code licence confirmed.
 - Decision: Narrative energy as user-editable per-section target curve scored by distance in critic-guided evolution; motifs bound to named roles; monotone-target correlation test.
-- Informs: MG-153, MG-214, MG-223, MG-244, MG-245, MG-281
+- Informs: MG-153, MG-214, MG-223, MG-244, MG-245, MG-281, MG-441
 
 **S101** Leonhard Euler (1741). *Solutio problematis ad geometriam situs pertinentis*. Commentarii academiae scientiarum Petropolitanae 8:128-140 (presented 1736); Euler Archive E53. No DOI; <https://scholarlycommons.pacific.edu/euler-works/53/>. Accessed 2026-11-30; verification: official page (Euler Archive record https://scholarlycommons.pacific.edu/euler-works/53/ (title, original source citation Commentarii vol. 8 pp. 128-140, published 1741)).
 
@@ -1654,7 +1654,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/round3/research/human-ai-guidelines.md).
 - Alternatives: Google People + AI Guidebook or Apple Human Interface Guidelines (Machine learning) as the organizing frame; rejected as primary because Amershi et al. is the peer-reviewed, empirically checked set named by the AutoCreator.
 - Test: python -I scripts/round3_research_check.py --feature MG-304 verifies 18/18 rows, phases and per-row test, failure case and owner features (CTest research.round3_mg304).
-- Informs: MG-304
+- Informs: MG-304, MG-310, MG-313, MG-441
 
 **S311** Microsoft (HAX Toolkit, Microsoft Research and Aether) (2026 (living page; no update date shown)). *HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1-G18 entries)*. Microsoft HAX Toolkit website. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/library/>. Accessed 2026-11-30; verification: official page (Fetched the Design Library page (G1-G18 titles and one-sentence descriptions) and the Design Library overview page (filters by AI type, product category and guideline).).
 
@@ -3128,6 +3128,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-438 | S571, S505 |
 | MG-439 | S572 |
 | MG-440 | S573 |
+| MG-441 | S062, S310 |
 
 ## Excluded candidates (not counted)
 
