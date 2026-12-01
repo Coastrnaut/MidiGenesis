@@ -330,8 +330,10 @@ Result<LoadedCandidate> loadCandidate(ws::WorkspaceService& service, std::string
     return LoadedCandidate{std::move(*rec), std::string(recordHash), std::move(*patch), std::move(env).take()};
 }
 
-Result<ws::CommitResult> approveCandidate(ws::DocumentBridge& person, const CandidateRecord& record, std::string label) {
-    return ws::acceptStoredCandidate(person, record.candidateRevision, record.candidateHash, record.baseToken, std::move(label), record.branch);
+Result<ws::CommitResult> approveCandidate(ws::DocumentBridge& person, const CandidateRecord& record, std::string label,
+                                          const ws::TransactionHook& alsoInTransaction) {
+    return ws::acceptStoredCandidate(person, record.candidateRevision, record.candidateHash, record.baseToken, std::move(label), record.branch,
+                                     alsoInTransaction);
 }
 
 }  // namespace mg::orch

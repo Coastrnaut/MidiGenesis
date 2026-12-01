@@ -6201,6 +6201,52 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-511: the comparison journey keeps every candidate, approval and preference under the person's control across restart: assistants only propose, the person promotes or accepts, and nothing is sent on reopen.
 - Informs: MG-511
 
+### Round 3 fault-injection sources (MG-558..MG-562)
+
+**S910** Microsoft (2025). *Terminating a Process (Win32 apps)*. Microsoft Learn, Win32 processes and threads documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/procthread/terminating-a-process>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-558 research); introduction and 'How Processes are Terminated' read.).
+
+- Claim (Terminating a Process (introduction); How Processes are Terminated): A process ended with TerminateProcess has all its threads stopped at once without running further code: termination handlers do not run and attached DLLs receive no detach notification, unlike ExitProcess; kernel objects are closed and the process object becomes signalled.
+- Method: Vendor reference documentation.
+- Limitations / opposing findings: Describes process termination only; it says nothing about data the operating system or the drive still holds in caches, so a terminated process is not a model of a power cut.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: If no code of the killed program can run after the point, anything found after reopening was durable at that point.
+- Alternatives: Graceful exit (rejected: runs clean-up code); in-process simulated restart (rejected: the process does not die); debugger breaks (rejected: not reproducible in CTest).
+- Test: test_crash_before_dispatch; test_crash_after_dispatch; test_crash_after_candidate; test_crash_during_approval; test_crash_during_manual_edit
+- Decision: MG-558..MG-562: crash points are produced by TerminateProcess (QProcess::kill or the helper terminating itself) so that no destructor, close, flush or atexit code of the killed program can write after the acknowledged point; evidence is labelled process-kill simulation.
+- Informs: MG-558, MG-559, MG-560, MG-561, MG-562
+**S911** George Candea; Armando Fox (2003). *Crash-Only Software*. 9th Workshop on Hot Topics in Operating Systems (HotOS IX), USENIX. No DOI; <https://www.usenix.org/conference/hotos-ix/crash-only-software>. Accessed 2026-12-01; verification: abstract (USENIX paper page with abstract, read-only fetch on 2026-12-01 (MG-558 research); PDF not downloaded.).
+
+- Claim (Abstract): Crash-only software stops only by crashing and starts only by running recovery, so the recovery path is the ordinary startup path and is exercised constantly; this is argued to give more reliable code and faster recovery.
+- Method: Position paper with design argument for Internet services.
+- Limitations / opposing findings: Position paper, abstract-level verification; Internet services rather than a desktop editor; does not measure desktop crash recovery.
+- Provenance / licence: Copyrighted paper; citation and own-words paraphrase only.
+- Design hypothesis: Testing the real startup path after a kill finds recovery defects that a dedicated recovery function test would miss.
+- Alternatives: Call the core recovery function directly (kept as an inner check only).
+- Test: test_crash_before_dispatch (reopenInStudio); test_crash_after_dispatch; test_crash_after_candidate
+- Decision: MG-558..MG-562: every crash test reopens the song through the studio's ordinary startup (StudioDocument::attachWorkspace with its scan and default Recover), not through a separate test-only recovery routine.
+- Informs: MG-558, MG-559, MG-560
+**S912** Mai Zheng; Joseph Tucek; Dachuan Huang; Feng Qin; Mark Lillibridge; Elizabeth S. Yang; Bill W. Zhao; Shashank Singh (2014). *Torturing Databases for Fun and Profit*. 11th USENIX Symposium on Operating Systems Design and Implementation (OSDI '14). No DOI; <https://www.usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai>. Accessed 2026-12-01; verification: abstract (USENIX presentation page with abstract, read-only fetch on 2026-12-01 (MG-558 research); PDF not downloaded.).
+
+- Claim (Abstract): A framework that injects simulated power faults under ACID-exercising workloads found erroneous behaviour in all eight databases it tested, including reproducible data loss in commercial systems.
+- Method: Record/replay power-fault injection with ranked fault points and multi-layer tracing.
+- Limitations / opposing findings: Power faults at the block-device level; MidiGenesis tests kill processes only and cannot reproduce such faults; the tested systems and versions differ from the SQLite build used here.
+- Provenance / licence: Copyrighted paper; citation and own-words paraphrase only.
+- Design hypothesis: Durability claims hold only for the fault model that was actually injected; naming the model prevents overclaiming.
+- Alternatives: Claim crash safety from process kills alone (rejected: different fault model).
+- Test: test_crash_during_approval (every statement of the approval transaction); test_crash_during_manual_edit
+- Decision: MG-558..MG-562: the evidence states that a process kill is not a power fault; the hardware power cut stays an owner step (MG-351). Each fault test enumerates its kill points systematically and each has a sensitivity check so a silent loss cannot pass.
+- Informs: MG-558, MG-561, MG-562
+**S913** C. Mohan; Don Haderle; Bruce Lindsay; Hamid Pirahesh; Peter Schwarz (1992). *ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks Using Write-Ahead Logging*. ACM Transactions on Database Systems 17(1), pp. 94-162. DOI 10.1145/128765.128770; <https://doi.org/10.1145/128765.128770>. Accessed 2026-12-01; verification: bibliographic record (Crossref metadata for the DOI read on 2026-12-01 (MG-561 research); publisher page refused automated access; full text not read.).
+
+- Claim (Title and bibliographic record (write-ahead logging, transaction recovery)): The paper defines a write-ahead-logging recovery method in which a transaction's effects are either completely redone or completely undone after a crash, so recovery never exposes a partly applied transaction.
+- Method: Recovery algorithm design for database systems.
+- Limitations / opposing findings: Bibliographic verification only; MidiGenesis relies on SQLite's own journal rather than implementing ARIES; the claim is used only as the all-or-nothing oracle for a committed approval.
+- Provenance / licence: Bibliographic citation; nothing copied.
+- Design hypothesis: Checking the all-or-nothing outcome at every statement boundary is the observable form of transaction atomicity.
+- Alternatives: Check only before and after the commit (rejected: misses partial states inside the transaction).
+- Test: test_crash_during_approval
+- Decision: MG-561: after a kill at any statement of the approval transaction the reopened song shows either the old head with the candidate still waiting or the new head with the decision recorded, never a mixture; an acknowledged approval is never lost.
+- Informs: MG-561
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6431,6 +6477,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-569 | No external source needed (reused: S410, S411, S412, S413) |
 | MG-570 | S940, S941, S942 |
 | MG-511 | S906 |
+| MG-558 | S910, S911, S912 |
+| MG-559 | S910, S911 |
+| MG-560 | S910, S911 |
+| MG-561 | S910, S912, S913 |
+| MG-562 | S910, S912 |
 
 ## Excluded candidates (not counted)
 

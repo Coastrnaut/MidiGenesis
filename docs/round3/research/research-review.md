@@ -459,6 +459,10 @@ them to be non-empty.
 | S904 | RFC 8493: The BagIt File Packaging Format (V1.0) | full text | 2026-12-01 | MG-510 |
 | S905 | CreateHardLinkW function (winbase.h) | official page | 2026-12-01 | MG-510 |
 | S906 | Human-Centered Artificial Intelligence: Reliable, Safe & Trustworthy | abstract | 2026-12-01 | MG-511 |
+| S910 | Terminating a Process (Win32 apps) | official page | 2026-12-01 | MG-558, MG-559, MG-560, MG-561, MG-562 |
+| S911 | Crash-Only Software | abstract | 2026-12-01 | MG-558, MG-559, MG-560 |
+| S912 | Torturing Databases for Fun and Profit | abstract | 2026-12-01 | MG-558, MG-561, MG-562 |
+| S913 | ARIES: A Transaction Recovery Method Supporting Fine-Granularity ... | bibliographic record | 2026-12-01 | MG-561 |
 | S940 | ctest(1) command-line reference | official page | 2026-12-01 | MG-570 |
 | S941 | SKIP_RETURN_CODE test property | official page | 2026-12-01 | MG-570 |
 | S942 | gh run view | official page | 2026-12-01 | MG-570 |
