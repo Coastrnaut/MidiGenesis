@@ -273,6 +273,16 @@ them to be non-empty.
 | S631 | Handle tool calls (tool_result blocks and is_error) | official page | 2026-11-30 | MG-362 |
 | S633 | GNU make manual, 2.3 How make Processes a Makefile | official page | 2026-11-30 | MG-364 |
 | S634 | git-rebase documentation (DESCRIPTION) | official page | 2026-11-30 | MG-365, MG-366 |
+| S640 | QTimer Class (Qt 6) | official page | 2026-11-30 | MG-342, MG-343 |
+| S641 | What is AutoSave? (Microsoft 365 support) | official page | 2026-11-30 | MG-342 |
+| S642 | Help protect your files in case of a crash (Microsoft 365 support... | official page | 2026-11-30 | MG-343 |
+| S643 | QElapsedTimer Class (Qt 6) | official page | 2026-11-30 | MG-343 |
+| S644 | Checkpoint a database (sqlite3_wal_checkpoint_v2) | official page | 2026-11-30 | MG-344 |
+| S645 | PRAGMA journal_size_limit and PRAGMA wal_checkpoint (SQLite pragm... | official page | 2026-11-30 | MG-344 |
+| S646 | WM_QUERYENDSESSION message (WinUser.h) | official page | 2026-12-01 | MG-345 |
+| S647 | QGuiApplication Class (Qt 6): session management, commitDataReque... | official page | 2026-12-01 | MG-345 |
+| S648 | Application Recovery and Restart (Win32) | official page | 2026-12-01 | MG-346 |
+| S649 | Registering for Application Recovery (Win32) | official page | 2026-12-01 | MG-346 |
 
 ## URL equivalences
 

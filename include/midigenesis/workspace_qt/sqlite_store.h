@@ -68,6 +68,10 @@ public:
     bool readOnly() const override;
 
     Result<SqliteDiagnostics> diagnostics();
+    // MG-344: journal status (wal file size, journal_size_limit = 64 MiB set at writable opens, auto-fold pages) and a
+    // PASSIVE or TRUNCATE fold outside any transaction (ws.store.busy while one is open on this connection).
+    Result<JournalStatus> journalStatus() override;
+    Result<JournalCheckpointResult> checkpointJournal(JournalCheckpointMode mode) override;
     // MG-337: the durability report computed at open from the read-back settings (class durable, fallback or
     // read_only; refused opens never return a store). A writable open also ensured the latest durability.verified event
     // records it (appended when the modes changed or none existed).

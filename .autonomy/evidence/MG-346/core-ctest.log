@@ -1,0 +1,61 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a4960a0418cee0193/build/windows-msvc-core
+      Start  23: core.orchestration_standalone
+      Start 321: core.workspace_workbench_bridge_standalone
+      Start  35: core.workspace_read_model_standalone
+      Start  25: core.workspace_identity_standalone
+      Start 338: core.workspace_checkpoint_standalone
+      Start 337: core.workspace_autosave_standalone
+      Start  26: core.workspace_schema_standalone
+      Start  27: core.workspace_envelope_standalone
+      Start  28: core.workspace_blob_standalone
+      Start 319: core.workspace_document_bridge_standalone
+      Start  29: core.workspace_service_standalone
+      Start 320: core.workspace_plan_bridge_standalone
+      Start 323: core.mcp_song_workspace_standalone
+      Start  36: core.workspace_durability_standalone
+      Start  39: core.workspace_intent_standalone
+      Start 324: core.workspace_legacy_import_standalone
+ 1/28 Test #338: core.workspace_checkpoint_standalone ............   Passed    0.49 sec
+ 2/28 Test #337: core.workspace_autosave_standalone ..............   Passed    0.45 sec
+ 3/28 Test  #27: core.workspace_envelope_standalone ..............   Passed    0.37 sec
+ 4/28 Test  #29: core.workspace_service_standalone ...............   Passed    0.23 sec
+ 5/28 Test  #28: core.workspace_blob_standalone ..................   Passed    0.32 sec
+ 6/28 Test  #26: core.workspace_schema_standalone ................   Passed    0.41 sec
+ 7/28 Test  #36: core.workspace_durability_standalone ............   Passed    0.11 sec
+      Start  38: core.workspace_receipt_standalone
+      Start  37: core.workspace_atomic_standalone
+      Start  41: core.workspace_budget_link_standalone
+      Start  40: core.workspace_inflight_standalone
+      Start 322: core.workspace_session_record_standalone
+      Start 325: core.workspace_library_standalone
+      Start 326: core.workspace_health_standalone
+ 8/28 Test  #39: core.workspace_intent_standalone ................   Passed    0.36 sec
+      Start   4: core.orchestration_tasks
+ 9/28 Test #319: core.workspace_document_bridge_standalone .......   Passed    0.62 sec
+10/28 Test  #38: core.workspace_receipt_standalone ...............   Passed    0.33 sec
+11/28 Test #323: core.mcp_song_workspace_standalone ..............   Passed    0.49 sec
+12/28 Test #320: core.workspace_plan_bridge_standalone ...........   Passed    0.54 sec
+13/28 Test  #37: core.workspace_atomic_standalone ................   Passed    0.29 sec
+14/28 Test  #41: core.workspace_budget_link_standalone ...........   Passed    0.24 sec
+15/28 Test  #40: core.workspace_inflight_standalone ..............   Passed    0.20 sec
+16/28 Test #324: core.workspace_legacy_import_standalone .........   Passed    0.37 sec
+17/28 Test #322: core.workspace_session_record_standalone ........   Passed    0.16 sec
+18/28 Test #325: core.workspace_library_standalone ...............   Passed    0.12 sec
+      Start 339: core.workspace_journal_maintenance_standalone
+      Start 340: core.workspace_shutdown_standalone
+      Start 341: core.workspace_recovery_standalone
+19/28 Test #326: core.workspace_health_standalone ................   Passed    0.20 sec
+20/28 Test   #4: core.orchestration_tasks ........................   Passed    0.15 sec
+21/28 Test #339: core.workspace_journal_maintenance_standalone ...   Passed    0.11 sec
+22/28 Test #340: core.workspace_shutdown_standalone ..............   Passed    0.10 sec
+23/28 Test #341: core.workspace_recovery_standalone ..............   Passed    0.09 sec
+24/28 Test  #25: core.workspace_identity_standalone ..............   Passed    1.18 sec
+25/28 Test #321: core.workspace_workbench_bridge_standalone ......   Passed    1.48 sec
+26/28 Test  #35: core.workspace_read_model_standalone ............   Passed    1.60 sec
+27/28 Test  #23: core.orchestration_standalone ...................   Passed   11.12 sec
+      Start  30: core.workspace_writer_standalone
+28/28 Test  #30: core.workspace_writer_standalone ................   Passed    4.40 sec
+
+100% tests passed out of 28
+
+Total Test time (real) =  15.59 sec

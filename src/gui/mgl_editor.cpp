@@ -189,6 +189,10 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     connect(saveDraftBtn_, &QPushButton::clicked, this, [this] { saveDraft(); });
     connect(doc_, &StudioDocument::changed, this, &MglEditorPanel::refreshPlanState);
     connect(text_, &QPlainTextEdit::textChanged, this, &MglEditorPanel::refreshPlanState);
+    // MG-343: the editor text is a draft kept by the periodic checkpoint (nothing is written per keystroke).
+    connect(text_, &QPlainTextEdit::textChanged, this, [this] {
+        if (doc_->attached() && !doc_->workspaceReadOnly()) (void)doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
+    });
     connect(list_, &QListWidget::itemActivated, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
     connect(list_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
     applyBtn_->setEnabled(false);

@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a4960a0418cee0193/build/windows-msvc
+    Start 620: core.workspace_shutdown_standalone
+1/1 Test #620: core.workspace_shutdown_standalone ...***Failed  Required regular expression not found. Regex=[workspace_shutdown_check: OK
+]  0.06 sec
+CHECK failed: log.size() == 1 && log.front() == "stop(pending)" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a4960a0418cee0193\tests\core_standalone\workspace_shutdown_check.cpp:101)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.15 sec
+
+The following tests FAILED:
+	620 - core.workspace_shutdown_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:307
++ ... } } }; $o = ctest --preset windows-msvc-release -R "workspace_shutdow ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

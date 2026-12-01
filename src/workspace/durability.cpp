@@ -100,6 +100,7 @@ std::string_view saveStateName(SaveState s) {
 
 void SaveTracker::markPending() {
     std::lock_guard g(mutex_);
+    pending_ = true;
     if (view_.state != SaveState::Failed && !view_.saving) view_.state = SaveState::Pending;
 }
 
@@ -113,6 +114,7 @@ void SaveTracker::committed(std::optional<RevisionToken> token) {
     std::lock_guard g(mutex_);
     view_.state = SaveState::Saved;
     view_.saving = false;
+    pending_ = false;
     view_.error.reset();
     if (token) view_.token = std::move(token);
     ++view_.commits;
@@ -124,6 +126,21 @@ void SaveTracker::failed(const Error& error) {
     view_.saving = false;
     view_.error = error;
     ++view_.failures;
+}
+
+void SaveTracker::discardPending() {
+    std::lock_guard g(mutex_);
+    view_.saving = false;
+    pending_ = false;
+    if (view_.state == SaveState::Failed) return;
+    view_.state = view_.commits > 0 ? SaveState::Saved : SaveState::Clean;
+}
+
+void SaveTracker::clearFailure() {
+    std::lock_guard g(mutex_);
+    if (view_.state != SaveState::Failed) return;
+    view_.error.reset();
+    view_.state = pending_ ? SaveState::Pending : view_.commits > 0 ? SaveState::Saved : SaveState::Clean;
 }
 
 SaveView SaveTracker::view() const {
