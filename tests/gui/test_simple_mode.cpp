@@ -1,0 +1,166 @@
+// MG-394 Simple mode Compose page in the Studio 2.0 shell (--shell=studio2): AI-first first-song flow with a
+// description, optional musical settings, the actual job state and one named next action. Offline: the page composes
+// through the window's job path; no network object is created. A completed job is one change through the document
+// (one committed version in an attached song workspace); a cancelled or refused brief changes nothing.
+#include <QAction>
+#include <QComboBox>
+#include <QLabel>
+#include <QNetworkAccessManager>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "mainwindow.h"
+#include "midigenesis/core/project.h"
+#include "simple_compose_page.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+using mg::shell::FlowState;
+
+namespace {
+MainWindow::Options opts(QTemporaryDir& d, const QString& workspace = {}) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = workspace;
+    return o;
+}
+int notes(const Composition& c) {
+    int n = 0;
+    for (const auto& t : c.tracks) n += static_cast<int>(t.notes.size());
+    return n;
+}
+bool waitFor(const std::function<bool()>& f, int ms = 60000) {
+    QElapsedTimer t;
+    t.start();
+    while (!f()) {
+        if (t.elapsed() > ms) return false;
+        QTest::qWait(10);
+    }
+    return true;
+}
+}  // namespace
+
+class TestSimpleMode : public QObject {
+    Q_OBJECT
+private slots:
+    void pageIsTheComposeWorkspace();
+    void emptyStateAndRefusals();
+    void firstSongJourneyAttached();
+    void cancelLeavesSongUnchanged();
+    void legacySaveText();
+};
+
+void TestSimpleMode::pageIsTheComposeWorkspace() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    StudioShell* s = w.studioShell();
+    SimpleComposePage* p = s->composePage();
+    QVERIFY(p);
+    QCOMPARE(s->page(shell::Workspace::Compose), static_cast<QWidget*>(p));
+    QCOMPARE(p->objectName(), QString("composePage"));
+    for (QWidget* c : std::initializer_list<QWidget*>{p->promptEdit(), p->styleBox(), p->tempoBox(), p->lengthBox(), p->keyBox(), p->createButton()})
+        QVERIFY2(!c->accessibleName().isEmpty(), qPrintable(c->objectName()));
+    QCOMPARE(p->tempoBox()->text(), QString("From the description"));
+    QCOMPARE(p->lengthBox()->text(), QString("From the description"));
+    QCOMPARE(p->styleBox()->currentText(), QString("From the description"));
+    QCOMPARE(p->keyBox()->currentText(), QString("From the description"));
+}
+
+void TestSimpleMode::emptyStateAndRefusals() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    SimpleComposePage* p = w.studioShell()->composePage();
+    QCOMPARE(p->flow().state(), FlowState::Empty);
+    QVERIFY(!p->createButton()->isEnabled());
+    QVERIFY(p->stateLabel()->text().contains("empty"));
+    QVERIFY(p->nextButton()->isHidden());
+    // a tempo setting alone is a brief; out-of-range values cannot be entered, so refuse via an empty prompt length
+    p->promptEdit()->setPlainText(QString(4001, QChar('a')));
+    QCOMPARE(p->flow().state(), FlowState::Ready);
+    const std::string before = toJson(w.document()->comp()).dump();
+    QVERIFY(!p->create());
+    QVERIFY(p->stateLabel()->text().contains("4000"));
+    QCOMPARE(p->flow().state(), FlowState::Ready);
+    QCOMPARE(p->flow().jobId(), -1);  // no job started
+    QCOMPARE(toJson(w.document()->comp()).dump(), before);
+    QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
+}
+
+void TestSimpleMode::firstSongJourneyAttached() {
+    QTemporaryDir d, ws;
+    MainWindow w(opts(d, ws.path()));
+    QVERIFY(w.document()->attached());
+    w.show();  // offscreen platform; real clicks need visible buttons
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    SimpleComposePage* p = w.studioShell()->composePage();
+    QVERIFY(p->saveLabel()->text().contains("saved as a version"));
+    QTest::keyClicks(p->promptEdit(), "calm piano in c");
+    p->tempoBox()->setValue(96);
+    QVERIFY(p->createButton()->isEnabled());
+    QTest::mouseClick(p->createButton(), Qt::LeftButton);  // primary action 1
+    QCOMPARE(p->flow().state(), FlowState::Creating);
+    QVERIFY(!p->cancelButton()->isHidden());
+    QVERIFY(!p->progressLabel()->text().contains('%'));
+    QVERIFY(waitFor([&] { return p->flow().state() == FlowState::Created; }));
+    QVERIFY(notes(w.document()->comp()) > 0);
+    QCOMPARE(static_cast<int>(w.document()->comp().timeMap.bpmAt(0) + 0.5), 96);  // explicit setting wins
+    QVERIFY(w.document()->revisionToken().startsWith("w1-"));
+    QVERIFY(!p->nextButton()->isHidden());
+    QCOMPARE(p->nextButton()->text(), QString("Listen"));
+    QVERIFY(p->saveLabel()->text().contains(w.document()->revisionToken()));
+    QTest::mouseClick(p->nextButton(), Qt::LeftButton);  // primary action 2
+    QVERIFY(w.transport()->isPlaying());
+    QCOMPARE(p->flow().state(), FlowState::Listened);
+    QCOMPARE(p->nextButton()->text(), QString("Open in Edit"));
+    QTest::mouseClick(p->nextButton(), Qt::LeftButton);  // primary action 3: continue into editing
+    QCOMPARE(w.studioShell()->workspace(), shell::Workspace::Edit);
+    QVERIFY(w.transport()->isPlaying());  // the switch keeps playing
+    QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
+    w.findChild<QAction*>("actionStop")->trigger();
+}
+
+void TestSimpleMode::cancelLeavesSongUnchanged() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    SimpleComposePage* p = w.studioShell()->composePage();
+    const std::string before = toJson(w.document()->comp()).dump();
+    p->promptEdit()->setPlainText("long epic orchestral piece, 20 minutes");
+    QVERIFY(p->create());
+    p->cancelJob();
+    QVERIFY(waitFor([&] { return p->flow().state() != FlowState::Creating; }));
+    if (p->flow().state() == FlowState::Cancelled) {
+        QCOMPARE(toJson(w.document()->comp()).dump(), before);
+        QCOMPARE(p->nextButton()->text(), QString("Try again"));
+        QVERIFY(p->stateLabel()->text().contains("Nothing in the song changed"));
+    } else {
+        // the job finished before the cancel request reached it; the song then holds the created piece
+        QCOMPARE(p->flow().state(), FlowState::Created);
+    }
+}
+
+void TestSimpleMode::legacySaveText() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    SimpleComposePage* p = w.studioShell()->composePage();
+    QVERIFY(!w.document()->attached());
+    p->styleBox()->setCurrentIndex(1);  // a setting alone is a brief
+    QCOMPARE(p->flow().state(), FlowState::Ready);
+    QVERIFY(p->create());
+    QVERIFY(waitFor([&] { return p->flow().state() == FlowState::Created; }));
+    QVERIFY(p->saveLabel()->text().contains("Not saved to a file yet"));
+    QCOMPARE(QString::fromStdString(w.document()->comp().title), QString("Untitled"));
+}
+
+QTEST_MAIN(TestSimpleMode)
+#include "test_simple_mode.moc"

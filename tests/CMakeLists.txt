@@ -591,6 +591,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
     mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
     target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
+    # MG-377..MG-381: persistent versions on real files (head-advance guard, metadata, undo after reopen, names, branches).
+    mg_add_qtest(test_workspace_versions workspace_qt/test_workspace_versions.cpp)
+    target_link_libraries(test_workspace_versions PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-337: durability policy on real files (recorded modes, refusal, explicit fallback, statement hook at COMMIT).
     mg_add_qtest(test_workspace_durability workspace_qt/test_workspace_durability.cpp)
     target_link_libraries(test_workspace_durability PRIVATE mg_workspace_qt)
@@ -773,6 +776,13 @@ if(MIDIGENESIS_BUILD_QT)
             PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
+    # MG-394: Studio 2.0 first-song journey (Simple mode) after project setup, <= 3 primary actions, 3 stable runs.
+    # Separate tool mode so the committed classic baseline above is unchanged. Automated measurement, not user research.
+    add_test(NAME ux.studio2_first_song COMMAND ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
+             --runs 3 --shell studio2)
+    set_tests_properties(ux.studio2_first_song PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "first song \\(studio2 simple\\): primary=[0-3] outcome=completed runs=3 stable=yes" ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test)
     set_tests_properties(studio.startup PROPERTIES TIMEOUT 60 ENVIRONMENT
@@ -1345,8 +1355,13 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
 
 # Round 3 workspace integration (MG-333): legacy import into a new workspace (Qt-free).
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
+# Round 3 persistent versions (MG-377..MG-381): revision graph, metadata, persistent undo, named versions, branches.
+include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_versions.cmake")
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 
 # Round 3 saving and recovery (MG-342..MG-346): autosave, checkpoints, WAL maintenance, shutdown, startup recovery.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")
+
+# Round 3 Studio 2.0 shell (MG-392..MG-396): Qt-free shell checks in every preset; studio shell tests serial.
+include("${CMAKE_CURRENT_SOURCE_DIR}/shell.cmake")

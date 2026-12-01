@@ -1,0 +1,125 @@
+#include "midigenesis/shell/simple.h"
+
+#include <cctype>
+
+#include "midigenesis/ai/ai.h"
+#include "midigenesis/theory/theory.h"
+
+namespace mg::shell {
+
+namespace {
+bool blank(std::string_view s) {
+    for (char c : s)
+        if (!std::isspace(static_cast<unsigned char>(c))) return false;
+    return true;
+}
+}  // namespace
+
+Result<gen::ComposeRequest> simpleRequest(std::string_view prompt, const SimpleSettings& s) {
+    const bool anySetting = s.genre || s.tempo || s.seconds || s.key;
+    if (blank(prompt) && !anySetting)
+        return Result<gen::ComposeRequest>::fail("shell.simple.empty_brief", "describe the song or choose at least one musical setting");
+    if (prompt.size() > kMaxPromptChars)
+        return Result<gen::ComposeRequest>::fail("shell.simple.prompt_too_long", "the description is longer than 4000 characters");
+    ai::ConstraintSet c = ai::compilePrompt(std::string(prompt));
+    if (s.genre) {
+        if (!gen::findPreset(*s.genre)) return Result<gen::ComposeRequest>::fail("shell.simple.genre", "unknown style " + *s.genre);
+        c.genre = *s.genre;
+    }
+    if (s.tempo) {
+        if (*s.tempo < kMinTempo || *s.tempo > kMaxTempo)
+            return Result<gen::ComposeRequest>::fail("shell.simple.tempo", "tempo must be between 40 and 200 BPM");
+        c.tempo = *s.tempo;
+    }
+    if (s.seconds) {
+        if (*s.seconds < kMinSeconds || *s.seconds > kMaxSeconds)
+            return Result<gen::ComposeRequest>::fail("shell.simple.length", "length must be between 1 and 20 minutes");
+        c.durationSeconds = *s.seconds;
+    }
+    if (s.key) {
+        if (s.key->tonic < 0 || s.key->tonic > 11 || !theory::findScale(s.key->scale))
+            return Result<gen::ComposeRequest>::fail("shell.simple.key", "unknown key");
+        c.key = *s.key;
+    }
+    auto plan = ai::planFromConstraints(c, s.seed);
+    if (!plan) return Result<gen::ComposeRequest>::fail("shell.simple.plan", plan.error().message);
+    gen::ComposeRequest req = ai::requestFromPlan(plan.value(), s.seed);
+    std::string title(prompt.substr(0, 60));
+    while (!title.empty() && std::isspace(static_cast<unsigned char>(title.back()))) title.pop_back();
+    req.title = blank(title) ? "Untitled" : title;
+    return req;
+}
+
+std::string_view flowStateId(FlowState s) {
+    switch (s) {
+        case FlowState::Empty: return "empty";
+        case FlowState::Ready: return "ready";
+        case FlowState::Creating: return "creating";
+        case FlowState::Created: return "created";
+        case FlowState::Listened: return "listened";
+        case FlowState::Failed: return "failed";
+        case FlowState::Cancelled: return "cancelled";
+    }
+    return "empty";
+}
+
+void FirstSongFlow::setBrief(bool hasPrompt, bool hasSettings) {
+    hasBrief_ = hasPrompt || hasSettings;
+    if (state_ == FlowState::Creating) return;
+    // A new brief after a result keeps the result state (the next action is still Listen / Edit); only an empty or a
+    // fresh brief before any result changes Empty <-> Ready.
+    if (state_ == FlowState::Empty || state_ == FlowState::Ready) state_ = hasBrief_ ? FlowState::Ready : FlowState::Empty;
+}
+
+Status FirstSongFlow::start(int jobId) {
+    if (state_ == FlowState::Creating) return Status::fail("shell.flow.busy", "a song is already being created");
+    if (!hasBrief_) return Status::fail("shell.flow.empty", "describe the song first");
+    if (jobId < 0) return Status::fail("shell.flow.no_job", "the song could not be started");
+    job_ = jobId;
+    detail_.clear();
+    state_ = FlowState::Creating;
+    return okStatus();
+}
+
+void FirstSongFlow::finished(int jobId, std::string_view jobState, std::string_view detail) {
+    if (state_ != FlowState::Creating || jobId != job_) return;
+    detail_ = std::string(detail);
+    if (jobState == "done") state_ = FlowState::Created;
+    else if (jobState == "cancelled") state_ = FlowState::Cancelled;
+    else {
+        state_ = FlowState::Failed;
+        if (detail_.empty()) detail_ = std::string(jobState);
+    }
+}
+
+void FirstSongFlow::listened() {
+    if (state_ == FlowState::Created) state_ = FlowState::Listened;
+}
+
+NextAction FirstSongFlow::next() const {
+    switch (state_) {
+        case FlowState::Empty: return {"describe", "Describe your song", false};
+        case FlowState::Ready: return {"create", "Create song", true};
+        case FlowState::Creating: return {"cancel", "Cancel", false};
+        case FlowState::Created: return {"listen", "Listen", true};
+        case FlowState::Listened: return {"edit", "Open in Edit", true};
+        case FlowState::Failed:
+        case FlowState::Cancelled: return {"retry", "Try again", true};
+    }
+    return {"describe", "Describe your song", false};
+}
+
+std::string FirstSongFlow::statusText() const {
+    switch (state_) {
+        case FlowState::Empty: return "The song is empty. Describe it in your own words, or choose a style, tempo, length or key.";
+        case FlowState::Ready: return "Ready to create. The song is made on this computer; nothing is sent anywhere.";
+        case FlowState::Creating: return "Creating the song (job running). You can keep working or cancel.";
+        case FlowState::Created: return "Song created. Listen to it, then open it in Edit to change notes.";
+        case FlowState::Listened: return "Playing the song. Open it in Edit to change notes, or describe a new one.";
+        case FlowState::Failed: return "The song was not created: " + detail_ + ". Nothing in the song changed.";
+        case FlowState::Cancelled: return "Creation was cancelled. Nothing in the song changed.";
+    }
+    return {};
+}
+
+}  // namespace mg::shell
