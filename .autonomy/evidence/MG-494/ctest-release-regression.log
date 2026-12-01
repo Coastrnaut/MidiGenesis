@@ -1,0 +1,51 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/build/windows-msvc
+      Start   5: core.role_tools
+      Start  32: core.provider_budget_standalone
+      Start  35: core.failover_policy_standalone
+      Start  42: core.retry_policy_standalone
+      Start  47: core.workspace_budget_link_standalone
+      Start 338: test_budget_link_sqlite
+      Start 184: test_mcp_role_tools
+      Start 296: test_consent_gate
+      Start 285: test_tool_loop
+      Start   3: core.provider_routing
+      Start  33: core.provider_audit_standalone
+      Start  50: core.provider_ops
+      Start 121: test_budget
+      Start 133: test_consent_policy
+      Start 264: test_resilience
+      Start 292: test_budget_http
+ 1/23 Test #285: test_tool_loop ..................................   Passed    0.39 sec
+ 2/23 Test #184: test_mcp_role_tools .............................   Passed    0.41 sec
+ 3/23 Test #296: test_consent_gate ...............................   Passed    0.40 sec
+ 4/23 Test #338: test_budget_link_sqlite .........................   Passed    0.41 sec
+ 5/23 Test #133: test_consent_policy .............................   Passed    0.11 sec
+ 6/23 Test #121: test_budget .....................................   Passed    0.14 sec
+ 7/23 Test #264: test_resilience .................................   Passed    0.07 sec
+      Start 295: test_consent
+      Start 317: test_resilience_http
+      Start 320: test_streaming_claude
+      Start 363: test_consent_dialog
+      Start 725: core.workspace_journal_maintenance_standalone
+      Start 728: core.workspace_journal_lifecycle_standalone
+ 8/23 Test  #32: core.provider_budget_standalone .................   Passed    0.67 sec
+ 9/23 Test   #5: core.role_tools .................................   Passed    0.73 sec
+10/23 Test  #35: core.failover_policy_standalone .................   Passed    0.67 sec
+11/23 Test  #47: core.workspace_budget_link_standalone ...........   Passed    0.66 sec
+12/23 Test  #42: core.retry_policy_standalone ....................   Passed    0.66 sec
+13/23 Test   #3: core.provider_routing ...........................   Passed    0.63 sec
+14/23 Test  #33: core.provider_audit_standalone ..................   Passed    0.47 sec
+15/23 Test  #50: core.provider_ops ...............................   Passed    0.42 sec
+16/23 Test #363: test_consent_dialog .............................   Passed    0.13 sec
+17/23 Test #725: core.workspace_journal_maintenance_standalone ...   Passed    0.10 sec
+18/23 Test #317: test_resilience_http ............................   Passed    0.23 sec
+19/23 Test #728: core.workspace_journal_lifecycle_standalone .....   Passed    0.07 sec
+20/23 Test #292: test_budget_http ................................   Passed    0.43 sec
+21/23 Test #295: test_consent ....................................   Passed    1.04 sec
+22/23 Test #320: test_streaming_claude ...........................   Passed    1.24 sec
+      Start 726: test_workspace_journal
+23/23 Test #726: test_workspace_journal ..........................   Passed    2.34 sec
+
+100% tests passed out of 23
+
+Total Test time (real) =   4.23 sec

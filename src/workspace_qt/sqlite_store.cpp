@@ -19,6 +19,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/schema.h"
+#include "midigenesis/workspace/transcripts.h"
 
 namespace mg::ws {
 
@@ -1054,9 +1055,57 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
         return readViewPreference(impl_, scope, key);                                                                    \
     }
 
+// MG-347: backup inventory (constant SQL only).
+Result<std::size_t> countRows(const Impl& impl, const char* sql) {
+    auto q = runSql(impl, sql);
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return Result<std::size_t>::fail("ws.store.sql", "count returned no row");
+    return static_cast<std::size_t>(q.value().value(0).toLongLong());
+}
+
+Result<SnapshotInventory> readInventory(const Impl& impl) {
+    SnapshotInventory inv;
+    {
+        auto q = runSql(impl, "PRAGMA user_version");
+        if (!q.ok()) return q.error();
+        if (!q.value().next()) return Result<SnapshotInventory>::fail("ws.store.pragma", "user_version returned no row");
+        inv.schemaVersion = q.value().value(0).toInt();
+    }
+    {
+        auto q = runSql(impl, "SELECT id FROM revisions ORDER BY sequence");
+        if (!q.ok()) return q.error();
+        while (q.value().next()) {
+            auto id = idOf<IdKind::Revision>(q.value().value(0));
+            if (!id.ok()) return id.error();
+            inv.revisions.push_back(id.value());
+        }
+    }
+    {
+        auto q = runSql(impl, "SELECT hash FROM blobs ORDER BY hash");
+        if (!q.ok()) return q.error();
+        while (q.value().next()) inv.blobHashes.push_back(str(q.value().value(0)));
+    }
+    struct Count {
+        const char* sql;
+        std::size_t SnapshotInventory::*field;
+    };
+    for (const Count& c : {Count{"SELECT count(*) FROM events", &SnapshotInventory::events},
+                           Count{"SELECT count(*) FROM candidates", &SnapshotInventory::candidates},
+                           Count{"SELECT count(*) FROM proposals", &SnapshotInventory::proposals},
+                           Count{"SELECT count(*) FROM decisions", &SnapshotInventory::decisions},
+                           Count{"SELECT count(*) FROM sessions", &SnapshotInventory::sessions},
+                           Count{"SELECT count(*) FROM tasks", &SnapshotInventory::tasks}}) {
+        auto n = countRows(impl, c.sql);
+        if (!n.ok()) return n.error();
+        inv.*(c.field) = n.value();
+    }
+    return inv;
+}
+
 class SqlReader final : public StoreReader {
 public:
     explicit SqlReader(Impl& impl) : impl_(impl), blobs_(impl, false) {}
+    Result<SnapshotInventory> inventory() override { return readInventory(impl_); }
     // MG-338
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return readCandidate(impl_, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return readProposal(impl_, id); }
@@ -1757,6 +1806,76 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
     SqlBlobStore blobs(*impl_, false);
     for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
     return out;
+}
+
+// MG-347: consistent snapshot into a new file; the copy alone is scrubbed and compacted.
+Status SqliteWorkspaceStore::snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) {
+    if (auto t = threadCheck(*impl_); !t.ok()) return t;
+    if (impl_->inTransaction) return Status::fail("ws.store.busy", "this store has an open transaction; a backup is taken outside it");
+    // Only the export-excluded tables may be scrubbed; each maps to a constant statement.
+    std::vector<QString> deletes;
+    for (const auto& t : scrubTables) {
+        const auto& allowed = workspaceExportExclusions();
+        if (std::find(allowed.begin(), allowed.end(), t) == allowed.end())
+            return Status::fail("ws.store.invalid", "only export-excluded tables can be removed from a backup copy");
+        deletes.push_back(t == "provider_transcripts" ? QStringLiteral("DELETE FROM provider_transcripts")
+                                                      : QStringLiteral("DELETE FROM transcript_settings"));
+    }
+    const QString target = QString::fromUtf8(path.c_str());
+    if (QFileInfo::exists(target)) return Status::fail("ws.backup.exists", "the snapshot target already exists; nothing is overwritten");
+    {
+        auto q = runSql(*impl_, "VACUUM INTO ?", {QVariant(target)});
+        if (!q.ok()) return q.error();
+    }
+    // The copy, on its own connection: never the live database.
+    const QString conn = QStringLiteral("mg_backup_copy_%1").arg(++g_connectionCounter);
+    Status result = okStatus();
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), conn);
+        db.setDatabaseName(target);
+        db.setConnectOptions(QStringLiteral("QSQLITE_BUSY_TIMEOUT=5000;QSQLITE_OPEN_NOFOLLOW"));
+        if (!db.open()) {
+            result = mapError(db.lastError(), "cannot open the snapshot copy");
+        } else {
+            std::vector<QString> steps = {QStringLiteral("PRAGMA journal_mode=DELETE"), QStringLiteral("PRAGMA secure_delete=ON")};
+            steps.insert(steps.end(), deletes.begin(), deletes.end());
+            if (!deletes.empty()) steps.push_back(QStringLiteral("VACUUM"));
+            for (const auto& sql : steps) {
+                QSqlQuery q(db);
+                if (!q.exec(sql)) {
+                    result = mapError(q.lastError(), "snapshot copy step failed");
+                    break;
+                }
+                q.finish();
+            }
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(conn);
+    return result;
+}
+
+Status SqliteWorkspaceStore::limitPagesForTest(std::int64_t maxPages) {
+    if (auto t = threadCheck(*impl_); !t.ok()) return t;
+    if (impl_->inTransaction) return Status::fail("ws.store.busy", "this store has an open transaction");
+    if (maxPages <= 0) {
+        auto pc = pragmaInt(*impl_, "PRAGMA page_count");
+        if (!pc.ok()) return pc.error();
+        maxPages = pc.value();
+    }
+    // Test only. PRAGMA arguments cannot be bound; the statement holds nothing but this 64-bit integer, formatted here.
+    const QString pragma = QStringLiteral("PRAGMA max_page_count = ") + QString::number(static_cast<qlonglong>(maxPages));
+    return runPlain(*impl_, pragma);
+}
+
+StoreOpener sqliteStoreOpener() {
+    return [](const std::string& path, bool readOnly) -> Result<std::unique_ptr<WorkspaceStore>> {
+        SqliteOptions o;
+        o.readOnly = readOnly;
+        auto s = SqliteWorkspaceStore::open(path, o);
+        if (!s.ok()) return s.error();
+        return std::unique_ptr<WorkspaceStore>(std::move(s).take());
+    };
 }
 
 }  // namespace mg::ws

@@ -1,0 +1,22 @@
+﻿# MG-544 native run 2026-12-01T03:55:24.8705821-05:00: frame_budget_bench --out frame-budget.json (240 frames, notes1m 24 frames, 3 runs, windows platform), source 740e2d94 + MG-544 working tree. An earlier run with 240 frames for notes1m was stopped after 65 minutes without output (see spec clarification).
+frame_budget_bench: platform windows, Intel(R) Core(TM) i9-14900K, GL Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits) (software OpenGL)
+song160   scroll  raster      p95 runs 0.53 0.50 0.46 ms; median p95 0.50 ms; 16.7 ms met, 33 ms met
+song160   scroll  accelerated p95 runs 1.89 1.96 1.96 ms; median p95 1.96 ms; 16.7 ms met, 33 ms met
+song160   zoom    raster      p95 runs 2.81 2.44 2.50 ms; median p95 2.50 ms; 16.7 ms met, 33 ms met
+song160   zoom    accelerated p95 runs 17.72 16.92 16.60 ms; median p95 16.92 ms; 16.7 ms MISSED, 33 ms met
+song160   overlay raster      p95 runs 0.99 0.91 0.91 ms; median p95 0.91 ms; 16.7 ms met, 33 ms met
+song160   overlay accelerated p95 runs 3.81 3.99 2.84 ms; median p95 3.81 ms; 16.7 ms met, 33 ms met
+notes100k scroll  raster      p95 runs 4.14 3.96 4.00 ms; median p95 4.00 ms; 16.7 ms met, 33 ms met
+notes100k scroll  accelerated p95 runs 20.76 28.92 29.78 ms; median p95 28.92 ms; 16.7 ms MISSED, 33 ms met
+notes100k zoom    raster      p95 runs 35.50 33.02 33.82 ms; median p95 33.82 ms; 16.7 ms MISSED, 33 ms MISSED
+notes100k zoom    accelerated p95 runs 524.37 656.60 400.79 ms; median p95 524.37 ms; 16.7 ms MISSED, 33 ms MISSED
+notes100k overlay raster      p95 runs 8.37 7.80 6.83 ms; median p95 7.80 ms; 16.7 ms met, 33 ms met
+notes100k overlay accelerated p95 runs 33.89 32.56 24.52 ms; median p95 32.56 ms; 16.7 ms MISSED, 33 ms met
+notes1m   scroll  raster      p95 runs 36.41 36.08 58.82 ms; median p95 36.41 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   scroll  accelerated p95 runs 281.81 335.02 193.21 ms; median p95 281.81 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   zoom    raster      p95 runs 456.06 498.12 391.94 ms; median p95 456.06 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   zoom    accelerated p95 runs 3686.57 3096.20 3717.88 ms; median p95 3686.57 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   overlay raster      p95 runs 257.50 207.83 270.55 ms; median p95 257.50 ms; 16.7 ms MISSED, 33 ms MISSED
+notes1m   overlay accelerated p95 runs 991.92 872.17 756.47 ms; median p95 872.17 ms; 16.7 ms MISSED, 33 ms MISSED
+frame_budget_bench: report written (18 rows, load before 0.11 after 1.00)
+exit 0

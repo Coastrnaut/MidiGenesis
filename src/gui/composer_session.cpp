@@ -143,20 +143,26 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
     gated_.reset();
     innerProvider_.reset();
     providerMode_ = "offline";
+    providerNotice_.clear();  // MG-537
+
+    providerProfile_ = QStringLiteral("offline");
+    providerModel_ = QStringLiteral("native-coordinator");
     if (!params_.useProvider) return;
     if (!providerSupplier_) {
-        setStatus(tr("Offline: no provider is configured."));
+        setStatus(providerNotice_ = tr("Offline: no provider is configured."));
         return;
     }
     auto access = providerSupplier_();
     if (!access.provider) {
-        setStatus(tr("Offline: provider unavailable (%1).").arg(access.unavailable));
+        setStatus(providerNotice_ = tr("Offline: provider unavailable (%1).").arg(access.unavailable));
         return;
     }
     innerProvider_ = access.provider;
+    providerProfile_ = q(ai::providerKindName(innerProvider_->capabilities().kind));
+    providerModel_ = access.request.model.isEmpty() ? QStringLiteral("unreported") : access.request.model;
     if (innerProvider_->capabilities().requiresConsent) {
         if (!consentStore_) {
-            setStatus(tr("Offline: provider use needs consent and no consent store is available."));
+            setStatus(providerNotice_ = tr("Offline: provider use needs consent and no consent store is available."));
             innerProvider_.reset();
             return;
         }
@@ -168,7 +174,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
                 return dlg.chosenScope();
             }();
             if (scope == qt::ConsentScope::None) {
-                setStatus(tr("Offline: network use was not allowed; nothing is sent."));
+                setStatus(providerNotice_ = tr("Offline: network use was not allowed; nothing is sent."));
                 innerProvider_.reset();
                 return;
             }
@@ -217,6 +223,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     coordinator_.reset();
     state_ = std::move(created.state);
     docBase_ = doc_->revisionToken();  // MG-327: approvals are prepared against this version of the song
+    docBranch_ = doc_->activeBranchId();  // MG-382: and only on this branch
     restored_.reset();
     saved_.clear();
     coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
@@ -278,7 +285,7 @@ bool ComposerSessionService::approveRow(int row) {
     }
     const QString label = tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role));
     QString why;
-    if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why)) {  // one version / undo step, same checks as edits
+    if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_, providerProfile_, providerModel_)) {  // one version / undo step, same checks as edits
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
         afterDecision();
         return false;
@@ -306,7 +313,8 @@ bool ComposerSessionService::approveRestored(int row) {
     }
     QString why;
     if (!doc_->acceptStoredCandidate(QString::fromStdString(p.candidateRevision->str()), QString::fromStdString(p.candidateHash),
-                                     QString::fromStdString(p.baseToken), tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role)), &why)) {
+                                     QString::fromStdString(p.baseToken), tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role)), &why,
+                                     docBranch_)) {
         setStatus(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why));
         emit updated();
         return false;
@@ -405,6 +413,10 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
     return rows;
 }
 
+std::optional<ws::ProviderRef> ComposerSessionService::providerRef() const {
+    return ws::makeProviderRef(providerProfile_.toStdString(), providerModel_.toStdString());
+}
+
 ws::SessionRecord ComposerSessionService::buildRecord() const {
     ws::SessionRecord r;
     r.origin = origin_.isEmpty() ? std::string("plan") : origin_.toStdString();
@@ -450,6 +462,9 @@ Status ComposerSessionService::persist() {
     auto* bridge = doc_->bridge();
     auto* svc = doc_->workspaceService();
     if (!bridge || !svc || svc->readOnly()) return okStatus();  // legacy or read-only: nothing durable to write
+    // MG-382: the session belongs to the branch it was started (or restored) on; while another branch is active nothing
+    // of it is written there (it is kept again when the person switches back).
+    if (!docBranch_.isEmpty() && docBranch_ != doc_->activeBranchId()) return okStatus();
     if (restored_ && !coordinator_) {
         return doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()), true);  // MG-343: stage checkpoint
     }
@@ -465,7 +480,7 @@ Status ComposerSessionService::persist() {
             auto env = ws::envelopeWithScore(bridge->head().envelope, result->project.score, reason);
             if (!env.ok()) continue;
             auto saved = ws::saveCandidate(*svc, bridge->head(), "session/" + p.id, env.value(), kSessionAgentRole, reason,
-                                           "composer session proposal " + p.id);
+                                           "composer session proposal " + p.id, providerRef());
             if (!saved.ok()) {
                 setStatus(status_ + tr(" (candidate %1 not saved: %2)").arg(q(p.id), q(saved.error().code)));
                 continue;
@@ -497,6 +512,7 @@ bool ComposerSessionService::restoreFromWorkspace() {
     restored_ = ws::markInterrupted(std::move(rec).take());
     providerMode_ = QStringLiteral("offline");  // nothing is sent on reopen
     docBase_ = q(restored_->baseToken);
+    docBranch_ = doc_->activeBranchId();  // MG-382: the record was restored from this branch's checkpoint
     std::size_t open = 0;
     for (const auto& p : restored_->proposals) open += (p.status == "staged" || p.status == "restaged") && p.candidateRevision ? 1 : 0;
     setStatus(tr("Restored the saved composer session (%1): %2 change(s) can still be approved or rejected; nothing was sent.")

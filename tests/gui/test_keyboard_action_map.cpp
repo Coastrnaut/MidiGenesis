@@ -20,6 +20,7 @@
 
 #include "keymap.h"
 #include "mainwindow.h"
+#include "motion_prefs.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -169,6 +170,9 @@ private slots:
         }
     }
     void accessKeyAndShortcutDriveCommands() {
+        // Pin "Show animations in Windows" on so the reduced-motion default does not follow this host's setting.
+        setSystemAnimationsForTest(true);
+        struct Restore { ~Restore() { setSystemAnimationsForTest(std::nullopt); } } restore;
         QTemporaryDir d;
         MainWindow w(opts(d));
         showActive(w);

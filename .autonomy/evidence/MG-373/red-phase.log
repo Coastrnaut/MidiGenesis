@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc
+    Start 42: core.parallel_roles_standalone
+1/1 Test #42: core.parallel_roles_standalone ...***Failed  Required regular expression not found. Regex=[parallel_roles_check: OK
+]  0.12 sec
+CHECK failed: r.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\tests\core_standalone\parallel_roles_check.cpp:152)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.31 sec
+
+The following tests FAILED:
+	 42 - core.parallel_roles_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --preset windows-msvc-release -R "parallel_roles" - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

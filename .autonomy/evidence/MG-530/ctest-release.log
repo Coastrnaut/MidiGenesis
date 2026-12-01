@@ -1,0 +1,289 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/build/windows-msvc
+        Start 347: test_layered_roll_accessibility
+        Start 639: core.pianoroll_accessible_notes
+        Start 317: governance.workspace_fault_oracle
+        Start 325: governance.workspace_sqlite_oracle
+        Start 346: test_layered_roll_accel
+        Start 349: test_layered_roll_clipboard
+        Start 350: test_layered_roll_create
+        Start 351: test_layered_roll_drums
+        Start 352: test_layered_roll_focus
+        Start 353: test_layered_roll_gate
+        Start 354: test_layered_roll_guides
+        Start 355: test_layered_roll_keyboard
+        Start 356: test_layered_roll_move
+        Start 357: test_layered_roll_multiedit
+        Start 358: test_layered_roll_navigation
+        Start 359: test_layered_roll_overlap
+  1/123 Test #347: test_layered_roll_accessibility ............   Passed    1.14 sec
+  2/123 Test #346: test_layered_roll_accel ....................   Passed    0.89 sec
+  3/123 Test #349: test_layered_roll_clipboard ................   Passed    0.83 sec
+  4/123 Test #350: test_layered_roll_create ...................   Passed    0.77 sec
+  5/123 Test #351: test_layered_roll_drums ....................   Passed    0.70 sec
+  6/123 Test #352: test_layered_roll_focus ....................   Passed    0.64 sec
+  7/123 Test #354: test_layered_roll_guides ...................   Passed    0.34 sec
+  8/123 Test #355: test_layered_roll_keyboard .................   Passed    0.28 sec
+  9/123 Test #356: test_layered_roll_move .....................   Passed    0.22 sec
+ 10/123 Test #357: test_layered_roll_multiedit ................   Passed    0.15 sec
+ 11/123 Test #358: test_layered_roll_navigation ...............   Passed    0.09 sec
+        Start 360: test_layered_roll_playhead
+        Start 361: test_layered_roll_proposal
+        Start 362: test_layered_roll_raster
+        Start 363: test_layered_roll_selection
+        Start 364: test_layered_roll_snap
+        Start 365: test_layered_roll_stress
+        Start 393: test_layered_roll_navigation_scale125
+        Start 394: test_layered_roll_navigation_scale150
+        Start 395: test_layered_roll_navigation_scale200
+        Start 398: ux.inventory_negative
+        Start 406: governance.sbom
+ 12/123 Test #639: core.pianoroll_accessible_notes ............   Passed    1.68 sec
+ 13/123 Test #325: governance.workspace_sqlite_oracle .........   Passed    1.67 sec
+ 14/123 Test #359: test_layered_roll_overlap ..................   Passed    0.61 sec
+ 15/123 Test #361: test_layered_roll_proposal .................   Passed    0.47 sec
+ 16/123 Test #360: test_layered_roll_playhead .................   Passed    0.55 sec
+ 17/123 Test #362: test_layered_roll_raster ...................   Passed    0.40 sec
+ 18/123 Test #363: test_layered_roll_selection ................   Passed    0.34 sec
+ 19/123 Test #364: test_layered_roll_snap .....................   Passed    0.28 sec
+        Start 407: governance.distribution
+        Start 408: governance.baseline_negative
+        Start 409: governance.baseline_integrity
+        Start 410: governance.active_scope_negative
+        Start 411: governance.active_scope
+        Start 412: governance.ci_evidence
+        Start 413: governance.architecture_negative
+        Start 414: governance.architecture
+ 20/123 Test #317: governance.workspace_fault_oracle ..........   Passed    1.72 sec
+ 21/123 Test #395: test_layered_roll_navigation_scale200 ......   Passed    0.06 sec
+ 22/123 Test #393: test_layered_roll_navigation_scale125 ......   Passed    0.06 sec
+ 23/123 Test #394: test_layered_roll_navigation_scale150 ......   Passed    0.06 sec
+        Start 415: governance.edit_paths_negative
+        Start 416: governance.edit_paths
+        Start 417: governance.threat_model_negative
+        Start 418: governance.threat_model
+ 24/123 Test #365: test_layered_roll_stress ...................   Passed    0.21 sec
+        Start 419: governance.protocol_negative
+ 25/123 Test #353: test_layered_roll_gate .....................   Passed    1.24 sec
+        Start 420: governance.protocol
+ 26/123 Test #398: ux.inventory_negative ......................   Passed    0.27 sec
+        Start 421: governance.round2_audit
+ 27/123 Test #416: governance.edit_paths ......................   Passed    0.18 sec
+        Start 422: governance.owner_review
+ 28/123 Test #422: governance.owner_review ....................   Passed    0.17 sec
+        Start 423: governance.baseline_report
+ 29/123 Test #423: governance.baseline_report .................   Passed    0.15 sec
+        Start 424: governance.round3_migration
+ 30/123 Test #409: governance.baseline_integrity ..............   Passed    0.81 sec
+        Start 425: governance.round3_migration_negative
+ 31/123 Test #415: governance.edit_paths_negative .............   Passed    0.81 sec
+        Start 426: governance.research_register
+ 32/123 Test #412: governance.ci_evidence .....................   Passed    0.99 sec
+        Start 427: ux.task_analysis
+ 33/123 Test #420: governance.protocol ........................   Passed    0.78 sec
+        Start 428: ux.task_analysis_negative
+ 34/123 Test #410: governance.active_scope_negative ...........   Passed    1.11 sec
+        Start 429: governance.research_backlog
+ 35/123 Test #427: ux.task_analysis ...........................   Passed    0.13 sec
+        Start 430: governance.research_backlog_negative
+ 36/123 Test #429: governance.research_backlog ................   Passed    0.23 sec
+        Start 431: governance.workspace_adr
+ 37/123 Test #431: governance.workspace_adr ...................   Passed    0.12 sec
+        Start 432: governance.workspace_adr_negative
+ 38/123 Test #432: governance.workspace_adr_negative ..........   Passed    0.12 sec
+        Start 433: governance.workspace_schema_oracle
+ 39/123 Test #433: governance.workspace_schema_oracle .........   Passed    0.30 sec
+        Start 434: governance.workspace_envelope_oracle
+ 40/123 Test #434: governance.workspace_envelope_oracle .......   Passed    0.19 sec
+        Start 435: governance.workspace_access
+ 41/123 Test #435: governance.workspace_access ................   Passed    0.57 sec
+        Start 436: governance.workspace_access_negative
+ 42/123 Test #436: governance.workspace_access_negative .......   Passed    0.12 sec
+        Start 437: governance.workspace_access_negative_sql
+ 43/123 Test #428: ux.task_analysis_negative ..................   Passed    1.76 sec
+        Start 438: governance.evaluation_protocol
+ 44/123 Test #437: governance.workspace_access_negative_sql ...   Passed    0.11 sec
+        Start 439: governance.evaluation_protocol_negative
+ 45/123 Test #438: governance.evaluation_protocol .............   Passed    0.14 sec
+        Start 440: governance.provider_privacy
+ 46/123 Test #440: governance.provider_privacy ................   Passed    0.14 sec
+        Start 441: governance.provider_privacy_negative
+ 47/123 Test #430: governance.research_backlog_negative .......   Passed    2.48 sec
+        Start 442: governance.final_reconcile_negative
+ 48/123 Test #411: governance.active_scope ....................   Passed    3.88 sec
+        Start 443: governance.final_reconcile
+ 49/123 Test #418: governance.threat_model ....................   Passed    3.96 sec
+        Start 444: research.round3_mg304
+ 50/123 Test #444: research.round3_mg304 ......................   Passed    0.11 sec
+        Start 445: research.round3_mg305
+ 51/123 Test #445: research.round3_mg305 ......................   Passed    0.15 sec
+        Start 446: research.round3_mg306
+ 52/123 Test #446: research.round3_mg306 ......................   Passed    0.12 sec
+        Start 447: research.round3_mg307
+ 53/123 Test #447: research.round3_mg307 ......................   Passed    0.12 sec
+        Start 448: research.round3_mg308
+ 54/123 Test #448: research.round3_mg308 ......................   Passed    0.12 sec
+        Start 449: research.round3_negative
+ 55/123 Test #443: governance.final_reconcile .................   Passed    1.31 sec
+        Start 450: docs.check
+ 56/123 Test #426: governance.research_register ...............   Passed    4.86 sec
+        Start 451: docs.check_negative
+ 57/123 Test #413: governance.architecture_negative ...........   Passed    6.75 sec
+        Start 458: ux.capability_map
+ 58/123 Test #441: governance.provider_privacy_negative .......   Passed    3.76 sec
+        Start 459: ux.capability_map_negative
+ 59/123 Test #425: governance.round3_migration_negative .......   Passed    6.10 sec
+        Start 460: ux.glossary
+ 60/123 Test #458: ux.capability_map ..........................***Failed  Required regular expression not found. Regex=[capability map: [0-9]+ mapped, [0-9]+ extracted, 0 orphans, 0 stale, 0 defects
+]  0.24 sec
+ERROR orphan layeredRollGlSurface: control in pianoroll_accel.cpp has no capability row
+MG-302 cross-check: 69 inventory names checked from inventory.json
+capability map: 462 mapped, 450 extracted, 1 orphans, 0 stale, 1 defects
+
+        Start 461: ux.glossary_negative
+ 61/123 Test #460: ux.glossary ................................   Passed    0.20 sec
+        Start 462: ux.wireframes
+ 62/123 Test #439: governance.evaluation_protocol_negative ....   Passed    4.37 sec
+        Start 463: ux.wireframes_negative
+ 63/123 Test #462: ux.wireframes ..............................   Passed    0.13 sec
+        Start 466: ux.trust_language
+ 64/123 Test #466: ux.trust_language ..........................   Passed    0.13 sec
+        Start 467: ux.trust_language_negative
+ 65/123 Test #419: governance.protocol_negative ...............   Passed    7.59 sec
+        Start 468: ux.usability_baseline_negative
+ 66/123 Test #417: governance.threat_model_negative ...........   Passed    7.75 sec
+        Start 469: research.review_gate
+ 67/123 Test #469: research.review_gate .......................   Passed    0.11 sec
+        Start 470: research.review_gate_negative
+ 68/123 Test #468: ux.usability_baseline_negative .............   Passed    0.46 sec
+        Start 602: governance.quality_gate
+ 69/123 Test #470: research.review_gate_negative ..............   Passed    0.31 sec
+        Start 603: governance.quality_gate_negative
+ 70/123 Test #451: docs.check_negative ........................   Passed    2.77 sec
+        Start 604: governance.offline_probe_selftest
+ 71/123 Test #604: governance.offline_probe_selftest ..........   Passed    1.54 sec
+        Start 605: governance.offline_probe_negative
+ 72/123 Test #461: ux.glossary_negative .......................   Passed    3.38 sec
+        Start 606: governance.evidence_map_negative
+ 73/123 Test #467: ux.trust_language_negative .................   Passed    3.63 sec
+        Start 607: governance.evidence_map
+ 74/123 Test #607: governance.evidence_map ....................   Passed    0.15 sec
+        Start 611: core.pianoroll_scene
+ 75/123 Test #611: core.pianoroll_scene .......................   Passed    0.18 sec
+        Start 612: core.pianoroll_viewport
+ 76/123 Test #612: core.pianoroll_viewport ....................   Passed    0.20 sec
+        Start 613: core.pianoroll_layers
+ 77/123 Test #406: governance.sbom ............................   Passed   12.54 sec
+        Start 614: core.pianoroll_palette
+ 78/123 Test #613: core.pianoroll_layers ......................   Passed    0.29 sec
+        Start 615: core.pianoroll_palette_oracle
+ 79/123 Test #614: core.pianoroll_palette .....................   Passed    0.03 sec
+        Start 616: core.pianoroll_multitrack
+ 80/123 Test #616: core.pianoroll_multitrack ..................   Passed    0.06 sec
+        Start 617: core.pianoroll_ghosts
+ 81/123 Test #615: core.pianoroll_palette_oracle ..............   Passed    0.14 sec
+        Start 618: core.pianoroll_focus
+ 82/123 Test #617: core.pianoroll_ghosts ......................   Passed    0.09 sec
+        Start 619: core.pianoroll_multiedit
+ 83/123 Test #618: core.pianoroll_focus .......................   Passed    0.10 sec
+        Start 620: core.pianoroll_overlap
+ 84/123 Test #463: ux.wireframes_negative .....................   Passed    5.63 sec
+        Start 621: core.pianoroll_keyboard
+ 85/123 Test #620: core.pianoroll_overlap .....................   Passed    0.33 sec
+ 86/123 Test #619: core.pianoroll_multiedit ...................   Passed    0.40 sec
+        Start 622: core.pianoroll_keyboard_oracle
+        Start 623: core.pianoroll_snap
+ 87/123 Test #606: governance.evidence_map_negative ...........   Passed    3.07 sec
+        Start 624: core.pianoroll_navigation
+ 88/123 Test #621: core.pianoroll_keyboard ....................   Passed    0.51 sec
+ 89/123 Test #622: core.pianoroll_keyboard_oracle .............   Passed    0.33 sec
+        Start 625: core.pianoroll_selection
+        Start 626: core.pianoroll_create
+ 90/123 Test #624: core.pianoroll_navigation ..................   Passed    0.16 sec
+ 91/123 Test #623: core.pianoroll_snap ........................   Passed    0.33 sec
+        Start 627: core.pianoroll_move
+        Start 628: core.pianoroll_clipboard
+ 92/123 Test #626: core.pianoroll_create ......................   Passed    0.12 sec
+        Start 629: core.pianoroll_velocity
+ 93/123 Test #625: core.pianoroll_selection ...................   Passed    0.22 sec
+        Start 630: core.pianoroll_expression
+ 94/123 Test #627: core.pianoroll_move ........................   Passed    0.17 sec
+        Start 631: core.pianoroll_guides
+ 95/123 Test #628: core.pianoroll_clipboard ...................   Passed    0.20 sec
+        Start 632: core.pianoroll_drums
+ 96/123 Test #629: core.pianoroll_velocity ....................   Passed    0.19 sec
+        Start 633: core.pianoroll_drums_oracle
+ 97/123 Test #630: core.pianoroll_expression ..................   Passed    0.18 sec
+        Start 634: core.pianoroll_proposal
+ 98/123 Test #632: core.pianoroll_drums .......................   Passed    0.11 sec
+ 99/123 Test #633: core.pianoroll_drums_oracle ................   Passed    0.09 sec
+        Start 635: core.pianoroll_playhead
+        Start 636: core.pianoroll_backend
+100/123 Test #635: core.pianoroll_playhead ....................   Passed    0.07 sec
+        Start 637: core.pianoroll_stress
+101/123 Test #605: governance.offline_probe_negative ..........   Passed    4.15 sec
+102/123 Test #636: core.pianoroll_backend .....................   Passed    0.08 sec
+103/123 Test #631: core.pianoroll_guides ......................   Passed    0.30 sec
+104/123 Test #424: governance.round3_migration ................   Passed   13.71 sec
+105/123 Test #634: core.pianoroll_proposal ....................   Passed    0.51 sec
+106/123 Test #450: docs.check .................................   Passed   10.20 sec
+107/123 Test #414: governance.architecture ....................   Passed   16.01 sec
+108/123 Test #407: governance.distribution ....................   Passed   16.07 sec
+109/123 Test #459: ux.capability_map_negative .................***Failed   13.47 sec
+...F.....F..........
+======================================================================
+FAIL: test_baseline_passes (__main__.CapabilityMapTests.test_baseline_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\tests\scripts\test_ux_capability_check.py", line 54, in test_baseline_passes
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan layeredRollGlSurface: control in pianoroll_accel.cpp has no capability row
+MG-302 cross-check: skipped (no inventory JSON under docs/round3/ux/)
+capability map: 462 mapped, 450 extracted, 1 orphans, 0 stale, 1 defects
+
+
+======================================================================
+FAIL: test_inventory_present_and_mapped (__main__.CapabilityMapTests.test_inventory_present_and_mapped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\tests\scripts\test_ux_capability_check.py", line 150, in test_inventory_present_and_mapped
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan layeredRollGlSurface: control in pianoroll_accel.cpp has no capability row
+MG-302 cross-check: 2 inventory names checked from baseline-inventory.json
+capability map: 462 mapped, 450 extracted, 1 orphans, 0 stale, 1 defects
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 13.291s
+
+FAILED (failures=2)
+
+110/123 Test #637: core.pianoroll_stress ......................   Passed    9.32 sec
+111/123 Test #449: research.round3_negative ...................   Passed   21.15 sec
+112/123 Test #602: governance.quality_gate ....................   Passed   31.91 sec
+113/123 Test #408: governance.baseline_negative ...............   Passed   57.48 sec
+114/123 Test #421: governance.round2_audit ....................   Passed   60.02 sec
+115/123 Test #442: governance.final_reconcile_negative ........   Passed   94.01 sec
+116/123 Test #603: governance.quality_gate_negative ...........   Passed   95.21 sec
+        Start 326: test_accessible_naming
+117/123 Test #326: test_accessible_naming .....................   Passed    0.50 sec
+        Start 338: test_focus_traversal
+118/123 Test #338: test_focus_traversal .......................   Passed    1.16 sec
+        Start 345: test_keyboard_action_map
+119/123 Test #345: test_keyboard_action_map ...................   Passed    0.91 sec
+        Start 348: test_layered_roll_audition_bridge
+120/123 Test #348: test_layered_roll_audition_bridge ..........   Passed    0.20 sec
+        Start 399: ux.inventory_drift
+121/123 Test #399: ux.inventory_drift .........................   Passed    2.80 sec
+        Start 400: ux.usability_baseline
+122/123 Test #400: ux.usability_baseline ......................   Passed   38.66 sec
+        Start 405: governance.ledger_validator
+123/123 Test #405: governance.ledger_validator ................   Passed    5.43 sec
+
+98% tests passed, 2 tests failed out of 123
+
+Total Test time (real) = 155.09 sec
+
+The following tests FAILED:
+	458 - ux.capability_map (Failed)
+	459 - ux.capability_map_negative (Failed)
+Errors while running CTest

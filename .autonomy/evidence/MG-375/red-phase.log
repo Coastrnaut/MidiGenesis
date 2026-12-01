@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc
+    Start 45: core.full_song_standalone
+1/1 Test #45: core.full_song_standalone ........***Failed  Required regular expression not found. Regex=[full_song_check: OK
+]  0.06 sec
+CHECK failed: windows.size() == 7u * 20u (C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\tests\core_standalone\full_song_check.cpp:33)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.16 sec
+
+The following tests FAILED:
+	 45 - core.full_song_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:554
++ ...  -First 10; ctest --preset windows-msvc-release -R full_song --output ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

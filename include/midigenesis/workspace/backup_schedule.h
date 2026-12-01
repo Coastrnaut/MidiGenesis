@@ -1,0 +1,94 @@
+#pragma once
+// Backup scheduling (MG-348). Contract: specs/348-mg-348-backup-scheduling/contracts/backup-schedule.md; decision:
+// autocreator.md section 5 item 5 ("User-selected rotating backups plus named versions; no silent deletion of unique
+// history") and item 4 ("Save failures are sticky and actionable").
+// BackupScheduler creates one scheduled MG-347 backup when the interval has passed since the newest scheduled backup,
+// manual and named backups on request, and rotates scheduled backups afterwards: beyond the keep count or over the
+// quota, oldest first, and only when every version id of the backup is present in the live song or in a backup that
+// stays. Manual, named and unreadable backups are never removed. The status keeps the last success, a sticky last
+// failure (until a later success), the next due time, counts, bytes, quota and what the last rotation did. The scheduler
+// has no timer and no thread: the host calls tick(now). It never writes the live song. Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/backup.h"
+
+namespace mg::ws {
+
+inline constexpr int kMinBackupIntervalHours = 1, kMaxBackupIntervalHours = 168;
+inline constexpr int kMinBackupKeep = 1, kMaxBackupKeep = 365;
+inline constexpr std::uint64_t kMinBackupQuotaBytes = 16ull << 20, kMaxBackupQuotaBytes = 1ull << 40;
+inline constexpr std::uint64_t kDefaultBackupQuotaBytes = 1ull << 30;
+
+struct BackupPolicy {
+    bool enabled = true;
+    int intervalHours = 24;
+    int keepScheduled = 7;
+    std::uint64_t quotaBytes = kDefaultBackupQuotaBytes;
+    std::string root;  // UTF-8 folder; the studio's default is <workspace>/backups
+};
+Status validateBackupPolicy(const BackupPolicy& p);  // ws.backup.policy
+
+struct RotationInput {
+    std::vector<BackupListing> backups;                // listBackups(root)
+    std::map<std::string, std::uint64_t> folderBytes;  // by directory
+    std::set<std::string> liveRevisions;               // version ids of the live song
+    BackupPolicy policy;
+};
+struct RotationPlan {
+    std::vector<std::string> remove;  // directories, oldest first
+    std::size_t keptUnique = 0;       // scheduled backups that would go but hold a version found nowhere else
+    std::uint64_t bytesAfter = 0;
+    bool overQuota = false;
+};
+// Pure: decides, never touches files.
+RotationPlan planRotation(const RotationInput& in);
+
+struct BackupStatus {
+    std::optional<UtcTime> lastSuccessAt;
+    std::string lastSuccessId;
+    std::optional<UtcTime> lastFailureAt;
+    std::optional<Error> lastFailure;  // sticky until a later backup succeeds
+    std::optional<UtcTime> nextDue;    // empty when scheduling is off
+    std::size_t backups = 0, invalid = 0;
+    std::uint64_t bytesUsed = 0, quotaBytes = 0;
+    bool overQuota = false;
+    std::vector<std::string> prunedLastRun;  // backup ids removed by the last rotation
+    std::size_t keptUnique = 0;
+};
+// One plain sentence (no paths): failure first, then last success, next due and space.
+std::string describeBackupStatus(const BackupStatus& s, UtcTime now);
+
+class BackupScheduler {
+public:
+    // Errors: ws.backup.policy. The live store must outlive the scheduler; every call runs on the store's thread.
+    static Result<BackupScheduler> create(WorkspaceStore& live, StoreOpener open, BackupPolicy policy);
+    Status setPolicy(BackupPolicy policy);  // ws.backup.policy
+    const BackupPolicy& policy() const { return policy_; }
+    // A scheduled backup when enabled and due, then rotation. nullopt when not due or disabled. A failure is returned
+    // and kept in the status.
+    Result<std::optional<BackupInfo>> tick(UtcTime now);
+    // Manual (label optional) or named (label required) backup, then rotation. Scheduled is refused (ws.backup.reason).
+    Result<BackupInfo> backupNow(UtcTime now, BackupReason reason, std::string label);
+    // Re-reads the backup folder: counts, bytes, next due. Errors: ws.backup.root, ws.backup.io.
+    Status refresh(UtcTime now);
+    const BackupStatus& status() const { return status_; }
+
+private:
+    BackupScheduler(WorkspaceStore& live, StoreOpener open, BackupPolicy policy);
+    Status rotate(UtcTime now);
+    void recordFailure(const Error& e, UtcTime now);
+    WorkspaceStore* live_;
+    StoreOpener open_;
+    BackupPolicy policy_;
+    BackupStatus status_;
+    std::optional<UtcTime> newestScheduled_;
+};
+
+}  // namespace mg::ws

@@ -1,0 +1,21 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a43a21fbeef2d4aa8/build/windows-msvc
+    Start  42: core.retry_policy_standalone
+    Start 339: test_resume_routing_sqlite
+    Start  47: core.workspace_budget_link_standalone
+    Start  48: core.resume_routing_standalone
+    Start 338: test_budget_link_sqlite
+    Start 340: test_retry_policy_sqlite
+    Start 312: test_provider_factory
+    Start 285: test_tool_loop
+1/8 Test #338: test_budget_link_sqlite .................   Passed    0.34 sec
+2/8 Test #312: test_provider_factory ...................   Passed    0.17 sec
+3/8 Test  #42: core.retry_policy_standalone ............   Passed    0.67 sec
+4/8 Test  #47: core.workspace_budget_link_standalone ...   Passed    0.50 sec
+5/8 Test  #48: core.resume_routing_standalone ..........   Passed    0.41 sec
+6/8 Test #285: test_tool_loop ..........................   Passed    0.12 sec
+7/8 Test #340: test_retry_policy_sqlite ................   Passed    2.78 sec
+8/8 Test #339: test_resume_routing_sqlite ..............   Passed    3.83 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   4.17 sec

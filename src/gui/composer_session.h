@@ -30,6 +30,7 @@
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/workspace/session_record.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 class QCheckBox;
 class QComboBox;
@@ -94,6 +95,8 @@ public:
 
     QString statusText() const { return status_; }
     QString providerModeText() const { return providerMode_; }
+    // MG-537: why a requested provider is not used in the current session ("Offline: ..."); empty otherwise.
+    QString providerNotice() const { return providerNotice_; }
     const orch::Coordinator* coordinator() const { return coordinator_.get(); }
     const orch::CompositionState* state() const { return state_.get(); }
 
@@ -125,8 +128,13 @@ private:
     std::shared_ptr<ai::ModelProvider> innerProvider_;
     QFutureWatcher<void>* watcher_;
     QString status_, providerMode_ = "offline";
+    QString providerNotice_;  // MG-537
     QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
     QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
+    QString docBranch_;  // MG-382: branch id the session works on ("" in legacy mode); approvals elsewhere refused
+    // MG-378: provider labels recorded with candidate versions and approvals (offline: native coordinator algorithms).
+    QString providerProfile_ = QStringLiteral("offline"), providerModel_ = QStringLiteral("native-coordinator");
+    std::optional<ws::ProviderRef> providerRef() const;
     StartParams params_;
     QString origin_;   // brief | plan
     std::optional<ws::SessionRecord> restored_;  // MG-330: a session restored from the workspace (no coordinator)

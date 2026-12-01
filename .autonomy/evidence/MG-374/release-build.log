@@ -1,0 +1,34 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  durable_critique_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\durable_critique_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target orchestration_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/tests/CMakeLists.txt
+  orchestration_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\orchestration_core_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target candidate_store_check
+  candidate_store_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\candidate_store_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target parallel_roles_core_check
+  parallel_roles_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a92e01ab83dc5c509\build\windows-msvc\Release\parallel_roles_core_check.exe

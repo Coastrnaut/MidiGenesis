@@ -1,0 +1,12 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a9d39b3f4f9744adb/build/windows-msvc
+    Start 710: test_workspace_powerloss
+1/1 Test #710: test_workspace_powerloss .........***Failed    0.27 sec
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.39 sec
+
+The following tests FAILED:
+	710 - test_workspace_powerloss (Failed)
+Errors while running CTest

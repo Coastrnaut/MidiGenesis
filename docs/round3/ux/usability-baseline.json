@@ -155,7 +155,7 @@
      "method": "typing",
      "primary": false,
      "refs": [
-      "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi"
+      "control:CompositionWizard/wizardPrompt"
      ]
     },
     {
@@ -510,7 +510,7 @@
      "method": "typing",
      "primary": false,
      "refs": [
-      "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi"
+      "control:CompositionWizard/wizardPrompt"
      ]
     },
     {

@@ -62,6 +62,9 @@ struct CandidateRecord {
     std::string patchHash;      // blob hash (kind patch)
     CandidateEvaluation evaluation;
     ws::UtcTime createdAt;
+    // MG-382: the branch the candidate was prepared for (JSON member "branch", written only when set so records stored
+    // before keep their exact bytes and hashes). Approval on another branch is refused (ws.bridge.branch).
+    std::optional<ws::BranchId> branch;
     bool operator==(const CandidateRecord&) const = default;
 };
 Json candidateRecordToJson(const CandidateRecord& r);
@@ -100,7 +103,8 @@ Result<std::vector<StoredCandidate>> listCandidates(ws::WorkspaceService& servic
 // Record, patch (blob hash and result hash) and candidate version, all verified. Errors: cand.integrity, cand.record,
 // ws.blob.*, ws.workbench.hash, ws.service.*.
 Result<LoadedCandidate> loadCandidate(ws::WorkspaceService& service, std::string_view recordHash);
-// The person's approval of a stored candidate (MG-329 acceptStoredCandidate against the record's base token).
+// The person's approval of a stored candidate (MG-329 acceptStoredCandidate against the record's base token); refused
+// with ws.bridge.branch when the record names another branch than the person's active one (MG-382).
 Result<ws::CommitResult> approveCandidate(ws::DocumentBridge& person, const CandidateRecord& record, std::string label);
 
 }  // namespace mg::orch

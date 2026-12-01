@@ -1,0 +1,167 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>Automatic MOC and UIC for target mg_core
+  accessible_notes.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  pianoroll_accessible_notes_check.cpp
+  pianoroll_accessible_notes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\Release\pianoroll_accessible_notes_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/CMakeLists.txt
+  1>Automatic MOC and UIC for target sample_extension
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/qt/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/workspace_qt/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/CMakeLists.txt
+  1>Automatic MOC and UIC for target mg_workspace_qt
+  1>Automatic MOC and UIC for target mg_qtsupport
+  1>Automatic MOC and UIC for target mg_mcp
+  sample_extension.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/workspace_qt/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/workspace_qt/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/qt/CMakeLists.txt
+  arrangement_tools.cpp
+  project_lock.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/qt/CMakeLists.txt
+  auditstore.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\Release\sample_extension.exe
+  catalog.cpp
+  sql_split.cpp
+  claude.cpp
+  edit_tools.cpp
+  sqlite_store.cpp
+  evaluation_tools.cpp
+  consent.cpp
+  evolution_tools.cpp
+  credentials.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  export_tools.cpp
+  extensions.cpp
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  generator_tools.cpp
+  fluidsynth_loader.cpp
+  harmony_tools.cpp
+  keyfile.cpp
+  host_config.cpp
+  inspection_tools.cpp
+  library.cpp
+  melody_tools.cpp
+  mgl_tools.cpp
+  llm.cpp
+  music_context.cpp
+  permissions.cpp
+  localserver.cpp
+  protocol.cpp
+  quotas.cpp
+  meters.cpp
+  resources.cpp
+  midi_devices.cpp
+  rhythm_tools.cpp
+  netpolicy.cpp
+  role_ingestion.cpp
+  payload.cpp
+  role_tools.cpp
+  playback.cpp
+  Generating Code...
+  projectm_library.cpp
+  provider_factory.cpp
+  provider_profiles.cpp
+  providersettings.cpp
+  sandbox.cpp
+  Compiling...
+  schema_validator.cpp
+  Generating Code...
+  server.cpp
+  song_workspace_tools.cpp
+  tool_registry.cpp
+  Compiling...
+  studioprefs.cpp
+  workspace.cpp
+  transcript_cipher.cpp
+  workspace_tools.cpp
+  transcripts.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  transport.cpp
+  transport_counters.cpp
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\src\Release\mg_mcp.lib
+  version.cpp
+  worker.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/gui/CMakeLists.txt
+  1>Automatic MOC and UIC for target mg_gui
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/gui/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/gui/CMakeLists.txt
+  accessible_naming.cpp
+  agent_overlay_panel.cpp
+  arrangement_template_panel.cpp
+  composer_session.cpp
+  composer_workbench.cpp
+  consentdialog.cpp
+  document.cpp
+  editors.cpp
+  energy_curve_panel.cpp
+  evaluation.cpp
+  export_assistant_dialog.cpp
+  expression_lane.cpp
+  focus_traversal.cpp
+  generator_browser.cpp
+  harmony_lane_panel.cpp
+  instrument_browser.cpp
+  instrument_preview.cpp
+  key_audition.cpp
+  keymap.cpp
+  mainwindow.cpp
+  Generating Code...
+  Compiling...
+  mgl_editor.cpp
+  midi_devices_dialog.cpp
+  midi_recorder.cpp
+  motif_lane_panel.cpp
+  panels.cpp
+  payload_inspector.cpp
+  pianoroll_accel.cpp
+  pianoroll_accessible.cpp
+  pianoroll_edit.cpp
+  pianoroll_keyboard.cpp
+  pianoroll_raster.cpp
+  pianoroll_transport.cpp
+  provider_studio.cpp
+  region_lock_panel.cpp
+  roll_audition_bridge.cpp
+  section_edit_panel.cpp
+  take_review_dialog.cpp
+  timeline_compare_panel.cpp
+  timeline_view.cpp
+  track_manager_panel.cpp
+  Generating Code...
+  Compiling...
+  track_mixer.cpp
+  transcript_controls.cpp
+  transport_status.cpp
+  velocity_lane.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_layered_roll_accessibility
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/tests/CMakeLists.txt
+  test_layered_roll_accessibility.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_layered_roll_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\Release\test_layered_roll_accessibility.exe
