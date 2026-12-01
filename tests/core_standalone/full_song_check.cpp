@@ -154,6 +154,28 @@ int checkStubbornWindow(const FullSongReport& offline, const Composition& refere
     return 0;
 }
 
+int checkProviderWindows(const FullSongReport& offline, const Composition& reference, const std::vector<StudyWindow>& windows) {
+    // Reduced provider run: only the first window of every track goes to the provider; every other window is composed
+    // by the native engine. The scripted error schedule hits every index-0 window, so each selected window repairs once.
+    World w;
+    w.svc.emplace(ws::WorkspaceService::create(w.store, "study").take());
+    FullSongOptions o;
+    o.variant = WorkflowVariant::PlanOnly;
+    o.critiqueRounds = 0;
+    o.providerWindows = [](const StudyWindow& x) { return x.section == 0 && x.index == 0; };
+    std::size_t selected = 0;
+    for (const auto& x : windows) selected += o.providerWindows(x) ? 1 : 0;
+    CHECK(selected == 7);
+    o.providers = [&reference, &windows]() -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<full_song_mocks::WindowMock>(reference, windows, false);
+    };
+    auto r = runFullSongWorkflow(*w.svc, o);
+    CHECK(r.ok());
+    CHECK(r.value().calls == 14 && r.value().repairTurns == 7);  // 7 windows, one repair each; nothing else sent
+    CHECK(r.value().finalHash == offline.finalHash);              // the scripts answer from the same material
+    return 0;
+}
+
 int checkBudgetAndGate(const Composition& reference, const std::vector<StudyWindow>& windows) {
     FullSongReport small;
     if (runMock(WorkflowVariant::PlanOnly, reference, windows, small, SharedBudgetLimits{30, 0, 0})) return 1;
@@ -186,7 +208,7 @@ int main() {
         const auto windows = studyWindows(reference);
         FullSongReport offline;
         if (checkPlanShape(reference, windows) || checkOffline(offline) || checkMockVariants(offline, reference, windows) ||
-            checkStubbornWindow(offline, reference, windows) || checkBudgetAndGate(reference, windows))
+            checkStubbornWindow(offline, reference, windows) || checkProviderWindows(offline, reference, windows) || checkBudgetAndGate(reference, windows))
             return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
