@@ -151,11 +151,10 @@ std::optional<DecisionChoice> planChoiceFor(const std::vector<ModeDecision>& ds,
     return c;
 }
 
-Result<ModeDecision> recordModeDecision(ws::WorkspaceStore& store, ws::IdGenerator& ids, const ws::SessionId& session, ModeDecision d,
-                                        ws::UtcTime at, bool withDecisionRecord) {
-    auto tx = store.write();
-    if (!tx.ok()) return tx.error();
-    auto& t = *tx.value();
+namespace {
+// The decision record (optional) and the mode-decision event, written into an open transaction.
+Status writeModeDecision(ws::StoreTransaction& t, ws::IdGenerator& ids, const ws::SessionId& session, ModeDecision& d, ws::UtcTime at,
+                         bool withDecisionRecord) {
     if (withDecisionRecord) {
         auto did = ids.next<ws::IdKind::Decision>();
         if (!did.ok()) return did.error();
@@ -167,11 +166,18 @@ Result<ModeDecision> recordModeDecision(ws::WorkspaceStore& store, ws::IdGenerat
     d.at = at;
     if (withDecisionRecord) {
         ws::DecisionRecord rec{d.id, decisionKindOf(d.choice), std::nullopt, d.baseRevision, d.resultRevision, d.actor, d.rationale, at};
-        if (auto s = t.insertDecision(rec); !s.ok()) return s.error();
+        if (auto s = t.insertDecision(rec); !s.ok()) return s;
     }
-    if (auto s = t.appendEvent(ws::EventRecord{d.event, kModeDecisionEvent, session.str(), modeDecisionToJson(d).dump(), at}); !s.ok())
-        return s.error();
-    if (auto s = t.commit(); !s.ok()) return s.error();
+    return t.appendEvent(ws::EventRecord{d.event, kModeDecisionEvent, session.str(), modeDecisionToJson(d).dump(), at});
+}
+}  // namespace
+
+Result<ModeDecision> recordModeDecision(ws::WorkspaceStore& store, ws::IdGenerator& ids, const ws::SessionId& session, ModeDecision d,
+                                        ws::UtcTime at, bool withDecisionRecord) {
+    auto tx = store.write();
+    if (!tx.ok()) return tx.error();
+    if (auto s = writeModeDecision(*tx.value(), ids, session, d, at, withDecisionRecord); !s.ok()) return s.error();
+    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
     return d;
 }
 
@@ -251,9 +257,13 @@ Result<ModeDecision> decideCandidate(ws::WorkspaceService& song, SessionService&
     }
     if (!rationale.empty()) reason += ": " + rationale;
     if (reason.size() > kMaxTransitionReasonBytes) reason.resize(kMaxTransitionReasonBytes);
-    auto moved = sessions.transition(rec.task, TaskState::WaitingApproval, tv->transitionCount(), to, actor, std::move(reason));
+    // MG-561 (finding F4b): the task move and the decision record are stored in ONE transaction, so a stop between them
+    // can no longer leave an approved task without its decision record.
+    const ws::SessionId sid = v.record.id;
+    auto moved = sessions.transition(rec.task, TaskState::WaitingApproval, tv->transitionCount(), to, actor, std::move(reason),
+                                     [&](ws::StoreTransaction& t) { return writeModeDecision(t, ids, sid, d, at, true); });
     if (!moved.ok()) return moved.error();
-    return recordModeDecision(song.store(), ids, v.record.id, std::move(d), at, true);
+    return d;
 }
 
 GuidedMode::GuidedMode(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, Clock clock)

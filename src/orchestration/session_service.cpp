@@ -331,7 +331,8 @@ bool closed(SessionStatus s) { return s == SessionStatus::Completed || s == Sess
 }  // namespace
 
 Result<TaskTransition> SessionService::transition(const ws::TaskId& task, TaskState expectedFrom, std::uint32_t expectedCount, TaskState to,
-                                                  const TaskActor& actor, std::string reason) {
+                                                  const TaskActor& actor, std::string reason,
+                                                  const std::function<Status(ws::StoreTransaction&)>& alsoInTransaction) {
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
     auto& t = *tx.value();
@@ -352,6 +353,8 @@ Result<TaskTransition> SessionService::transition(const ws::TaskId& task, TaskSt
                                               std::string(taskStateName(expectedFrom)) + " after " + std::to_string(expectedCount));
     auto moved = applyMove(t, *ids_, *tv, to, actor, std::move(reason), now());
     if (!moved.ok()) return moved.error();
+    if (alsoInTransaction)
+        if (auto s = alsoInTransaction(t); !s.ok()) return s.error();
     if (auto s = t.commit(); !s.ok()) return s.error();
     return moved;
 }

@@ -1,0 +1,14 @@
+MG-561 Crash during approval - evidence log
+Process-kill simulation only (TerminateProcess on real helper processes at every statement of the approval). No hardware power cut performed or claimed (MG-351 owner step). No provider involved.
+red.txt: red phase (approval helper stub): dry run failed.
+red-f4b.txt: run before the F4b fix: 98 kills (49 statements x 2 phases, 3 write transactions): 43 old, 1 new, 54 half-applied, of which 48 were completed by the person's repeat and 6 (between the task move and the decision record) were left with no decision record and no repair path.
+test_crash_during_approval.txt (after the F4b fix): 5/5 slots pass, 1 expected failure
+  dry run: 2 write transactions, 48 statements
+  sweep: 96 kills: 43 old whole state, 1 new whole state, 52 half-applied (head = candidate content, one more version, locks unchanged, task move and decision not yet stored); 52/52 completed by the person's repeat from the inbox without a second version; 0 left without a repair path; 0 acknowledged approvals lost (monotonic rule); 0 lock changes
+  acknowledged approval (killed after decide returned): new whole state
+  XFAIL (visible, intended): "never half-applied" - open finding F4: the approval stores the version (transaction 1) before the task move and decision record (transaction 2)
+  sensitivity: half-applied state, lost approval (monotonic rule), duplicated version, changed lock -> all reported
+Findings:
+  F4 (OPEN, for the lead/owner): the person's approval is not one transaction, contrary to autocreator.md section 5 item 3 and the MG-561 acceptance; proposed fix: carry the task transition and decision writes inside the person's compare-and-commit transaction (workspace commit path extension shared by all modes).
+  F4b (FIXED): task move and decision record now share one transaction (SessionService::transition optional same-transaction writes; decideCandidate in guided/collaborative/autonomous modes).
+ctest-release.log: 153/153 pass (workspace, recovery, crash, journal, resume, shutdown, provider gate, approval/inbox, candidates, workbench, composer, session modes, pause/cancel, lifecycle, conflicts, corrections, stage history, agent views). core-ctest.log: Qt-free core Release preset 400/400.
