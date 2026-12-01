@@ -229,6 +229,9 @@ them to be non-empty.
 | S594 | GetDiskFreeSpaceExW function (fileapi.h) | official page | 2026-11-30 | MG-335 |
 | S595 | PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements) | official page | 2026-11-30 | MG-335 |
 | S596 | Technology Radar: Architectural fitness function | official page | 2026-11-30 | MG-336 |
+| S650 | git-merge-base: find as good common ancestors as possible for a m... | official page | 2026-11-30 | MG-377 |
+| S651 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-377 |
+| S652 | Pro Git, section 10.2 Git Internals - Git Objects | official page | 2026-11-30 | MG-377, MG-381 |
 
 ## URL equivalences
 

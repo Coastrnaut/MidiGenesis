@@ -3281,6 +3281,39 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: MG-336: the single-authority and boundary properties of the workspace are enforced by automated checks in every gate (architecture rules with ADR 0008 and the edit-path inventory check) instead of review-only conventions.
 - Informs: MG-336
 
+**S650** Git project (living document). *git-merge-base: find as good common ancestors as possible for a merge*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-merge-base>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); DESCRIPTION, OPERATION MODES and DISCUSSION read.).
+
+- Claim (DESCRIPTION; OPERATION MODES (--is-ancestor); DISCUSSION (criss-cross example)): A merge base is a best common ancestor of two commits: a common ancestor is better than another when the other is its ancestor, and a pair can have several best common ancestors after criss-cross merges, in which case the plain command does not specify which one it prints; --is-ancestor tests whether one commit is an ancestor of another.
+- Limitations / opposing findings: Describes Git's text-file history, not structured music versions; it does not prescribe how to choose among several best common ancestors.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: A unique, deterministic common ancestor is enough for version diff fixtures and avoids unspecified choices.
+- Alternatives: Return every best common ancestor now (deferred: no consumer yet); pick by creation time (rejected: clocks may be equal or skewed).
+- Test: core.workspace_revision_graph_standalone checkNavigation (hand-computed oracle)
+- Decision: MG-377: the revision graph answers isAncestor (a version is its own ancestor) and a deterministic nearest common ancestor (the common ancestor with the highest sequence); richer merge-base rules for criss-cross histories are left to MG-384/MG-385.
+- Informs: MG-377
+
+**S651** SQLite project (D. R. Hipp et al.) (living document). *Atomic Commit In SQLite*. sqlite.org. No DOI; <https://www.sqlite.org/atomiccommit.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); sections 1-4 and 9 read.).
+
+- Claim (Sections 1 (Introduction), 2 (Hardware Assumptions), 3 (Single File Commit), 4 (Rollback), 9 (Things That Can Go Wrong)): SQLite makes the changes of one transaction appear all or nothing even when the operating system crashes or power fails during the commit, under stated assumptions about sector writes, working flush calls, file deletion and locking; broken locking, flushes that do not reach the disk and removed hot journals can defeat it.
+- Limitations / opposing findings: The article describes the rollback-journal mode; the workspace uses WAL mode, whose mechanism differs. Guarantees depend on hardware and file system honesty and are not tested here.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: One transaction per commit gives atomic head updates without a second recovery mechanism.
+- Alternatives: Write the head in a separate step with a repair pass on open (rejected: a window where the head names a missing version).
+- Test: core.workspace_revision_graph_standalone checkAtomicHead; test_workspace_versions graphGuardAndReopen
+- Decision: MG-377: a new version, its parent links, the branch head change and its event stay in one write transaction, so the head moves atomically; storage additionally refuses head moves that are not forward. Power-loss behaviour is not claimed beyond the engine's documented assumptions.
+- Informs: MG-377
+
+**S652** S. Chacon and B. Straub (2014 (2nd edition, online)). *Pro Git, section 10.2 Git Internals - Git Objects*. git-scm.com book. No DOI; <https://git-scm.com/book/en/v2/Git-Internals-Git-Objects>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-377 research); Git Objects, Tree Objects, Commit Objects and Object Storage read.).
+
+- Claim (Section 10.2: Git Objects (introduction), Commit Objects, Object Storage): Git is a content-addressable store: an object's name is the hash of a type header plus its content, so equal content has the same name and changed content a new one; commit objects name a top-level tree and their parent commits, forming the history graph.
+- Limitations / opposing findings: Immutability and deduplication follow from the design but are not stated in these words; Git uses SHA-1 while the workspace uses SHA-256 over canonical bytes.
+- Provenance / licence: Pro Git is CC BY-NC-SA 3.0; paraphrased, nothing copied.
+- Design hypothesis: Content addressing makes silent alteration of a stored version detectable and lets alternatives share unchanged material.
+- Alternatives: Store a mutable current score plus a change log (rejected: rewrites possible, no content identity).
+- Test: core.workspace_revision_graph_standalone checkDamagedRecordSets (content); core.workspace_branch_creation_standalone (shared blobs)
+- Decision: MG-377: revision nodes are immutable records named by the content hash of their canonical envelope with ordered parent links; the graph check recomputes every component hash and compares it with the record. MG-381: a new branch only adds a head that names an existing version, so all content blobs stay shared.
+- Informs: MG-377, MG-381
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3535,6 +3568,8 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-334 | S593 |
 | MG-335 | S594, S595 |
 | MG-336 | S596 |
+| MG-377 | S650, S651, S652 |
+| MG-381 | S652 |
 
 ## Excluded candidates (not counted)
 

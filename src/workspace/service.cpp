@@ -487,4 +487,16 @@ Result<std::optional<CheckpointInfo>> WorkspaceService::latestCheckpoint(std::st
     return R(std::optional<CheckpointInfo>(std::move(info)));
 }
 
+Result<RevisionGraph> WorkspaceService::graph() {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return RevisionGraph::load(*rd.value());
+}
+
+Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return verifyRevisionGraph(*rd.value(), content);
+}
+
 }  // namespace mg::ws
