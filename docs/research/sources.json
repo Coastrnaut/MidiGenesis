@@ -12370,6 +12370,31 @@
       "informs": [
         "MG-469"
       ]
+    },
+    {
+      "id": "S844",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 2.5.8: Target Size (Minimum) (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "2023",
+      "venue": "W3C WAI, Understanding WCAG 2.2",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-470 research); In Brief, Intent, Size requirement and Exceptions (Spacing) read.",
+      "claim": "Pointer targets should be at least 24 by 24 CSS pixels, or undersized targets need enough spacing that a 24-pixel circle around each does not touch another target, so that people with limited dexterity do not activate a neighbouring control by mistake.",
+      "locator": "In Brief; Intent; Size requirement; Exceptions - Spacing",
+      "method": "W3C explanatory material for a WCAG 2.2 success criterion.",
+      "limitations": "Web content criterion applied to a desktop canvas by analogy (design target, not a conformance claim); task bars narrower than 24 px at far zoom remain reachable by keyboard.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "design_hypothesis": "Proposal markers are fixed 24 px targets drawn on top of task bars and hit-tested exactly as drawn, so a marker can be clicked without hitting the bar beneath; every event is also reachable with Left/Right and Enter.",
+      "alternatives": "Markers as thin lines at the region start (hard to hit at any zoom).",
+      "test": "tests/core_standalone/agentviz_timeline_events_check.cpp (marker width >= 24 px, every-pixel hit oracle); tests/gui/test_task_event_strip.cpp (keyboard)",
+      "decision": "MG-470: proposal markers are 24 px wide targets on top of the task bars; hit testing uses the drawn rectangles; Left/Right/Enter reach every event.",
+      "informs": [
+        "MG-470"
+      ]
     }
   ],
   "feature_map": {
@@ -14796,6 +14821,11 @@
     "MG-469": {
       "sources": [
         "S843"
+      ]
+    },
+    "MG-470": {
+      "sources": [
+        "S844"
       ]
     }
   },
