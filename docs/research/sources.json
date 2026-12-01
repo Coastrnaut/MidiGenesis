@@ -12170,6 +12170,56 @@
       "informs": [
         "MG-456"
       ]
+    },
+    {
+      "id": "S860",
+      "category": "hci",
+      "title": "Search User Interfaces, Chapter 8: Integrating Navigation with Search",
+      "authors": "Marti A. Hearst",
+      "year": "2009",
+      "venue": "Cambridge University Press (online edition searchuserinterfaces.com)",
+      "doi": "none",
+      "url": "https://searchuserinterfaces.com/book/sui_ch8_navigation_and_search.html",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only page fetch of the author's online edition on 2026-12-01 (MG-477 research)",
+      "claim": "Faceted navigation describes each item along several independent facets; selections from different facets combine as a conjunction, and query previews (the number of items each facet label would return) let people see the effect of a choice before making it, avoiding the empty result sets typical of parametric search.",
+      "locator": "Section 8.6 Faceted Navigation; 8.6.1 (Flamenco interface)",
+      "method": "Textbook synthesis of search interface research and usability studies.",
+      "limitations": "Library and web search collections, not task lists; the chapter does not define how several values of one facet combine.",
+      "provenance_license": "Book text paraphrased; nothing copied.",
+      "design_hypothesis": "Facets for role, section, track, status and provider, AND across facets with a count beside every value, let the musician narrow agent work without dead ends and trust that a count is what a choice shows.",
+      "alternatives": "A single free-text search (rejected: no counts, needs exact words); AND within a facet (rejected: a task has one role and one status, so two values would always show nothing).",
+      "test": "tests/core_standalone/agent_filters_check.cpp (brute-force oracle for visible records and every facet count); tests/gui/test_agent_filters_panel.cpp",
+      "decision": "MG-477: OR within a facet, AND across facets; every facet value shows the number of tasks visible if that facet's selection were exactly that value; values with zero matches stay listed.",
+      "informs": [
+        "MG-477"
+      ]
+    },
+    {
+      "id": "S861",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "2023 (living document)",
+      "venue": "w3.org",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-477 research)",
+      "claim": "A short statement about the results of an action, such as how many search results were returned, is a status message when it appears without moving focus; it should be programmatically determinable so assistive technology can announce it, and when such text changes the whole string, not only the number, should be conveyed.",
+      "locator": "Intent; Examples (search results count); modified status text",
+      "method": "Normative guidance with explanatory examples (W3C standard documentation).",
+      "limitations": "Written for web content; desktop applications use it as a design target, not as automatic conformance.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "design_hypothesis": "A single summary sentence 'Showing V of M tasks', updated in place with its whole text as the accessible name, tells keyboard and screen-reader users the effect of each filter change without moving focus.",
+      "alternatives": "Announcing only the number (rejected: ambiguous); a dialog or focus move after each change (rejected: interrupts filtering).",
+      "test": "tests/gui/test_agent_filters_panel.cpp (summary text equals row count; accessible name holds the whole sentence)",
+      "decision": "MG-477: the summary label carries the whole sentence as text and accessible name and is updated after every change without moving focus.",
+      "informs": [
+        "MG-477"
+      ]
     }
   ],
   "feature_map": {
@@ -14560,6 +14610,12 @@
         "S310",
         "S806",
         "S807"
+      ]
+    },
+    "MG-477": {
+      "sources": [
+        "S860",
+        "S861"
       ]
     }
   },

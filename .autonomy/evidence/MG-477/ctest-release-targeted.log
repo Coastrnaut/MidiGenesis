@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 359: test_agent_filters_panel
+    Start 767: core.agent_filters
+1/2 Test #359: test_agent_filters_panel .........   Passed    0.10 sec
+2/2 Test #767: core.agent_filters ...............   Passed    0.08 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.31 sec

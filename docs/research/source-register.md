@@ -5019,6 +5019,32 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-406: the classic studio keeps its arrangement under window/state and Studio 2.0 under window/studio2/state (in addition to its per-workspace layouts), so switching shells never applies one panel set's arrangement to the other.
 - Informs: MG-406
 
+### Round 3 agent filters sources (MG-477)
+
+**S860** Marti A. Hearst (2009). *Search User Interfaces, Chapter 8: Integrating Navigation with Search*. Cambridge University Press (online edition searchuserinterfaces.com). No DOI; <https://searchuserinterfaces.com/book/sui_ch8_navigation_and_search.html>. Accessed 2026-12-01; verification: full text (One read-only page fetch of the author's online edition on 2026-12-01 (MG-477 research))
+
+- Claim (Section 8.6 Faceted Navigation; 8.6.1 (Flamenco interface)): Faceted navigation describes each item along several independent facets; selections from different facets combine as a conjunction, and query previews (the number of items each facet label would return) let people see the effect of a choice before making it, avoiding the empty result sets typical of parametric search.
+- Method: Textbook synthesis of search interface research and usability studies.
+- Limitations / opposing findings: Library and web search collections, not task lists; the chapter does not define how several values of one facet combine.
+- Provenance / licence: Book text paraphrased; nothing copied.
+- Design hypothesis: Facets for role, section, track, status and provider, AND across facets with a count beside every value, let the musician narrow agent work without dead ends and trust that a count is what a choice shows.
+- Alternatives: A single free-text search (rejected: no counts, needs exact words); AND within a facet (rejected: a task has one role and one status, so two values would always show nothing).
+- Test: tests/core_standalone/agent_filters_check.cpp (brute-force oracle for visible records and every facet count); tests/gui/test_agent_filters_panel.cpp
+- Decision: MG-477: OR within a facet, AND across facets; every facet value shows the number of tasks visible if that facet's selection were exactly that value; values with zero matches stay listed.
+- Informs: MG-477
+
+**S861** W3C Web Accessibility Initiative (2023 (living document)). *Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2)*. w3.org. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-477 research))
+
+- Claim (Intent; Examples (search results count); modified status text): A short statement about the results of an action, such as how many search results were returned, is a status message when it appears without moving focus; it should be programmatically determinable so assistive technology can announce it, and when such text changes the whole string, not only the number, should be conveyed.
+- Method: Normative guidance with explanatory examples (W3C standard documentation).
+- Limitations / opposing findings: Written for web content; desktop applications use it as a design target, not as automatic conformance.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: A single summary sentence 'Showing V of M tasks', updated in place with its whole text as the accessible name, tells keyboard and screen-reader users the effect of each filter change without moving focus.
+- Alternatives: Announcing only the number (rejected: ambiguous); a dialog or focus move after each change (rejected: interrupts filtering).
+- Test: tests/gui/test_agent_filters_panel.cpp (summary text equals row count; accessible name holds the whole sentence)
+- Decision: MG-477: the summary label carries the whole sentence as text and accessible name and is updated after every change without moving focus.
+- Informs: MG-477
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5730,6 +5756,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-454 | S812 (reused: S310) |
 | MG-455 | S813 (reused: S310) |
 | MG-456 | S814 (reused: S811) |
+| MG-477 | S860, S861 |
 | MG-447 | S800 (reused: S327, S641) |
 | MG-448 | S801 (reused: S607, S674, S368) |
 | MG-449 | S802, S803 (reused: S439, S441, S800) |
