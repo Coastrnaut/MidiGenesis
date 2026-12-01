@@ -59,3 +59,14 @@ target_link_libraries(mgl_compile_guard_check PRIVATE mg_core)
 mg_apply_flags(mgl_compile_guard_check)
 add_test(NAME core.mgl_compile_guard COMMAND mgl_compile_guard_check)
 set_tests_properties(core.mgl_compile_guard PROPERTIES PASS_REGULAR_EXPRESSION "mgl_compile_guard_check: OK" TIMEOUT 300)
+
+# MG-465: composer accessibility catalogue (tabs and prompt/approval/progress/error controls).
+add_executable(composer_access_check core_standalone/composer_access_check.cpp)
+target_link_libraries(composer_access_check PRIVATE mg_core)
+mg_apply_flags(composer_access_check)
+add_test(NAME core.composer_access COMMAND composer_access_check)
+set_tests_properties(core.composer_access PROPERTIES PASS_REGULAR_EXPRESSION "composer_access_check: OK" TIMEOUT 300)
+# MG-465: the GUI test builds and activates a studio window and moves keyboard focus.
+if(TARGET test_composer_accessibility)
+    set_tests_properties(test_composer_accessibility PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+endif()

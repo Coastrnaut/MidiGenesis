@@ -183,6 +183,7 @@ void CostTokenPanel::showPeriod() {
     auto r = mg::ws::costTokenView(*store, label.toStdString());
     if (!r.ok()) {
         totals_->setText(tr("Could not read the budget (%1): %2. No numbers are shown.").arg(qs(r.error().code), qs(r.error().message)));
+        emit statusPosted(totals_->text(), true);
         return;
     }
     const auto& v = r.value();

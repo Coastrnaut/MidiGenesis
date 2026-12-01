@@ -5637,6 +5637,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-464: compile guard with a second Apply bound to the dry run, song version and seed.
 - Informs: MG-464
 
+**S833** W3C Web Accessibility Initiative (2023 (Understanding WCAG 2.2, living document)). *Understanding SC 4.1.3: Status Messages (Level AA), WCAG 2.2*. w3.org. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-465 research))
+
+- Claim (Intent; Examples of status messages; Techniques (situations A-C); note on accessibility APIs): Status messages - results of an action, waiting state, progress, errors - that do not change context must be programmatically determinable so assistive technology can present them without moving focus; the note says this applies generally to accessibility APIs, not only markup.
+- Method: Normative standard and its informative Understanding document.
+- Limitations / opposing findings: Web-oriented; gives no desktop-specific technique; conformance of a desktop app is not claimed by passing automated checks.
+- Provenance / licence: Paraphrased; nothing copied (W3C document).
+- Design hypothesis: Composer outcomes (choice made, refused, approval waiting, errors) are posted to the studio's MG-537 alert center so they reach assistive technology without moving focus, and every composer status text says what happened and what to do next.
+- Alternatives: Move focus to a dialog on every result (rejected: context changes interrupt keyboard work); rely on visual status only (rejected: not exposed).
+- Test: tests/gui/test_composer_accessibility.cpp (alert history after composer actions; status texts).
+- Decision: MG-465: composer panels report outcomes as status text and through the alert center.
+- Informs: MG-465
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5687,6 +5699,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-462 | S830 (reused: S310, S396) |
 | MG-463 | S831 (reused: S065, S074, S396) |
 | MG-464 | S832 (reused: S380) |
+| MG-465 | S833 (reused: S781, S310) |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |

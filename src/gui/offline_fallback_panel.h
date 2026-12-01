@@ -39,6 +39,8 @@ public:
 
 signals:
     void offlineChosen(const QString& key);
+    // MG-465: the outcome of a choice for the studio alert center (assertive for refusals).
+    void statusPosted(const QString& text, bool assertive);
 
 protected:
     void showEvent(QShowEvent* e) override;

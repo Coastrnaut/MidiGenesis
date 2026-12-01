@@ -147,11 +147,13 @@ bool OfflineFallbackPanel::continueOffline() {
     const int row = list_->currentRow();
     if (row < 0 || row >= int(offers_.size())) {
         setStatus(tr("Select the work to continue offline first; nothing was changed."));
+        emit statusPosted(statusText(), true);
         return false;
     }
     auto* store = source_ ? source_() : nullptr;
     if (!store) {
         setStatus(tr("No song workspace is open; nothing was changed."));
+        emit statusPosted(statusText(), true);
         return false;
     }
     const auto key = offers_[std::size_t(row)].key;
@@ -161,6 +163,7 @@ bool OfflineFallbackPanel::continueOffline() {
     if (!r.ok()) {
         refresh();
         setStatus(tr("Not changed (%1): %2").arg(qs(r.error().code), qs(r.error().message)));
+        emit statusPosted(statusText(), true);
         return false;
     }
     const int pauses = int(r.value().resolvedPauses.size());
@@ -171,6 +174,7 @@ bool OfflineFallbackPanel::continueOffline() {
                                      : tr("The paused %1 request is closed as continue offline. Nothing was sent.").arg(qs(role));
     if (pauses > 0) s += QLatin1Char(' ') + tr("%n paused request(s) closed as continue offline.", nullptr, pauses);
     setStatus(s);
+    emit statusPosted(s, false);
     emit offlineChosen(qs(key));
     return true;
 }
