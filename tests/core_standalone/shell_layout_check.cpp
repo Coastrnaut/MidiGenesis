@@ -32,9 +32,9 @@ int main() {
         CHECK(!p.label.empty());
         CHECK(findPanel(p.dock) == &p);
     }
-    CHECK(all.size() == 21);
+    CHECK(all.size() == 22);  // MG-481 added dockRoles
     for (const char* m : merged) CHECK(!findPanel(m));  // MG-399: shown only through dockProviders / dockComposer
-    for (const char* s : {"dockInspector", "dockProviders", "dockComposer", "dockNotifications"}) CHECK(findPanel(s) && findPanel(s)->shellOnly);
+    for (const char* s : {"dockInspector", "dockProviders", "dockComposer", "dockNotifications", "dockRoles"}) CHECK(findPanel(s) && findPanel(s)->shellOnly);
     int classicCount = 0;
     for (const char* c : classic) {
         const PanelInfo* p = findPanel(c);

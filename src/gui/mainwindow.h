@@ -1,6 +1,7 @@
 #pragma once
 // MidiGenesis Studio shell (MG-107) with session resilience (MG-122) and accessibility options (MG-119).
 #include <QMainWindow>
+#include <QPointer>
 #include <atomic>
 #include <functional>
 #include <memory>
@@ -51,6 +52,7 @@ class StudioShell;
 class TextScaleController;
 class AlertCenter;
 class KeyboardReferenceDialog;
+class CandidateDecisionsPanel;  // MG-507
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -191,6 +193,8 @@ public:
     // MG-388: list of assistants' candidates -> keep as named alternative (names) or stage into the active branch
     // (summary, confirm). `candidate` (revision id) and `mode` ("alternative" | "stage") skip the list and choice.
     bool promoteCandidateInteractive(const QString& candidate = {}, const QString& mode = {}, const QString& alternative = {});
+    // MG-507..MG-510: opens (or raises) the candidate decisions window over the attached workspace; null in legacy mode.
+    CandidateDecisionsPanel* openCandidateDecisions();
     QAction* retrySaveAction() { return retrySave_; }
     // MG-349: verifies `backupDir` completely and restores it into the new folder `target` (never over anything).
     // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore
@@ -322,6 +326,7 @@ private:
     void applyFollowPlayhead(bool on);
     TextScaleController* textScale_ = nullptr;
     AlertCenter* alerts_ = nullptr;
+    QPointer<QWidget> candidateDecisions_;  // MG-507: window holding the candidate decisions panel
     KeyboardReferenceDialog* keyRef_ = nullptr;  // MG-538  // MG-537: save, provider and approval alerts (status text + announcements)  // MG-535: View > Text size, per-user preference
     std::function<bool()> recoveryDecider_;
     std::function<int()> closeDecider_;

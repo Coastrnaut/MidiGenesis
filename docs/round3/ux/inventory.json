@@ -47,6 +47,7 @@
         "action:actionRestoreVersion",
         "action:actionMergeFromBranch",
         "action:actionPromoteCandidate",
+        "action:actionCandidateDecisions",
         "action:actionSearchHistory"
       ]
     },
@@ -401,6 +402,18 @@
       "text": "Promote candidate...",
       "objectName": "actionPromoteCandidate",
       "mnemonic": "P",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionCandidateDecisions",
+      "menu": "menu:Edit",
+      "text": "Candidate decisions...",
+      "objectName": "actionCandidateDecisions",
+      "mnemonic": "D",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -5943,6 +5956,7 @@
       "action:actionRestoreVersion",
       "action:actionMergeFromBranch",
       "action:actionPromoteCandidate",
+      "action:actionCandidateDecisions",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -6065,7 +6079,7 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 76,
+    "actions": 77,
     "docks": 16,
     "controls": 219,
     "dialogs": 54

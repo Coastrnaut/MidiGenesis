@@ -65,7 +65,9 @@ double fitnessOf(const Composition& c) {
     return n ? sum / n : 0.0;
 }
 
-std::string midiHash(const Composition& c) { return sha256Hex(midi::writeSmf(midi::compositionToSmf(c))); }
+// Identity fingerprint of a benchmark cell: SMF export version 1 bytes, so the committed comparative report stays
+// comparable across the version 2 export change (owner 2026-12-01).
+std::string midiHash(const Composition& c) { return sha256Hex(midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V1))); }
 
 ai::ConstraintSet constraintsFor(const Prompt& p) {
     auto c = ai::compilePrompt(p.text);

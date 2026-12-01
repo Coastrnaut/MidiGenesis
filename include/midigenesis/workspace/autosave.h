@@ -20,6 +20,10 @@
 // Composition object (references held by views stay valid); edits completed meanwhile stay pending on top of it and the
 // badge returns to pending, never "saved", until they are stored too. Synchronous flush() is refused while a store is in
 // flight (ws.autosave.busy): the owner waits for the writer first.
+// Amendment, owner decision 2026-12-01: "Separate undo steps": every person edit is its own undo step, even inside the
+// autosave pause; durable saves still batch. Each completed edit is a separate pending step; a store (synchronous
+// flush() or the writer thread's storeEdit()) writes all due steps in order as separate versions in ONE transaction
+// (DocumentBridge::editSequence), never one merged version.
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -51,7 +55,8 @@ std::string_view flushOutcomeName(FlushOutcome o);  // nothing | committed | no_
 
 struct FlushResult {
     FlushOutcome outcome = FlushOutcome::Nothing;
-    std::optional<CommitResult> commit;  // Committed only
+    std::optional<CommitResult> commit;  // Committed only: the last version written
+    std::vector<CommitResult> commits;   // Committed only: every version written by this store, oldest first
     std::optional<Error> error;          // Refused / Failed
     bool shownReplaced = false;          // MG-547: shown() is now another object (observers must re-read it)
 };
@@ -59,24 +64,25 @@ struct FlushResult {
 // True for workspace refusals that no retry can fix (research R4); false for storage failures.
 bool isRefusal(const Error& error);
 
-// MG-547: one due pending copy handed to the workspace writer thread.
+// MG-547: the due pending steps handed to the workspace writer thread (amendment 2026-12-01: every step, in order,
+// each stored as its own version).
 struct AsyncStoreJob {
     std::uint64_t ticket = 0;
-    std::string branch;                         // branch id of the bridge
-    std::string baseToken;                      // head the copy was edited from
-    std::shared_ptr<const Composition> edited;  // shared with the UI (read-only on both sides)
-    std::string label;
+    std::string branch;              // branch id of the bridge
+    std::string baseToken;           // head the first step was edited from
+    std::vector<GestureStep> steps;  // oldest first; songs shared with the UI (read-only on both sides)
 };
-// What the writer thread stored: the commit and the new head with its undo state (adopted by the UI bridge).
+// What the writer thread stored: the commits and the new head with its undo state (adopted by the UI bridge).
 struct StoredEdit {
-    CommitResult commit;
+    CommitResult commit;                // the last version written
+    std::vector<CommitResult> commits;  // every version written, oldest first
     Snapshot head;
     UndoState undo;
-    bool sameAsEdited = false;  // the stored score serializes exactly like the job's copy (it may differ: plan mirror)
+    bool sameAsEdited = false;  // the stored head serializes exactly like the job's last step (it may differ: plan mirror)
 };
-// Runs on the writer thread against the writer's own service: stores the job's copy as the person's gesture on the
-// job's branch through DocumentBridge::edit, only when the branch head is still the job's base token (otherwise
-// ws.service.stale; the service re-checks inside its transaction). Errors: DocumentBridge::attach/edit errors,
+// Runs on the writer thread against the writer's own service: stores the job's steps as the person's gestures on the
+// job's branch through DocumentBridge::editSequence (one version each, one transaction), only when the branch head is still the job's base token (otherwise
+// ws.service.stale; the service re-checks inside its transaction). Errors: DocumentBridge::attach/editSequence errors,
 // ws.bridge.noop when nothing changed.
 Result<StoredEdit> storeEdit(WorkspaceService& service, const AsyncStoreJob& job);
 
@@ -87,8 +93,9 @@ public:
 
     const Composition& shown() const;    // preview, else pending, else in flight, else the stored head
     const Composition& working() const;  // pending, else in flight, else the stored head (never the preview)
-    bool hasPending() const { return pending_ != nullptr || inFlight_ != nullptr; }  // in flight = not yet stored
-    bool storing() const { return inFlight_ != nullptr; }                             // MG-547: a store is in flight
+    bool hasPending() const { return !pending_.empty() || !inFlight_.empty(); }  // in flight = not yet stored
+    bool storing() const { return !inFlight_.empty(); }                          // MG-547: a store is in flight
+    std::size_t pendingSteps() const { return pending_.size() + inFlight_.size(); }  // edits not stored yet (one version each)
     bool previewing() const { return preview_.has_value(); }
     const AutosaveOptions& options() const { return options_; }
 
@@ -96,8 +103,9 @@ public:
     void updatePreview(Composition preview);  // begins one when none is active
     void cancelPreview();
 
-    // A completed edit: ends any preview, becomes the pending copy, arms the deadline. With debounce 0 it is stored at
-    // once and the result returned; otherwise Nothing is returned and tick() stores it later.
+    // A completed edit: ends any preview, becomes a new pending step (shown on top of the earlier ones), arms the
+    // deadline. With debounce 0 it is stored at once and the result returned; otherwise Nothing is returned and tick()
+    // (or takeDue()) stores every pending step later (one version each, one transaction).
     FlushResult completed(Composition edited, std::string label, std::int64_t nowMs);
     // Deadline of the pending copy; empty when nothing is pending or after a storage failure (until re-armed).
     std::optional<std::int64_t> deadline() const;
@@ -117,7 +125,7 @@ public:
     FlushResult finishAsync(std::uint64_t ticket, Result<StoredEdit> result);
 
     std::uint64_t writesAttempted() const { return writes_; }  // commit attempts (oracle: no write per preview)
-    std::string pendingLabel() const;                          // the combined, bounded label
+    std::string pendingLabel() const;                          // pending steps' labels, combined and bounded (display)
 
 private:
     EditAutosave(DocumentBridge& bridge, SaveTracker& tracker, AutosaveOptions options)
@@ -126,14 +134,13 @@ private:
     DocumentBridge* bridge_;
     SaveTracker* tracker_;
     AutosaveOptions options_;
-    // Heap-held so that the object a view references keeps its address from pending through in flight to stored.
-    std::shared_ptr<const Composition> pending_;
-    std::shared_ptr<const Composition> inFlight_;  // MG-547
-    std::shared_ptr<const Composition> settled_;   // last stored copy; shown while it is the bridge's head
+    // Songs are heap-held so that the object a view references keeps its address from pending through in flight to
+    // stored. Oldest first; each step is stored as its own version.
+    std::vector<GestureStep> pending_;
+    std::vector<GestureStep> inFlight_;           // MG-547
+    std::shared_ptr<const Composition> settled_;  // last stored copy; shown while it is the bridge's head
     RevisionToken settledToken_;
     std::optional<Composition> preview_;
-    std::vector<std::string> labels_;
-    std::vector<std::string> inFlightLabels_;
     std::uint64_t ticket_ = 0;
     std::int64_t firstMs_ = 0, lastMs_ = 0;
     bool armed_ = false;

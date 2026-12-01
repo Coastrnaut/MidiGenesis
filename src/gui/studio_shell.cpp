@@ -1,4 +1,6 @@
 #include "studio_shell.h"
+#include "role_views_host.h"
+#include "task_event_strip.h"
 #include "aux_window.h"
 #include "project_header_bar.h"
 #include "context_inspector.h"
@@ -355,6 +357,12 @@ QWidget* StudioShell::buildArrangePage() {
         if (rollEditor_) (void)rollEditor_->setActiveTrack(static_cast<StableId>(id));
     });
     lay->addWidget(arrangeTimeline_, 1);
+    // MG-481: the MG-470 task event strip under the arrangement timeline, on its bar axis and shared selection.
+    taskStrip_ = new TaskEventStrip(w_->document(), arrangeTimeline_, &selection_, page);
+    lay->addWidget(taskStrip_);
+    connect(w_->document(), &StudioDocument::projectOpened, taskStrip_, [this] {
+        if (taskStrip_) taskStrip_->refresh();
+    });
     return page;
 }
 
@@ -452,8 +460,12 @@ void StudioShell::buildShellDocks() {
     // MG-400: notification history, details and actual job counts, tabbed with the Jobs panel.
     d = shellDock(w_, new NotificationsPanel(notifications_, w_, w_), tr("Notifications"), "dockNotifications", Qt::BottomDockWidgetArea);
     if (auto* jobs = w_->findChild<QDockWidget*>(QStringLiteral("dockJobs"))) w_->tabifyDockWidget(jobs, d);
+    // MG-481: the Roles dock (role views of the open song workspace), opened from View > Roles.
+    roleViews_ = new RoleViewsHost(w_->document(), w_->providerProfiles(), w_);
+    d = shellDock(w_, roleViews_, tr("Roles"), "dockRoles", Qt::RightDockWidgetArea);
+    if (chords) w_->tabifyDockWidget(chords, d);
     for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector",
-                             "dockNotifications"})
+                             "dockNotifications", "dockRoles"})
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
 
@@ -502,9 +514,31 @@ void StudioShell::consolidateDocks() {
         addTab(brief, "brief", tr("Brief"));
         addTab(new TemplatePanel(brief, composer), "templates", tr("Templates"));
         addTab(new PromptHistoryPanel(w_->document(), brief, composer), "history", tr("History"));
-        addTab(new PlanCardPanel(w_->document(), brief, composer), "plan_card", tr("Plan card"));
-        addTab(host(tr("the plan editor"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new PlanEditorPanel(s.song, &s.sessions, p); }),
-               "plan_editor", tr("Plan editor"));
+        auto* planCard = new PlanCardPanel(w_->document(), brief, composer);
+        addTab(planCard, "plan_card", tr("Plan card"));
+        // MG-466 follow-up: a new plan editor starts from the brief written in the Brief tab (MG-447 -> MG-452 field
+        // mapping; the brief stays the saved source and the plan is not stored until the person saves it).
+        auto* planHost = host(tr("the plan editor"), [brief](ComposerServices& s, QWidget* p) -> QWidget* {
+            auto* editor = new PlanEditorPanel(s.song, &s.sessions, p);
+            const composer::SongBrief b = brief->brief();
+            if (!composer::briefIsEmpty(b)) editor->openDraft(composer::planDraftFromBrief(b), tr("the brief"));
+            return editor;
+        });
+        addTab(planHost, "plan_editor", tr("Plan editor"));
+        auto openInPlanEditor = [composer, planHost](const orch::PlanDraft& d, const QString& source) {
+            auto* editor = qobject_cast<PlanEditorPanel*>(planHost->ensurePanel());
+            if (!editor) return;
+            editor->openDraft(d, source);
+            composer->setCurrentWidget(planHost);
+        };
+        // "Plan song" in the Brief tab (the brief is stored before the ticket is issued) and "Edit plan" on the plan
+        // card (MG-451) both open the plan editor on that plan.
+        connect(brief, &BriefPanel::planRequested, this, [openInPlanEditor](const composer::BriefTicket& t) {
+            auto b = composer::parseBrief(t.text);
+            if (b.ok()) openInPlanEditor(composer::planDraftFromBrief(b.value()), tr("the brief"));
+        });
+        connect(planCard, &PlanCardPanel::editPlanRequested, this,
+                [openInPlanEditor](const orch::PlanDraft& d) { openInPlanEditor(d, tr("the plan card")); });
         addTab(host(tr("region instructions"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new RegionInstructionPanel(s.song, QStringLiteral("main"), p); }),
                "regions", tr("Regions"));
         addTab(host(tr("the approval inbox"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new ApprovalInboxPanel(s.song, s.sessions, p); }),
@@ -818,6 +852,26 @@ void StudioShell::installMenus() {
         connect(shellAction(panels, "actionShowNotifications", tr("Noti&fications")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockNotifications")); });  // MG-400
     }
+    // MG-481: View > Roles opens the Roles dock at one role view (literal names for the UX inventory).
+    auto* roles = new QMenu(tr("&Roles"), view);
+    roles->setObjectName(QStringLiteral("menuRoles"));
+    view->addMenu(roles);
+    auto openRoleView = [this](const char* view) {
+        w_->showPanel(QStringLiteral("dockRoles"));
+        if (roleViews_) (void)roleViews_->showView(QString::fromLatin1(view));
+    };
+    connect(shellAction(roles, "actionShowRoleCatalog", tr("C&atalog")), &QAction::triggered, this, [openRoleView] { openRoleView("catalog"); });
+    connect(shellAction(roles, "actionShowRoleTaskCards", tr("Task car&ds")), &QAction::triggered, this, [openRoleView] { openRoleView("cards"); });
+    connect(shellAction(roles, "actionShowProgressMap", tr("&Progress map")), &QAction::triggered, this, [openRoleView] { openRoleView("progress"); });
+    connect(shellAction(roles, "actionShowRoleFilters", tr("&Filters")), &QAction::triggered, this, [openRoleView] { openRoleView("filters"); });
+    connect(shellAction(roles, "actionShowRoleQueue", tr("&Queue")), &QAction::triggered, this, [openRoleView] { openRoleView("queue"); });
+    connect(shellAction(roles, "actionShowRoleSettings", tr("Role &settings")), &QAction::triggered, this, [openRoleView] { openRoleView("settings"); });
+    connect(shellAction(roles, "actionShowReviewCoverage", tr("Review &coverage")), &QAction::triggered, this, [openRoleView] { openRoleView("coverage"); });
+    connect(shellAction(roles, "actionShowRoleFindings", tr("Fi&ndings")), &QAction::triggered, this, [openRoleView] { openRoleView("findings"); });
+    connect(shellAction(roles, "actionShowRoleHandoffs", tr("&Hand-offs")), &QAction::triggered, this, [openRoleView] { openRoleView("handoffs"); });
+    connect(shellAction(roles, "actionShowRoleConflicts", tr("C&onflicts")), &QAction::triggered, this, [openRoleView] { openRoleView("conflicts"); });
+    connect(shellAction(roles, "actionShowRoleResults", tr("&Results")), &QAction::triggered, this, [openRoleView] { openRoleView("results"); });
+    connect(shellAction(roles, "actionShowStageHistory", tr("Stage his&tory")), &QAction::triggered, this, [openRoleView] { openRoleView("stages"); });
     onViewState();
 }
 

@@ -48,3 +48,22 @@ recorded) or clean, without counting a commit; a sticky failure stays.
 Studio (`StudioDocument`, attached mode): `setAutosaveOptions(AutosaveOptions)`, `flushAutosave()`, `retrySave()`,
 `saveBadge()`, `beginPreview/updatePreview/cancelPreview`, signal `saveStateChanged()`. MainWindow: status-bar QLabel
 `saveBadge` (accessible name "Save status: <text>") and action "Retry save" (enabled when failed).
+
+## Amendment 2026-12-01 (owner decision)
+
+Owner decision 2026-12-01: "Separate undo steps": every person edit is its own undo step, even inside the autosave
+pause; durable saves still batch. Recorded in docs/round3/migration.md; it supersedes FR-002, SC-002 and the
+2026-11-30 burst clarification of this feature, whose text is kept as recorded.
+
+- `completed()` appends a pending step (its own label); `pendingSteps()` counts them; `pendingLabel()` stays a bounded
+  summary for display only.
+- `flush()`/`tick()` store every pending step in order through `DocumentBridge::editSequence`, which submits them to
+  `WorkspaceService::commitSequence`: one store transaction, one version (and one durable undo step) per step, each
+  step prepared against the version before it. Steps equal to their predecessor store no version; all steps equal to
+  the head -> `NoChange`. `FlushResult::commits` lists the versions written (oldest first); `commit` is the last.
+- A refusal of any step refuses the whole batch (nothing stored, pending discarded, as before); a storage failure keeps
+  every step pending in order; `writesAttempted()` still counts store attempts (one per batch).
+- MG-547 writer-thread path (merged after MG-547): `takeDue()` hands every due step to the writer as
+  `AsyncStoreJob::steps` (oldest first); `storeEdit()` stores them through `DocumentBridge::editSequence` on the writer's
+  own connection (one version per step, one transaction) and returns `StoredEdit::commits`; `finishAsync()` adopts the
+  head; a storage failure puts the in-flight steps back before newer pending ones; nothing is stored on the UI thread.

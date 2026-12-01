@@ -11,6 +11,7 @@
 // two stored candidates (or one against its base) and stores nothing. Nothing here sends or retries provider work.
 // Part of mg_core: no Qt, no network.
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <optional>
 #include <string>
@@ -18,6 +19,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/collaborative_mode.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/service.h"
@@ -66,6 +68,15 @@ struct ApprovalInbox {
 // Reads every active, paused or interrupted session. Errors: ws.store.* (a damaged session is reported in notes).
 Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionService& sessions);
 
+// MG-466 follow-up: how a stored result entered the inbox through MG-458 RunPolicyService::stage.
+struct InboxStaging {
+    StagingResult staging;
+    std::uint32_t policyVersion = 0;  // the run-policy version the task keeps (0 = derived from the session mode)
+    std::string mode;                 // that version's mode: guided | collaborative | autonomous
+    bool waiting = false;             // the candidate now waits in the inbox for the person
+    std::string text() const;         // e.g. "held for review under run policy version 0 (guided): waits in the inbox"
+};
+
 class ApprovalInboxActions {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -74,6 +85,12 @@ public:
     // from durable records first: an item that is no longer waiting is refused (orch.inbox.gone). Errors: the mode
     // decision errors (orch.<mode>.not_permitted for agents and the system, ws.service.stale for a moved base, ...).
     Result<ModeDecision> decide(const InboxItem& item, DecisionChoice choice, const TaskActor& actor, std::string rationale);
+    // MG-466 follow-up: the inbox intake of a stored candidate of a running task. Staging goes through MG-458
+    // RunPolicyService::stage, so the policy version the task keeps decides (the future-only rule): held results wait
+    // in the inbox (the task moves to waiting approval); staged results are committed on the session's draft and do not
+    // wait. Not a person's decision: no decision record is written. Errors: RunPolicyService::stage errors (cand.*,
+    // orch.session.*, orch.policy.record, ws.store.*).
+    Result<InboxStaging> stageResult(const ws::SessionId& session, std::string_view candidateRecordHash);
 
 private:
     ws::UtcTime now() const;

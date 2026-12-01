@@ -46,6 +46,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionRestoreVersion` | Edit > Restore version... | window | none | Alt+E, T |
 | `actionMergeFromBranch` | Edit > Merge from branch... | window | none | Alt+E, M |
 | `actionPromoteCandidate` | Edit > Promote candidate... | window | none | Alt+E, P |
+| `actionCandidateDecisions` | Edit > Candidate decisions... | window | none | Alt+E, D |
 | `actionSearchHistory` | Edit > Search history... | window | Ctrl+Alt+H | Ctrl+Alt+H or Alt+E, H |
 | `actionCompose` | Generate > Compose... | window | Ctrl+G | Ctrl+G or Alt+G, C |
 | `actionRegenerate` | Generate > Regenerate selection | window | Ctrl+R | Ctrl+R or Alt+G, R |
@@ -108,6 +109,13 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `generators.export` | Generators panel: Export MIDI... | panel:dockGenerators | Alt+X | Alt+X |
 | `generators.reset` | Generators panel: Reset parameters | panel:dockGenerators | Alt+R | Alt+R |
 | `generators.find` | Generators panel: Find strategy | panel:dockGenerators | Ctrl+F | Ctrl+F |
+| `candidateDecisions.keep` | Candidate decisions: Keep as alternative | window:candidateDecisionsWindow | Alt+K | Alt+K |
+| `candidateDecisions.preview` | Candidate decisions: Preview part | window:candidateDecisionsWindow | Alt+P | Alt+P |
+| `candidateDecisions.accept` | Candidate decisions: Accept part | window:candidateDecisionsWindow | Alt+A | Alt+A |
+| `candidateDecisions.reject` | Candidate decisions: Reject | window:candidateDecisionsWindow | Alt+J | Alt+J |
+| `candidateDecisions.restore` | Candidate decisions: Restore | window:candidateDecisionsWindow | Alt+R | Alt+R |
+| `candidateDecisions.export` | Candidate decisions: Export | window:candidateDecisionsWindow | Alt+X | Alt+X |
+| `candidateDecisions.refresh` | Candidate decisions: Refresh | window:candidateDecisionsWindow | Alt+U | Alt+U |
 
 ## Focus regions
 
@@ -223,6 +231,18 @@ transport stay as they are.
 | `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
 | `actionShowInspector` | View > Panels > Context inspector | window | none | Alt+V, P, X |
 | `actionShowNotifications` | View > Panels > Notifications | window | none | Alt+V, P, F |
+| `actionShowRoleCatalog` | View > Roles > Catalog | window | none | Alt+V, R, A |
+| `actionShowRoleTaskCards` | View > Roles > Task cards | window | none | Alt+V, R, D |
+| `actionShowProgressMap` | View > Roles > Progress map | window | none | Alt+V, R, P |
+| `actionShowRoleFilters` | View > Roles > Filters | window | none | Alt+V, R, F |
+| `actionShowRoleQueue` | View > Roles > Queue | window | none | Alt+V, R, Q |
+| `actionShowRoleSettings` | View > Roles > Role settings | window | none | Alt+V, R, S |
+| `actionShowReviewCoverage` | View > Roles > Review coverage | window | none | Alt+V, R, C |
+| `actionShowRoleFindings` | View > Roles > Findings | window | none | Alt+V, R, N |
+| `actionShowRoleHandoffs` | View > Roles > Hand-offs | window | none | Alt+V, R, H |
+| `actionShowRoleConflicts` | View > Roles > Conflicts | window | none | Alt+V, R, O |
+| `actionShowRoleResults` | View > Roles > Results | window | none | Alt+V, R, R |
+| `actionShowStageHistory` | View > Roles > Stage history | window | none | Alt+V, R, T |
 
 The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the
 workspace). The Professional button in the header is the same command as View > Professional level (MG-395); View >
@@ -240,3 +260,11 @@ of a folded area from View > Panels unfolds that area. The Edit page dividers be
 and the lanes are pointer controls; their keyboard equivalents are the fold commands and the Simple level.
 View > Undocked views (MG-405) opens another editor or analysis window of the same song (at most two of each); a
 window is reached with Alt+Tab and closed with Alt+F4, which stops nothing but that view.
+View > Roles (MG-481) opens the Roles dock at one view of the stored role work of the open song workspace (catalog,
+task cards, progress map, filters, queue, role settings, review coverage, findings, hand-offs, conflicts, results,
+stage history); the Session box above the views chooses the session (catalog, cards and progress map keep their own
+source choice). The task event strip (MG-470) sits under the arrangement timeline of the Arrange page: Tab reaches it,
+Left and Right move between events, Enter selects the task's bars and tracks in the shared selection. Inside a view: filters toggle with Space, Alt+L clears and Alt+U refreshes; the queue
+moves the selected pending task with Ctrl+Up and Ctrl+Down, retries with Alt+R and skips with Alt+K; role settings
+save with Alt+S and apply with Alt+A; review coverage refreshes with Alt+U. These keys act only while focus is in that
+view and never use a menu-bar access key (File, Edit, Generate, Tools, Transport, View, Help).

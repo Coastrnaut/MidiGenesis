@@ -84,15 +84,20 @@ Result<DocumentBridge> DocumentBridge::attach(WorkspaceService& service, std::st
     return DocumentBridge(service, std::move(branch), std::move(snap).take(), std::move(undo).take());
 }
 
-Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r) {
-    if (!r.ok()) return refuse<CommitResult>(r.error());
+Status DocumentBridge::reload() {
     auto snap = service_->snapshot(branch_);
-    if (!snap.ok()) return refuse<CommitResult>(snap.error());  // committed, but the head could not be re-read
+    if (!snap.ok()) return snap.error();  // committed, but the head could not be re-read
     auto undo = readUndo(*service_, branch_);
-    if (!undo.ok()) return refuse<CommitResult>(undo.error());
+    if (!undo.ok()) return undo.error();
     head_ = std::move(snap).take();
     undoState_ = std::move(undo).take();
     lastError_.reset();
+    return okStatus();
+}
+
+Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r) {
+    if (!r.ok()) return refuse<CommitResult>(r.error());
+    if (auto st = reload(); !st.ok()) return refuse<CommitResult>(st.error());
     return r;
 }
 
@@ -120,6 +125,32 @@ Result<CommitResult> DocumentBridge::edit(Composition edited, std::string label)
     auto env = envelopeWithScore(head_.envelope, std::move(edited), "manual edit: " + label);
     if (!env.ok()) return refuse<CommitResult>(env.error());
     return submit(std::move(env).take(), kind, token(), std::move(label));
+}
+
+Result<std::vector<CommitResult>> DocumentBridge::editSequence(const std::vector<GestureStep>& steps) {
+    using V = std::vector<CommitResult>;
+    if (steps.empty()) return refuse<V>(Error{"ws.bridge.noop", "nothing changed"});
+    std::vector<ChangeRequest> reqs;
+    reqs.reserve(steps.size());  // no reallocation: `prev` points into it
+    const RevisionEnvelope* prev = &head_.envelope;
+    for (const auto& s : steps) {
+        if (!s.score) return refuse<V>(Error{"ws.bridge.empty", "a pending edit holds no song"});
+        ChangeRequest req;
+        req.kind = gestureKind(*prev, *s.score);
+        auto env = envelopeWithScore(*prev, *s.score, "manual edit: " + s.label);
+        if (!env.ok()) return refuse<V>(env.error());
+        req.proposed = std::move(env).take();
+        req.baseToken = reqs.empty() ? token() : std::string();  // later steps: the version written before them
+        req.branch = branch_;
+        req.reason = bounded(s.label, kMaxReasonBytes);
+        reqs.push_back(std::move(req));
+        prev = &reqs.back().proposed;
+    }
+    auto r = service_->commitSequence(std::move(reqs), Actor::user());
+    if (!r.ok() && r.error().code == "ws.service.noop") return refuse<V>(Error{"ws.bridge.noop", "nothing changed"});
+    if (!r.ok()) return refuse<V>(r.error());
+    if (auto st = reload(); !st.ok()) return refuse<V>(st.error());
+    return r;
 }
 
 Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_view baseToken, std::string label,
@@ -170,6 +201,25 @@ Result<CommitResult> DocumentBridge::promote(RevisionEnvelope merged, std::strin
     req.scope = "promote " + candidate.str();
     req.decision = DecisionInput{DecisionKind::Promote, std::nullopt,
                                  bounded("candidate " + candidate.str() + " " + candidateHash + ": " + label, kMaxReasonBytes)};
+    return submitRequest(std::move(req));
+}
+
+Result<CommitResult> DocumentBridge::acceptPartial(RevisionEnvelope proposed, std::string_view baseToken, const RevisionId& candidate,
+                                                   const std::string& candidateHash, const std::string& selection, std::string label,
+                                                   const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
+    if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
+        return refuse<CommitResult>(Error{"ws.bridge.token", "the partial acceptance has no valid base revision token"});
+    ChangeRequest req;
+    req.baseToken = std::string(baseToken);
+    req.proposed = std::move(proposed);
+    req.kind = ChangeKind::Approval;  // one parent: the candidate is not merged as a whole (MG-508)
+    req.reason = label;
+    req.scope = bounded("partial " + candidate.str() + " " + selection, kMaxScopeBytes);
+    req.provider = provider;
+    req.decision = DecisionInput{DecisionKind::Approve, std::nullopt,
+                                 bounded("partial candidate " + candidate.str() + " " + candidateHash + " (" + selection + "): " + label,
+                                         kMaxReasonBytes)};
     return submitRequest(std::move(req));
 }
 

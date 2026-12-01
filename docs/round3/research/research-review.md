@@ -430,6 +430,13 @@ them to be non-empty.
 | S853 | About merge conflicts (GitHub Docs) | official page | 2026-12-01 | MG-474 |
 | S854 | About pull request reviews (GitHub Docs) | official page | 2026-12-01 | MG-475 |
 | S855 | Event Sourcing pattern (Azure Architecture Center) | official page | 2026-12-01 | MG-476 |
+| S860 | Search User Interfaces, Chapter 8: Integrating Navigation with Se... | full text | 2026-12-01 | MG-477 |
+| S861 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-477 |
+| S862 | DAGs: Control Flow - Trigger Rules and Branching (Apache Airflow ... | official page | 2026-12-01 | MG-478 |
+| S863 | Using jobs in a workflow: Defining prerequisite jobs (GitHub Docs... | official page | 2026-12-01 | MG-478 |
+| S864 | The Power of Defaults | official page | 2026-12-01 | MG-479 |
+| S866 | TestCoverage | official page | 2026-12-01 | MG-480 |
+| S867 | Qt Test Overview (Qt 6 documentation) | official page | 2026-12-01 | MG-481 |
 | S870 | git-log: show commit logs | official page | 2026-12-01 | MG-387 |
 | S871 | Pro Git, section 5.3 Distributed Git - Maintaining a Project | official page | 2026-12-01 | MG-388 |
 | S872 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |
@@ -445,6 +452,16 @@ them to be non-empty.
 | S892 | Deep reinforcement learning from human preferences | abstract | 2026-12-01 | MG-504 |
 | S893 | AI Chains: Transparent and Controllable Human-AI Interaction by C... | abstract | 2026-12-01 | MG-505 |
 | S894 | The Use of MMR, Diversity-Based Reranking for Reordering Document... | full text | 2026-12-01 | MG-506 |
+| S900 | git-branch: list, create, or delete branches | official page | 2026-12-01 | MG-507 |
+| S901 | Logic Pro 10.1 Help: Create and save comps | official page | 2026-12-01 | MG-508 |
+| S902 | git-add: add file contents to the index (patch mode) | official page | 2026-12-01 | MG-508 |
+| S903 | User Control and Freedom (Usability Heuristic #3) | official page | 2026-12-01 | MG-509 |
+| S904 | RFC 8493: The BagIt File Packaging Format (V1.0) | full text | 2026-12-01 | MG-510 |
+| S905 | CreateHardLinkW function (winbase.h) | official page | 2026-12-01 | MG-510 |
+| S906 | Human-Centered Artificial Intelligence: Reliable, Safe & Trustworthy | abstract | 2026-12-01 | MG-511 |
+| S940 | ctest(1) command-line reference | official page | 2026-12-01 | MG-570 |
+| S941 | SKIP_RETURN_CODE test property | official page | 2026-12-01 | MG-570 |
+| S942 | gh run view | official page | 2026-12-01 | MG-570 |
 
 ## URL equivalences
 

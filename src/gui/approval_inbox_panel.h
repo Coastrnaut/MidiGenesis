@@ -9,6 +9,7 @@
 #include <QWidget>
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include "midigenesis/orchestration/approval_inbox.h"
@@ -37,6 +38,10 @@ public:
     QString compareText() const;
     QString statusText() const;
     const std::vector<orch::InboxItem>& items() const { return items_; }
+    // MG-466 follow-up: takes a stored result of a running task in through MG-458 RunPolicyService::stage (the policy
+    // version the task keeps decides hold or stage), re-reads the list and states the outcome in words.
+    bool stageResult(const ws::SessionId& session, const QString& candidate);
+    const std::optional<orch::InboxStaging>& lastStaging() const { return lastStaging_; }
 
 private:
     const orch::InboxItem* selected() const;
@@ -47,6 +52,7 @@ private:
     orch::SessionService* sessions_;
     std::unique_ptr<orch::ApprovalInboxActions> actions_;
     std::vector<orch::InboxItem> items_;
+    std::optional<orch::InboxStaging> lastStaging_;
     QTreeWidget* list_ = nullptr;
     QLineEdit* rationale_ = nullptr;
     QComboBox* compareWith_ = nullptr;
