@@ -9,3 +9,11 @@ mg_apply_flags(section_edit_check)
 add_test(NAME core.section_edit COMMAND section_edit_check)
 set_tests_properties(core.section_edit PROPERTIES PASS_REGULAR_EXPRESSION "section_edit_check: OK" TIMEOUT 300)
 
+
+# MG-438: track management - identities, exact undo, confirmation-bound removal, locks, channel choice, group
+# persistence (byte-identical songs without groups) and contrast-checked layer colours.
+add_executable(track_ops_check core_standalone/track_ops_check.cpp)
+target_link_libraries(track_ops_check PRIVATE mg_core)
+mg_apply_flags(track_ops_check)
+add_test(NAME core.track_ops COMMAND track_ops_check)
+set_tests_properties(core.track_ops PROPERTIES PASS_REGULAR_EXPRESSION "track_ops_check: OK" TIMEOUT 300)

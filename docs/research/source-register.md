@@ -2528,6 +2528,18 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Decision: MG-437: move/duplicate/resize/split act on every track with onset ownership; FollowSection or StayInPlace chosen separately for notes and harmony; meter must be uniform over the affected bars; tempo changes stay at their positions with a notice.
 - Informs: MG-437
 
+**S571** Microsoft (2026 (page dated 2026-07-15)). *Dialog controls (Windows apps design guidance)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/dialogs-and-flyouts/dialogs>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-438 research))
+
+- Claim (Sections 'Is this the right control?', 'General guidelines', 'Provide a safe action', 'The three dialog buttons' (CloseButton, DefaultButton) and 'Confirmation dialogs (OK/Cancel)'): Dialogs are appropriate to request confirmation before an action completes; every dialog needs at least one safe, nondestructive button, which Escape also triggers; action buttons should carry specific responses to the question rather than generic labels; one button may be marked default and then answers Enter; inline errors belong on the canvas, not in dialogs.
+- Method: Vendor platform design guidance.
+- Limitations / opposing findings: Guidance for WinUI ContentDialog; MidiGenesis uses Qt Widgets QMessageBox, so only the interaction rules transfer; not usability evidence.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: A removal confirmation that names the track and the material lost, with a specific 'Remove track' button and a safe default Cancel that Escape triggers, prevents accidental destructive edits without slowing deliberate ones.
+- Alternatives: Undo only without confirmation (rejected: acceptance requires confirmation); typing the track name to confirm (rejected: disproportionate for an undoable action).
+- Test: tests/core_standalone/track_ops_check.cpp checkRemoval; tests/gui/test_track_manager_panel.cpp removalNeedsConfirmation, lockedAndColour.
+- Decision: MG-438: removal is two-step (prepareRemoval issues a confirmation bound to the track and song fingerprint; removeTrack refuses anything else); the panel dialog offers 'Remove track' and a default, Escape-bound Cancel; refusals that need no decision (locked) are reported inline without a dialog.
+- Informs: MG-438
+
 
 **S430** Stuart K. Card, Thomas P. Moran, Allen Newell (1980). *The Keystroke-Level Model for User Performance Time with Interactive Systems*. Communications of the ACM 23(7), 396-410. DOI 10.1145/358886.358895; <https://doi.org/10.1145/358886.358895>. Accessed 2026-11-30; verification: abstract (Read the first page of the scanned article in the Carnegie Mellon University Newell archive (the publisher page returned HTTP 403)).
 
@@ -2850,7 +2862,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Alternatives: Confirm every bulk edit (confirmation fatigue); no confirmation and rely on undo only (scope not visible before acting).
 - Test: core.pianoroll_multiedit (unconfirmed bulk edits refused; confirmation bound to scope token; exact undo); test_layered_roll_multiedit (banner text, Enter confirms, undo exact).
 - Decision: Multi-track mode shows a scope description at all times; the first edit touching more than one track requires confirming the current scope; any scope change requires re-confirmation; every applied edit is one exact undo step.
-- Informs: MG-414, MG-415
+- Informs: MG-414, MG-415, MG-438
 
 **S503** W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force) (2024 (APG, current)). *WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Interaction)*. W3C WAI ARIA Authoring Practices Guide. No DOI; <https://www.w3.org/WAI/ARIA/apg/patterns/listbox/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the pattern page on 2026-11-30 (MG-415).).
 
@@ -3089,6 +3101,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-435 | S510, S513 |
 | MG-436 | S510, S511, S512, S514 |
 | MG-437 | S570 |
+| MG-438 | S571, S505 |
 
 ## Excluded candidates (not counted)
 
