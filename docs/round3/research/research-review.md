@@ -260,6 +260,8 @@ them to be non-empty.
 | S643 | QElapsedTimer Class (Qt 6) | official page | 2026-11-30 | MG-343 |
 | S644 | Checkpoint a database (sqlite3_wal_checkpoint_v2) | official page | 2026-11-30 | MG-344 |
 | S645 | PRAGMA journal_size_limit and PRAGMA wal_checkpoint (SQLite pragm... | official page | 2026-11-30 | MG-344 |
+| S646 | WM_QUERYENDSESSION message (WinUser.h) | official page | 2026-12-01 | MG-345 |
+| S647 | QGuiApplication Class (Qt 6): session management, commitDataReque... | official page | 2026-12-01 | MG-345 |
 
 ## URL equivalences
 

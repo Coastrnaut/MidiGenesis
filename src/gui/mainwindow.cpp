@@ -13,6 +13,7 @@
 #include <QPointer>
 #include <QInputDialog>
 #include <QLabel>
+#include <QSessionManager>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
@@ -282,6 +283,12 @@ void MainWindow::build() {
     saveBadge_->setFocusPolicy(Qt::TabFocus);
     statusBar()->addPermanentWidget(saveBadge_);
     connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
+    // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt.
+    connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
+        (void)doc_->shutdown([this] {
+            if (session_ && session_->service()->isRunning()) session_->service()->cancel();
+        });
+    }, Qt::DirectConnection);
     connect(doc_, &StudioDocument::journalLarge, this, [this](qint64 bytes) {  // MG-344
         statusBar()->showMessage(tr("The workspace journal is large (%1 MB): another reader keeps it from being folded back. "
                                     "Close other windows or tools reading this song, or reopen it. Saved versions are not affected.")
@@ -550,7 +557,7 @@ void MainWindow::setReducedMotion(bool on) {
 bool MainWindow::checkRecovery() {
     if (!doc_->hasRecovery()) return false;
     if (recoveryDecider_ && recoveryDecider_()) return doc_->recover().ok();
-    doc_->clearJournal();
+    doc_->clearJournal(true);  // the person declined the offered recovery
     return false;
 }
 
@@ -904,17 +911,22 @@ void MainWindow::updateSaveBadge() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
-    if (doc_->attached()) {  // MG-342: pending edits are stored before closing; a failure never claims "saved"
-        QString why;
-        if (!doc_->flushAutosave(&why) && doc_->hasPendingEdits()) {
-            int d = closeDecider_ ? closeDecider_() : 2;
-            if (d == 2 || (d == 0 && !doc_->retrySave(&why))) {
-                statusBar()->showMessage(tr("Not closed: the last edits are not saved (%1).").arg(why));
+    if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
+        const auto stopDispatch = [this] {
+            if (session_ && session_->service()->isRunning()) session_->service()->cancel();
+        };
+        QString summary;
+        Status st = doc_->shutdown(stopDispatch, &summary);
+        for (int attempt = 0; !st.ok() && attempt < 3; ++attempt) {
+            const int d = closeDecider_ ? closeDecider_() : 2;  // 0 retry, 1 close anyway, 2 cancel
+            if (d == 1) break;  // closed without a normal-close record: recovery is offered on reopen
+            if (d != 0) {
+                statusBar()->showMessage(tr("Not closed: %1").arg(summary));
                 e->ignore();
                 return;
             }
+            st = doc_->shutdown(stopDispatch, &summary);
         }
-        if (!doc_->workspaceReadOnly()) (void)doc_->checkpointClose();  // MG-343: drafts and the close boundary
         saveLayout();
         e->accept();
         return;
@@ -928,7 +940,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             if (p.isEmpty() || !doc_->save(p)) { e->ignore(); return; }
         }
     }
-    doc_->clearJournal();  // clean shutdown
+    doc_->clearJournal();  // clean shutdown; MG-345: only the journal this window wrote
     saveLayout();
     e->accept();
 }

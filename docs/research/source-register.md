@@ -3645,6 +3645,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-344: journal_size_limit = 67108864 read back at writable opens (ws.store.pragma otherwise); folds use the pragma form outside transactions.
 - Informs: MG-344
 
+**S646** Microsoft (living document (page dated 2018-05-31)). *WM_QUERYENDSESSION message (WinUser.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/shutdown/wm-queryendsession>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-345 research)).
+
+- Claim (Return value; Remarks): Sent when the user ends the session or a shutdown function is called; applications should respect the user's intent, answer immediately and defer cleanup to WM_ENDSESSION; prompting at shutdown is not recommended, and after about five seconds Windows shows the applications that block shutdown.
+- Limitations / opposing findings: Windows message contract only; says nothing about how quickly a particular application can save; Qt translates it into its own session-management signals.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Running the same close sequence without any prompt at session end keeps data safe without blocking the user's logoff.
+- Alternatives: Prompting on logoff (rejected: discouraged and may be cut off); doing nothing at session end (rejected: pending edits and the close record would be lost).
+- Test: tests/core_standalone/workspace_shutdown_check.cpp (the non-interactive sequence); the real logoff path is not exercised by automation
+- Decision: MG-345: QGuiApplication::commitDataRequest runs StudioDocument::shutdown without prompts; window close stays interactive only when a save failed.
+- Informs: MG-345
+
+**S647** The Qt Company (living document (Qt 6)). *QGuiApplication Class (Qt 6): session management, commitDataRequest*. Qt 6 documentation (doc.qt.io). No DOI; <https://doc.qt.io/qt-6/qguiapplication.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-345 research)).
+
+- Claim (Detailed Description: Session management; commitDataRequest(); saveStateRequest(); isSavingSession()): Session management lets an application shut down gracefully when the user logs out; commitDataRequest asks the application to commit its data (typically save open files), must not exit the application, allows no user interaction without the session manager's permission, and should be connected with a direct connection.
+- Limitations / opposing findings: Behaviour depends on the platform session manager; on Windows it is driven by the end-session messages (S646).
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Hooking commitDataRequest to the Qt-free shutdown sequence gives the same guarantees at logoff as at a normal close, without dialogs.
+- Alternatives: Saving only in closeEvent (rejected: not every session end closes windows normally); a separate logoff code path (rejected: two close sequences to keep consistent).
+- Test: tests/gui/test_studio_shutdown.cpp exercises StudioDocument::shutdown, which the signal handler calls
+- Decision: MG-345: MainWindow connects commitDataRequest (direct connection) to the document's shutdown with the composer run cancelled first.
+- Informs: MG-345
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3845,6 +3867,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-342 | S640, S641, S463 |
 | MG-343 | S642, S643, S640 |
 | MG-344 | S644, S645, S360, S361 |
+| MG-345 | S646, S647 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

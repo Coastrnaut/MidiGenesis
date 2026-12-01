@@ -9,6 +9,7 @@
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/journal_maintenance.h"
+#include "midigenesis/workspace/shutdown.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -340,7 +341,9 @@ Status StudioDocument::load(const QString& path) {
 Status StudioDocument::autosave() {
     if (ws_) return okStatus();  // attached: every gesture is already committed
     if (journalPath_.isEmpty()) return Status::fail("doc.no_journal", "no journal path");
-    return RecoveryJournal(journalPath_.toStdString()).append(comp_);
+    auto st = RecoveryJournal(journalPath_.toStdString()).append(comp_);
+    if (st) journalWritten_ = true;  // MG-345: from now on this window owns the journal it wrote
+    return st;
 }
 
 bool StudioDocument::hasRecovery() const { return !ws_ && !journalPath_.isEmpty() && QFileInfo::exists(journalPath_) && RecoveryJournal(journalPath_.toStdString()).recoverLatest().ok(); }
@@ -349,10 +352,46 @@ Status StudioDocument::recover() {
     auto c = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
     if (!c) return c.error();
     setComposition(c.value(), "recovered from journal");
+    journalWritten_ = true;  // MG-345: the recovered journal is now this window's
     return okStatus();
 }
 
-void StudioDocument::clearJournal() { if (!journalPath_.isEmpty()) RecoveryJournal(journalPath_.toStdString()).clear(); }
+void StudioDocument::clearJournal(bool force) {
+    if (journalPath_.isEmpty() || (!force && !journalWritten_)) return;  // MG-345: never erase another window's recovery
+    RecoveryJournal(journalPath_.toStdString()).clear();
+    journalWritten_ = false;
+}
+
+Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QString* summary) {
+    if (!ws_) {
+        if (stopDispatch) stopDispatch();
+        return okStatus();
+    }
+    saveTimer_->stop();
+    checkpointTimer_->stop();
+    journalTimer_->stop();
+    ws::ShutdownInputs in;
+    in.service = &*ws_->service;
+    in.autosave = &*ws_->autosave;
+    in.checkpoints = &*ws_->checkpoints;
+    in.stopDispatch = stopDispatch;
+    const auto report = ws::gracefulShutdown(in, clock_.elapsed());
+    if (summary) *summary = qs(ws::describeShutdown(report));
+    emit saveStateChanged();
+    if (report.clean || report.readOnly) return okStatus();
+    checkpointTimer_->start();  // still open: keep checkpointing while the person decides
+    if (ws_->journal) journalTimer_->start();
+    if (!report.failures.empty()) {
+        Error e = report.failures.front();
+        for (const auto& f : report.failures)
+            if (f.code.rfind("ws.service.locked", 0) != 0 && f.code != "ws.service.stale") {
+                e = f;  // the first failure that is not a refusal of the edit itself
+                break;
+            }
+        return e;
+    }
+    return Status::fail("ws.shutdown.incomplete", "the close could not be recorded");
+}
 
 ws::WorkspaceService* StudioDocument::workspaceService() { return ws_ ? &*ws_->service : nullptr; }
 
