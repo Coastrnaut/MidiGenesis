@@ -130,6 +130,15 @@ struct RevisionMetadata {
     bool recorded = false;  // false: derived from the version record (initial version, or saved before MG-378)
 };
 
+// MG-379 durable undo/redo state of a branch head: the version the next undo (redo) restores and the stack depths. The
+// stacks are recorded with every version (persistent linked lists), so the state survives restarts exactly.
+struct UndoState {
+    std::optional<RevisionId> undoTarget, redoTarget;
+    std::size_t undoDepth = 0, redoDepth = 0;
+    bool canUndo() const { return undoTarget.has_value(); }
+    bool canRedo() const { return redoTarget.has_value(); }
+};
+
 struct CheckpointInfo {
     CheckpointRecord record;
     std::optional<std::string> draft;
@@ -185,6 +194,10 @@ public:
     // MG-378 metadata of any retained version (one read snapshot). Errors: ws.service.revision (unknown or malformed id),
     // ws.service.metadata (recorded metadata disagrees with the version record, or several commit records), ws.store.*.
     Result<RevisionMetadata> revisionMetadata(std::string_view revision);
+
+    // MG-379 undo/redo state of a branch head (one snapshot; at most three record lookups). A branch starts with empty
+    // stacks at its fork point. Errors: ws.service.branch, ws.service.metadata (damaged undo record), ws.store.*.
+    Result<UndoState> undoState(std::string_view branch);
 
     WorkspaceStore& store() { return *store_; }
 

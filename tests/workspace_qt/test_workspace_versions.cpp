@@ -4,6 +4,9 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <functional>
+
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -151,6 +154,50 @@ private slots:
         auto g = svc->graph();
         QVERIFY(g.ok());
         for (const auto& rec : g->records()) QVERIFY(svc->revisionMetadata(rec.id.str()).ok());
+    }
+
+    // MG-379: undo/redo state survives closing and reopening the database file; each step restores exact content.
+    void undoAfterReopen() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        std::vector<std::string> hashes;  // envelope hash after each edit (index 0 = initial version)
+        auto withStore = [&](const std::function<void(WorkspaceService&, DocumentBridge&)>& body) {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            QVERIFY(store.ok());
+            auto svc = hashes.empty() ? WorkspaceService::create(*store.value(), "Undo") : WorkspaceService::open(*store.value());
+            QVERIFY(svc.ok());
+            auto b = DocumentBridge::attach(svc.value());
+            QVERIFY(b.ok());
+            body(svc.value(), b.value());
+        };
+        withStore([&](WorkspaceService& s, DocumentBridge& b) {
+            hashes.push_back(s.snapshot("main")->revision.envelopeHash);
+            for (int i = 0; i < 3; ++i) {
+                auto score = scoreWith(i);
+                score.tracks[0].notes[0].locked = i == 2;  // the last edit also locks a note
+                QVERIFY(b.edit(score, "edit").ok());
+                hashes.push_back(b.head().revision.envelopeHash);
+            }
+            QVERIFY(b.undo().ok());
+            QCOMPARE(b.head().revision.envelopeHash, hashes[2]);
+        });
+        withStore([&](WorkspaceService& s, DocumentBridge& b) {  // reopened: one undone step to redo, two to undo
+            auto st = s.undoState("main");
+            QVERIFY(st.ok() && st->undoDepth == 2 && st->redoDepth == 1);
+            QVERIFY(b.canUndo() && b.canRedo());
+            QVERIFY(b.redo().ok());
+            QCOMPARE(b.head().revision.envelopeHash, hashes[3]);
+            QCOMPARE(b.head().envelope.locks.notes.size(), std::size_t(1));
+            QVERIFY(b.undo().ok());
+            QVERIFY(b.undo().ok());
+            QCOMPARE(b.head().revision.envelopeHash, hashes[1]);
+        });
+        withStore([&](WorkspaceService& s, DocumentBridge& b) {
+            QVERIFY(b.undo().ok());
+            QCOMPARE(b.head().revision.envelopeHash, hashes[0]);
+            QVERIFY(!b.canUndo() && b.canRedo());
+            QVERIFY(s.verifyGraph(true)->ok());
+        });
     }
 };
 

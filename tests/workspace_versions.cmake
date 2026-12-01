@@ -18,3 +18,11 @@ target_link_libraries(workspace_revision_metadata_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_revision_metadata_core_check)
 add_test(NAME core.workspace_revision_metadata_standalone COMMAND workspace_revision_metadata_core_check)
 set_tests_properties(core.workspace_revision_metadata_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_metadata_check: OK")
+
+# MG-379: persistent undo - durable undo/redo stacks recorded with every version; scripted sequence against an
+# independent reference simulation, restart by reopening the store, exact content of every undo/redo result, refusals.
+add_executable(workspace_persistent_undo_core_check core_standalone/workspace_persistent_undo_check.cpp)
+target_link_libraries(workspace_persistent_undo_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_persistent_undo_core_check)
+add_test(NAME core.workspace_persistent_undo_standalone COMMAND workspace_persistent_undo_core_check)
+set_tests_properties(core.workspace_persistent_undo_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_persistent_undo_check: OK")

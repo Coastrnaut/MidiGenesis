@@ -30,6 +30,14 @@ std::string bounded(std::string s, std::size_t max) {
     return s;
 }
 
+// MG-379: the branch's durable undo state; a damaged undo record (ws.service.metadata) leaves undo unavailable instead of
+// preventing the document from opening or saving.
+Result<UndoState> readUndo(WorkspaceService& service, const std::string& branch) {
+    auto st = service.undoState(branch);
+    if (!st.ok() && st.error().code == "ws.service.metadata") return UndoState{};
+    return st;
+}
+
 }  // namespace
 
 ChangeKind gestureKind(const RevisionEnvelope& base, const Composition& edited) {
@@ -69,42 +77,40 @@ Result<RevisionEnvelope> envelopeWithScore(const RevisionEnvelope& base, Composi
 Result<DocumentBridge> DocumentBridge::attach(WorkspaceService& service, std::string branch) {
     auto snap = service.snapshot(branch);
     if (!snap.ok()) return snap.error();
-    return DocumentBridge(service, std::move(branch), std::move(snap).take());
+    auto undo = readUndo(service, branch);
+    if (!undo.ok()) return undo.error();
+    return DocumentBridge(service, std::move(branch), std::move(snap).take(), std::move(undo).take());
 }
 
-Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r, const RevisionId& previous, bool pushUndo, bool clearRedo) {
+Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r) {
     if (!r.ok()) return refuse<CommitResult>(r.error());
     auto snap = service_->snapshot(branch_);
     if (!snap.ok()) return refuse<CommitResult>(snap.error());  // committed, but the head could not be re-read
+    auto undo = readUndo(*service_, branch_);
+    if (!undo.ok()) return refuse<CommitResult>(undo.error());
     head_ = std::move(snap).take();
-    if (pushUndo) {
-        undo_.push_back(previous);
-        if (undo_.size() > kMaxBridgeUndo) undo_.erase(undo_.begin());
-    }
-    if (clearRedo) redo_.clear();
+    undoState_ = std::move(undo).take();
     lastError_.reset();
     return r;
 }
 
-Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label,
-                                            bool clearRedo) {
+Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label) {
     ChangeRequest req;
     req.branch = branch_;
     req.baseToken = std::move(baseToken);
     req.proposed = std::move(proposed);
     req.kind = kind;
     req.reason = bounded(std::move(label), kMaxReasonBytes);
-    const RevisionId previous = head_.revision.id;
     auto r = service_->commit(req, Actor::user());
     if (!r.ok() && r.error().code == "ws.service.noop") return refuse<CommitResult>(Error{"ws.bridge.noop", "nothing changed"});
-    return finish(std::move(r), previous, true, clearRedo);
+    return finish(std::move(r));
 }
 
 Result<CommitResult> DocumentBridge::edit(Composition edited, std::string label) {
     const ChangeKind kind = gestureKind(head_.envelope, edited);
     auto env = envelopeWithScore(head_.envelope, std::move(edited), "manual edit: " + label);
     if (!env.ok()) return refuse<CommitResult>(env.error());
-    return submit(std::move(env).take(), kind, token(), std::move(label), true);
+    return submit(std::move(env).take(), kind, token(), std::move(label));
 }
 
 Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_view baseToken, std::string label) {
@@ -112,50 +118,35 @@ Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_v
         return refuse<CommitResult>(Error{"ws.bridge.token", "the proposal has no valid base revision token"});
     auto env = envelopeWithScore(head_.envelope, std::move(proposed), "approved: " + label);
     if (!env.ok()) return refuse<CommitResult>(env.error());
-    return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label), true);
+    return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label));
 }
 
 Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label) {
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the change has no valid base revision token"});
-    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), true);
+    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label));
 }
 
 Result<CommitResult> DocumentBridge::undo() {
-    if (undo_.empty()) return refuse<CommitResult>(Error{"ws.bridge.empty", "nothing to undo"});
-    const RevisionId target = undo_.back();
-    const RevisionId current = head_.revision.id;
-    auto r = service_->restore(branch_, token(), target.str(), ChangeKind::Undo, "undo", Actor::user());
-    auto out = finish(std::move(r), current, false, false);
-    if (out.ok()) {
-        undo_.pop_back();
-        redo_.push_back(current);
-    }
-    return out;
+    if (!undoState_.undoTarget) return refuse<CommitResult>(Error{"ws.bridge.empty", "nothing to undo"});
+    auto r = service_->restore(branch_, token(), undoState_.undoTarget->str(), ChangeKind::Undo, "undo", Actor::user());
+    return finish(std::move(r));
 }
 
 Result<CommitResult> DocumentBridge::redo() {
-    if (redo_.empty()) return refuse<CommitResult>(Error{"ws.bridge.empty", "nothing to redo"});
-    const RevisionId target = redo_.back();
-    const RevisionId current = head_.revision.id;
-    auto r = service_->restore(branch_, token(), target.str(), ChangeKind::Redo, "redo", Actor::user());
-    auto out = finish(std::move(r), current, false, false);
-    if (out.ok()) {
-        redo_.pop_back();
-        undo_.push_back(current);
-    }
-    return out;
+    if (!undoState_.redoTarget) return refuse<CommitResult>(Error{"ws.bridge.empty", "nothing to redo"});
+    auto r = service_->restore(branch_, token(), undoState_.redoTarget->str(), ChangeKind::Redo, "redo", Actor::user());
+    return finish(std::move(r));
 }
 
 Result<bool> DocumentBridge::refresh() {
     auto snap = service_->snapshot(branch_);
     if (!snap.ok()) return refuse<bool>(snap.error());
+    auto undo = readUndo(*service_, branch_);
+    if (!undo.ok()) return refuse<bool>(undo.error());
     const bool changed = !(snap->token == head_.token);
     head_ = std::move(snap).take();
-    if (changed) {  // another writer committed: the session's undo/redo lists no longer describe a linear history
-        undo_.clear();
-        redo_.clear();
-    }
+    undoState_ = std::move(undo).take();
     return changed;
 }
 
