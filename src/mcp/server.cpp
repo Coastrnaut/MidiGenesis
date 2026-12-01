@@ -317,6 +317,7 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     ToolContext ctx;
     ctx.deadline = std::chrono::steady_clock::now() + options_.toolBudget;
     ctx.workspace = options_.workspace;
+    ctx.songWorkspace = options_.songWorkspace;  // MG-331
     ctx.exportAllowed = options_.permissions.granted("export.render") && (!restriction || restriction->count("export.render"));
     ctx.permissions = &options_.permissions;
     ctx.audit = &audit_;
