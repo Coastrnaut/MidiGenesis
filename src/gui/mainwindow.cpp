@@ -16,6 +16,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
+#include <QHBoxLayout>
 #include <QSplitter>
 #include <QStandardPaths>
 #include <QStatusBar>
@@ -90,9 +91,16 @@ void MainWindow::build() {
     doc_->setJournalPath(opt_.journalPath);
     timeline_ = new TimelineWidget(doc_, this);
     roll_ = new PianoRollWidget(doc_, this);
+    // MG-520: a keyboard strip beside the roll (same rows) auditions keys; the transport is attached once it exists.
+    auto* rollArea = new QWidget(this);
+    rollArea->setObjectName("pianoRollArea");
+    auto* rollRow = new QHBoxLayout(rollArea);
+    rollRow->setContentsMargins(0, 0, 0, 0);
+    rollRow->setSpacing(0);
+    rollRow->addWidget(roll_, 1);
     auto* split = new QSplitter(Qt::Vertical, this);
     split->addWidget(timeline_);
-    split->addWidget(roll_);
+    split->addWidget(rollArea);
     split->setStretchFactor(1, 3);
     setCentralWidget(split);
     auto dock = [this](QWidget* w, const QString& title, const QString& name, Qt::DockWidgetArea area) {
@@ -208,6 +216,14 @@ void MainWindow::build() {
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
     {
+        // MG-520: key audition through the active track's instrument and the selected instrument source.
+        keyAudition_ = new KeyAuditioner(doc_, transport_, [this] { return instrumentPreview_ ? instrumentPreview_->backend().get() : nullptr; },
+                                         [this] { return roll_->track(); }, this);
+        keyboard_ = new KeyAuditionStrip(keyAudition_, roll_->parentWidget());
+        keyboard_->setRowMapping(roll_->topPitch(), roll_->noteHeight());
+        qobject_cast<QHBoxLayout*>(roll_->parentWidget()->layout())->insertWidget(0, keyboard_);
+    }
+    {
         // MG-294: shipped (empty) manifest plus the user-local approval manifest next to the settings file.
         const QString manifestDir = opt_.manifestDir.isEmpty() ? QCoreApplication::applicationDirPath() + "/models/manifests" : opt_.manifestDir;
         const QString userManifest = opt_.settingsFile.isEmpty() ? qt::defaultUserSoundFontManifest()
@@ -218,6 +234,7 @@ void MainWindow::build() {
         j->raise();
         connect(instrumentPreview_, &InstrumentPreviewPanel::backendChanged, this, [this] {
             transport_->invalidateAll();  // every rendered audio used the old instruments
+            transport_->renderCache()->clear();  // MG-518: no cached audio of the old instrument source
         });
         // MG-515: instrument browser (GM search, pitch audition through the shared transport with the current
         // instrument source, set track instrument as one undo step).
@@ -227,6 +244,13 @@ void MainWindow::build() {
         mixer_ = new TrackMixerPanel(doc_, this);
         tabifyDockWidget(q, dock(mixer_, tr("Track mixer"), "trackMixerDock", Qt::BottomDockWidgetArea));
         connect(mixer_, &TrackMixerPanel::previewMixChanged, this, [this] { transport_->invalidate(transport::TransportOwner::Song); });
+        // MG-517: observed per-track meters in the mixer; measured when song audio is loaded while the dock is open.
+        meters_ = new qt::MeterService(transport_, this);
+        mixer_->setMeterService(meters_);
+        if (auto* md = findChild<QDockWidget*>("trackMixerDock"))
+            connect(md, &QDockWidget::visibilityChanged, this, [this](bool visible) {
+                if (visible && transport_->isOwner(transport::TransportOwner::Song) && !meters_->measured()) measureMeters();
+            });
         j->raise();
     }
     {
@@ -238,6 +262,8 @@ void MainWindow::build() {
     }
     connect(doc_, &StudioDocument::changed, this, [this] {
         transport_->invalidate(transport::TransportOwner::Song);  // never keep playing stale song material
+        transport_->renderCache()->invalidateScope("song");    // MG-518: an edit drops the earlier song audio
+        transport_->renderCache()->invalidatePrefix("stem:");  // and the meter stems of earlier versions
         setWindowTitle(QString("MidiGenesis Studio - %1%2").arg(QString::fromStdString(doc_->comp().title), doc_->dirty() ? " *" : ""));
         if (roll_->track() == 0 && !doc_->comp().tracks.empty()) roll_->setTrack(doc_->comp().tracks.front().id);
     });
@@ -430,10 +456,17 @@ void MainWindow::togglePlayback() {
     const QString key = QString("song|%1").arg(QString::fromStdString(mixer_->previewMix().key()));
     auto st = transport_->claimAndLoad(TransportOwner::Song, "song", key, c, {}, instrumentPreview_->backend().get());  // offline render (MG-294 backend); respects mute/solo
     if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
+    if (mixer_->isVisible() && !meters_->measured()) measureMeters();  // MG-517 (stems of the same backend)
     st = transport_->play();
     const QString synth = instrumentPreview_->resolution().usingFluidSynth ? tr("FluidSynth %1").arg(instrumentPreview_->resolution().fluidVersion)
                                                                           : tr("original oscillator synth");
     statusBar()->showMessage(st ? tr("%1 (%2)").arg(transport_->describe(), synth) : QString::fromStdString(st.error().message));
+}
+
+Status MainWindow::measureMeters() {
+    auto st = meters_->measure(doc_->comp(), mixer_->previewMix(), {}, instrumentPreview_->backend().get());
+    mixer_->refreshMeters();
+    return st;
 }
 
 void MainWindow::stopPlayback() {

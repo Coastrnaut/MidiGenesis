@@ -14,7 +14,9 @@
 #include "midigenesis/pianoroll/drawlist.h"
 #include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/pianoroll/layers.h"
+#include "midigenesis/pianoroll/navigation.h"
 #include "midigenesis/pianoroll/palette.h"
+#include "midigenesis/pianoroll/snap.h"
 
 class QPainter;
 class QListWidget;
@@ -72,8 +74,46 @@ public:
     QString scopeDescription() const { return scopeText_; }
     // MG-415: overlap pick list ("Overlapping notes"); visible only while the gesture has an open list.
     QListWidget* pickListWidget() const { return pickList_; }
+    // MG-417 grid and snap (view state). The widget starts with snapping OFF (division 1/16) so existing editing is
+    // unchanged until the host enables it; Alt held during a gesture inverts snapping for that gesture. With snapping
+    // on, division lines are drawn and Left/Right nudge by one grid position.
+    void setSnapSettings(const mg::roll::SnapSettings& s);
+    const mg::roll::SnapSettings& snapSettings() const { return snap_; }
+    QString gridText() const;  // "Grid 1/16, snap on" / "Grid 1/8 triplet, snap off"
+    // MG-417 quantize preview overlay (read-only): dashed outlines at the previewed positions plus the summary in the
+    // accessible description. Cleared by clearQuantizePreview() and by any scene change.
+    void setQuantizePreview(const std::vector<mg::roll::QuantizeChange>& changes, const QString& summary);
+    void clearQuantizePreview();
+    const std::vector<mg::roll::QuantizeChange>& quantizePreviewChanges() const { return quantizePreview_; }
+    // MG-418 zoom and pan. Wheel: plain = vertical scroll, Shift = horizontal scroll, Ctrl = time zoom at the pointer,
+    // Alt = row zoom at the pointer (accumulated angle deltas). Keys: Ctrl+= / Ctrl+- time zoom, Ctrl+Shift+= /
+    // Ctrl+Shift+- row zoom (anchored at the pointer when it is over the roll, else the centre), Page Up/Down one
+    // octave, Ctrl+Page Up/Down one view width, Z fit selection (song when nothing is selected), X fit song. Pointer
+    // positions are floored to logical pixels at any display scale. View state only.
+    void zoomTime(int steps, std::int64_t anchorX);
+    void zoomRows(int steps, std::int64_t anchorY);
+    void panView(std::int64_t dx, std::int64_t dy);
+    QString zoomText() const;
+    // MG-419 selection tools: lasso (drag on empty space; Shift adds, Ctrl toggles), Alt-drag time range, Shift-click
+    // adds; keys Ctrl+arrows (note cursor, Shift extends), Ctrl+Space (toggle), Ctrl+Shift+Home/End (extend to first/
+    // last), Escape (clear when no gesture is active). The selection count is always drawn (bottom-left) and is in the
+    // accessible description and the status text.
+    QString selectionText() const;
+    void adoptSelection(const std::vector<StableId>& ids);  // replace by IDs (other views); emits selectionChanged
+    // MG-420 draw tool: B toggles; in draw mode a click on empty space adds a note to the draw track (the active
+    // track) through the edit sink when released; dragging sets the length; Escape / focus loss cancel; Ctrl+Enter
+    // adds a note after the note cursor. The tool is shown in the mode text.
+    void setTool(mg::roll::RollTool tool);
+    mg::roll::RollTool tool() const { return gesture_.tool(); }
+    void setDrawTrack(StableId trackId);
+
+public slots:
+    void fitSelection();  // MG-418: Z
+    void fitSong();       // MG-418: X
 
 signals:
+    // MG-416: the viewport (scroll, zoom, size) changed; companion views (piano keyboard) re-read viewport().
+    void viewportChanged();
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
@@ -86,6 +126,7 @@ protected:
     void mousePressEvent(QMouseEvent* e) override;
     void mouseMoveEvent(QMouseEvent* e) override;
     void mouseReleaseEvent(QMouseEvent* e) override;
+    void wheelEvent(QWheelEvent* e) override;
     void keyPressEvent(QKeyEvent* e) override;
     void focusOutEvent(QFocusEvent* e) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -98,11 +139,16 @@ private:
     mg::roll::RenderTheme theme_;
     mg::roll::RollGesture gesture_;
     mg::roll::EditSink* sink_ = nullptr;
-    QString modeText_, statusText_, scopeText_;
+    QString modeText_, statusText_, scopeText_, scopeModeText_;
     void updateAccessibleText();
     void handle(const mg::roll::GestureResult& r);
     QListWidget* pickList_ = nullptr;
     QPoint pickAt_;
+    mg::roll::SnapSettings snap_{false, mg::roll::noteDivision(16)};
+    std::vector<mg::roll::QuantizeChange> quantizePreview_;
+    QString quantizeText_;
+    mg::roll::WheelNavigator wheel_;
+    bool keyboardAnchor(std::int64_t& x, std::int64_t& y) const;  // pointer over the roll -> true
     void syncPickList();  // show/hide/refresh the list from the gesture's pick state
 };
 

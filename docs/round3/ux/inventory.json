@@ -8,7 +8,7 @@
     "accessibleName": "MidiGenesis Studio",
     "central": [
       "TimelineWidget",
-      "PianoRollWidget"
+      "QWidget"
     ],
     "objectName": "MidiGenesisMainWindow",
     "title": "MidiGenesis Studio"
@@ -1030,7 +1030,8 @@
       "menu_action": "action:actionTrackMixer",
       "controls": [
         "control:trackMixerDock/mixerTable",
-        "control:trackMixerDock/mixerResetPreview"
+        "control:trackMixerDock/mixerResetPreview",
+        "control:trackMixerDock/mixerMeterReset"
       ]
     },
     {
@@ -1381,6 +1382,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "function:TrackManagerPanel::confirmRemoval"
+      ],
+      "files": [
+        "src/gui/track_manager_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:About MidiGenesis",
       "kind": "live",
       "class": "QMessageBox",
@@ -1493,6 +1508,21 @@
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:central/pianoKeyboard",
+      "owner": "central",
+      "type": "mg::gui::KeyAuditionStrip",
+      "kind": "custom",
+      "text": "",
+      "tool_tip": "Press a key to hear it through the active track's instrument. Keyboard: Up/Down choose a key, Space or Enter plays it while held, Escape stops.",
+      "accessible_name": "Piano keyboard (audition)",
+      "spoken_name": "Piano keyboard (audition)",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
       "focusable": true
     },
     {
@@ -3626,6 +3656,21 @@
       "focusable": true
     },
     {
+      "id": "control:trackMixerDock/mixerMeterReset",
+      "owner": "dock:trackMixerDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Reset clip indicators",
+      "tool_tip": "",
+      "accessible_name": "Reset the latched CLIP indicators",
+      "spoken_name": "Reset the latched CLIP indicators",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockJobs/QTableWidget:Jobs",
       "owner": "dock:dockJobs",
       "type": "QTableWidget",
@@ -4733,6 +4778,7 @@
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
+      "dialog:QMessageBox",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Recover",
@@ -4745,7 +4791,7 @@
     "menus": 8,
     "actions": 41,
     "docks": 16,
-    "controls": 200,
-    "dialogs": 22
+    "controls": 202,
+    "dialogs": 23
   }
 }

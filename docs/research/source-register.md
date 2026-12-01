@@ -565,7 +565,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Small evaluation; folk-tale material; tension model details unverified.
 - Provenance / licence: IJCAI copyright; no code licence confirmed.
 - Decision: Narrative energy as user-editable per-section target curve scored by distance in critic-guided evolution; motifs bound to named roles; monotone-target correlation test.
-- Informs: MG-153, MG-214, MG-223, MG-244, MG-245, MG-281
+- Informs: MG-153, MG-214, MG-223, MG-244, MG-245, MG-281, MG-441
 
 **S101** Leonhard Euler (1741). *Solutio problematis ad geometriam situs pertinentis*. Commentarii academiae scientiarum Petropolitanae 8:128-140 (presented 1736); Euler Archive E53. No DOI; <https://scholarlycommons.pacific.edu/euler-works/53/>. Accessed 2026-11-30; verification: official page (Euler Archive record https://scholarlycommons.pacific.edu/euler-works/53/ (title, original source citation Commentarii vol. 8 pp. 128-140, published 1741)).
 
@@ -1016,7 +1016,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).
 - Provenance / licence: MIDI Association page; paraphrased, not committed.
 - Decision: Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.
-- Informs: MG-295, MG-515
+- Informs: MG-295, MG-515, MG-520
 
 
 ### Round 3 workspace storage (18)
@@ -1458,7 +1458,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The page does not state how grab() behaves for a never-shown top-level window or which platform plugins support it; fonts and DPI of captures depend on the host.
 - Provenance / licence: Read only; no Qt documentation text copied beyond short identifiers.
 - Decision: Hypothesis: grab() of the live, never-shown studio widgets gives honest 'actual' captures without touching the desktop. Alternative rejected: QScreen::grabWindow (needs a visible window, can capture other apps). Test: MG-302 screenshot manifest labels method and platform; inventory flags controls with neither text nor accessibleName.
-- Informs: MG-302
+- Informs: MG-302, MG-520
 
 **S301** The Qt Company (2026). *QGuiApplication Class (Qt 6 documentation): supported command line options and platformName*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qguiapplication.html>. Accessed 2026-11-30; verification: official page (live retrieval of the official reference page).
 
@@ -1584,7 +1584,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Alternatives: Each panel driving its own sink (rejected: competing output ownership); pause implemented as stop plus remembered position (rejected: needless device restarts).
 - Test: tests/qt/test_transport_service.cpp seekPauseStopMirrorPlayer, preemptionStopsAndNotifiesFirst; tests/unit/test_transport_state.cpp identicalScriptForEveryOwner.
 - Decision: MG-512: one TransportService owns the only preview player; pause keeps the position, stop releases output and returns to 0, and every state change is signalled so the studio shows the actual owner and state.
-- Informs: MG-512
+- Informs: MG-512, MG-517, MG-519
 
 **S481** Ableton AG (living document). *Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transport and Playback, 6.5 Time Signature Changes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-512 and MG-513 research); sections 6.3 and 6.5 were read).
 
@@ -1654,7 +1654,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/round3/research/human-ai-guidelines.md).
 - Alternatives: Google People + AI Guidebook or Apple Human Interface Guidelines (Machine learning) as the organizing frame; rejected as primary because Amershi et al. is the peer-reviewed, empirically checked set named by the AutoCreator.
 - Test: python -I scripts/round3_research_check.py --feature MG-304 verifies 18/18 rows, phases and per-row test, failure case and owner features (CTest research.round3_mg304).
-- Informs: MG-304
+- Informs: MG-304, MG-310, MG-313, MG-441
 
 **S311** Microsoft (HAX Toolkit, Microsoft Research and Aether) (2026 (living page; no update date shown)). *HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1-G18 entries)*. Microsoft HAX Toolkit website. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/library/>. Accessed 2026-11-30; verification: official page (Fetched the Design Library page (G1-G18 titles and one-sentence descriptions) and the Design Library overview page (filters by AI type, product category and guideline).).
 
@@ -2514,6 +2514,56 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Decision: Custom widget with model-owned integer viewport and a synchronized scroll bar; never a full-song-sized widget.
 - Informs: MG-436
 
+### Round 3 arrangement editing sources (MG-437..MG-441)
+
+**S570** Ableton AG (living document). *Live 12 Reference Manual: Arrangement View (6.11 Using the ...Time Commands; 6.1 Lock Envelopes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-437 research); section 6.11 and the Lock Envelopes switch in 6.1 were read)
+
+- Claim (Section 6.11 'Using the ...Time Commands' (Cut Time, Paste Time, Duplicate Time, Delete Time, Insert Silence); section 6.1 Lock Envelopes switch): Unlike Cut/Copy/Paste, the time commands act on all tracks: Duplicate Time inserts a copy of the selected span and lengthens the arrangement, Delete Time and Cut Time remove the span and close the gap so later material moves earlier, Paste Time and Insert Silence insert time; time signature markers inside the span are affected too. A separate Lock Envelopes switch keeps automation at its song position while clips are moved.
+- Method: Vendor product documentation.
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; Live moves time signature markers and allows fragmentary bars, which MidiGenesis does not support; locked tracks are not discussed.
+- Provenance / licence: Ableton manual paraphrased; nothing copied.
+- Design hypothesis: Section edits should behave like whole-song time commands (all tracks move together, later material shifts), with an explicit option to leave material at its song position, analogous to Lock Envelopes.
+- Alternatives: Per-track section moves (rejected: desynchronises parts); marker-only edits as the only behaviour (kept as the explicit StayInPlace policy); moving meter changes with the span (deferred: refuse instead, section.meter_varies).
+- Test: tests/core_standalone/section_edit_check.cpp checkMove, checkDuplicate, checkResizeSplit (per-item oracle), checkStaleAndStructure (meter refusal, tempo notice).
+- Decision: MG-437: move/duplicate/resize/split act on every track with onset ownership; FollowSection or StayInPlace chosen separately for notes and harmony; meter must be uniform over the affected bars; tempo changes stay at their positions with a notice.
+- Informs: MG-437
+
+**S571** Microsoft (2026 (page dated 2026-07-15)). *Dialog controls (Windows apps design guidance)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/dialogs-and-flyouts/dialogs>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-438 research))
+
+- Claim (Sections 'Is this the right control?', 'General guidelines', 'Provide a safe action', 'The three dialog buttons' (CloseButton, DefaultButton) and 'Confirmation dialogs (OK/Cancel)'): Dialogs are appropriate to request confirmation before an action completes; every dialog needs at least one safe, nondestructive button, which Escape also triggers; action buttons should carry specific responses to the question rather than generic labels; one button may be marked default and then answers Enter; inline errors belong on the canvas, not in dialogs.
+- Method: Vendor platform design guidance.
+- Limitations / opposing findings: Guidance for WinUI ContentDialog; MidiGenesis uses Qt Widgets QMessageBox, so only the interaction rules transfer; not usability evidence.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: A removal confirmation that names the track and the material lost, with a specific 'Remove track' button and a safe default Cancel that Escape triggers, prevents accidental destructive edits without slowing deliberate ones.
+- Alternatives: Undo only without confirmation (rejected: acceptance requires confirmation); typing the track name to confirm (rejected: disproportionate for an undoable action).
+- Test: tests/core_standalone/track_ops_check.cpp checkRemoval; tests/gui/test_track_manager_panel.cpp removalNeedsConfirmation, lockedAndColour.
+- Decision: MG-438: removal is two-step (prepareRemoval issues a confirmation bound to the track and song fingerprint; removeTrack refuses anything else); the panel dialog offers 'Remove track' and a default, Escape-bound Cancel; refusals that need no decision (locked) are reported inline without a dialog.
+- Informs: MG-438
+
+**S572** W3C Music Notation Community Group (2021 (MusicXML 4.0)). *MusicXML 4.0 Reference: the <harmony> element*. w3.org MusicXML 4.0 reference. No DOI; <https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/harmony/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-439 research))
+
+- Claim (Element page '<harmony>' (description, content model: root or numeral, kind, inversion, bass, degree, offset; attributes type, default-x)): The harmony element represents harmony analysis, covering pop chord symbols and classical functional harmony; each harmony-chord carries either a root pitch or a scale-degree numeral plus a required kind, optional inversion, bass and degrees; the element is placed within a measure (horizontal position relative to the measure start) independently of notes, and its type attribute distinguishes explicit, implied and alternate analyses.
+- Method: Format specification (community group reference).
+- Limitations / opposing findings: Describes notation interchange, not interaction design; MidiGenesis stores chords with tick start and duration rather than measure-relative placement, and does not export MusicXML harmony in this feature.
+- Provenance / licence: W3C community group reference paraphrased; nothing copied.
+- Design hypothesis: Harmony is a bar-positioned annotation layer separate from notes, so a lane that lists chords by bar and beat with symbol, numeral and bass matches how notation formats model it.
+- Alternatives: Deriving displayed chords from the notes (rejected: a second authority; analysis is a separate feature).
+- Test: tests/core_standalone/harmony_lane_check.cpp checkLane (positions and keys vs hand-computed bar/beat values with a meter change).
+- Decision: MG-439: the harmony lane lists stored chords and key changes by bar and beat with symbol, Roman numeral (or unknown), length in beats, key in force and lock state; edits are addressed by identity-checked references and previewed before one-step commits.
+- Informs: MG-439
+
+**S573** David Meredith, Kjell Lemström, Geraint A. Wiggins (2002). *Algorithms for discovering repeated patterns in multidimensional representations of polyphonic music*. Journal of New Music Research 31(4), 321-345. DOI 10.1076/jnmr.31.4.321.14162; <https://doi.org/10.1076/jnmr.31.4.321.14162>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata fetched on 2026-11-30 (MG-440); no abstract in the record and the full text was not read)
+
+- Claim (Title and bibliographic record only (Crossref)): Bibliographic record of a peer-reviewed article on algorithms that discover repeated patterns in multidimensional (point-set) representations of polyphonic music; no content beyond the title and venue is claimed.
+- Method: Peer-reviewed journal article (record only).
+- Limitations / opposing findings: Only the bibliographic record was verified; no claim is made about the algorithms, their results or their transformation classes. MidiGenesis does not discover patterns: it compares tagged occurrences with stored motif definitions.
+- Provenance / licence: Cited only; no text read or copied; no PDF stored.
+- Design hypothesis: Treating a motif occurrence as the stored pattern under one exact transformation (in a pitch-time representation) gives an exact, explainable relation and an honest 'unknown' when no transformation fits.
+- Alternatives: Approximate similarity scores (rejected: would present guesses as relations); discovering untagged repetitions (non-goal of MG-440).
+- Test: tests/core_standalone/motif_lane_check.cpp checkRelations (oracle = applied MG-033 transform), unknown cases.
+- Decision: MG-440: relations are exact transformations in scale steps (same intervals with octave-free transposition, inversion, retrograde, retrograde inversion, integer augmentation/diminution, prefix fragments); everything else is labelled unknown with a reason.
+- Informs: MG-440
+
 
 **S430** Stuart K. Card, Thomas P. Moran, Allen Newell (1980). *The Keystroke-Level Model for User Performance Time with Interactive Systems*. Communications of the ACM 23(7), 396-410. DOI 10.1145/358886.358895; <https://doi.org/10.1145/358886.358895>. Accessed 2026-11-30; verification: abstract (Read the first page of the scanned article in the Carnegie Mellon University Newell archive (the publisher page returned HTTP 403)).
 
@@ -2836,7 +2886,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Alternatives: Confirm every bulk edit (confirmation fatigue); no confirmation and rely on undo only (scope not visible before acting).
 - Test: core.pianoroll_multiedit (unconfirmed bulk edits refused; confirmation bound to scope token; exact undo); test_layered_roll_multiedit (banner text, Enter confirms, undo exact).
 - Decision: Multi-track mode shows a scope description at all times; the first edit touching more than one track requires confirming the current scope; any scope change requires re-confirmation; every applied edit is one exact undo step.
-- Informs: MG-414, MG-415
+- Informs: MG-414, MG-415, MG-438
 
 **S503** W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force) (2024 (APG, current)). *WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Interaction)*. W3C WAI ARIA Authoring Practices Guide. No DOI; <https://www.w3.org/WAI/ARIA/apg/patterns/listbox/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the pattern page on 2026-11-30 (MG-415).).
 
@@ -2978,6 +3028,179 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Test: tests/core_standalone/mcp_song_workspace_check.cpp
 - Decision: MG-331: song.read/info/history (score.read) and song.propose (candidate.write, draft-branch candidate only); no approve/commit/lock tools; identity bound by the host; closed input schemas; existing audit and quotas apply.
 - Informs: MG-331
+
+### Round 3 playback sources (MG-517..MG-520)
+
+**S540** European Broadcasting Union (EBU), PLOUD drafting group (2023). *Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 loudness normalization (Tech 3341 v4)*. EBU Tech 3341, Geneva, November 2023. No DOI; <https://tech.ebu.ch/docs/tech/tech3341.pdf>. Accessed 2026-11-30; verification: full text (One read-only fetch of the public PDF on 2026-11-30 (MG-517 research); sections 2.1-2.9 read; the PDF was not committed).
+
+- Claim (Section 2.2 Integration - times and methods, meter ballistics; 2.8 Display requirements; 2.9 Calibration and Table 1): Momentary loudness uses a 0.4 s sliding window and short-term loudness a 3 s window. The update rate for live meters must be at least 10 Hz. No further attack or release slowdown is applied in EBU Mode, and a meter using other parameters must say clearly that EBU Mode is not in effect. Calibration uses a 1 kHz stereo sine at -18 dBFS peak.
+- Limitations / opposing findings: Specifies loudness (LUFS) meters; the MidiGenesis meters are sample peak/RMS level meters and do not claim EBU Mode compliance.
+- Provenance / licence: EBU technical publication, paraphrased; nothing copied or committed.
+- Design hypothesis: No ballistics means every shown value was measured; a 10 Hz refresh meets the live-meter update rate.
+- Alternatives: LUFS meter (deferred); decaying peak ballistics (rejected: values that were never measured).
+- Test: tests/unit/test_meters.cpp stemsEqualIndependentOracle, logicalModeIsLabelled
+- Decision: MG-517: meters show measured peak/RMS per 50 ms window without ballistics, refresh at 10 Hz while playing, and the label says 'peak/RMS dBFS (not loudness)'.
+- Informs: MG-517
+
+
+**S541** Ableton AG (living document). *Live 12 Reference Manual, 38 Computer Audio Resources and Strategies (38.1.4 Track Freeze)*. ableton.com. No DOI; <https://www.ableton.com/en/manual/computer-audio-resources-and-strategies/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-518 research)).
+
+- Claim (Section 38.1.4 Track Freeze): Freezing renders a sample file for each clip of a track so playback reads the files instead of recomputing devices; while frozen, device and clip settings that would change the rendered sound are locked; unfreezing returns to real-time computation; freeze files are stored in the project folder (or a temporary folder for unsaved sets).
+- Limitations / opposing findings: Describes a product feature, not a cache algorithm; Live locks edits instead of invalidating.
+- Provenance / licence: Manual text paraphrased; no UI or code copied.
+- Design hypothesis: Keying by content makes reuse safe without restricting editing.
+- Alternatives: Freeze-style locking (rejected: blocks editing); time-based expiry (rejected: can serve stale audio).
+- Test: tests/unit/test_render_cache.cpp keyCoversEverySoundInput, invalidationByScopePrefixAndInstrument
+- Decision: MG-518: rendered audio is reused only while everything that changes the sound is identical; instead of locking edits, the key includes the score content hash, instrument and settings, so an edit simply misses and the old entry is dropped.
+- Informs: MG-518
+
+
+**S542** The Qt Company (living document). *QCache Class (Qt Core, Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qcache.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-518 research)).
+
+- Claim (Detailed Description; insert(), setMaxCost(), totalCost()): QCache bounds a cache by a total cost: each insert carries a cost roughly proportional to memory, and when the total exceeds maxCost objects are deleted starting with the least recently accessed; an object whose cost exceeds maxCost is not kept; the class is reentrant, not thread-safe.
+- Limitations / opposing findings: Qt container; the Qt-free core cannot use it, so the design is reimplemented with standard containers.
+- Provenance / licence: Qt documentation paraphrased; no code copied.
+- Design hypothesis: A byte bound with LRU eviction keeps memory predictable for long songs.
+- Alternatives: Entry-count bound (rejected: one long render can be hundreds of MB).
+- Test: tests/unit/test_render_cache.cpp boundedByBytesWithLru, invalidOrUnnamedNeverCached
+- Decision: MG-518: the render cache is bounded by bytes (cost = sample bytes), evicts least recently used entries, refuses entries larger than the bound, and guards its state with a mutex because the streaming worker (MG-519) reads it.
+- Informs: MG-518
+
+
+**S543** Microsoft (2024). *Low Latency Audio (Windows drivers)*. learn.microsoft.com. No DOI; <https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/low-latency-audio>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-519 research)).
+
+- Claim (Terminology; Windows audio stack; FAQ (low latency trade-offs)): Render latency is the delay from an application submitting a buffer until it is heard. Shared-mode streams default to about 10 ms engine buffers; smaller buffers lower latency but cost power and are only needed by applications that require them; glitches come from interruptions of the audio streaming path.
+- Limitations / opposing findings: Driver-level guidance; MidiGenesis preview uses Qt Multimedia shared-mode defaults and does not tune engine periods.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Separating render-ahead latency from device latency keeps the measurement honest without a device.
+- Alternatives: Claiming end-to-end latency (rejected: needs a loopback measurement on a real device, owner-pending).
+- Test: tests/unit/test_chunked_render.cpp latencyMeasuredAndMemoryBounded
+- Decision: MG-519: preview start latency is measured as the time until the first chunk is ready (offline render latency), reported separately from device render latency, which is not measured or claimed.
+- Informs: MG-519
+
+### Round 3 piano roll navigation sources (MG-416..MG-420)
+
+Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection tools and note creation; feature notes: docs/round3/research/.
+
+**S560** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.1 The MIDI Note Editor Layout and 10.4.2 Previewing Notes*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-416); sections 10.1 and 10.4.2 read.)
+
+- Claim (10.1 The MIDI Note Editor Layout (note ruler, piano ruler, octave range); 10.4.2 Previewing Notes): The vertical axis of the MIDI editor is a note ruler labelled by octave over the range C-2 to C8 that includes a piano keyboard representation (piano ruler); with the Preview switch on, clicking a key of the piano ruler plays that pitch, and notes are heard as they are added, selected or moved.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; the C-2..C8 octave labelling implies a middle-C-as-C3 convention that differs from scientific pitch notation; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A keyboard aligned with the pitch rows, labelled by octave and playable for preview, lets musicians identify and hear pitches before editing; because products label middle C differently, the convention must be visible and switchable.
+- Alternatives: Pitch numbers only (no keyboard); fixed single octave convention; no preview.
+- Test: core.pianoroll_keyboard (labels, layout alignment, audition state machine); core.pianoroll_keyboard_oracle (independent labels); test_layered_roll_keyboard.
+- Decision: The layered roll gets a 128-key keyboard sharing the roll's vertical mapping, labelled with a selectable middle-C convention (C4 default, C3, C5) and playable through a replaceable audition output with a guaranteed note-off.
+- Informs: MG-416
+
+**S561** The Qt Company (2025 (Qt 6 documentation, current)). *QKeyEvent Class (Qt 6): isAutoRepeat*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qkeyevent.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-416).)
+
+- Claim (Member Function Documentation: QKeyEvent::isAutoRepeat(); constructor autorep argument; Detailed Description): Key events go to the widget with keyboard focus when keys are pressed or released; isAutoRepeat() reports whether an event comes from an auto-repeating key rather than the initial press, and may be indeterminate for compressed events.
+- Method: Official API reference documentation.
+- Limitations / opposing findings: API documentation; does not state whether auto-repeat also produces release events on every platform, so the design must tolerate repeated press/release pairs.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Ignoring auto-repeated presses (and their paired releases) of the audition key prevents retriggering, so holding Space produces exactly one note-on and one note-off.
+- Alternatives: Retrigger on every repeat (audible stutter, many note-ons); timer-based debouncing (latency, timing dependent).
+- Test: test_layered_roll_keyboard (auto-repeated Space press/release sends nothing extra).
+- Decision: Space press with isAutoRepeat() false starts audition; auto-repeated press and release events are ignored; the non-repeat release stops it.
+- Informs: MG-416
+
+**S562** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: 6.10 Using the Editing Grid; Editing MIDI 10.2.1 Grid Snapping, 10.5.5 Changing Note Length, 10.5.11 Quantizing Notes*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (Read-only fetches of the Arrangement View (6.10) and Editing MIDI (10.2.1, 10.5.5, 10.5.11; https://www.ableton.com/en/manual/editing-midi/) chapters on 2026-11-30 (MG-417).)
+
+- Claim (6.10 Using the Editing Grid; 10.2.1 Grid Snapping; 10.5.5 Changing Note Length; 10.5.11 Quantizing Notes): The editing grid is zoom-adaptive or fixed; shortcuts narrow or widen it (doubling or halving line density) and toggle triplet mode and snapping; holding a modifier while editing bypasses snapping (or enables it temporarily when the grid is off); edits move freely up to the first grid line and then snap, keeping the note's original offset from the grid; note lengths snap the same way; quantizing chooses a grid value, whether starts and/or ends snap and an amount that moves notes only part of the way.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; offset-keeping magnet snapping is a design alternative this feature does not adopt (absolute snapping is used for exactness and predictability); no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Musicians expect a selectable grid value with triplets, a snapping toggle, a temporary per-gesture override modifier and a quantize with start/end/strength options; showing the effect before applying it prevents surprises.
+- Alternatives: Magnet snapping that keeps the offset; zoom-adaptive grid only; quantize applied immediately without preview.
+- Test: core.pianoroll_snap (exact positions, idempotent snapping, drift, override, quantize preview and edit); test_layered_roll_snap (Alt override, snapped drag, quantize preview then apply as one undo step).
+- Decision: The roll offers bar, beat and note-value grids (1/1..1/64, dotted, tuplets) per bar of the variable meter; snapping is absolute to the nearest exact grid position, toggled globally and inverted by Alt for one gesture; quantize shows a read-only preview (count and overlay) before one undoable edit.
+- Informs: MG-417
+
+**S563** Fender Musical Instruments Corporation (2025 (online manual, current)). *Fender Studio Pro Manual: The Grid (Quantize Panel, Rhythmic Values, Swing, Quantize Note Starts/Ends)*. Fender Studio Pro reference manual (official). No DOI; <https://fenderstudiopromanual.fender.com/en/Content/Editing_Topics/The_Grid.htm>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual page on 2026-11-30 (MG-417).)
+
+- Claim (The Grid; Quantize Panel; Rhythmic Values; Quantize Note Starts; Quantize Note Ends; Quantize Range): In bar timebase the grid follows the quantize value, from whole notes to 64th notes, with straight, triplet (3 in the space of 2), quintuplet (5 in the space of 4) and septuplet (7 in the space of 8) groupings; quantize strength for note starts defaults to 100 percent (fully onto the grid) and lower values move notes partway; a separate end strength lengthens or shortens notes; a range limits which notes are quantized.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; swing and range are not adopted in this feature; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: General tuplet grids (n in the space of m) and separate start/end quantize with a strength percentage cover common editing needs; exact integer positions require computing each tuplet position from its index rather than by repeated addition.
+- Alternatives: Triplets only; float-based positions; strength fixed at 100 percent.
+- Test: core.pianoroll_snap (5:4 and 7:8 tuplets, 7:4 with non-integer steps, strength rounding, start/end options).
+- Decision: Grid divisions accept any tuplet n:m with 1..15 and dotted values; quantize options are starts, ends and strength 1..100 percent (rounded toward the grid).
+- Informs: MG-417
+
+**S564** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.2 Zooming and Navigating in the MIDI Note Editor*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-418); section 10.2 read.)
+
+- Claim (10.2 Zooming and Navigating in the MIDI Note Editor): Dragging in the time ruler zooms and scrolls; Ctrl (Win) with the scroll wheel changes time zoom and Alt (Win) with the wheel changes key-track height; scrolling over the note ruler changes the visible octaves; double-clicking a ruler zooms to the selection (or to the clip's notes when nothing is selected); Page Up/Down scrolls an octave, +/- zoom around the time selection, Z zooms to the selection and X zooms out to the whole clip.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; the anchor point of wheel zoom is not stated; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Familiar wheel modifiers (Ctrl: time zoom, Alt: row height) plus keyboard zoom and fit commands make navigation transferable from common DAWs; anchoring zoom at the pointer keeps the musician's target in place.
+- Alternatives: Zoom buttons only; zoom around the view centre; Ctrl+wheel for vertical zoom.
+- Test: core.pianoroll_navigation (anchored zoom invariants, pan round trips, wheel accumulation, fits); test_layered_roll_navigation at several display scale factors.
+- Decision: Wheel: plain scrolls vertically, Shift horizontally, Ctrl zooms time at the pointer, Alt zooms rows at the pointer; keys: Ctrl+=/- time zoom, Ctrl+Shift+=/- row zoom, Z fit selection, X fit song, Page Up/Down one octave.
+- Informs: MG-418
+
+**S565** The Qt Company (2025 (Qt 6 documentation, current)). *QWheelEvent Class (Qt 6): angleDelta, pixelDelta, position*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qwheelevent.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-418).)
+
+- Claim (Property Documentation: angleDelta, pixelDelta; Member Function Documentation: angleDelta(), position()): angleDelta reports wheel rotation in eighths of a degree, with most mice stepping 15 degrees (120 units); finer-resolution wheels send smaller deltas, which an application can accumulate until a full step or apply proportionally; pixelDelta is only provided on some platforms and is unreliable on X11; position reports the cursor position within the window at the time of the event.
+- Method: Official API reference documentation.
+- Limitations / opposing findings: API documentation; it does not prescribe zoom or scroll amounts; pixelDelta is not used here because Windows wheels report angle deltas.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Accumulating angle deltas (zoom steps per full 120 units, scroll proportional with remainders kept) gives the same result for notched and high-resolution wheels.
+- Alternatives: Act on every event (fast drift on high-resolution wheels); use pixelDelta (not available on Windows mice).
+- Test: core.pianoroll_navigation (8 x 15 units equals 1 x 120 units for every action).
+- Decision: WheelNavigator accumulates angleDelta per action; zoom moves one ladder step per 120 units; scrolling moves 3 rows (vertical) or 48 logical pixels (horizontal) per 120 units with remainders kept.
+- Informs: MG-418
+
+**S566** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.5.2 Selecting Notes and Timespan*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-419); section 10.5.2 read.)
+
+- Claim (10.5.2 Selecting Notes and Timespan): Clicking a note selects it; dragging over notes or an empty area selects the notes inside the dragged area or timespan; Shift adds notes and Shift-click on a selected note removes it; Shift-clicking a key of the piano ruler selects all notes of that key; with the keyboard, Ctrl with Up/Down selects the nearest note and adding Shift extends the selection, Ctrl+A selects all and Escape deselects; Shift with Left/Right selects a timespan.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; it uses Shift for both adding and removing, unlike the Windows Ctrl toggle convention adopted here; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Rectangle (marquee) and timespan selection, key-row selection, keyboard note stepping with extend, select all and Escape to clear cover the common selection tasks with mouse and keyboard equivalents.
+- Alternatives: Click-only selection; free-form lasso polygon only.
+- Test: core.pianoroll_selection (rectangle/range/key-row selection, modifiers, keyboard stepping, clear; mouse-keyboard equivalence); test_layered_roll_selection.
+- Decision: Selection tools: rectangle drag on empty space, time range (Alt drag) and pitch-row selection, Shift extend / Ctrl toggle, Ctrl+Up/Down/Left/Right nearest-note stepping (Shift extends), Ctrl+A, Escape clears; all restricted to the edit scope.
+- Informs: MG-419
+
+**S567** Microsoft (2025 (page updated 2025-03-11; Windows 7 era guidance)). *Windows Desktop Design Guidelines: List Views (Usage patterns; Multiple-selection lists)*. Microsoft Learn, Win32 UX guide. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-list-views>. Accessed 2026-11-30; verification: official page (Read-only fetch of the guideline page on 2026-11-30 (MG-419).)
+
+- Claim (Usage patterns (extended selection mode); Guidelines: Multiple-selection lists): Extended selection lets users extend a selection by dragging, with Shift+click for contiguous ranges and Ctrl+click for non-adjacent items; the guide recommends displaying the number of selected items (or a more meaningful selection metric), which both gives feedback and shows that multiple selection is supported; it also warns that a standard multiple selection is easy to clear by accident.
+- Method: Platform design guidelines (expert guidance).
+- Limitations / opposing findings: Written for Windows 7 list controls and not updated since; guidance for lists applied by analogy to a piano roll; not usability evidence for music editors.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Following the Windows modifier convention (Shift extends, Ctrl toggles) and always showing the selection count (notes and tracks) makes multi-note selection predictable and visible.
+- Alternatives: Shift toggles (some DAWs); selection count only in a status bar on demand.
+- Test: core.pianoroll_selection (Shift extends, Ctrl toggles, selection summary text); test_layered_roll_selection (visible count updates for mouse and keyboard paths).
+- Decision: Shift extends (adds the rectangle or range), Ctrl toggles; the roll always shows 'N notes selected in M tracks' (accessible description and status), and clearing requires an explicit Escape or click on empty space.
+- Informs: MG-419
+
+**S568** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.4.1 Draw Mode*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-420); section 10.4.1 read.)
+
+- Claim (10.4.1 Draw Mode): Draw Mode is toggled with a key (B) or a button; in Draw Mode clicking and dragging in the note editor adds notes and clicking an existing note deletes it; a modifier switches between free melodic drawing and pitch-locked drawing.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; the default length and velocity of new notes are not stated; deleting by clicking in draw mode is not adopted here (deletion stays an explicit command); no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A dedicated, visibly indicated draw mode with a keyboard toggle separates note creation from selection, so a click on empty space in normal mode never creates notes by accident.
+- Alternatives: Double-click to create in selection mode; a draw modifier key held during clicks.
+- Test: core.pianoroll_create (draw gesture produces one Create edit on release, none on cancel, refused on locked/hidden/inactive tracks); test_layered_roll_create.
+- Decision: The roll has a Draw tool toggled by B (and a setter), shown in the mode text; in Draw mode a press on empty space of the active track's lane starts a note, dragging sets its length on the grid, release submits one Create edit through the EditSink; Escape cancels.
+- Informs: MG-420
+
+**S569** Apple Inc. (2016 (Logic Pro X 10.2.1 help, still published)). *Logic Pro X User Guide: Add notes in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa904cb3a.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-420).)
+
+- Claim (Page 'Add notes in the Piano Roll Editor' (Pencil tool; default note values; setting length by dragging)): Clicking with the Pencil tool places a note whose start follows the snap setting (a modifier places it at the exact click position); a new note takes the length, velocity and channel of the last created or edited note, with project defaults of 240 ticks, velocity 80 and channel 1; dragging after the click sets the length while a help tag shows it.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Older (10.2.1) help page of one commercial DAW; current pages may differ; not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: New notes that start on the snapped grid position, default to the current grid length and the last used velocity, and can be lengthened by dragging, reduce corrections after drawing.
+- Alternatives: Fixed length and velocity; free (unsnapped) placement by default.
+- Test: core.pianoroll_create (snapped start, grid-length default, drag length, last-used velocity, override modifier places exactly).
+- Decision: Default length = one grid step of the current division at the start position (snap on) or one beat (snap off); default velocity = the last velocity the musician set or used on the active track's notes (falls back to 100); Alt places and sizes without snapping.
+- Informs: MG-420
 
 ### Round 3 workspace integration sources (MG-332..MG-336)
 
@@ -3244,6 +3467,11 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-311 | S387, S388, S382 |
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S327, S310, S396, S397, S398 |
+| MG-416 | S560, S561 |
+| MG-417 | S562, S563 |
+| MG-418 | S564, S565 |
+| MG-419 | S566, S567 |
+| MG-420 | S568, S569 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
@@ -3293,6 +3521,15 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-328 | S522 |
 | MG-330 | S524 |
 | MG-331 | S525 |
+| MG-517 | S540, S480 |
+| MG-518 | S541, S542 |
+| MG-519 | S543, S480 |
+| MG-520 | S300, S151 |
+| MG-437 | S570 |
+| MG-438 | S571, S505 |
+| MG-439 | S572 |
+| MG-440 | S573 |
+| MG-441 | S062, S310 |
 | MG-332 | S590, S591 |
 | MG-333 | S592 |
 | MG-334 | S593 |

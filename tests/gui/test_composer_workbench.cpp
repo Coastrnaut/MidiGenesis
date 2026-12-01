@@ -76,6 +76,7 @@ private slots:
     void invalidPlanAndNoPlan();
     void toolBrowserAndRoles();
     void reviseFormDiscardsPreview();
+    void proposalChangesDropCandidateAudio();  // MG-518
 };
 
 void TestComposerWorkbench::dockAndAccessibility() {
@@ -373,6 +374,42 @@ void TestComposerWorkbench::reviseFormDiscardsPreview() {
     QVERIFY(wbp.compareSelected());
     QVERIFY(wbp.approveSelected());
     QVERIFY(doc->comp().metadata.at(wb::kPlanMetadataKey).find("Em") != std::string::npos);
+}
+
+// MG-518: audio rendered for proposal candidates is cached under the proposal; a new proposal set, a revision and an
+// approval drop every candidate entry, and a candidate entry is never served as the song.
+void TestComposerWorkbench::proposalChangesDropCandidateAudio() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    ComposerWorkbench& wbp = *w.composerWorkbench();
+    auto cache = w.transport()->renderCache();
+    auto candidates = [&] { return cache->invalidatePrefix("candidate:"); };  // counts and drops
+    QVERIFY(wbp.loadPlanText(fixtureText(), 5));
+    QVERIFY(wbp.generateProposals());
+    int row = rowOfRole(wbp, "harmony_specialist");
+    QVERIFY(row >= 0);
+    wbp.selectProposal(row);
+    QVERIFY(wbp.compareSelected());
+    QVERIFY(wbp.auditionCandidate());
+    QCOMPARE(cache->stats().entries, std::size_t(1));
+    QVERIFY(wbp.generateProposals());  // a new proposal set
+    QCOMPARE(candidates(), std::size_t(0));
+    row = rowOfRole(wbp, "harmony_specialist");
+    wbp.selectProposal(row);
+    QVERIFY(wbp.compareSelected());
+    QVERIFY(wbp.auditionCandidate());
+    wb::OpRevision r;
+    r.op = 0;
+    r.chords = std::vector<std::string>{"Em"};
+    QVERIFY(wbp.reviseSelected(r));  // a revision
+    QCOMPARE(candidates(), std::size_t(0));
+    QVERIFY(wbp.compareSelected());
+    QVERIFY(wbp.auditionCandidate());
+    const int songRenders = w.transport()->renderCount();
+    QVERIFY(wbp.approveSelected());  // an approval
+    QCOMPARE(candidates(), std::size_t(0));
+    QVERIFY(wbp.auditionCurrent());  // the approved piece is rendered as song audio, not served from the candidate
+    QCOMPARE(w.transport()->renderCount(), songRenders + 1);
 }
 
 QTEST_MAIN(TestComposerWorkbench)

@@ -5,8 +5,10 @@
 // the default output (real speaker checks are owner-pending, never claimed by tests).
 #include <QObject>
 #include <QString>
+#include <memory>
 
 #include "midigenesis/core/transport.h"
+#include "midigenesis/export/render_cache.h"
 #include "midigenesis/qt/playback.h"
 
 namespace mg::qt {
@@ -19,7 +21,9 @@ public:
     const PreviewPlayer* player() const { return player_; }
     bool useDevice() const { return useDevice_; }
 
-    // Same owner + same key + fresh material: no re-render. Otherwise stops, renders and loads. Errors:
+    // Same owner + same key + fresh material: no re-render. Otherwise stops and loads: from the MG-518 render cache
+    // when the rendered audio of exactly this content, instrument and settings is held under the owner's scope
+    // (song, preview, candidate:<label>), else it renders and stores the result. Errors:
     // transport.bad_owner, transport.empty (no audible note; the previous owner keeps the transport), any render
     // error (the transport is then released: nothing stale can be resumed).
     Status claimAndLoad(transport::TransportOwner owner, const QString& label, const QString& contentKey, const Composition& c,
@@ -35,7 +39,18 @@ public:
     transport::TransportSnapshot snapshot();  // synced with the player first
     bool isOwner(transport::TransportOwner owner) const { return owner != transport::TransportOwner::None && state_.snapshot().owner == owner; }
     bool isPlaying();
-    int renderCount() const { return renders_; }
+    int renderCount() const { return renders_; }  // actual renders (cache hits excluded)
+    int loadCount() const { return loads_; }      // every load, hit or render (a new audio generation)
+    int cacheHits() const { return cacheHits_; }
+    // MG-518: the shared cache of immutable rendered audio (also used by MG-517 meter stems).
+    std::shared_ptr<exporter::RenderCache> renderCache() const { return cache_; }
+    static std::string cacheScope(transport::TransportOwner owner, const QString& label);
+    // MG-519: oscillator songs longer than the threshold stream from a worker (no whole render on the calling
+    // thread); 0 disables streaming. Default 60 s.
+    void setStreamingThreshold(double seconds) { streamThreshold_ = seconds; }
+    double streamingThreshold() const { return streamThreshold_; }
+    bool isStreaming() const { return player_->source()->streaming(); }
+    exporter::StreamStats streamStats() const;
     const std::vector<transport::TransportEvent>& events() const { return state_.events(); }
     // MG-513: the playhead as bar/beat/tick of the loaded material's tempo and meter map (not the live document).
     MusicalPosition musicalPosition();
@@ -53,7 +68,9 @@ private:
     transport::TransportState state_;
     TimeMap map_{480};  // tempo/meter map of the loaded material (MG-513)
     bool useDevice_;
-    int renders_ = 0;
+    int renders_ = 0, loads_ = 0, cacheHits_ = 0;
+    double streamThreshold_ = 60.0;
+    std::shared_ptr<exporter::RenderCache> cache_ = std::make_shared<exporter::RenderCache>();
 };
 
 // True when at least one track that the render would include (mute/solo respected) has notes.

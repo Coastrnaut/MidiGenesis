@@ -407,6 +407,24 @@ target_link_libraries(mixer_core_check PRIVATE mg_core)
 mg_apply_flags(mixer_core_check)
 add_test(NAME core.mixer_standalone COMMAND mixer_core_check)
 set_tests_properties(core.mixer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mixer_check: OK")
+# MG-517: Qt-free per-track meter check (observed stem levels, inactive tracks, logical label), every preset.
+add_executable(meters_core_check core_standalone/meters_check.cpp)
+target_link_libraries(meters_core_check PRIVATE mg_core)
+mg_apply_flags(meters_core_check)
+add_test(NAME core.meters_standalone COMMAND meters_core_check)
+set_tests_properties(core.meters_standalone PROPERTIES PASS_REGULAR_EXPRESSION "meters_check: OK")
+# MG-518: Qt-free render cache check (content keys, hit/miss, invalidation), every preset.
+add_executable(render_cache_core_check core_standalone/render_cache_check.cpp)
+target_link_libraries(render_cache_core_check PRIVATE mg_core)
+mg_apply_flags(render_cache_core_check)
+add_test(NAME core.render_cache_standalone COMMAND render_cache_core_check)
+set_tests_properties(core.render_cache_standalone PROPERTIES PASS_REGULAR_EXPRESSION "render_cache_check: OK")
+# MG-519: Qt-free streaming check (chunked worker stream equals the whole render), every preset.
+add_executable(streaming_core_check core_standalone/streaming_check.cpp)
+target_link_libraries(streaming_core_check PRIVATE mg_core)
+mg_apply_flags(streaming_core_check)
+add_test(NAME core.streaming_standalone COMMAND streaming_core_check)
+set_tests_properties(core.streaming_standalone PROPERTIES PASS_REGULAR_EXPRESSION "streaming_check: OK")
 
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
@@ -514,7 +532,7 @@ if(MIDIGENESIS_BUILD_QT)
         add_dependencies(${n} sample_extension)
     endforeach()
     # MG-512: suites that start the studio window and drive its single transport run serially.
-    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition PROPERTIES RUN_SERIAL TRUE)
 
     # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
     set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
@@ -525,6 +543,16 @@ if(MIDIGENESIS_BUILD_QT)
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
+
+    # MG-418: the layered roll navigation test again at emulated Qt display scale factors 1.25, 1.5 and 2.
+    foreach(_mg_scale IN ITEMS "125=1.25" "150=1.5" "200=2")
+        string(REPLACE "=" ";" _mg_pair "${_mg_scale}")
+        list(GET _mg_pair 0 _mg_tag)
+        list(GET _mg_pair 1 _mg_factor)
+        add_test(NAME test_layered_roll_navigation_scale${_mg_tag} COMMAND test_layered_roll_navigation)
+        set_tests_properties(test_layered_roll_navigation_scale${_mg_tag} PROPERTIES ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_SCALE_FACTOR=${_mg_factor}")
+    endforeach()
 
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
     if(WIN32)
@@ -1169,3 +1197,5 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
 
 # Round 3 workspace integration (MG-333): legacy import into a new workspace (Qt-free).
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
+# Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
