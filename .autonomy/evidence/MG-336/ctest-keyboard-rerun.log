@@ -1,0 +1,18 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a54e08f268e5d07b4/build/windows-msvc
+    Start 292: test_keyboard_action_map
+1/1 Test #292: test_keyboard_action_map .........***Failed    3.15 sec
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   3.29 sec
+
+The following tests FAILED:
+	292 - test_keyboard_action_map (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --preset windows-msvc-release -R "^test_keyboard_ac ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

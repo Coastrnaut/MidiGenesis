@@ -1,0 +1,24 @@
+﻿# MG-334 red phase: core.workspace_library_standalone against a stub library_index.cpp; base a8f016b plus uncommitted tests
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a54e08f268e5d07b4/build/windows-msvc
+    Start 545: core.workspace_library_standalone
+1/1 Test #545: core.workspace_library_standalone ...***Failed  Required regular expression not found. Regex=[workspace_library_check: OK
+]  0.08 sec
+CHECK failed: s.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_library_check.cpp:78)
+CHECK failed: idx.entries.size() == 3 && idx.unreadable.size() == 1 (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_library_check.cpp:122)
+CHECK failed: j["schema"].asString() == kLibrarySchema (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_library_check.cpp:160)
+CHECK failed: r.kind == ResolveKind::Found && r.path == "D:/old/a" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a54e08f268e5d07b4\tests\core_standalone\workspace_library_check.cpp:199)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.41 sec
+
+The following tests FAILED:
+	545 - core.workspace_library_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:809
++ ... | Out-Null; ctest --preset windows-msvc-release -R "^core\.workspace_ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
