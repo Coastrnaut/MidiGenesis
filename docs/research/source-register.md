@@ -2618,6 +2618,32 @@ Added 2026-11-30 for the atomic revision commit and its fault-injection matrix; 
 - Decision: MG-338: fail every statement of one approval commit in turn, before and after execution, on identical workspaces, and require an independent reader to classify each file as exactly the pre- or post-commit state with integrity and foreign-key checks passing. MG-339 adds the child-process kill.
 - Informs: MG-338, MG-339
 
+### Round 3 crash simulation sources (MG-339) (2)
+
+Added 2026-11-30 for the durable proposal receipt crash tests; Round 3 entries also record design hypothesis, alternatives and test. Feature notes: docs/round3/research/.
+
+**S554** Microsoft (living document (page dated 2025-12-30)). *TerminateProcess function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-339 research)).
+
+- Claim (Remarks): TerminateProcess unconditionally makes a process exit: it stops all its threads and requests cancellation of pending I/O, the process cannot prevent it, DLL global state may be left inconsistent (unlike ExitProcess), and when called on another process it is asynchronous, so the caller waits on the process handle to be sure it ended.
+- Limitations / opposing findings: Describes process termination only; says nothing about what the file system or drive has persisted, so it models an application crash, not a power cut.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: An external, unconditional kill at an exact point reproduces the worst-case application crash without any cleanup code running in the victim.
+- Alternatives: abort() or an exception inside the process (rejected: CRT handlers and destructors may run); killing at random times (rejected: not exact).
+- Test: tests/workspace_qt/test_workspace_crash.cpp; tests/tools/workspace_crash_child.cpp
+- Decision: MG-339/MG-340: crash tests kill a child process with TerminateProcess (via QProcess::kill) at a printed marker and wait for it to finish before reopening the workspace; results are reported as process-kill evidence only.
+- Informs: MG-339, MG-340
+
+**S555** The Qt Company (living document (Qt 6)). *QProcess Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qprocess.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-339 research)).
+
+- Claim (Public Slots: kill(), terminate(); waitForReadyRead(); readyReadStandardOutput()): QProcess::kill() makes the process exit immediately and uses TerminateProcess on Windows (SIGKILL on Unix), whereas terminate() only posts WM_CLOSE (or SIGTERM) and may not end a console process; waitForReadyRead blocks until output is available.
+- Limitations / opposing findings: Living document; describes the wrapper, the termination semantics are those of S554.
+- Provenance / licence: Qt documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Using kill() guarantees the child runs no shutdown code after the marker.
+- Alternatives: terminate() (rejected: a console child without an event loop may ignore it; it is also a graceful path).
+- Test: tests/workspace_qt/test_workspace_crash.cpp
+- Decision: MG-339/MG-340: the crash test reads the child's READY line with waitForReadyRead and kills it with QProcess::kill (TerminateProcess), never terminate().
+- Informs: MG-339, MG-340
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2807,7 +2833,8 @@ Added 2026-11-30 for the atomic revision commit and its fault-injection matrix; 
 | MG-316 | S450, S451, S452, S453, S454, S456, S457, S458, S459, S460, S461, S463, S464, S465 |
 | MG-337 | S550, S551, S552 |
 | MG-338 | S551, S552, S553 |
-| MG-339 | S553 |
+| MG-339 | S553, S554, S555 |
+| MG-340 | S554, S555 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

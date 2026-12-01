@@ -172,6 +172,8 @@ them to be non-empty.
 | S551 | FlushFileBuffers function (fileapi.h) | official page | 2026-11-30 | MG-337, MG-338 |
 | S552 | All File Systems Are Not Created Equal: On the Complexity of Cra... | abstract | 2026-11-30 | MG-337, MG-338 |
 | S553 | How SQLite Is Tested | official page | 2026-11-30 | MG-338, MG-339 |
+| S554 | TerminateProcess function (processthreadsapi.h) | official page | 2026-11-30 | MG-339, MG-340 |
+| S555 | QProcess Class (Qt 6) | official page | 2026-11-30 | MG-339, MG-340 |
 
 ## URL equivalences
 

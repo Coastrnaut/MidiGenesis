@@ -1,0 +1,25 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1c82768e324ac8e8/build/windows-msvc
+    Start 262: test_workspace_crash
+    Test #262: test_workspace_crash .............   Passed    0.15 sec
+    Start 262: test_workspace_crash
+    Test #262: test_workspace_crash .............   Passed    0.14 sec
+    Start 262: test_workspace_crash
+    Test #262: test_workspace_crash .............   Passed    0.24 sec
+    Start 262: test_workspace_crash
+    Test #262: test_workspace_crash .............   Passed    0.14 sec
+    Start 262: test_workspace_crash
+    Test #262: test_workspace_crash .............   Passed    0.14 sec
+    Start 262: test_workspace_crash
+    Test #262: test_workspace_crash .............   Passed    0.14 sec
+    Start 262: test_workspace_crash
+    Test #262: test_workspace_crash .............   Passed    0.14 sec
+    Start 262: test_workspace_crash
+    Test #262: test_workspace_crash .............   Passed    0.26 sec
+    Start 262: test_workspace_crash
+    Test #262: test_workspace_crash .............   Passed    0.27 sec
+    Start 262: test_workspace_crash
+1/1 Test #262: test_workspace_crash .............   Passed    0.26 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   1.90 sec

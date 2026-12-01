@@ -20,7 +20,8 @@ StoreTransaction: insertSession, insertTask, insertCandidate, insertProposal, in
 
 Known divergence until MG-340: the memory store has no attempt records yet and refuses a candidate that names an
 attempt (ws.store.constraint), while the SQLite adapter accepts it when the attempts row exists. Every MG-338 test uses
-attempt-free candidates; MG-340 adds attempts to both stores.
+attempt-free candidates. Resolved by MG-339: both stores now hold attempt records and check a candidate's attempt
+the same way.
 
 ## Service (`include/midigenesis/workspace/service.h`)
 
