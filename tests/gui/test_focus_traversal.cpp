@@ -95,7 +95,7 @@ private slots:
         QVERIFY(nav);
         QStringList ids;
         for (const auto& r : nav->regions()) ids << r.id;
-        QCOMPARE(ids, QStringList({"dockTracks", "timeline", "pianoRoll", "dockChords", "dockLibrary", "dockJobs"}));
+        QCOMPARE(ids, QStringList({"dockTracks", "timeline", "pianoRollArea", "dockChords", "dockLibrary", "dockJobs"}));
         // docs/round3/ux/keyboard.md "Focus regions" table equals the live default order.
         QFile f(QString(MG_FIXTURE_DIR) + "/../../docs/round3/ux/keyboard.md");
         QVERIFY(f.open(QIODevice::ReadOnly | QIODevice::Text));

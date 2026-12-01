@@ -8,6 +8,7 @@
 
 #include "midigenesis/export/audio.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/streaming.h"
 
 class QAudioSink;
 
@@ -24,6 +25,14 @@ public:
     qint64 frame() const { return frame_; }
     void setLoop(qint64 startFrame, qint64 endFrame);  // end <= start disables looping
     qint64 frames() const;
+    const QByteArray& pcm() const { return pcm_; }  // MG-517: the exact 16-bit samples being played (master meter)
+    int channels() const { return channels_; }
+    int sampleRate() const { return sampleRate_; }
+    // MG-519 streaming mode: audio comes from a chunked worker stream instead of a whole PCM buffer. Play starts
+    // the worker, seek restarts it (or cancels it while not playing), setPcm drops it; reads never block.
+    void setStream(std::shared_ptr<exporter::ChunkStream> stream);
+    bool streaming() const { return stream_ != nullptr; }
+    const std::shared_ptr<exporter::ChunkStream>& stream() const { return stream_; }
     bool atEnd() const override;
     qint64 bytesAvailable() const override;
 
@@ -36,6 +45,9 @@ private:
     int channels_ = 2, sampleRate_ = 44100;
     qint64 frame_ = 0, loopStart_ = 0, loopEnd_ = 0;
     bool playing_ = false;
+    std::shared_ptr<exporter::ChunkStream> stream_;
+    std::vector<float> scratch_;
+    qint64 readStream(char* data, qint64 want);
 };
 
 class PreviewPlayer : public QObject {
@@ -46,6 +58,10 @@ public:
     Status load(const Composition& c, const audio::RenderOptions& opt = {});
     // MG-294: renders with the given backend (nullptr = original oscillator), e.g. a run-time loaded FluidSynth.
     Status load(const Composition& c, const audio::RenderOptions& opt, const exporter::SynthBackend* backend);
+    // MG-518: loads already rendered audio (e.g. from the render cache) without rendering.
+    void loadBuffer(const audio::Buffer& b);
+    // MG-519: sets up a chunked worker stream of the original oscillator (no whole render). Errors: renderFrames'.
+    Status loadStreaming(const Composition& c, const audio::RenderOptions& opt = {}, exporter::StreamOptions so = {});
     // useDevice=false keeps playback purely logical (tests, headless); true streams to the default output.
     Status play(bool useDevice = false);
     void pause();

@@ -200,6 +200,9 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `mglStatus` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglText` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mixerLegend` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 export meaning of every control |
+| `mixerMasterMeter` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-517 measured master level of the played audio |
+| `mixerMeterMode` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-517 what the meters measure (logical playhead label without a device) |
+| `mixerMeterReset` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 2 | MG-517 resets latched CLIP indicators |
 | `mixerResetPreview` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 2 | MG-516 resets preview-only values |
 | `mixerStatus` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 status |
 | `mixerTable` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 strips: mute, solo, state, MIDI volume/pan (exported), trim/preview mute (preview only) |
@@ -212,7 +215,9 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `payloadSend` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Sends only the shown payload |
 | `payloadShareTitle` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Re-renders the payload |
 | `payloadShareTrackNames` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Re-renders the payload |
+| `pianoKeyboard` | control | Central splitter, bottom, left of the piano roll | Edit | Both | Edit workspace centre beside the roll; Tab to the strip, Up/Down choose a key, Space or Enter plays it | 1 | MG-520 key audition through the active track instrument; stops on release, focus loss, Escape |
 | `pianoRoll` | control | Central splitter, bottom | Edit | Both | Edit workspace centre (default); AI-first Review opens it read-only | 1 | Becomes the layered multi-track roll in later features |
+| `pianoRollArea` | control | Central splitter, bottom | Edit | Both | Edit workspace centre (default) | 0 | MG-520 container of the keyboard strip and the piano roll |
 | `planWithLocalLlm` | control | Composition wizard | Compose | Both | Compose workspace > Create song > Plan with local model option | 2 | Disabled with a reason when no approved local endpoint |
 | `previewApplyProgram` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
 | `previewMode` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |

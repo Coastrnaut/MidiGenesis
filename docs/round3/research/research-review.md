@@ -33,7 +33,7 @@ them to be non-empty.
 
 | ID | Title | Verification | Accessed | Informs |
 |---|---|---|---|---|
-| S300 | QWidget Class (Qt 6 documentation): grab() and accessibleName | official page | 2026-11-30 | MG-302 |
+| S300 | QWidget Class (Qt 6 documentation): grab() and accessibleName | official page | 2026-11-30 | MG-302, MG-520 |
 | S301 | QGuiApplication Class (Qt 6 documentation): supported command line ... | official page | 2026-11-30 | MG-302 |
 | S302 | QKeySequence Class (Qt 6 documentation): SequenceFormat and standar... | official page | 2026-11-30 | MG-302 |
 | S303 | Task Analysis: Support Users in Achieving Their Goals | official page | 2026-11-30 | MG-303 |
@@ -168,7 +168,7 @@ them to be non-empty.
 | S476 | QLockFile Class (Qt 6) | official page | 2026-11-30 | MG-325 |
 | S477 | std::atomic<std::shared_ptr> (C++20) | official page | 2026-11-30 | MG-326 |
 | S478 | sqlite3 - DB-API 2.0 interface for SQLite databases (Python 3) | official page | 2026-11-30 | MG-323 |
-| S480 | QAudioSink Class (Qt Multimedia 6) | official page | 2026-11-30 | MG-512 |
+| S480 | QAudioSink Class (Qt Multimedia 6) | official page | 2026-11-30 | MG-512, MG-517, MG-519 |
 | S481 | Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transpo... | official page | 2026-11-30 | MG-512, MG-513 |
 | S482 | FluidSynth API reference: MIDI Channel Messages | official page | 2026-11-30 | MG-514, MG-515 |
 | S483 | FluidSynth API reference: SoundFont Management | official page | 2026-11-30 | MG-514 |
@@ -204,6 +204,10 @@ them to be non-empty.
 | S532 | Logging Cheat Sheet (OWASP Cheat Sheet Series) | official page | 2026-11-30 | MG-490 |
 | S533 | CryptUnprotectData function (dpapi.h) | official page | 2026-11-30 | MG-491 |
 | S534 | PRAGMA secure_delete (SQLite pragma statements) | official page | 2026-11-30 | MG-491 |
+| S540 | Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 lo... | full text | 2026-11-30 | MG-517 |
+| S541 | Live 12 Reference Manual, 38 Computer Audio Resources and Strateg... | official page | 2026-11-30 | MG-518 |
+| S542 | QCache Class (Qt Core, Qt 6) | official page | 2026-11-30 | MG-518 |
+| S543 | Low Latency Audio (Windows drivers) | official page | 2026-11-30 | MG-519 |
 
 ## URL equivalences
 
