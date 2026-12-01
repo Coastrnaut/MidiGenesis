@@ -32,3 +32,12 @@ target_link_libraries(workspace_session_record_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_session_record_core_check)
 add_test(NAME core.workspace_session_record_standalone COMMAND workspace_session_record_core_check)
 set_tests_properties(core.workspace_session_record_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_session_record_check: OK")
+
+# MG-331: MCP song-workspace bridge - the real McpServer with song.* tools bound to an in-memory workspace: reads with
+# default grants, proposals only with candidate.write, identity/path/SQL arguments, stale, locked, invalid and
+# read-only refusals with nothing written, person approval with hash equality, built-in registry unchanged.
+add_executable(mcp_song_workspace_core_check core_standalone/mcp_song_workspace_check.cpp)
+target_link_libraries(mcp_song_workspace_core_check PRIVATE mg_mcp)
+mg_apply_flags(mcp_song_workspace_core_check)
+add_test(NAME core.mcp_song_workspace_standalone COMMAND mcp_song_workspace_core_check)
+set_tests_properties(core.mcp_song_workspace_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_song_workspace_check: OK")

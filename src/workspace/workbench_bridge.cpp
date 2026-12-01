@@ -44,6 +44,13 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
                                      const RevisionEnvelope& candidate, const std::string& agentRole, const std::string& reason,
                                      const std::string& scope) {
     const Actor agent = Actor::agent(agentRole);
+    // Refuse before creating a branch what the commit would refuse anyway (MG-331: refusals leave nothing behind): an
+    // invalid envelope, a lock change by an agent, or changed locked material. The commit re-checks all of it.
+    if (auto enc = encodeEnvelope(candidate); !enc.ok()) return enc.error();
+    if (orch::lockSummaryToJson(head.envelope.locks).dump() != orch::lockSummaryToJson(candidate.locks).dump())
+        return Result<SavedCandidate>::fail("ws.service.not_permitted", "only the person can lock or unlock material");
+    if (auto v = orch::lockViolations(head.envelope.score, candidate.score); !v.empty())
+        return Result<SavedCandidate>::fail("ws.service.locked", "change alters locked material: " + v.front());
     auto name = freeBranchName(service, stem, head.revision.sequence);
     if (!name.ok()) return name.error();
     auto branch = service.createBranch(name.value(), BranchKind::Draft, head.revision.id.str(), agent);
