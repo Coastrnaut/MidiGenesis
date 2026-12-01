@@ -1,0 +1,12 @@
+********* Start testing of TestNoncolorCues *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestNoncolorCues::initTestCase()
+QINFO  : TestNoncolorCues::statesSurviveSimulatedVision() light: 66 state pairs; smallest differing share normal 0.99%, protan 0.99%, deutan 0.99%, tritan 0.99%, greyscale 0.99%
+QINFO  : TestNoncolorCues::statesSurviveSimulatedVision() dark: 66 state pairs; smallest differing share normal 0.99%, protan 0.99%, deutan 0.99%, tritan 0.99%, greyscale 0.99%
+QINFO  : TestNoncolorCues::statesSurviveSimulatedVision() high-contrast: 66 state pairs; smallest differing share normal 0.99%, protan 0.99%, deutan 0.99%, tritan 0.99%, greyscale 0.99%
+PASS   : TestNoncolorCues::statesSurviveSimulatedVision()
+PASS   : TestNoncolorCues::plantedIdenticalPairFails()
+PASS   : TestNoncolorCues::timelineDrawsLockedClipsDashed()
+PASS   : TestNoncolorCues::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 86ms
+********* Finished testing of TestNoncolorCues *********

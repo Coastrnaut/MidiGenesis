@@ -31,7 +31,7 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-351 | optional actual hardware power-cut validation; simulated tests separate | pending | not started |
 | MG-375 | approved real Claude/Qwen full-song run | pending | not started |
 | MG-429 | native GPU and remote desktop evidence | pending | not started |
-| MG-431 | native visual/interaction smoke | pending | not started |
+| MG-431 | native visual/interaction smoke | pending | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
 | MG-496 | approved real Claude/Qwen smoke if needed | pending | not started |
 | MG-521 | actual MIDI input device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
 | MG-523 | actual MIDI output device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
@@ -184,7 +184,10 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-300 (Documentation and sample compositions): divergence: MG-299 was reopened only to re-gate its 2026-11-30 owner-decision amendment (licence docs); MG-300 documentation does not depend on that amendment.
 - MG-317 (Workspace ADR): divergence: Moved ahead of MG-314..316 per autocreator.md section 7 (P0 storage contracts before research gate and UI); disjoint files; research inputs MG-304..308 already merged.
 - MG-357 (Task lifecycle): divergence: Orchestration core moved ahead of MG-342..356 (durability remainder) per autocreator.md section 7 (shared contracts first); integrated with MG-337..341 by the lead-assigned integration merge.
+- MG-377 (Revision graph): divergence: Versions phase moved ahead of MG-372..376 (orchestration remainder): uses only the merged workspace service; disjoint files.
+- MG-392 (Shared presentation model): divergence: Studio shell started ahead of MG-382..391 (versions remainder): hosts already merged components behind the --shell=studio2 flag; disjoint files.
 - MG-407 (Render architecture): divergence: Piano-roll model/render contracts moved ahead of the studio-shell phase (MG-392..406): pure Qt-free model plus a raster backend not yet wired into the shell; disjoint files.
+- MG-430 (Large-score indexing): divergence: MG-429 (optional OpenGL backend) remains open only for its GL pixel-parity task T012; large-score performance (culling, indexes, caches) is independent of the GL path and fully exercised on the software renderer.
 - MG-432 (Timeline hierarchy): divergence: Arrangement timeline moved ahead of MG-416..431; consumes only the merged MG-407..410 contracts; Built ahead of its predecessor phase with a recorded divergence (autocreator.md section 7: independent work on disjoint files after shared contracts); spec records it.
 - MG-482 (Unified provider factory): divergence: Moved ahead of MG-357..481 per autocreator.md section 7 (provider pipeline prerequisite before orchestration/GUI); disjoint files.
 - MG-486 (Consent gate): divergence: Provider safety moved ahead of MG-485 (budget ledger needed workspace persistence still in progress); Built ahead of its predecessor phase with a recorded divergence (autocreator.md section 7: independent work on disjoint files after shared contracts); spec records it.
@@ -194,4 +197,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-527 (Keyboard action map): divergence: Keyboard/accessibility applied to the current studio ahead of MG-512..526 completion; carried into the new shell; Built ahead of its predecessor phase with a recorded divergence (autocreator.md section 7: independent work on disjoint files after shared contracts); spec records it.
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 
-Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 146 recorded decision(s).
+Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 149 recorded decision(s).

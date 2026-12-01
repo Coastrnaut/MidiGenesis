@@ -1,0 +1,368 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/CMakeLists.txt
+  sample_extension.cpp
+  cues.cpp
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\Debug\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  accessible_arrangement_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  transport_check.cpp
+  workspace_durability_check.cpp
+  workspace_intent_check.cpp
+  workspace_envelope_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  workspace_schema_check.cpp
+  study_tool.cpp
+  workspace_health_check.cpp
+  visual_feed_check.cpp
+  workspace_service_check.cpp
+  workspace_blob_check.cpp
+  workspace_library_check.cpp
+  workspace_identity_check.cpp
+  workspace_receipt_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  pipeline_check.cpp
+  workspace_writer_check.cpp
+  workspace_plan_bridge_check.cpp
+  workspace_inflight_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  timeline_lanes_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  workspace_budget_link_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  streaming_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  production_midi_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  workspace_blob_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_blob_core_check.exe
+  pianoroll_navigation_check.cpp
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\study_tool.exe
+  workspace_workbench_bridge_check.cpp
+  validity_tool.cpp
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pipeline_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  section_edit_check.cpp
+  workspace_intent_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_intent_core_check.exe
+  timeline_markers_check.cpp
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\visual_feed_check.exe
+  mixer_check.cpp
+  workspace_identity_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_identity_core_check.exe
+  pianoroll_ghosts_check.cpp
+  workspace_read_model_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  accessible_arrangement_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\accessible_arrangement_check.exe
+  timeline_lanes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\timeline_lanes_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  transcript_vault_check.cpp
+  baseline_tool.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  provider_audit_check.cpp
+  timeline_range_check.cpp
+  regression_tool.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  pianoroll_multitrack_check.cpp
+  pianoroll_snap_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  workspace_service_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_service_core_check.exe
+  workspace_durability_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_durability_core_check.exe
+  workspace_library_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_library_core_check.exe
+  workspace_plan_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_plan_bridge_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  pianoroll_move_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  pianoroll_ghosts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_ghosts_check.exe
+  production_midi_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\production_midi_check.exe
+  pianoroll_selection_check.cpp
+  tempo_position_check.cpp
+  export_assistant_check.cpp
+  main.cpp
+  provider_ops_check.cpp
+  audio_integration_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  mixer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\mixer_core_check.exe
+  timeline_markers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\timeline_markers_check.exe
+  pianoroll_snap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_snap_check.exe
+  planner_forms_check.cpp
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\validity_tool.exe
+  pianoroll_multitrack_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_multitrack_check.exe
+  pianoroll_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_navigation_check.exe
+  noncolor_cues_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\noncolor_cues_check.exe
+  workspace_receipt_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_receipt_core_check.exe
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  lab_tool.cpp
+  workspace_atomic_check.cpp
+  tempo_position_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\tempo_position_core_check.exe
+  workspace_schema_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_schema_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  streaming_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\streaming_core_check.exe
+  transport_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\transport_core_check.exe
+  workspace_read_model_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_read_model_core_check.exe
+  pianoroll_move_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_move_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  workspace_workbench_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_workbench_bridge_core_check.exe
+  strategy_browser_check.cpp
+  transcript_vault_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\transcript_vault_core_check.exe
+  section_edit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\section_edit_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  timeline_range_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\timeline_range_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  workspace_document_bridge_check.cpp
+  agent_overlay_check.cpp
+  workspace_legacy_import_check.cpp
+  result_ingestion_check.cpp
+  profile_tool.cpp
+  mgl_cli.cpp
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\planner_forms_check.exe
+  workspace_budget_link_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_budget_link_core_check.exe
+  workspace_inflight_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_inflight_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  arrangement_integration_check.cpp
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\provider_ops_check.exe
+  workspace_health_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_health_core_check.exe
+  pianoroll_multiedit_check.cpp
+  provider_audit_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\provider_audit_core_check.exe
+  pianoroll_overlap_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\regression_tool.exe
+  pianoroll_selection_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_selection_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  evaluation_check.cpp
+  pianoroll_create_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  export_assistant_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\export_assistant_core_check.exe
+  motif_lane_check.cpp
+  pianoroll_guides_check.cpp
+  orchestration_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\strategy_browser_check.exe
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\lab_tool.exe
+  key_accounts_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  audio_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\audio_integration_check.exe
+  arrangement_templates_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  catalog_tool.cpp
+  arrangement_tools.cpp
+  Generating Code...
+  midi_live_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  pianoroll_overlap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_overlap_check.exe
+  failover_policy_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  result_ingestion_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\result_ingestion_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  workspace_atomic_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_atomic_core_check.exe
+  workspace_legacy_import_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_legacy_import_core_check.exe
+  pianoroll_create_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_create_check.exe
+  workspace_document_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_document_bridge_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  workspace_session_record_check.cpp
+  agent_overlay_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\agent_overlay_check.exe
+  timeline_navigation_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  pianoroll_guides_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_guides_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  provider_routing_check.cpp
+  timeline_hierarchy_check.cpp
+  provider_budget_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\evaluation_core_check.exe
+  timeline_compare_check.cpp
+  region_locks_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  catalog.cpp
+  quality_probe.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  pianoroll_palette_check.cpp
+  pianoroll_scene_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  midi_live_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\midi_live_core_check.exe
+  pianoroll_clipboard_check.cpp
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\key_accounts_check.exe
+  workspace_writer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_writer_core_check.exe
+  edit_tools.cpp
+  pianoroll_multiedit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_multiedit_check.exe
+  provider_routing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\provider_routing_check.exe
+  workspace_session_record_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_session_record_core_check.exe
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\quality_probe.exe
+  failover_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\failover_policy_core_check.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\profile_tool.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\src\Debug\midigenesis.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  pianoroll_keyboard_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  pianoroll_layers_check.cpp
+  arrangement_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\arrangement_integration_check.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\orchestration_core_check.exe
+  timeline_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\timeline_navigation_check.exe
+  workspace_envelope_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\workspace_envelope_core_check.exe
+  pianoroll_clipboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_clipboard_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  compare_tool.cpp
+  midi_recording_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  motif_lane_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\motif_lane_check.exe
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  track_ops_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  instrument_browser_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  midi_output_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  main.cpp
+  instrument_source_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  render_cache_check.cpp
+  candidate_store_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  composer_workbench_check.cpp
+  pianoroll_viewport_check.cpp
+  region_locks_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\region_locks_check.exe
+  arrangement_templates_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\arrangement_templates_check.exe
+  provider_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\provider_budget_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  evaluation_tools.cpp
+  timeline_compare_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\timeline_compare_check.exe
+  pianoroll_focus_check.cpp
+  pianoroll_keyboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_keyboard_check.exe
+  pianoroll_scene_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_scene_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  pianoroll_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_palette_check.exe
+  mgl_check.cpp
+  midi_output_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\midi_output_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  timeline_hierarchy_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\timeline_hierarchy_check.exe
+  pianoroll_expression_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  midi_recording_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\midi_recording_core_check.exe
+  metric_tool.cpp
+  instrument_source_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\instrument_source_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  meters_check.cpp
+  pianoroll_velocity_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  conflict_resolution_check.cpp
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  track_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\track_ops_check.exe
+  orchestration_tasks_check.cpp
+  dependency_invalidation_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\compare_tool.exe
+  pianoroll_viewport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_viewport_check.exe
+  composer_workbench_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\composer_workbench_core_check.exe
+  harmony_lane_check.cpp
+  instrument_browser_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\instrument_browser_core_check.exe
+  evolution_tools.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  edit_sync_check.cpp
+  meters_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\meters_core_check.exe
+  pianoroll_layers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_layers_check.exe
+  pianoroll_focus_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_focus_check.exe
+  pianoroll_velocity_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_velocity_check.exe
+  pianoroll_expression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\pianoroll_expression_check.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  candidate_store_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\candidate_store_check.exe
+  render_cache_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\render_cache_core_check.exe
+  orchestration_tasks_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\orchestration_tasks_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  fluidsynth_check.cpp
+  energy_curve_check.cpp
+  conflict_resolution_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\conflict_resolution_check.exe
+  dependency_invalidation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\dependency_invalidation_check.exe
+  harmony_lane_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\harmony_lane_check.exe
+  export_tools.cpp
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\fluidsynth_core_check.exe
+  edit_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\edit_sync_check.exe
+  generator_tools.cpp
+  energy_curve_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\energy_curve_check.exe
+  harmony_tools.cpp
+  host_config.cpp
+  inspection_tools.cpp
+  melody_tools.cpp
+  mgl_tools.cpp
+  music_context.cpp
+  permissions.cpp
+  protocol.cpp
+  quotas.cpp
+  resources.cpp
+  rhythm_tools.cpp
+  role_ingestion.cpp
+  role_tools.cpp
+  Generating Code...
+  Compiling...
+  schema_validator.cpp
+  server.cpp
+  song_workspace_tools.cpp
+  tool_registry.cpp
+  workspace.cpp
+  workspace_tools.cpp
+  Generating Code...
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/tests/CMakeLists.txt
+  mcp_export_dump.cpp
+  cloud_regression_check.cpp
+  mcp_song_workspace_check.cpp
+  role_tools_check.cpp
+  main.cpp
+  mcp_check.cpp
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\mcp_export_dump.exe
+  role_tools_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\role_tools_check.exe
+  mcp_song_workspace_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\mcp_song_workspace_core_check.exe
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\cloud_regression_check.exe
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3db1744626d3bb1\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3db1744626d3bb1/CMakeLists.txt

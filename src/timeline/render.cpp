@@ -3,6 +3,7 @@
 
 #include <algorithm>
 
+#include "midigenesis/timeline/cues.h"
 #include "midigenesis/timeline/lanes.h"
 #include "midigenesis/timeline/navigation.h"
 
@@ -152,7 +153,7 @@ roll::DrawList buildTimelineDrawList(const TimelineFrame& f, const TimelineLayou
             const roll::PixelRect r = markerRect(ms[i], cv, my, l.markerRowHeight - 1);
             const std::int64_t x0 = std::max<std::int64_t>(r.x, -1), x1 = std::min<std::int64_t>(r.x + r.w, cv.width + 1);
             if (x1 <= x0) continue;
-            const Outline o = ms[i].locked ? Outline::Dashed : Outline::Thin;
+            const Outline o = markerOutline(ms[i].locked);  // MG-532: one source with the cue catalogue
             b.rect(DrawLayer::Active, fill(th.markerFill, th.grid, o), x0 + hx, r.y, x1 - x0, r.h);
             const std::int64_t visible = std::min<std::int64_t>(x1, cv.width) - std::max<std::int64_t>(x0, 0);
             const std::string lab = fitLabel(markerLabel(ms[i]), static_cast<int>(std::max<std::int64_t>(0, visible - 6)));
@@ -201,6 +202,7 @@ roll::DrawList buildTimelineDrawList(const TimelineFrame& f, const TimelineLayou
             s.fill = st.color;
             s.stroke = roll::labelInk(st.color);
             s.pattern = st.pattern;
+            s.outline = clipOutline(lane.locked || c.lockedNotes > 0);  // MG-532: locked clips carry a noncolour cue
             b.rect(DrawLayer::Ghost, s, x0 + hx, r.y, x1 - x0, r.h);
         }
         // density thumbnail: one bar per non-empty column, scaled to the lane maximum

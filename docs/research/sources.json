@@ -1727,7 +1727,8 @@
       "informs": [
         "MG-168",
         "MG-175",
-        "MG-177"
+        "MG-177",
+        "MG-371"
       ]
     },
     {
@@ -3762,7 +3763,8 @@
       "alternatives": "Apply WCAG literally to the desktop app (CSS and web page terms do not map).",
       "test": "Checklist items for 4.1.2/4.1.3 require Accessibility Insights or UIA tree inspection (manual) and Qt accessibility unit tests (automated).",
       "informs": [
-        "MG-308"
+        "MG-308",
+        "MG-531"
       ]
     },
     {
@@ -4515,7 +4517,8 @@
       "provenance_license": "Cited and paraphrased only.",
       "decision": "Token pairs of kind 'ui' (borders, focus ring, track colour on canvas, status glyphs) are checked at 3:1; disabled text is excluded and labelled as such.",
       "informs": [
-        "MG-312"
+        "MG-312",
+        "MG-533"
       ]
     },
     {
@@ -4559,7 +4562,8 @@
       "decision": "Design token checker requires every pair of track palette colours to remain separated (minimum distance) under all three simulated dichromacies.",
       "informs": [
         "MG-312",
-        "MG-410"
+        "MG-410",
+        "MG-532"
       ]
     },
     {
@@ -4643,7 +4647,8 @@
       "provenance_license": "Cited and paraphrased only.",
       "decision": "High-contrast theme tokens are defined as semantic pairs with a 7:1 text target and documented mapping to the Windows system colour roles; when the OS contrast theme is active the system colours take precedence.",
       "informs": [
-        "MG-312"
+        "MG-312",
+        "MG-533"
       ]
     },
     {
@@ -5224,7 +5229,8 @@
       "decision": "Draw-list rectangles are half-open integer rectangles in device-independent pixels with no world transform; the Qt backend fills them with fillRect (no pen) so edges match the hit-test rectangle exactly.",
       "informs": [
         "MG-407",
-        "MG-408"
+        "MG-408",
+        "MG-534"
       ]
     },
     {
@@ -5292,7 +5298,8 @@
       "decision": "Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.",
       "informs": [
         "MG-410",
-        "MG-434"
+        "MG-434",
+        "MG-532"
       ]
     },
     {
@@ -5313,7 +5320,8 @@
       "provenance_license": "Cited and paraphrased only.",
       "decision": "The roll's integer coordinates are device-independent pixels; the device pixel ratio is applied only by QPainter at paint time, never stored in the musical mapping, so the same tick/pixel mapping and hit tests hold at any DPI.",
       "informs": [
-        "MG-408"
+        "MG-408",
+        "MG-534"
       ]
     },
     {
@@ -6282,7 +6290,8 @@
       "informs": [
         "MG-512",
         "MG-517",
-        "MG-519"
+        "MG-519",
+        "MG-526"
       ]
     },
     {
@@ -9790,6 +9799,310 @@
       ]
     },
     {
+      "id": "S680",
+      "category": "hci",
+      "title": "Principles of Mixed-Initiative User Interfaces",
+      "authors": "Eric Horvitz",
+      "year": "1999",
+      "venue": "Proceedings of CHI '99, ACM SIGCHI Conference on Human Factors in Computing Systems, Pittsburgh, PA",
+      "doi": "10.1145/302979.303030",
+      "url": "https://erichorvitz.com/chi99horvitz.pdf",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only fetch of the author's PDF on 2026-12-01 (MG-367 research); pages 1-2 read (the twelve critical factors).",
+      "method": "Position paper with a worked system (LookOut); principles derived from design experience, not a controlled study.",
+      "locator": "Section 'Principles for mixed-initiative UI', critical factors (6) efficient direct invocation and termination, (7) minimizing the cost of poor guesses, (9) agent-user collaboration to refine results",
+      "claim": "Automated services coupled with direct manipulation work best when users can directly invoke or terminate the service, when poor guesses are cheap to reject, and when users can complete or refine what the agent produced.",
+      "limitations": "Written for a scheduling assistant in 1999; no measurement of approval workflows; the principles are design heuristics, not quantified effects.",
+      "provenance_license": "Author's copy paraphrased; nothing copied.",
+      "decision": "MG-367: every proposed patch is approved, rejected or sent back for revision by the person; a rejection writes nothing. MG-370/MG-371: pause and cancel are direct, immediate controls (factor 6).",
+      "design_hypothesis": "Approve / reject / revise with no canonical write on reject keeps the cost of a poor agent guess at one decision.",
+      "alternatives": "Auto-apply with undo (rejected: the canonical version would change before the person decided).",
+      "test": "tests/unit/test_guided_mode.cpp (three-candidate scenario); tests/core_standalone/guided_mode_check.cpp",
+      "informs": [
+        "MG-367",
+        "MG-370",
+        "MG-371"
+      ]
+    },
+    {
+      "id": "S681",
+      "category": "hci",
+      "title": "A model for types and levels of human interaction with automation",
+      "authors": "Raja Parasuraman, Thomas B. Sheridan, Christopher D. Wickens",
+      "year": "2000",
+      "venue": "IEEE Transactions on Systems, Man, and Cybernetics, Part A: Systems and Humans 30(3), 286-297",
+      "doi": "10.1109/3468.844354",
+      "url": "https://doi.org/10.1109/3468.844354",
+      "access_date": "2026-12-01",
+      "verification_level": "bibliographic record",
+      "verified_via": "Bibliographic records and a research-index synopsis read on 2026-12-01 (MG-367 research); the publisher page returned no readable content and the full text was not read.",
+      "method": "Conceptual model paper (not read in full here).",
+      "locator": "Model overview (as summarized by the bibliographic record): four functions - information acquisition, information analysis, decision/action selection, action implementation - each automatable at levels from fully manual to fully automatic",
+      "claim": "Automation can be applied separately to acquiring information, analysing it, selecting a decision and implementing the action, each at its own level from manual to fully automatic.",
+      "limitations": "Only the bibliographic record and a synopsis were read; level definitions and the paper's evaluative criteria are not relied on.",
+      "provenance_license": "Bibliographic facts only; nothing copied.",
+      "decision": "MG-367/MG-368/MG-369: the three session modes differ in who selects and implements a canonical change: guided keeps selection and implementation with the person for every patch; collaborative automates staging on a draft but not promotion; autonomous automates the whole draft but never promotion to main.",
+      "design_hypothesis": "Separating 'generate a candidate' (automated) from 'select and implement the canonical change' (the person) gives three modes with one invariant: main changes only by the person.",
+      "alternatives": "One global automation switch (rejected: it cannot express collaborative staging on a protected draft).",
+      "test": "tests/unit/test_guided_mode.cpp; MG-368/MG-369 mode tests",
+      "informs": [
+        "MG-367",
+        "MG-368",
+        "MG-369"
+      ]
+    },
+    {
+      "id": "S682",
+      "category": "api-spec",
+      "title": "About protected branches",
+      "authors": "GitHub",
+      "year": "living document",
+      "venue": "GitHub Docs",
+      "doi": "none",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-368 research); sections on required reviews and push restrictions read.",
+      "method": "Product documentation of a version-control workflow; not a study.",
+      "locator": "Sections 'Require pull request reviews before merging' and 'Restrict who can push to matching branches'",
+      "claim": "A protected branch can require a number of approving reviews before a merge, a reviewer's request for changes blocks the merge until resolved, and pushes can be restricted to named people.",
+      "limitations": "Describes source-code collaboration on a hosted service, not music editing; MidiGenesis applies only the protection pattern (draft work, explicit approved merge).",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "decision": "MG-368: main is protected during collaborative sessions - agents write only the session's draft, and the merge into main requires every milestone approved and the person's explicit compare-and-commit merge.",
+      "design_hypothesis": "Treating main like a protected branch with required approval keeps every canonical change attributable to the person.",
+      "alternatives": "Auto-merge after the last milestone (rejected: the merge is a separate decision in autocreator.md section 6).",
+      "test": "tests/unit/test_collaborative_mode.cpp; tests/core_standalone/collaborative_mode_check.cpp",
+      "informs": [
+        "MG-368"
+      ]
+    },
+    {
+      "id": "S683",
+      "category": "api-spec",
+      "title": "Building effective agents",
+      "authors": "Erik Schluntz, Barry Zhang (Anthropic)",
+      "year": "2024",
+      "venue": "Anthropic Engineering, 19 December 2024",
+      "doi": "none",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-369 research); section 'Agents' read.",
+      "method": "Practitioner guidance from building agent systems; not a controlled study.",
+      "locator": "Section 'Agents' (under 'Building blocks, workflows, and agents')",
+      "claim": "Agents commonly include stopping conditions such as a maximum number of iterations to keep control, may pause at checkpoints for human feedback, cost more and can compound errors when autonomous, and should be tested in sandboxed environments with guardrails.",
+      "limitations": "General guidance for LLM agents, not music software; no numeric limits are recommended.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "decision": "MG-369: autonomous sessions need an explicit start with request, time and cost limits checked before every request, run on an isolated draft, save progress, and are promoted to main only by the person.",
+      "design_hypothesis": "Explicit stopping conditions plus a sandboxed draft keep an autonomous run bounded and reviewable.",
+      "alternatives": "Unbounded runs with after-the-fact review (rejected: no unauthorized spending).",
+      "test": "tests/unit/test_autonomous_mode.cpp; tests/core_standalone/autonomous_mode_check.cpp",
+      "informs": [
+        "MG-369"
+      ]
+    },
+    {
+      "id": "S684",
+      "category": "algorithmic",
+      "title": "Sagas",
+      "authors": "Hector Garcia-Molina, Kenneth Salem",
+      "year": "1987",
+      "venue": "Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data, pages 249-259",
+      "doi": "10.1145/38713.38742",
+      "url": "https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only fetch of a course-hosted copy on 2026-12-01 (MG-370 research); pages 249-250 (abstract, section 1 and the start of section 2) read; DOI confirmed by bibliographic records.",
+      "method": "Database systems paper proposing a transaction model; analytical, not an empirical study.",
+      "locator": "Abstract; section 1 Introduction (pages 249-250)",
+      "claim": "A long-lived transaction can be written as a sequence of transactions that commit individually and may interleave with others; the system guarantees that either all of them complete or compensating transactions amend a partial execution.",
+      "limitations": "Only the first two pages were read; compensation design and recovery details later in the paper are not relied on. MidiGenesis never compensates automatically; the person decides.",
+      "provenance_license": "Paper paraphrased; nothing copied; the PDF is not stored in the repository.",
+      "decision": "MG-370: a session is a sequence of individually committed task steps; pause waits for running steps to commit and resume continues forward from the committed state, never re-running completed steps or resending unknown requests.",
+      "design_hypothesis": "Committing per task and resuming forward avoids both lost work and duplicate work after a pause or crash.",
+      "alternatives": "Abort running steps on pause and redo them later (rejected: loses work and may duplicate charges).",
+      "test": "tests/unit/test_pause_resume.cpp; tests/workspace_qt/test_pause_resume_sqlite.cpp",
+      "informs": [
+        "MG-370"
+      ]
+    },
+    {
+      "id": "S685",
+      "category": "api-spec",
+      "title": "Cancellation in Managed Threads",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, .NET documentation (updated 2026)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-371 research); introduction and the listening sections read.",
+      "method": "Platform documentation of a cooperative cancellation model.",
+      "locator": "Introduction; 'Operation Cancellation Versus Object Cancellation'; 'Listening by Polling'; 'Listening by Registering a Callback'; 'Listening by Using a Wait Handle'",
+      "claim": "A token source issues one cancellation request to every copy of its token; listeners respond by polling, by registered callbacks (which should be fast and are used to unblock operations such as web requests) or by waiting on a handle; a cancelled token cannot be reset.",
+      "limitations": ".NET API documentation; MidiGenesis uses the equivalent C++20 standard facilities (S686), not .NET.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "decision": "MG-371: one cancellation signal per session run reaches providers by callback, stream consumers by polling between events and waiting workers by an interruptible wait.",
+      "design_hypothesis": "Cooperative cancellation with three listening styles stops every worker promptly without forcing unsafe termination.",
+      "alternatives": "A bare atomic flag (rejected: waits do not wake and providers are not told).",
+      "test": "tests/unit/test_cancellation.cpp",
+      "informs": [
+        "MG-371"
+      ]
+    },
+    {
+      "id": "S686",
+      "category": "api-spec",
+      "title": "std::stop_token",
+      "authors": "cppreference.com contributors",
+      "year": "living document",
+      "venue": "cppreference.com, C++ reference (thread support library)",
+      "doi": "none",
+      "url": "https://en.cppreference.com/w/cpp/thread/stop_token",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-371 research); page overview, member functions and notes read.",
+      "method": "Community-maintained reference of the C++ standard library.",
+      "locator": "Page overview; member functions stop_requested and stop_possible; notes on std::stop_callback and condition_variable_any interruptible waits",
+      "claim": "C++20 provides std::stop_token as a thread-safe view of a stop state owned by std::stop_source; std::stop_callback runs a function when a stop is requested; the token interrupts condition_variable_any waits.",
+      "limitations": "A reference site, not the ISO standard text; behaviour relied on is limited to the documented basics, exercised by tests on MSVC.",
+      "provenance_license": "Reference paraphrased; nothing copied.",
+      "decision": "MG-371: the cancellation signal is built on std::stop_source, std::stop_token and std::stop_callback; waits use condition_variable_any with the token.",
+      "design_hypothesis": "Standard primitives give a thread-safe, prompt signal without custom synchronization code.",
+      "alternatives": "A custom mutex and flag class (rejected: more code, same semantics).",
+      "test": "tests/unit/test_cancellation.cpp (wait ends within 1 s of cancel)",
+      "informs": [
+        "MG-371"
+      ]
+    },
+    {
+      "id": "S690",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative (AG Working Group)",
+      "year": "2024",
+      "venue": "W3C WAI, Understanding WCAG 2.2",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-531 research); Success Criterion and Intent sections read.",
+      "method": "Normative guidance read for the requirement and its exceptions; no conformance claim made.",
+      "locator": "Success Criterion text with Note 1 (path-dependent exception); Intent section",
+      "claim": "All functionality should be operable through a keyboard interface without requiring specific timings for individual keystrokes; the keyboard should be able to perform the same or comparable actions as the pointer, except where the function depends on the path of the pointer's movement rather than its end points.",
+      "limitations": "Web guidance applied to a desktop application as a design target (WCAG2ICT, S336, informs the transfer); passing the automated parity test is not a conformance claim and not a usability result.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "decision": "MG-531: every pointer gesture of the arrangement timeline (marker, lane header, Ctrl+click, bar click, Shift+click, overview, wheel, Ctrl+wheel, tooltip) has keys that reach the same end state; none of the gestures is path-dependent, so none is exempt.",
+      "design_hypothesis": "Comparing the end state reached by pointer and by keys on two views of the same song proves the 'same actions' acceptance better than a list of keys.",
+      "alternatives": "A key reference only (rejected: does not show equivalence); a separate accessible list view instead of keys in the timeline (rejected: two places to keep consistent).",
+      "test": "tests/gui/test_accessible_arrangement.cpp (pointer vs key end states); tests/core_standalone/accessible_arrangement_check.cpp (parity table)",
+      "informs": [
+        "MG-531"
+      ]
+    },
+    {
+      "id": "S691",
+      "category": "accessibility",
+      "title": "WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard interaction)",
+      "authors": "W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force)",
+      "year": "2024",
+      "venue": "W3C WAI, ARIA Authoring Practices Guide",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/grid/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-531 research); data grid keyboard interaction read.",
+      "method": "Interaction pattern read; keys adapted to a desktop custom-painted widget.",
+      "locator": "Data Grids For Presenting Tabular Information: Keyboard Interaction For Data Grids; Keyboard Interaction - Setting Focus and Navigating Inside Cells",
+      "claim": "In a grid, arrow keys move focus one cell in their direction and stop at the edges, Home/End and Page Up/Down move further, Shift plus an arrow extends the selection by one cell, and the grid is a single stop in the tab sequence.",
+      "limitations": "A web pattern for ARIA grids, not a Windows desktop standard; MidiGenesis uses it as a convention for a custom-painted Qt widget and does not expose an ARIA grid role.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "decision": "MG-531: in the arrangement timeline Left/Right move between sections and Up/Down between lanes (both stop at the edges), Shift+Left/Right extend the bar range by one bar, Ctrl+arrows add lanes or move a bar cursor, Enter/Space activate, and Tab leaves the widget; the agent overlay grid uses the native table keys.",
+      "design_hypothesis": "Following a widely used grid convention lets keyboard users predict the timeline keys without a manual.",
+      "alternatives": "One focusable widget per cell (rejected: per-item widgets are excluded for the timeline and do not scale to large songs).",
+      "test": "tests/gui/test_accessible_arrangement.cpp (edges clamp, Tab leaves the view, panel keyboard selection equals click)",
+      "informs": [
+        "MG-531"
+      ]
+    },
+    {
+      "id": "S692",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative (AG Working Group)",
+      "year": "2024",
+      "venue": "W3C WAI, Understanding WCAG 2.2",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-533 research); Success Criterion, Intent and the inactive-components and rounding notes read.",
+      "method": "Normative guidance read for the ratios, exceptions and rounding; applied as design targets, no conformance claim.",
+      "locator": "Success Criterion text; Intent (ratios as thresholds, not rounded); Inactive User Interface Components; Logos",
+      "claim": "Text needs a contrast ratio of at least 4.5:1 (large text 3:1); incidental text such as text in inactive components is exempt; the ratios are thresholds and computed values must not be rounded up (4.499:1 does not meet 4.5:1).",
+      "limitations": "Web guidance applied to a desktop application as design targets; the audit covers palette roles, not every pixel a style draws; native system dialogs and Windows contrast themes are outside the measurement.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "decision": "MG-533: the studio's live palette is audited per theme with unrounded WCAG ratios: 4.5:1 for every text role, 3:1 for focus, selection and borders (S389), disabled text listed as exempt; the audit document records exceptions and states design targets only.",
+      "design_hypothesis": "Auditing the colours the studio window actually holds catches roles the token checker cannot see (roles the studio left at toolkit defaults).",
+      "alternatives": "Token-file check only (rejected: the studio did not apply the tokens to every role); a one-off manual measurement (rejected: drifts).",
+      "test": "tests/gui/test_contrast_audit.cpp (live audit per theme, document drift, planted failure, no conformance claim)",
+      "informs": [
+        "MG-533"
+      ]
+    },
+    {
+      "id": "S693",
+      "category": "api-spec",
+      "title": "High DPI Desktop Application Development on Windows",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Win32 apps documentation (updated 2026-09-10)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-534 research); DPI Awareness Mode, Updating Existing Applications and Testing Your Changes read.",
+      "method": "Official platform guidance read; applied to a Qt Widgets application through the toolkit's own DPI handling.",
+      "locator": "Display Scale Factor & DPI; DPI Awareness Mode (unaware, system, per-monitor v2); Updating Existing Applications (hard-coded sizes); Testing Your Changes",
+      "claim": "Applications that are not per-monitor DPI aware are bitmap-stretched and look blurry or wrongly sized; per-monitor (v2) applications must lay out again for the new DPI, avoid hard-coded sizes that assume 96 DPI, and should be tested at several scale factors, by moving between displays and by changing the scale while running.",
+      "limitations": "Win32-level guidance; Qt handles DPI awareness and WM_DPICHANGED itself. The automated runs use the toolkit scale factor on the offscreen platform, not real monitors, multi-display moves or live scale changes (owner-pending).",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-534: the studio is checked at 100, 125, 150 and 200% (one CTest run each, asserting the device pixel ratio) for controls below their minimum size and for click and paint positions on the editors; real monitors and live scale changes stay owner-pending.",
+      "design_hypothesis": "If layouts use minimum size hints instead of fixed pixel sizes, no control is clipped at any scale, and hit tests in logical coordinates stay on the drawn item.",
+      "alternatives": "Testing only at 100% (rejected: hides fixed sizes); screenshot comparison (rejected: font hinting differs by host).",
+      "test": "tests/gui/test_dpi_scaling.cpp (test_dpi_scaling, _125, _150, _200)",
+      "informs": [
+        "MG-534"
+      ]
+    },
+    {
+      "id": "S694",
+      "category": "accessibility",
+      "title": "Text scaling (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2022",
+      "venue": "Microsoft Learn, Windows apps design guidance (page dated 2022-05-03, updated 2026-06-25)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/develop/input/text-scaling",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-534 research); Overview, Support and UX guidance read.",
+      "method": "Platform design guidance read; reproduced as a larger application font in automated runs.",
+      "locator": "Overview (100% to 225%); Support (custom controls and hard-coded heights need work); UX guidance (use auto-sizing, text wrapping, clip at the end with a tooltip)",
+      "claim": "Windows lets users enlarge text only, from 100% to 225%; controls and containers must resize and reflow; apps should avoid absolute control sizes and, where text is trimmed, offer the full text another way.",
+      "limitations": "Written for WinUI; Qt Widgets does not follow the Windows text-scale setting by itself, so the automated runs apply a 1.5x application font as the equivalent layout load; the real setting is owner-pending.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-534: every scale run also checks the default layout with a 1.5x application font; elided labels and tabs are not counted as clipped (they keep the full text in their spoken name or tooltip).",
+      "design_hypothesis": "A larger application font exposes the same fixed-size controls the Windows text-scale setting would.",
+      "alternatives": "Reading the Windows text-scale setting (rejected: not available on the offscreen platform; MG-535 adds in-app text size).",
+      "test": "tests/gui/test_dpi_scaling.cpp (noClippedControls, font x1.5)",
+      "informs": [
+        "MG-534"
+      ]
+    },
+    {
       "id": "S710",
       "category": "accessibility",
       "title": "ListItem Control Type (UI Automation)",
@@ -11896,6 +12209,71 @@
       "sources": [
         "S655",
         "S657"
+      ]
+    },
+    "MG-367": {
+      "sources": [
+        "S680",
+        "S681"
+      ]
+    },
+    "MG-368": {
+      "sources": [
+        "S681",
+        "S682"
+      ]
+    },
+    "MG-369": {
+      "sources": [
+        "S681",
+        "S683"
+      ]
+    },
+    "MG-370": {
+      "sources": [
+        "S680",
+        "S684"
+      ]
+    },
+    "MG-371": {
+      "sources": [
+        "S070",
+        "S680",
+        "S685",
+        "S686"
+      ]
+    },
+    "MG-531": {
+      "sources": [
+        "S336",
+        "S690",
+        "S691"
+      ]
+    },
+    "MG-526": {
+      "sources": [
+        "S480"
+      ]
+    },
+    "MG-532": {
+      "sources": [
+        "S391",
+        "S427"
+      ]
+    },
+    "MG-533": {
+      "sources": [
+        "S389",
+        "S395",
+        "S692"
+      ]
+    },
+    "MG-534": {
+      "sources": [
+        "S424",
+        "S428",
+        "S693",
+        "S694"
       ]
     },
     "MG-530": {
