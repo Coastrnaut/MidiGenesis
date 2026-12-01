@@ -6,12 +6,14 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <vector>
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/timeline/hierarchy.h"
+#include "midigenesis/timeline/range.h"
 
 namespace mg::tl {
 
@@ -32,12 +34,18 @@ public:
     bool clearTracks();
     bool reconcile(const Timeline& tl);  // drop tracks that are no longer lanes
 
+    // MG-435: at most one range scope. Setting an equal scope is a no-op (no notification).
+    const std::optional<RangeScope>& range() const { return range_; }
+    bool setRange(RangeScope r);
+    bool clearRange();
+
 protected:
     void changed();  // increments the serial and notifies
 
 private:
     std::vector<StableId> tracks_;
     StableId active_ = 0;
+    std::optional<RangeScope> range_;
     std::uint64_t serial_ = 0;
     std::size_t nextToken_ = 1;
     std::map<std::size_t, Listener> listeners_;

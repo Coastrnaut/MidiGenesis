@@ -62,6 +62,20 @@ bool SharedSelection::reconcile(const Timeline& tl) {
     return true;
 }
 
+bool SharedSelection::setRange(RangeScope r) {
+    if (range_ && *range_ == r) return false;
+    range_ = std::move(r);
+    changed();
+    return true;
+}
+
+bool SharedSelection::clearRange() {
+    if (!range_) return false;
+    range_.reset();
+    changed();
+    return true;
+}
+
 Status syncActiveLayer(const SharedSelection& sel, roll::TrackLayerModel& layers) {
     if (layers.active() == sel.activeTrack()) return okStatus();
     return layers.setActive(sel.activeTrack());

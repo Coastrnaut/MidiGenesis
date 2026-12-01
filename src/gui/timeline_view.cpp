@@ -12,6 +12,7 @@
 #include "document.h"
 #include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/timeline/lanes.h"
+#include "midigenesis/timeline/range.h"
 #include "pianoroll_raster.h"
 
 namespace mg::gui {
@@ -67,6 +68,15 @@ void ArrangementTimelineView::rebuild() {
         for (std::size_t i = 0; i < markers_.size(); ++i)
             if (markers_[i].key == focusedKey) focused_ = i;
     if (selection_ && timeline_) selection_->reconcile(*timeline_);
+    if (selection_ && selection_->range()) {  // re-derive the live scope on the new snapshot, or drop it
+        if (!timeline_) {
+            selection_->clearRange();
+        } else {
+            auto r = mg::tl::remapScope(*selection_->range(), *timeline_, doc_->comp());
+            if (r.ok()) selection_->setRange(std::move(r).take());
+            else selection_->clearRange();
+        }
+    }
     if (!laneStatus_.isEmpty()) {  // refresh the lane description from the new snapshot, or drop it
         const mg::tl::TrackLane* lane = (timeline_ && selection_) ? timeline_->lane(selection_->activeTrack()) : nullptr;
         laneStatus_ = lane ? QString::fromStdString(mg::tl::laneCues(*lane, mg::tl::anySolo(*timeline_)).description) : QString();
@@ -84,20 +94,31 @@ mg::roll::DrawList ArrangementTimelineView::currentDrawList() const {
     f.palette = &mg::roll::TrackPalette::builtin();
     f.theme = rollTheme_;
     f.layers = layers_;
+    std::optional<mg::tl::RangeScope> range;
     if (selection_) {
         f.activeTrack = selection_->activeTrack();
         f.selectedTracks = selection_->tracks();
+        range = selection_->range();
+    }
+    if (range && timeline_) {
+        f.range = &*range;
+        f.rangeText = mg::tl::scopeText(*range, *timeline_);
     }
     return mg::tl::buildTimelineDrawList(f, layout_, vp_, theme_);
 }
 
 QString ArrangementTimelineView::statusText() const {
     if (!modelError_.isEmpty()) return tr("Timeline unavailable: %1").arg(modelError_);
-    if (!laneStatus_.isEmpty()) return syncMessage_.isEmpty() ? laneStatus_ : laneStatus_ + "; " + syncMessage_;
-    if (!syncMessage_.isEmpty()) return syncMessage_;
-    if (markers_.empty()) return tr("No sections");
-    if (focused_) return QString::fromStdString(markers_[*focused_].description);
-    return tr("%n section(s)", nullptr, int(markers_.size()));
+    QString primary;
+    if (!laneStatus_.isEmpty()) primary = syncMessage_.isEmpty() ? laneStatus_ : laneStatus_ + "; " + syncMessage_;
+    else if (!syncMessage_.isEmpty()) primary = syncMessage_;
+    else if (markers_.empty()) primary = tr("No sections");
+    else if (focused_) primary = QString::fromStdString(markers_[*focused_].description);
+    else primary = tr("%n section(s)", nullptr, int(markers_.size()));
+    // MG-435 visible scope: the exact selected range, also read by screen readers.
+    if (selection_ && selection_->range() && timeline_)
+        primary += tr("; selected: %1").arg(QString::fromStdString(mg::tl::scopeText(*selection_->range(), *timeline_)));
+    return primary;
 }
 
 void ArrangementTimelineView::paintEvent(QPaintEvent*) {
@@ -128,15 +149,49 @@ void ArrangementTimelineView::mousePressEvent(QMouseEvent* e) {
     const int my = layout_.markerRowY();
     if (e->button() == Qt::LeftButton && pt.y() >= my && pt.y() < my + layout_.markerRowHeight && pt.x() >= layout_.headerWidth) {
         const auto cv = layout_.canvasViewport(vp_);
-        if (auto hit = mg::tl::markerAt(markers_, cv, pt.x() - layout_.headerWidth)) focusMarker(hit->section, true);
+        if (auto hit = mg::tl::markerAt(markers_, cv, pt.x() - layout_.headerWidth)) {
+            focusMarker(hit->section, true);
+            anchorBar_ = focusBar_ = -1;
+            if (timeline_ && doc_) setScope(mg::tl::selectSectionRange(*timeline_, doc_->comp(), hit->section));  // all tracks
+        }
     } else if (e->button() == Qt::LeftButton && timeline_) {
-        if (auto lane = mg::tl::laneAt(layout_, pt.y(), timeline_->lanes().size())) selectLane(*lane);
+        if (auto lane = mg::tl::laneAt(layout_, pt.y(), timeline_->lanes().size())) {
+            const bool additive = (e->modifiers() & Qt::ControlModifier) != 0;
+            selectLane(*lane, additive);
+            if (pt.x() >= layout_.headerWidth && doc_) {  // canvas: bar scope on this lane; shift-click extends
+                const int bar = mg::tl::barAtColumn(*timeline_, layout_.canvasViewport(vp_), pt.x() - layout_.headerWidth);
+                const bool extend = (e->modifiers() & Qt::ShiftModifier) && anchorBar_ >= 0;
+                if (!extend) anchorBar_ = bar;
+                focusBar_ = bar;
+                // The lane's track, or every selected track when several are selected (Ctrl+click adds lanes).
+                scopeTracks_ = {timeline_->lanes()[*lane].trackId};
+                if (selection_ && selection_->tracks().size() > 1 && selection_->isSelected(scopeTracks_.front()))
+                    scopeTracks_ = selection_->tracks();
+                const auto br = mg::tl::extendBars(anchorBar_, focusBar_);
+                setScope(mg::tl::selectBars(*timeline_, doc_->comp(), br.first, br.end, scopeTracks_));
+            }
+        }
     }
     setFocus(Qt::MouseFocusReason);
     QWidget::mousePressEvent(e);
 }
 
 void ArrangementTimelineView::keyPressEvent(QKeyEvent* e) {
+    if (e->key() == Qt::Key_Escape && selection_ && selection_->range()) {
+        selection_->clearRange();
+        anchorBar_ = focusBar_ = -1;
+        e->accept();
+        return;
+    }
+    if ((e->key() == Qt::Key_Right || e->key() == Qt::Key_Left) && (e->modifiers() & Qt::ShiftModifier) && anchorBar_ >= 0 &&
+        timeline_ && doc_) {
+        // Shift+Left/Right extend the bar range from the anchor (keyboard equivalent of shift-click).
+        focusBar_ = std::max(0, focusBar_ + (e->key() == Qt::Key_Right ? 1 : -1));
+        const auto br = mg::tl::extendBars(anchorBar_, focusBar_);
+        setScope(mg::tl::selectBars(*timeline_, doc_->comp(), br.first, br.end, scopeTracks_));
+        e->accept();
+        return;
+    }
     if (e->key() == Qt::Key_Right || e->key() == Qt::Key_Left) {
         if (auto next = mg::tl::adjacentMarker(markers_, focused_, e->key() == Qt::Key_Right ? 1 : -1)) {
             focusMarker(next, true);
@@ -203,13 +258,13 @@ void ArrangementTimelineView::setLayerModel(mg::roll::TrackLayerModel* layers) {
     update();
 }
 
-void ArrangementTimelineView::selectLane(std::size_t lane) {
+void ArrangementTimelineView::selectLane(std::size_t lane, bool additive) {
     if (!timeline_ || lane >= timeline_->lanes().size()) return;
     const StableId id = timeline_->lanes()[lane].trackId;
     syncMessage_.clear();
     laneStatus_ = QString::fromStdString(mg::tl::laneCues(timeline_->lanes()[lane], mg::tl::anySolo(*timeline_)).description);
     if (selection_) {
-        selection_->selectTrack(id);
+        selection_->selectTrack(id, additive);
         if (layers_) {
             const Status st = mg::tl::syncActiveLayer(*selection_, *layers_);
             if (!st.ok())
@@ -221,6 +276,19 @@ void ArrangementTimelineView::selectLane(std::size_t lane) {
     updateAccessibility();
     update();
     emit trackActivated(quint64(id));
+}
+
+void ArrangementTimelineView::setScope(mg::Result<mg::tl::RangeScope> r) {
+    if (!r.ok()) {
+        syncMessage_ = tr("Range not selected: %1").arg(QString::fromStdString(r.error().message));
+        updateAccessibility();
+        return;
+    }
+    const auto begin = r.value().begin, end = r.value().end;
+    if (selection_) selection_->setRange(std::move(r).take());
+    updateAccessibility();
+    update();
+    emit rangeSelected(qint64(begin), qint64(end));
 }
 
 void ArrangementTimelineView::updateAccessibility() {
