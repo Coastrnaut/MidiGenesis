@@ -10801,6 +10801,30 @@
       "informs": [
         "MG-375"
       ]
+    },
+    {
+      "id": "S800",
+      "category": "api-spec",
+      "title": "git-log: show commit logs",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-log",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-387 research); Commit Limiting, Commit Ordering and History Simplification read.",
+      "claim": "Commit-limiting options (author, date windows, message patterns) further limit the output when combined; output is reverse chronological by default; path limiting shows a commit when it changed the path relative to its parent (TREESAME), and --first-parent follows only first parents.",
+      "locator": "Commit Limiting (--author, --since/--until, --first-parent); Commit Ordering; History Simplification (TREESAME)",
+      "limitations": "Git filters a text repository by regular expressions and dates and can tie on timestamps; it has no notion of musical instruments, sections or decisions, so those categories are an analogy to path limiting.",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-387: history search combines filters by AND, lists newest first by the unique workspace version sequence (not by time, which can tie), and decides whether a version touched an instrument or section from its change against its first parent.",
+      "design_hypothesis": "Filters that only narrow, a unique order key and first-parent touch facts make search results predictable and identical between an index and a full scan.",
+      "alternatives": "OR across filter kinds (rejected: widens unexpectedly); order by time (rejected: ties make paging unstable); touch facts against every merge parent (rejected: a merge would match everything merged in).",
+      "test": "core.workspace_history_search_standalone (planted filters, 200 seeded histories against the reference scan, paging)",
+      "informs": [
+        "MG-387"
+      ]
     }
   ],
   "feature_map": {
@@ -12978,6 +13002,11 @@
     "MG-375": {
       "sources": [
         "S745"
+      ]
+    },
+    "MG-387": {
+      "sources": [
+        "S800"
       ]
     }
   },

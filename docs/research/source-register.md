@@ -4895,6 +4895,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-375: offer only the three read-only evaluation tools in the tool-use variant and compare it with plan-only on the same study; with mocks the comparison validates the harness only; a real run awaits an approved budget.
 - Informs: MG-375
 
+### Round 3 persistent history sources (MG-387..MG-391)
+
+**S800** Git project (living document). *git-log: show commit logs*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-log>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-387 research); Commit Limiting, Commit Ordering and History Simplification read.).
+
+- Claim (Commit Limiting (--author, --since/--until, --first-parent); Commit Ordering; History Simplification (TREESAME)): Commit-limiting options (author, date windows, message patterns) further limit the output when combined; output is reverse chronological by default; path limiting shows a commit when it changed the path relative to its parent (TREESAME), and --first-parent follows only first parents.
+- Limitations / opposing findings: Git filters a text repository by regular expressions and dates and can tie on timestamps; it has no notion of musical instruments, sections or decisions, so those categories are an analogy to path limiting.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Filters that only narrow, a unique order key and first-parent touch facts make search results predictable and identical between an index and a full scan.
+- Alternatives: OR across filter kinds (rejected: widens unexpectedly); order by time (rejected: ties make paging unstable); touch facts against every merge parent (rejected: a merge would match everything merged in).
+- Test: core.workspace_history_search_standalone (planted filters, 200 seeded histories against the reference scan, paging)
+- Decision: MG-387: history search combines filters by AND, lists newest first by the unique workspace version sequence (not by time, which can tie), and decides whether a version touched an instrument or section from its change against its first parent.
+- Informs: MG-387
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5049,6 +5062,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-536 | S713 |
 | MG-537 | S714 |
 | MG-538 | S715 |
+| MG-387 | S800 |
 
 ## Excluded candidates (not counted)
 
