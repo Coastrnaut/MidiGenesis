@@ -238,6 +238,8 @@ public:
 
     // MG-397: provider-backed compose jobs (Claude, local model) that are queued or running now (actual job states).
     int providerJobsActive() const;
+    // MG-548: memory-limit notices shown so far (invalid settings, dropped undo steps, renders too large to keep).
+    QStringList memoryNotices() const { return memoryNotices_; }
 
 signals:
     void providerJobsChanged();  // MG-397: a provider-backed job was started or finished
@@ -248,6 +250,11 @@ protected:
     bool focusNextPrevChild(bool next) override;  // MG-528
 
 private:
+    void applyMemoryBudget();                 // MG-548
+    void postMemoryNotice(const QString& text);
+    QStringList memoryNotices_;
+    QString lastHistoryNotice_;
+    std::size_t renderRefused_ = 0;
     // MG-171/MG-486: the user's affirmative answer for this exact destination and model (existing grant, or the consent
     // prompt). The only place this window writes consent grants; never called on reopen or resume.
     bool ensureConsent(const qt::ConsentRequest& request);
