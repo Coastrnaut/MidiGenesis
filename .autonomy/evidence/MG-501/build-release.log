@@ -1,0 +1,80 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  loop_region_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\loop_region_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_loop_region_audition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\test_loop_region_audition.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_ab_audition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\test_ab_audition.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>Automatic MOC and UIC for target mock_worker
+  1>Automatic MOC and UIC for target adversarial_worker
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\Release\mg_core.lib
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\mock_worker.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\adversarial_worker.exe
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>Automatic MOC and UIC for target test_transport_service
+  test_transport_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\test_transport_service.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target test_transport_state
+  test_transport_state.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\test_transport_state.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>Automatic MOC and UIC for target test_layered_roll_audition_bridge
+  test_layered_roll_audition_bridge.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc\Release\test_layered_roll_audition_bridge.exe

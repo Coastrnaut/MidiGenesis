@@ -48,6 +48,7 @@ Status AbAuditionController::load(const Composition& original, const Composition
     backend_ = backend;
     active_ = AbSide::A;
     stale_ = false;
+    loop_.reset();
     lastSwitch_.clear();
     Status st = output_ == Output::InApp ? loadSide(AbSide::A) : okStatus();
     emit stateChanged();
@@ -159,6 +160,28 @@ Status AbAuditionController::switchTo(AbSide side) {
     return plan.resume ? play() : okStatus();
 }
 
+Status AbAuditionController::setLoopRegion(int fromBar, int toBar, int leadInBars, int leadOutBars) {
+    if (!pair_) return Status::fail("ab.not_loaded", "load an original and a candidate first");
+    if (stale_) return Status::fail("ab.stale", "the song or the candidate changed; load the comparison again");
+    if (output_ == Output::ExternalMidi) return Status::fail("ab.loop_external", "looping is available for in-app playback only");
+    auto plan = transport::planLoopRegion(activeSong(), fromBar, toBar, leadInBars, leadOutBars);
+    if (!plan.ok()) return plan.error();
+    if (!transport_->isOwner(TransportOwner::CandidateAudition) || transport_->snapshot().label != exporter::abSideName(active_)) {
+        if (auto st = loadSide(active_); !st.ok()) return st;
+    }
+    loop_ = plan.value();
+    transport_->setLoop(loop_->contextStartSeconds, loop_->contextEndSeconds);
+    transport_->seek(loop_->contextStartSeconds);
+    emit stateChanged();
+    return okStatus();
+}
+
+void AbAuditionController::clearLoop() {
+    loop_.reset();
+    if (transport_->isOwner(TransportOwner::CandidateAudition)) transport_->setLoop(0.0, 0.0);
+    emit stateChanged();
+}
+
 void AbAuditionController::invalidate() {
     if (!pair_) return;
     stop();
@@ -175,7 +198,8 @@ QString AbAuditionController::describe() const {
         .arg(QString::fromLatin1(exporter::abSideName(active_)), playing() ? tr("playing") : tr("paused"))
         .arg(pos.bar + 1)
         .arg(pos.beat + 1)
-        .arg(output_ == Output::ExternalMidi ? tr(" on the external MIDI output") : QString());
+        .arg(output_ == Output::ExternalMidi ? tr(" on the external MIDI output") : QString()) +
+           (loop_ ? QStringLiteral(" ") + QString::fromStdString(loop_->text()) + QLatin1Char('.') : QString());
 }
 
 }  // namespace mg::gui

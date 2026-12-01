@@ -409,6 +409,7 @@ them to be non-empty.
 | S881 | git-diff Documentation (--color-moved) | official page | 2026-12-01 | MG-498 |
 | S882 | Staging and committing changes (Review changes with the diff editor) | official page | 2026-12-01 | MG-499 |
 | S883 | Recommendation ITU-R BS.1770: Algorithms to measure audio program... | official page | 2026-12-01 | MG-500 |
+| S884 | Pre-Roll and Post-Roll (WaveLab Cast 2 help) | official page | 2026-12-01 | MG-501 |
 
 ## URL equivalences
 

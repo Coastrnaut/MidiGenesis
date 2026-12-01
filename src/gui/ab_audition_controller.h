@@ -14,6 +14,7 @@
 #include <functional>
 #include <optional>
 
+#include "midigenesis/core/loop_region.h"
 #include "midigenesis/export/ab_audition.h"
 #include "midigenesis/export/audio.h"
 
@@ -57,6 +58,13 @@ public:
     QString describe() const;    // e.g. "A/B: B playing at bar 5 beat 1; A = original, B = candidate"
     QString lastSwitch() const { return lastSwitch_; }
     int switches() const { return switches_; }
+    // MG-501: loop the selected bars with lead-in/out on the active side (transport loop on the window, play position
+    // at its start). The loop stays on the same ticks across A/B switches; the material is not reloaded or re-rendered
+    // and nothing else changes. Errors: ab.not_loaded, ab.stale, ab.loop_external (the external MIDI path has no loop),
+    // transport.loop_bars, transport.loop_context (the previous loop is kept on any error).
+    Status setLoopRegion(int fromBar, int toBar, int leadInBars = 1, int leadOutBars = 1);
+    void clearLoop();
+    const std::optional<transport::LoopRegion>& loopRegion() const { return loop_; }
     // External output position clock in milliseconds (tests share the mock MIDI port's clock); default monotonic.
     void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
 
@@ -77,6 +85,7 @@ private:
     bool externalPlaying_ = false;
     std::function<std::int64_t()> clock_;
     std::int64_t now() const;
+    std::optional<transport::LoopRegion> loop_;
     QString lastSwitch_;
     int switches_ = 0;
 };
