@@ -157,6 +157,8 @@ public:
     QLabel* branchBadgeLabel() { return branchBadge_; }  // MG-382
     // MG-382: asks for the branch (accessible list dialog) and switches the document to it; `chosen` skips the dialog.
     bool switchBranchInteractive(const QString& chosen = {});
+    // MG-386: list of versions -> preview summary -> restore; `chosen` (revision id or name) skips the dialogs.
+    bool restoreVersionInteractive(const QString& chosen = {});
     QAction* retrySaveAction() { return retrySave_; }
     bool checkRecovery();
     Status openProject(const QString& path);

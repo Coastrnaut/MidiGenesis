@@ -156,6 +156,18 @@ Result<CommitResult> DocumentBridge::merge(RevisionEnvelope merged, std::string_
     return submitRequest(std::move(req));
 }
 
+Result<CommitResult> DocumentBridge::restoreTo(const Snapshot& target, std::string label) {
+    ChangeRequest req;
+    req.baseToken = token();
+    req.proposed = target.envelope;
+    req.kind = ChangeKind::Restore;
+    req.restoreTarget = target.revision.id;
+    req.scope = "restore " + target.revision.id.str();
+    req.reason = label;
+    req.decision = DecisionInput{DecisionKind::Restore, std::nullopt, bounded(std::move(label), kMaxReasonBytes)};
+    return submitRequest(std::move(req));
+}
+
 Result<CommitResult> DocumentBridge::undo() {
     if (!undoState_.undoTarget) return refuse<CommitResult>(Error{"ws.bridge.empty", "nothing to undo"});
     auto r = service_->restore(branch_, token(), undoState_.undoTarget->str(), ChangeKind::Undo, "undo", Actor::user());

@@ -4252,6 +4252,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/workspace_merge_conflicts_check.cpp; tests/gui/test_studio_merge.cpp
 - Decision: MG-385: every conflict row carries base/current/incoming text and allowed choices; keep current is the default; rows are deterministic; no rows without a common ancestor.
 - Informs: MG-385
+### Round 3 revision restore source (MG-386)
+
+**S734** Git project (living document (current at access)). *git-revert documentation (DESCRIPTION, EXAMPLES)*. git-scm.com reference manual. No DOI; <https://git-scm.com/docs/git-revert>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-386 research)).
+
+- Claim (DESCRIPTION; EXAMPLES): Reverting records new commits that reverse earlier changes so the original history stays intact; the page contrasts this with resetting or restoring, which discard uncommitted work or move the branch instead of adding to it.
+- Method: Reference documentation of a version-control tool.
+- Limitations / opposing findings: Reverts individual commits rather than restoring a whole earlier state; file-based.
+- Provenance / licence: Git documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Restoring an earlier state as a new version (never moving the head back or deleting versions) keeps every intervening version restorable and makes the restore itself undoable.
+- Alternatives: Moving the branch head back (rejected: rewrites history and loses intervening work from the branch).
+- Test: tests/core_standalone/workspace_revision_restore_check.cpp; tests/gui/test_studio_restore.cpp
+- Decision: MG-386: restore appends one version with exactly the chosen content (hash equal), records the target and a restore decision, and leaves every version reachable.
+- Informs: MG-386
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4606,6 +4619,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-383 | S731 |
 | MG-384 | S732 |
 | MG-385 | S733 |
+| MG-386 | S734 |
 
 ## Excluded candidates (not counted)
 

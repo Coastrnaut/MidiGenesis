@@ -57,6 +57,10 @@ public:
     Result<CommitResult> merge(RevisionEnvelope merged, std::string_view baseToken, std::vector<RevisionId> parents, std::string label,
                                const std::optional<BranchId>& origin = std::nullopt);
 
+    // MG-386: appends a version equal to `target` (a verified snapshot of any retained version) as the person, kind
+    // restore with the target recorded and a restore decision, prepared against this bridge's observed head.
+    Result<CommitResult> restoreTo(const Snapshot& target, std::string label);
+
     // MG-379: the undo/redo state is the branch's durable state (WorkspaceService::undoState), read on attach, after
     // every commit of this bridge and on refresh, so it is identical after a restart and shared by every front end.
     bool canUndo() const { return undoState_.canUndo(); }

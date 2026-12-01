@@ -132,6 +132,18 @@ public:
                      QString* error = nullptr);
     QStringList versionNames() const;  // MG-380 named versions in naming order
 
+    // ---- MG-386 restore ----
+    // What restoring `target` (revision id, branch or named version) would change (MG-383 summary); writes nothing.
+    bool previewRestore(const QString& target, QString* summary, QString* error = nullptr);
+    // Appends the target's exact content as a new version of the active branch (pending edit stored first; restore
+    // decision recorded). Refusals: ws.restore.{unknown,nothing}, ws.service.{stale,read_only}, doc.ws.no_workspace.
+    bool restoreVersion(const QString& target, QString* error = nullptr);
+    struct HistoryEntry {
+        QString revision;  // "rev_..."
+        QString text;      // "Version <sequence>: <reason> (<named versions>)"
+    };
+    QList<HistoryEntry> historyEntries(int limit = 200) const;  // active branch, newest first
+
     // ---- MG-328 plan semantics ----
     struct PlanStatus {
         QString state;         // none | attached | detached (workspace), legacy (plan text stored with the piece) | ""

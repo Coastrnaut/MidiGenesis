@@ -68,6 +68,8 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionRedo` | action | Edit > Redo (Ctrl+Y) | History | Both | Edit menu or Ctrl+Y from any workspace | 1 |  |
 | `actionRetrySave` | action | Edit > Retry save (enabled only after a failed save) | Global | Both | Edit menu or the save status badge tooltip after a save failure | 1 | MG-342: explicit retry; no automatic retry loop |
 | `actionSwitchBranch` | action | Edit > Switch branch... (Ctrl+Alt+B) | History | Both | Edit menu or Ctrl+Alt+B; a list of the song's branches | 2 | MG-382: pending work stays with its branch; the switch itself writes nothing |
+| `actionMergeFromBranch` | action | Edit > Merge from branch... | History | Both | Edit menu > Merge from branch; opens the merge dialog | 2 | MG-385: prepare writes nothing; conflicts default to keep current |
+| `actionRestoreVersion` | action | Edit > Restore version... | History | Both | Edit menu > Restore version: list, preview summary, confirm | 3 | MG-386: restores as a new version; nothing deleted |
 | `actionReducedMotion` | action | View > Reduce motion | Global | Both | View menu > Reduce motion; Settings > Appearance | 2 |  |
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
 | `actionSave` | action | File > Save (Ctrl+S) | Global | Both | Header save-state control, File menu or Ctrl+S | 1 | Header shows saved/saving/failed (MG-313 labels) |
@@ -137,6 +139,13 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `instrumentBrowserStatus` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 1 | MG-515 status |
 | `saveBadge` | control | Status bar (permanent save status) | Global | Both | Always visible in the status bar; Tab focus reads "Save status: ..." | 0 | MG-342: no changes / unsaved changes / saving / saved (version N) / save failed |
 | `branchBadge` | control | Status bar (permanent active branch) | Global | Both | Always visible for song workspaces; Tab focus reads "Active branch: ..." | 0 | MG-382: text, not colour |
+| `mergeCommit` | control | Merge dialog: Merge button | History | Both | Edit menu > Merge from branch | 2 | MG-385: the person's merge commit (refused while conflicts are unresolved) |
+| `mergeConflicts` | control | Merge dialog: Conflict table (item, why, base, current, incoming, choice) | History | Both | Edit menu > Merge from branch | 1 | MG-385: text rows, keep current by default |
+| `mergeDialog` | control | Merge dialog: Merge dialog root | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
+| `mergePrepare` | control | Merge dialog: Prepare merge button | History | Both | Edit menu > Merge from branch | 1 | MG-385: reads only |
+| `mergeScope` | control | Merge dialog: Scope (whole song, active track, bar range) | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
+| `mergeSource` | control | Merge dialog: Merge from (branch or named version) | History | Both | Edit menu > Merge from branch | 1 | MG-385 |
+| `mergeStatus` | control | Merge dialog: Status text (changes taken, conflicts left) | History | Both | Edit menu > Merge from branch | 0 | MG-385 |
 | `instrumentFallback` | control | Instrument preview dock | Global | Both | Shown automatically next to the instrument source when FluidSynth cannot be used | 0 | MG-514 visible fallback banner |
 | `instrumentFamily` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 GM family filter |
 | `instrumentPreviewDock` | dock | Bottom dock 'Instrument preview' | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |

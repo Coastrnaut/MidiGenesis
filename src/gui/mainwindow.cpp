@@ -545,6 +545,8 @@ void MainWindow::buildMenus() {
     // MG-382: make another branch (alternative, draft or main) the active one; pending work stays with its branch.
     act(edit, tr("Switch &branch..."), "actionSwitchBranch", QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_B),
         [this] { (void)switchBranchInteractive(); });
+    // MG-386: restore an earlier version as a new version of the active branch (list, preview, confirm).
+    act(edit, tr("Res&tore version..."), "actionRestoreVersion", QKeySequence(), [this] { (void)restoreVersionInteractive(); });
     // MG-385: merge another branch or a named version into the active branch (prepare, review conflicts, merge).
     act(edit, tr("&Merge from branch..."), "actionMergeFromBranch", QKeySequence(), [this] {
         if (!doc_->attached()) {
@@ -1153,6 +1155,38 @@ void MainWindow::updateSaveBadge() {
         branchBadge_->setText(tr("Branch: %1").arg(name));
         branchBadge_->setAccessibleName(tr("Active branch: %1").arg(name));
     }
+}
+
+bool MainWindow::restoreVersionInteractive(const QString& chosen) {
+    if (!doc_->attached()) {
+        statusBar()->showMessage(tr("Restoring needs a song workspace."));
+        return false;
+    }
+    QString target = chosen;
+    if (target.isEmpty()) {
+        const auto entries = doc_->historyEntries();
+        QStringList labels;
+        for (const auto& e : entries) labels << e.text;
+        bool okPressed = false;
+        const QString picked = QInputDialog::getItem(this, tr("Restore version"),
+                                                     tr("Restore this version as a new version (nothing is deleted):"), labels, 0, false, &okPressed);
+        if (!okPressed || picked.isEmpty()) return false;
+        target = entries.at(labels.indexOf(picked)).revision;
+        QString summary, why;
+        if (!doc_->previewRestore(target, &summary, &why)) {
+            statusBar()->showMessage(tr("Cannot restore (%1): %2").arg(doc_->lastErrorCode(), why));
+            return false;
+        }
+        if (QMessageBox::question(this, tr("Restore version"), tr("%1\n\nRestore this version?").arg(summary)) != QMessageBox::Yes)
+            return false;
+    }
+    QString why;
+    if (!doc_->restoreVersion(target, &why)) {
+        statusBar()->showMessage(tr("Not restored (%1): %2").arg(doc_->lastErrorCode(), why));
+        return false;
+    }
+    statusBar()->showMessage(tr("Restored as a new version; every earlier version is still in the history."));
+    return true;
 }
 
 bool MainWindow::switchBranchInteractive(const QString& chosen) {

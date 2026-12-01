@@ -45,3 +45,12 @@ target_link_libraries(workspace_merge_conflicts_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_merge_conflicts_core_check)
 add_test(NAME core.workspace_merge_conflicts_standalone COMMAND workspace_merge_conflicts_core_check)
 set_tests_properties(core.workspace_merge_conflicts_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_merge_conflicts_check: OK")
+
+# MG-386: revision restore - restored content hash equals the target (by id, name and another branch), one version and
+# one restore decision more, metadata target, every earlier version still loadable and verified, undo/redo, preview equal
+# to the version diff, refusals (nothing to restore, unknown, stale, read-only) write nothing.
+add_executable(workspace_revision_restore_core_check core_standalone/workspace_revision_restore_check.cpp)
+target_link_libraries(workspace_revision_restore_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_revision_restore_core_check)
+add_test(NAME core.workspace_revision_restore_standalone COMMAND workspace_revision_restore_core_check)
+set_tests_properties(core.workspace_revision_restore_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_restore_check: OK")

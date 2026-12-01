@@ -15,6 +15,7 @@ storage adapter, the studio document and the workspace command line (`workspace-
 | mgl_compile | MGL editor compile (plan attached) | src/workspace/plan_bridge.cpp | compilePlan | commit | user |
 | undo | Studio undo (appends a version equal to the target) | src/workspace/document_bridge.cpp | DocumentBridge::undo | restore | user |
 | redo | Studio redo | src/workspace/document_bridge.cpp | DocumentBridge::redo | restore | user |
+| restore | Restore an earlier version as a new version from the studio (MG-386; restore decision recorded) | src/workspace/document_bridge.cpp | DocumentBridge::restoreTo | commit | user |
 | restore | Restore a version (shared command revision.restore) | src/workspace/commands.cpp | revision.restore | restore | bound by host |
 | agent_patch | Workbench preview saved as a candidate on a draft branch | src/workspace/workbench_bridge.cpp | saveCandidate | commit | agent:workbench |
 | agent_patch | Composer session proposal saved as a candidate | src/gui/composer_session.cpp | ws::saveCandidate | commit | agent:composer |

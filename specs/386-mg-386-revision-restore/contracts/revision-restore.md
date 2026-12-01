@@ -19,5 +19,5 @@ Result<CommitResult> restoreTo(const Snapshot& target, std::string label);  // k
 - One transaction: version, parent, head move, decision, event. Nothing removed or rewritten.
 
 Studio: `StudioDocument::previewRestore(target, summary*, error*)`, `restoreVersion(target, error*)`,
-`historyEntries(limit)`; MainWindow action `actionRestoreVersion` "Restore &version..." (Edit menu): list -> confirmation
+`historyEntries(limit)`; MainWindow action `actionRestoreVersion` "Res&tore version..." (Edit menu): list -> confirmation
 with the preview summary -> restore.
