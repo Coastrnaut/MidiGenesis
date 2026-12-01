@@ -12295,6 +12295,56 @@
       "informs": [
         "MG-467"
       ]
+    },
+    {
+      "id": "S841",
+      "category": "hci",
+      "title": "Cards: UI-Component Definition",
+      "authors": "Page Laubheimer (Nielsen Norman Group)",
+      "year": "2016",
+      "venue": "Nielsen Norman Group articles",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/cards-component/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-468 research); definition, When Cards Are Useful and Conclusion read.",
+      "claim": "A card groups a few related pieces of information about one item into a bounded container; cards suit browsing heterogeneous items, but they are harder to scan and compare than lists because their layouts vary, and homogeneous content is usually better as a list or grid.",
+      "locator": "Definition; Principle of Common Regions; When Cards Are Useful; Conclusion",
+      "method": "Practitioner article (usability research summary).",
+      "limitations": "Web and mobile examples; no study of desktop orchestration panels.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "One card per stored task groups assignment, scope, provider, status, budget and last result; a fixed line order on every card and a role filter counter the comparison weakness of cards.",
+      "alternatives": "A wide table with one column per field (many empty cells for tasks without attempts or results).",
+      "test": "tests/core_standalone/agentviz_task_cards_check.cpp (seven fixed lines per card); tests/gui/test_role_task_cards_panel.cpp (role filter)",
+      "decision": "MG-468: task cards are a vertical list with the same seven lines in the same order on every card, filterable by role.",
+      "informs": [
+        "MG-468"
+      ]
+    },
+    {
+      "id": "S842",
+      "category": "hci",
+      "title": "HAX Toolkit Guideline 11: Make clear why the system did what it did",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft HAX Toolkit, Guidelines for Human-AI Interaction",
+      "doi": "none",
+      "url": "https://www.microsoft.com/en-us/haxtoolkit/guideline/make-clear-why-the-system-did-what-it-did/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-468 research); guideline text and patterns 11A-11G read.",
+      "claim": "People should be able to understand why an AI system behaved as it did; explanations can be local (one output) or global, should present properties of outputs, and should be used judiciously because they can raise over-reliance and automation bias.",
+      "locator": "Guideline 11 description; patterns 11A local explanations, 11C present properties of system outputs",
+      "method": "Design guideline derived from the Amershi et al. CHI 2019 study (registered as S310); toolkit page.",
+      "limitations": "General guidance; it does not address multi-agent music systems or mock providers.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Each card states the recorded properties of its result (how it was produced: offline algorithms, a mock, a provider and model label, or model not recorded) and the last recorded reason, never invented reasoning, so trust follows the record.",
+      "alternatives": "Show the model's free-text reasoning (rejected: not stored, not reliable, may expose prompts).",
+      "test": "tests/core_standalone/agentviz_task_cards_check.cpp (mock labelled, model only from ledger or non-mock candidate)",
+      "decision": "MG-468: the provider line and last-result line state the recorded provenance; mock results are labelled 'mock provider (protocol test, not a real model)' and unrecorded models 'model not recorded'.",
+      "informs": [
+        "MG-468"
+      ]
     }
   ],
   "feature_map": {
@@ -14710,6 +14760,12 @@
     "MG-467": {
       "sources": [
         "S840"
+      ]
+    },
+    "MG-468": {
+      "sources": [
+        "S841",
+        "S842"
       ]
     }
   },

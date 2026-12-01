@@ -5030,6 +5030,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-467: the role catalog shows the 20 contracts with capabilities read from the implementation tables; roles without a task kind or coordinator stage are labelled contract only - not run automatically.
 - Informs: MG-467
 
+**S841** Page Laubheimer (Nielsen Norman Group) (2016). *Cards: UI-Component Definition*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/cards-component/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-468 research); definition, When Cards Are Useful and Conclusion read.).
+
+- Claim (Definition; Principle of Common Regions; When Cards Are Useful; Conclusion): A card groups a few related pieces of information about one item into a bounded container; cards suit browsing heterogeneous items, but they are harder to scan and compare than lists because their layouts vary, and homogeneous content is usually better as a list or grid.
+- Limitations / opposing findings: Web and mobile examples; no study of desktop orchestration panels.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: One card per stored task groups assignment, scope, provider, status, budget and last result; a fixed line order on every card and a role filter counter the comparison weakness of cards.
+- Alternatives: A wide table with one column per field (many empty cells for tasks without attempts or results).
+- Test: tests/core_standalone/agentviz_task_cards_check.cpp (seven fixed lines per card); tests/gui/test_role_task_cards_panel.cpp (role filter)
+- Decision: MG-468: task cards are a vertical list with the same seven lines in the same order on every card, filterable by role.
+- Informs: MG-468
+
+**S842** Microsoft (2026). *HAX Toolkit Guideline 11: Make clear why the system did what it did*. Microsoft HAX Toolkit, Guidelines for Human-AI Interaction. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/guideline/make-clear-why-the-system-did-what-it-did/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-468 research); guideline text and patterns 11A-11G read.).
+
+- Claim (Guideline 11 description; patterns 11A local explanations, 11C present properties of system outputs): People should be able to understand why an AI system behaved as it did; explanations can be local (one output) or global, should present properties of outputs, and should be used judiciously because they can raise over-reliance and automation bias.
+- Limitations / opposing findings: General guidance; it does not address multi-agent music systems or mock providers.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Each card states the recorded properties of its result (how it was produced: offline algorithms, a mock, a provider and model label, or model not recorded) and the last recorded reason, never invented reasoning, so trust follows the record.
+- Alternatives: Show the model's free-text reasoning (rejected: not stored, not reliable, may expose prompts).
+- Test: tests/core_standalone/agentviz_task_cards_check.cpp (mock labelled, model only from ledger or non-mock candidate)
+- Decision: MG-468: the provider line and last-result line state the recorded provenance; mock results are labelled 'mock provider (protocol test, not a real model)' and unrecorded models 'model not recorded'.
+- Informs: MG-468
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5802,6 +5824,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-460 | S822 (reused: S398, S622) |
 | MG-461 | S823 (reused: S310, S790, S821) |
 | MG-467 | S840 (reused: S720, S427) |
+| MG-468 | S841, S842 |
 
 ## Excluded candidates (not counted)
 

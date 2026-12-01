@@ -103,6 +103,14 @@ int main() {
             for (const char* theme : {"light", "dark", "high-contrast"}) check(vizThemeColor(theme, cue.colorToken).has_value(), "token colour exists");
         }
         check(words.size() == 6 && symbols.size() == 6, "unique words and symbols");
+        // MG-468 onwards: no two words of the whole cue table share a symbol; every token exists in every theme.
+        std::set<std::string> allSymbols;
+        const auto all = vizCueWords();
+        for (auto w : all) {
+            allSymbols.emplace(vizCue(w).symbol);
+            for (const char* theme : {"light", "dark", "high-contrast"}) check(vizThemeColor(theme, vizCue(w).colorToken).has_value(), "cue token exists");
+        }
+        check(allSymbols.size() == all.size(), "no shared symbols across the cue table");
         check(!vizThemeColor("light", "noSuchToken").has_value() && !vizThemeColor("sepia", "statusAccepted").has_value(), "missing token");
         check(containsPercentOrEstimate("40% done") && containsPercentOrEstimate("ETA 3 min") && !containsPercentOrEstimate("1 running of 3"),
               "percent guard");
