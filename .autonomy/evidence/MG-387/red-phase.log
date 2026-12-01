@@ -1,0 +1,1 @@
+MG-387 red phase: core.workspace_history_search_standalone built against the stub history_search.cpp (empty index, empty results) and failed as expected (see red-phase-build.log, red-phase-ctest.log).

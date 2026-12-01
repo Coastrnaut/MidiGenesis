@@ -54,3 +54,49 @@ target_link_libraries(workspace_revision_restore_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_revision_restore_core_check)
 add_test(NAME core.workspace_revision_restore_standalone COMMAND workspace_revision_restore_core_check)
 set_tests_properties(core.workspace_revision_restore_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_restore_check: OK")
+
+# MG-387: history search - planted agent, provider, time-edge, instrument, section and decision filters; 200 seeded
+# histories x 20 queries equal to the reference scan (content and order), paging without repeats or gaps, examined
+# entries bounded by the most selective filter, incremental extension equal to a rebuild, nothing written; timing.
+add_executable(workspace_history_search_core_check core_standalone/workspace_history_search_check.cpp)
+target_link_libraries(workspace_history_search_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_history_search_core_check)
+add_test(NAME core.workspace_history_search_standalone COMMAND workspace_history_search_core_check)
+set_tests_properties(core.workspace_history_search_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_search_check: OK" TIMEOUT 600)
+
+# MG-388: candidate promotion - named alternative in one save (world of every other branch, name and stored content
+# unchanged, candidate hash retained, promote decision and record), staged patch writes nothing and its acceptance adds
+# one version with the candidate as second parent; stale, locked, contained and nine refusal cases write nothing.
+add_executable(workspace_candidate_promotion_core_check core_standalone/workspace_candidate_promotion_check.cpp)
+target_link_libraries(workspace_candidate_promotion_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_candidate_promotion_core_check)
+add_test(NAME core.workspace_candidate_promotion_standalone COMMAND workspace_candidate_promotion_core_check)
+set_tests_properties(core.workspace_candidate_promotion_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_candidate_promotion_check: OK")
+
+# MG-389: history storage budget - report against an independent oracle (referenced, stored, shared bytes; growth per
+# version; a restore adds nothing), exact budget thresholds, budget persistence, seven ineligibility reasons and
+# rejection marks, explicit cleanup frees exactly the previewed content and nothing else; refusals remove nothing.
+add_executable(workspace_storage_budget_core_check core_standalone/workspace_storage_budget_check.cpp)
+target_link_libraries(workspace_storage_budget_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_storage_budget_core_check)
+add_test(NAME core.workspace_storage_budget_standalone COMMAND workspace_storage_budget_core_check)
+set_tests_properties(core.workspace_storage_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_storage_budget_check: OK")
+
+# MG-390: portable history - the history description lists every branch, version, name, removed sequence and referenced
+# object; deterministic, digest-guarded JSON, objects verified, carried in the backup summary, older manifests parse.
+add_executable(workspace_history_manifest_core_check core_standalone/workspace_history_manifest_check.cpp)
+target_link_libraries(workspace_history_manifest_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_history_manifest_core_check)
+add_test(NAME core.workspace_history_manifest_standalone COMMAND workspace_history_manifest_core_check)
+set_tests_properties(core.workspace_history_manifest_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_manifest_check: OK")
+
+# MG-391: history integration gate - 200 seeds x 30 random operations of the versions phase with invariants after every
+# step (no history loss outside explicit cleanup, clean graph, locked note unchanged, stale and lock-bypass attempts
+# refused with the store unchanged, restart reproduces heads, undo states, names and history).
+add_executable(workspace_history_integration_core_check core_standalone/workspace_history_integration_check.cpp)
+target_link_libraries(workspace_history_integration_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_history_integration_core_check)
+add_test(NAME core.workspace_history_integration_standalone COMMAND workspace_history_integration_core_check)
+set_tests_properties(core.workspace_history_integration_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_integration_check: OK" TIMEOUT 900)
+add_test(NAME core.workspace_history_integration_planted_loss COMMAND workspace_history_integration_core_check --planted-loss)
+set_tests_properties(core.workspace_history_integration_planted_loss PROPERTIES PASS_REGULAR_EXPRESSION "planted loss detected")

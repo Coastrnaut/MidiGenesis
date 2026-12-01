@@ -1,0 +1,1 @@
+MG-389 red phase: core.workspace_storage_budget_standalone built against stubs (empty report, no budget, no cleanup) and failed at the first report check; see red-phase-build.log and red-phase-ctest.log.

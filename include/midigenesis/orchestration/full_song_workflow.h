@@ -76,6 +76,9 @@ struct FullSongOptions {
     int critiqueRounds = 1;  // 0..kMaxWorkflowCritiqueRounds (0 = no review stage)
     std::int64_t inputTokenEstimate = 2000;
     int maxOutputTokens = 4096;
+    // Reduced provider runs (a budget-limited real run): when set, only the windows it selects go to the provider;
+    // every other window is composed by the native engine exactly as in the offline variant. Empty = every window.
+    std::function<bool(const StudyWindow&)> providerWindows;
 };
 
 struct StageReport {

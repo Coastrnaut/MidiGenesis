@@ -188,6 +188,9 @@ public:
     bool switchBranchInteractive(const QString& chosen = {});
     // MG-386: list of versions -> preview summary -> restore; `chosen` (revision id or name) skips the dialogs.
     bool restoreVersionInteractive(const QString& chosen = {});
+    // MG-388: list of assistants' candidates -> keep as named alternative (names) or stage into the active branch
+    // (summary, confirm). `candidate` (revision id) and `mode` ("alternative" | "stage") skip the list and choice.
+    bool promoteCandidateInteractive(const QString& candidate = {}, const QString& mode = {}, const QString& alternative = {});
     QAction* retrySaveAction() { return retrySave_; }
     // MG-349: verifies `backupDir` completely and restores it into the new folder `target` (never over anything).
     // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore

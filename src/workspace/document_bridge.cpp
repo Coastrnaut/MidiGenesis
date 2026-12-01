@@ -156,6 +156,23 @@ Result<CommitResult> DocumentBridge::merge(RevisionEnvelope merged, std::string_
     return submitRequest(std::move(req));
 }
 
+Result<CommitResult> DocumentBridge::promote(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& candidate,
+                                             const std::string& candidateHash, std::string label, const std::optional<BranchId>& origin) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
+    if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
+        return refuse<CommitResult>(Error{"ws.bridge.token", "the promotion has no valid base revision token"});
+    ChangeRequest req;
+    req.baseToken = std::string(baseToken);
+    req.proposed = std::move(merged);
+    req.kind = ChangeKind::Merge;
+    req.mergeParents = {candidate};
+    req.reason = label;
+    req.scope = "promote " + candidate.str();
+    req.decision = DecisionInput{DecisionKind::Promote, std::nullopt,
+                                 bounded("candidate " + candidate.str() + " " + candidateHash + ": " + label, kMaxReasonBytes)};
+    return submitRequest(std::move(req));
+}
+
 Result<CommitResult> DocumentBridge::restoreTo(const Snapshot& target, std::string label) {
     ChangeRequest req;
     req.baseToken = token();

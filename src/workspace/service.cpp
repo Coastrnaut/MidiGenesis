@@ -9,6 +9,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/schema.h"
+#include "midigenesis/workspace/storage_budget.h"
 
 #ifndef MIDIGENESIS_VERSION
 #define MIDIGENESIS_VERSION "0.0.0"
@@ -1060,4 +1061,183 @@ Result<Snapshot> WorkspaceService::snapshotNamed(std::string_view name) {
     return snap;
 }
 
+}  // namespace mg::ws
+
+namespace mg::ws {
+// MG-388: candidate promotion to a named alternative (one transaction).
+Result<PromotionResult> WorkspaceService::promoteCandidate(const PromotionRequest& req, const Actor& caller) {
+    using R = Result<PromotionResult>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    if (auto s = checkActor(caller); !s.ok()) return s.error();
+    if (caller.kind != ActorKind::User) return R::fail("ws.service.not_permitted", "only the person promotes candidates");
+    if (req.rationale.size() > kMaxReasonBytes) return R::fail("ws.service.text", "the rationale is limited to 2000 bytes");
+    const std::string& name = req.alternativeName;
+    if (name.empty() || name.size() > kMaxBranchNameBytes || hasControl(name))
+        return R::fail("ws.service.name", "branch names are 1..128 bytes without control characters");
+    std::optional<std::string> versionName;
+    if (!req.versionName.empty()) {
+        auto clean = normalizeVersionName(req.versionName);
+        if (!clean.ok()) return clean.error();
+        versionName = clean.value();
+    }
+    auto rid = parseRevision(req.candidate);
+    if (!rid.ok()) return R::fail("ws.service.revision", "malformed revision id");
+    auto branchId = ids_->next<IdKind::Branch>();
+    auto decisionId = ids_->next<IdKind::Decision>();
+    auto e1 = ids_->next<IdKind::Event>();
+    auto e2 = ids_->next<IdKind::Event>();
+    auto e3 = ids_->next<IdKind::Event>();
+    for (const auto* st : {&e1, &e2, &e3})
+        if (!st->ok()) return st->error();
+    if (!branchId.ok()) return branchId.error();
+    if (!decisionId.ok()) return decisionId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto cand = findRevision(w, rid.value());
+    if (!cand.ok()) return cand.error();
+    const RevisionRecord& c = cand.value();
+    if (c.author.rfind("agent:", 0) != 0)
+        return R::fail("ws.promote.candidate", "version " + c.id.str() + " was not proposed by an assistant (author " + c.author + ")");
+    if (c.envelopeHash != req.candidateHash)
+        return R::fail("ws.promote.hash", "version " + c.id.str() + " does not have the content that was chosen; refresh the candidate list");
+    if (auto env = loadEnvelope(w, c); !env.ok()) return env.error();  // never promote content that cannot be verified
+    if (req.recordHash) {
+        auto bytes = w.blobs().get(*req.recordHash, BlobKind::Candidate);
+        if (!bytes.ok()) return R::fail("ws.promote.record", "the candidate record cannot be read (" + bytes.error().code + ")");
+        auto j = Json::parse(bytes.value());
+        if (!j.ok() || !j->isObject() || j.value()["candidateRevision"].asString() != c.id.str() ||
+            j.value()["candidateHash"].asString() != c.envelopeHash)
+            return R::fail("ws.promote.record", "the candidate record names another version or content");
+    }
+    auto all = w.branches();
+    if (!all.ok()) return all.error();
+    const std::string key = asciiLower(name);
+    for (const auto& b : all.value())
+        if (asciiLower(b.name) == key) return R::fail("ws.service.name", "a branch named '" + b.name + "' already exists");
+    if (versionName) {
+        auto active = activeNames(w, info_.id);
+        if (!active.ok()) return active.error();
+        const std::string vkey = asciiLower(*versionName);
+        for (const auto& n : active.value())
+            if (asciiLower(n.name) == vkey)
+                return R::fail("ws.version.exists", "the name '" + n.name + "' already names " + n.revision.str() + "; remove it first");
+    }
+    const UtcTime t = now();
+    BranchRecord rec{branchId.value(), name, BranchKind::Alternative, c.id, c.id, false, t};
+    if (auto s = w.insertBranch(rec); !s.ok()) return s.error();
+    Json source = Json::object();
+    source["candidate"] = Json(c.id.str());
+    EventRecord created{e1.value(), "branch.created", rec.id.str(),
+                        eventPayload(caller, {{"branch", Json(rec.id.str())}, {"from", Json(c.id.str())},
+                                              {"kind", Json(std::string(branchKindName(BranchKind::Alternative)))},
+                                              {"envelope_hash", Json(c.envelopeHash)}, {"source", source}}),
+                        t};
+    if (auto s = w.appendEvent(created); !s.ok()) return s.error();
+    PromotionResult out{rec, decisionId.value(), e3.value(), std::nullopt, c.id, c.envelopeHash};
+    if (versionName) {
+        NamedVersion nv{*versionName, c.id, c.envelopeHash, caller.label(), t, e2.value()};
+        Json j = Json::object();
+        j["actor"] = Json(nv.author);
+        j["name"] = Json(nv.name);
+        j["revision"] = Json(nv.revision.str());
+        j["envelope_hash"] = Json(nv.envelopeHash);
+        if (auto s = w.appendEvent(EventRecord{nv.event, "version.named", info_.id.str(), j.dump(), t}); !s.ok()) return s.error();
+        out.name = nv;
+    }
+    DecisionRecord d;
+    d.id = decisionId.value();
+    d.kind = DecisionKind::Promote;
+    d.baseRevision = c.parents.empty() ? c.id : c.parents.front();
+    d.resultRevision = c.id;
+    d.actor = caller.label();
+    d.rationale = req.rationale.empty() ? "promoted to alternative " + name : req.rationale;
+    d.createdAt = t;
+    if (auto s = w.insertDecision(d); !s.ok()) return s.error();
+    Json p = Json::object();
+    p["schema"] = Json(kPromotionSchema);
+    p["mode"] = Json("alternative");
+    p["actor"] = Json(caller.label());
+    p["candidate"] = Json(c.id.str());
+    p["candidate_hash"] = Json(c.envelopeHash);
+    p["candidate_author"] = Json(c.author);
+    p["branch"] = Json(rec.id.str());
+    p["decision"] = Json(d.id.str());
+    if (req.recordHash) p["record"] = Json(*req.recordHash);
+    if (versionName) p["version_name"] = Json(*versionName);
+    if (auto s = w.appendEvent(EventRecord{out.event, kCandidatePromotedEvent, c.id.str(), p.dump(), t}); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return out;
+}
+}  // namespace mg::ws
+
+namespace mg::ws {
+// MG-389: explicit, previewed cleanup of unreferenced assistant candidates (one transaction).
+Result<CleanupPlan> WorkspaceService::cleanupCandidates(const std::vector<RevisionId>& revisions, std::string_view code, const Actor& caller) {
+    using R = Result<CleanupPlan>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    if (auto s = checkActor(caller); !s.ok()) return s.error();
+    if (caller.kind != ActorKind::User) return R::fail("ws.service.not_permitted", "only the person removes candidates");
+    if (revisions.empty()) return R::fail("ws.cleanup.empty", "choose at least one candidate to remove");
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    // The plan is recomputed inside the single write transaction: what is removed is exactly what was previewed.
+    auto plan = previewCleanup(w, revisions);
+    if (!plan.ok()) return plan.error();
+    if (plan->code != code)
+        return R::fail("ws.cleanup.changed", "the workspace changed since the preview; preview the cleanup again");
+    std::vector<RevisionRecord> removed;
+    for (const auto& id : plan->revisions) {
+        auto r = findRevision(w, id);
+        if (!r.ok()) return r.error();
+        removed.push_back(r.value());
+    }
+    // Versions first (each clears its own branch's pointers), then their branches, then content only they used.
+    for (const auto& r : removed)
+        if (auto s = w.deleteRevision(r.id); !s.ok()) return Error{s.error().code, std::string("removing version ") + r.id.str() + ": " + s.error().message};
+    for (const auto& b : plan->branches)
+        if (auto s = w.deleteBranch(b); !s.ok()) return Error{s.error().code, std::string("removing branch ") + b.str() + ": " + s.error().message};
+    for (const auto& h : plan->blobs)
+        if (auto s = w.deleteBlob(h); !s.ok()) return Error{s.error().code, std::string("removing content ") + h + ": " + s.error().message};
+    Json branches = Json::array(), versions = Json::array();
+    for (std::size_t i = 0; i < plan->branches.size(); ++i) {
+        Json b = Json::object();
+        b["id"] = Json(plan->branches[i].str());
+        branches.push(std::move(b));
+    }
+    for (const auto& r : removed) {
+        Json v = Json::object();
+        v["id"] = Json(r.id.str());
+        v["envelope_hash"] = Json(r.envelopeHash);
+        v["author"] = Json(r.author);
+        v["sequence"] = Json(static_cast<std::int64_t>(r.sequence));
+        versions.push(std::move(v));
+    }
+    Json names = Json::array();
+    for (const auto& n : plan->branchNames) names.push(Json(n));
+    Json blobs = Json::array();
+    for (const auto& h : plan->blobs) blobs.push(Json(h));
+    Json p = Json::object();
+    p["schema"] = Json(kCleanupSchema);
+    p["actor"] = Json(caller.label());
+    p["branches"] = branches;
+    p["branch_names"] = names;
+    p["revisions"] = versions;
+    p["blobs"] = blobs;
+    p["freed_bytes"] = Json(static_cast<std::int64_t>(plan->freedBytes));
+    p["code"] = Json(plan->code);
+    p["note"] = Json("removed at the person's request; earlier backups may still contain these candidates");
+    if (auto s = w.appendEvent(EventRecord{evtId.value(), kHistoryCleanupEvent, info_.id.str(), p.dump(), now()}); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return plan;
+}
 }  // namespace mg::ws

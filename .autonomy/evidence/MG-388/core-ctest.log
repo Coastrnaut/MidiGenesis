@@ -1,0 +1,35 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc-core
+      Start 367: core.workspace_history_search_standalone
+      Start 365: core.workspace_merge_conflicts_standalone
+      Start 361: core.workspace_branch_switch_standalone
+      Start 364: core.workspace_selective_merge_standalone
+      Start 358: core.workspace_persistent_undo_standalone
+      Start 356: core.workspace_revision_graph_standalone
+      Start 360: core.workspace_branch_creation_standalone
+      Start 359: core.workspace_named_versions_standalone
+      Start 366: core.workspace_revision_restore_standalone
+      Start  25: core.composer_workbench_standalone
+      Start 100: core.candidate_store
+      Start 264: cli.mgl_revision_missing_project
+      Start 350: core.workspace_workbench_bridge_standalone
+      Start 357: core.workspace_revision_metadata_standalone
+      Start 368: core.workspace_candidate_promotion_standalone
+ 1/15 Test #360: core.workspace_branch_creation_standalone .......   Passed    0.42 sec
+ 2/15 Test #359: core.workspace_named_versions_standalone ........   Passed    0.33 sec
+ 3/15 Test #356: core.workspace_revision_graph_standalone ........   Passed    0.53 sec
+ 4/15 Test #366: core.workspace_revision_restore_standalone ......   Passed    0.28 sec
+ 5/15 Test #100: core.candidate_store ............................   Passed    0.18 sec
+ 6/15 Test #358: core.workspace_persistent_undo_standalone .......   Passed    0.59 sec
+ 7/15 Test  #25: core.composer_workbench_standalone ..............   Passed    0.23 sec
+ 8/15 Test #264: cli.mgl_revision_missing_project ................   Passed    0.16 sec
+ 9/15 Test #357: core.workspace_revision_metadata_standalone .....   Passed    0.16 sec
+10/15 Test #368: core.workspace_candidate_promotion_standalone ...   Passed    0.20 sec
+11/15 Test #364: core.workspace_selective_merge_standalone .......   Passed    1.69 sec
+12/15 Test #361: core.workspace_branch_switch_standalone .........   Passed    1.79 sec
+13/15 Test #365: core.workspace_merge_conflicts_standalone .......   Passed    3.11 sec
+14/15 Test #350: core.workspace_workbench_bridge_standalone ......   Passed    2.81 sec
+15/15 Test #367: core.workspace_history_search_standalone ........   Passed   52.66 sec
+
+100% tests passed out of 15
+
+Total Test time (real) =  52.74 sec
