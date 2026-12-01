@@ -295,6 +295,8 @@ them to be non-empty.
 | S669 | Nested Containment List (NCList): a new algorithm for acceleratin... | abstract | 2026-12-01 | MG-430 |
 | S750 | PROCESS_MEMORY_COUNTERS_EX structure (psapi.h) | official page | 2026-12-01 | MG-542 |
 | S751 | GetSystemTimes function (processthreadsapi.h) | official page | 2026-12-01 | MG-542 |
+| S752 | Standard MIDI File (SMF) Format Description (fdd000119) | official page | 2026-12-01 | MG-543 |
+| S753 | PCG: A Family of Simple Fast Space-Efficient Statistically Good A... | publisher page | 2026-12-01 | MG-543 |
 
 ## URL equivalences
 

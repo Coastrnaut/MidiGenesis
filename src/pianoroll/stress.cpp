@@ -3,6 +3,10 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdio>
+#include <string>
+
+#include "midigenesis/workspace/content_hash.h"
 
 namespace mg::roll {
 
@@ -86,6 +90,74 @@ Composition stressSong(std::uint64_t seed, std::size_t notes, int bars) {
         c.tracks.push_back(std::move(t));
     }
     return c;
+}
+
+// MG-543 stress-case catalogue ---------------------------------------------------------------------------------------
+
+namespace {
+constexpr std::array<StressCase, 3> kCatalog = {{
+    {"song160", 543001, 7000, 160},
+    {"notes100k", 543100, 100000, 160},
+    {"notes1m", 543999, 1000000, 160},
+}};
+static_assert(kTracks.size() == kStressTracks);
+}  // namespace
+
+std::span<const StressCase> stressCatalog() { return kCatalog; }
+
+std::optional<StressCase> findStressCase(std::string_view name) {
+    for (const StressCase& c : kCatalog)
+        if (c.name == name) return c;
+    return std::nullopt;
+}
+
+std::array<std::size_t, kStressTracks> stressTrackCounts(std::size_t notes) {
+    std::array<std::size_t, kStressTracks> out{};
+    std::size_t assigned = 0;
+    for (std::size_t i = 0; i < kStressTracks; ++i) {
+        out[i] = i + 1 == kStressTracks ? notes - assigned : notes * std::size_t(kTracks[i].weightPercent) / 100;
+        assigned += out[i];
+    }
+    return out;
+}
+
+Status checkStressBounds(std::size_t notes, int bars) {
+    if (notes < kStressTracks || notes > kStressMaxNotes)
+        return Status::fail("stress.notes", "a stress case needs 7 to " + std::to_string(kStressMaxNotes) + " notes, not " +
+                                                std::to_string(notes));
+    if (bars < 1 || bars > kStressMaxBars)
+        return Status::fail("stress.bars", "a stress case needs 1 to " + std::to_string(kStressMaxBars) + " bars, not " +
+                                               std::to_string(bars));
+    return okStatus();
+}
+
+Result<Composition> makeStressSong(std::uint64_t seed, std::size_t notes, int bars) {
+    if (Status st = checkStressBounds(notes, bars); !st.ok()) return st.error();
+    return stressSong(seed, notes, bars);
+}
+
+Result<Composition> makeStressCase(std::string_view name) {
+    const auto c = findStressCase(name);
+    if (!c) return Result<Composition>::fail("stress.unknown_case", "unknown stress case '" + std::string(name) + "'");
+    return makeStressSong(c->seed, c->notes, c->bars);
+}
+
+std::string stressFingerprint(const Composition& c) {
+    std::string s = "mg.stress.v1\n";
+    std::size_t total = 0;
+    for (const Track& t : c.tracks) total += t.notes.size();
+    s.reserve(s.size() + c.tracks.size() * 32 + total * 24);
+    char buf[96];
+    for (const Track& t : c.tracks) {
+        std::snprintf(buf, sizeof(buf), "T %d %d %d %zu\n", int(t.role), t.channel, t.program, t.notes.size());
+        s += buf;
+        for (const Note& n : t.notes) {
+            std::snprintf(buf, sizeof(buf), "%lld %lld %d %d\n", static_cast<long long>(n.start),
+                          static_cast<long long>(n.duration), n.pitch, n.velocity);
+            s += buf;
+        }
+    }
+    return ws::contentHash(ws::BlobKind::Diagnostic, s);
 }
 
 }  // namespace mg::roll

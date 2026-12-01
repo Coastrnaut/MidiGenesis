@@ -18,6 +18,24 @@ if(Python3_EXECUTABLE)
     set_tests_properties(perf.studio_baseline_record PROPERTIES PASS_REGULAR_EXPRESSION "perf_baseline_check: OK n=2" TIMEOUT 120)
 endif()
 
+# MG-543: stress-case catalogue (Qt-free, every preset): counts, recorded fingerprints, bounds, SMF re-import.
+add_executable(stress_fixtures_check core_standalone/stress_fixtures_check.cpp)
+target_link_libraries(stress_fixtures_check PRIVATE mg_core)
+mg_apply_flags(stress_fixtures_check)
+add_test(NAME core.stress_fixtures COMMAND stress_fixtures_check)
+set_tests_properties(core.stress_fixtures PROPERTIES PASS_REGULAR_EXPRESSION "stress_fixtures_check: OK" TIMEOUT 1200)
+if(WIN32)
+    add_executable(stress_fixture_tool tools/stress_fixture_tool.cpp)
+    target_link_libraries(stress_fixture_tool PRIVATE mg_core psapi)
+    mg_apply_flags(stress_fixture_tool)
+    add_test(NAME perf.stress_fixture_tool_list COMMAND stress_fixture_tool list)
+    set_tests_properties(perf.stress_fixture_tool_list PROPERTIES PASS_REGULAR_EXPRESSION "notes1m +seed 543999 notes 1000000 bars 160 tracks 300000 80000 200000 100000 50000 120000 150000" TIMEOUT 120)
+    add_test(NAME perf.stress_fixture_tool_write
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:stress_fixture_tool>" "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/stress_song160_$<CONFIG>.mid"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/stress_fixture_write.cmake")
+    set_tests_properties(perf.stress_fixture_tool_write PROPERTIES PASS_REGULAR_EXPRESSION "stress_fixture_tool write: OK" TIMEOUT 300)
+endif()
+
 # MG-542: studio journeys baseline tool (paint, edit, save, open, generate, playback); smoke pass with 1 warm-up and
 # 3 repetitions on the offscreen platform, then the checker on its report.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
