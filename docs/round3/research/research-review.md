@@ -222,6 +222,13 @@ them to be non-empty.
 | S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
 | S572 | MusicXML 4.0 Reference: the <harmony> element | official page | 2026-11-30 | MG-439 |
 | S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
+| S590 | MoveFileExW function (winbase.h) | official page | 2026-11-30 | MG-332 |
+| S591 | Write-Ahead Logging, section 5 Read-Only Databases | official page | 2026-11-30 | MG-332 |
+| S592 | RFC 6901 JavaScript Object Notation (JSON) Pointer | full text | 2026-11-30 | MG-333 |
+| S593 | Distributed Link Tracking and Object Identifiers | official page | 2026-11-30 | MG-334 |
+| S594 | GetDiskFreeSpaceExW function (fileapi.h) | official page | 2026-11-30 | MG-335 |
+| S595 | PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements) | official page | 2026-11-30 | MG-335 |
+| S596 | Technology Radar: Architectural fitness function | official page | 2026-11-30 | MG-336 |
 | S630 | Input Validation Cheat Sheet | official page | 2026-11-30 | MG-362 |
 | S631 | Handle tool calls (tool_result blocks and is_error) | official page | 2026-11-30 | MG-362 |
 | S633 | GNU make manual, 2.3 How make Processes a Makefile | official page | 2026-11-30 | MG-364 |

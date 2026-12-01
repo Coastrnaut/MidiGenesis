@@ -1,0 +1,19 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a54e08f268e5d07b4/build/windows-msvc
+    Start 338: governance.round3_migration
+    Start 328: governance.architecture
+    Start 327: governance.architecture_negative
+    Start 323: governance.baseline_integrity
+    Start 349: governance.workspace_access
+    Start 329: governance.edit_paths_negative
+    Start 330: governance.edit_paths
+1/7 Test #330: governance.edit_paths ..............   Passed    0.17 sec
+2/7 Test #349: governance.workspace_access ........   Passed    0.30 sec
+3/7 Test #329: governance.edit_paths_negative .....   Passed    1.24 sec
+4/7 Test #323: governance.baseline_integrity ......   Passed    3.14 sec
+5/7 Test #327: governance.architecture_negative ...   Passed   12.82 sec
+6/7 Test #328: governance.architecture ............   Passed   13.16 sec
+7/7 Test #338: governance.round3_migration ........   Passed   19.55 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =  19.67 sec

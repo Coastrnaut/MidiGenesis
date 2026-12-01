@@ -1,0 +1,36 @@
+# Edit-path inventory (MG-336)
+
+Every production path that changes a song, the entry point it uses and the workspace service operation it ends in.
+There is one authority: `WorkspaceService` (src/workspace/service.cpp) with its single compare-and-commit path (ADR
+R3-0001, ADR 0008). Checked by `scripts/edit_paths_check.py` (CTest `governance.edit_paths`): every entry file exists
+and contains its symbol, every service operation is a service write, and every change kind of the service appears in
+the Kind column. Version, branch and checkpoint records are written only by the service and the storage
+implementations (architecture rule `workspace-writes-service-only`); workspace databases are opened only by the
+storage adapter, the studio document and the workspace command line (`workspace-open-hosts-only`).
+
+| Kind | Edit path | Entry file | Entry symbol | Service operation | Actor |
+|---|---|---|---|---|---|
+| manual_edit | Studio note edit (one version per gesture) | src/workspace/document_bridge.cpp | DocumentBridge::edit | commit | user |
+| lock_change | Studio lock or unlock (an edit that changes the lock summary) | src/workspace/document_bridge.cpp | ChangeKind::LockChange | commit | user |
+| mgl_compile | MGL editor compile (plan attached) | src/workspace/plan_bridge.cpp | compilePlan | commit | user |
+| undo | Studio undo (appends a version equal to the target) | src/workspace/document_bridge.cpp | DocumentBridge::undo | restore | user |
+| redo | Studio redo | src/workspace/document_bridge.cpp | DocumentBridge::redo | restore | user |
+| restore | Restore a version (shared command revision.restore) | src/workspace/commands.cpp | revision.restore | restore | bound by host |
+| agent_patch | Workbench preview saved as a candidate on a draft branch | src/workspace/workbench_bridge.cpp | saveCandidate | commit | agent:workbench |
+| agent_patch | Composer session proposal saved as a candidate | src/gui/composer_session.cpp | ws::saveCandidate | commit | agent:composer |
+| agent_patch | Assistant proposal over local MCP (song.propose) | src/mcp/song_workspace_tools.cpp | ws::saveCandidate | commit | agent:assistant |
+| approval | Studio approval of a session proposal | src/workspace/document_bridge.cpp | DocumentBridge::approve | commit | user |
+| approval | Studio acceptance of a stored candidate | src/workspace/workbench_bridge.cpp | acceptStoredCandidate | commit | user |
+| merge | Merge (shared command change.commit with merge parents) | src/workspace/commands.cpp | mergeParents | commit | bound by host |
+| constraints | Constraint edit (shared command change.commit) | src/workspace/commands.cpp | withConstraints | commit | bound by host |
+| manual_edit | Command-line request (midigenesis_ws command) | src/cli_ws/ws_cli.cpp | executeCommand | commit | user |
+| manual_edit | Assistant read and write requests over MCP | src/mcp/song_workspace_tools.cpp | ws::executeCommand | commit | agent:assistant |
+| manual_edit | Legacy import into a new workspace | src/workspace/legacy_import.cpp | importLegacy | commit | user |
+| checkpoint | Draft bundle and session record saved with a checkpoint | src/workspace/plan_bridge.cpp | saveDraft | checkpoint | user |
+| branch | Branch creation (shared command branch.create) | src/workspace/commands.cpp | branch.create | createBranch | bound by host |
+| branch | Recovery branch for an imported journal | src/workspace/legacy_import.cpp | kRecoveredBranchName | createBranch | user |
+| workspace | New workspace (midigenesis_ws create and import) | src/cli_ws/ws_cli.cpp | WorkspaceService::create | create | user |
+| any | Serialized execution of the above on the writer thread | src/workspace/writer_queue.cpp | WriterQueue::enqueue | commit | as submitted |
+
+Not edit paths (readers of published snapshots): the piano roll and timeline read models, the library index
+(MG-334), health (MG-335), exports and the MG-105 file library.
