@@ -104,7 +104,10 @@ void TestConsentDialog::accessibleNames() {
         ++named;
     }
     QCOMPARE(named, 4);
-    QVERIFY(!d.findChild<QLabel*>("consentSummary")->accessibleName().isEmpty());
+    // MG-529: the summary is spoken with its content; its caption is the accessible description.
+    auto* summary = d.findChild<QLabel*>("consentSummary");
+    QVERIFY(!summary->accessibleDescription().isEmpty());
+    QVERIFY(summary->accessibleName().isEmpty() && !summary->text().isEmpty());
 }
 
 QTEST_MAIN(TestConsentDialog)

@@ -2,6 +2,8 @@
 
 #include "midigenesis/qt/provider_profiles.h"
 #include "editors.h"
+#include "accessible_naming.h"
+#include "focus_traversal.h"
 #include <memory>
 #include <QSignalBlocker>
 #include <QSettings>
@@ -113,6 +115,8 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     lay->addWidget(buttons);
     for (auto* w : std::initializer_list<QObject*>{tempo_, duration_}) connect(qobject_cast<QSpinBox*>(w), &QSpinBox::valueChanged, this, &CompositionWizard::updateEstimate);
     updateEstimate();
+    FocusNavigator::normalizeTabKeys(this);  // MG-528: Tab leaves the prompt (no keyboard trap)
+    exposeLabelTextTree(this);              // MG-529: status labels speak their live text
 }
 
 void CompositionWizard::updateEstimate() { estimate_->setText(barEstimateText()); }
@@ -1244,6 +1248,8 @@ ExtensionsDialog::ExtensionsDialog(qt::ExtensionHost* host, QString dir, QWidget
     lay->addWidget(buttons);
     resize(720, 360);
     rescan();
+    FocusNavigator::normalizeTabKeys(this);  // MG-528: Tab leaves the extension table (no keyboard trap)
+    exposeLabelTextTree(this);              // MG-529: status labels speak their live text
 }
 void ExtensionsDialog::rescan() {
     found_ = qt::discoverExtensions(dir_);

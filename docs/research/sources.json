@@ -6381,6 +6381,199 @@
       "informs": [
         "MG-516"
       ]
+    },
+    {
+      "id": "S490",
+      "category": "accessibility",
+      "title": "Access keys design guidelines (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2024 (page dated 2024-06-11)",
+      "venue": "Microsoft Learn, Windows apps documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/input/access-keys",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-527 research)",
+      "locator": "sections 'Overview', 'Set access key scope', 'Avoid access key collisions', 'Choose access keys'",
+      "claim": "An access key is Alt plus one or more alphanumeric keys; access keys may be scoped (a primary scope such as the menu bar and secondary scopes inside it) and may repeat across scopes. A collision is two elements in the same scope with the same key, and the system then processes only the first, so keys should be unique within a scope. Single-character keys, the command's first letter or a distinctive consonant, and well-known precedents (F for File) are recommended.",
+      "limitations": "Written for WinUI/XAML access keys, not Qt menus; Qt maps '&' mnemonics to Alt+letter with comparable behaviour (S492). No user data in the page.",
+      "provenance_license": "Official documentation paraphrased; nothing copied.",
+      "decision": "MG-527: each menu-bar menu and each command inside a menu has an access key unique in its scope; duplicates are reported as conflicts; Transport moves to Alt+N so Tools keeps the conventional Alt+T.",
+      "design_hypothesis": "Unique access keys per scope make every menu command reachable with a short predictable key path.",
+      "alternatives": "Arrow-key menu navigation only (works but slow and not discoverable); renaming the Tools menu (rejected: convention).",
+      "test": "tests/gui/test_keyboard_action_map.cpp conflictKindsAreDetected, defaultMapHasNoConflictsAndKnownFixes, everyCriticalCommandReachable.",
+      "informs": [
+        "MG-527"
+      ]
+    },
+    {
+      "id": "S491",
+      "category": "accessibility",
+      "title": "Keyboard accelerators (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2026 (page dated 2026-08-28)",
+      "venue": "Microsoft Learn, Windows apps documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/input/keyboard-accelerators",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-527 research)",
+      "locator": "sections 'Scoped accelerators', 'Resolving accelerators', 'Common Keyboard Accelerators'",
+      "claim": "Accelerators are app-wide or scoped to a region and fire only while focus is in that scope. When two accelerators share a key combination the first one found wins. Common accelerators include Ctrl+N (new item), Ctrl+Z undo, Ctrl+Y redo, Ctrl+S save, Ctrl+F find, F6 and Shift+F6 for the next and previous pane; apps should stay consistent with these.",
+      "limitations": "WinUI guidance; the page does not list a Quit accelerator; consistency, not a usability measurement.",
+      "provenance_license": "Official documentation paraphrased; nothing copied.",
+      "decision": "MG-527: window and panel scopes in the action map; the same key in overlapping scopes is a conflict because only one command can win; conventional Ctrl keys kept; F6/Shift+F6 reserved for pane movement (MG-528).",
+      "design_hypothesis": "Explicit scopes plus overlap detection prevent silent first-match shadowing.",
+      "alternatives": "Allow overlaps and rely on Qt's ambiguity signal (rejected: the user gets no feedback).",
+      "test": "tests/gui/test_keyboard_action_map.cpp conflictKindsAreDetected, assignClearResetAndRefusals.",
+      "informs": [
+        "MG-527",
+        "MG-528"
+      ]
+    },
+    {
+      "id": "S492",
+      "category": "api-spec",
+      "title": "QShortcut Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living page (Qt 6.11)",
+      "venue": "Qt documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qshortcut.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-527 research)",
+      "locator": "Detailed Description; property 'context'; signal activatedAmbiguously()",
+      "claim": "A shortcut's context (Qt::ShortcutContext) decides when it may fire; the default is window scope. A completed key sequence that still matches more than one shortcut emits activatedAmbiguously() instead of activated(). An '&' in widget text creates an Alt+letter mnemonic ('&&' for a literal ampersand); Windows usually hides the underline until Alt is pressed.",
+      "limitations": "API reference; behaviour of ambiguous matches seen by the user (nothing happens) is inferred from the signal contract.",
+      "provenance_license": "Qt documentation (GFDL) paraphrased; nothing copied.",
+      "decision": "MG-527: panel shortcuts use WidgetWithChildrenShortcut and carry stable ids; duplicate keys in overlapping contexts are refused because an ambiguous key would do nothing.",
+      "design_hypothesis": "Detecting ambiguity at assignment time avoids keys that silently stop working.",
+      "alternatives": "Handle activatedAmbiguously at run time (rejected: too late for the user).",
+      "test": "tests/gui/test_keyboard_action_map.cpp assignClearResetAndRefusals.",
+      "informs": [
+        "MG-527"
+      ]
+    },
+    {
+      "id": "S493",
+      "category": "api-spec",
+      "title": "QKeySequence Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living page (Qt 6.11)",
+      "venue": "Qt documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qkeysequence.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-527 research)",
+      "locator": "Detailed Description, 'Standard Shortcuts' table; enum SequenceFormat (NativeText, PortableText)",
+      "claim": "PortableText is the platform-neutral format meant for reading and writing files; NativeText is for display. Standard keys map to platform bindings, and the standard-shortcut table lists no Quit key for Windows (Ctrl+Q only on Apple, KDE and GNOME).",
+      "limitations": "Living page; tables can change between Qt versions.",
+      "provenance_license": "Qt documentation (GFDL) paraphrased; nothing copied.",
+      "decision": "MG-527: overrides stored as PortableText, displayed as NativeText; Quit gets an explicit Ctrl+Q because the Windows standard binding is empty.",
+      "design_hypothesis": "Portable storage keeps bindings readable and stable across sessions and machines.",
+      "alternatives": "Store key codes as integers (rejected: unreadable, layout dependent).",
+      "test": "tests/gui/test_keyboard_action_map.cpp overridesPersistAndCorruptDataSkipped, defaultMapHasNoConflictsAndKnownFixes.",
+      "informs": [
+        "MG-527"
+      ]
+    },
+    {
+      "id": "S494",
+      "category": "api-spec",
+      "title": "Keyboard Focus in Widgets (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living page (Qt 6.11)",
+      "venue": "Qt documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/focus.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-528 research)",
+      "locator": "sections 'Focus Motion' (Tab or Shift+Tab), 'The User Moves the Focus to This Window'",
+      "claim": "Tab and Shift+Tab move focus around a circular per-window list whose default order is widget construction order; QWidget::setTabOrder changes it. Most focusable widgets should take part in Tab focus; text editors that need to insert tabs are the noted exception. When a window regains focus, the widget that last had focus gets it back.",
+      "limitations": "The page says nothing about visible focus indicators or compound widgets; behaviour of dynamically created children is inferred from 'construction order'.",
+      "provenance_license": "Qt documentation (GFDL) paraphrased; nothing copied.",
+      "decision": "MG-528: the studio computes its Tab order live by region instead of relying on construction order, because panels rebuild children at run time; text editors move focus on Tab.",
+      "design_hypothesis": "A live, region-based order stays logical when panels rebuild their controls.",
+      "alternatives": "One-time QWidget::setTabOrder at build (rejected: rebuilt children are appended at the end of the chain).",
+      "test": "tests/gui/test_focus_traversal.cpp tabCycleFollowsRegionOrder, noKeyboardTrapsInWindow.",
+      "informs": [
+        "MG-528"
+      ]
+    },
+    {
+      "id": "S495",
+      "category": "accessibility",
+      "title": "Keyboard accessibility (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2026 (page dated 2026-11-10)",
+      "venue": "Microsoft Learn, Windows apps documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-528 research)",
+      "locator": "sections 'Keyboard navigation among UI elements', 'Keyboard navigation between application panes with F6', 'An example of a visual state for a focus indicator'",
+      "claim": "Tab order defaults to insertion order and should match the visual reading order; divergence must be intentional and tested. F6 moves between major panes, Shift+F6 reverses, it must be implemented explicitly, and each F6 region should have an accessible name. Composite controls keep one tab stop and use arrow keys inside. Focusable custom controls must show a clear visual focus indicator.",
+      "limitations": "WinUI guidance; Qt Widgets differ in mechanism. No measurement of how users perceive the order.",
+      "provenance_license": "Official documentation paraphrased; nothing copied.",
+      "decision": "MG-528: named regions in visual order, F6/Shift+F6 commands, item views leave on Tab and navigate with arrows, and the custom canvases draw a 2 px focus outline.",
+      "design_hypothesis": "Region jumps plus a visual-order Tab path reduce keystrokes without hiding controls.",
+      "alternatives": "Tab only (rejected: dozens of stops per panel); custom key per panel (kept: View > Panels from MG-527 complements F6).",
+      "test": "tests/gui/test_focus_traversal.cpp f6CyclesRegions, canvasesShowFocusOutline.",
+      "informs": [
+        "MG-528"
+      ]
+    },
+    {
+      "id": "S496",
+      "category": "accessibility",
+      "title": "Expose basic accessibility information (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2026 (page dated 2026-08-29)",
+      "venue": "Microsoft Learn, Windows apps documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/basic-accessibility-information",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-529 research)",
+      "locator": "sections 'Accessible name', 'Role and value' (note on repeating role terms), 'Accessible description (optional)', 'Accessible names from dynamic data'",
+      "claim": "Every element that conveys meaning or supports interaction needs an accessible name; buttons take it from visible text and image-only buttons need an explicit text equivalent of the action. Names must not repeat the role or type, because screen readers append the control type. The name is the short primary identifier; extra context belongs in the description, read on demand. Names produced from dynamic data must be checked after the data is bound.",
+      "limitations": "WinUI/XAML guidance; Qt Widgets reach UI Automation through Qt's own bridge. No measurement of comprehension.",
+      "provenance_license": "Official documentation paraphrased; nothing copied.",
+      "decision": "MG-529: the scan requires a non-empty, letter-bearing name that does not end with the control type; status captions move to the description so the live text is the name; track rows get spoken descriptions built from the song data.",
+      "design_hypothesis": "Short, unique, type-free names plus descriptions for context make each control identifiable by ear.",
+      "alternatives": "Keep fixed captions as names (rejected: hides the status); put everything in the name (rejected: long, repetitive announcements).",
+      "test": "tests/gui/test_accessible_naming.cpp plantedDefectsAreReported, windowScanHasNoDefects, statusLabelsSpeakTheirText, trackRowsAreSpoken.",
+      "informs": [
+        "MG-529"
+      ]
+    },
+    {
+      "id": "S497",
+      "category": "api-spec",
+      "title": "QWidget Class: accessibleName and accessibleDescription (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living page (Qt 6.11)",
+      "venue": "Qt documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qwidget.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-529 research); only the accessibleName, accessibleDescription and focusPolicy entries were read",
+      "locator": "Property Documentation: accessibleName, accessibleDescription",
+      "claim": "accessibleName is the primary name assistive technology announces and must be set when the widget shows no text; it is empty by default. accessibleDescription conveys what the widget does, adds context to a short name and falls back to the tool tip when empty.",
+      "limitations": "Property reference; how Qt combines the property with visible text for each widget type is defined by QAccessible interfaces, which the scan reads directly instead of assuming.",
+      "provenance_license": "Qt documentation (GFDL) paraphrased; nothing copied.",
+      "decision": "MG-529: an explicit accessibleName on a text label replaces its text, so the label naming policy moves captions into accessibleDescription; the scan judges QAccessibleInterface::text(Name), the value actually exposed.",
+      "design_hypothesis": "Reading the exposed name rather than the property avoids false passes and false failures.",
+      "alternatives": "Property-only checks as in the MG-119 smoke (kept as a subset).",
+      "test": "tests/gui/test_accessible_naming.cpp plantedDefectsAreReported (label.hidden); tests/gui/test_studio.cpp accessibilitySmoke.",
+      "informs": [
+        "MG-529"
+      ]
     }
   ],
   "feature_map": {
@@ -7845,6 +8038,27 @@
       "sources": [
         "S150",
         "S485"
+      ]
+    },
+    "MG-527": {
+      "sources": [
+        "S490",
+        "S491",
+        "S492",
+        "S493"
+      ]
+    },
+    "MG-528": {
+      "sources": [
+        "S491",
+        "S494",
+        "S495"
+      ]
+    },
+    "MG-529": {
+      "sources": [
+        "S496",
+        "S497"
       ]
     }
   },
