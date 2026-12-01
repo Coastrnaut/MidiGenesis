@@ -26,13 +26,21 @@ std::string replaced(std::string s, const std::string& from, const std::string& 
 
 int checkShippedSchema() {
     const auto& ms = migrations();
-    CHECK(ms.size() == 1 && ms[0].version == 1 && ms[0].name == "initial");
-    const std::string ddl(ms[0].sql);
-    CHECK(ddl.rfind("-- MidiGenesis workspace schema", 0) == 0);
-    CHECK(ddl.find('\r') == std::string::npos);  // LF-normalised before hashing
-    CHECK(mg::sha256Hex(ddl) == ms[0].sha256);
-    CHECK(ddl.find("PRAGMA application_id = " + std::to_string(kApplicationId) + ";") != std::string::npos);
-    CHECK(ddl.find("PRAGMA user_version = " + std::to_string(kSchemaVersion) + ";") != std::string::npos);
+    // MG-319 initial + MG-485 provider budget ledger; each migration is pinned and sets its own user_version.
+    CHECK(ms.size() == static_cast<std::size_t>(kSchemaVersion) && kSchemaVersion == 2);
+    CHECK(ms[0].version == 1 && ms[0].name == "initial");
+    CHECK(ms[1].version == 2 && ms[1].name == "provider_budget");
+    CHECK(mg::sha256Hex(std::string(ms[0].sql)) == "6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89");  // 0001 unchanged
+    for (const auto& m : ms) {
+        const std::string sql(m.sql);
+        CHECK(sql.rfind("-- MidiGenesis workspace schema", 0) == 0);
+        CHECK(sql.find('\r') == std::string::npos);  // LF-normalised before hashing
+        CHECK(mg::sha256Hex(sql) == m.sha256);
+        CHECK(sql.find("PRAGMA user_version = " + std::to_string(m.version) + ";") != std::string::npos);
+    }
+    CHECK(std::string(ms[0].sql).find("PRAGMA application_id = " + std::to_string(kApplicationId) + ";") != std::string::npos);
+    const std::string ddl = fullSchemaDdl();
+    CHECK(ddl.find("CREATE TABLE provider_budgets (") != std::string::npos && ddl.find("CREATE TABLE provider_attempts (") != std::string::npos);
     const auto issues = validateSchema(ddl);
     for (const auto& i : issues) std::fprintf(stderr, "issue %s: %s\n", i.code.c_str(), i.message.c_str());
     CHECK(issues.empty());
@@ -53,7 +61,7 @@ int checkShippedSchema() {
 }
 
 int checkNegativeDdl() {
-    const std::string ddl(migrations()[0].sql);
+    const std::string ddl = fullSchemaDdl();
     // Missing required table.
     CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE TABLE audit (", "CREATE TABLE audit_log (")), "ws.schema.missing_table", "audit"));
     // Not STRICT.
@@ -74,6 +82,11 @@ int checkNegativeDdl() {
     // Connection pragmas do not belong in a migration.
     CHECK(hasIssue(validateSchema("PRAGMA foreign_keys = OFF;\n" + ddl), "ws.schema.pragma", "foreign_keys"));
     CHECK(hasIssue(validateSchema("PRAGMA journal_mode = DELETE;\n" + ddl), "ws.schema.pragma", "journal_mode"));
+    // MG-485: the provider ledger tables are required and keep their foreign-key indexes.
+    CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE TABLE provider_attempts (", "CREATE TABLE provider_calls (")),
+                   "ws.schema.missing_table", "provider_attempts"));
+    CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE INDEX provider_attempts_role ON provider_attempts (role_budget_id);\n", "")),
+                   "ws.schema.fk_index", "provider_attempts.role_budget_id"));
     // A comment or string containing keywords does not confuse the parser.
     CHECK(validateSchema("-- CREATE TABLE nope (x TEXT);\n" + ddl).empty());
     return 0;
@@ -81,10 +94,12 @@ int checkNegativeDdl() {
 
 int checkMigrationPlanning() {
     auto from0 = planMigrations(0);
-    CHECK(from0.ok() && from0->size() == 1 && from0->front().version == 1);
-    auto from1 = planMigrations(1);
-    CHECK(from1.ok() && from1->empty());
-    CHECK(planMigrations(2).error().code == "ws.schema.newer");
+    CHECK(from0.ok() && from0->size() == 2 && from0->front().version == 1 && from0->back().version == 2);
+    auto from1 = planMigrations(1);  // MG-485: a version-1 workspace upgrades with 0002 only
+    CHECK(from1.ok() && from1->size() == 1 && from1->front().version == 2);
+    auto from2 = planMigrations(2);
+    CHECK(from2.ok() && from2->empty());
+    CHECK(planMigrations(3).error().code == "ws.schema.newer");
     CHECK(planMigrations(-1).error().code == "ws.schema.version");
     CHECK(std::string(kMinSqliteVersion) == "3.37.0");
     return 0;

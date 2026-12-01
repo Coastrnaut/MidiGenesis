@@ -103,7 +103,7 @@ private slots:
         QCOMPARE(parts.size(), std::size_t(3));
         QVERIFY(parts[0].rfind("CREATE TABLE a", 0) == 0);
         QVERIFY(parts[2].find("'it''s; fine'") != std::string::npos);
-        // The embedded migration splits into every CREATE plus the two pragmas.
+        // The embedded initial migration splits into every CREATE plus the two pragmas.
         const auto mig = splitSqlStatements(std::string(migrations().front().sql));
         std::size_t creates = 0;
         for (const auto& s : mig) creates += s.rfind("CREATE", 0) == 0 ? 1 : 0;

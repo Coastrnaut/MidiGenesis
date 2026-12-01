@@ -171,6 +171,13 @@ mg_apply_flags(workspace_writer_core_check)
 add_test(NAME core.workspace_writer_standalone COMMAND workspace_writer_core_check)
 set_tests_properties(core.workspace_writer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_writer_check: OK" RUN_SERIAL TRUE)
 
+# MG-485: Qt-free provider budget ledger check (no overspend under concurrency, charging, recovery, decorator).
+add_executable(provider_budget_core_check core_standalone/provider_budget_check.cpp)
+target_link_libraries(provider_budget_core_check PRIVATE mg_core)
+mg_apply_flags(provider_budget_core_check)
+add_test(NAME core.provider_budget_standalone COMMAND provider_budget_core_check)
+set_tests_properties(core.provider_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_budget_check: OK")
+
 # MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
 add_executable(workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
 target_link_libraries(workspace_read_model_core_check PRIVATE mg_core)
@@ -386,6 +393,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
     mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
     target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)
+    # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
+    mg_add_qtest(test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
+    target_link_libraries(test_provider_budget_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
     add_executable(workspace_lock_holder tools/workspace_lock_holder.cpp)
     target_link_libraries(workspace_lock_holder PRIVATE mg_workspace_qt)

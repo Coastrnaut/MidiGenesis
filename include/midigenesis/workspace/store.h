@@ -83,6 +83,56 @@ struct EventRecord {
     UtcTime createdAt;
 };
 
+// ---------------- MG-485 provider budget ledger records (migration 0002) ----------------
+
+enum class BudgetKind { Session, Role };
+std::string_view budgetKindName(BudgetKind k);  // session | role
+std::optional<BudgetKind> budgetKindFromName(std::string_view name);
+
+enum class AttemptState { Reserved, Dispatched, Completed, FailedUnsent, FailedSent, Uncertain, Cancelled };
+// reserved | dispatched | completed | failed_unsent | failed_sent | uncertain | cancelled
+std::string_view attemptStateName(AttemptState s);
+std::optional<AttemptState> attemptStateFromName(std::string_view name);
+bool attemptStateOpen(AttemptState s);  // reserved or dispatched
+
+struct BudgetLimitValues {
+    std::int64_t maxRequests = 0;  // 0 = unlimited (every dimension)
+    std::int64_t maxInputTokens = 0;
+    std::int64_t maxOutputTokens = 0;
+    std::int64_t maxCostMicros = 0;  // integer micro-units of `currency`
+    std::string currency = "USD";    // label only, 1..8 bytes
+};
+
+struct ProviderBudgetRecord {
+    BudgetId id;
+    BudgetKind kind = BudgetKind::Session;
+    std::optional<BudgetId> parent;  // role budgets only
+    std::string sessionLabel;        // 1..64 bytes
+    std::string role;                // role budgets only, 1..32
+    BudgetLimitValues limits;
+    UtcTime createdAt;
+};
+
+struct ProviderAttemptRecord {
+    ProviderAttemptId id;
+    BudgetId sessionBudget;
+    std::optional<BudgetId> roleBudget;
+    std::string role;             // 1..32
+    std::string providerProfile;  // opaque MG-483 profile id, 1..64
+    std::string model;            // label, <= 128 bytes
+    AttemptState state = AttemptState::Reserved;
+    bool dispatched = false;
+    std::int64_t reservedInputTokens = 0;
+    std::int64_t reservedOutputTokens = 0;
+    std::optional<std::int64_t> reservedCostMicros;  // nullopt = unknown
+    bool usageKnown = false;
+    std::optional<std::int64_t> inputTokens, outputTokens;  // set only when usageKnown
+    std::optional<std::int64_t> costMicros;                 // reported-usage cost; nullopt = unknown
+    bool overrun = false;
+    std::string failureCode;  // <= 64 bytes, empty on success
+    UtcTime createdAt, updatedAt;
+};
+
 class StoreReader {
 public:
     virtual ~StoreReader() = default;
@@ -93,6 +143,14 @@ public:
     virtual Result<std::uint64_t> maxSequence() = 0;  // 0 when no revision exists
     virtual Result<std::vector<EventRecord>> events(std::size_t limit) = 0;  // newest first
     virtual const BlobStore& blobs() = 0;  // verified reads of this snapshot
+
+    // MG-485 provider budget ledger.
+    virtual Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) = 0;
+    virtual Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view sessionLabel) = 0;
+    virtual Result<std::vector<ProviderBudgetRecord>> roleBudgets(const BudgetId& session) = 0;  // creation order
+    virtual Result<std::optional<ProviderAttemptRecord>> providerAttempt(const ProviderAttemptId& id) = 0;
+    virtual Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& session) = 0;  // creation order
+    virtual Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() = 0;  // reserved or dispatched
 };
 
 class StoreTransaction : public StoreReader {
@@ -104,6 +162,10 @@ public:
     virtual Status insertRevision(const RevisionRecord& r) = 0;
     virtual Status insertCheckpoint(const CheckpointRecord& c) = 0;
     virtual Status appendEvent(const EventRecord& e) = 0;
+    // MG-485. Updates replace every mutable attempt field (state, dispatched, usage, cost, overrun, failure, updatedAt).
+    virtual Status insertProviderBudget(const ProviderBudgetRecord& b) = 0;
+    virtual Status insertProviderAttempt(const ProviderAttemptRecord& a) = 0;
+    virtual Status updateProviderAttempt(const ProviderAttemptRecord& a) = 0;
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;
 };

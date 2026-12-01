@@ -140,6 +140,8 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         return fail("factory.consent_incomplete", "a consent gate needs both the consent store and the consent request");
     if (o.accounts && o.local)
         return fail("factory.accounts_local", "key-file account failover applies to Claude only");
+    if (o.persistentBudget && !o.persistentBudget->port)
+        return fail("factory.persistent_budget", "a workspace provider budget binding needs its ledger port");
     BudgetLimits limits;
     if (o.budget) {
         limits = *o.budget;
@@ -206,6 +208,13 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     }
     if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
     if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest, consentRequired), "consent_gate");
+    if (o.persistentBudget) {
+        mg::ws::BudgetBinding binding{o.persistentBudget->sessionLabel, o.persistentBudget->role, o.persistentBudget->providerProfile,
+                                      chain->planModel_};
+        chain->persistentPort_ = o.persistentBudget->port;
+        push(std::make_unique<mg::ws::PersistentBudgetProvider>(*cur, *chain->persistentPort_, std::move(binding), o.prices),
+             "persistent_budget");
+    }
     {
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
