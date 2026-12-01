@@ -1,0 +1,21 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc
+    Start 338: test_session_gate_sqlite
+    Start  42: core.retry_policy_standalone
+    Start 103: core.collaborative_mode
+    Start  46: core.session_gate_standalone
+    Start 104: core.autonomous_mode
+    Start 105: core.pause_resume
+    Start 106: core.cancellation
+    Start 107: core.guided_mode
+1/8 Test  #42: core.retry_policy_standalone .....   Passed    0.08 sec
+2/8 Test #103: core.collaborative_mode ..........   Passed    0.08 sec
+3/8 Test #105: core.pause_resume ................   Passed    0.02 sec
+4/8 Test #104: core.autonomous_mode .............   Passed    0.03 sec
+5/8 Test #107: core.guided_mode .................   Passed    0.02 sec
+6/8 Test #106: core.cancellation ................   Passed    0.05 sec
+7/8 Test  #46: core.session_gate_standalone .....   Passed    0.10 sec
+8/8 Test #338: test_session_gate_sqlite .........   Passed    0.55 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   0.62 sec

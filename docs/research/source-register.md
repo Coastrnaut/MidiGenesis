@@ -4526,6 +4526,78 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-351: evidence separates process termination, simulated write failures and the optional, not performed, owner power-cut procedure.
 - Informs: MG-351
 
+**S710** Microsoft (2025). *ListItem Control Type (UI Automation)*. Microsoft Learn, Win32 UI Automation documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-supportlistitemcontroltype>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-530 research).).
+
+- Claim (Relevant Properties; Required Control Patterns; Required Events; Remarks): A list item's Name comes from its text label; IsOffscreen must say whether the item is scrolled into view; a selectable list item implements the SelectionItem pattern; focus-changed, name-changed and structure-changed events are required; a container hosting list items should navigate between the items with the arrow keys.
+- Method: Platform specification for UI Automation providers.
+- Limitations / opposing findings: Written for UI Automation providers in general; Qt maps its own interfaces to these properties, which this feature checks through Qt's interface only, not with a UI Automation client or screen reader.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Exposing each note in view as a list item whose name carries pitch, position, length, velocity, track and state, with offscreen marking and focus and name-change events, lets a screen-reader user identify and follow the note being edited.
+- Alternatives: One long description of the whole roll (no per-note navigation); a separate mirrored list widget (two focus targets and selections).
+- Test: tests/gui/test_layered_roll_accessibility.cpp; core.pianoroll_accessible_notes
+- Decision: MG-530: the layered roll has role List and one ListItem per note in view; names from describeNote; the cursor note outside the view stays listed and is marked offscreen; Focus, SelectionWithin, NameChanged and ValueChanged events; keyboard focus never moves.
+- Informs: MG-530
+
+**S711** The Qt Company (living page). *QAccessibleInterface Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qaccessibleinterface.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-530 research).).
+
+- Claim (Detailed Description: Relationships and Navigation, Properties; Member Function Documentation): A child may be a sub-element of an object rather than a separate widget; child() returns nullptr for an invalid child; indexOfChild() returns -1 for a non-child; childAt() and rect() use screen coordinates and are reliable only for visible objects; isValid() reports whether the data the interface needs is still valid; every object provides a Name.
+- Method: API reference.
+- Limitations / opposing findings: The page does not describe how virtual child interfaces are owned; cache ownership comes from the QAccessible class page (S609).
+- Provenance / licence: The Qt Company documentation paraphrased; nothing copied.
+- Design hypothesis: Virtual child interfaces keyed by note ID that turn invalid when their note leaves the view give stable identity without a widget per note.
+- Alternatives: A QWidget per note (unbounded objects, rejected by the roll architecture); fresh interfaces per query (unstable identity).
+- Test: tests/gui/test_layered_roll_accessibility.cpp (itemsFollowTheView, notesInViewAreItems)
+- Decision: MG-530: RollNoteAccessible children registered in Qt's cache by note ID, invalid once their note leaves the list, deleted and never re-bound; rect clipped to the roll in screen coordinates; childAt hit-tests the drawn rectangles.
+- Informs: MG-530
+
+**S712** Microsoft (2022). *Text scaling (Windows apps)*. Microsoft Learn, Windows apps design: input and text. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/input/text-scaling>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-535 research); redirected to the develop/input/text-scaling path of the same article.).
+
+- Claim (Overview; Support; UX guidance (Use auto-sizing, Use text wrapping, Specify text trimming behavior, Use a tooltip, Support text scaling natively)): Windows lets a person resize text only, from 100 % to 225 %; WinUI supports it by default, but apps with custom controls, hard-coded heights or older frameworks must update, and Win32 support is limited to menus, icons and toolbars; guidance: use auto-sizing instead of absolute sizes, enable text wrapping, prefer clipping to ellipses and offer the full text in a tooltip when text is clipped, and handle TextScaleFactorChanged for native support.
+- Method: Platform design guidance.
+- Limitations / opposing findings: Written for WinUI and XAML; it names the UISettings event but not the registry value this feature reads; no claim about how Qt applications are affected beyond the Win32 statement.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Scaling the Qt application font by the Windows text size, with wrapping and font-relative minimum heights for the prompt and a full-text tooltip for single-line notices, keeps the prompt, notices and save status legible up to 225 %.
+- Alternatives: Rely on DPI scaling (enlarges everything; MG-534); per-panel zoom; no support (text stays at 100 %).
+- Test: tests/gui/test_text_scale.cpp
+- Decision: MG-535: View > Text size with Follow Windows (default) and 100..225 %; the preference is stored at once per user; the prompt wraps with at least 3 lines; the status bar exposes the full notice as tooltip and accessible description.
+- Informs: MG-535
+
+**S713** Microsoft (living page). *SystemParametersInfoW function (winuser.h): SPI_GETCLIENTAREAANIMATION*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-536 research); the Accessibility parameters table was read; the last 1.6 KB of the page were not read.).
+
+- Claim (Parameters, uiAction, Accessibility parameters table (SPI_GETCLIENTAREAANIMATION)): SPI_GETCLIENTAREAANIMATION (0x1042) determines whether animations are enabled; pvParam receives a BOOL that is TRUE when animations are enabled; the page notes that flashing, blinking, flickering and moving content can cause seizures in people with photosensitive epilepsy and that this flag tells whether such animations were disabled in the client area; not supported on Windows Server 2003 and XP/2000.
+- Method: API reference.
+- Limitations / opposing findings: The page does not say how often the value changes or how to be told of a change while running (only that setters can broadcast WM_SETTINGCHANGE); this feature reads it at window start only.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Starting with reduced motion when Windows animations are off, and storing the person's own choice at once, removes non-essential motion for people who already asked Windows for it, without an extra step.
+- Alternatives: Qt QAccessibilityHints motion preference (Qt 6.12+, not in the 6.11 kit); ignore the system setting (previous behaviour).
+- Test: tests/gui/test_reduced_motion.cpp
+- Decision: MG-536: without a stored choice the studio follows SPI_GETCLIENTAREAANIMATION; View > Reduce motion turns off the 6 widget effects and dock animation and is stored at once; View > Follow playhead is a separate stored choice.
+- Informs: MG-536
+
+**S714** The Qt Company (living page). *QAccessibleAnnouncementEvent Class (Qt 6)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qaccessibleannouncementevent.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-537 research).).
+
+- Claim (Detailed Description; Public Functions (constructors, message, politeness, setPoliteness)): Since Qt 6.8 a QAccessibleAnnouncementEvent, used with QAccessible::updateAccessibility, asks assistive technologies to announce a message; it can be created for an interface or a QObject, and its politeness defaults to Polite and can be set (Polite or Assertive).
+- Method: API reference.
+- Limitations / opposing findings: The page does not define how each politeness is voiced or which platforms forward the event; Windows behaviour through UI Automation is not verified here (MG-540).
+- Provenance / licence: The Qt Company documentation paraphrased; nothing copied.
+- Design hypothesis: Announcing save failures and provider problems assertively, and approval counts politely, on the status bar lets a screen-reader user notice them from any panel without losing their place.
+- Alternatives: Modal message boxes (steal focus); only changing a label (no event); NameChanged events (pre-6.8 fallback, kept).
+- Test: tests/gui/test_accessible_alerts.cpp
+- Decision: MG-537: AlertCenter posts each alert as status bar text and, while a client is active, as an announcement on the status bar (assertive for save, provider and network errors; polite for recovery and approval counts); repeats are suppressed; focus never moves.
+- Informs: MG-537
+
+**S715** Microsoft (2020). *Keyboard (Windows UX guidelines for Win32 apps)*. Microsoft Learn, Win32 UX guide (written for Windows 7). No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/inter-keyboard>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-538 research).).
+
+- Claim (Design concepts: Shortcut keys; Guidelines: Shortcut keys (Document all shortcut keys); Choosing shortcut keys): Shortcut keys are meant to be memorized and are documented only in menus, tooltips and Help; all shortcut keys should be documented in menu bar items, toolbar tooltips and a single Help article listing them; programs with many shortcut keys should let people customize them; F1 displays Help and Shift+F1 context-sensitive Help; shortcut keys are not localized while access keys are.
+- Method: Platform design guideline (Windows 7 era; the page says much of it still applies in principle).
+- Limitations / opposing findings: Written for Windows 7 and not updated for current Windows design; it speaks of keys, not of how their names are translated for display, which this feature takes from Qt (S493).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: One live, searchable reference opened with F1 plus the current key in each command's tooltip lets people find and keep track of keys, including after they customize them.
+- Alternatives: Only the repository's keyboard.md (outside the program); a static printed sheet (goes stale after remapping).
+- Test: tests/gui/test_shortcut_help.cpp
+- Decision: MG-538: Help > Keyboard reference (F1) lists the live key map in native, translated key names plus the piano-roll and focus keys, with word search; command tooltips name the current key and follow remapping.
+- Informs: MG-538
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4751,6 +4823,78 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-365/MG-366: candidates are rebased (same patch by stable ids, every ingestion check rerun, stored as a new candidate on the current version) when no write, id, read, lock, constraint, plan or track conflict exists; otherwise staged for review with all reasons; after every manual gesture the pending candidates are re-evaluated this way.
 - Informs: MG-365, MG-366
 
+**S740** Anthropic (2026 (living documentation)). *Claude API errors (HTTP errors; Retries)*. Claude Platform documentation (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/api/errors>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-372 research))
+
+- Claim (HTTP errors; Retries): The API lists 400 (also used when a self-set spend limit is reached), 401, 402 billing, 403, 404, 413, 429 rate limit (a tier spend-cap 429 has no retry-after and keeps failing until access resumes), 500 api_error (retry only when x-should-retry is not false), 504 timeout_error and 529 overloaded; the official SDK retries connection errors, timeouts, 408, 409, 429 and >= 500 up to two times by default, following retry-after or 0.5-8 s exponential backoff, and does not retry an error inside a stream.
+- Method: Official API reference (behaviour description).
+- Limitations / opposing findings: Describes Anthropic's service and SDK defaults at the access date; billing of failed or timed-out requests is not stated, so MidiGenesis treats anything possibly sent as possibly billed. Local OpenAI-compatible servers may differ.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping the SDK's bound of three attempts for clearly transient server errors while pausing 429/spend/529 and asking the person about timeouts avoids hidden duplicate charges and limit evasion without losing resilience to brief server faults.
+- Alternatives: Adopt the SDK default retry set including 429 and timeouts (rejected: repeats possibly billed or limit-bound requests without consent); never retry anything (rejected: brief 5xx faults would need manual work every time).
+- Test: tests/core_standalone/retry_policy_check.cpp classification matrix; tests/core_standalone/retry_policy_scenario.h (503/500/429/529/spend/timeout runs).
+- Decision: MG-372: 500/502/503 (unless x-should-retry false) and 408 are transient with at most three attempts per chain; 429, spend limits and 529 pause (MG-493); client timeouts, 504 and cut streams are ambiguous and need the person's explicit retry.
+- Informs: MG-372
+
+**S741** R. Fielding, M. Nottingham, J. Reschke (IETF) (2022). *RFC 9110 HTTP Semantics, section 9.2.2 Idempotent Methods*. IETF RFC 9110 (Internet Standard; DOI 10.17487/RFC9110 is registered under S084). No DOI; <https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods>. Accessed 2026-12-01; verification: official page (Read-only page fetch of the RFC text on 2026-12-01 (MG-372 research))
+
+- Claim (Section 9.2.2 Idempotent Methods): A client should not automatically retry a request with a non-idempotent method unless it knows the request semantics are actually idempotent or can detect that the original request was never applied; proxies must not automatically retry non-idempotent requests, and a client should not automatically retry a failed automatic retry.
+- Method: Standards-track specification.
+- Limitations / opposing findings: Protocol-level guidance; a provider's billing and processing of a POST after a timeout is not defined by HTTP.
+- Provenance / licence: IETF Trust text paraphrased; nothing copied.
+- Design hypothesis: A model request is a non-idempotent POST that may have been processed; treating every outcome that is not provably unsent or explicitly refused by the server as ambiguous prevents duplicate charges.
+- Alternatives: Treat timeouts as safe to retry (rejected: the original may have been applied and billed).
+- Test: tests/core_standalone/retry_policy_scenario.h: a timeout after the dispatch mark sends once and creates a pending decision; a billable retry needs an acknowledgement.
+- Decision: MG-372: only failures proven unsent (host name lookup failed) or explicitly unprocessed by the server (408, 5xx answers) are retried automatically; everything else after dispatch goes to the person.
+- Informs: MG-372
+
+**S742** Marc Brooker (Amazon Web Services) (2019). *Timeouts, retries, and backoff with jitter (Amazon Builders' Library)*. Amazon Builders' Library (builder.aws.com). No DOI; <https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-372 research); the old aws.amazon.com URL redirects here)
+
+- Claim (Retries and backoff; Jitter (sections on retry amplification and idempotency)): Retries are selfish: under overload they add load and delay recovery; when every layer of a stack retries, attempts multiply (five layers with three tries each can multiply load 243 times), so retrying at a single point and capping attempts is recommended; APIs with side effects are only safe to retry when idempotent.
+- Method: Practitioner engineering article from a large-scale service operator.
+- Limitations / opposing findings: Server-side distributed-systems context; the 243x figure is an illustration, not a measurement of MidiGenesis.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: Retrying only at the durable policy layer, with a per-chain cap and the shared budget, keeps the number of requests visible and bounded.
+- Alternatives: Token bucket or circuit breaker per provider (deferred: the per-chain cap plus budget already bound spend).
+- Test: tests/core_standalone/retry_policy_scenario.h: persistent 500 makes exactly three sends; explicit retries stop at the hard maximum of six.
+- Decision: MG-372: one retry point (the durable policy), automatic maximum three attempts, hard maximum six, every attempt reserved and recorded before sending.
+- Informs: MG-372
+
+**S743** SQLite Consortium / D. Richard Hipp (sqlite.org) (2026 (living documentation)). *File Locking And Concurrency In SQLite Version 3*. sqlite.org. No DOI; <https://www.sqlite.org/lockingv3.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-373 research))
+
+- Claim (Sections 3.0 Locking and 5.0 Writing to a database file): Only one connection can hold the RESERVED lock (the intent to write) at a time while readers continue; before changes reach the file the writer needs the PENDING and then the EXCLUSIVE lock, which excludes every other lock until commit; a second writer gets SQLITE_BUSY.
+- Method: Official engine documentation (behaviour description).
+- Limitations / opposing findings: Describes the rollback-journal mode; WAL mode locking is documented separately (readers and one writer proceed concurrently, still one writer at a time). Says nothing about application-level ordering.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Letting workers only compute and recording every result from one writer after they joined, in plan order, avoids writer contention and makes the stored order independent of thread scheduling.
+- Alternatives: Each worker commits its own candidate (rejected: busy contention and an order that depends on timing).
+- Test: tests/core_standalone/parallel_roles_check.cpp checkMergeAndDeterminism (30 runs over 1/2/8 workers, equal digests, plan-order reports).
+- Decision: MG-373: parallel workers never write; the calling thread is the single writer that stores candidates and the merged draft in plan order after join.
+- Informs: MG-373
+
+**S744** Martin Fowler (2005). *Event Sourcing*. martinfowler.com (Further Enterprise Application Architecture development). No DOI; <https://martinfowler.com/eaaDev/EventSourcing.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-374 research))
+
+- Claim (How it Works; External Updates; External Queries): Event sourcing captures every change to application state as an event stored in sequence, so the state can be rebuilt by replaying the events (complete rebuild, temporal query, replay); replay must not resend messages to external systems, and answers of external queries must be recorded because they may differ on replay.
+- Method: Practitioner pattern description.
+- Limitations / opposing findings: A pattern essay, not a measured study; MidiGenesis applies it to one loop's records, not to the whole workspace.
+- Provenance / licence: Essay paraphrased; nothing copied.
+- Design hypothesis: Persisting every evaluated critique round with its exact transaction and replaying the kept transactions on the base lets an interrupted loop continue exactly where it stopped, without re-running provider work or storing a candidate twice.
+- Alternatives: Keep the loop in memory and save only the final proposal (rejected: a crash loses the rounds); store full snapshots per round only (rejected: no verified replay of what changed).
+- Test: tests/core_standalone/durable_critique_check.cpp checkInterruptedEqualsUninterrupted and checkNoDuplicateAfterCrash.
+- Decision: MG-374: critique.round / critique.stopped events with the MG-202 transaction as a patch blob; resume replays kept transactions (verified against the recorded revision) and continues at the first round without a record.
+- Informs: MG-374
+
+**S745** Anthropic (engineering blog) (2025). *Writing effective tools for agents - with agents*. anthropic.com engineering. No DOI; <https://www.anthropic.com/engineering/writing-tools-for-agents>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-375 research))
+
+- Claim (How to write tools: Running an evaluation; Principles: Choosing the right tools for agents; Optimizing tool responses for token efficiency): Tools should be evaluated programmatically on realistic multi-step tasks with verifiable outcomes, tracking accuracy, runtime, number of tool calls, token consumption and tool errors; too many or overlapping tools can distract agents, so fewer consolidated tools and token-efficient responses are recommended.
+- Method: Practitioner guidance from a model provider (engineering article).
+- Limitations / opposing findings: Vendor guidance without published experimental data for music tasks; MidiGenesis measures only scripted mocks here, so no claim about real model accuracy follows.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: A harness that runs the same full-song study as plan-only and curated tool-use variants and reports symbolic metrics, repair turns, calls, tool calls, tokens and cost makes the benefit of tool use measurable before it is assumed.
+- Alternatives: Enable tools by default (rejected: unmeasured token cost and selection risk); offer the full registry (rejected: owner amendment caps a role at 20 curated tools).
+- Test: tests/core_standalone/full_song_check.cpp checkMockVariants (plan-only vs tool-use comparison).
+- Decision: MG-375: offer only the three read-only evaluation tools in the tool-use variant and compare it with plan-only on the same study; with mocks the comparison validates the harness only; a real run awaits an approved budget.
+- Informs: MG-375
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -4791,6 +4935,10 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
+| MG-372 | S740, S741, S742 |
+| MG-373 | S743 |
+| MG-374 | S744 |
+| MG-375 | S745 |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |
@@ -4896,6 +5044,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-532 | S391, S427 |
 | MG-533 | S692, S389, S395 |
 | MG-534 | S693, S694, S428, S424 |
+| MG-530 | S710, S711 |
+| MG-535 | S712 |
+| MG-536 | S713 |
+| MG-537 | S714 |
+| MG-538 | S715 |
 
 ## Excluded candidates (not counted)
 

@@ -1,0 +1,267 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/build/windows-msvc
+      Start 465: ux.capability_map
+      Start 466: ux.capability_map_negative
+      Start 456: research.round3_negative
+      Start 644: core.pianoroll_stress
+      Start 470: ux.wireframes_negative
+      Start 474: ux.trust_language_negative
+      Start 468: ux.glossary_negative
+      Start 435: ux.task_analysis_negative
+      Start 355: test_layered_roll_gate
+      Start 348: test_layered_roll_accel
+      Start 351: test_layered_roll_clipboard
+      Start 352: test_layered_roll_create
+      Start 353: test_layered_roll_drums
+      Start 354: test_layered_roll_focus
+      Start 361: test_layered_roll_overlap
+      Start 349: test_layered_roll_accessibility
+ 1/83 Test #348: test_layered_roll_accel .................   Passed    1.03 sec
+ 2/83 Test #351: test_layered_roll_clipboard .............   Passed    1.00 sec
+ 3/83 Test #352: test_layered_roll_create ................   Passed    0.89 sec
+ 4/83 Test #353: test_layered_roll_drums .................   Passed    0.45 sec
+ 5/83 Test #354: test_layered_roll_focus .................   Passed    0.34 sec
+ 6/83 Test #361: test_layered_roll_overlap ...............   Passed    0.23 sec
+      Start 646: core.pianoroll_accessible_notes
+      Start 362: test_layered_roll_playhead
+      Start 641: core.pianoroll_proposal
+      Start 628: core.pianoroll_keyboard
+      Start 363: test_layered_roll_proposal
+      Start 475: ux.usability_baseline_negative
+ 7/83 Test #465: ux.capability_map .......................***Failed  Required regular expression not found. Regex=[capability map: [0-9]+ mapped, [0-9]+ extracted, 0 orphans, 0 stale, 0 defects
+]  2.19 sec
+ERROR stale menuTextSize: mapped but not found in src/gui
+ERROR stale actionTextSizeFollowSystem: mapped but not found in src/gui
+ERROR stale actionTextSize100: mapped but not found in src/gui
+ERROR stale actionTextSize125: mapped but not found in src/gui
+ERROR stale actionTextSize150: mapped but not found in src/gui
+ERROR stale actionTextSize175: mapped but not found in src/gui
+ERROR stale actionTextSize200: mapped but not found in src/gui
+ERROR stale actionTextSize225: mapped but not found in src/gui
+ERROR stale wizardPrompt: mapped but not found in src/gui
+MG-302 cross-check: 69 inventory names checked from inventory.json
+capability map: 534 mapped, 512 extracted, 0 orphans, 9 stale, 9 defects
+
+ 8/83 Test #349: test_layered_roll_accessibility .........   Passed    0.99 sec
+ 9/83 Test #362: test_layered_roll_playhead ..............   Passed    0.69 sec
+      Start 364: test_layered_roll_raster
+      Start 626: core.pianoroll_multiedit
+      Start 356: test_layered_roll_guides
+10/83 Test #646: core.pianoroll_accessible_notes .........   Passed    1.11 sec
+11/83 Test #628: core.pianoroll_keyboard .................   Passed    0.70 sec
+12/83 Test #363: test_layered_roll_proposal ..............   Passed    0.44 sec
+13/83 Test #364: test_layered_roll_raster ................   Passed    0.31 sec
+      Start 365: test_layered_roll_selection
+      Start 627: core.pianoroll_overlap
+      Start 629: core.pianoroll_keyboard_oracle
+      Start 630: core.pianoroll_snap
+14/83 Test #356: test_layered_roll_guides ................   Passed    0.62 sec
+15/83 Test #365: test_layered_roll_selection .............   Passed    0.51 sec
+16/83 Test #355: test_layered_roll_gate ..................   Passed    2.94 sec
+      Start 477: research.review_gate_negative
+      Start 638: core.pianoroll_guides
+      Start 620: core.pianoroll_layers
+17/83 Test #435: ux.task_analysis_negative ...............   Passed    3.62 sec
+18/83 Test #641: core.pianoroll_proposal .................   Passed    2.05 sec
+19/83 Test #627: core.pianoroll_overlap ..................   Passed    1.07 sec
+20/83 Test #475: ux.usability_baseline_negative ..........   Passed    1.55 sec
+21/83 Test #626: core.pianoroll_multiedit ................   Passed    1.40 sec
+22/83 Test #629: core.pianoroll_keyboard_oracle ..........   Passed    1.03 sec
+      Start 357: test_layered_roll_keyboard
+      Start 366: test_layered_roll_snap
+      Start 404: ux.inventory_negative
+      Start 632: core.pianoroll_selection
+      Start 358: test_layered_roll_move
+      Start 367: test_layered_roll_stress
+23/83 Test #630: core.pianoroll_snap .....................   Passed    1.35 sec
+24/83 Test #477: research.review_gate_negative ...........   Passed    1.18 sec
+25/83 Test #638: core.pianoroll_guides ...................   Passed    1.13 sec
+26/83 Test #357: test_layered_roll_keyboard ..............   Passed    0.50 sec
+27/83 Test #366: test_layered_roll_snap ..................   Passed    0.42 sec
+28/83 Test #358: test_layered_roll_move ..................   Passed    0.15 sec
+      Start 467: ux.glossary
+      Start 635: core.pianoroll_clipboard
+      Start 619: core.pianoroll_viewport
+      Start 636: core.pianoroll_velocity
+      Start 618: core.pianoroll_scene
+      Start 637: core.pianoroll_expression
+29/83 Test #620: core.pianoroll_layers ...................   Passed    1.86 sec
+30/83 Test #404: ux.inventory_negative ...................   Passed    1.41 sec
+31/83 Test #367: test_layered_roll_stress ................   Passed    1.11 sec
+      Start 634: core.pianoroll_move
+      Start 631: core.pianoroll_navigation
+      Start 359: test_layered_roll_multiedit
+32/83 Test #632: core.pianoroll_selection ................   Passed    1.57 sec
+33/83 Test #467: ux.glossary .............................***Failed  Required regular expression not found. Regex=[glossary: 17/17 terms, [0-9]+ workflows, [0-9]+ files scanned, 0 defects
+]  1.36 sec
+ERROR label capability-map.md:82: avoided word 'composition' in label "File > New composition (wizard) > Prompt" (use 'Song')
+glossary: 17/17 terms, 6 workflows, 10 files scanned, 1 defects
+
+34/83 Test #635: core.pianoroll_clipboard ................   Passed    1.21 sec
+35/83 Test #619: core.pianoroll_viewport .................   Passed    1.01 sec
+36/83 Test #636: core.pianoroll_velocity .................   Passed    0.73 sec
+37/83 Test #618: core.pianoroll_scene ....................   Passed    0.61 sec
+      Start 452: research.round3_mg305
+      Start 622: core.pianoroll_palette_oracle
+      Start 469: ux.wireframes
+      Start 434: ux.task_analysis
+      Start 473: ux.trust_language
+      Start 453: research.round3_mg306
+38/83 Test #474: ux.trust_language_negative ..............   Passed    5.60 sec
+39/83 Test #631: core.pianoroll_navigation ...............   Passed    0.21 sec
+40/83 Test #637: core.pianoroll_expression ...............   Passed    0.43 sec
+41/83 Test #634: core.pianoroll_move .....................   Passed    0.28 sec
+      Start 455: research.round3_mg308
+      Start 633: core.pianoroll_create
+      Start 454: research.round3_mg307
+      Start 451: research.round3_mg304
+42/83 Test #359: test_layered_roll_multiedit .............   Passed    0.20 sec
+      Start 639: core.pianoroll_drums
+43/83 Test #633: core.pianoroll_create ...................   Passed    0.10 sec
+      Start 476: research.review_gate
+44/83 Test #452: research.round3_mg305 ...................   Passed    0.23 sec
+      Start 625: core.pianoroll_focus
+45/83 Test #434: ux.task_analysis ........................   Passed    0.28 sec
+      Start 360: test_layered_roll_navigation
+46/83 Test #455: research.round3_mg308 ...................   Passed    0.34 sec
+47/83 Test #453: research.round3_mg306 ...................   Passed    0.35 sec
+48/83 Test #473: ux.trust_language .......................   Passed    0.36 sec
+49/83 Test #639: core.pianoroll_drums ....................   Passed    0.24 sec
+50/83 Test #454: research.round3_mg307 ...................   Passed    0.28 sec
+51/83 Test #451: research.round3_mg304 ...................   Passed    0.27 sec
+      Start 624: core.pianoroll_ghosts
+      Start 640: core.pianoroll_drums_oracle
+      Start 643: core.pianoroll_backend
+      Start 642: core.pianoroll_playhead
+      Start 623: core.pianoroll_multitrack
+      Start 399: test_layered_roll_navigation_scale125
+52/83 Test #468: ux.glossary_negative ....................***Failed    6.23 sec
+....F.....F.....
+======================================================================
+FAIL: test_baseline_passes (__main__.GlossaryTests.test_baseline_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\tests\scripts\test_ux_glossary_check.py", line 50, in test_baseline_passes
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR label capability-map.md:82: avoided word 'composition' in label "File > New composition (wizard) > Prompt" (use 'Song')
+glossary: 17/17 terms, 6 workflows, 10 files scanned, 1 defects
+
+
+======================================================================
+FAIL: test_today_line_and_code_span_exempt (__main__.GlossaryTests.test_today_line_and_code_span_exempt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\tests\scripts\test_ux_glossary_check.py", line 93, in test_today_line_and_code_span_exempt
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR label capability-map.md:82: avoided word 'composition' in label "File > New composition (wizard) > Prompt" (use 'Song')
+glossary: 17/17 terms, 6 workflows, 10 files scanned, 1 defects
+
+
+----------------------------------------------------------------------
+Ran 16 tests in 5.576s
+
+FAILED (failures=2)
+
+53/83 Test #622: core.pianoroll_palette_oracle ...........   Passed    0.68 sec
+54/83 Test #476: research.review_gate ....................   Passed    0.50 sec
+55/83 Test #625: core.pianoroll_focus ....................   Passed    0.43 sec
+56/83 Test #469: ux.wireframes ...........................   Passed    0.67 sec
+57/83 Test #360: test_layered_roll_navigation ............   Passed    0.34 sec
+      Start 400: test_layered_roll_navigation_scale150
+      Start 401: test_layered_roll_navigation_scale200
+      Start 621: core.pianoroll_palette
+      Start 682: core.shell_presentation
+      Start 683: core.shell_switcher
+      Start 684: core.shell_simple
+58/83 Test #624: core.pianoroll_ghosts ...................   Passed    1.41 sec
+59/83 Test #640: core.pianoroll_drums_oracle .............   Passed    1.42 sec
+60/83 Test #643: core.pianoroll_backend ..................   Passed    1.38 sec
+61/83 Test #642: core.pianoroll_playhead .................   Passed    1.28 sec
+62/83 Test #399: test_layered_roll_navigation_scale125 ...   Passed    1.21 sec
+63/83 Test #400: test_layered_roll_navigation_scale150 ...   Passed    1.20 sec
+64/83 Test #401: test_layered_roll_navigation_scale200 ...   Passed    1.20 sec
+      Start 685: core.shell_layout
+      Start 686: core.shell_transport
+65/83 Test #621: core.pianoroll_palette ..................   Passed    1.47 sec
+66/83 Test #623: core.pianoroll_multitrack ...............   Passed    1.52 sec
+67/83 Test #470: ux.wireframes_negative ..................   Passed    7.74 sec
+68/83 Test #682: core.shell_presentation .................   Passed    1.38 sec
+69/83 Test #683: core.shell_switcher .....................   Passed    0.84 sec
+70/83 Test #685: core.shell_layout .......................   Passed    0.12 sec
+71/83 Test #686: core.shell_transport ....................   Passed    0.06 sec
+72/83 Test #684: core.shell_simple .......................   Passed    0.46 sec
+73/83 Test #644: core.pianoroll_stress ...................   Passed   11.91 sec
+74/83 Test #466: ux.capability_map_negative ..............***Failed   21.66 sec
+...F.....F..........
+======================================================================
+FAIL: test_baseline_passes (__main__.CapabilityMapTests.test_baseline_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\tests\scripts\test_ux_capability_check.py", line 54, in test_baseline_passes
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR stale menuTextSize: mapped but not found in src/gui
+ERROR stale actionTextSizeFollowSystem: mapped but not found in src/gui
+ERROR stale actionTextSize100: mapped but not found in src/gui
+ERROR stale actionTextSize125: mapped but not found in src/gui
+ERROR stale actionTextSize150: mapped but not found in src/gui
+ERROR stale actionTextSize175: mapped but not found in src/gui
+ERROR stale actionTextSize200: mapped but not found in src/gui
+ERROR stale actionTextSize225: mapped but not found in src/gui
+ERROR stale wizardPrompt: mapped but not found in src/gui
+MG-302 cross-check: skipped (no inventory JSON under docs/round3/ux/)
+capability map: 534 mapped, 512 extracted, 0 orphans, 9 stale, 9 defects
+
+
+======================================================================
+FAIL: test_inventory_present_and_mapped (__main__.CapabilityMapTests.test_inventory_present_and_mapped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\tests\scripts\test_ux_capability_check.py", line 150, in test_inventory_present_and_mapped
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR stale menuTextSize: mapped but not found in src/gui
+ERROR stale actionTextSizeFollowSystem: mapped but not found in src/gui
+ERROR stale actionTextSize100: mapped but not found in src/gui
+ERROR stale actionTextSize125: mapped but not found in src/gui
+ERROR stale actionTextSize150: mapped but not found in src/gui
+ERROR stale actionTextSize175: mapped but not found in src/gui
+ERROR stale actionTextSize200: mapped but not found in src/gui
+ERROR stale actionTextSize225: mapped but not found in src/gui
+ERROR stale wizardPrompt: mapped but not found in src/gui
+MG-302 cross-check: 2 inventory names checked from baseline-inventory.json
+capability map: 534 mapped, 512 extracted, 0 orphans, 9 stale, 9 defects
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 21.355s
+
+FAILED (failures=2)
+
+75/83 Test #456: research.round3_negative ................   Passed   34.69 sec
+      Start 406: ux.usability_baseline
+76/83 Test #406: ux.usability_baseline ...................   Passed   46.51 sec
+      Start 405: ux.inventory_drift
+77/83 Test #405: ux.inventory_drift ......................   Passed    2.84 sec
+      Start 339: test_focus_traversal
+78/83 Test #339: test_focus_traversal ....................   Passed    2.72 sec
+      Start 347: test_keyboard_action_map
+79/83 Test #347: test_keyboard_action_map ................***Failed    9.44 sec
+
+      Start 327: test_accessible_naming
+80/83 Test #327: test_accessible_naming ..................   Passed    2.81 sec
+      Start 350: test_layered_roll_audition_bridge
+81/83 Test #350: test_layered_roll_audition_bridge .......   Passed    1.56 sec
+      Start 383: test_shell_presentation
+82/83 Test #383: test_shell_presentation .................   Passed    0.53 sec
+      Start 407: ux.studio2_first_song
+83/83 Test #407: ux.studio2_first_song ...................   Passed    9.89 sec
+
+94% tests passed, 5 tests failed out of 83
+
+Total Test time (real) = 111.33 sec
+
+The following tests FAILED:
+	347 - test_keyboard_action_map (Failed)
+	465 - ux.capability_map (Failed)
+	466 - ux.capability_map_negative (Failed)
+	467 - ux.glossary (Failed)
+	468 - ux.glossary_negative (Failed)
+Errors while running CTest

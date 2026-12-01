@@ -18,6 +18,8 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
     view_->setEditSink(this);
     connect(view_, &LayeredRollWidget::scopeConfirmationRequested, this, &LayeredRollEditor::confirmScope);
     connect(doc_, &StudioDocument::changed, this, &LayeredRollEditor::refresh);
+    // MG-530: Alt+Up/Down in the roll make another track active; the layer model follows (scope and layers refresh).
+    connect(view_, &LayeredRollWidget::activeTrackChanged, this, [this](StableId id) { (void)setActiveTrack(id); });
     refresh();
 }
 

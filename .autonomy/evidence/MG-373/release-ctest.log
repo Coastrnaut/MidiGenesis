@@ -1,0 +1,13 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a92e01ab83dc5c509/build/windows-msvc
+    Start 42: core.parallel_roles_standalone
+    Start  4: core.orchestration_tasks
+    Start 94: core.result_ingestion
+    Start 95: core.candidate_store
+1/4 Test  #4: core.orchestration_tasks .........   Passed    0.52 sec
+2/4 Test #94: core.result_ingestion ............   Passed    0.38 sec
+3/4 Test #95: core.candidate_store .............   Passed    0.31 sec
+4/4 Test #42: core.parallel_roles_standalone ...   Passed    3.11 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   3.31 sec

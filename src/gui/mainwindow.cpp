@@ -1,5 +1,9 @@
 #include "mainwindow.h"
 #include "command_palette.h"
+#include "text_scale.h"
+#include "motion_prefs.h"
+#include "accessible_alerts.h"
+#include "shortcut_help.h"
 
 #include "midigenesis/export/production_midi.h"
 #include "theme_palette.h"
@@ -104,6 +108,13 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     }
     // ---- end MG-327 ----
     if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
+    // MG-536: reduced motion (stored choice, else the Windows animation setting) and playhead following, applied
+    // after the shell and its views exist.
+    {
+        const MotionPreferences prefs(settingsPath());
+        applyReducedMotion(prefs.reduceMotion());
+        applyFollowPlayhead(prefs.followPlayhead());
+    }
 }
 
 MainWindow::~MainWindow() {
@@ -470,6 +481,18 @@ void MainWindow::build() {
     saveBadge_->setObjectName("saveBadge");
     saveBadge_->setFocusPolicy(Qt::TabFocus);
     statusBar()->addPermanentWidget(saveBadge_);
+    mirrorStatusMessage(statusBar());  // MG-535: a notice longer than the bar stays available in full
+    // MG-537: alerts as status text and announcements on the status bar; never focus, never a window.
+    alerts_ = new AlertCenter(statusBar(), [this](const QString& t) { statusBar()->showMessage(t); }, this);
+    connect(doc_, &StudioDocument::saveStateChanged, alerts_, [this] { alerts_->onSaveBadge(doc_->saveBadge()); });
+    if (session_) {  // the window owns the service; it outlives a recreated panel (MG-330)
+        ComposerSessionService* svc = session_->service();
+        connect(svc, &ComposerSessionService::updated, alerts_, [this, svc] {
+            int awaiting = 0;
+            for (const auto& row : svc->proposalRows()) awaiting += row.approvable ? 1 : 0;
+            alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting);
+        });
+    }
     connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
     // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
@@ -696,6 +719,14 @@ void MainWindow::buildMenus() {
     act(view, tr("&High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); });
     auto* rm = act(view, tr("Reduce &motion"), "actionReducedMotion", QKeySequence(), [this] { setReducedMotion(!reducedMotion_); });
     rm->setCheckable(true);
+    // MG-536: playhead following is a separate, stored choice (paging is a jump, not an animation).
+    auto* fp = act(view, tr("&Follow playhead"), "actionFollowPlayhead", QKeySequence(), [this] { setFollowPlayhead(!followPlayhead_); });
+    fp->setCheckable(true);
+    fp->setChecked(true);
+    // MG-535: text size follows Windows (default) or a per-user studio choice; applied before the window is shown.
+    textScale_ = new TextScaleController(settingsPath(), this);
+    textScale_->load();
+    view->addMenu(textScale_->buildMenu(view));
     act(view, tr("&Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
         if (auto* d = findChild<QDockWidget*>("instrumentPreviewDock")) { d->show(); d->raise(); }
     });
@@ -731,6 +762,15 @@ void MainWindow::buildMenus() {
     act(panels, tr("&Jobs"), "actionShowJobs", QKeySequence(), [this] { showPanel("dockJobs"); });
     act(panels, tr("&Library"), "actionShowLibrary", QKeySequence(), [this] { showPanel("dockLibrary"); });
     auto* help = menuBar()->addMenu(tr("&Help"));
+    // MG-538: searchable keyboard reference from the live key map (F1, the Windows help key); non-modal.
+    act(help, tr("&Keyboard reference"), "actionKeyboardReference", QKeySequence(Qt::Key_F1), [this] {
+        if (!keyRef_) keyRef_ = new KeyboardReferenceDialog(keymap_, this);
+        keyRef_->refresh();
+        keyRef_->show();
+        keyRef_->raise();
+        keyRef_->activateWindow();
+        keyRef_->search()->setFocus(Qt::ShortcutFocusReason);
+    });
     act(help, tr("&About"), "actionAbout", QKeySequence(), [this] {
         QMessageBox::about(this, tr("About MidiGenesis"), tr("MidiGenesis %1 — local-first algorithmic MIDI composition. MIT licensed.").arg(MIDIGENESIS_VERSION));
     });
@@ -749,7 +789,9 @@ void MainWindow::buildMenus() {
         std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
         keymap_->save(*s);
         s->sync();
+        applyShortcutHints(*keymap_);  // MG-538: tooltips name the current key
     });
+    applyShortcutHints(*keymap_);  // MG-538
 }
 
 bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab; Qt's chain order as fallback
@@ -815,7 +857,7 @@ bool MainWindow::restoreLayout() {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     bool ok = restoreGeometry(s->value("window/geometry").toByteArray()) && restoreState(s->value("window/state").toByteArray());
     applyTheme(s->value("ui/theme", "light").toString());
-    setReducedMotion(s->value("ui/reducedMotion", false).toBool());
+    applyReducedMotion(s->value("ui/reducedMotion", MotionPreferences(settingsPath()).reduceMotion()).toBool());
     return ok;
 }
 
@@ -829,12 +871,25 @@ void MainWindow::applyTheme(const QString& name) {
 }
 
 void MainWindow::setReducedMotion(bool on) {
+    MotionPreferences(settingsPath()).setReduceMotion(on);  // MG-536: stored at once, not only by Save layout
+    applyReducedMotion(on);
+}
+
+void MainWindow::applyReducedMotion(bool on) {
     reducedMotion_ = on;
-    QApplication::setEffectEnabled(Qt::UI_AnimateMenu, !on);
-    QApplication::setEffectEnabled(Qt::UI_AnimateCombo, !on);
-    QApplication::setEffectEnabled(Qt::UI_AnimateTooltip, !on);
-    setAnimated(!on);
+    applyMotion(this, on);  // MG-536: all 6 widget effects and dock animation
     if (auto* a = findChild<QAction*>("actionReducedMotion")) a->setChecked(on);
+}
+
+void MainWindow::setFollowPlayhead(bool on) {
+    MotionPreferences(settingsPath()).setFollowPlayhead(on);
+    applyFollowPlayhead(on);
+}
+
+void MainWindow::applyFollowPlayhead(bool on) {
+    followPlayhead_ = on;
+    applyFollow(this, shell_ ? &shell_->playhead() : nullptr, on);
+    if (auto* a = findChild<QAction*>("actionFollowPlayhead")) a->setChecked(on);
 }
 
 bool MainWindow::checkRecovery() {

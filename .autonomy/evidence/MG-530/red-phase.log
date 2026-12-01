@@ -1,0 +1,300 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/CMakeLists.txt
+  1>Automatic MOC and UIC for target mg_core
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/src/CMakeLists.txt
+  json.cpp
+  project.cpp
+  random.cpp
+  score.cpp
+  time.cpp
+  transport.cpp
+  validate.cpp
+  live.cpp
+  output_schedule.cpp
+  recording.cpp
+  smf.cpp
+  scales_chords.cpp
+  voice_counterpoint_instruments.cpp
+  accompaniment_textures.cpp
+  algorithmic_form.cpp
+  arpeggio_extensions.cpp
+  arrangement_templates.cpp
+  bass_interaction.cpp
+  canonic_forms.cpp
+  catalog.cpp
+  Generating Code...
+  Compiling...
+  catalog_integration.cpp
+  counterpoint_expansion.cpp
+  discovery_lab.cpp
+  dynamical_systems.cpp
+  expression_generation.cpp
+  genre_profiles.cpp
+  graph_composition.cpp
+  groove_algorithms.cpp
+  harmonic_progressions.cpp
+  instrument_idioms.cpp
+  integer_sequences.cpp
+  math_engines.cpp
+  melodic_expectation.cpp
+  melody.cpp
+  melody_search.cpp
+  minimalism_phase.cpp
+  motif_transforms.cpp
+  narrative_energy.cpp
+  orchestration_textures.cpp
+  percussion_composition.cpp
+  Generating Code...
+  Compiling...
+  phrase_architecture.cpp
+  pipeline.cpp
+  reaction_automata.cpp
+  rhythm_arrangement.cpp
+  rhythm_grammar.cpp
+  semantic_diversity.cpp
+  song.cpp
+  spectral_mappings.cpp
+  stochastic_phrases.cpp
+  strategy_browser.cpp
+  tonal_motion.cpp
+  transition_generation.cpp
+  voice_leading.cpp
+  ai.cpp
+  audit.cpp
+  budget.cpp
+  consent_policy.cpp
+  context_scope.cpp
+  failover_policy.cpp
+  keyfile.cpp
+  Generating Code...
+  Compiling...
+  privacy.cpp
+  provider.cpp
+  provider_profile.cpp
+  resilience.cpp
+  response_isolation.cpp
+  smoke_evidence.cpp
+  stream.cpp
+  structured.cpp
+  toolloop.cpp
+  analysis.cpp
+  blind_listening.cpp
+  calibration.cpp
+  diversity.cpp
+  evaluation_view.cpp
+  human_study.cpp
+  listening.cpp
+  localization.cpp
+  metric_audio.cpp
+  metric_catalog.cpp
+  metric_development.cpp
+  Generating Code...
+  Compiling...
+  metric_expressive.cpp
+  metric_form.cpp
+  metric_groove.cpp
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_validity.cpp
+  metric_voice.cpp
+  paired_stats.cpp
+  preference.cpp
+  ranking.cpp
+  structure_adherence.cpp
+  campaign.cpp
+  comparative_benchmark.cpp
+  critic_guided.cpp
+  Generating Code...
+  Compiling...
+  crossover_catalog.cpp
+  diversity_search.cpp
+  evolution.cpp
+  lab.cpp
+  local_refinement.cpp
+  mutation_catalog.cpp
+  staged_campaign.cpp
+  audio.cpp
+  export_assistant.cpp
+  fluidsynth.cpp
+  instrument_browser.cpp
+  instrument_source.cpp
+  meters.cpp
+  mixer.cpp
+  package.cpp
+  production_midi.cpp
+  streaming.cpp
+  visual.cpp
+  visual_feed.cpp
+  arrangement.cpp
+  Generating Code...
+  Compiling...
+  ast_json.cpp
+  compiler.cpp
+  coverage.cpp
+  decompiler.cpp
+  diagnostic.cpp
+  editor.cpp
+  examples.cpp
+  exit_codes.cpp
+  format.cpp
+  lexer.cpp
+  motif.cpp
+  notation.cpp
+  parser.cpp
+  patch.cpp
+  preview.cpp
+  robustness.cpp
+  semantic.cpp
+  timeline.cpp
+  transaction.cpp
+  bass_specialist.cpp
+  Generating Code...
+  Compiling...
+  candidate_store.cpp
+  conflict_resolution.cpp
+  context_compression.cpp
+  coordinator.cpp
+  counterpoint_specialist.cpp
+  critique_iteration.cpp
+  dependency_invalidation.cpp
+  edit_sync.cpp
+  expression_specialist.cpp
+  form_specialist.cpp
+  genre_specialist.cpp
+  harmony_specialist.cpp
+  independent_critic.cpp
+  lead_composer.cpp
+  melody_specialist.cpp
+  orchestrator.cpp
+  percussion_specialist.cpp
+  result_ingestion.cpp
+  revision_specialist.cpp
+  rhythm_specialist.cpp
+  Generating Code...
+  Compiling...
+  role.cpp
+  role_context.cpp
+  role_tools.cpp
+  routing.cpp
+  session_service.cpp
+  specialist_util.cpp
+  state.cpp
+  task_assignment.cpp
+  task_dag.cpp
+  task_lifecycle.cpp
+  theorist.cpp
+  transition_specialist.cpp
+  workbench.cpp
+  autosave.cpp
+  blob_store.cpp
+  checkpoint_scheduler.cpp
+  commands.cpp
+  content_hash.cpp
+  document_bridge.cpp
+  durability.cpp
+  Generating Code...
+  Compiling...
+  envelope.cpp
+  health.cpp
+  ids.cpp
+  journal_maintenance.cpp
+  legacy_import.cpp
+  library_index.cpp
+  plan_bridge.cpp
+  provider_audit.cpp
+  provider_budget.cpp
+  provider_pause.cpp
+  read_model.cpp
+  request_journal.cpp
+  service.cpp
+  session_record.cpp
+  shutdown.cpp
+  startup_recovery.cpp
+  store.cpp
+  transcripts.cpp
+  utc_time.cpp
+  workbench_bridge.cpp
+  Generating Code...
+  Compiling...
+  writer_queue.cpp
+  backend_select.cpp
+  clipboard.cpp
+  drawlist.cpp
+  drums.cpp
+  expression.cpp
+  gesture.cpp
+  grid.cpp
+  guides.cpp
+  hittest.cpp
+  keyboard.cpp
+  layers.cpp
+  naming.cpp
+  palette.cpp
+  playhead.cpp
+  proposal.cpp
+  scene.cpp
+  select.cpp
+  snap.cpp
+  stress.cpp
+  Generating Code...
+  Compiling...
+  velocity.cpp
+  viewport.cpp
+  hierarchy.cpp
+  lanes.cpp
+  markers.cpp
+  range.cpp
+  render.cpp
+  selection.cpp
+  agent_overlay.cpp
+  energy_curve.cpp
+  harmony_lane.cpp
+  motif_lane.cpp
+  section_edit.cpp
+  template_alternative.cpp
+  templates.cpp
+  timeline_compare.cpp
+  track_ops.cpp
+  workspace_schema_data.cpp
+  design_tokens_embedded.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  region_locks.cpp
+  harmony.cpp
+  edit.cpp
+  render_cache.cpp
+  harmony.cpp
+  schema.cpp
+  schema.cpp
+  edit.cpp
+  navigation.cpp
+  render_cache.cpp
+  navigation.cpp
+  region_locks.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target pianoroll_accessible_notes_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a9264a184c0c48fa4/tests/CMakeLists.txt
+  pianoroll_accessible_notes_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+pianoroll_accessible_notes_check.obj : error LNK2019: unresolved external symbol "struct mg::roll::NoteWording __cdecl mg::roll::noteWording(class mg::roll::Scene const &,struct mg::Composition const *,unsigned __int64,class mg::TimeMap const *,bool)" (?noteWording@roll@mg@@YA?AUNoteWording@12@AEBVScene@12@PEBUComposition@2@_KPEBVTimeMap@2@_N@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\tests\pianoroll_accessible_notes_check.vcxproj]
+pianoroll_accessible_notes_check.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::roll::positionWords(__int64,class mg::TimeMap const *)" (?positionWords@roll@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_JPEBVTimeMap@2@@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\tests\pianoroll_accessible_notes_check.vcxproj]
+pianoroll_accessible_notes_check.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::roll::lengthWords(__int64,__int64,class mg::TimeMap const *)" (?lengthWords@roll@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_J0PEBVTimeMap@2@@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\tests\pianoroll_accessible_notes_check.vcxproj]
+pianoroll_accessible_notes_check.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::roll::describeNote(struct mg::roll::NoteItem const &,struct mg::roll::NoteWording const &,struct mg::roll::NoteStates const &)" (?describeNote@roll@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUNoteItem@12@AEBUNoteWording@12@AEBUNoteStates@12@@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\tests\pianoroll_accessible_notes_check.vcxproj]
+pianoroll_accessible_notes_check.obj : error LNK2019: unresolved external symbol "struct mg::roll::AccessibleNoteList __cdecl mg::roll::accessibleNotes(class mg::roll::Scene const &,struct mg::roll::LayerOrder const &,struct mg::roll::Viewport const &,struct mg::roll::EditScope const &,class std::vector<unsigned __int64,class std::allocator<unsigned __int64> > const &,unsigned __int64,unsigned __int64)" (?accessibleNotes@roll@mg@@YA?AUAccessibleNoteList@12@AEBVScene@12@AEBULayerOrder@12@AEBUViewport@12@AEBUEditScope@12@AEBV?$vector@_KV?$allocator@_K@std@@@std@@_K5@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\tests\pianoroll_accessible_notes_check.vcxproj]
+pianoroll_accessible_notes_check.obj : error LNK2019: unresolved external symbol "class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::roll::accessibleSummary(struct mg::roll::AccessibleNoteList const &,class std::basic_string_view<char,struct std::char_traits<char> >,unsigned __int64,class std::basic_string_view<char,struct std::char_traits<char> >)" (?accessibleSummary@roll@mg@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUAccessibleNoteList@12@V?$basic_string_view@DU?$char_traits@D@std@@@4@_K1@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\tests\pianoroll_accessible_notes_check.vcxproj]
+pianoroll_accessible_notes_check.obj : error LNK2019: unresolved external symbol "unsigned __int64 __cdecl mg::roll::nextEditableLayer(class mg::roll::Scene const &,struct mg::roll::LayerOrder const &,unsigned __int64,int)" (?nextEditableLayer@roll@mg@@YA_KAEBVScene@12@AEBULayerOrder@12@_KH@Z) referenced in function main [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\tests\pianoroll_accessible_notes_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\Release\pianoroll_accessible_notes_check.exe : fatal error LNK1120: 7 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a9264a184c0c48fa4\build\windows-msvc\tests\pianoroll_accessible_notes_check.vcxproj]
+exit 1
