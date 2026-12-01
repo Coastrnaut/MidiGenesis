@@ -14,6 +14,8 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/workspace/backup.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
 using namespace mg;
@@ -39,7 +41,38 @@ class TestStudioBackup : public QObject {
 private slots:
     void backupNowNamedAndStatus();
     void failureStaysVisible();
+    void restoreFromTheStudio();  // MG-349
 };
+
+// MG-349: the studio's restore command creates a new workspace folder from a verified backup; a damaged backup is refused
+// with nothing created; the open song is unchanged.
+void TestStudioBackup::restoreFromTheStudio() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    const QString ws = d.filePath("song");
+    MainWindow w(opts(d, ws));
+    QVERIFY(w.document()->attached());
+    QVERIFY(w.findChild<QAction*>("actionRestoreBackup"));
+    auto b = w.document()->backupNow(ws::BackupReason::Named, QStringLiteral("for restore"));
+    QVERIFY(b.ok());
+    const std::string before = w.document()->bridge()->head().revision.id.str();
+    const QString target = d.filePath("restored-song");
+    const QString msg = w.restoreBackup(QString::fromStdString(b.value().directory), target);
+    QVERIFY2(msg.startsWith("Restored"), qPrintable(msg));
+    QVERIFY(QFile::exists(target + "/" + ws::kDatabaseFileName));
+    QVERIFY(!msg.contains(QDir::toNativeSeparators(d.path())) && !msg.contains(d.path()));
+    // A damaged backup: refused, nothing created.
+    {
+        QFile f(QString::fromStdString(b.value().directory) + "/" + ws::kBackupDatabaseFile);
+        QVERIFY(f.open(QIODevice::Append));
+        f.write("x");
+    }
+    const QString refused = w.restoreBackup(QString::fromStdString(b.value().directory), d.filePath("second"));
+    QVERIFY2(refused.contains("ws.backup.hash"), qPrintable(refused));
+    QVERIFY(!QDir(d.filePath("second")).exists());
+    const std::string after = w.document()->bridge()->head().revision.id.str();
+    QVERIFY(after == before);
+}
 
 void TestStudioBackup::backupNowNamedAndStatus() {
     QTemporaryDir d;
