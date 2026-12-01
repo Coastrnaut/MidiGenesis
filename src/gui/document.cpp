@@ -662,7 +662,9 @@ void StudioDocument::onCheckpointTimer() {
     if (!r.ok() || (r.value() && hadError)) emit saveStateChanged();
 }
 
-Status StudioDocument::attachWorkspace(const QString& dir, const QString& title) { return attachImpl(dir, title, false); }
+Status StudioDocument::attachWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
+    return attachImpl(dir, title, false, observer);
+}
 
 std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source, const ws::MergeScope& scope, QString* error) {
     if (!ws_) {
@@ -814,8 +816,12 @@ QString StudioDocument::recoverySummary() const {
     return s;
 }
 
-Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool forceReadOnly) {
+Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer) {
     if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");
+    // MG-550: each phase is reported before it starts; a cancel request is honoured only before anything is written.
+    auto proceed = [&](ws::OpenPhase p) { return !observer || observer(p) || !ws::openPhaseCancellable(p); };
+    const Status cancelled = Status::fail("doc.open.cancelled", "opening the song workspace was cancelled; nothing was changed");
+    if (!proceed(ws::OpenPhase::Lock)) return cancelled;
     if (!QDir().mkpath(dir)) return Status::fail("ws.lock.dir", "the workspace folder cannot be created");
     const std::string d = QDir(dir).absolutePath().toStdString();
     auto link = std::make_unique<WorkspaceLink>();
@@ -826,6 +832,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         link->lock->release();
         link->lock.reset();
     }
+    if (!proceed(ws::OpenPhase::Database)) return cancelled;  // the link releases the lock
     ws::SqliteOptions opt;
     opt.readOnly = link->lock == nullptr;  // another instance holds the project: read-only second opener (MG-325)
     auto store = ws::SqliteWorkspaceStore::open((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), opt);
@@ -836,6 +843,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         svc = ws::WorkspaceService::create(*link->store, title.toStdString());
     if (!svc.ok()) return svc.error();
     link->service.emplace(std::move(svc).take());
+    if (!proceed(ws::OpenPhase::Head)) return cancelled;
     auto bridge = ws::DocumentBridge::attach(*link->service);
     if (!bridge.ok()) return bridge.error();
     link->bridge.emplace(std::move(bridge).take());
@@ -847,6 +855,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     if (!cps.ok()) return cps.error();
     link->checkpoints.emplace(std::move(cps).take());
     // MG-346: judge the previous session before this session writes its own start marker. Read-only, no provider.
+    if (!proceed(ws::OpenPhase::RecoveryScan)) return cancelled;
     scan_.reset();
     if (auto scan = ws::scanRecovery(*link->service, link->bridge->branch()); scan.ok()) {
         scan_ = std::make_shared<const ws::RecoveryScan>(std::move(scan).take());
@@ -861,17 +870,21 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
                 }
                 auto keep = scan_;
                 link.reset();  // nothing was written; the lock is released before the read-only open
-                auto st = attachImpl(dir, title, true);
+                auto st = attachImpl(dir, title, true, observer);
                 scan_ = keep;
                 return st;
             }
+            // Cancellable only here, before the recovery marks are written as one committed step.
+            if (!proceed(ws::OpenPhase::Recovery)) return cancelled;
             ws::RequestJournal journal(*link->store);
             auto rec = ws::recoverSession(*link->service, journal, link->bridge->branch());
             if (!rec.ok()) return rec.error();
             scan_ = std::make_shared<const ws::RecoveryScan>(std::move(rec).take());
         }
     }
+    (void)proceed(ws::OpenPhase::SessionStart);
     if (!link->bridge->readOnly()) (void)link->checkpoints->stage(clock_.elapsed());
+    (void)proceed(ws::OpenPhase::Services);
     // MG-344: journal maintenance on its own thread and connection (short busy timeout: a reset fold never holds the
     // writer lock waiting for readers). Only for a writable write-ahead-log workspace; failure to start is not fatal.
     if (!link->bridge->readOnly() && link->store->durability().cls == ws::DurabilityClass::Durable) {
@@ -903,6 +916,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         if (sched.ok()) link->backups.emplace(std::move(sched).take());
     }
     ws_ = std::move(link);
+    if (observer) (void)observer(ws::OpenPhase::Done);
     checkpointTimer_->start();
     if (ws_->journal) journalTimer_->start();
     path_.clear();

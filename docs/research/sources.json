@@ -10981,7 +10981,8 @@
       "test": "perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports",
       "decision": "MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).",
       "informs": [
-        "MG-542"
+        "MG-542",
+        "MG-550"
       ]
     },
     {
@@ -11108,7 +11109,8 @@
       "test": "perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report",
       "decision": "MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.",
       "informs": [
-        "MG-545"
+        "MG-545",
+        "MG-550"
       ]
     },
     {
@@ -14458,6 +14460,12 @@
       "sources": [
         "S421",
         "S819"
+      ]
+    },
+    "MG-550": {
+      "sources": [
+        "S756",
+        "S751"
       ]
     }
   },

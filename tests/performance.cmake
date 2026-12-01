@@ -126,6 +126,28 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
         set_tests_properties(perf.workspace_scale_smoke PROPERTIES PASS_REGULAR_EXPRESSION "workspace_scale smoke: OK" TIMEOUT 900
             RUN_SERIAL TRUE ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
+    # MG-550: startup/resume latency (open, open after an unclean session, .mgproj, SMF and archive import).
+    add_executable(startup_resume_bench tools/startup_resume_bench.cpp)
+    target_link_libraries(startup_resume_bench PRIVATE mg_gui Qt6::Widgets)
+    target_compile_definitions(startup_resume_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
+    mg_apply_flags(startup_resume_bench)
+    if(Python3_EXECUTABLE)
+        add_test(NAME perf.startup_resume_checker
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/startup_resume_check.py" --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf")
+        set_tests_properties(perf.startup_resume_checker PROPERTIES PASS_REGULAR_EXPRESSION "startup_resume_check: selftest OK cases=10" TIMEOUT 120)
+        add_test(NAME perf.startup_resume_record
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/startup_resume_check.py"
+                         "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-550/startup.json" --record)
+        set_tests_properties(perf.startup_resume_record PROPERTIES PASS_REGULAR_EXPRESSION "startup_resume_check: OK rows=15" TIMEOUT 120)
+        add_test(NAME perf.startup_resume_smoke
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:startup_resume_bench>"
+                         "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/startup_resume_smoke_$<CONFIG>.json"
+                         "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/startup_resume_check.py"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/startup_resume_smoke.cmake")
+        set_tests_properties(perf.startup_resume_smoke PROPERTIES PASS_REGULAR_EXPRESSION "startup_resume smoke: OK" TIMEOUT 900
+            RUN_SERIAL TRUE
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
     # MG-548: memory budgets (song copies, scene, workspace versions, legacy history with and without the cap, audio).
     add_executable(memory_budget_bench tools/memory_budget_bench.cpp)
     target_link_libraries(memory_budget_bench PRIVATE mg_gui Qt6::Widgets psapi)
