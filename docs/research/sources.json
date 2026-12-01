@@ -11328,6 +11328,56 @@
       "informs": [
         "MG-548"
       ]
+    },
+    {
+      "id": "S816",
+      "category": "api-spec",
+      "title": "QOpenGLWidget Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qopenglwidget.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-549 research); resource initialization and cleanup, context sharing, isValid and limitations read.",
+      "claim": "The widget's context can be destroyed and recreated (for example when it is moved to another top-level window), after which initializeGL runs again; QOpenGLContext::aboutToBeDestroyed is the hook for cleanup; isValid reports false until the widget is shown and its resources initialised; adding the first such widget can recreate the native window.",
+      "locator": "Resource Initialization and Cleanup; Context Sharing; isValid(); Limitations and Other Considerations",
+      "method": "Framework API documentation.",
+      "limitations": "Does not describe GPU driver resets or what happens when OpenGL is entirely unavailable; context loss in practice depends on the driver.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Keeping every editing state (gesture, selection, viewport, overlays, accessible list) in the roll widget and treating the GL surface as a disposable presentation lets a lost or recreated context fall back to the raster path without losing work.",
+      "alternatives": "Recreating the GL surface on loss (flapping on unstable drivers); keeping state in the GL surface (lost with the context).",
+      "test": "test_render_fallback dragAcrossContextLossCommitsSameEdit; test_layered_roll_accel",
+      "decision": "MG-549: any accelerated -> software transition keeps the roll's state, is told once, and the roll does not switch back by itself.",
+      "informs": [
+        "MG-549"
+      ]
+    },
+    {
+      "id": "S817",
+      "category": "api-spec",
+      "title": "Detecting the Remote Desktop Services environment",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025)",
+      "venue": "Microsoft Learn, Win32 Remote Desktop Services",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/termserv/detecting-the-terminal-services-environment",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-549 research); the SM_REMOTESESSION example and the RemoteFX vGPU caveat with the GlassSessionId check read.",
+      "claim": "Applications in a remote session should drop unnecessary graphic effects; GetSystemMetrics(SM_REMOTESESSION) detects a remote session, but on Windows 8 and later a session using RemoteFX vGPU is reported as local, so the process's session id should also be compared with HKLM\\System\\CurrentControlSet\\Control\\Terminal Server\\GlassSessionId.",
+      "locator": "IsRemoteSession example; RemoteFX vGPU note; IsCurrentSessionRemoteable example",
+      "method": "Platform documentation with sample code.",
+      "limitations": "Describes detection, not notification of a session that changes while running; polling or WTS session notifications are needed for that.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Checking both conditions every 2 s while the accelerated path is in use detects a Remote Desktop connection made after start, including RemoteFX sessions, at negligible cost.",
+      "alternatives": "WTSRegisterSessionNotification with a native event filter (event-driven, more plumbing); SM_REMOTESESSION alone (misses RemoteFX, MG-429's previous check).",
+      "test": "test_render_fallback remoteSessionStartingLaterFallsBack (simulated reader); real RDP owner-pending",
+      "decision": "MG-549: gui::isRemoteSessionNow() = SM_REMOTESESSION or session id != GlassSessionId, used by the probe and the 2 s watch.",
+      "informs": [
+        "MG-549"
+      ]
     }
   ],
   "feature_map": {
@@ -13576,6 +13626,12 @@
       "sources": [
         "S814",
         "S815"
+      ]
+    },
+    "MG-549": {
+      "sources": [
+        "S816",
+        "S817"
       ]
     }
   },

@@ -3,6 +3,7 @@
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
+#include "pianoroll_raster.h"
 #include "shortcut_help.h"
 
 #include "midigenesis/export/production_midi.h"
@@ -534,8 +535,13 @@ void MainWindow::build() {
     };
     recoveryDecider_ = [this] { return QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?")) == QMessageBox::Yes; };
     // MG-393 migration flag: the Studio 2.0 shell is built only on request; classic stays the default.
-    if (opt_.shell == QStringLiteral("studio2")) shell_ = new StudioShell(this);
-    else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
+    if (opt_.shell == QStringLiteral("studio2")) {
+        shell_ = new StudioShell(this);
+        // MG-549: a fallback of the roll's drawing to software is told once, politely, without moving focus.
+        if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
+            connect(roll, &LayeredRollWidget::renderFallback, alerts_,
+                    [this](const QString& text) { alerts_->post(AlertKind::Rendering, AlertLevel::Polite, text); });
+    } else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
         statusBar()->showMessage(tr("Unknown shell \"%1\"; the classic studio is shown (use classic or studio2).").arg(opt_.shell));
     buildMenus();
 }

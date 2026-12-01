@@ -372,6 +372,8 @@ them to be non-empty.
 | S813 | TerminateThread function (processthreadsapi.h) | official page | 2026-12-01 | MG-547 |
 | S814 | PROCESS_MEMORY_COUNTERS_EX structure (psapi.h) | official page | 2026-12-01 | MG-548 |
 | S815 | Memory Limits for Windows and Windows Server Releases | official page | 2026-12-01 | MG-548 |
+| S816 | QOpenGLWidget Class (Qt 6) | official page | 2026-12-01 | MG-549 |
+| S817 | Detecting the Remote Desktop Services environment | official page | 2026-12-01 | MG-549 |
 
 ## URL equivalences
 
