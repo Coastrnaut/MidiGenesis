@@ -800,6 +800,57 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `dialog:unsaved-changes` | dialog | Message box on close | Global | Both | Shown when the window closes with unsaved work | 0 | Copy replaced by MG-313 recovery language |
 | `dialog:recovery` | dialog | Message box on start when a journal exists | History | Both | Shown on start; later the recovery browser in History | 0 | MG-311 recovery wireframe |
 | `dialog:about` | dialog | Help > About message box | Global | Both | Help menu > About | 2 |  |
+| `variantAcknowledge` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 | MG-457: N variants of one task with seed and limits; job saved before work; candidates stay proposals |
+| `variantCancel` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantContinue` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantCount` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantEngine` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantGenerate` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantGenerationPanel` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantJobs` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantLimits` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantMaxRequests` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantMaxSeconds` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantMaxTokens` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantResults` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantSeed` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantStatus` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantTask` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantTracks` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `policyAcceptance` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 | MG-458: guided/collaborative/autonomous policy and milestones with explicit permission statements; applies to future tasks only |
+| `policyApply` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyAutonomous` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyBoundaries` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyCollaborative` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyCurrent` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyGuided` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMaxCost` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMaxMinutes` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMaxRequests` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyMilestones` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policyStatus` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `policySuggestMilestones` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `runPolicyPanel` | control | Session policy panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Session policy | 2 |  |
+| `sessionControlsBar` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 | MG-459: start, pause, resume, cancel, save and close with actual task counts; nothing runs after reopening until Resume |
+| `sessionCounts` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionPause` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionResume` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionSaveClose` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `sessionStart` | control | Session controls bar (standalone composer control; studio placement MG-466) | Global | Both | Header > Session controls | 1 |  |
+| `nextActionBlocked` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 | MG-460: next step and waiting reasons derived from the task graph; actual counts, no estimate |
+| `nextActionCard` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
+| `nextActionCounts` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
+| `nextActionHeadline` | control | Next step card (standalone composer control; studio placement MG-466) | Compose | AI-first | Compose workspace > AI composer > Next step | 0 |  |
+| `handoffApply` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 | MG-461: move unfinished tasks to another provider or offline with the structured context preview; consent and budget rechecked on Hand off; done tasks never resent |
+| `handoffBudget` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffClose` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffConsent` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffContext` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffRole` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffStatus` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffTarget` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `handoffTasks` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
+| `providerHandoffDialog` | control | Hand off unfinished work dialog (standalone composer control; studio placement MG-466) | Global | Professional | Composer > Resume overview > Hand off; command search | 2 |  |
 | `menu:file` | menu | Menu bar | Global | Both | Menu bar or Alt+F | 1 |  |
 | `menu:edit` | menu | Menu bar | Global | Both | Menu bar or Alt+E | 1 |  |
 | `menu:generate` | menu | Menu bar | Compose | Both | Menu bar or Alt+G | 1 | Entries also in the Compose workspace |

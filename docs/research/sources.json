@@ -12170,6 +12170,106 @@
       "informs": [
         "MG-456"
       ]
+    },
+    {
+      "id": "S820",
+      "category": "hci",
+      "title": "QSpinBox Class (Qt Widgets, Qt 6 documentation)",
+      "authors": "The Qt Company",
+      "year": "2026 (living documentation, Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qspinbox.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-457 research)",
+      "claim": "A spin box carries a minimum and maximum (set together with setRange); a special value text can stand for a choice outside the numeric meaning, shown at the minimum; prefix and suffix strings can show units next to the value.",
+      "locator": "Detailed Description",
+      "method": "Official API documentation.",
+      "limitations": "Describes the widget, not how people read limits; says nothing about budget semantics or accessibility of the special text.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Showing each limit as a bounded spin box (range = the core's allowed range, 0 shown as 'no limit' for tokens and time, unit suffixes) makes the job's limits visible before generation and prevents out-of-range requests at the input.",
+      "alternatives": "Free text fields validated on submit (rejected: limits invisible until an error); hidden defaults (rejected: 'limits visible' acceptance).",
+      "test": "tests/gui/test_variant_generation_panel.cpp (limits text before and after a job; keyboardAndNames).",
+      "decision": "MG-457: count 1..8, seed and limit spin boxes with ranges from the core contract, special value text 'no limit', and a live limits label beside them.",
+      "informs": [
+        "MG-457"
+      ]
+    },
+    {
+      "id": "S821",
+      "category": "hci",
+      "title": "User Control and Freedom (Usability Heuristic #3)",
+      "authors": "Maria Rosala (Nielsen Norman Group)",
+      "year": "2020",
+      "venue": "nngroup.com article (published 2020-11-29)",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/user-control-and-freedom/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-459 research)",
+      "claim": "Interfaces should offer clearly marked exits from unwanted states (back, cancel, close) placed where people expect them, make it easy to abandon a task (especially a multistep one) with a clearly labeled Cancel, support visible undo and redo, and never trap users.",
+      "locator": "Article body (clear exits; cancellation; undo and redo; do not trap users)",
+      "method": "Practitioner guidance (usability heuristic with examples).",
+      "limitations": "General web and application guidance; does not discuss pausing long-running AI work, billing or crash recovery; not an empirical study.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "A long AI run needs always-visible, clearly labeled exits: Pause, Resume and Cancel are always shown, a disabled control says why, Cancel is confirmed and keeps finished work, and reopening never traps the person in a run that continues by itself.",
+      "alternatives": "Hide unavailable controls (rejected: the person cannot tell why); cancel without confirmation (rejected: unfinished tasks cannot be restored).",
+      "test": "tests/gui/test_session_controls_bar.cpp lifecycleCloseReopen (reasons on disabled buttons, declined cancel changes nothing, resume after reopening).",
+      "decision": "MG-459: five session controls with reasons for unavailability, confirmed cancel defaulting to No, and an explicit Resume gate after reopening.",
+      "informs": [
+        "MG-459"
+      ]
+    },
+    {
+      "id": "S822",
+      "category": "hci",
+      "title": "Guidelines for progress controls - Windows apps",
+      "authors": "Microsoft",
+      "year": "2026 (page dated 2026-07-08)",
+      "venue": "Microsoft Learn (Windows App SDK design guidance)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-460 research)",
+      "claim": "A determinate progress control showing percentage completed is for operations whose duration is known; an indeterminate one is for operations with unknown completion time; for background work that does not block the user, plain text can show the status, and sometimes a line of text is needed to explain what is underway.",
+      "locator": "Types of progress; Is this the right control?; No progress indication necessary",
+      "method": "Official platform design guidance.",
+      "limitations": "Windows App SDK (WinUI) guidance, not Qt Widgets; says nothing about multi-task AI runs or about counts of tasks.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "An AI song session has no known duration (tasks differ widely and may wait for the person), so a percentage or determinate bar would invent progress; the next-action card shows a sentence of what happens next plus actual counts of finished and unfinished tasks as text.",
+      "alternatives": "A determinate bar from done/total tasks (rejected: tasks are not equal units and some wait for the person, so the bar would imply a predictable end); an estimated time (rejected: AutoCreator section 4 forbids invented ETA).",
+      "test": "tests/core_standalone/next_action_check.cpp honest() and tests/gui/test_next_action_card.cpp (no percentage, ETA or estimate in any text).",
+      "decision": "MG-460: next action as one sentence, waiting reasons per task, and counts 'N of M tasks done; K unfinished' with no progress bar or estimate.",
+      "informs": [
+        "MG-460"
+      ]
+    },
+    {
+      "id": "S823",
+      "category": "hci",
+      "title": "Confirmation Dialogs Can Prevent User Errors (If Not Overused)",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "2018 (last reviewed 2026-08-07)",
+      "venue": "nngroup.com article",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/confirmation-dialog/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-461 research)",
+      "claim": "Confirmation dialogs help only when reserved for consequential actions (irreversible, destroying work or costing money) and when they are specific: they name what will happen, label buttons with outcomes, avoid a default affirmative, and are backed by recovery where possible; overuse trains people to click through.",
+      "locator": "Article body (when to confirm; be specific; button labels; defaults; recovery)",
+      "method": "Practitioner guidance from usability research experience.",
+      "limitations": "General guidance; no study of AI provider handoffs or consent for data sharing; the consent prompt itself is MG-486.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Handing tasks to another provider can send song data elsewhere and cost money, so it is confirmed only at the moment it matters (consent for that provider when Hand off is pressed), preceded by a specific preview (which tasks move, which stay and why, the exact context, the budget), and nothing changes when consent is declined.",
+      "alternatives": "Ask for consent while browsing targets (rejected: early prompts are clicked through); no preview (rejected: the decision would not be specific).",
+      "test": "tests/gui/test_provider_handoff_dialog.cpp previewConsentApplyReopen (consent asked only on Hand off, declined changes nothing, preview lists moves and stays).",
+      "decision": "MG-461: specific preview first; consent check only on Hand off for provider targets; offline needs none; declining changes nothing.",
+      "informs": [
+        "MG-461"
+      ]
     }
   ],
   "feature_map": {
@@ -14560,6 +14660,26 @@
         "S310",
         "S806",
         "S807"
+      ]
+    },
+    "MG-457": {
+      "sources": [
+        "S820"
+      ]
+    },
+    "MG-459": {
+      "sources": [
+        "S821"
+      ]
+    },
+    "MG-460": {
+      "sources": [
+        "S822"
+      ]
+    },
+    "MG-461": {
+      "sources": [
+        "S823"
       ]
     }
   },
