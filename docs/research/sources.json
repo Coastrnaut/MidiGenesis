@@ -7283,7 +7283,8 @@
       "alternatives": "Stamping on arrival in the Qt thread (rejected: adds event-loop jitter).",
       "test": "tests/unit/test_midi_live.cpp decodesPackedShortMessages; tests/unit/test_midi_recording.cpp",
       "informs": [
-        "MG-521"
+        "MG-521",
+        "MG-522"
       ]
     },
     {
@@ -7308,6 +7309,30 @@
       "test": "docs/round3/research/mg-521-midi-input.md (API decision)",
       "informs": [
         "MG-521"
+      ]
+    },
+    {
+      "id": "S605",
+      "category": "daw-practice",
+      "title": "Live 12 Reference Manual, 10.5.11 Quantizing Notes",
+      "authors": "Ableton",
+      "year": "2024",
+      "venue": "ableton.com",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/editing-midi/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-522 research)",
+      "claim": "Notes can be quantized while recording, by snapping to the grid, or with a quantize tool. The tool sets the grid value and whether note starts and ends move, and an Amount control moves notes only a percentage of the way toward the grid, so the result does not have to sound strictly quantized.",
+      "locator": "10 Editing MIDI; 10.5.11 Quantizing Notes",
+      "limitations": "Product manual; describes one DAW's behaviour, not a standard.",
+      "provenance_license": "Ableton documentation paraphrased; nothing copied.",
+      "decision": "MG-522: the take review shows a quantize preview (grid and strength in percent, starts only) alongside the raw take. The user keeps either the raw or the quantized notes, and the preview never edits the song.",
+      "design_hypothesis": "Quantizing as a preview with a strength control keeps the timing of the performance under the musician's control.",
+      "alternatives": "Always quantizing on input (rejected: destroys the performance and cannot be undone before committing).",
+      "test": "tests/unit/test_midi_recording.cpp quantizePreviewDoesNotMutate",
+      "informs": [
+        "MG-522"
       ]
     }
   ],
@@ -8951,6 +8976,12 @@
         "S601",
         "S602",
         "S151"
+      ]
+    },
+    "MG-522": {
+      "sources": [
+        "S605",
+        "S601"
       ]
     }
   },

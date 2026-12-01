@@ -1,0 +1,141 @@
+#include "midi_recorder.h"
+
+#include <algorithm>
+
+namespace mg::gui {
+
+namespace {
+const Track* findTrack(const Composition& c, StableId id) {
+    for (const auto& t : c.tracks)
+        if (t.id == id) return &t;
+    return nullptr;
+}
+}  // namespace
+
+MidiRecorder::MidiRecorder(StudioDocument* doc, qt::MidiInputService* input, QObject* parent)
+    : QObject(parent), doc_(doc), input_(input) {
+    connect(input_, &qt::MidiInputService::messageReceived, this, &MidiRecorder::onMessage);
+    connect(input_, &qt::MidiInputService::stateChanged, this, &MidiRecorder::onInputState);
+    connect(doc_, &StudioDocument::changed, this, [this] {
+        // The armed track was deleted: the arm is cleared (a pending take stays; Keep then reports record.no_track).
+        if (armed_ && !findTrack(doc_->comp(), armed_)) {
+            if (recording()) stop();
+            armed_ = 0;
+            status_ = tr("Record arm cleared: the armed track no longer exists.");
+            emit stateChanged();
+        }
+    });
+}
+
+bool MidiRecorder::fail(const QString& code, const QString& message, QString* error) {
+    Q_UNUSED(code);
+    status_ = message;
+    if (error) *error = message;
+    emit stateChanged();
+    return false;
+}
+
+QString MidiRecorder::armedTrackName() const {
+    const Track* t = armed_ ? findTrack(doc_->comp(), armed_) : nullptr;
+    return t ? QString::fromStdString(t->name.empty() ? std::string("track") : t->name) : QString();
+}
+
+bool MidiRecorder::arm(StableId track, QString* error) {
+    const Track* t = findTrack(doc_->comp(), track);
+    if (!t) return fail("record.no_track", tr("There is no track to arm."), error);
+    if (t->locked) return fail("edit.locked", tr("The track is locked: unlock it to record into it."), error);
+    armed_ = track;
+    status_ = tr("Armed for recording: %1").arg(armedTrackName());
+    emit stateChanged();
+    return true;
+}
+
+void MidiRecorder::disarm() {
+    if (recording()) stop();
+    armed_ = 0;
+    status_ = tr("Record arm off");
+    emit stateChanged();
+}
+
+bool MidiRecorder::start(QString* error) {
+    if (!armed_) return fail("record.not_armed", tr("Arm a track first (Transport > Record arm active track)."), error);
+    if (recording() || hasPendingTake()) return fail("record.busy", tr("Keep or discard the last recording first."), error);
+    const Track* t = findTrack(doc_->comp(), armed_);
+    if (!t) return fail("record.no_track", tr("The armed track no longer exists."), error);
+    if (t->locked) return fail("edit.locked", tr("The armed track is locked: unlock it to record into it."), error);
+    if (input_->state() != qt::MidiInputService::State::Connected)
+        return fail("record.no_input", tr("Choose a MIDI input first (Transport > MIDI devices)."), error);
+    origin_ = input_->clockMs();
+    lastMs_ = origin_;
+    takeStart_ = startTick_ ? std::max<Tick>(0, startTick_()) : 0;
+    inputLost_ = false;
+    capture_.start(origin_);
+    status_ = tr("Recording into %1").arg(armedTrackName());
+    emit stateChanged();
+    return true;
+}
+
+void MidiRecorder::onMessage(const midi::live::ShortMessage& m) {
+    if (!capture_.active()) return;
+    lastMs_ = std::max(lastMs_, m.timeMs);
+    capture_.feed(m);
+}
+
+void MidiRecorder::onInputState() {
+    if (!capture_.active() || input_->state() == qt::MidiInputService::State::Connected) return;
+    // Input lost (or turned off) while recording: stop and keep what was captured for review (FR-010).
+    inputLost_ = true;
+    stop();
+    if (hasPendingTake()) {
+        status_ = tr("Recording stopped, input lost: %1 notes are ready to review").arg(pending_.size());
+        emit stateChanged();
+    }
+}
+
+bool MidiRecorder::stop(QString* error) {
+    if (!capture_.active()) return fail("record.not_recording", tr("Not recording."), error);
+    const std::int64_t stopMs = std::max(lastMs_, input_->clockMs());
+    const auto take = capture_.finish(stopMs);
+    if (take.empty()) {
+        pending_.clear();
+        return fail("record.empty", tr("Nothing was recorded."), error);
+    }
+    pending_ = midi::recording::takeToNotes(take, doc_->comp().timeMap, takeStart_);
+    pendingStart_ = takeStart_;
+    status_ = tr("Recording ready: %1 notes for %2").arg(pending_.size()).arg(armedTrackName());
+    emit stateChanged();
+    return true;
+}
+
+std::vector<Note> MidiRecorder::quantizedPreview(Tick grid, int strengthPercent) const {
+    return midi::recording::quantizePreview(pending_, grid, strengthPercent);
+}
+
+bool MidiRecorder::keep(bool quantized, Tick grid, int strengthPercent, QString* error) {
+    if (pending_.empty()) return fail("record.empty", tr("There is no recording to keep."), error);
+    const std::vector<Note> notes = quantized ? quantizedPreview(grid, strengthPercent) : pending_;
+    const StableId track = armed_;
+    QString err;
+    // Exactly one document step: one undo entry, or one workspace version when attached (locks re-checked there).
+    if (!doc_->apply(quantized ? tr("Record notes (quantized)") : tr("Record notes"),
+                     [&](Composition& c) { return midi::recording::applyTake(c, track, notes); }, &err)) {
+        if (err.contains("unlock") || err.contains("locked")) err = tr("The track is locked: the recording was not written. %1").arg(err);
+        return fail("record.refused", err, error);
+    }
+    const std::size_t n = notes.size();
+    pending_.clear();
+    inputLost_ = false;
+    status_ = tr("Kept the recording: %1 notes added").arg(n);
+    emit stateChanged();
+    return true;
+}
+
+void MidiRecorder::discard() {
+    if (capture_.active()) capture_.cancel();
+    pending_.clear();
+    inputLost_ = false;
+    status_ = tr("Recording discarded");
+    emit stateChanged();
+}
+
+}  // namespace mg::gui

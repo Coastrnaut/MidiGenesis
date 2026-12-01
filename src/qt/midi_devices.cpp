@@ -240,6 +240,7 @@ Status MidiInputService::choose(const QString& name) {
         setState(State::Failed, QString::fromStdString(st.error().code));
         return st;
     }
+    opened_.start();  // midiInStart has just run: same zero as the driver timestamps
     presence_.start();
     setState(State::Connected, QString());
     return okStatus();
