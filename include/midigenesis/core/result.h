@@ -30,7 +30,13 @@ public:
         if (!ok()) throw std::logic_error("Result::value on error: " + error().code + ": " + error().message);
         return std::get<T>(v_);
     }
-    T&& take() && {
+    // On a temporary Result the value is returned BY VALUE (moved out), so `for (auto& x : f().value())` and
+    // `for (auto& x : f().take())` are safe: a reference into the temporary would dangle after the full-expression.
+    T value() && {
+        if (!ok()) throw std::logic_error("Result::value on error: " + error().code + ": " + error().message);
+        return std::move(std::get<T>(v_));
+    }
+    T take() && {
         if (!ok()) throw std::logic_error("Result::take on error: " + error().code + ": " + error().message);
         return std::move(std::get<T>(v_));
     }
