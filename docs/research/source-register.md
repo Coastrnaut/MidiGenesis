@@ -1975,6 +1975,29 @@ Added 2026-11-30 for the keyboard action map, focus traversal and accessible nam
 - Decision: MG-527: overrides stored as PortableText, displayed as NativeText; Quit gets an explicit Ctrl+Q because the Windows standard binding is empty.
 - Informs: MG-527
 
+**S494** The Qt Company (living page (Qt 6.11)). *Keyboard Focus in Widgets (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/focus.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-528 research)).
+
+- Claim (sections 'Focus Motion' (Tab or Shift+Tab), 'The User Moves the Focus to This Window'): Tab and Shift+Tab move focus around a circular per-window list whose default order is widget construction order; QWidget::setTabOrder changes it. Most focusable widgets should take part in Tab focus; text editors that need to insert tabs are the noted exception. When a window regains focus, the widget that last had focus gets it back.
+- Limitations / opposing findings: The page says nothing about visible focus indicators or compound widgets; behaviour of dynamically created children is inferred from 'construction order'.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: A live, region-based order stays logical when panels rebuild their controls.
+- Alternatives: One-time QWidget::setTabOrder at build (rejected: rebuilt children are appended at the end of the chain).
+- Test: tests/gui/test_focus_traversal.cpp tabCycleFollowsRegionOrder, noKeyboardTrapsInWindow.
+- Decision: MG-528: the studio computes its Tab order live by region instead of relying on construction order, because panels rebuild children at run time; text editors move focus on Tab.
+- Informs: MG-528
+
+
+**S495** Microsoft (2026 (page dated 2026-11-10)). *Keyboard accessibility (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-528 research)).
+
+- Claim (sections 'Keyboard navigation among UI elements', 'Keyboard navigation between application panes with F6', 'An example of a visual state for a focus indicator'): Tab order defaults to insertion order and should match the visual reading order; divergence must be intentional and tested. F6 moves between major panes, Shift+F6 reverses, it must be implemented explicitly, and each F6 region should have an accessible name. Composite controls keep one tab stop and use arrow keys inside. Focusable custom controls must show a clear visual focus indicator.
+- Limitations / opposing findings: WinUI guidance; Qt Widgets differ in mechanism. No measurement of how users perceive the order.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Region jumps plus a visual-order Tab path reduce keystrokes without hiding controls.
+- Alternatives: Tab only (rejected: dozens of stops per panel); custom key per panel (kept: View > Panels from MG-527 complements F6).
+- Test: tests/gui/test_focus_traversal.cpp f6CyclesRegions, canvasesShowFocusOutline.
+- Decision: MG-528: named regions in visual order, F6/Shift+F6 commands, item views leave on Tab and navigate with arrows, and the custom canvases draw a 2 px focus outline.
+- Informs: MG-528
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2165,7 +2188,7 @@ Added 2026-11-30 for the keyboard action map, focus traversal and accessible nam
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
 | MG-527 | S490, S491, S492, S493 |
-| MG-528 | S491 |
+| MG-528 | S491, S494, S495 |
 
 ## Excluded candidates (not counted)
 

@@ -4,9 +4,9 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 
 ## Conventions
 
-- Windows conventions (S490, S491, S495): Ctrl+N/O/S/Z/Y, Alt+letter access keys that are unique in each menu and in the menu bar, F6/Shift+F6 for moving between panes (MG-528), and F10 to activate the menu bar.
+- Windows conventions (S490, S491, S495): Ctrl+N/O/S/Z/Y, Alt+letter access keys that are unique in each menu and in the menu bar, F6/Shift+F6 for moving between panes (MG-528, see Focus regions), and F10 to activate the menu bar.
 - Scopes: `window` commands work everywhere in the studio. A `panel:<dock>` shortcut works only while focus is inside that panel. A panel key must not equal a window key or Alt plus a menu-bar access key. The same key may be used in two different panels.
-- Reserved keys, refused in the editor: Tab, Shift+Tab, Esc, F6, Shift+F6, F10, Alt+F4, Ctrl+Tab and Ctrl+Shift+Tab. Alt plus any menu-bar access key is refused as well.
+- Reserved keys, refused in the editor: Tab, Shift+Tab, Esc, F6, Shift+F6, F10, Alt+F4, Ctrl+Tab and Ctrl+Shift+Tab. The one exception is F6 or Shift+F6, which can be given back to the pane command that owns it by default. Alt plus any menu-bar access key is refused as well.
 - Editing: Tools > Keyboard shortcuts (Alt+T, K) shows every command and lets you assign a key, clear it or reset all keys. A conflicting key is refused, and the message names the other command. Clearing a key always leaves the menu path. Changes are stored per user, as overrides only, in the settings group `keymap/`. They are never stored in a song.
 - Fixed baseline conflicts: Transport moved from Alt+T, which it shared with Tools, to Alt+N. The Generators export shortcut moved from Alt+E, which hid the Edit menu, to Alt+X. Twelve panels gained View > Panels commands. Quit gained Ctrl+Q, because Windows defines no standard Quit key.
 - Not covered here: piano-roll note creation and selection without a pointer (MG-530). Track switching works by keyboard: in the Tracks panel, move to a row with the arrow keys and press Enter.
@@ -38,6 +38,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionInstrumentPreview` | View > Instrument preview | window | none | Alt+V, I |
 | `actionComposerWorkbench` | View > Composer workbench | window | none | Alt+V, W |
 | `actionSaveLayout` | View > Save layout | window | none | Alt+V, Y |
+| `actionNextPanel` | View > Next panel | window | F6 | F6 or Alt+V, X |
+| `actionPreviousPanel` | View > Previous panel | window | Shift+F6 | Shift+F6 or Alt+V, V |
 | `actionShowTracks` | View > Panels > Tracks | window | none | Alt+V, P, T |
 | `actionShowChords` | View > Panels > Chords | window | none | Alt+V, P, C |
 | `actionShowQuality` | View > Panels > Quality | window | none | Alt+V, P, Q |
@@ -58,5 +60,18 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `generators.export` | Generators panel: Export MIDI... | panel:dockGenerators | Alt+X | Alt+X |
 | `generators.reset` | Generators panel: Reset parameters | panel:dockGenerators | Alt+R | Alt+R |
 | `generators.find` | Generators panel: Find strategy | panel:dockGenerators | Ctrl+F | Ctrl+F |
+
+## Focus regions
+
+The window is divided into regions (MG-528). Tab and Shift+Tab move through the controls of each region in turn, and wrap from the last region back to the first. F6 and Shift+F6 (View > Next panel and View > Previous panel) jump to the first control of the next or previous region. A region is a docked panel that is visible and in front of its tab group, or one of the two central editors. The order is: left panels, then the timeline and piano roll, then right panels, then bottom panels. Inside each area, panels keep the order they were created in. Closed, hidden, tabbed-behind and floating panels are skipped. To reach a tabbed-behind panel, use View > Panels, which also moves focus into it. In text areas, Tab moves focus instead of inserting a tab character. In tables and lists, Tab leaves the control and the arrow keys move between cells. The timeline and piano roll draw a 2 px outline in the highlight colour while focused. CTest `test_focus_traversal` compares this table with the live default layout:
+
+| Order | Region | Panel |
+|---|---|---|
+| 1 | `dockTracks` | Tracks |
+| 2 | `timeline` | Arrangement timeline |
+| 3 | `pianoRoll` | Piano roll |
+| 4 | `dockChords` | Chords |
+| 5 | `dockLibrary` | Front panel of the right stack (Library by default) |
+| 6 | `dockJobs` | Front panel of the bottom stack (Jobs by default) |
 
 Automated evidence only. The table shows that the key paths exist and work in Qt. It is not evidence that any person can use them comfortably.

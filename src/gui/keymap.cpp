@@ -6,6 +6,7 @@
 #include <QDockWidget>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QKeySequenceEdit>
 #include <QLabel>
 #include <QMainWindow>
@@ -212,7 +213,8 @@ QString KeyActionMap::keyboardPath(const QString& id) const {
 KeyActionMap::Outcome KeyActionMap::check(int index, const QKeySequence& key) const {
     if (key.isEmpty()) return {true, {}};
     const KeyBinding& me = bindings_[index];
-    if (isReservedKey(key)) return {false, tr("%1 is a reserved key (focus movement, menu or window control)").arg(portable(key))};
+    // MG-528: a reserved key may go back to the command it belongs to by default (F6/Shift+F6 pane commands).
+    if (isReservedKey(key) && key != me.defaultKey) return {false, tr("%1 is a reserved key (focus movement, menu or window control)").arg(portable(key))};
     for (const auto& m : access_)
         if (m.scope == QStringLiteral("menubar") && !m.key.isEmpty() && key == altKey(m.key))
             return {false, tr("%1 opens the %2 menu").arg(portable(key), m.id.mid(5))};
@@ -320,6 +322,8 @@ KeyboardShortcutsDialog::KeyboardShortcutsDialog(KeyActionMap* map, QWidget* par
     edit_->setObjectName(QStringLiteral("keymapEditor"));
     edit_->setAccessibleName(tr("New shortcut key"));
     keyLabel->setBuddy(edit_);
+    edit_->installEventFilter(this);
+    for (QWidget* c : edit_->findChildren<QWidget*>()) c->installEventFilter(this);
     assign_ = new QPushButton(tr("&Assign"), this);
     assign_->setObjectName(QStringLiteral("keymapAssign"));
     assign_->setAccessibleName(tr("Assign the new key to the selected command"));
@@ -365,6 +369,19 @@ KeyboardShortcutsDialog::KeyboardShortcutsDialog(KeyActionMap* map, QWidget* par
     QStringList skipped = map_->lastSkipped();
     if (!skipped.isEmpty()) status_->setText(tr("Ignored saved shortcuts: %1").arg(skipped.join(QStringLiteral("; "))));
     resize(720, 480);
+}
+
+bool KeyboardShortcutsDialog::eventFilter(QObject* watched, QEvent* event) {
+    if (event->type() == QEvent::KeyPress && watched->isWidgetType() && (watched == edit_ || edit_->isAncestorOf(static_cast<QWidget*>(watched)))) {
+        const auto* k = static_cast<QKeyEvent*>(event);
+        const bool ctrlAlt = k->modifiers() & (Qt::ControlModifier | Qt::AltModifier);
+        if (!ctrlAlt && (k->key() == Qt::Key_Tab || k->key() == Qt::Key_Backtab)) {
+            const bool back = k->key() == Qt::Key_Backtab || (k->modifiers() & Qt::ShiftModifier);
+            focusNextPrevChild(!back);
+            return true;
+        }
+    }
+    return QDialog::eventFilter(watched, event);
 }
 
 QString KeyboardShortcutsDialog::currentId() const {
