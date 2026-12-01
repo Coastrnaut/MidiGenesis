@@ -691,6 +691,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
     set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-535: starts the studio window and changes the application font (text size).
+    set_tests_properties(test_text_scale PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)

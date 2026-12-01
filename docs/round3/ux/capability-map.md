@@ -71,6 +71,15 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
 | `actionSave` | action | File > Save (Ctrl+S) | Global | Both | Header save-state control, File menu or Ctrl+S | 1 | Header shows saved/saving/failed (MG-313 labels) |
 | `actionSaveLayout` | action | View > Save layout | Global | Professional | View menu > Save layout | 1 | Per workspace and level |
+| `menuTextSize` | control | View > Text size (MG-535) | Global | Both | View menu > Text size | 2 | Follows the Windows text size by default; per-user preference |
+| `actionTextSizeFollowSystem` | control | View > Text size > Follow Windows text size | Global | Both | View menu > Text size > Follow Windows | 2 | MG-535 default; stored at once |
+| `actionTextSize100` | control | View > Text size > 100 % | Global | Both | View menu > Text size > 100 % | 2 | MG-535 fixed studio text size |
+| `actionTextSize125` | control | View > Text size > 125 % | Global | Both | View menu > Text size > 125 % | 2 | MG-535 fixed studio text size |
+| `actionTextSize150` | control | View > Text size > 150 % | Global | Both | View menu > Text size > 150 % | 2 | MG-535 fixed studio text size |
+| `actionTextSize175` | control | View > Text size > 175 % | Global | Both | View menu > Text size > 175 % | 2 | MG-535 fixed studio text size |
+| `actionTextSize200` | control | View > Text size > 200 % | Global | Both | View menu > Text size > 200 % | 2 | MG-535 fixed studio text size |
+| `actionTextSize225` | control | View > Text size > 225 % | Global | Both | View menu > Text size > 225 % | 2 | MG-535 fixed studio text size |
+| `wizardPrompt` | control | Composition wizard > Prompt | Compose | Both | File > New song (wizard) > Prompt | 1 | MG-535: wraps, at least 3 lines at every text size |
 | `actionNextPanel` | action | View > Next panel (F6) | Global | Both | F6 from any workspace; View menu > Next panel | 1 | MG-528 region focus cycling |
 | `actionPreviousPanel` | action | View > Previous panel (Shift+F6) | Global | Both | Shift+F6 from any workspace; View menu > Previous panel | 1 | MG-528 region focus cycling |
 | `actionKeyboardShortcuts` | action | Tools > Keyboard shortcuts | Global | Both | Tools menu > Keyboard shortcuts (Alt+T, K); Settings > Keyboard | 2 | MG-527 editable bindings; per-user preference, never song data |

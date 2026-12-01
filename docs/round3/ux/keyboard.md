@@ -52,6 +52,13 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionTrackMixer` | View > Track mixer | window | none | Alt+V, K |
 | `actionComposerWorkbench` | View > Composer workbench | window | none | Alt+V, W |
 | `actionSaveLayout` | View > Save layout | window | none | Alt+V, Y |
+| `actionTextSizeFollowSystem` | View > Text size > Follow Windows text size | window | none | Alt+V, Z, F |
+| `actionTextSize100` | View > Text size > 100 % | window | none | Alt+V, Z, 1 |
+| `actionTextSize125` | View > Text size > 125 % | window | none | Alt+V, Z, 2 |
+| `actionTextSize150` | View > Text size > 150 % | window | none | Alt+V, Z, 3 |
+| `actionTextSize175` | View > Text size > 175 % | window | none | Alt+V, Z, 4 |
+| `actionTextSize200` | View > Text size > 200 % | window | none | Alt+V, Z, 5 |
+| `actionTextSize225` | View > Text size > 225 % | window | none | Alt+V, Z, 6 |
 | `actionNextPanel` | View > Next panel | window | F6 | F6 or Alt+V, X |
 | `actionPreviousPanel` | View > Previous panel | window | Shift+F6 | Shift+F6 or Alt+V, V |
 | `actionShowTracks` | View > Panels > Tracks | window | none | Alt+V, P, T |

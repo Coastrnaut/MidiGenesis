@@ -453,7 +453,7 @@ void Harness::j1(bool novice) {
     expectDialog([&, novice](QWidget* w) {
         auto* wiz = qobject_cast<QDialog*>(w);
         auto* text = w->findChild<QPlainTextEdit*>();
-        const QStringList promptRef{QStringLiteral("control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi")};
+        const QStringList promptRef{QStringLiteral("control:CompositionWizard/wizardPrompt")};
         begin(novice ? "N3" : "E2", promptRef, "typing", false, text);
         click(text);
         type(text, prompt);

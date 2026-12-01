@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "text_scale.h"
 
 #include "midigenesis/export/production_midi.h"
 
@@ -453,6 +454,7 @@ void MainWindow::build() {
     saveBadge_->setObjectName("saveBadge");
     saveBadge_->setFocusPolicy(Qt::TabFocus);
     statusBar()->addPermanentWidget(saveBadge_);
+    mirrorStatusMessage(statusBar());  // MG-535: a notice longer than the bar stays available in full
     connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
     // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
@@ -625,6 +627,10 @@ void MainWindow::buildMenus() {
     act(view, tr("&High contrast"), "actionThemeHighContrast", QKeySequence(), [this] { applyTheme("high-contrast"); });
     auto* rm = act(view, tr("Reduce &motion"), "actionReducedMotion", QKeySequence(), [this] { setReducedMotion(!reducedMotion_); });
     rm->setCheckable(true);
+    // MG-535: text size follows Windows (default) or a per-user studio choice; applied before the window is shown.
+    textScale_ = new TextScaleController(settingsPath(), this);
+    textScale_->load();
+    view->addMenu(textScale_->buildMenu(view));
     act(view, tr("&Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
         if (auto* d = findChild<QDockWidget*>("instrumentPreviewDock")) { d->show(); d->raise(); }
     });

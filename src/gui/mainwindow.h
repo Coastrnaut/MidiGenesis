@@ -46,6 +46,7 @@ class QTimer;
 namespace mg::gui {
 
 class StudioShell;
+class TextScaleController;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -154,6 +155,7 @@ public:
     void setRecoveryDecider(std::function<bool()> f) { recoveryDecider_ = std::move(f); }
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }  // 0 save, 1 discard, 2 cancel
     QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
+    TextScaleController* textScale() const { return textScale_; }  // MG-535
     QAction* retrySaveAction() { return retrySave_; }
     bool checkRecovery();
     Status openProject(const QString& path);
@@ -249,6 +251,7 @@ private:
     friend class StudioShell;                    // the shell hosts the central editors and reads the options
     QString theme_ = "light";
     bool reducedMotion_ = false;
+    TextScaleController* textScale_ = nullptr;  // MG-535: View > Text size, per-user preference
     std::function<bool()> recoveryDecider_;
     std::function<int()> closeDecider_;
     qt::ExtensionHost extHost_;

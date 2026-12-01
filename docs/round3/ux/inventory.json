@@ -78,6 +78,20 @@
       ]
     },
     {
+      "id": "menu:View/Text size",
+      "title": "View/Text size",
+      "mnemonic": "Z",
+      "actions": [
+        "action:actionTextSizeFollowSystem",
+        "action:actionTextSize100",
+        "action:actionTextSize125",
+        "action:actionTextSize150",
+        "action:actionTextSize175",
+        "action:actionTextSize200",
+        "action:actionTextSize225"
+      ]
+    },
+    {
       "id": "menu:View/Panels",
       "title": "View/Panels",
       "mnemonic": "P",
@@ -502,6 +516,90 @@
       "text": "Reduce motion",
       "objectName": "actionReducedMotion",
       "mnemonic": "M",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSizeFollowSystem",
+      "menu": "menu:View/Text size",
+      "text": "Follow Windows text size (100 %)",
+      "objectName": "actionTextSizeFollowSystem",
+      "mnemonic": "F",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize100",
+      "menu": "menu:View/Text size",
+      "text": "1 100 %",
+      "objectName": "actionTextSize100",
+      "mnemonic": "1",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize125",
+      "menu": "menu:View/Text size",
+      "text": "2 125 %",
+      "objectName": "actionTextSize125",
+      "mnemonic": "2",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize150",
+      "menu": "menu:View/Text size",
+      "text": "3 150 %",
+      "objectName": "actionTextSize150",
+      "mnemonic": "3",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize175",
+      "menu": "menu:View/Text size",
+      "text": "4 175 %",
+      "objectName": "actionTextSize175",
+      "mnemonic": "4",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize200",
+      "menu": "menu:View/Text size",
+      "text": "5 200 %",
+      "objectName": "actionTextSize200",
+      "mnemonic": "5",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": true,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionTextSize225",
+      "menu": "menu:View/Text size",
+      "text": "6 225 %",
+      "objectName": "actionTextSize225",
+      "mnemonic": "6",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": true,
@@ -1293,7 +1391,7 @@
         "src/gui/mainwindow.cpp"
       ],
       "controls": [
-        "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
+        "control:CompositionWizard/wizardPrompt",
         "control:CompositionWizard/QComboBox:Genre",
         "control:CompositionWizard/QComboBox:Key",
         "control:CompositionWizard/QComboBox:Scale",
@@ -4530,7 +4628,7 @@
       "focusable": true
     },
     {
-      "id": "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
+      "id": "control:CompositionWizard/wizardPrompt",
       "owner": "dialog:CompositionWizard",
       "type": "QPlainTextEdit",
       "kind": "text",
@@ -4538,7 +4636,7 @@
       "tool_tip": "",
       "accessible_name": "Prompt",
       "spoken_name": "Prompt",
-      "has_object_name": false,
+      "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
@@ -5189,6 +5287,13 @@
       "action:actionThemeDark",
       "action:actionThemeHighContrast",
       "action:actionReducedMotion",
+      "action:actionTextSizeFollowSystem",
+      "action:actionTextSize100",
+      "action:actionTextSize125",
+      "action:actionTextSize150",
+      "action:actionTextSize175",
+      "action:actionTextSize200",
+      "action:actionTextSize225",
       "action:actionInstrumentPreview",
       "action:actionInstrumentBrowser",
       "action:actionTrackMixer",
@@ -5225,7 +5330,6 @@
       "control:dockLibrary/QLineEdit:Search library",
       "control:dockLibrary/QTableWidget:Library results",
       "control:ExportAssistantDialog/QPushButton:Close",
-      "control:CompositionWizard/QPlainTextEdit:Describe the music, e.g. 'dark progressi",
       "control:CompositionWizard/QComboBox:Genre",
       "control:CompositionWizard/QComboBox:Key",
       "control:CompositionWizard/QComboBox:Scale",
@@ -5268,8 +5372,8 @@
     ]
   },
   "counts": {
-    "menus": 8,
-    "actions": 52,
+    "menus": 9,
+    "actions": 59,
     "docks": 16,
     "controls": 216,
     "dialogs": 28
