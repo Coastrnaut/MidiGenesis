@@ -1,0 +1,74 @@
+********* Start testing of TestKeyboardJourney *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestKeyboardJourney::initTestCase()
+QWARN  : TestKeyboardJourney::classicShell() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestKeyboardJourney::classicShell() This plugin does not support propagateSizeHints()
+QWARN  : TestKeyboardJourney::classicShell() This plugin does not support propagateSizeHints()
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-01 pass [Ctrl+G, type in the description] compose dialog opened, description focused
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-02 pass [Tab to the accept button, Space] accept button reached by Tab: yes (focus QPushButton [compositionWizard]); 4093 notes
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-03 pass [none (always shown)] piano roll shown in the window
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-04 pass [F6] focus trackPanel [MidiGenesisMainWindow]
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-05 pass [Down, Enter] 1 activation(s); current row after Down 1; focus trackPanel [MidiGenesisMainWindow]
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-06 pass [F6 to the region, then Tab] region pianoRollArea reached; focus pianoRoll [MidiGenesisMainWindow]
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-07 FAIL [Ctrl+Right] no note selected by the key
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-08 FAIL [Alt+Down] active track unchanged
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-09 pass [Space] transport playing (focus pianoRoll [MidiGenesisMainWindow])
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-10 pass [period] transport stopped
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-11 pass [Ctrl+S] written, not dirty
+QWARN  : TestKeyboardJourney::classicShell() This plugin does not support propagateSizeHints()
+QWARN  : TestKeyboardJourney::classicShell() This plugin does not support raise()
+QWARN  : TestKeyboardJourney::classicShell() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardJourney::classicShell() This plugin does not support raise()
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-12 pass [Ctrl+K, Composer workbench, Enter (F6 if needed)] palette query 'Composer workbench', selected 'Composer workbench - View > Composer workbench - Alt+V, W', status '1 command(s)'; workbench shown; F6 regions dockTracks,timeline,pianoRollArea,dockChords,dockComposerWorkbench,dockJobs; focus qt_tabwidget_tabbar [MidiGenesisMainWindow]
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-13 pass [Tab to the plan text, type, Tab to Load plan, Space] focus wbLoadPlan [MidiGenesisMainWindow]; diagnostics ''
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-14 pass [Tab to Generate proposals, Space] 4 proposals
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-15 pass [Tab to Proposals, Down] row 1
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-16 pass [Tab to Compare, Space] preview shown
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-17 pass [Tab to Audition candidate, Space] transport playing the candidate
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-18 FAIL [Tab through the window] no Reject control reachable by Tab (the approval inbox is not in the window)
+QWARN  : TestKeyboardJourney::classicShell() This plugin does not support propagateSizeHints()
+QWARN  : TestKeyboardJourney::classicShell() This plugin does not support raise()
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-19 pass [F1] dialog shown; focus keyboardReferenceSearch [keyboardReferenceDialog]
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-20 FAIL [type save, Down] 4 of 98 rows; focus keyboardReferenceSearch [keyboardReferenceDialog]
+QINFO  : TestKeyboardJourney::classicShell() classic KJ-21 FAIL [Escape] dialog closed; focus timeline [MidiGenesisMainWindow]
+QINFO  : TestKeyboardJourney::classicShell() classic: 21 steps, 16 passed, 5 failed [KJ-07,KJ-08,KJ-18,KJ-20,KJ-21], pointer events 0, unregistered [], stale []
+PASS   : TestKeyboardJourney::classicShell()
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support propagateSizeHints()
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-01 pass [type in the song description] focus simplePrompt [MidiGenesisMainWindow] on first run
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support propagateSizeHints()
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-02 pass [Ctrl+Enter] 4970 notes
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support propagateSizeHints()
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-03 pass [Ctrl+2] workspace 1
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-04 pass [F6] focus trackPanel [MidiGenesisMainWindow]
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-05 pass [Down, Enter] 1 activation(s); current row after Down 1; focus trackPanel [MidiGenesisMainWindow]
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-06 pass [F6 to the region, then Tab] region workspacePages reached; focus layeredPianoRoll [MidiGenesisMainWindow]
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-07 pass [Ctrl+Right] a note is under the note cursor
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-08 pass [Alt+Down] active track changed
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-09 pass [Space] transport playing (focus layeredPianoRoll [MidiGenesisMainWindow])
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-10 pass [period] transport stopped
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-11 pass [Ctrl+S] written, not dirty
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support raise()
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support grabbing the keyboard
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support raise()
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support propagateSizeHints()
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-12 pass [Ctrl+K, Composer workbench, Enter (F6 if needed)] palette query 'Composer workbench', selected 'Composer workbench - View > Composer workbench - Alt+V, W', status '1 command(s)'; workbench shown; F6 regions shellHeader,workspacePages,dockComposer; focus qt_tabwidget_tabbar [MidiGenesisMainWindow]
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-13 pass [Tab to the plan text, type, Tab to Load plan, Space] focus wbLoadPlan [MidiGenesisMainWindow]; diagnostics ''
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-14 pass [Tab to Generate proposals, Space] 4 proposals
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-15 pass [Tab to Proposals, Down] row 1
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-16 pass [Tab to Compare, Space] preview shown
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-17 pass [Tab to Audition candidate, Space] transport playing the candidate
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-18 FAIL [Tab through the window] no Reject control reachable by Tab (the approval inbox is not in the window)
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support propagateSizeHints()
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support raise()
+QWARN  : TestKeyboardJourney::studio2Shell() This plugin does not support propagateSizeHints()
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-19 pass [F1] dialog shown; focus keyboardReferenceSearch [keyboardReferenceDialog]
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-20 FAIL [type save, Down] 4 of 120 rows; focus keyboardReferenceSearch [keyboardReferenceDialog]
+QINFO  : TestKeyboardJourney::studio2Shell() studio2 KJ-21 pass [Escape] dialog closed; focus wbProposals [MidiGenesisMainWindow]
+QINFO  : TestKeyboardJourney::studio2Shell() studio2: 21 steps, 19 passed, 2 failed [KJ-18,KJ-20], pointer events 0, unregistered [], stale []
+PASS   : TestKeyboardJourney::studio2Shell()
+PASS   : TestKeyboardJourney::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 5077ms
+********* Finished testing of TestKeyboardJourney *********
+exit 0

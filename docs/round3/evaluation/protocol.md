@@ -223,6 +223,8 @@ An unavailable tool or screen reader gives `not performed (reason)`, never `pass
 
 MG-540 prepares the owner's Narrator scripts (NR1..NR5) and high-contrast scripts (HC1..HC3) for W7, A3..A6 and A8 in
 [accessibility-review.md](accessibility-review.md); the results above stay pending until a record exists.
+MG-568 automates the W7 keyboard-only journey in both shells (automated evidence, failures tracked in a register) and
+lists the owner checks with a KB1 record form in [keyboard-journey.md](keyboard-journey.md); W7 itself stays pending.
 
 ## Local instrumentation
 
