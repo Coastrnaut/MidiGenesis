@@ -17,3 +17,13 @@ target_link_libraries(queue_controls_check PRIVATE mg_core)
 mg_apply_flags(queue_controls_check)
 add_test(NAME core.queue_controls COMMAND queue_controls_check)
 set_tests_properties(core.queue_controls PROPERTIES PASS_REGULAR_EXPRESSION "queue_controls_check: OK" TIMEOUT 300)
+
+# MG-479: per-role configuration - invalid-configuration table, MG-486 consent matrix, versioned person-only saves
+# (stale, identical, read-only), routing table / other roles / tasks unchanged by saving, apply through the MG-461
+# handoff (consent and session budget rechecked, only unfinished tasks switched, request budget recorded), missing
+# profile refused, no attempts or versions.
+add_executable(role_configuration_check core_standalone/role_configuration_check.cpp)
+target_link_libraries(role_configuration_check PRIVATE mg_core)
+mg_apply_flags(role_configuration_check)
+add_test(NAME core.role_configuration COMMAND role_configuration_check)
+set_tests_properties(core.role_configuration PROPERTIES PASS_REGULAR_EXPRESSION "role_configuration_check: OK" TIMEOUT 300)
