@@ -3832,6 +3832,17 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-525: the status label sends DescriptionChanged with QAccessible::updateAccessibility only when the text has changed, and does not change focus.
 - Informs: MG-525
 
+**S656** Git project (living document). *git-branch: list, create, or delete branches*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-branch>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-381 research); DESCRIPTION and OPTIONS (-f, --track) read.).
+
+- Claim (DESCRIPTION (second synopsis form); OPTIONS -f/--force): Creating a branch makes a new branch head that points at the current commit or at a given start point (a branch, a commit or a tag) without switching to it; an existing branch is only reset with an explicit force option.
+- Limitations / opposing findings: Git branches are references in a repository of text files; the page does not state explicitly that other branches are untouched (it follows from adding only a new reference).
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Branch creation that only adds a pointer cannot damage the source and costs no content storage.
+- Alternatives: Copy the version's content into new blobs (rejected: duplicates storage, no shared identity); allow forced reset of an existing branch (rejected: would move a head sideways).
+- Test: core.workspace_branch_creation_standalone; test_workspace_versions branchFromRetainedRevision
+- Decision: MG-381: an alternative is created from any retained revision, named version or branch head by adding only a branch record whose head and fork point name that revision; the source branch head, its versions and all content blobs are unchanged, and an existing branch name is refused (no force reset).
+- Informs: MG-381
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4148,7 +4159,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-335 | S594, S595 |
 | MG-336 | S596 |
 | MG-377 | S650, S651, S652 |
-| MG-381 | S652 |
+| MG-381 | S652, S656 |
 | MG-378 | S653 |
 | MG-442 | S620, S322, S481 |
 | MG-443 | S621, S620 |

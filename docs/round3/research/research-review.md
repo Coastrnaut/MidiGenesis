@@ -280,6 +280,7 @@ them to be non-empty.
 | S634 | git-rebase documentation (DESCRIPTION) | official page | 2026-11-30 | MG-365, MG-366 |
 | S655 | git-tag: create, list, delete or verify tags | official page | 2026-11-30 | MG-380 |
 | S657 | git-check-ref-format: ensures that a reference name is well formed | official page | 2026-11-30 | MG-380 |
+| S656 | git-branch: list, create, or delete branches | official page | 2026-11-30 | MG-381 |
 
 ## URL equivalences
 
