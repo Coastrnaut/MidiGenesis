@@ -1,0 +1,34 @@
+﻿# MG-429 native benchmark 2026-12-01T01:14:48.7161690-05:00 - roll_render_bench --frames 60 on the real Windows platform plugin (raw output below; this machine's session reports SM_REMOTESESSION=1)
+roll_render_bench: platform windows
+host: Intel(R) Core(TM) i9-14900K, 32 hardware threads
+probe: OpenGL 3.0, renderer Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits), vendor VMware, Inc.; remote session yes
+auto decision: Software rendering (remote session)
+prep     10000 notes: n=60 median 0.093 ms, p95 0.102 ms, max 0.106 ms, mean 0.093 ms
+raster   10000 notes: n=60 median 1.691 ms, p95 1.947 ms, max 12.018 ms, mean 1.862 ms
+gl       10000 notes: n=60 median 3.857 ms, p95 4.405 ms, max 126.997 ms, mean 5.918 ms
+gl-vs-raster image: 4.1760% of pixels differ by more than 48 in a channel (first frame)
+prep     50000 notes: n=60 median 0.329 ms, p95 0.485 ms, max 0.692 ms, mean 0.347 ms
+raster   50000 notes: n=60 median 7.662 ms, p95 8.693 ms, max 13.277 ms, mean 7.669 ms
+gl       50000 notes: n=60 median 18.537 ms, p95 20.334 ms, max 28.214 ms, mean 18.110 ms
+gl-vs-raster image: 12.7160% of pixels differ by more than 48 in a channel (first frame)
+prep    100000 notes: n=60 median 0.490 ms, p95 0.752 ms, max 0.793 ms, mean 0.525 ms
+raster  100000 notes: n=60 median 15.022 ms, p95 23.551 ms, max 28.752 ms, mean 15.599 ms
+gl      100000 notes: n=60 median 33.325 ms, p95 44.186 ms, max 47.321 ms, mean 33.982 ms
+gl-vs-raster image: 12.7019% of pixels differ by more than 48 in a channel (first frame)
+roll_render_bench: done
+## native test_layered_roll_accel (windows platform)
+********* Start testing of TestLayeredRollAccel *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestLayeredRollAccel::initTestCase()
+PASS   : TestLayeredRollAccel::softwareIsDefault()
+PASS   : TestLayeredRollAccel::everyRefusalKeepsSoftware()
+PASS   : TestLayeredRollAccel::sameDrawingRoutineAndOutput()
+QINFO  : TestLayeredRollAccel::hitsIdenticalAcrossPathsAndContextLoss() MG-429 after On with a good probe on platform windows: accelerated 1, decision accelerated
+PASS   : TestLayeredRollAccel::hitsIdenticalAcrossPathsAndContextLoss()
+PASS   : TestLayeredRollAccel::environmentPreference()
+QINFO  : TestLayeredRollAccel::realProbeIsReported() MG-429 probe on this test platform (windows): OpenGL 3.0, renderer Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits), vendor VMware, Inc.; remote session yes
+QINFO  : TestLayeredRollAccel::realProbeIsReported() MG-429 Auto decision here: remote_session (Software rendering (remote session))
+PASS   : TestLayeredRollAccel::realProbeIsReported()
+PASS   : TestLayeredRollAccel::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 496ms
+********* Finished testing of TestLayeredRollAccel *********

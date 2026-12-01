@@ -1,0 +1,15 @@
+# MG-428 red phase 2026-12-01T05:50:23Z (stub src/pianoroll/playhead.cpp on top of fa6fc060)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a63a7935fad8c7b7e/build/windows-msvc
+    Start 600: core.pianoroll_playhead
+1/1 Test #600: core.pianoroll_playhead ..........***Failed  Required regular expression not found. Regex=[pianoroll_playhead_check: OK
+]  0.10 sec
+CHECK failed: got == oracleTick(m, us) (C:\GIT\MidiGenesis\.claude\worktrees\agent-a63a7935fad8c7b7e\tests\core_standalone\pianoroll_playhead_check.cpp:73)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.29 sec
+
+The following tests FAILED:
+	600 - core.pianoroll_playhead (Failed)
+Errors while running CTest

@@ -1,0 +1,4 @@
+# MG-430 red phase 2026-12-01T06:18:29Z (stub src/pianoroll/render_cache.cpp; scene without pitch spans or ID indexes; on top of commit e8db99e3)
+CHECK failed: maxFraction <= 0.05 (C:\GIT\MidiGenesis\.claude\worktrees\agent-a63a7935fad8c7b7e\tests\core_standalone\pianoroll_stress_check.cpp:156)
+host: Intel(R) Core(TM) i9-14900K, 32 hardware threads
+exit 1

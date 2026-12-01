@@ -1,0 +1,104 @@
+# MG-428 verification 2026-12-01T06:04:27Z base commit fa6fc060 plus the MG-428 working tree
+# host: Intel(R) Core(TM) i9-14900K, Windows 10.0.26300.0
+# Release build: cmake --build --preset windows-msvc-release -j 16 (MSVC /W4 /WX, 0 errors)
+## Release targeted ctest -R "pianoroll_playhead|layered_roll_playhead|layered_roll_navigation|transport|layered_roll_raster|layered_roll_proposal|layered_roll_drums|layered_roll_keyboard|layered_roll_selection|layered_roll_move|key_audition"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a63a7935fad8c7b7e/build/windows-msvc
+      Start 332: test_layered_roll_keyboard
+      Start 339: test_layered_roll_raster
+      Start 601: core.pianoroll_playhead
+      Start 338: test_layered_roll_proposal
+      Start  42: core.transport_standalone
+      Start 255: test_transport_state
+      Start 293: test_transport_cache
+      Start 329: test_layered_roll_drums
+      Start 337: test_layered_roll_playhead
+      Start 294: test_transport_service
+      Start 335: test_layered_roll_navigation
+      Start 333: test_layered_roll_move
+      Start 361: test_layered_roll_navigation_scale200
+      Start 360: test_layered_roll_navigation_scale150
+      Start 359: test_layered_roll_navigation_scale125
+      Start 340: test_layered_roll_selection
+ 1/17 Test #332: test_layered_roll_keyboard ..............   Passed    0.09 sec
+ 2/17 Test #255: test_transport_state ....................   Passed    0.06 sec
+ 3/17 Test #339: test_layered_roll_raster ................   Passed    0.09 sec
+ 4/17 Test #338: test_layered_roll_proposal ..............   Passed    0.07 sec
+ 5/17 Test #601: core.pianoroll_playhead .................   Passed    0.08 sec
+ 6/17 Test  #42: core.transport_standalone ...............   Passed    0.07 sec
+ 7/17 Test #329: test_layered_roll_drums .................   Passed    0.06 sec
+ 8/17 Test #335: test_layered_roll_navigation ............   Passed    0.06 sec
+ 9/17 Test #333: test_layered_roll_move ..................   Passed    0.06 sec
+10/17 Test #360: test_layered_roll_navigation_scale150 ...   Passed    0.05 sec
+11/17 Test #361: test_layered_roll_navigation_scale200 ...   Passed    0.06 sec
+12/17 Test #359: test_layered_roll_navigation_scale125 ...   Passed    0.05 sec
+13/17 Test #293: test_transport_cache ....................   Passed    0.12 sec
+14/17 Test #294: test_transport_service ..................   Passed    0.14 sec
+15/17 Test #337: test_layered_roll_playhead ..............   Passed    0.17 sec
+16/17 Test #340: test_layered_roll_selection .............   Passed    0.15 sec
+      Start 323: test_key_audition
+17/17 Test #323: test_key_audition .......................   Passed    0.59 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =   0.91 sec
+## Qt-free core (windows-msvc-core-debug) ctest -R "pianoroll"
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a63a7935fad8c7b7e/build/windows-msvc-core
+      Start 312: core.pianoroll_guides
+      Start 300: core.pianoroll_multiedit
+      Start 315: core.pianoroll_proposal
+      Start 311: core.pianoroll_expression
+      Start 306: core.pianoroll_selection
+      Start 297: core.pianoroll_multitrack
+      Start 310: core.pianoroll_velocity
+      Start 313: core.pianoroll_drums
+      Start 309: core.pianoroll_clipboard
+      Start 292: core.pianoroll_scene
+      Start 298: core.pianoroll_ghosts
+      Start 308: core.pianoroll_move
+      Start 293: core.pianoroll_viewport
+      Start 296: core.pianoroll_palette_oracle
+      Start 294: core.pianoroll_layers
+      Start 304: core.pianoroll_snap
+ 1/25 Test #296: core.pianoroll_palette_oracle ....   Passed    0.54 sec
+      Start 302: core.pianoroll_keyboard
+ 2/25 Test #302: core.pianoroll_keyboard ..........   Passed    0.29 sec
+      Start 299: core.pianoroll_focus
+ 3/25 Test #294: core.pianoroll_layers ............   Passed    0.91 sec
+      Start 295: core.pianoroll_palette
+ 4/25 Test #293: core.pianoroll_viewport ..........   Passed    1.08 sec
+      Start 307: core.pianoroll_create
+ 5/25 Test #295: core.pianoroll_palette ...........   Passed    0.18 sec
+      Start 303: core.pianoroll_keyboard_oracle
+ 6/25 Test #304: core.pianoroll_snap ..............   Passed    1.11 sec
+      Start 301: core.pianoroll_overlap
+ 7/25 Test #303: core.pianoroll_keyboard_oracle ...   Passed    0.14 sec
+      Start 314: core.pianoroll_drums_oracle
+ 8/25 Test #307: core.pianoroll_create ............   Passed    0.38 sec
+      Start 305: core.pianoroll_navigation
+ 9/25 Test #301: core.pianoroll_overlap ...........   Passed    0.33 sec
+      Start 316: core.pianoroll_playhead
+10/25 Test #314: core.pianoroll_drums_oracle ......   Passed    0.31 sec
+11/25 Test #299: core.pianoroll_focus .............   Passed    0.80 sec
+12/25 Test #305: core.pianoroll_navigation ........   Passed    0.17 sec
+13/25 Test #316: core.pianoroll_playhead ..........   Passed    0.08 sec
+14/25 Test #292: core.pianoroll_scene .............   Passed    2.20 sec
+15/25 Test #309: core.pianoroll_clipboard .........   Passed    2.42 sec
+16/25 Test #298: core.pianoroll_ghosts ............   Passed    2.34 sec
+17/25 Test #308: core.pianoroll_move ..............   Passed    2.31 sec
+18/25 Test #310: core.pianoroll_velocity ..........   Passed    2.56 sec
+19/25 Test #313: core.pianoroll_drums .............   Passed    2.90 sec
+20/25 Test #306: core.pianoroll_selection .........   Passed    3.49 sec
+21/25 Test #297: core.pianoroll_multitrack ........   Passed    3.77 sec
+22/25 Test #311: core.pianoroll_expression ........   Passed    4.47 sec
+23/25 Test #315: core.pianoroll_proposal ..........   Passed    4.72 sec
+24/25 Test #300: core.pianoroll_multiedit .........   Passed    4.91 sec
+25/25 Test #312: core.pianoroll_guides ............   Passed   14.29 sec
+
+100% tests passed out of 25
+
+Total Test time (real) =  14.35 sec
+## research checks
+OK: 359 sources, 165/165 features covered (140 by source, 25 by rationale)
+research review: 224 verified Round 3 sources (194 distinct URLs, >=40), 9 co-creation studies (>=5), 13/13 plan sources, 69 decisions mapped, 16 review findings, 0 defects
+## note: Display timer 33 ms while playing; no device run (logical transport); 1,000 playhead updates in test_layered_roll_playhead produced 0 document changes.
+## T012 measurement (test_layered_roll_playhead, offscreen): 1000 playhead updates handled in 3 ms (4 seeks and 4 synchronous grabs included; deferred repaints excluded)

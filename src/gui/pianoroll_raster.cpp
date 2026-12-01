@@ -1,6 +1,8 @@
 // Layered piano roll raster backend (MG-407): executes the Qt-free draw list with QPainter.
 #include "pianoroll_raster.h"
 
+#include "pianoroll_accel.h"
+
 #include <QKeyEvent>
 #include <QListWidget>
 #include <QStringList>
@@ -113,6 +115,53 @@ LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
     setEditScope(mg::roll::EditScope{});
     vp_.width = width();
     vp_.height = height();
+    // MG-429: software by default; MIDIGENESIS_ROLL_RENDER=off|auto|on (testing and owner validation) overrides.
+    decision_ = decideBackend(RenderPreference::Off, RenderProbe{});
+    const QByteArray env = qgetenv("MIDIGENESIS_ROLL_RENDER");
+    if (!env.isEmpty()) setRenderPreference(parseRenderPreference(env.toStdString()));
+}
+
+// MG-429 render path ---------------------------------------------------------------------------------------------------
+
+void LayeredRollWidget::setRenderPreference(RenderPreference pref, const RenderProbe* injected) {
+    renderPref_ = pref;
+    probeInjected_ = injected != nullptr;
+    if (injected) injectedProbe_ = *injected;
+    applyRenderDecision();
+}
+
+void LayeredRollWidget::applyRenderDecision() {
+    RenderProbe probe = probeInjected_ ? injectedProbe_ : (renderPref_ == RenderPreference::Off ? RenderProbe{} : probeRendering());
+    probe.contextLostBefore = probe.contextLostBefore || contextLostBefore_;
+    decision_ = decideBackend(renderPref_, probe);
+    const bool wantGl = decision_.path == RenderPath::Accelerated;
+#if defined(MG_HAVE_QT_OPENGL)
+    if (wantGl && !glSurface_) {
+        auto* s = new RollGlSurface(this);
+        s->setGeometry(rect());
+        connect(s, &RollGlSurface::contextLost, this, &LayeredRollWidget::onContextLost, Qt::QueuedConnection);
+        glSurface_ = s;
+        if (isVisible()) s->show();
+    }
+#endif
+    if (!wantGl && glSurface_) {
+        glSurface_->hide();
+        glSurface_->deleteLater();
+        glSurface_ = nullptr;
+    }
+    updateAccessibleText();
+    emit renderPathChanged();
+}
+
+void LayeredRollWidget::onContextLost() {
+    if (!glSurface_) return;
+    contextLostBefore_ = true;  // Auto will not retry in this session
+    applyRenderDecision();      // the probe now carries context_lost -> software
+}
+
+void LayeredRollWidget::simulateContextLossForTest() {
+    contextLostBefore_ = true;
+    applyRenderDecision();
 }
 
 void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::TimeMap* tm) {
@@ -125,6 +174,14 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     quantizePreview_.clear();  // MG-417: a preview never survives a song change
     quantizeText_.clear();
     syncPickList();
+    // MG-427: a proposal preview never outlives the content it was computed from.
+    sceneFingerprint_ = scene_ ? mg::roll::sceneFingerprint(*scene_, timeMap_) : 0;
+    if (proposal_ && proposal_->baseFingerprint != sceneFingerprint_) {
+        proposal_.reset();
+        proposalLines_.clear();
+        proposalNotice_ = tr("Proposal preview removed: the song changed after it was made. Request a new comparison.");
+    }
+    refreshLanes();  // MG-426: the active track's channel may have changed
     updateAccessibleText();
     emit sceneChanged();
 }
@@ -157,6 +214,7 @@ void LayeredRollWidget::submitEdit(const NoteEdit& edit) {
 
 void LayeredRollWidget::setLayerOrder(const LayerOrder& order) {
     order_ = order;
+    refreshLanes();
     update();
 }
 
@@ -176,7 +234,114 @@ void LayeredRollWidget::setTheme(const RenderTheme& theme) {
 
 void LayeredRollWidget::setLayerModel(const TrackLayerModel& model) {
     order_ = model.renderOrder();
+    refreshLanes();
     update();
+}
+
+// MG-428 playhead -------------------------------------------------------------------------------------------------------
+
+void LayeredRollWidget::setPlayhead(const PlayheadView& p) {
+    const bool changed = !(p == playhead_);
+    playhead_ = p;
+    Viewport v = vp_;
+    if (follow_.onUpdate(v, playhead_, gesture_.pressed())) setViewport(v);  // view state only
+    if (changed) updateAccessibleText();
+}
+
+QString LayeredRollWidget::playheadText() const {
+    static const mg::TimeMap defaultMap(480);
+    return QString::fromStdString(mg::roll::playheadText(playhead_, timeMap_ ? *timeMap_ : defaultMap));
+}
+
+void LayeredRollWidget::setPlaybackStatus(const QString& text) {
+    playbackStatus_ = text;
+    statusText_ = text;
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::manualHorizontalNavigation() {
+    const bool wasSuspended = follow_.suspended();
+    follow_.onManualHorizontalNavigation(playhead_.playing);
+    if (follow_.suspended() != wasSuspended) {
+        statusText_ = QString::fromStdString(follow_.text());
+        updateAccessibleText();
+    }
+}
+
+void LayeredRollWidget::requestSeek(Tick tick) {
+    follow_.onSeek();
+    emit seekRequested(std::clamp<Tick>(tick, 0, kMaxTick));
+}
+
+void LayeredRollWidget::mouseDoubleClickEvent(QMouseEvent* e) {
+    if (e->button() == Qt::LeftButton && e->modifiers().testFlag(Qt::ShiftModifier)) {
+        const QPoint at = floorPoint(e->position());
+        Tick t = std::max<Tick>(0, vp_.firstTickAtX(at.x()));  // the first tick of the clicked pixel
+        if (snap_.enabled && timeMap_) t = snapTick(t, snap_.division, *timeMap_);
+        requestSeek(t);
+        e->accept();
+        return;
+    }
+    QWidget::mouseDoubleClickEvent(e);
+}
+
+// MG-427 proposal preview --------------------------------------------------------------------------------------------
+
+bool LayeredRollWidget::setProposalPreview(const ProposalDiff& diff, const QStringList& lines) {
+    if (!scene_ || diff.baseFingerprint != sceneFingerprint_) {
+        proposal_.reset();
+        proposalLines_.clear();
+        proposalNotice_ = tr("Proposal preview not shown: it was made for a different version of the song.");
+        updateAccessibleText();
+        return false;
+    }
+    proposal_ = diff;
+    proposalLines_ = lines;
+    proposalNotice_.clear();
+    statusText_ = QString::fromStdString(proposalSummary(diff));
+    updateAccessibleText();
+    return true;
+}
+
+void LayeredRollWidget::clearProposalPreview() {
+    proposal_.reset();
+    proposalLines_.clear();
+    proposalNotice_.clear();
+    updateAccessibleText();
+}
+
+// MG-426 drum lanes ------------------------------------------------------------------------------------------------
+
+LanePresentation LayeredRollWidget::lanePresentation() const {
+    if (!scene_) {
+        LanePresentation p;
+        p.trackId = order_.active;
+        return p;
+    }
+    return mg::roll::lanePresentation(*scene_, order_.active, pitchView_);
+}
+
+void LayeredRollWidget::refreshLanes() {
+    const LanePresentation p = lanePresentation();
+    if (p == lanes_) return;
+    lanes_ = p;
+    updateAccessibleText();
+    emit lanePresentationChanged();
+}
+
+void LayeredRollWidget::setPitchView(bool on) {
+    if (pitchView_ == on) return;
+    pitchView_ = on;
+    refreshLanes();
+    update();
+}
+
+QString LayeredRollWidget::modeText() const {
+    QString t = modeText_;
+    const LanePresentation p = lanePresentation();
+    if (!p.modeText.empty()) t += QLatin1Char(' ') + QString::fromStdString(p.modeText) + QLatin1Char('.');
+    if (!p.noticeText.empty()) t += QLatin1Char(' ') + QString::fromStdString(p.noticeText) + QLatin1Char('.');
+    return t;
 }
 
 void LayeredRollWidget::setTrackPalette(const TrackPalette& palette, Theme theme, const TrackLayerModel* layers) {
@@ -189,7 +354,19 @@ DrawList LayeredRollWidget::currentDrawList() const {
         static const Scene empty = Scene::build(Composition{}).value();
         return buildDrawList(empty, {}, vp_, theme_, timeMap_);
     }
-    DrawList dl = buildDrawList(*scene_, order_, vp_, theme_, timeMap_, gesture_.selectedIds());
+    // MG-426: outside pitch view, labels of notes on percussion-channel tracks end with the GM drum name.
+    RenderTheme theme = theme_;
+    if (!pitchView_ && theme_.noteLabel) {
+        const Scene* sc = scene_.get();
+        auto base = theme_.noteLabel;
+        theme.noteLabel = [sc, base](const NoteItem& n, bool active) {
+            std::string label = base(n, active);
+            const TrackItems* t = sc->track(n.trackId);
+            if (t && isPercussionChannel(t->channel)) label += " " + laneLabel(n.pitch);
+            return label;
+        };
+    }
+    DrawList dl = buildDrawListCached(gridCache_, *scene_, order_, vp_, theme, timeMap_, gesture_.selectedIds());  // MG-430
     // MG-413: transient drag preview (dashed outlines in the Overlay layer); never written to the song.
     const std::vector<PixelRect> preview = previewRects(*scene_, vp_, gesture_.preview());
     if (!preview.empty()) {
@@ -339,6 +516,10 @@ DrawList LayeredRollWidget::currentDrawList() const {
     }
     // MG-425: scale and chord guides under the notes (read-only; nothing when both are off).
     if (guides_.any() && song_) dl = withGuides(dl, guideLayer(harmonyRegions(*song_), guides_, vp_, theme_));
+    // MG-427: read-only proposal overlay above the notes (Overlay/Label layers; never hit targets).
+    if (proposal_) appendProposalOverlay(dl, *proposal_, order_, vp_, theme_);
+    // MG-428: loop band (grid layer) and playhead line (overlay layer); display only.
+    appendPlayheadOverlay(dl, playhead_, vp_, theme_);
     return dl;
 }
 
@@ -381,13 +562,26 @@ void LayeredRollWidget::setScopeDescription(const QString& text) {
 }
 
 void LayeredRollWidget::updateAccessibleText() {
-    QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText_;
+    QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText();
     if (!scopeText_.isEmpty()) d += QLatin1Char(' ') + scopeText_;
     d += QLatin1Char(' ') + gridText() + QLatin1Char('.');
     d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
     d += QLatin1Char(' ') + guideText();  // MG-425
+    d += QLatin1Char(' ') + tr("Rendering: %1.").arg(renderPathText());  // MG-429
+    if (glSurface_) glSurface_->update();
+    // MG-428: playhead, follow state and transport refusals.
+    if (playhead_.visible || playhead_.stale) d += QLatin1Char(' ') + playheadText() + QLatin1Char('.');
+    d += QLatin1Char(' ') + QString::fromStdString(follow_.text()) + QLatin1Char('.');
+    if (!playbackStatus_.isEmpty()) d += QLatin1Char(' ') + playbackStatus_;
+    // MG-427: proposal preview summary and change lines (or the stale notice).
+    if (proposal_) {
+        d += QLatin1Char(' ') + QString::fromStdString(proposalSummary(*proposal_)) + QStringLiteral(" (preview only). ");
+        d += proposalLines_.join(QStringLiteral("; "));
+    } else if (!proposalNotice_.isEmpty()) {
+        d += QLatin1Char(' ') + proposalNotice_;
+    }
     // MG-422: clipboard contents and paste mapping.
     if (!clipboard_.empty())
         d += QLatin1Char(' ') + tr("Clipboard: %1; paste %2.").arg(QString::fromStdString(clipboard_.describe()),
@@ -683,9 +877,15 @@ void LayeredRollWidget::adoptSelection(const std::vector<StableId>& ids) {
 
 QString LayeredRollWidget::zoomText() const { return QString::fromStdString(zoomDescription(vp_)); }
 
-void LayeredRollWidget::zoomTime(int steps, std::int64_t anchorX) { setViewport(zoomHorizontal(vp_, steps, anchorX)); }
+void LayeredRollWidget::zoomTime(int steps, std::int64_t anchorX) {
+    manualHorizontalNavigation();  // MG-428
+    setViewport(zoomHorizontal(vp_, steps, anchorX));
+}
 void LayeredRollWidget::zoomRows(int steps, std::int64_t anchorY) { setViewport(zoomVertical(vp_, steps, anchorY)); }
-void LayeredRollWidget::panView(std::int64_t dx, std::int64_t dy) { setViewport(panBy(vp_, dx, dy)); }
+void LayeredRollWidget::panView(std::int64_t dx, std::int64_t dy) {
+    if (dx != 0) manualHorizontalNavigation();  // MG-428: vertical-only panning keeps follow
+    setViewport(panBy(vp_, dx, dy));
+}
 
 bool LayeredRollWidget::keyboardAnchor(std::int64_t& x, std::int64_t& y) const {
     const QPoint p = floorPoint(QPointF(mapFromGlobal(QCursor::pos())));
@@ -700,6 +900,7 @@ bool LayeredRollWidget::keyboardAnchor(std::int64_t& x, std::int64_t& y) const {
 }
 
 void LayeredRollWidget::fitSelection() {
+    manualHorizontalNavigation();  // MG-428
     if (!scene_) return;
     const NoteBounds b = noteBounds(*scene_, gesture_.selectedIds());
     if (b.empty) return fitSong();
@@ -707,6 +908,7 @@ void LayeredRollWidget::fitSelection() {
 }
 
 void LayeredRollWidget::fitSong() {
+    manualHorizontalNavigation();  // MG-428
     if (!scene_) return;
     const NoteBounds b = songBounds(*scene_);
     if (b.empty) {
@@ -721,7 +923,10 @@ void LayeredRollWidget::wheelEvent(QWheelEvent* e) {
     const Qt::KeyboardModifiers m = e->modifiers();
     const Viewport next = wheel_.apply(vp_, e->angleDelta().x(), e->angleDelta().y(), m.testFlag(Qt::ControlModifier),
                                        m.testFlag(Qt::ShiftModifier), m.testFlag(Qt::AltModifier), a.x(), a.y());
-    if (!(next == vp_)) setViewport(next);
+    if (!(next == vp_)) {
+        if (next.scrollX != vp_.scrollX || !(next.zoom == vp_.zoom)) manualHorizontalNavigation();  // MG-428
+        setViewport(next);
+    }
     e->accept();
 }
 
@@ -747,6 +952,42 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         }
         if (!ctrl && k == Qt::Key_Z) { fitSelection(); return; }
         if (!ctrl && k == Qt::Key_X) { fitSong(); return; }
+        // MG-428: F follow (resume / off / on), G seek to the note cursor, Ctrl+L loop the selection, Ctrl+Shift+L clear.
+        if (!ctrl && !shift && k == Qt::Key_F) {
+            follow_.pressF();
+            Viewport v = vp_;
+            if (follow_.onUpdate(v, playhead_, gesture_.pressed())) setViewport(v);
+            statusText_ = QString::fromStdString(follow_.text());
+            updateAccessibleText();
+            return;
+        }
+        if (!ctrl && !shift && k == Qt::Key_G) {
+            Tick t = std::max<Tick>(0, vp_.firstTickAtX(0));
+            if (scene_ && gesture_.cursor())
+                if (const NoteItem* n = scene_->findNote(gesture_.cursor())) t = n->start;
+            requestSeek(t);
+            return;
+        }
+        if (ctrl && k == Qt::Key_L) {
+            if (shift) {
+                emit loopClearRequested();
+                return;
+            }
+            TickRange span{kMaxTick, 0};
+            if (scene_)
+                for (StableId id : gesture_.selectedIds())
+                    if (const NoteItem* n = scene_->findNote(id)) {
+                        span.begin = std::min(span.begin, n->start);
+                        span.end = std::max(span.end, n->end());
+                    }
+            if (span.empty()) {
+                statusText_ = tr("Select notes to loop their time span.");
+                updateAccessibleText();
+                return;
+            }
+            emit loopRequested(span);
+            return;
+        }
         // MG-425: K toggles the scale guide, J the chord guide (display only).
         if (!ctrl && !shift && k == Qt::Key_K) {
             setGuideSettings({!guides_.scale, guides_.chord});
@@ -760,6 +1001,13 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
             updateAccessibleText();
             return;
         }
+    }
+    // MG-426: Ctrl+Shift+D toggles pitch view for percussion tracks (view state; Ctrl+D stays duplicate).
+    if (e->key() == Qt::Key_D && e->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier)) {
+        setPitchView(!pitchView_);
+        statusText_ = pitchView_ ? tr("Pitch view on for percussion tracks.") : tr("Drum lanes on for percussion tracks.");
+        updateAccessibleText();
+        return;
     }
     if (e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace) {
         handle(gesture_.deleteSelection());
@@ -888,11 +1136,16 @@ void LayeredRollWidget::clearQuantizePreview() {
 }
 
 void LayeredRollWidget::paintEvent(QPaintEvent*) {
+    if (glSurface_) {  // MG-429: the accelerated surface paints the same draw list
+        glSurface_->update();
+        return;
+    }
     QPainter p(this);
     paintDrawList(p, currentDrawList());
 }
 
 void LayeredRollWidget::resizeEvent(QResizeEvent*) {
+    if (glSurface_) glSurface_->setGeometry(rect());  // MG-429
     vp_.width = width();
     vp_.height = height();
     emit viewportChanged();
