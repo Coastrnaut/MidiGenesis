@@ -20,6 +20,7 @@
 
 #include "accessible_naming.h"
 #include "brief_panel.h"
+#include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -317,6 +318,11 @@ bool QuickStartWizard::createSong() {
         auto ticket = composer::saveForDispatch(d.brief, branch, save, reread);
         if (!ticket.ok()) {
             status_->setText(tr("Song created and saved. Planning was not started: %1").arg(qs(ticket.error().message)));
+            return true;
+        }
+        // MG-450: recorded in the new song's prompt history before the request is handed on.
+        if (auto rec = composer::recordPrompt(*doc_->workspaceService(), branch, d.brief, "quick_start"); !rec.ok()) {
+            status_->setText(tr("Song created and saved. Planning was not started: %1").arg(qs(rec.error().message)));
             return true;
         }
         emit planRequested(ticket.value());

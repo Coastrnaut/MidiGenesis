@@ -27,12 +27,13 @@ DDLS = [ROOT / "src" / "workspace" / "schema" / "0001_initial.sql",
         ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql",  # MG-491
         ROOT / "src" / "workspace" / "schema" / "0005_request_journal.sql",  # MG-340
         ROOT / "src" / "workspace" / "schema" / "0006_request_journal_provider_link.sql",  # MG-340/MG-485 link
-        ROOT / "src" / "workspace" / "schema" / "0007_history_indexes.sql"]  # MG-546 history lookup indexes
+        ROOT / "src" / "workspace" / "schema" / "0007_history_indexes.sql",  # MG-546 history lookup indexes
+        ROOT / "src" / "workspace" / "schema" / "0008_prompt_history.sql"]  # MG-450 prompt history
 SCHEMA_DIR = ROOT / "src" / "workspace" / "schema"
 TABLES = {"schema_migrations", "workspace", "blobs", "branches", "revisions", "revision_parents", "sessions", "tasks",
           "task_dependencies", "attempts", "candidates", "proposals", "decisions", "events", "checkpoints", "audit",
           "view_preferences", "provider_budgets", "provider_attempts", "provider_audit",
-          "transcript_settings", "provider_transcripts", "request_journal"}
+          "transcript_settings", "provider_transcripts", "request_journal", "prompt_history"}
 
 
 def main() -> int:

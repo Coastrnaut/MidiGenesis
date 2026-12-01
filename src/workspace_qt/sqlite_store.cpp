@@ -866,6 +866,51 @@ Result<std::vector<std::int64_t>> readExpiredTranscripts(const Impl& impl, UtcTi
     return out;
 }
 
+// ---------------- MG-450 prompt history ----------------
+
+Result<PromptRecord> promptFromRow(const QSqlQuery& r) {
+    PromptRecord p;
+    p.seq = r.value(0).toLongLong();
+    auto b = idOf<IdKind::Branch>(r.value(1));
+    if (!b.ok()) return b.error();
+    p.branch = b.value();
+    auto v = idOf<IdKind::Revision>(r.value(2));
+    if (!v.ok()) return v.error();
+    p.revision = v.value();
+    p.source = str(r.value(3));
+    p.promptText = str(r.value(4));
+    p.briefJson = str(r.value(5));
+    auto c = timeOf(r.value(6));
+    if (!c.ok()) return c.error();
+    p.createdAt = c.value();
+    if (!r.value(7).isNull()) {
+        auto e = timeOf(r.value(7));
+        if (!e.ok()) return e.error();
+        p.erasedAt = e.value();
+    }
+    return p;
+}
+Result<std::vector<PromptRecord>> readPromptHistory(const Impl& impl) {
+    auto q = runSql(impl, "SELECT seq, branch_id, revision_id, source, prompt_text, brief_json, created_at, erased_at FROM prompt_history ORDER BY seq");
+    if (!q.ok()) return q.error();
+    std::vector<PromptRecord> out;
+    while (q.value().next()) {
+        auto p = promptFromRow(q.value());
+        if (!p.ok()) return p.error();
+        out.push_back(std::move(p).take());
+    }
+    return out;
+}
+Result<std::optional<PromptRecord>> readPromptEntry(const Impl& impl, std::int64_t seq) {
+    auto q = runSql(impl, "SELECT seq, branch_id, revision_id, source, prompt_text, brief_json, created_at, erased_at FROM prompt_history WHERE seq = ?",
+                    {integer(seq)});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<PromptRecord>{};
+    auto p = promptFromRow(q.value());
+    if (!p.ok()) return p.error();
+    return std::optional<PromptRecord>(std::move(p).take());
+}
+
 // ---------------- MG-359 orchestration sessions (sessions, tasks, task_dependencies) ----------------
 
 Result<WorkspaceSessionRecord> sessionFromRow(const QSqlQuery& r) {
@@ -1043,7 +1088,9 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
     Result<std::vector<TaskRecord>> tasks(const SessionId& id) override { return readTasks(impl_, id); }              \
     Result<std::optional<TaskRecord>> task(const TaskId& id) override { return readTask(impl_, id); }                 \
     Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override { return readTaskDependencies(impl_, id); } \
-    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); }
+    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); } \
+    Result<std::vector<PromptRecord>> promptHistory() override { return readPromptHistory(impl_); } /* MG-450 */    \
+    Result<std::optional<PromptRecord>> promptEntry(std::int64_t seq) override { return readPromptEntry(impl_, seq); }
 
 // MG-347: backup inventory (constant SQL only).
 Result<std::size_t> countRows(const Impl& impl, const char* sql) {
@@ -1449,6 +1496,30 @@ public:
         if (done_) return closed();
         return statusOf(runSql(impl_, "INSERT INTO task_dependencies (task_id, depends_on) VALUES (?, ?)",
                                {text(d.task.str()), text(d.dependsOn.str())}));
+    }
+    // MG-450: bound parameters only; CHECKs and foreign keys are enforced by migration 0008.
+    Result<std::int64_t> insertPrompt(const PromptRecord& r) override {
+        if (done_) return closed().error();
+        if (r.erasedAt) return Status::fail("ws.store.constraint", "a new prompt cannot be erased").error();
+        auto q = runSql(impl_,
+                        "INSERT INTO prompt_history (branch_id, revision_id, source, prompt_text, brief_json, created_at, erased_at) "
+                        "VALUES (?, ?, ?, ?, ?, ?, NULL)",
+                        {text(r.branch.str()), text(r.revision.str()), text(r.source), text(r.promptText), text(r.briefJson), timeText(r.createdAt)});
+        if (!q.ok()) return q.error();
+        return static_cast<std::int64_t>(q.value().lastInsertId().toLongLong());
+    }
+    Status erasePrompt(std::int64_t seq, UtcTime at) override {
+        if (done_) return closed();
+        // Overwrite the text in place first (same length, zero bytes), then clear it and record the erase time;
+        // secure_delete zeroes the freed space as well.
+        auto z = runSql(impl_,
+                        "UPDATE prompt_history SET prompt_text = CAST(zeroblob(length(CAST(prompt_text AS BLOB))) AS TEXT), "
+                        "brief_json = CAST(zeroblob(length(CAST(brief_json AS BLOB))) AS TEXT) WHERE seq = ? AND erased_at IS NULL",
+                        {integer(seq)});
+        if (!z.ok()) return z.error();
+        if (z.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown or already erased prompt");
+        return statusOf(runSql(impl_, "UPDATE prompt_history SET prompt_text = '', brief_json = '', erased_at = ? WHERE seq = ?",
+                               {timeText(at), integer(seq)}));
     }
     Status eraseTranscript(std::int64_t seq) override {
         if (done_) return closed();

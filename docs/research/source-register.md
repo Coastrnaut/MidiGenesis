@@ -5195,6 +5195,31 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/composer_templates_check.cpp (code points U+00AD, U+200B, U+200E, U+202E, U+2060, U+2066, U+FEFF, U+E0041, U+E000 refused).
 - Decision: MG-449: the template safety scan lists the clarified code point classes and refuses them in every template string and typed value.
 - Informs: MG-449
+### Round 3 prompt history sources (MG-450)
+
+**S804** Information Commissioner's Office (ICO) (2026 (living guidance)). *Right to erasure (UK GDPR guidance)*. ico.org.uk, UK GDPR guidance and resources, individual rights. No DOI; <https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-erasure/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-450 research))
+
+- Claim (When does the right to erasure apply?; Do we have to erase personal data from backup systems?): Erasure requests extend to live systems and backups, but data in backups may remain until overwritten on the normal schedule provided it is put beyond use, and people must be told clearly what happens to their data in backups.
+- Method: Regulator guidance (data-protection practice); used as a design reference, not as legal advice.
+- Limitations / opposing findings: Concerns organisations processing personal data under UK law; MidiGenesis is a local application and this is a design reference only, not a compliance claim.
+- Provenance / licence: Guidance paraphrased; nothing copied.
+- Design hypothesis: Deleting a prompt should erase its words from the live song workspace immediately and tell the musician plainly that earlier backups, exported archives and saved checkpoint drafts may still hold copies, instead of silently rewriting verified backups.
+- Alternatives: Rewrite backups and archives (rejected: breaks verified snapshots and the no-history-rewrite rule); delete without a notice (rejected: misleading).
+- Test: tests/core_standalone/composer_history_check.cpp (erase notice mentions backups; record cleared); tests/workspace_qt/test_prompt_history_sqlite.cpp (erased words absent from the database file).
+- Decision: MG-450: erasePrompt clears the entry's texts in the workspace (overwritten, secure_delete on), keeps a dated marker and returns a notice about copies in backups, archives and earlier drafts.
+- Informs: MG-450
+
+**S805** SQLite (2026 (living documentation)). *SQL Language Expressions: The LIKE, GLOB, REGEXP, MATCH, and extract operators*. sqlite.org, SQL language documentation. No DOI; <https://www.sqlite.org/lang_expr.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-450 research))
+
+- Claim (Section 5: The LIKE, GLOB, REGEXP, MATCH, and extract operators): By default SQLite's LIKE folds case only for ASCII characters (non-ASCII comparisons are case-sensitive unless the ICU extension is loaded); % matches any sequence, _ one character, and an ESCAPE character makes them literal.
+- Method: Official engine documentation.
+- Limitations / opposing findings: Describes the SQL operator; MidiGenesis searches in the core so both stores behave identically.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: A substring search with ASCII-only case folding, implemented once in the Qt-free core, gives the memory and SQLite stores identical results and avoids wildcard-escaping mistakes.
+- Alternatives: SQL LIKE in the SQLite store (rejected: wildcard escaping and divergence from the memory store); a full-text index (unnecessary at 5,000 entries).
+- Test: tests/core_standalone/composer_history_check.cpp (search oracle table, case and field coverage).
+- Decision: MG-450: promptMatches is an ASCII case-insensitive substring match over the description, genre, mood, instruments and constraints.
+- Informs: MG-450
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5359,6 +5384,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-447 | S800 (reused: S327, S641) |
 | MG-448 | S801 (reused: S607, S674, S368) |
 | MG-449 | S802, S803 (reused: S439, S441, S800) |
+| MG-450 | S804, S805 (reused: S534) |
 
 ## Excluded candidates (not counted)
 
