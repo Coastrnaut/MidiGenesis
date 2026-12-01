@@ -44,6 +44,14 @@ if(TARGET test_studio_shutdown)
     set_tests_properties(test_studio_shutdown PROPERTIES RUN_SERIAL TRUE)
 endif()
 
+# Integration (MG-340/341 x MG-357/359): the request journal moves orchestration tasks only through lifecycle
+# transitions, so sessions stay loadable through dispatch, receipt, failure, graceful close and crash recovery.
+add_executable(workspace_journal_lifecycle_core_check core_standalone/workspace_journal_lifecycle_check.cpp)
+target_link_libraries(workspace_journal_lifecycle_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_journal_lifecycle_core_check)
+add_test(NAME core.workspace_journal_lifecycle_standalone COMMAND workspace_journal_lifecycle_core_check)
+set_tests_properties(core.workspace_journal_lifecycle_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_journal_lifecycle_check: OK")
+
 # MG-346: startup recovery - clean / interrupted / dirty from durable markers, read-only scan, next task, recover marks
 # uncertain and interrupted while keeping score, drafts and proposals, pending decisions listed, nothing sent.
 add_executable(workspace_recovery_core_check core_standalone/workspace_recovery_check.cpp)
@@ -55,6 +63,74 @@ if(TARGET test_studio_recovery)
     set_tests_properties(test_studio_recovery PROPERTIES RUN_SERIAL TRUE)
 endif()
 
+# MG-351: process termination at every statement boundary of a save (helper terminates itself from the statement
+# hook), repeated kills between saves, and simulated write failures at every statement; acknowledged saves are never
+# lost. Process-level evidence only: no hardware power cut is performed or claimed.
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    add_executable(workspace_powerloss_child tools/workspace_powerloss_child.cpp)
+    target_link_libraries(workspace_powerloss_child PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_powerloss_child)
+    mg_add_qtest(test_workspace_powerloss workspace_qt/test_workspace_powerloss.cpp)
+    target_link_libraries(test_workspace_powerloss PRIVATE mg_workspace_qt)
+    target_compile_definitions(test_workspace_powerloss PRIVATE MG_POWERLOSS_CHILD="$<TARGET_FILE:workspace_powerloss_child>")
+    add_dependencies(test_workspace_powerloss workspace_powerloss_child)
+    set_tests_properties(test_workspace_powerloss PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+endif()
+
+# MG-350: disk failure handling - classification, failed commits never saved (memory store), recovery copies; real
+# SQLite faults: disk full (engine page limit), locked (second connection), read-only file; simulated I/O error.
+add_executable(workspace_disk_fault_core_check core_standalone/workspace_disk_fault_check.cpp)
+target_link_libraries(workspace_disk_fault_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_disk_fault_core_check)
+add_test(NAME core.workspace_disk_fault_standalone COMMAND workspace_disk_fault_core_check)
+set_tests_properties(core.workspace_disk_fault_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_disk_fault_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_disk_faults workspace_qt/test_workspace_disk_faults.cpp)
+    target_link_libraries(test_workspace_disk_faults PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_disk_faults PROPERTIES RUN_SERIAL TRUE)
+endif()
+if(TARGET test_studio_disk_fault)
+    set_tests_properties(test_studio_disk_fault PROPERTIES RUN_SERIAL TRUE)
+endif()
+
+# MG-349: restore verification - schema, folder, hash, integrity, summary and every version decoded before anything
+# is opened writable; restore into a new folder only (staging + rename), original and backup unchanged; damaged
+# backups refused with nothing left behind.
+add_executable(workspace_restore_core_check core_standalone/workspace_restore_check.cpp)
+target_link_libraries(workspace_restore_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_restore_core_check)
+add_test(NAME core.workspace_restore_standalone COMMAND workspace_restore_core_check)
+set_tests_properties(core.workspace_restore_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_restore_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_restore workspace_qt/test_workspace_restore.cpp)
+    target_link_libraries(test_workspace_restore PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_restore PROPERTIES RUN_SERIAL TRUE)
+endif()
+
+# MG-348: backup scheduling - policy bounds, rotation with an independent no-version-lost oracle (unique history kept,
+# named / manual / unreadable never removed), simulated 10-day schedule, sticky failure, over-quota visible.
+add_executable(workspace_backup_schedule_core_check core_standalone/workspace_backup_schedule_check.cpp)
+target_link_libraries(workspace_backup_schedule_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_backup_schedule_core_check)
+add_test(NAME core.workspace_backup_schedule_standalone COMMAND workspace_backup_schedule_core_check)
+set_tests_properties(core.workspace_backup_schedule_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_backup_schedule_check: OK")
+if(TARGET test_studio_backup)
+    set_tests_properties(test_studio_backup PROPERTIES RUN_SERIAL TRUE)
+endif()
+
+# MG-347: backup creation - manifest codec, snapshot summary, staged publish with verification, no overwrite, failures
+# publish nothing (Qt-free, scripted snapshot); real SQLite: VACUUM INTO snapshot while the write-ahead journal holds
+# committed versions, manifest equals the one recomputed from the copy, restored copy equals every live version,
+# transcripts scrubbed by default, corrupt copy and tampered manifest rejected.
+add_executable(workspace_backup_core_check core_standalone/workspace_backup_check.cpp)
+target_link_libraries(workspace_backup_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_backup_core_check)
+add_test(NAME core.workspace_backup_standalone COMMAND workspace_backup_core_check)
+set_tests_properties(core.workspace_backup_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_backup_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_backup workspace_qt/test_workspace_backup.cpp)
+    target_link_libraries(test_workspace_backup PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_backup PROPERTIES RUN_SERIAL TRUE)
 # MG-352: migration safety - schema classification, mg.migration-backup/1 manifest and folder verification (Qt-free);
 # on real SQLite files a verified pre-migration safety copy in the old layout, failures injected at every migration
 # statement and a child killed inside the migration leave the original readable, newer schemas refused unchanged.

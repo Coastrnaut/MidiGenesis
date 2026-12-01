@@ -1,0 +1,222 @@
+// MG-401 command palette in both shells: Ctrl+K opens it with focus in the query field; every window command of the
+// keyboard action map is listed (the palette itself is not); availability equals the command's actual state over a
+// matrix (no song, song, undo available, read-only workspace); keyboard-only search + Enter runs an available command
+// exactly once through its own QAction; Enter on an unavailable command runs nothing and shows the reason; Escape runs
+// nothing and returns focus; rows and fields have spoken names; nothing is stored and no network object is created.
+#include <QAction>
+#include <QApplication>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QNetworkAccessManager>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "command_palette.h"
+#include "document.h"
+#include "keymap.h"
+#include "mainwindow.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+MainWindow::Options opts(QTemporaryDir& d, const QString& shell, const QString& workspace = {}) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = shell;
+    o.workspaceDir = workspace;
+    o.autosaveDebounceMs = 0;
+    return o;
+}
+CommandPalette* openPalette(MainWindow& w) {
+    w.activateWindow();
+    w.setFocus();
+    QTest::keyClick(&w, Qt::Key_K, Qt::ControlModifier);
+    auto* p = w.findChild<CommandPalette*>(QStringLiteral("commandPalette"));
+    return p && p->isVisible() ? p : nullptr;
+}
+int rowOf(CommandPalette* p, const QString& id) {
+    // results are in match order; find the row whose entry id matches
+    const auto matches = mg::shell::searchPalette(p->entries(), p->query()->text().toStdString());
+    for (int i = 0; i < static_cast<int>(matches.size()); ++i)
+        if (QString::fromStdString(p->entries()[matches[static_cast<std::size_t>(i)].index].id) == id) return i;
+    return -1;
+}
+Composition song() {
+    Composition c;
+    Track t;
+    t.id = c.allocateId();
+    Note n;
+    n.id = c.allocateId();
+    n.duration = 480;
+    t.notes.push_back(n);
+    c.tracks.push_back(t);
+    return c;
+}
+}  // namespace
+
+class TestCommandPalette : public QObject {
+    Q_OBJECT
+private slots:
+    void opensWithCtrlKInBothShells();
+    void listsEveryWindowCommand();
+    void availabilityMatchesState();
+    void keyboardRunsOnceAndRefusesUnavailable();
+    void escapeRunsNothing();
+};
+
+void TestCommandPalette::opensWithCtrlKInBothShells() {
+    for (const QString& shell : {QString(), QStringLiteral("studio2")}) {
+        QTemporaryDir d;
+        MainWindow w(opts(d, shell));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        QAction* a = w.findChild<QAction*>(QStringLiteral("actionCommandPalette"));
+        QVERIFY(a);
+        QCOMPARE(a->shortcut(), QKeySequence(Qt::CTRL | Qt::Key_K));
+        CommandPalette* p = openPalette(w);
+        QVERIFY2(p, qPrintable(shell));
+        QTRY_COMPARE(QApplication::focusWidget(), static_cast<QWidget*>(p->query()));
+        QVERIFY(!p->query()->accessibleName().isEmpty() && !p->results()->accessibleName().isEmpty());
+        QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
+        QTest::keyClick(p->query(), Qt::Key_Escape);
+        QVERIFY(!p->isVisible());
+    }
+}
+
+void TestCommandPalette::listsEveryWindowCommand() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, QStringLiteral("studio2")));
+    const auto entries = paletteEntries(w);
+    QSet<QString> ids;
+    for (const auto& e : entries) ids.insert(QString::fromStdString(e.id));
+    int window = 0;
+    for (const KeyBinding& b : w.keyActionMap()->bindings()) {
+        if (b.scope != QLatin1String("window")) continue;
+        ++window;
+        if (b.id == QLatin1String("actionCommandPalette")) {
+            QVERIFY(!ids.contains(b.id));
+            continue;
+        }
+        QVERIFY2(ids.contains(b.id), qPrintable(b.id));
+    }
+    QCOMPARE(static_cast<int>(entries.size()), window - 1);
+    for (const auto& e : entries) {
+        QVERIFY(!e.menuPath.empty() && !e.label.empty());
+        QVERIFY2(e.menuPath.find(" > ") != std::string::npos, e.menuPath.c_str());
+    }
+}
+
+void TestCommandPalette::availabilityMatchesState() {
+    QTemporaryDir d, d2;
+    const QString ws = d.filePath("pal.mgworkspace");
+    MainWindow w(opts(d, QStringLiteral("studio2"), ws));
+    auto check = [&](MainWindow& win, const char* state) {
+        std::vector<QAction*> actions;
+        const auto entries = paletteEntries(win, &actions);
+        for (std::size_t i = 0; i < entries.size(); ++i) {
+            const bool actual = actions[i]->isEnabled() && actions[i]->isVisible() &&
+                                (!win.presentation()->dispatcher().has(entries[i].id) || win.presentation()->dispatcher().isEnabled(entries[i].id));
+            if (entries[i].available != actual) {
+                qWarning("%s: %s available=%d actual=%d", state, entries[i].id.c_str(), int(entries[i].available), int(actual));
+                return false;
+            }
+            if (!entries[i].available && entries[i].reason.empty()) return false;
+        }
+        return true;
+    };
+    QVERIFY(check(w, "no song"));
+    w.document()->setComposition(song(), "seed");
+    QVERIFY(check(w, "song"));
+    QVERIFY(w.document()->apply("edit", [](Composition& c) { c.tracks.front().notes.front().pitch += 1; return okStatus(); }));
+    QVERIFY(check(w, "undo available"));
+    MainWindow ro(opts(d2, QStringLiteral("studio2"), ws));
+    QVERIFY(ro.document()->workspaceReadOnly());
+    QVERIFY(check(ro, "read-only"));
+}
+
+void TestCommandPalette::keyboardRunsOnceAndRefusesUnavailable() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, QString()));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+    // available: View > Dark theme via a music-free query, keyboard only
+    QAction* dark = w.findChild<QAction*>(QStringLiteral("actionThemeDark"));
+    QSignalSpy ran(dark, &QAction::triggered);
+    CommandPalette* p = openPalette(w);
+    QVERIFY(p);
+    QTest::keyClicks(p->query(), QStringLiteral("night mode"));
+    const int row = rowOf(p, QStringLiteral("actionThemeDark"));
+    QVERIFY(row >= 0);
+    for (int i = 0; i < row; ++i) QTest::keyClick(p->query(), Qt::Key_Down);
+    QCOMPARE(p->results()->currentRow(), row);
+    QTest::keyClick(p->query(), Qt::Key_Return);
+    QCOMPARE(ran.count(), 1);
+    QVERIFY(!p->isVisible());
+    // unavailable: Retry save while no save has failed
+    QAction* undo = w.findChild<QAction*>(QStringLiteral("actionRetrySave"));
+    QVERIFY(!undo->isEnabled());
+    QSignalSpy undone(undo, &QAction::triggered);
+    p = openPalette(w);
+    QVERIFY(p);
+    QTest::keyClicks(p->query(), QStringLiteral("retry save"));
+    const int urow = rowOf(p, QStringLiteral("actionRetrySave"));
+    QVERIFY(urow >= 0);
+    QVERIFY(p->results()->item(urow)->text().contains(QStringLiteral("Unavailable")));
+    QVERIFY(p->results()->item(urow)->data(Qt::AccessibleTextRole).toString().contains(QStringLiteral("unavailable")));
+    while (p->results()->currentRow() < urow) QTest::keyClick(p->query(), Qt::Key_Down);
+    QTest::keyClick(p->query(), Qt::Key_Return);
+    QCOMPARE(undone.count(), 0);
+    QVERIFY(p->isVisible());
+    QVERIFY(p->status()->text().contains(QStringLiteral("No failed save to retry")));
+    QTest::keyClick(p->query(), Qt::Key_Escape);
+}
+
+void TestCommandPalette::escapeRunsNothing() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, QString()));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+    w.setFocus();  // the focus openPalette() leaves before Ctrl+K
+    QWidget* before = QApplication::focusWidget();
+    QAction* light = w.findChild<QAction*>(QStringLiteral("actionThemeLight"));
+    QSignalSpy ran(light, &QAction::triggered);
+    CommandPalette* p = openPalette(w);
+    QVERIFY(p);
+    QTest::keyClicks(p->query(), QStringLiteral("light theme"));
+    QTest::keyClick(p->query(), Qt::Key_Escape);
+    QCOMPARE(ran.count(), 0);
+    QVERIFY(!p->isVisible());
+    if (before) QTRY_COMPARE(QApplication::focusWidget(), before);
+    QTest::keyClicks(p->query(), QStringLiteral("zzzz"));  // closed palette: nothing listed, nothing run
+    QCOMPARE(ran.count(), 0);
+    // keyboard navigation over the full list (empty query): End, Home, Page Down, Page Up; Ctrl+End with a query
+    p = openPalette(w);
+    QVERIFY(p);
+    const int rows = p->results()->count();
+    QVERIFY(rows > 16);
+    QTest::keyClick(p->query(), Qt::Key_End);
+    QCOMPARE(p->results()->currentRow(), rows - 1);
+    QTest::keyClick(p->query(), Qt::Key_Home);
+    QCOMPARE(p->results()->currentRow(), 0);
+    QTest::keyClick(p->query(), Qt::Key_PageDown);
+    QCOMPARE(p->results()->currentRow(), 8);
+    QTest::keyClick(p->query(), Qt::Key_PageUp);
+    QCOMPARE(p->results()->currentRow(), 0);
+    QTest::keyClicks(p->query(), QStringLiteral("e"));
+    QTest::keyClick(p->query(), Qt::Key_End, Qt::ControlModifier);
+    QCOMPARE(p->results()->currentRow(), p->results()->count() - 1);
+    QTest::keyClick(p->query(), Qt::Key_Escape);
+    QCOMPARE(ran.count(), 0);
+}
+
+QTEST_MAIN(TestCommandPalette)
+#include "test_command_palette.moc"

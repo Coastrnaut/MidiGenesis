@@ -1,7 +1,9 @@
 #pragma once
 // Atomic versioned project persistence, undo snapshots and recovery journal (MG-020, MG-122).
 #include <cstddef>
+#include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -21,6 +23,8 @@ Result<std::string> readText(const std::string& path, std::size_t maxBytes = 256
 
 std::string sha256Hex(const std::string& data);
 std::string sha256Hex(const std::vector<std::uint8_t>& data);
+// MG-347: streams a file (UTF-8 path) through SHA-256 in 1 MiB chunks; the hex digest and the byte count. Error io.read.
+Result<std::pair<std::string, std::uint64_t>> sha256File(const std::string& path);
 
 class UndoHistory {
 public:

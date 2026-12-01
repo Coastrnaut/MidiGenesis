@@ -4346,6 +4346,185 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/gui/test_dpi_scaling.cpp (noClippedControls, font x1.5)
 - Decision: MG-534: every scale run also checks the default layout with a 1.5x application font; elided labels and tabs are not counted as clipped (they keep the full text in their spoken name or tooltip).
 - Informs: MG-534
+### Round 3 Studio 2.0 shell header, inspector, docks, notifications and palette sources (MG-397..MG-401)
+
+**S720** Aurora Harley, Nielsen Norman Group (2018). *Visibility of System Status (Usability Heuristic #1)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/visibility-system-status/>. Accessed 2026-12-01; verification: full text (One read-only page fetch on 2026-12-01 (MG-397 research)).
+
+- Claim (Sections Knowledge Is Power; Appropriate Feedback; Communication Creates Trust): Keeping people informed of the system's current state lets them choose their next step and know whether an action took effect; feedback should be immediate; hiding or silently changing state erodes trust, and changes caused by external events or time should be explained.
+- Limitations / opposing findings: Heuristic guidance with consumer web examples; no measurement for desktop music software.
+- Provenance / licence: Paraphrased; nothing copied or committed.
+- Design hypothesis: An always-visible header naming the saved revision, the save state and the providers in use lets the musician know whether work is safe without opening a panel.
+- Alternatives: Status bar only; a dialog after each save; no indicator.
+- Test: core.shell_header; test_project_header
+- Decision: MG-397: the Studio 2.0 header shows song, branch (accepted or draft), revision, save state, draft checkpoints and provider status as text, refreshed on every change.
+- Informs: MG-397
+
+**S721** Microsoft (living document (page dated 2020-10-20; written for Windows 7)). *Status Bars (Design basics), Windows app design guidelines*. Microsoft Learn, Win32 UX guide. No DOI; <https://learn.microsoft.com/en-us/windows/win32/uxguide/ctrl-status-bars>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-397 research)).
+
+- Claim (Design concepts; Guidelines: Presentation, Icons; Text): Status bars are easily overlooked and must not carry crucial information; critical status that needs action belongs in the primary window; status text should be concise sentence fragments, in-progress labels use a gerund with an ellipsis, colour or emphasis should not be the cue, and unlabeled icons need tooltips.
+- Limitations / opposing findings: Written for Windows 7; the page says presentation examples are dated; guidance, not evidence of usability.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: A save failure is crucial, so it appears in the window header with a retry action rather than only in the status bar; labels stay short text with tooltips.
+- Alternatives: Keep only the MG-342 status-bar badge; icon-only badges.
+- Test: core.shell_header (labels, Saving..., tooltips); test_project_header (retry action visible only on failure)
+- Decision: MG-397: short text labels with complete tooltips and spoken names, "Saving..." while writing, Retry save in the header when saving failed; the classic status-bar badge stays.
+- Informs: MG-397
+
+**S722** Apple Inc. (living document (Logic Pro 10.2.1 help)). *Logic Pro 10.2.1 Help: Inspector*. Apple Logic Pro Help (help.apple.com). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpe9cc3b1d.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-398 research); the current Logic Pro guide page was fetched too but its body was not in the returned text, so the archived 10.2.1 help page is cited.).
+
+- Claim (Inspector (overview page)): The inspector shows and edits parameters of the selected region, the selected track and other items; which inspectors and parameters appear depends on the selection and on the working area with key focus; region parameters change playback without altering the region's data.
+- Limitations / opposing findings: Older Logic version; describes Apple's product, not evidence of usability; MidiGenesis edits change the song (as committed versions) rather than playback-only parameters.
+- Provenance / licence: Paraphrased; nothing copied; no screenshots or artwork used.
+- Design hypothesis: One inspector whose content follows the shared selection (notes, range, active track) is a familiar DAW convention and avoids separate property panels per object.
+- Alternatives: Separate panels per object type; properties only in the track manager.
+- Test: core.shell_inspector; test_context_inspector
+- Decision: MG-398: the Studio 2.0 Inspector dock shows the selected notes, else the selected range, else the active track, with lock state as text; its edits are committed through the document/workspace path.
+- Informs: MG-398
+
+**S723** Rachel Krause, Nielsen Norman Group (2021). *Maintain Consistency and Adhere to Standards (Usability Heuristic #4)*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/consistency-and-standards/>. Accessed 2026-12-01; verification: full text (One read-only page fetch on 2026-12-01 (MG-399 research)).
+
+- Claim (A Continuum of Consistency (Internal Consistency); The Impact of Consistency): Internal consistency means using the same patterns everywhere inside a product so a task is done the same way throughout; consistency meets expectations and lowers the learning curve; a design system gives one source of truth for components.
+- Limitations / opposing findings: General guidance; no measurement of docked desktop panels; does not address removing duplicated controls specifically.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: One provider panel and one AI composer panel, each reusing the existing widgets, remove two ways of doing the same account and key-file tasks without removing any capability.
+- Alternatives: Keep four overlapping docks; rewrite a new provider panel.
+- Test: core.shell_consolidation; test_dock_consolidation (parity tests for hidden twins)
+- Decision: MG-399: studio2 merges Models + Provider studio into AI providers (Setup, Provider studio tabs) and Composer session + workbench into AI composer; only parity-proven duplicate controls are hidden.
+- Informs: MG-399
+
+**S724** W3C Web Accessibility Initiative (living document (WCAG 2.2 Understanding)). *Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-400 research)).
+
+- Claim (Definition; Intent; Examples; Status Messages Should Not Take Focus): A status message reports results of an action, waiting state, progress or errors without changing the user's context; it must be programmatically exposed so assistive technology can present it without moving focus; an error shown in a dialog is not a status message because the dialog takes focus.
+- Limitations / opposing findings: Written for web content (ARIA roles); applied here by analogy to Qt accessibility events on desktop; WCAG conformance is not claimed.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: Routine results as focus-free notices and errors as a banner with an accessible alert event inform people, including screen-reader users, without modal interruptions.
+- Alternatives: Message boxes for results; status bar only.
+- Test: core.shell_notifications; test_notifications (0 modal windows in the routine sequence; alert event; keyboard-reachable details)
+- Decision: MG-400: studio2 notification banner under the project header plus a Notifications dock with history, details and actual job counts; no dialog for routine work.
+- Informs: MG-400
+
+**S725** Microsoft (living document (page dated 2025-11-10)). *Windows Terminal Command Palette*. Microsoft Learn, Windows Terminal documentation. No DOI; <https://learn.microsoft.com/en-us/windows/terminal/command-palette>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-401 research)).
+
+- Claim (Invoking the command palette; Nested commands; Hiding a command): The command palette shows the actions that can be run in the application; it opens with a keyboard shortcut (Ctrl+Shift+P by default) that can be rebound; palette entries come from the application's action and key-binding definitions, can be grouped, and an action can stay bound to a key while hidden from the palette.
+- Limitations / opposing findings: Describes one product's palette; no usability measurement; it does not discuss showing unavailable commands.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A palette built from the same action objects as the menus and key bindings lists every runnable command and runs it exactly as its menu would, so there is no second command path.
+- Alternatives: A separate command list maintained by hand; menu-only discovery.
+- Test: core.shell_palette; test_command_palette
+- Decision: MG-401: Ctrl+K command palette (rebindable through the MG-527 editor) over the keyboard action map's window commands, music-term aliases, unavailable commands listed with reasons and never run.
+- Informs: MG-401
+
+### Round 3 backup, restore and disk fault sources (MG-347..MG-351)
+
+**S700** SQLite developers (Hipp et al.) (living document). *VACUUM (SQLite SQL language reference): VACUUM with an INTO clause*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lang_vacuum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
+
+- Claim (2.1 VACUUM with an INTO clause; 3 How VACUUM works): VACUUM INTO writes a new database file that is a consistent snapshot of the original while leaving the original unchanged; the target must not exist or must be empty; when the source uses synchronous NORMAL or FULL the output is flushed to storage after it is written; an unplanned shutdown during the command can leave the output incomplete; compared with the backup API it produces a minimal copy without deleted content.
+- Limitations / opposing findings: The page does not state how the snapshot interacts with the write-ahead log beyond the consistency guarantee, nor whether an open transaction on the same connection blocks VACUUM INTO specifically; both are measured by MG-347's tests on this host's engine version.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied or committed.
+- Design hypothesis: An engine-written snapshot into a new file is consistent with every committed transaction, including those still in the write-ahead journal, without copying the live file.
+- Alternatives: Copying workspace.sqlite with its -wal/-shm files (rejected: inconsistent, S368); the C online backup API (not reachable through the Qt SQL driver, ADR 0001 decision B); re-serializing rows through the store port (rejected: a second format to keep in sync with migrations).
+- Test: tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)
+- Decision: MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.
+- Informs: MG-347
+
+**S701** Microsoft (living document (page dated 2018-12-05)). *MoveFileExW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
+
+- Claim (Parameters: lpNewFileName; dwFlags table (MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH)): MoveFileEx moves a file or a directory with its children; a directory can only be moved within the same drive; without the replace flag an existing destination makes the move fail, and even with it an existing destination directory is reported as an error; the write-through flag only affects moves performed as copy and delete.
+- Limitations / opposing findings: The page does not promise that a rename is durable across power loss; it documents API semantics, not file-system journaling. std::filesystem::rename is the portable call used; its Windows behavior for directories follows this API.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Publishing a fully written and verified staging folder by one same-volume directory rename makes a backup appear complete or not at all, and can never replace an existing backup.
+- Alternatives: Writing directly into the final folder (rejected: a crash leaves a folder that looks like a backup); copying the staged files into place (rejected: not atomic, can overwrite).
+- Test: tests/core_standalone/workspace_backup_check.cpp checkFailuresPublishNothing and checkCreateAndList (no staging folder left, existing name refused)
+- Decision: MG-347: backups are staged in <root>/.staging-<name>/ (same volume as the root) and published by renaming to <root>/<name>/; staging folders are never listed and are removed on any failure.
+- Informs: MG-347
+
+**S702** restic authors (living document (stable docs)). *Removing backup snapshots (restic documentation)*. restic documentation (restic.readthedocs.io). No DOI; <https://restic.readthedocs.io/en/stable/060_forget.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-348 research)).
+
+- Claim (Removing snapshots according to a policy; Removing backup snapshots (forget vs prune); Security considerations in append-only mode): forget removes snapshot references by id or by a retention policy, while prune deletes only data that no remaining snapshot references; keep options (last n, hourly, daily, weekly, monthly, yearly, within a duration, tags) are combined so that a snapshot is kept when any option keeps it; the documentation recommends a dry run before forgetting and a repository check afterwards, and refuses policies that would remove everything.
+- Limitations / opposing findings: Describes a deduplicating repository of many snapshots, not a song workspace; its retention semantics are a design reference, not a standard. Calendar-period options are not adopted here.
+- Provenance / licence: restic documentation (BSD-2-Clause project) paraphrased; nothing copied or committed.
+- Design hypothesis: Separating 'which backups to keep' (keep-last count, quota) from 'which data may disappear' (only data held elsewhere) prevents a retention policy from silently deleting unique history.
+- Alternatives: Calendar tiers (hourly/daily/weekly) as in restic or Time Machine (deferred); deleting by age only (rejected: may delete unique history).
+- Test: tests/core_standalone/workspace_backup_schedule_check.cpp checkPolicyAndPlan (independent no-version-lost oracle) and checkUniqueHistoryKept
+- Decision: MG-348: scheduled backups rotate by keep-last count (default 7) and a byte quota, oldest first; a backup is removed only when every version id it lists is in the live song or in a backup that stays; named, manual and unreadable backups are never removed.
+- Informs: MG-348
+
+**S703** Apple (living document). *Back up your Mac with Time Machine (Apple Support)*. Apple Support (support.apple.com). No DOI; <https://support.apple.com/en-us/104984>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-348 research)).
+
+- Claim (Learn about backup frequency and duration): Time Machine keeps hourly backups for the past 24 hours, daily backups for the past month and weekly backups for all previous months, and deletes the oldest backups when the backup disk is full.
+- Limitations / opposing findings: Consumer whole-disk backup; the page states behavior without design rationale or failure reporting details.
+- Provenance / licence: Apple documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Musicians expect daily automatic backups without configuration; deleting the oldest backups when space runs out is the familiar behavior that this project deliberately replaces with a visible over-quota status when the oldest backups hold unique history.
+- Alternatives: Delete oldest when full like Time Machine (rejected: autocreator.md section 5 forbids silent deletion of unique history); no automatic backups (rejected: daily safety net expected).
+- Test: tests/core_standalone/workspace_backup_schedule_check.cpp checkSchedulerOverDays (one per day, catch-up) and checkFailureVisibleAndQuota (over quota shown, nothing unknown deleted)
+- Decision: MG-348: a scheduled backup is due 24 hours after the newest scheduled backup (1..168 h), caught up at the next tick after a missed day; when over the quota and nothing may be removed, the status says so and nothing is deleted.
+- Informs: MG-348
+
+**S704** SQLite developers (Hipp et al.) (living document). *Database File Format (SQLite): 1.3 The Database Header*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/fileformat2.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-349 research)).
+
+- Claim (1.3 The Database Header; 1.3.1 Magic Header String; 1.3.14 User Version Number; 1.3.15 Application ID): Every SQLite database starts with the 16-byte header string 'SQLite format 3' followed by a NUL byte; the header records the page size, a file change counter, the user version number (set by PRAGMA user_version and unused by SQLite itself) and an application id (set by PRAGMA application_id) that identifies the owning application.
+- Limitations / opposing findings: Describes the file layout only; it says nothing about whether a file with a valid header holds consistent application data.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied or committed.
+- Design hypothesis: Checking the identity and schema version recorded with a backup before opening it, plus the adapter's application-id and newer-schema refusal, stops a backup from another application or a newer MidiGenesis from being restored.
+- Alternatives: Opening the file and relying on queries to fail (rejected: later failures would be harder to explain and could happen after copying).
+- Test: tests/core_standalone/workspace_restore_check.cpp and tests/workspace_qt/test_workspace_restore.cpp (newer schema refused with ws.restore.schema before anything is opened or copied)
+- Decision: MG-349: verifyBackupForRestore refuses a manifest whose schema version is outside 1..kSchemaVersion; the SQLite adapter keeps refusing other applications' files (application id) and newer schemas.
+- Informs: MG-349
+
+**S705** Git project (living document). *git-fsck documentation*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-fsck>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-349 research)).
+
+- Claim (DESCRIPTION; OPTIONS (--connectivity-only, --full); DISCUSSION): git fsck verifies object hashes and that objects referenced from reachable objects exist, reporting hash mismatches and missing objects; a connectivity-only check skips reading blobs and therefore cannot detect blob corruption; fsck cannot repair corrupt objects and points to backups or other copies.
+- Limitations / opposing findings: Git's object model differs from the workspace's revision envelopes; the page is a design analogy for content-addressed history, not a requirement.
+- Provenance / licence: Git documentation (GPL-2.0 project documentation) paraphrased; nothing copied or committed.
+- Design hypothesis: Hash checks of each stored blob do not prove that every version's referenced content exists; reading every version completely (envelope plus every referenced blob) does.
+- Alternatives: Engine integrity check and blob re-hash only (rejected: an envelope reference is not a foreign key); sampling versions (rejected: a missing old version would go unnoticed).
+- Test: tests/workspace_qt/test_workspace_restore.cpp damagedBackupsRefused (a score blob removed and the manifest rewritten to match: refused)
+- Decision: MG-349: restore verification decodes every stored version of the backup copy with all content it refers to before anything is copied; one failure refuses the restore (ws.restore.content).
+- Informs: MG-349
+
+**S706** Microsoft (living document (page dated 2025-07-14)). *System Error Codes (0-499) (WinError.h)*. Microsoft Learn, Win32 documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499->. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-350 research)).
+
+- Claim (ERROR_ACCESS_DENIED, ERROR_WRITE_PROTECT, ERROR_WRITE_FAULT, ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION, ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL): Windows reports access denied (5), write protected media (19), device write faults (29), sharing violations when another process uses a file (32), lock violations on a locked region (33), and a full disk (39 handle disk full, 112 not enough space) as distinct system error codes.
+- Limitations / opposing findings: Lists codes and one-line descriptions only; how SQLite maps them to its own result codes is not covered here (the adapter maps SQLite primary result codes).
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Many operating-system causes lead to the same user action, so four user-facing kinds (full, permission, locked, I/O) plus corrupt and other give actionable messages.
+- Alternatives: Showing raw error codes (rejected: not actionable); one generic 'save failed' message (rejected: hides what to do).
+- Test: tests/core_standalone/workspace_disk_fault_check.cpp checkClassification; tests/workspace_qt/test_workspace_disk_faults.cpp
+- Decision: MG-350: classifyStoreFailure maps ws.store.disk_full / permission / busy / io / corrupt to plain messages and actions without paths; the save badge tooltip shows them with the retry and recovery-copy actions.
+- Informs: MG-350
+
+**S707** SQLite developers (Hipp et al.) (living document). *File Locking And Concurrency In SQLite Version 3*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lockingv3.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-350 research)).
+
+- Claim (3.0 Locking; 4.0-4.1 Rollback and hot journals; 5.0 Writing to a database file; 6.0 How To Corrupt Your Database Files): SQLite uses shared, reserved, pending and exclusive locks; a writer that cannot obtain the reserved lock because another connection holds it gets SQLITE_BUSY while readers continue; hot journals are rolled back on the next open; databases can be corrupted by unreliable locking or flushes and by deleted hot journals.
+- Limitations / opposing findings: Written for the rollback journal; in WAL mode the write lock is still exclusive between writers but readers do not block the writer.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied or committed.
+- Design hypothesis: A second connection holding the write lock reproduces 'another program holds the song file' for real: the store's busy timeout expires and the save fails as locked without touching stored history.
+- Alternatives: Simulating busy in the statement hook (kept only for the I/O case).
+- Test: tests/workspace_qt/test_workspace_disk_faults.cpp lockedByAnotherConnection
+- Decision: MG-350: locked-file failures are injected with a real second connection holding BEGIN IMMEDIATE; the failed save stays failed until an explicit retry after the lock is released.
+- Informs: MG-350
+
+**S708** Microsoft (living document (page dated 2025-12-30)). *TerminateProcess function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-351 research)).
+
+- Claim (Remarks): TerminateProcess unconditionally ends a process and all its threads; global state of DLLs may be left inconsistent; pending I/O is cancelled or completed before the process object exits; a process terminating itself does not return from the call, and a process cannot prevent its own termination.
+- Limitations / opposing findings: Termination leaves the operating system's file cache intact; it does not model power loss or drive write caches.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Terminating the helper from inside the statement hook at each statement boundary reproduces a crash at exact transaction points without any clean-up code running.
+- Alternatives: Random-time external kills only (kept for between-save kills; they cannot target statement boundaries); debugger breakpoints (rejected: not a crash).
+- Test: tests/workspace_qt/test_workspace_powerloss.cpp terminationAtEveryStatement and repeatedKillsBetweenSaves
+- Decision: MG-351: the powerloss helper calls TerminateProcess on itself before and after every statement of one save; the evidence states that this is process termination, not a power cut.
+- Informs: MG-351
+
+**S709** Microsoft (living document (page dated 2018-12-05)). *FlushFileBuffers function (fileapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-351 research)).
+
+- Claim (Remarks): Writes normally go to an operating-system buffer that is written to the device later; FlushFileBuffers writes a file's buffered data to the device; frequent flushing is inefficient because of disk caching, and critical data needs unbuffered, write-through I/O.
+- Limitations / opposing findings: Says nothing about drives that acknowledge a flush before the data is on persistent media; that behavior (S368) can only be checked with real power cuts.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Durability against power loss depends on flushes reaching persistent media, which process-termination tests cannot observe; power-cut evidence must be separate and is not claimed.
+- Alternatives: Claiming power-loss safety from process-kill results (rejected: autocreator.md section 5 forbids it).
+- Test: None (explains why no hardware result is produced); tests/workspace_qt/test_workspace_powerloss.cpp documents the process-level scope
+- Decision: MG-351: evidence separates process termination, simulated write failures and the optional, not performed, owner power-cut procedure.
+- Informs: MG-351
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -4583,6 +4762,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-311 | S387, S388, S382 |
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S327, S310, S396, S397, S398 |
+| MG-397 | S720, S721 |
+| MG-398 | S722 |
+| MG-399 | S723 |
+| MG-400 | S724 |
+| MG-401 | S725 |
 | MG-416 | S560, S561 |
 | MG-417 | S562, S563 |
 | MG-418 | S564, S565 |
@@ -4599,6 +4783,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-344 | S644, S645, S360, S361 |
 | MG-345 | S646, S647 |
 | MG-346 | S648, S649 |
+| MG-347 | S700, S701 |
+| MG-348 | S702, S703 |
+| MG-349 | S704, S705 |
+| MG-350 | S706, S707 |
+| MG-351 | S708, S709 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

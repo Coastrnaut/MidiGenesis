@@ -9,22 +9,22 @@ const std::vector<PanelInfo>& panelCatalog() {
         {"dockQuality", "Quality", PanelArea::Bottom, false},
         {"dockVariations", "Variations", PanelArea::Bottom, false},
         {"dockJobs", "Jobs", PanelArea::Bottom, false},
-        {"dockModels", "Models", PanelArea::Right, false},
         {"dockEvaluation", "Evaluation", PanelArea::Bottom, false},
         {"dockLibrary", "Library", PanelArea::Right, false},
         {"dockMgl", "MGL plan", PanelArea::Right, false},
         {"dockGenerators", "Generators", PanelArea::Right, false},
-        {"dockComposerSession", "Composer session", PanelArea::Right, false},
-        {"dockProviderStudio", "Provider studio", PanelArea::Right, false},
         {"instrumentPreviewDock", "Instrument preview", PanelArea::Bottom, false},
         {"instrumentBrowserDock", "Instrument browser", PanelArea::Bottom, false},
         {"trackMixerDock", "Track mixer", PanelArea::Bottom, false},
-        {"dockComposerWorkbench", "Composer workbench", PanelArea::Right, false},
         {"dockTrackManager", "Track manager", PanelArea::Left, true},
         {"dockSectionEdit", "Section inspector", PanelArea::Right, true},
         {"dockHarmonyLane", "Harmony lane", PanelArea::Bottom, true},
         {"dockMotifLane", "Motif lane", PanelArea::Bottom, true},
         {"dockEnergyCurve", "Energy curve", PanelArea::Bottom, true},
+        {"dockInspector", "Inspector", PanelArea::Right, true},  // MG-398
+        {"dockProviders", "AI providers", PanelArea::Right, true},  // MG-399 Models + Provider studio
+        {"dockComposer", "AI composer", PanelArea::Right, true},    // MG-399 Composer session + workbench
+        {"dockNotifications", "Notifications", PanelArea::Bottom, true},  // MG-400
     };
     return k;
 }
@@ -51,21 +51,20 @@ std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
     switch (w) {
         case Workspace::Compose:
             if (!pro) return {};
-            return {"dockComposerWorkbench", "dockComposerSession", "dockMgl", "dockGenerators", "dockModels",
-                    "dockProviderStudio", "dockVariations", "dockJobs"};
+            return {"dockComposer", "dockMgl", "dockGenerators", "dockProviders", "dockVariations", "dockJobs", "dockNotifications"};
         case Workspace::Edit:
             if (!pro) return {"dockTracks"};
-            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit"};
+            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector"};
         case Workspace::Arrange:
             if (!pro) return {"dockTracks", "instrumentPreviewDock"};
-            return {"dockTracks", "dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve",
-                    "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock"};
+            return {"dockTracks", "dockTrackManager", "dockSectionEdit", "dockInspector", "dockHarmonyLane", "dockMotifLane",
+                    "dockEnergyCurve", "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock"};
         case Workspace::Analyze:
             if (!pro) return {"dockQuality"};
             return {"dockQuality", "dockEvaluation"};
         case Workspace::History:
             if (!pro) return {"dockLibrary"};
-            return {"dockLibrary", "dockJobs"};
+            return {"dockLibrary", "dockJobs", "dockNotifications"};
     }
     return {};
 }
