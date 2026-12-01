@@ -2950,6 +2950,30 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Shift extends (adds the rectangle or range), Ctrl toggles; the roll always shows 'N notes selected in M tracks' (accessible description and status), and clearing requires an explicit Escape or click on empty space.
 - Informs: MG-419
 
+**S568** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.4.1 Draw Mode*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-420); section 10.4.1 read.)
+
+- Claim (10.4.1 Draw Mode): Draw Mode is toggled with a key (B) or a button; in Draw Mode clicking and dragging in the note editor adds notes and clicking an existing note deletes it; a modifier switches between free melodic drawing and pitch-locked drawing.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; the default length and velocity of new notes are not stated; deleting by clicking in draw mode is not adopted here (deletion stays an explicit command); no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A dedicated, visibly indicated draw mode with a keyboard toggle separates note creation from selection, so a click on empty space in normal mode never creates notes by accident.
+- Alternatives: Double-click to create in selection mode; a draw modifier key held during clicks.
+- Test: core.pianoroll_create (draw gesture produces one Create edit on release, none on cancel, refused on locked/hidden/inactive tracks); test_layered_roll_create.
+- Decision: The roll has a Draw tool toggled by B (and a setter), shown in the mode text; in Draw mode a press on empty space of the active track's lane starts a note, dragging sets its length on the grid, release submits one Create edit through the EditSink; Escape cancels.
+- Informs: MG-420
+
+**S569** Apple Inc. (2016 (Logic Pro X 10.2.1 help, still published)). *Logic Pro X User Guide: Add notes in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa904cb3a.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-420).)
+
+- Claim (Page 'Add notes in the Piano Roll Editor' (Pencil tool; default note values; setting length by dragging)): Clicking with the Pencil tool places a note whose start follows the snap setting (a modifier places it at the exact click position); a new note takes the length, velocity and channel of the last created or edited note, with project defaults of 240 ticks, velocity 80 and channel 1; dragging after the click sets the length while a help tag shows it.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Older (10.2.1) help page of one commercial DAW; current pages may differ; not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: New notes that start on the snapped grid position, default to the current grid length and the last used velocity, and can be lengthened by dragging, reduce corrections after drawing.
+- Alternatives: Fixed length and velocity; free (unsnapped) placement by default.
+- Test: core.pianoroll_create (snapped start, grid-length default, drag length, last-used velocity, override modifier places exactly).
+- Decision: Default length = one grid step of the current division at the start position (snap on) or one beat (snap off); default velocity = the last velocity the musician set or used on the active track's notes (falls back to 100); Alt places and sizes without snapping.
+- Informs: MG-420
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3140,6 +3164,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-417 | S562, S563 |
 | MG-418 | S564, S565 |
 | MG-419 | S566, S567 |
+| MG-420 | S568, S569 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

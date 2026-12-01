@@ -241,6 +241,28 @@ DrawList LayeredRollWidget::currentDrawList() const {
             dl.batches.insert(it, std::move(q));
         }
     }
+    // MG-420: the note being drawn (dashed preview; nothing is written until release).
+    if (gesture_.drawing() && gesture_.drawPreview().active) {
+        const DrawPreview& d = gesture_.drawPreview();
+        NoteItem n;
+        n.trackId = d.trackId;
+        n.start = d.start;
+        n.duration = d.duration;
+        n.pitch = d.pitch;
+        const PixelRect rc = vp_.noteRect(n);
+        DrawBatch b;
+        b.layer = DrawLayer::Overlay;
+        b.kind = CmdKind::Rects;
+        dl.styles.push_back({theme_.selection, theme_.selection, FillPattern::Diagonal, Outline::Dashed});
+        b.style = std::uint32_t(dl.styles.size() - 1);
+        const std::int64_t x0 = std::max<std::int64_t>(rc.x, -kClipGuardPx);
+        const std::int64_t x1 = std::min<std::int64_t>(rc.x + rc.w, dl.width + kClipGuardPx);
+        if (x1 > x0 && rc.y < dl.height && rc.y + rc.h > 0) {
+            b.rects.push_back({std::int32_t(x0), std::int32_t(rc.y), std::int32_t(x1 - x0), std::int32_t(rc.h), 0});
+            auto it = std::find_if(dl.batches.begin(), dl.batches.end(), [](const DrawBatch& x) { return x.layer == DrawLayer::Label; });
+            dl.batches.insert(it, std::move(b));
+        }
+    }
     // MG-419: lasso rectangle (dashed; a time range spans the full height) and the always-visible selection count.
     if (gesture_.marqueeActive()) {
         PixelRect rc = gesture_.marqueeRect();
@@ -303,6 +325,9 @@ void LayeredRollWidget::setEditScope(const EditScope& scope) {
         for (StableId t : scope.tracks) ids << QString::number(t);
         modeText_ = tr("Multi-track mode: editing tracks %1.").arg(ids.join(QStringLiteral(", ")));
     }
+    scopeModeText_ = modeText_;
+    if (gesture_.tool() == RollTool::Draw)
+        modeText_ += QLatin1Char(' ') + tr("Draw tool: click to add a note to track %1.").arg(gesture_.activeTrack());
     updateAccessibleText();
 }
 
@@ -442,6 +467,19 @@ void LayeredRollWidget::mouseReleaseEvent(QMouseEvent* e) {
     gesture_.setSnapOverride(false);
 }
 
+void LayeredRollWidget::setTool(RollTool tool) {
+    gesture_.setTool(tool);
+    modeText_ = scopeModeText_;
+    if (tool == RollTool::Draw)
+        modeText_ += QLatin1Char(' ') + tr("Draw tool: click to add a note to track %1.").arg(gesture_.activeTrack());
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::setDrawTrack(StableId trackId) {
+    gesture_.setActiveTrack(trackId);
+    setTool(gesture_.tool());  // refresh the mode text
+}
+
 QString LayeredRollWidget::selectionText() const {
     return QString::fromStdString(selectionSummary(gesture_.selection()).text);
 }
@@ -534,6 +572,15 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     }
     // MG-414 keyboard paths: each press is at most one edit through the same sink checks.
     if (!scene_) return QWidget::keyPressEvent(e);
+    // MG-420: B toggles the draw tool; Ctrl+Enter adds a note after the note cursor (checked before Enter).
+    if (e->key() == Qt::Key_B && e->modifiers() == Qt::NoModifier) {
+        setTool(gesture_.tool() == RollTool::Draw ? RollTool::Select : RollTool::Draw);
+        return;
+    }
+    if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) && e->modifiers().testFlag(Qt::ControlModifier)) {
+        handle(gesture_.createAtCursor(*scene_, vp_));
+        return;
+    }
     // MG-419 keyboard selection (checked before the nudge keys so Ctrl+arrows never move notes).
     if (e->modifiers().testFlag(Qt::ControlModifier)) {
         const bool ext = e->modifiers().testFlag(Qt::ShiftModifier);

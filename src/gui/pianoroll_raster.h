@@ -100,6 +100,12 @@ public:
     // accessible description and the status text.
     QString selectionText() const;
     void adoptSelection(const std::vector<StableId>& ids);  // replace by IDs (other views); emits selectionChanged
+    // MG-420 draw tool: B toggles; in draw mode a click on empty space adds a note to the draw track (the active
+    // track) through the edit sink when released; dragging sets the length; Escape / focus loss cancel; Ctrl+Enter
+    // adds a note after the note cursor. The tool is shown in the mode text.
+    void setTool(mg::roll::RollTool tool);
+    mg::roll::RollTool tool() const { return gesture_.tool(); }
+    void setDrawTrack(StableId trackId);
 
 public slots:
     void fitSelection();  // MG-418: Z
@@ -133,7 +139,7 @@ private:
     mg::roll::RenderTheme theme_;
     mg::roll::RollGesture gesture_;
     mg::roll::EditSink* sink_ = nullptr;
-    QString modeText_, statusText_, scopeText_;
+    QString modeText_, statusText_, scopeText_, scopeModeText_;
     void updateAccessibleText();
     void handle(const mg::roll::GestureResult& r);
     QListWidget* pickList_ = nullptr;

@@ -49,17 +49,45 @@ EditScope focusScope(const Composition& song, const LayerOrder& order) {
 std::size_t NoteEdit::trackCount() const {
     std::set<StableId> t;
     for (const auto& x : targets) t.insert(x.trackId);
+    for (const auto& x : creations) t.insert(x.trackId);
     return t.size();
 }
 
 std::string NoteEdit::label() const {
     if (kind == EditKind::Timing) return "Quantize " + id(targets.size()) + (targets.size() == 1 ? " note" : " notes");
+    if (kind == EditKind::Create) {
+        const std::size_t n = creations.size(), k = trackCount();
+        return "Create " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
+    }
     const char* verb = kind == EditKind::Move ? "Move" : kind == EditKind::Resize ? "Resize" : kind == EditKind::Delete ? "Delete" : "Change velocity of";
     const std::size_t n = targets.size(), k = trackCount();
     return std::string(verb) + " " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
 }
 
+namespace {
+// MG-420: validation of a Create edit (new notes; no existing targets).
+Status validateCreate(const Composition& song, const NoteEdit& e, const EditScope& scope) {
+    if (e.creations.empty() || !e.targets.empty()) return fail("pianoroll.edit_empty", "the creation names no new notes");
+    if (e.creations.size() > kMaxEditTargets) return fail("pianoroll.edit_too_large", "too many new notes");
+    if (e.scopeToken != scope.token())
+        return fail("pianoroll.scope_changed", "the edit was made in scope '" + e.scopeToken + "' but the scope is now '" + scope.token() + "'");
+    for (const NewNote& n : e.creations) {
+        const Track* t = nullptr;
+        for (const auto& tr : song.tracks)
+            if (tr.id == n.trackId) t = &tr;
+        if (!t) return fail("pianoroll.track_missing", "track " + id(n.trackId) + " does not exist");
+        if (!scope.contains(n.trackId)) return fail("pianoroll.out_of_scope", "track " + id(n.trackId) + " is not in the edit scope");
+        if (t->locked) return fail("pianoroll.track_locked", "track " + id(n.trackId) + " is locked");
+        if (n.start < 0 || n.duration < 1 || n.start + n.duration > kMaxTick || n.pitch < kMinPitch || n.pitch > kMaxPitch ||
+            n.velocity < 1 || n.velocity > 127)
+            return fail("pianoroll.create_out_of_range", "the new note leaves the valid tick, pitch, length or velocity range");
+    }
+    return okStatus();
+}
+}  // namespace
+
 Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope& scope) {
+    if (e.kind == EditKind::Create) return validateCreate(song, e, scope);
     if (e.targets.empty()) return fail("pianoroll.edit_empty", "the edit names no notes");
     if (e.targets.size() > kMaxEditTargets) return fail("pianoroll.edit_too_large", "too many target notes");
     if (e.scopeToken != scope.token())
@@ -100,7 +128,8 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
                 break;
             case EditKind::Resize: ok = n.duration + e.deltaDuration >= 1 && n.start + n.duration + e.deltaDuration <= kMaxTick; break;
             case EditKind::Velocity: ok = n.velocity + e.deltaVelocity >= 1 && n.velocity + e.deltaVelocity <= 127; break;
-            case EditKind::Delete: break;
+            case EditKind::Delete:
+            case EditKind::Create: break;
             case EditKind::Timing: {
                 const NoteTiming& tm = e.timings[std::size_t(&tg - e.targets.data())];
                 ok = tm.start >= 0 && tm.duration >= 1 && tm.start + tm.duration <= kMaxTick;
@@ -116,6 +145,26 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
 
 Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
     if (Status v = validateEdit(song, e, scope); !v.ok()) return v;
+    if (e.kind == EditKind::Create) {
+        for (const NewNote& nn : e.creations) {
+            Note n;
+            n.id = song.allocateId();
+            n.start = nn.start;
+            n.duration = nn.duration;
+            n.pitch = nn.pitch;
+            n.velocity = nn.velocity;
+            for (auto& tr : song.tracks)
+                if (tr.id == nn.trackId) {
+                    tr.notes.push_back(n);
+                    std::stable_sort(tr.notes.begin(), tr.notes.end(), [](const Note& a, const Note& b) {
+                        if (a.start != b.start) return a.start < b.start;
+                        if (a.pitch != b.pitch) return a.pitch < b.pitch;
+                        return a.id < b.id;
+                    });
+                }
+        }
+        return okStatus();
+    }
     std::set<StableId> ids;
     for (const auto& tg : e.targets) ids.insert(tg.noteId);
     std::set<StableId> touched;
@@ -135,7 +184,8 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
                 case EditKind::Resize: n.duration += e.deltaDuration; break;
                 case EditKind::Velocity: n.velocity += e.deltaVelocity; break;
                 case EditKind::Timing: n.start = timing.at(n.id)->start; n.duration = timing.at(n.id)->duration; break;
-                case EditKind::Delete: break;
+                case EditKind::Delete:
+                case EditKind::Create: break;
             }
         }
         // Keep the canonical note order (start, pitch, id); controls are not touched.
