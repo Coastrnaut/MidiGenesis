@@ -10,6 +10,7 @@
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/journal_maintenance.h"
 #include "midigenesis/workspace/shutdown.h"
+#include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -519,7 +520,20 @@ void StudioDocument::onCheckpointTimer() {
     if (!r.ok() || (r.value() && hadError)) emit saveStateChanged();
 }
 
-Status StudioDocument::attachWorkspace(const QString& dir, const QString& title) {
+Status StudioDocument::attachWorkspace(const QString& dir, const QString& title) { return attachImpl(dir, title, false); }
+
+const ws::RecoveryScan* StudioDocument::recoveryScan() const { return scan_.get(); }
+
+QString StudioDocument::recoverySummary() const {
+    if (!scan_) return {};
+    QString s = tr("Previous session: %1.").arg(qs(std::string(ws::sessionConditionName(scan_->condition))));
+    for (const auto& r : scan_->reasons) s += " " + qs(r) + ".";
+    if (scan_->nextTask) s += tr(" Next task: %1 (%2).").arg(qs(scan_->nextTask->role), qs(std::string(ws::taskStatusName(scan_->nextTask->status))));
+    if (!scan_->pendingProposals.empty()) s += tr(" %1 proposal(s) wait for your review.").arg(scan_->pendingProposals.size());
+    return s;
+}
+
+Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool forceReadOnly) {
     if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");
     if (!QDir().mkpath(dir)) return Status::fail("ws.lock.dir", "the workspace folder cannot be created");
     const std::string d = QDir(dir).absolutePath().toStdString();
@@ -527,6 +541,10 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title)
     auto attempt = ws::ProjectLock::tryAcquire(d, MIDIGENESIS_VERSION);
     if (!attempt.ok()) return attempt.error();
     link->lock = std::move(attempt.value().lock);
+    if (forceReadOnly && link->lock) {  // MG-346: the person chose to look without writing
+        link->lock->release();
+        link->lock.reset();
+    }
     ws::SqliteOptions opt;
     opt.readOnly = link->lock == nullptr;  // another instance holds the project: read-only second opener (MG-325)
     auto store = ws::SqliteWorkspaceStore::open((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), opt);
@@ -547,6 +565,31 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title)
     auto cps = ws::CheckpointScheduler::create(*link->service, link->bridge->branch(), &link->tracker, {}, clock_.elapsed());
     if (!cps.ok()) return cps.error();
     link->checkpoints.emplace(std::move(cps).take());
+    // MG-346: judge the previous session before this session writes its own start marker. Read-only, no provider.
+    scan_.reset();
+    if (auto scan = ws::scanRecovery(*link->service, link->bridge->branch()); scan.ok()) {
+        scan_ = std::make_shared<const ws::RecoveryScan>(std::move(scan).take());
+        if (!link->bridge->readOnly() && scan_->needsAttention()) {
+            const RecoveryChoice choice = recoveryDecider_ ? recoveryDecider_(*scan_) : RecoveryChoice{ws::RecoveryAction::Recover, {}};
+            if (choice.action != ws::RecoveryAction::Recover) {
+                if (choice.action == ws::RecoveryAction::Export) {
+                    if (choice.exportPath.isEmpty() || QFileInfo::exists(choice.exportPath))
+                        return Status::fail("ws.recovery.exists", "export needs a new file; an existing file is never overwritten");
+                    if (auto st = saveProject(choice.exportPath.toStdString(), scan_->head.envelope.score); !st)
+                        return Status::fail("ws.recovery.export", st.error().message);
+                }
+                auto keep = scan_;
+                link.reset();  // nothing was written; the lock is released before the read-only open
+                auto st = attachImpl(dir, title, true);
+                scan_ = keep;
+                return st;
+            }
+            ws::RequestJournal journal(*link->store);
+            auto rec = ws::recoverSession(*link->service, journal, link->bridge->branch());
+            if (!rec.ok()) return rec.error();
+            scan_ = std::make_shared<const ws::RecoveryScan>(std::move(rec).take());
+        }
+    }
     if (!link->bridge->readOnly()) (void)link->checkpoints->stage(clock_.elapsed());
     // MG-344: journal maintenance on its own thread and connection (short busy timeout: a reset fold never holds the
     // writer lock waiting for readers). Only for a writable write-ahead-log workspace; failure to start is not fatal.

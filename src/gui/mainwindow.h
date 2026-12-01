@@ -32,6 +32,7 @@
 #include "key_audition.h"
 
 #include "midigenesis/workspace/autosave.h"
+#include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/transcripts.h"
 
 class QTimer;
@@ -53,7 +54,8 @@ public:
         QString credentialTarget;                               // MG-172: empty = MG-169 default target
         QString workspaceDir;  // MG-327 migration flag: attach the document to this song workspace folder (empty = legacy)
         int autosaveDebounceMs = 500;  // MG-342: completed edits in a workspace are stored after this pause (0..2000)
-        int checkpointIntervalMs = 10000;  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
+        int checkpointIntervalMs = 10000;
+        bool workspaceRecoveryPrompt = false;  // MG-346: ask Recover / Open read-only / Export (launch() sets it; tests: Recover)  // MG-343: dirty drafts and session data are checkpointed this often (2000..60000)
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);

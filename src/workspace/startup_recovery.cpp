@@ -1,0 +1,128 @@
+#include "midigenesis/workspace/startup_recovery.h"
+
+#include <algorithm>
+
+#include "midigenesis/orchestration/session_service.h"
+
+// Startup recovery (MG-346). Contract: specs/346-mg-346-startup-recovery/contracts/startup-recovery.md.
+namespace mg::ws {
+
+std::string_view sessionConditionName(SessionCondition c) {
+    switch (c) {
+        case SessionCondition::Clean: return "clean";
+        case SessionCondition::Interrupted: return "interrupted";
+        case SessionCondition::Dirty: return "dirty";
+    }
+    return "dirty";
+}
+
+std::string_view recoveryActionName(RecoveryAction a) {
+    switch (a) {
+        case RecoveryAction::Recover: return "recover";
+        case RecoveryAction::OpenReadOnly: return "open_read_only";
+        case RecoveryAction::Export: return "export";
+    }
+    return "recover";
+}
+
+namespace {
+bool unfinished(SessionStatus s) {
+    return s == SessionStatus::Active || s == SessionStatus::Paused || s == SessionStatus::Interrupted;
+}
+bool resumable(orch::TaskState s) {
+    using orch::TaskState;
+    return s == TaskState::Running || s == TaskState::Interrupted || s == TaskState::Uncertain || s == TaskState::Ready ||
+           s == TaskState::Queued;
+}
+}  // namespace
+
+Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view branch) {
+    RecoveryScan s;
+    auto head = service.snapshot(branch);
+    if (!head.ok()) return head.error();
+    s.head = std::move(head).take();
+    auto cp = service.latestCheckpoint(branch);
+    if (!cp.ok()) return cp.error();
+    s.checkpoint = cp.value();
+
+    // Sessions and tasks (read-only loads through the MG-359 service).
+    orch::SessionService sessions(service.store());
+    auto list = sessions.list();
+    if (!list.ok()) return list.error();
+    std::optional<orch::SessionView> latestUnfinished;
+    std::vector<std::string> unreadable;
+    for (const auto& rec : list.value()) {
+        if (!unfinished(rec.status)) continue;
+        auto view = sessions.load(rec.id);
+        if (!view.ok()) {  // reported, never repaired or deleted here; the rest of the workspace still recovers
+            unreadable.push_back(view.error().code);
+            continue;
+        }
+        for (const auto& t : view->tasks) {
+            if (t.state == orch::TaskState::Running && rec.status != SessionStatus::Interrupted) s.activeTasks.push_back(t.record);
+            else if (t.state == orch::TaskState::Interrupted || t.state == orch::TaskState::Uncertain)
+                s.interruptedTasks.push_back(t.record);
+        }
+        if (!latestUnfinished || rec.createdAt.ms >= latestUnfinished->record.createdAt.ms) latestUnfinished = std::move(view).take();
+    }
+    if (latestUnfinished)
+        for (const auto& t : latestUnfinished->tasks)  // queue order
+            if (resumable(t.state)) {
+                s.nextTask = t.record;
+                break;
+            }
+    {
+        auto reader = service.store().read();
+        if (!reader.ok()) return reader.error();
+        auto p = reader.value()->proposals(ProposalStatus::Pending, kRecoveryListLimit);
+        if (!p.ok()) return p.error();
+        s.pendingProposals = std::move(p).take();
+    }
+    RequestJournal journal(service.store());
+    auto d = journal.pendingDecisions(kRecoveryListLimit);
+    if (!d.ok()) return d.error();
+    s.pendingDecisions = std::move(d).take();
+
+    // Classification from durable markers only.
+    if (!s.activeTasks.empty()) s.reasons.push_back("tasks were left running: the studio did not close normally");
+    if (!s.checkpoint) {
+        s.reasons.push_back("no close record exists yet (a workspace created before checkpoints or never closed by the studio)");
+    } else if (s.checkpoint->record.reason != CheckpointReason::Close) {
+        s.reasons.push_back("the last session did not record a normal close");
+    } else if (s.checkpoint->record.revision != s.head.revision.id) {
+        s.reasons.push_back("versions were stored after the last normal close");
+    }
+    const bool dirty = !s.activeTasks.empty() ||
+                       (s.checkpoint && (s.checkpoint->record.reason != CheckpointReason::Close ||
+                                         s.checkpoint->record.revision != s.head.revision.id));
+    if (dirty) s.condition = SessionCondition::Dirty;
+    else if (!s.interruptedTasks.empty()) {
+        s.condition = SessionCondition::Interrupted;
+        s.reasons.push_back(std::to_string(s.interruptedTasks.size()) +
+                            " task(s) were interrupted and wait for your Resume; nothing runs until you choose");
+    }
+    for (const auto& code : unreadable) s.reasons.push_back("an orchestration session could not be read (" + code + ")");
+    if (!s.pendingDecisions.empty())
+        s.reasons.push_back(std::to_string(s.pendingDecisions.size()) +
+                            " request(s) need your decision; nothing is resent automatically");
+    s.actions = {RecoveryAction::Recover, RecoveryAction::OpenReadOnly, RecoveryAction::Export};
+    return s;
+}
+
+Result<RecoveryScan> recoverSession(WorkspaceService& service, RequestJournal& journal, std::string_view branch) {
+    if (service.readOnly()) return Result<RecoveryScan>::fail("ws.service.read_only", "the workspace is open read-only");
+    auto r = journal.recover();  // dispatched attempts without a result become uncertain; never dispatches
+    if (!r.ok()) return r.error();
+    orch::SessionService sessions(service.store());
+    auto list = sessions.list();
+    if (!list.ok()) return list.error();
+    for (const auto& rec : list.value()) {
+        if (rec.status != SessionStatus::Active && rec.status != SessionStatus::Paused) continue;
+        // running -> interrupted / uncertain; never dispatches. A session that cannot be read is left untouched and
+        // reported by the scan below.
+        (void)sessions.recoverAfterRestart(rec.id);
+    }
+    return scanRecovery(service, branch);
+}
+
+}  // namespace mg::ws

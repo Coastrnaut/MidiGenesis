@@ -1,0 +1,57 @@
+#pragma once
+// Startup recovery (MG-346). Contract: specs/346-mg-346-startup-recovery/contracts/startup-recovery.md; decision:
+// autocreator.md section 5 items 4-5 ("resume from committed boundary, no automatic network on reopen"; "recovery
+// browser offers inspect, resume, restore as new workspace, export; no destructive default") and section 6 ("on
+// project reopen, show pending tasks ... and user Resume action; do not send automatically").
+// - scanRecovery() is read-only and takes no provider, transport or network object. It classifies the previous session
+//   from durable records only:
+//     dirty        tasks of an active or paused session were left running, or the latest checkpoint is not a close
+//                  checkpoint (MG-343 writes a stage checkpoint at session start, MG-345 the close checkpoint), or the
+//                  close checkpoint does not name the current head (versions stored after the close);
+//     interrupted  not dirty, and an unfinished session has interrupted or uncertain tasks waiting for Resume;
+//     clean        otherwise (also a workspace without any checkpoint, with a note).
+//   It reports the stored head, the latest checkpoint with its drafts, active and interrupted tasks, the next task,
+//   pending proposals and the MG-341 pending request decisions.
+// - recoverSession() is the person's Recover: RequestJournal::recover() (dispatched attempts without a result become
+//   uncertain, MG-339) and the MG-357 restart rule for every active or paused session (MG-359), then a fresh scan. It
+//   never sends, resumes or deletes anything.
+// Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/request_journal.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::ws {
+
+enum class SessionCondition { Clean, Interrupted, Dirty };
+std::string_view sessionConditionName(SessionCondition c);  // clean | interrupted | dirty
+enum class RecoveryAction { Recover, OpenReadOnly, Export };
+std::string_view recoveryActionName(RecoveryAction a);  // recover | open_read_only | export
+
+inline constexpr std::size_t kRecoveryListLimit = 200;
+
+struct RecoveryScan {
+    SessionCondition condition = SessionCondition::Clean;
+    std::vector<std::string> reasons;              // plain sentences, no paths
+    Snapshot head;                                 // the committed boundary to resume from
+    std::optional<CheckpointInfo> checkpoint;      // latest checkpoint of the branch (drafts included)
+    std::vector<TaskRecord> activeTasks;           // running tasks of active or paused sessions
+    std::vector<TaskRecord> interruptedTasks;      // interrupted or uncertain tasks of unfinished sessions
+    std::optional<TaskRecord> nextTask;            // first unfinished task of the most recent unfinished session
+    std::vector<ProposalRecord> pendingProposals;  // waiting for the person's review
+    std::vector<PendingDecision> pendingDecisions; // MG-341 never_sent / unknown / response_incomplete requests
+    std::vector<RecoveryAction> actions;           // recover, open_read_only, export (recover first)
+    bool needsAttention() const { return condition == SessionCondition::Dirty || !pendingDecisions.empty(); }
+};
+
+// Read-only. Errors: ws.service.branch, ws.blob.*, ws.envelope.*, orch.session.*, ws.store.*.
+Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view branch = "main");
+// The person's Recover. Errors: ws.service.read_only, ws.store.*, orch.*.
+Result<RecoveryScan> recoverSession(WorkspaceService& service, RequestJournal& journal, std::string_view branch = "main");
+
+}  // namespace mg::ws

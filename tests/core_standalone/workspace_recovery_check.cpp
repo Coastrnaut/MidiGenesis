@@ -1,0 +1,250 @@
+// Qt-free startup recovery check (MG-346): links only mg_core and runs in every preset including core-only.
+// In-memory workspace with the MG-342..MG-345 pieces. A "simulated stop" means the close sequence (MG-345) is not run:
+// the objects are simply abandoned, as after a crash. Covers: dirty classification with reasons (no close record,
+// running tasks), clean after a normal close, interrupted after a close that interrupted tasks, versions stored after
+// the close -> dirty, no checkpoint -> clean with a note; the scan writes nothing; head, drafts, pending proposal and next
+// task are reported; recover marks the dispatched attempt uncertain and the running tasks interrupted/uncertain while
+// keeping score, drafts and proposals, lists the pending decision and sends nothing; read-only: scan works, recover
+// refused.
+#include <cstdio>
+#include <string>
+
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/shutdown.h"
+#include "midigenesis/workspace/startup_recovery.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+using namespace mg::ws;
+using mg::orch::SessionService;
+using mg::orch::TaskActor;
+using mg::orch::TaskState;
+
+mg::Composition seed(int offset = 0) {
+    mg::Composition c;
+    c.title = "Recovery";
+    mg::Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    t.role = mg::TrackRole::Lead;
+    for (int i = 0; i < 4; ++i) {
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 480;
+        n.pitch = 60 + i + offset;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+
+std::string canonical(const mg::Composition& c) { return mg::toJson(c).dump(); }
+
+struct Counts {
+    std::size_t versions = 0, events = 0;
+    std::string checkpoint;
+    bool operator==(const Counts&) const = default;
+};
+
+struct World {
+    MemoryWorkspaceStore store;
+    std::optional<WorkspaceService> svc;
+    std::optional<DocumentBridge> bridge;
+    SaveTracker tracker;
+    std::optional<EditAutosave> autosave;
+    std::optional<CheckpointScheduler> checkpoints;
+    int sends = 0;  // stand-in provider: recovery must never call it
+    bool open() {
+        if (!svc) {
+            auto s = WorkspaceService::create(store, "song");
+            if (!s.ok()) return false;
+            svc.emplace(std::move(s).take());
+        }
+        auto b = DocumentBridge::attach(*svc);
+        if (!b.ok()) return false;
+        bridge.reset();
+        autosave.reset();
+        checkpoints.reset();
+        bridge.emplace(std::move(b).take());
+        autosave.emplace(EditAutosave::create(*bridge, tracker).value());
+        checkpoints.emplace(CheckpointScheduler::create(*svc, "main", &tracker, {}, 0).value());
+        return checkpoints->stage(0).ok();  // MG-343 session-start marker
+    }
+    Counts counts() {
+        Counts c;
+        auto h = svc->history("main", kMaxHistoryLimit);
+        if (h.ok()) c.versions = h->size();
+        auto e = store.read().value()->events(1000000);
+        if (e.ok()) c.events = e->size();
+        auto cp = svc->latestCheckpoint("main");
+        if (cp.ok() && cp.value()) c.checkpoint = cp.value()->record.id.str();
+        return c;
+    }
+    ShutdownReport close(std::int64_t now) {
+        ShutdownInputs in;
+        in.service = &*svc;
+        in.autosave = &*autosave;
+        in.checkpoints = &*checkpoints;
+        return gracefulShutdown(in, now);
+    }
+};
+
+int checkCleanAndInterrupted() {
+    {
+        World w;  // a brand-new workspace without any checkpoint
+        auto s = WorkspaceService::create(w.store, "song");
+        CHECK(s.ok());
+        auto scan = scanRecovery(s.value());
+        CHECK(scan.ok() && scan->condition == SessionCondition::Clean && !scan->needsAttention());
+        CHECK(!scan->reasons.empty());  // the "no close record" note
+    }
+    World w;
+    CHECK(w.open());
+    w.autosave->completed(seed(), "seed", 0);
+    CHECK(w.close(100).clean);
+    auto clean = scanRecovery(*w.svc);
+    CHECK(clean.ok() && clean->condition == SessionCondition::Clean && !clean->needsAttention());
+    CHECK(sessionConditionName(clean->condition) == "clean");
+    CHECK(clean->actions.size() == 3 && clean->actions.front() == RecoveryAction::Recover);
+
+    // Versions stored after the close (e.g. by another tool): dirty.
+    CHECK(w.bridge->edit(seed(2), "cli edit").ok());
+    auto after = scanRecovery(*w.svc);
+    CHECK(after.ok() && after->condition == SessionCondition::Dirty);
+
+    // A normal close that interrupted a running task: interrupted, next task named.
+    World v;
+    CHECK(v.open());
+    SessionService sessions(v.store);
+    mg::orch::SessionConfig cfg;
+    cfg.branch = "main";
+    auto created = sessions.create(cfg, mg::orch::planSongDag({{"a", 1, 8}}).value(), TaskActor::user());
+    CHECK(created.ok());
+    const auto form = created->task("form@song")->record.id;
+    CHECK(sessions.transition(form, TaskState::Queued, 0, TaskState::Ready, TaskActor::systemActor(), "").ok());
+    CHECK(sessions.transition(form, TaskState::Ready, 1, TaskState::Running, TaskActor::systemActor(), "").ok());
+    CHECK(v.close(100).clean);
+    auto inter = scanRecovery(*v.svc);
+    CHECK(inter.ok() && inter->condition == SessionCondition::Interrupted);
+    CHECK(inter->interruptedTasks.size() == 1 && inter->activeTasks.empty());
+    CHECK(inter->nextTask && inter->nextTask->id == form);  // the interrupted task comes first in queue order
+    return 0;
+}
+
+int checkCrashAndRecover() {
+    World w;
+    CHECK(w.open());
+    const mg::Composition stored = seed(5);
+    w.autosave->completed(stored, "edit", 0);
+    CHECK(w.autosave->flush().outcome == FlushOutcome::Committed);
+    CHECK(w.checkpoints->setDraft("mgl.source", "MGL 1").ok());
+    CHECK(w.checkpoints->tick(10000).ok());  // the timer checkpoint holds the draft
+    SessionService sessions(w.store);
+    mg::orch::SessionConfig cfg;
+    cfg.branch = "main";
+    auto created = sessions.create(cfg, mg::orch::planSongDag({{"a", 1, 8}}).value(), TaskActor::user());
+    CHECK(created.ok());
+    const auto sid = created->record.id;
+    const auto form = created->task("form@song")->record.id;
+    const auto harmony = created->task("harmony@song")->record.id;
+    CHECK(sessions.transition(form, TaskState::Queued, 0, TaskState::Ready, TaskActor::systemActor(), "").ok());
+    CHECK(sessions.transition(form, TaskState::Ready, 1, TaskState::Running, TaskActor::systemActor(), "").ok());
+    CHECK(sessions.markDispatchIntent(form, 2).ok());
+    CHECK(sessions.transition(harmony, TaskState::Queued, 0, TaskState::Ready, TaskActor::systemActor(), "").ok());
+    CHECK(sessions.transition(harmony, TaskState::Ready, 1, TaskState::Running, TaskActor::systemActor(), "").ok());
+    // Request journal: one result received (a pending proposal), one request sent without a result.
+    RequestJournal journal(w.store);
+    // The journal's own task lives in a finished session (the request journal projects its task status itself).
+    TaskId journalTask;
+    {
+        auto head = w.svc->snapshot("main").value();
+        IdGenerator& ids = processIdGenerator();
+        auto tx = std::move(w.store.write()).take();
+        const UtcTime t = utcNow();
+        WorkspaceSessionRecord js{ids.next<IdKind::Session>().value(), head.branch.id, SessionMode::Guided, std::nullopt, "{}",
+                                  SessionStatus::Completed, t, t};
+        TaskRecord jt{ids.next<IdKind::Task>().value(), js.id, "melody", "", head.revision.id, "[]", "[]", "local", 1, 1,
+                      TaskStatus::Queued, "", t, t};
+        CHECK(tx->insertSession(js).ok());
+        CHECK(tx->insertTask(jt).ok());
+        CHECK(tx->commit().ok());
+        journalTask = jt.id;
+    }
+    IntentInput in;
+    in.task = journalTask;
+    in.reserveMicros = 1000;
+    in.requestDigest = std::string(64, 'a');
+    auto received = journal.recordIntent(in);
+    CHECK(received.ok());
+    CHECK(journal.dispatch(received->attempt, [&](DispatchPermit) { ++w.sends; return mg::okStatus(); }).ok());
+    ReceiptInput rin;
+    rin.attempt = received->attempt;
+    rin.proposed = envelopeFromScore(seed(9)).value();
+    auto receipt = journal.recordReceipt(rin);
+    CHECK(receipt.ok());
+    in.requestDigest = std::string(64, 'b');
+    auto lost = journal.recordIntent(in);
+    CHECK(lost.ok());
+    CHECK(journal.dispatch(lost->attempt, [&](DispatchPermit) { ++w.sends; return mg::okStatus(); }).ok());
+    const int sendsBefore = w.sends;
+    // ---- simulated stop: no close sequence ----
+    w.autosave.reset();
+    w.checkpoints.reset();
+    w.bridge.reset();
+
+    const Counts before = w.counts();
+    auto scan = scanRecovery(*w.svc);
+    if (!scan.ok()) std::fprintf(stderr, "scan: %s %s\n", scan.error().code.c_str(), scan.error().message.c_str());
+    CHECK(scan.ok());
+    CHECK(w.counts() == before);  // the scan writes nothing
+    CHECK(scan->condition == SessionCondition::Dirty && scan->needsAttention());
+    CHECK(scan->reasons.size() >= 2);  // no normal close; tasks left running
+    for (const auto& r : scan->reasons) CHECK(r.find(":\\") == std::string::npos && r.find("/Users/") == std::string::npos);
+    CHECK(canonical(scan->head.envelope.score) == canonical(stored));
+    CHECK(scan->checkpoint && scan->checkpoint->draft && scan->checkpoint->draft->find("MGL 1") != std::string::npos);
+    CHECK(scan->activeTasks.size() == 2);
+    CHECK(scan->pendingProposals.size() == 1 && scan->pendingProposals.front().id == receipt->proposal);
+    CHECK(scan->nextTask && scan->nextTask->id == form);
+
+    // The person's Recover.
+    auto rec = recoverSession(*w.svc, journal);
+    CHECK(rec.ok());
+    CHECK(w.sends == sendsBefore);  // nothing sent by recovery
+    auto loaded = sessions.load(sid);
+    CHECK(loaded.ok());
+    CHECK(loaded->task("form@song")->state == TaskState::Uncertain);
+    CHECK(loaded->task("harmony@song")->state == TaskState::Interrupted);
+    CHECK(rec->activeTasks.empty() && rec->interruptedTasks.size() == 2);
+    CHECK(canonical(rec->head.envelope.score) == canonical(stored));          // same score
+    CHECK(rec->pendingProposals.size() == 1);                                  // same proposal
+    CHECK(rec->checkpoint && rec->checkpoint->record.id.str() == before.checkpoint);  // same drafts
+    CHECK(rec->nextTask && rec->nextTask->id == form);                         // same next task
+    bool listed = false;
+    for (const auto& d : rec->pendingDecisions)
+        if (d.attempt.id == lost->attempt) listed = true;
+    CHECK(listed);  // the lost request waits for the person's explicit decision (MG-341)
+    auto proposal = journal.proposal(receipt->proposal);
+    CHECK(proposal.ok() && canonical(proposal->proposed.score) == canonical(seed(9)));
+    CHECK(w.counts().versions == before.versions);  // recovery adds no versions
+
+    // Read-only opener: scan works, recover refused, nothing written.
+    w.store.setReadOnly(true);
+    const Counts ro = w.counts();
+    CHECK(scanRecovery(*w.svc).ok());
+    auto refused = recoverSession(*w.svc, journal);
+    CHECK(!refused.ok() && refused.error().code == "ws.service.read_only");
+    CHECK(w.counts() == ro);
+    CHECK(recoveryActionName(RecoveryAction::OpenReadOnly) == "open_read_only");
+    return 0;
+}
+
+}  // namespace
+
+int main() {
+    if (checkCleanAndInterrupted()) return 1;
+    if (checkCrashAndRecover()) return 1;
+    std::puts("workspace_recovery_check: OK");
+    return 0;
+}

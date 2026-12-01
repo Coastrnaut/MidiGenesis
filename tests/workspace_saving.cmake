@@ -43,3 +43,14 @@ set_tests_properties(core.workspace_shutdown_standalone PROPERTIES PASS_REGULAR_
 if(TARGET test_studio_shutdown)
     set_tests_properties(test_studio_shutdown PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-346: startup recovery - clean / interrupted / dirty from durable markers, read-only scan, next task, recover marks
+# uncertain and interrupted while keeping score, drafts and proposals, pending decisions listed, nothing sent.
+add_executable(workspace_recovery_core_check core_standalone/workspace_recovery_check.cpp)
+target_link_libraries(workspace_recovery_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_recovery_core_check)
+add_test(NAME core.workspace_recovery_standalone COMMAND workspace_recovery_core_check)
+set_tests_properties(core.workspace_recovery_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_recovery_check: OK")
+if(TARGET test_studio_recovery)
+    set_tests_properties(test_studio_recovery PROPERTIES RUN_SERIAL TRUE)
+endif()

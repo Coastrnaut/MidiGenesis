@@ -25,6 +25,8 @@ struct AutosaveOptions;
 struct SaveBadge;
 struct CheckpointView;
 struct MaintenanceReport;
+struct RecoveryScan;
+enum class RecoveryAction;
 class WorkspaceService;
 struct WorkbenchPreview;
 }
@@ -126,6 +128,20 @@ public:
     // receives one plain sentence.
     Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr);
 
+    // ---- MG-346 startup recovery ----
+    // attachWorkspace scans the previous session (read-only, no provider) before it writes the new session-start
+    // marker. When the scan needs attention the decider chooses; without a decider the choice is Recover, which only
+    // records recovery marks (no destructive default). Export writes the stored version to a new .mgproj (an existing
+    // path is refused: ws.recovery.exists) and, like Open read-only, then opens the song read-only (nothing written).
+    struct RecoveryChoice {
+        ws::RecoveryAction action;
+        QString exportPath;  // Export only
+    };
+    using RecoveryDecider = std::function<RecoveryChoice(const ws::RecoveryScan&)>;
+    void setRecoveryDecider(RecoveryDecider d) { recoveryDecider_ = std::move(d); }
+    const ws::RecoveryScan* recoveryScan() const;  // the scan of this attach (null in legacy mode or when not scanned)
+    QString recoverySummary() const;               // one plain sentence: condition, next task, pending proposals
+
     // ---- MG-342 manual edit autosave (attached mode) ----
     // Completed gestures become a pending copy stored after the debounce (default 0 = at once, the MG-327 behaviour;
     // the studio window uses 500 ms). Undo, redo, approvals, plan compiles, export and revisionToken() store any
@@ -154,6 +170,7 @@ private:
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();
     bool commitEdit(const Composition& next, const QString& label, QString* error);
+    Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly);  // MG-346
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     void armSaveTimer();
     void onSaveTimer();
@@ -167,6 +184,8 @@ private:
     std::uint64_t legacySeq_ = 1;
     QString lastErrorCode_;
     std::unique_ptr<WorkspaceLink> ws_;
+    RecoveryDecider recoveryDecider_;                 // MG-346
+    std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline
     class QTimer* saveTimer_ = nullptr;
     class QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
