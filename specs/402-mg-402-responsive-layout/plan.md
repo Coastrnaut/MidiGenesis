@@ -5,7 +5,7 @@
 ## Summary
 
 Core (`include/midigenesis/shell/responsive.h`, `src/shell/responsive.cpp`, Qt-free): the 1280x720 viewport and
-800x360 centre minimum as constants; the fold state of the three panel areas (`FoldState`, per area: folded by the
+960x420 centre minimum as constants (MG-403 revision); the fold state of the three panel areas (`FoldState`, per area: folded by the
 user or automatically, and the docks that were visible and in front) with a versioned text encoding and settings key
 `shell/fold/<workspace>/<level>`; the automatic fold and unfold planner (`autoFoldPlan`, `autoUnfoldPlan`: fold
 the bottom area while the height is short, then right and left while the width is short; skip pinned areas; unfold only automatic folds in reverse order when they fit); the critical
@@ -13,7 +13,7 @@ control table per workspace (`criticalControls`); the fold command table (ids, l
 
 Qt:
 - `StudioShell` Edit page: the arrangement strip, the roll row and the two lanes in one vertical `QSplitter`
-  (`editSplitter`; the roll row `rollRow` not collapsible and keeping its own minimum size; the 800x360 centre
+  (`editSplitter`; the roll row `rollRow` not collapsible and keeping its own minimum size; the 960x420 centre
   minimum is the automatic-fold threshold for the whole centre, not a widget minimum); sizes saved per level
   (`shell/editSplitter/<level>`, `saveState`); unreadable state ignored (S760: `restoreState` only checks format and
   version); Reset layout also resets the sizes.

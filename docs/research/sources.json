@@ -10301,6 +10301,56 @@
       "informs": [
         "MG-402"
       ]
+    },
+    {
+      "id": "S762",
+      "category": "design-system",
+      "title": "Icons in Windows apps",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Windows apps development guidance (page dated 2026-09-19)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/icons",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-403 research); Know when to use icons, Use the right type of icon, PathIcon and BitmapIcon/ImageIcon read.",
+      "method": "Platform design guidance read; applied to the shell's original icon set and checked by automated tests.",
+      "locator": "Know when to use icons (only when the meaning is clear and the shape simple at small sizes); Use the right type of icon (vector shapes stay sharp; bitmaps blur when scaled); BitmapIcon (monochrome icons drawn in the foreground colour follow visual states); examples pairing an icon with a text label",
+      "claim": "Use icons only where their meaning is clear and simple at small sizes; prefer vector icons, which stay sharp at any size and resolution, over bitmaps; monochrome icons drawn in the foreground colour follow the control's state and theme, while full-colour images do not; icons can be combined with a text label.",
+      "limitations": "Written for WinUI/XAML; the shell is Qt Widgets, so the guidance is applied by analogy (QPainter vector drawing in the palette colour); the guidance gives no measurable recognition target.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied. The shell uses the project's own MG-312 icon drawings, not Segoe Fluent Icons or any other icon font.",
+      "decision": "MG-403: the 16 original MG-312 icons are drawn as vectors in the control's current palette colour at any scale (no image files, no icon font); every icon sits next to its text or spoken name, never alone.",
+      "design_hypothesis": "Vector monochrome icons in the theme's text colour stay sharp at 100-200% and keep the contrast of the text they accompany in light, dark and high-contrast themes.",
+      "alternatives": "Segoe Fluent Icons font (rejected: a system font outside the project's original artwork, absent on Windows 10 20H2 and earlier); PNG sets per scale (rejected: blur, three files per icon); Qt SVG module (rejected: extra runtime module; the icons use a tiny SVG subset).",
+      "test": "tests/core_standalone/shell_icons_check.cpp; tests/gui/test_theme_tokens.cpp",
+      "informs": [
+        "MG-403"
+      ]
+    },
+    {
+      "id": "S763",
+      "category": "api-spec",
+      "title": "QIconEngine Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qiconengine.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-403 research); Detailed Description, paint(), pixmap() and scaledPixmap() read.",
+      "method": "Official API documentation read; behaviour exercised by a widget test at three toolkit scales.",
+      "locator": "Detailed Description; Member Function Documentation: paint() (pure virtual), pixmap() (default calls paint), scaledPixmap() (scale is usually the device pixel ratio; size in device-independent pixels)",
+      "claim": "A QIcon is drawn by its engine; a custom engine implements paint() and can provide pixmaps per size, mode, state and scale, where the scale is normally the display's device pixel ratio and sizes are device-independent.",
+      "limitations": "API reference only; the engine cannot see the widget it is drawn for, so a theme change re-creates icons with the new colour.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-403: a small icon engine paints each semantic icon from its parsed vector shapes at the requested size and device pixel ratio, in the colour of the current theme (disabled state uses the disabled text colour).",
+      "design_hypothesis": "Painting at the device pixel ratio keeps icons sharp at 150% and 200% without per-scale assets.",
+      "alternatives": "Fixed 16 px pixmaps scaled by Qt (blurry at 150%); QSvgRenderer (extra module).",
+      "test": "tests/gui/test_theme_tokens.cpp (icons at three toolkit scales)",
+      "informs": [
+        "MG-403"
+      ]
     }
   ],
   "feature_map": {
@@ -12406,6 +12456,12 @@
       "sources": [
         "S760",
         "S761"
+      ]
+    },
+    "MG-403": {
+      "sources": [
+        "S762",
+        "S763"
       ]
     }
   },

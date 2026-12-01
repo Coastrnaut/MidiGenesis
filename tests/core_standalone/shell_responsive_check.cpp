@@ -18,7 +18,7 @@
 using namespace mg::shell;
 
 static_assert(kMinViewportWidth == 1280 && kMinViewportHeight == 720);
-static_assert(kCentreMinWidth == 800 && kCentreMinHeight == 360);
+static_assert(kCentreMinWidth == 960 && kCentreMinHeight == 420);
 static_assert(kCentreMinWidth < kMinViewportWidth && kCentreMinHeight < kMinViewportHeight);
 
 namespace {
@@ -29,7 +29,7 @@ std::size_t ix(PanelArea a) { return static_cast<std::size_t>(a); }
 bool refFits(const FitInput& in, bool l, bool r, bool b) {
     const int w = in.windowWidth - (l ? in.areas[0].extent : 0) - (r ? in.areas[1].extent : 0);
     const int h = in.windowHeight - in.chromeHeight - (b ? in.areas[2].extent : 0);
-    return w >= 800 && h >= 360;
+    return w >= 960 && h >= 420;
 }
 
 std::vector<PanelArea> refFold(const FitInput& in, const FoldState& s) {
@@ -40,7 +40,7 @@ std::vector<PanelArea> refFold(const FitInput& in, const FoldState& s) {
     for (PanelArea a : order) {
         const int w = in.windowWidth - (sh[0] ? in.areas[0].extent : 0) - (sh[1] ? in.areas[1].extent : 0);
         const int h = in.windowHeight - in.chromeHeight - (sh[2] ? in.areas[2].extent : 0);
-        const bool shortDim = a == PanelArea::Bottom ? h < 360 : w < 800;
+        const bool shortDim = a == PanelArea::Bottom ? h < 420 : w < 960;
         if (shortDim && sh[ix(a)] && !in.areas[ix(a)].pinned) {
             sh[ix(a)] = false;
             out.push_back(a);
@@ -125,15 +125,16 @@ int main() {
 
     // ---- planner: fixed table ----
     FitInput in;
-    in.windowWidth = 1400;
-    in.windowHeight = 720;
+    in.windowWidth = 1600;
+    in.windowHeight = 800;
     in.chromeHeight = 120;
     in.areas = {AreaExtent{true, 260, false}, AreaExtent{true, 320, false}, AreaExtent{true, 200, false}};
     FoldState none;
-    CHECK(autoFoldPlan(in, none).empty());  // 1400-580=820 >= 800, 600-200=400 >= 360
+    CHECK(autoFoldPlan(in, none).empty());  // 1600-580=1020 >= 960, 680-200=480 >= 420
     in.windowWidth = 1280;
+    in.windowHeight = 760;
     {
-        const auto p = autoFoldPlan(in, none);  // width 700 -> fold right (960); the height fits, bottom stays
+        const auto p = autoFoldPlan(in, none);  // width 700 -> fold right (960); the height (440) fits, bottom stays
         CHECK(p.size() == 1 && p[0] == PanelArea::Right);
     }
     in.windowWidth = 1000;

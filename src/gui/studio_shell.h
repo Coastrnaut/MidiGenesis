@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "midigenesis/pianoroll/layers.h"
+#include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/shell/commands.h"
 #include "midigenesis/shell/presentation.h"
 #include "midigenesis/shell/responsive.h"
@@ -48,6 +49,7 @@ class ContextInspectorPanel;
 class NotificationHub;
 class NotificationBanner;
 class VelocityLaneWidget;
+class TrackManagerPanel;
 class ExpressionLaneWidget;
 
 class StudioShell : public QObject {
@@ -110,6 +112,11 @@ public:
     // View > Panels and showPanel(): a panel in a folded area unfolds that area first.
     void unfoldForPanel(const QString& dockName);
 
+    // MG-403: the token theme of the shell's canvases (layered roll with the track manager's colours, both arrangement
+    // timelines, track manager). Called by MainWindow on every theme change.
+    void applyTheme(mg::roll::Theme t);
+    mg::roll::Theme theme() const { return theme_; }
+
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
 
@@ -156,6 +163,8 @@ private:
     void consolidateDocks();                     // MG-399
     bool redirectPanel(const QString& oldDock);  // MG-399
     void applyLayout(bool force = false);
+    mg::roll::Theme theme_ = mg::roll::Theme::Light;  // MG-403
+    QPointer<TrackManagerPanel> trackManager_;        // MG-403
     // MG-402
     QSplitter* editSplitter_ = nullptr;
     QTimer* splitterSave_ = nullptr;

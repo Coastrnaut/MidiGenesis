@@ -20,7 +20,7 @@ The Studio 2.0 shell (`--shell=studio2`) keeps every critical control visible, i
   the same ones in front. Opening a panel of a folded area from View > Panels unfolds that area. Folds are kept per
   workspace and level (setting `shell/fold/<workspace>/<level>`), next to the saved dock layout. Floating panels are
   not folded.
-- **Automatic folding.** When the workspace page would fall below 800x360 logical pixels, the shell folds the bottom
+- **Automatic folding.** When the workspace page would fall below 960x420 logical pixels (800x360 until MG-403 applied the token theme at start, which put the shell's own minimum width above 800), the shell folds the bottom
   area while the height is short, then the right and the left area while the width is short, and says so in the status
   bar. Automatic folds come back by themselves when the window has room again; the musician's folds never do. An area
   the musician brings back after an automatic fold stays until the window has room for every area.

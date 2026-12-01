@@ -24,8 +24,8 @@ inline constexpr int kMinViewportWidth = 1280;
 inline constexpr int kMinViewportHeight = 720;
 // Comfortable editing area of the centre (workspace page); below it panel areas fold automatically. Larger than the
 // widgets' hard minimums, which only stop the window from shrinking further.
-inline constexpr int kCentreMinWidth = 800;
-inline constexpr int kCentreMinHeight = 360;
+inline constexpr int kCentreMinWidth = 960;
+inline constexpr int kCentreMinHeight = 420;
 
 inline constexpr std::array<PanelArea, 3> kPanelAreas{PanelArea::Left, PanelArea::Right, PanelArea::Bottom};
 std::string_view panelAreaId(PanelArea a);  // "left", "right", "bottom"

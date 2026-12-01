@@ -4436,6 +4436,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-402: the shell guarantees its critical controls at 1280x720 logical pixels at 100/150/200% scale; smaller windows fold panel areas (bottom, right, left) instead of clipping; no fixed minimum window size.
 - Informs: MG-402
 
+**S762** Microsoft (2026). *Icons in Windows apps*. Microsoft Learn, Windows apps development guidance (page dated 2026-09-19). No DOI; <https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/icons>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-403 research); Know when to use icons, Use the right type of icon, PathIcon and BitmapIcon/ImageIcon read.).
+
+- Claim (Know when to use icons (only when the meaning is clear and the shape simple at small sizes); Use the right type of icon (vector shapes stay sharp; bitmaps blur when scaled); BitmapIcon (monochrome icons drawn in the foreground colour follow visual states); examples pairing an icon with a text label): Use icons only where their meaning is clear and simple at small sizes; prefer vector icons, which stay sharp at any size and resolution, over bitmaps; monochrome icons drawn in the foreground colour follow the control's state and theme, while full-colour images do not; icons can be combined with a text label.
+- Limitations / opposing findings: Written for WinUI/XAML; the shell is Qt Widgets, so the guidance is applied by analogy (QPainter vector drawing in the palette colour); the guidance gives no measurable recognition target.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied. The shell uses the project's own MG-312 icon drawings, not Segoe Fluent Icons or any other icon font.
+- Design hypothesis: Vector monochrome icons in the theme's text colour stay sharp at 100-200% and keep the contrast of the text they accompany in light, dark and high-contrast themes.
+- Alternatives: Segoe Fluent Icons font (rejected: a system font outside the project's original artwork, absent on Windows 10 20H2 and earlier); PNG sets per scale (rejected: blur, three files per icon); Qt SVG module (rejected: extra runtime module; the icons use a tiny SVG subset).
+- Test: tests/core_standalone/shell_icons_check.cpp; tests/gui/test_theme_tokens.cpp
+- Decision: MG-403: the 16 original MG-312 icons are drawn as vectors in the control's current palette colour at any scale (no image files, no icon font); every icon sits next to its text or spoken name, never alone.
+- Informs: MG-403
+
+**S763** The Qt Company (2026). *QIconEngine Class (Qt 6)*. Qt 6 documentation, Qt GUI module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qiconengine.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-403 research); Detailed Description, paint(), pixmap() and scaledPixmap() read.).
+
+- Claim (Detailed Description; Member Function Documentation: paint() (pure virtual), pixmap() (default calls paint), scaledPixmap() (scale is usually the device pixel ratio; size in device-independent pixels)): A QIcon is drawn by its engine; a custom engine implements paint() and can provide pixmaps per size, mode, state and scale, where the scale is normally the display's device pixel ratio and sizes are device-independent.
+- Limitations / opposing findings: API reference only; the engine cannot see the widget it is drawn for, so a theme change re-creates icons with the new colour.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: Painting at the device pixel ratio keeps icons sharp at 150% and 200% without per-scale assets.
+- Alternatives: Fixed 16 px pixmaps scaled by Qt (blurry at 150%); QSvgRenderer (extra module).
+- Test: tests/gui/test_theme_tokens.cpp (icons at three toolkit scales)
+- Decision: MG-403: a small icon engine paints each semantic icon from its parsed vector shapes at the requested size and device pixel ratio, in the colour of the current theme (disabled state uses the disabled text colour).
+- Informs: MG-403
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4802,6 +4824,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-533 | S692, S389, S395 |
 | MG-534 | S693, S694, S428, S424 |
 | MG-402 | S760, S761 |
+| MG-403 | S762, S763 |
 
 ## Excluded candidates (not counted)
 

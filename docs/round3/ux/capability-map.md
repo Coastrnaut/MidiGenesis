@@ -121,6 +121,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `midiInputActivity` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (activity line) | 1 | MG-521: last received message and count; never recorded |
 | `actionThemeDark` | action | View > Dark theme | Global | Both | View menu > Theme > Dark; Settings > Appearance | 2 |  |
 | `actionThemeHighContrast` | action | View > High contrast | Global | Both | View menu > Theme > High contrast; Settings > Appearance | 2 |  |
+| `actionThemeSystem` | action | View > Follow system theme | Global | Both | View menu > Follow system theme | 1 | MG-403 default; follows Windows dark and high contrast |
 | `actionThemeLight` | action | View > Light theme | Global | Both | View menu > Theme > Light; Settings > Appearance | 2 | Tokens from MG-312 |
 | `actionTrackMixer` | action | View > Track mixer | Arrange | Both | View menu > Track mixer; Arrange workspace > Mixer | 2 | MG-516 |
 | `actionUndo` | action | Edit > Undo (Ctrl+Z) | History | Both | Edit menu or Ctrl+Z from any workspace; History workspace lists steps | 1 | Shared undo stack across workspaces |
@@ -536,6 +537,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionFocusEditor` | action | View > Panel areas > Focus on editor (Studio 2.0 shell) | Global | Both | Ctrl+F11 or View menu > Panel areas | 1 | MG-402; folds all three areas, again restores them |
 | `menuPanelAreas` | control | View > Panel areas (Studio 2.0 shell) | Global | Both | View menu | 1 | MG-402 submenu of the fold commands |
 | `editSplitter` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab; drag the dividers | 1 | MG-402 strip, roll and lanes; roll never collapses; sizes per level |
+| `headerSaveIcon` | control | Studio 2.0 shell header, beside the save state | Global | Both | Always visible in the Studio 2.0 shell | 0 | MG-403 icon of the save state; the word stays beside it |
 | `transportRow` | control | Studio 2.0 shell header, under the workspace tabs | Global | Both | Always visible in the Studio 2.0 shell | 0 | MG-402 row of the global transport (`globalTransport`) |
 | `rollRow` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab | 1 | MG-402 hosts `pianoKeyboard` and `layeredPianoRoll` in the splitter |
 | `actionShowTrackManager` | action | View > Panels > Track manager (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-395 |
