@@ -1,0 +1,8 @@
+﻿# MG-549 red phase 2026-12-01T10:38:34.9618406-05:00: tests written (core.pianoroll_render_fallback, test_render_fallback), fallback wording/watch/signal not implemented; source 8359ce17 + working tree
+build of pianoroll_render_fallback_check and test_render_fallback: exit 1
+tests\core_standalone\pianoroll_render_fallback_check.cpp(13,15): error C2065: 'kRemoteRecheckMs': undeclared identifier 
+tests\core_standalone\pianoroll_render_fallback_check.cpp(37,28): error C3861: 'describeFallback': identifier not found 
+tests\core_standalone\pianoroll_render_fallback_check.cpp(38,28): error C3861: 'describeFallback': identifier not found 
+tests\core_standalone\pianoroll_render_fallback_check.cpp(42,5): error C3861: 'describeFallback': identifier not found 
+tests\core_standalone\pianoroll_render_fallback_check.cpp(43,5): error C3861: 'describeFallback': identifier not found 
+tests\core_standalone\pianoroll_render_fallback_check.cpp(44,5): error C3861: 'describeFallback': identifier not found 

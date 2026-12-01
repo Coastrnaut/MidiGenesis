@@ -1,0 +1,9 @@
+﻿# MG-550 verification 2026-12-01T12:37:49.9153432-05:00, source ff188bad + MG-550 working tree
+cmake --build --preset windows-msvc-release -j 16 -> exit 0 (/W4 /WX)
+cmake --build --preset windows-msvc-core-release -j 16 -> exit 0
+ctest --preset windows-msvc-release -j 16 -R "open_progress|startup_resume|test_studio_|research_register" -> 100% of 16 passed (core.workspace_open_progress, test_open_progress, perf.startup_resume_checker cases=10, perf.startup_resume_record rows=15, perf.startup_resume_smoke, test_studio_* incl. recovery/autosave, governance.research_register)
+ctest --preset windows-msvc-core-release -j 16 -R open_progress -> 100% of 1 passed
+Earlier targeted run (before convergence T014): 19/19 passed incl. MG-545..MG-549 tests; core-release 5/5.
+python -I scripts/research_check.py -> OK (501 sources)
+Convergence T014: Recovery is cancellable at its start (spec clarification: cancel until session start); test_open_progress cancels at Lock, Database, Head, RecoveryScan and Recovery with the database hash unchanged.
+Native run: startup.json/startup.log (loaded host 0.97/1.00); notes1m .mgproj import failed with json.too_large (recorded as failed row, blocker).

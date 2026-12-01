@@ -2,6 +2,7 @@
 #include "midigenesis/qt/llm.h"
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/core/jobs.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/transport_counters.h"
@@ -46,6 +47,13 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     detail::countTransportAttempt();  // MG-292: every call, including those the policy refuses
     GuardedHttpResult out;
     out.timeoutMs = r.timeoutMs;
+    // MG-547: never on the UI thread (autocreator.md section 4); refused before any policy, lookup or network object.
+    if (jobs::onUiThread()) {
+        out.decision.allowed = false;
+        out.decision.code = QStringLiteral("net.ui_thread");
+        out.decision.reason = QStringLiteral("provider requests run in background jobs, never on the window's thread");
+        return out;
+    }
     // MG-139: the networking policy is evaluated here as well, before any network object exists.
     out.decision = evaluateEndpoint(r.url, r.network);
     if (!out.decision.allowed) return out;

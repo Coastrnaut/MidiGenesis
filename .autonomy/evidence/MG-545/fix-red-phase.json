@@ -1,0 +1,343 @@
+{
+    "metadata": {
+        "autosave_debounce_ms": 500,
+        "build_config": "Release",
+        "compiler": "MSVC 195136260",
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_after": 0.2605,
+        "load_before": 0.9644,
+        "loaded_host": true,
+        "logical_processors": 32,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "physical_memory_bytes": 68422488064,
+        "platform": "windows",
+        "qt": "6.11.1",
+        "runs": 3,
+        "store_off_ui_thread": false,
+        "timestamp_utc": "2026-12-01T13:22:01Z"
+    },
+    "rows": [
+        {
+            "case": "song160",
+            "effects_verified": 30000,
+            "interaction": "hit_test_core",
+            "p95_median_ms": 2e-04,
+            "p95_spread_ms": 1e-04,
+            "runs": [
+                {
+                    "max_ms": 0.0721,
+                    "p50_ms": 2e-04,
+                    "p95_ms": 3e-04
+                },
+                {
+                    "max_ms": 2.9829,
+                    "p50_ms": 2e-04,
+                    "p95_ms": 2e-04
+                },
+                {
+                    "max_ms": 0.0018,
+                    "p50_ms": 2e-04,
+                    "p95_ms": 2e-04
+                }
+            ],
+            "samples": 10000,
+            "target_applies": false
+        },
+        {
+            "case": "song160",
+            "effects_verified": 600,
+            "interaction": "click_select",
+            "meets_100": true,
+            "p95_median_ms": 1.4764,
+            "p95_spread_ms": 4.3872,
+            "runs": [
+                {
+                    "max_ms": 32.6929,
+                    "p50_ms": 0.8822,
+                    "p95_ms": 1.4764
+                },
+                {
+                    "max_ms": 11.5489,
+                    "p50_ms": 1.2944,
+                    "p95_ms": 5.2796
+                },
+                {
+                    "max_ms": 1.1619,
+                    "p50_ms": 0.8128,
+                    "p95_ms": 0.8924
+                }
+            ],
+            "samples": 200,
+            "target_applies": true
+        },
+        {
+            "case": "song160",
+            "effects_verified": 750,
+            "interaction": "drag_preview",
+            "meets_100": true,
+            "p95_median_ms": 5.2379,
+            "p95_spread_ms": 4.6106,
+            "runs": [
+                {
+                    "max_ms": 13.9642,
+                    "p50_ms": 1.0847,
+                    "p95_ms": 5.6621
+                },
+                {
+                    "max_ms": 7.5871,
+                    "p50_ms": 0.9823,
+                    "p95_ms": 5.2379
+                },
+                {
+                    "max_ms": 1.2231,
+                    "p50_ms": 0.827,
+                    "p95_ms": 1.0515
+                }
+            ],
+            "samples": 250,
+            "target_applies": true
+        },
+        {
+            "case": "song160",
+            "effects_verified": 30,
+            "interaction": "commit",
+            "meets_100": true,
+            "p95_median_ms": 18.7304,
+            "p95_spread_ms": 14.9184,
+            "runs": [
+                {
+                    "max_ms": 20.5963,
+                    "p50_ms": 8.8514,
+                    "p95_ms": 20.5963
+                },
+                {
+                    "max_ms": 18.7304,
+                    "p50_ms": 8.5573,
+                    "p95_ms": 18.7304
+                },
+                {
+                    "max_ms": 5.6779,
+                    "p50_ms": 4.791,
+                    "p95_ms": 5.6779
+                }
+            ],
+            "samples": 10,
+            "target_applies": true
+        },
+        {
+            "case": "song160",
+            "effects_verified": 30,
+            "interaction": "durable_flush",
+            "p95_median_ms": 7e-04,
+            "p95_spread_ms": 0.009,
+            "runs": [
+                {
+                    "max_ms": 0.0095,
+                    "p50_ms": 4e-04,
+                    "p95_ms": 0.0095
+                },
+                {
+                    "max_ms": 7e-04,
+                    "p50_ms": 4e-04,
+                    "p95_ms": 7e-04
+                },
+                {
+                    "max_ms": 5e-04,
+                    "p50_ms": 4e-04,
+                    "p95_ms": 5e-04
+                }
+            ],
+            "samples": 10,
+            "target_applies": false
+        },
+        {
+            "case": "song160",
+            "effects_verified": 30,
+            "interaction": "store_ui_block",
+            "meets_100": false,
+            "p95_median_ms": 246.4694,
+            "p95_spread_ms": 22284.5575,
+            "runs": [
+                {
+                    "max_ms": 197.6738,
+                    "p50_ms": 165.219,
+                    "p95_ms": 197.6738
+                },
+                {
+                    "max_ms": 246.4694,
+                    "p50_ms": 82.8414,
+                    "p95_ms": 246.4694
+                },
+                {
+                    "max_ms": 22482.2313,
+                    "p50_ms": 59.2718,
+                    "p95_ms": 22482.2313
+                }
+            ],
+            "samples": 10,
+            "target_applies": true
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 30000,
+            "interaction": "hit_test_core",
+            "p95_median_ms": 3e-04,
+            "p95_spread_ms": 0,
+            "runs": [
+                {
+                    "max_ms": 0.0136,
+                    "p50_ms": 2e-04,
+                    "p95_ms": 3e-04
+                },
+                {
+                    "max_ms": 0.9949,
+                    "p50_ms": 2e-04,
+                    "p95_ms": 3e-04
+                },
+                {
+                    "max_ms": 0.0103,
+                    "p50_ms": 2e-04,
+                    "p95_ms": 3e-04
+                }
+            ],
+            "samples": 10000,
+            "target_applies": false
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 600,
+            "interaction": "click_select",
+            "meets_100": true,
+            "p95_median_ms": 30.004,
+            "p95_spread_ms": 22.0209,
+            "runs": [
+                {
+                    "max_ms": 41.653,
+                    "p50_ms": 21.0114,
+                    "p95_ms": 35.42
+                },
+                {
+                    "max_ms": 37.3331,
+                    "p50_ms": 15.6045,
+                    "p95_ms": 30.004
+                },
+                {
+                    "max_ms": 21.0464,
+                    "p50_ms": 8.243,
+                    "p95_ms": 13.3991
+                }
+            ],
+            "samples": 200,
+            "target_applies": true
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 750,
+            "interaction": "drag_preview",
+            "meets_100": true,
+            "p95_median_ms": 26.0866,
+            "p95_spread_ms": 15.9007,
+            "runs": [
+                {
+                    "max_ms": 45.8747,
+                    "p50_ms": 14.0676,
+                    "p95_ms": 27.0929
+                },
+                {
+                    "max_ms": 52.7989,
+                    "p50_ms": 11.9514,
+                    "p95_ms": 26.0866
+                },
+                {
+                    "max_ms": 22.0434,
+                    "p50_ms": 7.4339,
+                    "p95_ms": 11.1922
+                }
+            ],
+            "samples": 250,
+            "target_applies": true
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 30,
+            "interaction": "commit",
+            "meets_100": false,
+            "p95_median_ms": 295.8315,
+            "p95_spread_ms": 190.4892,
+            "runs": [
+                {
+                    "max_ms": 350.0582,
+                    "p50_ms": 167.4144,
+                    "p95_ms": 350.0582
+                },
+                {
+                    "max_ms": 295.8315,
+                    "p50_ms": 163.4785,
+                    "p95_ms": 295.8315
+                },
+                {
+                    "max_ms": 159.569,
+                    "p50_ms": 83.9573,
+                    "p95_ms": 159.569
+                }
+            ],
+            "samples": 10,
+            "target_applies": true
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 30,
+            "interaction": "durable_flush",
+            "p95_median_ms": 5e-04,
+            "p95_spread_ms": 2e-04,
+            "runs": [
+                {
+                    "max_ms": 7e-04,
+                    "p50_ms": 5e-04,
+                    "p95_ms": 7e-04
+                },
+                {
+                    "max_ms": 5e-04,
+                    "p50_ms": 5e-04,
+                    "p95_ms": 5e-04
+                },
+                {
+                    "max_ms": 5e-04,
+                    "p50_ms": 3e-04,
+                    "p95_ms": 5e-04
+                }
+            ],
+            "samples": 10,
+            "target_applies": false
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 30,
+            "interaction": "store_ui_block",
+            "meets_100": false,
+            "p95_median_ms": 3523.3107,
+            "p95_spread_ms": 2520.0267,
+            "runs": [
+                {
+                    "max_ms": 3598.74,
+                    "p50_ms": 2375.7694,
+                    "p95_ms": 3598.74
+                },
+                {
+                    "max_ms": 3523.3107,
+                    "p50_ms": 1467.8321,
+                    "p95_ms": 3523.3107
+                },
+                {
+                    "max_ms": 1078.7133,
+                    "p50_ms": 905.8344,
+                    "p95_ms": 1078.7133
+                }
+            ],
+            "samples": 10,
+            "target_applies": true
+        }
+    ],
+    "schema": "mg.interaction.latency.v2",
+    "target_ms": 100
+}

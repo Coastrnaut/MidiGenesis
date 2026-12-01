@@ -1,5 +1,6 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/memory_budget.h"
 
 #include <array>
 #include <cstdio>
@@ -193,10 +194,41 @@ Result<Composition> loadProject(const std::string& path) {
 
 // ---------------- undo ----------------
 void UndoHistory::push(const Composition& c, std::string label) {
-    if (!states_.empty() && cursor_ + 1 < states_.size()) states_.erase(states_.begin() + static_cast<std::ptrdiff_t>(cursor_ + 1), states_.end());
-    states_.push_back({c, std::move(label)});
-    if (states_.size() > capacity_) states_.erase(states_.begin());
+    if (!states_.empty() && cursor_ + 1 < states_.size()) {
+        for (std::size_t i = cursor_ + 1; i < states_.size(); ++i) bytes_ -= states_[i].bytes;
+        states_.erase(states_.begin() + static_cast<std::ptrdiff_t>(cursor_ + 1), states_.end());
+    }
+    const std::uint64_t b = estimateBytes(c);
+    states_.push_back({c, std::move(label), b});
+    bytes_ += b;
     cursor_ = states_.size() - 1;
+    if (states_.size() > capacity_) dropOldest();
+    enforceCap();
+}
+// MG-548: the oldest entry goes; the cursor keeps pointing at the same state.
+void UndoHistory::dropOldest() {
+    bytes_ -= states_.front().bytes;
+    states_.erase(states_.begin());
+    if (cursor_ > 0) --cursor_;
+}
+void UndoHistory::enforceCap() {
+    if (byteCap_ == 0) return;
+    // Drop from the oldest end while above the cap, never the current state (and never states after it: redo steps
+    // newer than the current one are dropped only by a new push).
+    while (bytes_ > byteCap_ && states_.size() > 1 && cursor_ > 0) {
+        dropOldest();
+        ++droppedForMemory_;
+    }
+    // Still above the cap with redo steps after the current state: drop the newest redo steps.
+    while (bytes_ > byteCap_ && cursor_ + 1 < states_.size()) {
+        bytes_ -= states_.back().bytes;
+        states_.pop_back();
+        ++droppedForMemory_;
+    }
+}
+void UndoHistory::setByteCap(std::uint64_t bytes) {
+    byteCap_ = bytes;
+    enforceCap();
 }
 const Composition* UndoHistory::undo() {
     if (!canUndo()) return nullptr;

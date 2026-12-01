@@ -48,12 +48,23 @@ public:
     const Composition* current() const { return states_.empty() ? nullptr : &states_[cursor_].comp; }
     std::string currentLabel() const { return states_.empty() ? std::string() : states_[cursor_].label; }
     std::size_t size() const { return states_.size(); }
+    // MG-548: byte cap on the kept copies (estimateBytes per entry; 0 = no cap, only the step count). When exceeded,
+    // the oldest steps are dropped (the current state is always kept, even alone above the cap); applied at once.
+    void setByteCap(std::uint64_t bytes);
+    std::uint64_t byteCap() const { return byteCap_; }
+    std::uint64_t bytes() const { return bytes_; }                  // estimated bytes of the kept copies
+    std::size_t droppedForMemory() const { return droppedForMemory_; }  // steps dropped by the byte cap so far
 
 private:
-    struct Entry { Composition comp; std::string label; };
+    struct Entry { Composition comp; std::string label; std::uint64_t bytes = 0; };
+    void dropOldest();
+    void enforceCap();
     std::size_t capacity_;
     std::vector<Entry> states_;
     std::size_t cursor_ = 0;
+    std::uint64_t byteCap_ = 0;
+    std::uint64_t bytes_ = 0;
+    std::size_t droppedForMemory_ = 0;
 };
 
 // Append-only journal of full snapshots. Each record is length-prefixed and hashed; a torn tail

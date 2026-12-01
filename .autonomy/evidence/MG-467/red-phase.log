@@ -1,0 +1,62 @@
+﻿MG-467 red phase 2026-12-01T11:36:28.0950276-05:00 source 112a20c3 + uncommitted MG-467 tests; src/orchestration/{agent_viz,role_catalog_view}.cpp are stubs
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc
+    Start 738: core.agentviz_role_catalog
+    Start 425: test_role_catalog_panel
+1/2 Test #738: core.agentviz_role_catalog .......***Failed  Required regular expression not found. Regex=[agentviz_role_catalog_check: OK
+]  0.13 sec
+FAIL 20 entries
+FAIL 16 runnable roles (8 task kinds + 9 coordinator, reviewer in both)
+FAIL percussion contract only
+FAIL text names contract only
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL token colour exists
+FAIL unique words and symbols
+FAIL percent guard
+FAIL None + one session
+FAIL succeeded + cancelled -> completed
+FAIL mixed counts in lifecycle order
+FAIL failed -> assigned
+FAIL interrupted -> assigned
+FAIL uncertain -> assigned
+FAIL skipped + cancelled -> skipped
+FAIL unknown role counted apart
+FAIL unknown role in text
+FAIL assigned contract-only role is assigned
+FAIL composer word mapping
+FAIL None + 2 sessions + composer
+FAIL missing session -> problem
+FAIL every status unknown
+
+2/2 Test #425: test_role_catalog_panel ..........***Failed    0.19 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.38 sec
+
+The following tests FAILED:
+	425 - test_role_catalog_panel (Failed)
+	738 - core.agentviz_role_catalog (Failed)
+ctest : Errors while running CTest
+At line:1 char:560
++ ... g utf8 $ev; ctest --preset windows-msvc-release -R "core.agentviz_rol ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

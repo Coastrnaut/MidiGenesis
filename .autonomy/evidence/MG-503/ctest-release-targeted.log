@@ -1,0 +1,17 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 840: core.compare_metrics
+    Start 101: core.candidate_store
+    Start 842: test_candidate_feedback_sqlite
+    Start 366: test_candidate_annotation_panel
+    Start 841: core.candidate_annotations
+    Start 268: test_role_context
+1/6 Test #101: core.candidate_store ..............   Passed    0.13 sec
+2/6 Test #841: core.candidate_annotations ........   Passed    0.11 sec
+3/6 Test #842: test_candidate_feedback_sqlite ....   Passed    0.16 sec
+4/6 Test #366: test_candidate_annotation_panel ...   Passed    0.19 sec
+5/6 Test #268: test_role_context .................   Passed    0.15 sec
+6/6 Test #840: core.compare_metrics ..............   Passed    0.31 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   0.45 sec

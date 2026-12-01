@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 439: test_revision_request_panel
+    Start 845: core.revision_request
+1/2 Test #845: core.revision_request ............   Passed    0.03 sec
+2/2 Test #439: test_revision_request_panel ......   Passed    0.12 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.24 sec

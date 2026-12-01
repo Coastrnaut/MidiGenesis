@@ -27,7 +27,12 @@ if(Python3_EXECUTABLE)
     # MG-545: interaction-latency report checker (fixtures) and the recorded native report of this host.
     add_test(NAME perf.interaction_latency_checker
              COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/interaction_latency_check.py" --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf")
-    set_tests_properties(perf.interaction_latency_checker PROPERTIES PASS_REGULAR_EXPRESSION "interaction_latency_check: selftest OK cases=10" TIMEOUT 120)
+    set_tests_properties(perf.interaction_latency_checker PROPERTIES PASS_REGULAR_EXPRESSION "interaction_latency_check: selftest OK cases=18" TIMEOUT 120)
+    # MG-547 drag-release fix: the recorded report after the fix (schema v2, store_ui_block rows).
+    add_test(NAME perf.interaction_latency_fix_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/interaction_latency_check.py"
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-545/fix-after.json" --record)
+    set_tests_properties(perf.interaction_latency_fix_record PROPERTIES PASS_REGULAR_EXPRESSION "interaction_latency_check: OK rows=18" TIMEOUT 120)
     add_test(NAME perf.interaction_latency_record
              COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/interaction_latency_check.py"
                      "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-545/latency.json" --record)
@@ -128,4 +133,64 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
         set_tests_properties(perf.workspace_scale_smoke PROPERTIES PASS_REGULAR_EXPRESSION "workspace_scale smoke: OK" TIMEOUT 900
             RUN_SERIAL TRUE ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
+    # MG-550: startup/resume latency (open, open after an unclean session, .mgproj, SMF and archive import).
+    add_executable(startup_resume_bench tools/startup_resume_bench.cpp)
+    target_link_libraries(startup_resume_bench PRIVATE mg_gui Qt6::Widgets)
+    target_compile_definitions(startup_resume_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
+    mg_apply_flags(startup_resume_bench)
+    if(Python3_EXECUTABLE)
+        add_test(NAME perf.startup_resume_checker
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/startup_resume_check.py" --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf")
+        set_tests_properties(perf.startup_resume_checker PROPERTIES PASS_REGULAR_EXPRESSION "startup_resume_check: selftest OK cases=10" TIMEOUT 120)
+        add_test(NAME perf.startup_resume_record
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/startup_resume_check.py"
+                         "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-550/startup.json" --record)
+        set_tests_properties(perf.startup_resume_record PROPERTIES PASS_REGULAR_EXPRESSION "startup_resume_check: OK rows=15" TIMEOUT 120)
+        add_test(NAME perf.startup_resume_smoke
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:startup_resume_bench>"
+                         "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/startup_resume_smoke_$<CONFIG>.json"
+                         "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/startup_resume_check.py"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/startup_resume_smoke.cmake")
+        set_tests_properties(perf.startup_resume_smoke PROPERTIES PASS_REGULAR_EXPRESSION "startup_resume smoke: OK" TIMEOUT 900
+            RUN_SERIAL TRUE
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+    # MG-548: memory budgets (song copies, scene, workspace versions, legacy history with and without the cap, audio).
+    add_executable(memory_budget_bench tools/memory_budget_bench.cpp)
+    target_link_libraries(memory_budget_bench PRIVATE mg_gui Qt6::Widgets psapi)
+    target_compile_definitions(memory_budget_bench PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
+    mg_apply_flags(memory_budget_bench)
+    if(Python3_EXECUTABLE)
+        add_test(NAME perf.memory_budget_checker
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/memory_budget_check.py" --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf")
+        set_tests_properties(perf.memory_budget_checker PROPERTIES PASS_REGULAR_EXPRESSION "memory_budget_check: selftest OK cases=8" TIMEOUT 120)
+        add_test(NAME perf.memory_budget_record
+                 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/memory_budget_check.py"
+                         "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-548/memory.json" --record)
+        set_tests_properties(perf.memory_budget_record PROPERTIES PASS_REGULAR_EXPRESSION "memory_budget_check: OK rows=16" TIMEOUT 120)
+        add_test(NAME perf.memory_budget_smoke
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:memory_budget_bench>"
+                         "-DOUT=${CMAKE_CURRENT_BINARY_DIR}/memory_budget_smoke_$<CONFIG>.json"
+                         "-DPY=${Python3_EXECUTABLE}" "-DCHECK=${PROJECT_SOURCE_DIR}/scripts/memory_budget_check.py"
+                         -P "${CMAKE_CURRENT_SOURCE_DIR}/perf/memory_budget_smoke.cmake")
+        set_tests_properties(perf.memory_budget_smoke PROPERTIES PASS_REGULAR_EXPRESSION "memory_budget smoke: OK" TIMEOUT 900
+            RUN_SERIAL TRUE
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+endif()
+# MG-551: performance gate. The benchmarks themselves run through scripts/run-performance-gate.ps1 (tens of minutes),
+# never in CTest; CTest checks the gate rules on fixtures and the recorded gate run of the baseline host.
+if(Python3_EXECUTABLE)
+    add_test(NAME perf.performance_gate_checker
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/performance_gate.py" --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf")
+    set_tests_properties(perf.performance_gate_checker PROPERTIES PASS_REGULAR_EXPRESSION "performance_gate: selftest OK cases=6" TIMEOUT 120)
+    add_test(NAME perf.performance_gate_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/performance_gate.py" check
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-551/run-20261201T175404Z/gate.json")
+    set_tests_properties(perf.performance_gate_record PROPERTIES PASS_REGULAR_EXPRESSION "performance_gate: OK metrics=60 " TIMEOUT 120)
+    # The clean rerun of the two reports that the full run measured under concurrent load (other reports not run).
+    add_test(NAME perf.performance_gate_rerun_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/performance_gate.py" check
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-551/run-20261201T183644Z/gate.json")
+    set_tests_properties(perf.performance_gate_rerun_record PROPERTIES PASS_REGULAR_EXPRESSION "performance_gate: OK metrics=60 " TIMEOUT 120)
 endif()
