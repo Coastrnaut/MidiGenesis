@@ -12665,6 +12665,81 @@
       "informs": [
         "MG-501"
       ]
+    },
+    {
+      "id": "S940",
+      "category": "api-spec",
+      "title": "ctest(1) command-line reference",
+      "authors": "Kitware",
+      "year": "2026",
+      "venue": "CMake documentation (latest)",
+      "doi": "none",
+      "url": "https://cmake.org/cmake/help/latest/manual/ctest.1.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-570 research)",
+      "claim": "The -N/--show-only option disables execution and lists the tests that would be run (human or json-v1 format); --output-on-failure prints a failing test's output.",
+      "locator": "Run Tests: -N, --show-only[=<format>]; --output-on-failure",
+      "method": "Official tool documentation.",
+      "limitations": "Describes the latest CMake; the local CMake 4.4 behaviour was checked by running it; the listing reflects configure-time registration only.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "The registered test set of a preset at a commit is obtained without building; comparing it with the names in the gate log detects tests that never ran.",
+      "alternatives": "Count only the summary total (misses a swapped or dropped test); parse CMakeLists (misses globbed and conditional tests).",
+      "test": "scripts/gate_evidence_check.py --self-test (missing and extra test cases); ctest-list evidence in .autonomy/evidence/MG-570/",
+      "decision": "MG-570: verify compares each gate test log with the ctest -N list of the same preset produced at the gated commit and refuses missing, extra or other-revision lists.",
+      "informs": [
+        "MG-570"
+      ]
+    },
+    {
+      "id": "S941",
+      "category": "api-spec",
+      "title": "SKIP_RETURN_CODE test property",
+      "authors": "Kitware",
+      "year": "2026",
+      "venue": "CMake documentation (latest)",
+      "doi": "none",
+      "url": "https://cmake.org/cmake/help/latest/prop_test/SKIP_RETURN_CODE.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-570 research)",
+      "claim": "A test exiting with its SKIP_RETURN_CODE is marked Not Run instead of failed; timeouts and system-level failures still fail.",
+      "locator": "SKIP_RETURN_CODE (test property)",
+      "method": "Official tool documentation.",
+      "limitations": "Other skip mechanisms (SKIP_REGULAR_EXPRESSION, DISABLED) are separate properties; summary wording depends on the CTest version.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "A green summary can hide skipped tests, so any Not Run, skipped or disabled result must refuse the evidence.",
+      "alternatives": "Trust the percentage line (rejected: skips are not failures there).",
+      "test": "scripts/gate_evidence_check.py --self-test (skipped, not run, disabled cases)",
+      "decision": "MG-570: not-run, skipped, disabled, failed and timeout results on ctest result lines or in the summary list refuse the gate.",
+      "informs": [
+        "MG-570"
+      ]
+    },
+    {
+      "id": "S942",
+      "category": "api-spec",
+      "title": "gh run view",
+      "authors": "GitHub",
+      "year": "2026",
+      "venue": "GitHub CLI manual",
+      "doi": "none",
+      "url": "https://cli.github.com/manual/gh_run_view",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-570 research)",
+      "claim": "gh run view shows a workflow run summary; --json exposes fields including databaseId, headSha, status, conclusion, jobs, url and workflowName; --log, --log-failed and --job select logs.",
+      "locator": "gh run view: options and JSON fields",
+      "method": "Official tool documentation.",
+      "limitations": "Needs an authenticated gh; fields and job step names follow the workflow file; it reports what ran, it does not re-run anything.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Reading the run of the exact gated commit read-only gives a verifiable CI verdict without tokens in scripts.",
+      "alternatives": "REST calls with a token in the script (credential handling); web scraping.",
+      "test": "scripts/gate_evidence_check.py --self-test (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/",
+      "decision": "MG-570: verify reads windows-ci for the gated commit with gh run list/view --json and refuses a missing, unfinished or unsuccessful run.",
+      "informs": [
+        "MG-570"
+      ]
     }
   ],
   "feature_map": {
@@ -15147,6 +15222,21 @@
     "MG-501": {
       "sources": [
         "S884"
+      ]
+    },
+    "MG-568": {
+      "sources": [],
+      "rationale": "No external source needed: reuses S410, S411, S412 and S783..S785 for the keyboard-only journey and owner checks; the decisions rest on the repository's own tests (research note docs/round3/research/mg-568-accessibility-usability-test.md)."
+    },
+    "MG-569": {
+      "sources": [],
+      "rationale": "No external source needed: reuses S410..S413 and the AI Song Contest co-creation study cited in autocreator.md section 3; the checklist links the existing owner scripts (research note docs/round3/research/mg-569-owner-walkthrough-protocol.md)."
+    },
+    "MG-570": {
+      "sources": [
+        "S940",
+        "S941",
+        "S942"
       ]
     }
   },

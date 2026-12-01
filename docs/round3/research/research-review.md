@@ -425,6 +425,9 @@ them to be non-empty.
 | S882 | Staging and committing changes (Review changes with the diff editor) | official page | 2026-12-01 | MG-499 |
 | S883 | Recommendation ITU-R BS.1770: Algorithms to measure audio program... | official page | 2026-12-01 | MG-500 |
 | S884 | Pre-Roll and Post-Roll (WaveLab Cast 2 help) | official page | 2026-12-01 | MG-501 |
+| S940 | ctest(1) command-line reference | official page | 2026-12-01 | MG-570 |
+| S941 | SKIP_RETURN_CODE test property | official page | 2026-12-01 | MG-570 |
+| S942 | gh run view | official page | 2026-12-01 | MG-570 |
 
 ## URL equivalences
 
