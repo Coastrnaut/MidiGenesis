@@ -110,6 +110,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `generators.reset` | Generators panel: Reset parameters | panel:dockGenerators | Alt+R | Alt+R |
 | `generators.find` | Generators panel: Find strategy | panel:dockGenerators | Ctrl+F | Ctrl+F |
 | `candidateDecisions.keep` | Candidate decisions: Keep as alternative | window:candidateDecisionsWindow | Alt+K | Alt+K |
+| `candidateDecisions.preview` | Candidate decisions: Preview part | window:candidateDecisionsWindow | Alt+P | Alt+P |
+| `candidateDecisions.accept` | Candidate decisions: Accept part | window:candidateDecisionsWindow | Alt+A | Alt+A |
 | `candidateDecisions.refresh` | Candidate decisions: Refresh | window:candidateDecisionsWindow | Alt+U | Alt+U |
 
 ## Focus regions

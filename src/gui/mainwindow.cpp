@@ -1661,7 +1661,11 @@ CandidateDecisionsPanel* MainWindow::openCandidateDecisions() {
         auto* lay = new QVBoxLayout(win);
         auto* panel = new CandidateDecisionsPanel(*doc_->workspaceService(), win);
         lay->addWidget(panel);
-        connect(panel, &CandidateDecisionsPanel::workspaceChanged, this, [this] { updateSaveBadge(); });
+        panel->setPersonBridge([this] { return doc_->attached() ? doc_->bridge() : nullptr; });  // MG-508
+        connect(panel, &CandidateDecisionsPanel::workspaceChanged, this, [this] {
+            if (doc_->bridge()) (void)doc_->bridge()->refresh();
+            updateSaveBadge();
+        });
         candidateDecisions_ = win;
     }
     candidateDecisions_->show();

@@ -11,3 +11,13 @@ target_link_libraries(candidate_branch_promotion_core_check PRIVATE mg_core)
 mg_apply_flags(candidate_branch_promotion_core_check)
 add_test(NAME core.candidate_branch_promotion_standalone COMMAND candidate_branch_promotion_core_check)
 set_tests_properties(core.candidate_branch_promotion_standalone PROPERTIES PASS_REGULAR_EXPRESSION "candidate_branch_promotion_check: OK")
+
+# MG-508: selective acceptance - track/bar previews equal to an independent oracle and writing nothing, acceptance of
+# exactly the previewed version (hash) as one approval with a partial-origin decision and no merge parent, the rest of
+# the candidate still acceptable, unsafe partial patches refused with nothing written (moved outside the selection, chord
+# dependency, locked note, nothing to take, invalid selections, wrong hash, mismatched confirmation, stale target).
+add_executable(selective_acceptance_core_check core_standalone/selective_acceptance_check.cpp)
+target_link_libraries(selective_acceptance_core_check PRIVATE mg_core)
+mg_apply_flags(selective_acceptance_core_check)
+add_test(NAME core.selective_acceptance_standalone COMMAND selective_acceptance_core_check)
+set_tests_properties(core.selective_acceptance_standalone PROPERTIES PASS_REGULAR_EXPRESSION "selective_acceptance_check: OK")

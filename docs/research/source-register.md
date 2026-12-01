@@ -5670,6 +5670,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-507: keeping a selected candidate creates a new alternative whose head is the candidate version and changes nothing else (main token identical before and after); a colliding name is refused, never reused; the origin of the alternative is recorded with the candidate's content identity.
 - Informs: MG-507
 
+**S901** Apple Inc. (2015). *Logic Pro 10.1 Help: Create and save comps*. Logic Pro Help (help.apple.com). No DOI; <https://help.apple.com/logicpro/mac/10.1/en.lproj/lgcpb193382e.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-508 research); whole page read.).
+
+- Claim (Create and save comps (Quick Swipe Comping; Duplicate Comp; Create New Comp)): With Quick Swipe Comping a musician drags across sections of takes to assemble one comp; selecting a section in one take deselects the same section in the others, and comps can be saved and named so earlier comps remain available.
+- Limitations / opposing findings: Audio take folders only; the page does not say how unused takes are retained; MIDI candidate notes have identities and dependencies (tracks, chords) that audio takes do not.
+- Provenance / licence: Apple documentation paraphrased; nothing copied.
+- Design hypothesis: Section-wise selection from alternatives is a familiar studio idiom; showing the assembled result before committing prevents surprises.
+- Alternatives: Note-by-note picking only (slow for whole sections); whole-candidate acceptance only (MG-388; too coarse).
+- Test: core.selective_acceptance_standalone
+- Decision: MG-508: the person accepts candidate material by track and bar range; the exact resulting version is previewed before anything is written and the candidate itself stays unchanged.
+- Informs: MG-508
+
+**S902** Git project (living document). *git-add: add file contents to the index (patch mode)*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-add>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-508 research); OPTIONS --patch, INTERACTIVE MODE (patch) and EDITING PATCHES read.).
+
+- Claim (OPTIONS -p/--patch; INTERACTIVE MODE (patch); EDITING PATCHES): Patch mode lets a person choose individual hunks to stage after reviewing them; only the staged state changes; the manual warns that some hand edits produce a patch that cannot be applied and that partial edits can create confusing staged states.
+- Limitations / opposing findings: Text hunks have no musical dependencies; Git does not refuse semantically inconsistent partial staging, it only warns about edits that cannot apply.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Refusing unsafe partial patches up front is safer than letting a musician discover an inconsistent song later.
+- Alternatives: Apply and warn (Git's approach for hand edits; rejected for musical consistency); silently widen the selection (rejected: changes more than chosen).
+- Test: core.selective_acceptance_standalone
+- Decision: MG-508: a partial acceptance is computed as an exact staged version and refused (with reasons) when it would be unsafe - a note taken without its new track, a move across the selection boundary, notes taken without the changed chord they were written against, conflicts or locked material - instead of being applied with a warning.
+- Informs: MG-508
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5864,6 +5886,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-389 | S872, S873 |
 | MG-390 | S874 |
 | MG-507 | S900 |
+| MG-508 | S901, S902 |
 
 ## Excluded candidates (not counted)
 

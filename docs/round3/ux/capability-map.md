@@ -103,6 +103,13 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `candidateDecisionsList` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 saved candidates as text rows (branch, role, source, status, content) |
 | `candidateDecisionsName` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 name of the new alternative (suggested, editable) |
 | `candidateDecisionsKeep` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 keep selected as named alternative (Alt+K); main unchanged, origin shown |
+| `candidateDecisionsTracks` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 tracks to take (checkable list; none checked = every track) |
+| `candidateDecisionsFromBar` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 first bar to take (0 = whole song) |
+| `candidateDecisionsToBar` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 last bar to take (0 = whole song) |
+| `candidateDecisionsChords` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 also take chord changes in these bars |
+| `candidateDecisionsSections` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 also take section changes in these bars |
+| `candidateDecisionsPreview` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 preview the exact result and every safety problem (Alt+P); nothing saved |
+| `candidateDecisionsAccept` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-508 accept exactly the previewed part (Alt+A); disabled while unsafe |
 | `candidateDecisionsRefresh` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 re-read the saved candidates (Alt+U) |
 | `candidateDecisionsDetail` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 3 | MG-507 details of the last decision (origin, receipt) |
 | `candidateDecisionsStatus` | control | Edit > Candidate decisions... (window) | History | Both | Edit menu > Candidate decisions | 2 | MG-507 status sentence of the last action |
