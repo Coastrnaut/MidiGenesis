@@ -405,6 +405,7 @@ them to be non-empty.
 | S812 | Reviewing proposed changes in a pull request (GitHub Docs) | official page | 2026-12-01 | MG-454 |
 | S813 | Language Models Don't Always Say What They Think: Unfaithful Expl... | abstract | 2026-12-01 | MG-455 |
 | S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
+| S880 | Filters vs. Facets: Definitions | official page | 2026-12-01 | MG-497 |
 
 ## URL equivalences
 

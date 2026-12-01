@@ -12170,6 +12170,31 @@
       "informs": [
         "MG-456"
       ]
+    },
+    {
+      "id": "S880",
+      "category": "hci",
+      "title": "Filters vs. Facets: Definitions",
+      "authors": "Kathryn Whitenton, Nielsen Norman Group",
+      "year": "2014",
+      "venue": "Nielsen Norman Group article",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/filters-vs-facets/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-497 research)",
+      "claim": "A filter removes items that do not meet a criterion; faceted navigation is a set of filters, one for each aspect of the content, which also shows people what they can narrow by; facets need metadata on every item and add interaction cost.",
+      "locator": "Filters vs. Facets (main section)",
+      "method": "Practitioner usability article (expert analysis with examples).",
+      "limitations": "Web content sites; no study data; does not address zero results or combined-filter semantics.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Five independent facets (task, branch, section, provider, status) drawn from the stored candidate records let the musician narrow many candidates by the aspect they care about, and showing only values that exist avoids dead-end choices.",
+      "alternatives": "Free-text search (rejected: not exact, accuracy unprovable); a single status tab strip (rejected: one aspect only).",
+      "test": "tests/core_standalone/candidate_browser_check.cpp (independent filter oracle for every facet value and combinations); tests/gui/test_candidate_browser_panel.cpp",
+      "decision": "MG-497: the candidate browser offers five facets whose values are the distinct values of the stored candidates, combined by intersection; status is derived from durable decisions only.",
+      "informs": [
+        "MG-497"
+      ]
     }
   ],
   "feature_map": {
@@ -14560,6 +14585,11 @@
         "S310",
         "S806",
         "S807"
+      ]
+    },
+    "MG-497": {
+      "sources": [
+        "S880"
       ]
     }
   },
