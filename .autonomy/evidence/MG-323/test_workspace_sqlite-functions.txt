@@ -1,0 +1,19 @@
+********* Start testing of TestWorkspaceSqlite *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestWorkspaceSqlite::initTestCase()
+PASS   : TestWorkspaceSqlite::splitterHandlesCommentsAndQuotes()
+PASS   : TestWorkspaceSqlite::roundTripAndReopen()
+QINFO  : TestWorkspaceSqlite::pragmasVerified() effective SQLite "3.53.0"
+PASS   : TestWorkspaceSqlite::pragmasVerified()
+PASS   : TestWorkspaceSqlite::foreignKeysEffective()
+PASS   : TestWorkspaceSqlite::hostileTextRoundTrips()
+PASS   : TestWorkspaceSqlite::readOnlyStoreNeverWrites()
+PASS   : TestWorkspaceSqlite::busyWriterAndRollback()
+PASS   : TestWorkspaceSqlite::oneTransactionPerStoreAndThreadAffinity()
+PASS   : TestWorkspaceSqlite::corruptBlobDetected()
+SKIP   : TestWorkspaceSqlite::symlinkPathRefused() this host cannot create a symbolic link without extra privilege (a .lnk shortcut is not a symlink)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a96623e3bc1ab1894\tests\workspace_qt\test_workspace_sqlite.cpp(338) : failure location
+PASS   : TestWorkspaceSqlite::foreignNewerAndPinnedDatabasesRefused()
+PASS   : TestWorkspaceSqlite::cleanupTestCase()
+Totals: 12 passed, 0 failed, 1 skipped, 0 blacklisted, 572ms
+********* Finished testing of TestWorkspaceSqlite *********

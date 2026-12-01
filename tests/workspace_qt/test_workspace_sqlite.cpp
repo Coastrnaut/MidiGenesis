@@ -1,0 +1,389 @@
+// MG-323: SQLite workspace store (mg_workspace_qt) end to end through WorkspaceService on real files: reopen round trip,
+// verified pragmas, effective foreign keys, hostile text, read-only store, busy writer, rollback on drop, corrupt blob,
+// foreign/newer/pin-mismatched databases, thread affinity, one transaction per store, and the DDL splitter.
+// Direct SQL below is test-only tampering through a separate connection; production code never does this.
+#include <QCryptographicHash>
+#include <QFile>
+#include <QFileInfo>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QTemporaryDir>
+#include <QVersionNumber>
+#include <QtTest>
+
+#include <atomic>
+#include <chrono>
+#include <thread>
+
+#include "midigenesis/workspace/schema.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+
+using namespace mg::ws;
+
+namespace {
+
+mg::Composition scoreWith(int offset, bool lockSecond = false) {
+    mg::Composition c;
+    c.title = "Sqlite";
+    mg::Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    t.role = mg::TrackRole::Lead;
+    for (int i = 0; i < 3; ++i) {
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 480;
+        n.pitch = 60 + i + offset;
+        n.locked = lockSecond && i == 1;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+
+ChangeRequest change(const Snapshot& base, mg::Composition score, ChangeKind kind = ChangeKind::ManualEdit, std::string reason = "edit") {
+    ChangeRequest r;
+    r.branch = base.branch.name;
+    r.baseToken = base.token.str();
+    r.proposed = envelopeFromScore(std::move(score)).value();
+    r.kind = kind;
+    r.reason = std::move(reason);
+    return r;
+}
+
+std::string code(const mg::Error& e) { return e.code; }
+
+// Test-only raw connection for tampering; removed when the guard goes out of scope.
+class Raw {
+public:
+    explicit Raw(const QString& path) : name_(QStringLiteral("raw_%1").arg(++counter_)) {
+        auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name_);
+        db.setDatabaseName(path);
+        ok_ = db.open();
+    }
+    ~Raw() {
+        { QSqlDatabase::database(name_).close(); }
+        QSqlDatabase::removeDatabase(name_);
+    }
+    bool ok() const { return ok_; }
+    bool exec(const QString& sql) {
+        QSqlQuery q(QSqlDatabase::database(name_));
+        const bool r = q.exec(sql);
+        if (!r) qWarning() << "raw exec failed:" << sql << q.lastError().text();
+        return r;
+    }
+
+private:
+    static inline int counter_ = 0;
+    QString name_;
+    bool ok_ = false;
+};
+
+QByteArray fileHash(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return QCryptographicHash::hash(f.readAll(), QCryptographicHash::Sha256);
+}
+
+}  // namespace
+
+class TestWorkspaceSqlite : public QObject {
+    Q_OBJECT
+
+    QString dbPath(const QTemporaryDir& d) const { return d.filePath(QStringLiteral("workspace.sqlite")); }
+    std::string utf8(const QString& s) const { return s.toUtf8().toStdString(); }
+
+private slots:
+    void splitterHandlesCommentsAndQuotes() {
+        const auto parts = splitSqlStatements("-- a; comment\nCREATE TABLE a (x TEXT CHECK (x <> ';'));\n\n"
+                                              "PRAGMA user_version = 1; -- trailing;\nINSERT INTO a VALUES ('it''s; fine');");
+        QCOMPARE(parts.size(), std::size_t(3));
+        QVERIFY(parts[0].rfind("CREATE TABLE a", 0) == 0);
+        QVERIFY(parts[2].find("'it''s; fine'") != std::string::npos);
+        // The embedded migration splits into every CREATE plus the two pragmas.
+        const auto mig = splitSqlStatements(std::string(migrations().front().sql));
+        std::size_t creates = 0;
+        for (const auto& s : mig) creates += s.rfind("CREATE", 0) == 0 ? 1 : 0;
+        QVERIFY(creates >= 20);
+        QCOMPARE(mig.size(), creates + 2);
+    }
+
+    void roundTripAndReopen() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        std::string firstToken, branchHead;
+        {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            QVERIFY2(store.ok(), store.ok() ? "" : store.error().message.c_str());
+            auto svc = WorkspaceService::create(*store.value(), "Persistent song");
+            QVERIFY(svc.ok());
+            auto base = svc->snapshot("main").value();
+            QVERIFY(svc->commit(change(base, scoreWith(0)), Actor::user()).ok());
+            auto h1 = svc->snapshot("main").value();
+            QVERIFY(svc->commit(change(h1, scoreWith(0, true), ChangeKind::LockChange, "lock"), Actor::user()).ok());
+            auto br = svc->createBranch("idea", BranchKind::Draft, "main", Actor::user());
+            QVERIFY(br.ok());
+            QVERIFY(svc->checkpoint("main", CheckpointReason::Timer, std::string("MGL 1\n"), Actor::user()).ok());
+            // Stale and locked refusals behave as with the reference store.
+            QCOMPARE(code(svc->commit(change(h1, scoreWith(5)), Actor::user()).error()), std::string("ws.service.stale"));
+            auto h2 = svc->snapshot("main").value();
+            auto touch = scoreWith(0, true);
+            touch.tracks[0].notes[1].pitch += 1;
+            QCOMPARE(code(svc->commit(change(h2, touch), Actor::user()).error()), std::string("ws.service.locked"));
+            firstToken = h2.token.str();
+            branchHead = br->head->str();
+        }
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY(store.ok());
+        auto svc = WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        QCOMPARE(svc->info().title, std::string("Persistent song"));
+        auto head = svc->snapshot("main").value();
+        QCOMPARE(head.token.str(), firstToken);
+        QCOMPARE(mg::toJson(head.envelope.score).dump(), mg::toJson(scoreWith(0, true)).dump());
+        QCOMPARE(head.envelope.locks.notes.size(), std::size_t(1));
+        auto hist = svc->history("main", 10).value();
+        QCOMPARE(hist.size(), std::size_t(3));
+        QCOMPARE(hist[0].record.sequence, std::uint64_t(3));
+        QCOMPARE(hist[2].record.sequence, std::uint64_t(1));
+        QCOMPARE(hist[0].record.parents.front(), hist[1].record.id);
+        auto branches = svc->branches().value();
+        QCOMPARE(branches.size(), std::size_t(2));
+        QCOMPARE(branches[1].name, std::string("idea"));
+        QCOMPARE(branches[1].head->str(), branchHead);
+        auto cp = svc->latestCheckpoint("main").value();
+        QVERIFY(cp.has_value() && cp->draft && *cp->draft == "MGL 1\n");
+        auto problems = store.value()->integrityProblems();
+        QVERIFY(problems.ok());
+        QVERIFY2(problems->empty(), problems->empty() ? "" : problems->front().c_str());
+    }
+
+    void pragmasVerified() {
+        QTemporaryDir dir;
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY(store.ok());
+        auto d = store.value()->diagnostics();
+        QVERIFY(d.ok());
+        QCOMPARE(d->journalMode, std::string("wal"));
+        QCOMPARE(d->synchronous, 2);
+        QVERIFY(d->foreignKeys);
+        QCOMPARE(d->applicationId, kApplicationId);
+        QCOMPARE(d->userVersion, kSchemaVersion);
+        const QVersionNumber effective = QVersionNumber::fromString(QString::fromStdString(d->sqliteVersion));
+        QVERIFY(effective >= QVersionNumber::fromString(QString::fromLatin1(kMinSqliteVersion)));
+        qInfo() << "effective SQLite" << QString::fromStdString(d->sqliteVersion);
+    }
+
+    void foreignKeysEffective() {
+        QTemporaryDir dir;
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY(store.ok());
+        auto svc = WorkspaceService::create(*store.value(), "fk").value();
+        auto snap = svc.snapshot("main").value();
+        auto tx = store.value()->write();
+        QVERIFY(tx.ok());
+        RevisionRecord r = snap.revision;
+        r.id = processIdGenerator().next<IdKind::Revision>().value();
+        r.sequence = 2;
+        r.parents = {snap.revision.id};
+        r.scoreHash = contentHash(BlobKind::Score, "never stored");  // references a missing blob
+        auto s = tx.value()->insertRevision(r);
+        QVERIFY(!s.ok());
+        QCOMPARE(s.error().code, std::string("ws.store.constraint"));
+    }
+
+    void hostileTextRoundTrips() {
+        QTemporaryDir dir;
+        const std::string title = "Robert'); DROP TABLE revisions;--";
+        const std::string reason = "it's \"quoted\"; DELETE FROM blobs; --";
+        const std::string branchName = "x'; UPDATE branches SET name='y";
+        {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            QVERIFY(store.ok());
+            auto svc = WorkspaceService::create(*store.value(), title).value();
+            auto base = svc.snapshot("main").value();
+            QVERIFY(svc.commit(change(base, scoreWith(1), ChangeKind::ManualEdit, reason), Actor::user()).ok());
+            QVERIFY(svc.createBranch(branchName, BranchKind::Alternative, "main", Actor::user()).ok());
+        }
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY(store.ok());
+        auto svc = WorkspaceService::open(*store.value()).value();
+        QCOMPARE(svc.info().title, title);
+        QCOMPARE(svc.history("main", 1).value().front().record.reason, reason);
+        QVERIFY(svc.snapshot(branchName).ok());
+        QVERIFY(store.value()->integrityProblems().value().empty());
+    }
+
+    void readOnlyStoreNeverWrites() {
+        QTemporaryDir dir;
+        {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            QVERIFY(store.ok());
+            auto svc = WorkspaceService::create(*store.value(), "ro").value();
+            auto base = svc.snapshot("main").value();
+            QVERIFY(svc.commit(change(base, scoreWith(0)), Actor::user()).ok());
+        }
+        const QByteArray before = fileHash(dbPath(dir));
+        {
+            SqliteOptions o;
+            o.readOnly = true;
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)), o);
+            QVERIFY2(store.ok(), store.ok() ? "" : store.error().message.c_str());
+            QVERIFY(store.value()->readOnly());
+            auto svc = WorkspaceService::open(*store.value());
+            QVERIFY(svc.ok());
+            auto head = svc->snapshot("main");
+            QVERIFY(head.ok());
+            QCOMPARE(code(svc->commit(change(head.value(), scoreWith(3)), Actor::user()).error()), std::string("ws.service.read_only"));
+            QCOMPARE(code(store.value()->write().error()), std::string("ws.store.read_only"));
+            QVERIFY(svc->history("main", 5).ok());
+        }
+        QCOMPARE(fileHash(dbPath(dir)), before);
+        SqliteOptions o;
+        o.readOnly = true;
+        auto missing = SqliteWorkspaceStore::open(utf8(dir.filePath(QStringLiteral("absent.sqlite"))), o);
+        QVERIFY(!missing.ok());
+        QCOMPARE(missing.error().code, std::string("ws.store.open"));
+    }
+
+    void busyWriterAndRollback() {
+        QTemporaryDir dir;
+        auto a = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY(a.ok());
+        auto svc = WorkspaceService::create(*a.value(), "busy").value();
+        SqliteOptions quick;
+        quick.busyTimeoutMs = 100;
+        auto b = SqliteWorkspaceStore::open(utf8(dbPath(dir)), quick);
+        QVERIFY(b.ok());
+        const RevisionId mainHead = svc.snapshot("main").value().revision.id;
+        {
+            auto held = a.value()->write();
+            QVERIFY(held.ok());
+            const auto t0 = std::chrono::steady_clock::now();
+            auto second = b.value()->write();
+            QVERIFY(!second.ok());
+            QCOMPARE(second.error().code, std::string("ws.store.busy"));
+            QVERIFY(std::chrono::steady_clock::now() - t0 < std::chrono::seconds(3));
+            // Uncommitted branch row, dropped without commit: rolled back.
+            BranchRecord br{processIdGenerator().next<IdKind::Branch>().value(), "ghost", BranchKind::Draft,
+                            mainHead, std::nullopt, false, utcNow()};
+            QVERIFY(held.value()->insertBranch(br).ok());
+        }
+        QCOMPARE(svc.branches().value().size(), std::size_t(1));
+        // Readers are not blocked by a writer (WAL): b reads while a holds the write lock.
+        auto held = a.value()->write();
+        QVERIFY(held.ok());
+        auto reader = b.value()->read();
+        QVERIFY(reader.ok());
+        QVERIFY(reader.value()->workspace().value().has_value());
+    }
+
+    void oneTransactionPerStoreAndThreadAffinity() {
+        QTemporaryDir dir;
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY(store.ok());
+        QVERIFY(WorkspaceService::create(*store.value(), "aff").ok());
+        {
+            auto r = store.value()->read();
+            QVERIFY(r.ok());
+            auto w = store.value()->write();
+            QVERIFY(!w.ok());
+            QCOMPARE(w.error().code, std::string("ws.store.busy"));
+        }
+        std::string other;
+        std::thread t([&] {
+            auto r = store.value()->read();
+            other = r.ok() ? "ok" : r.error().code;
+        });
+        t.join();
+        QCOMPARE(other, std::string("ws.store.thread"));
+        QVERIFY(store.value()->read().ok());  // still fine on the owner thread
+    }
+
+    void corruptBlobDetected() {
+        QTemporaryDir dir;
+        std::string scoreHash;
+        {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            auto svc = WorkspaceService::create(*store.value(), "corrupt").value();
+            auto base = svc.snapshot("main").value();
+            QVERIFY(svc.commit(change(base, scoreWith(2)), Actor::user()).ok());
+            scoreHash = svc.snapshot("main").value().revision.scoreHash;
+        }
+        {
+            Raw raw(dbPath(dir));
+            QVERIFY(raw.ok());
+            QVERIFY(raw.exec(QStringLiteral("UPDATE blobs SET data = zeroblob(size) WHERE hash = '%1'").arg(QString::fromStdString(scoreHash))));
+        }
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY(store.ok());
+        auto svc = WorkspaceService::open(*store.value()).value();
+        auto snap = svc.snapshot("main");
+        QVERIFY(!snap.ok());
+        QCOMPARE(snap.error().code, std::string("ws.blob.corrupt"));
+        auto problems = store.value()->integrityProblems().value();
+        QCOMPARE(problems.size(), std::size_t(1));
+        QVERIFY(problems.front().find(scoreHash) != std::string::npos);
+    }
+
+    void symlinkPathRefused() {
+        QTemporaryDir dir;
+        const QString real = dbPath(dir);
+        { QVERIFY(SqliteWorkspaceStore::open(utf8(real)).ok()); }
+        const QString link = dir.filePath(QStringLiteral("link.sqlite"));
+        if (!QFile::link(real, link) || !QFileInfo(link).isSymLink())
+            QSKIP("this host cannot create a symbolic link without extra privilege (a .lnk shortcut is not a symlink)");
+        auto s = SqliteWorkspaceStore::open(utf8(link));
+        QVERIFY(!s.ok());
+        QCOMPARE(s.error().code, std::string("ws.store.open"));
+    }
+
+    void foreignNewerAndPinnedDatabasesRefused() {
+        QTemporaryDir dir;
+        // Not a database at all.
+        const QString junk = dir.filePath(QStringLiteral("junk.sqlite"));
+        {
+            QFile f(junk);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QByteArray(4096, 'x'));
+        }
+        auto j = SqliteWorkspaceStore::open(utf8(junk));
+        QVERIFY(!j.ok());
+        QVERIFY2(j.error().code == "ws.store.corrupt" || j.error().code == "ws.store.not_workspace", j.error().code.c_str());
+        // Another application's database.
+        const QString foreign = dir.filePath(QStringLiteral("foreign.sqlite"));
+        {
+            Raw raw(foreign);
+            QVERIFY(raw.exec(QStringLiteral("CREATE TABLE notes (x TEXT)")));
+        }
+        auto f = SqliteWorkspaceStore::open(utf8(foreign));
+        QVERIFY(!f.ok());
+        QCOMPARE(f.error().code, std::string("ws.store.not_workspace"));
+        // Newer schema.
+        const QString newer = dbPath(dir);
+        { QVERIFY(SqliteWorkspaceStore::open(utf8(newer)).ok()); }
+        {
+            Raw raw(newer);
+            QVERIFY(raw.exec(QStringLiteral("PRAGMA user_version = 99")));
+        }
+        auto n = SqliteWorkspaceStore::open(utf8(newer));
+        QVERIFY(!n.ok());
+        QCOMPARE(n.error().code, std::string("ws.schema.newer"));
+        // Recorded migration hash differs from the pinned one.
+        const QString pinned = dir.filePath(QStringLiteral("pinned.sqlite"));
+        { QVERIFY(SqliteWorkspaceStore::open(utf8(pinned)).ok()); }
+        {
+            Raw raw(pinned);
+            QVERIFY(raw.exec(QStringLiteral("UPDATE schema_migrations SET sha256 = '%1'").arg(QString(64, QLatin1Char('0')))));
+        }
+        auto p = SqliteWorkspaceStore::open(utf8(pinned));
+        QVERIFY(!p.ok());
+        QCOMPARE(p.error().code, std::string("ws.schema.pin"));
+    }
+};
+
+QTEST_GUILESS_MAIN(TestWorkspaceSqlite)
+#include "test_workspace_sqlite.moc"

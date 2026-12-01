@@ -10,7 +10,7 @@ foreach(mod IN LISTS MG_CORE_MODULES)
     list(APPEND MG_CORE_SOURCES ${_src})
 endforeach()
 file(GLOB_RECURSE MG_CORE_HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/include/midigenesis/*.h")
-list(FILTER MG_CORE_HEADERS EXCLUDE REGEX "/(qt|gui)/")
+list(FILTER MG_CORE_HEADERS EXCLUDE REGEX "/(qt|gui|workspace_qt)/")
 
 # MG-319: workspace schema migrations embedded as byte arrays (no runtime schema file reads).
 include(MidiGenesisWorkspaceSchema)
@@ -43,6 +43,7 @@ mg_apply_flags(midigenesis_mcp)
 
 if(MIDIGENESIS_BUILD_QT)
     add_subdirectory(qt)
+    add_subdirectory(workspace_qt)
     add_subdirectory(gui)
     add_subdirectory(visualhost)
 endif()

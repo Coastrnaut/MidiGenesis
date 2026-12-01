@@ -24,6 +24,47 @@ COMMANDS = ("workspace.info", "branch.list", "branch.create", "snapshot.read", "
             "revision.restore", "history.list", "checkpoint.create", "checkpoint.latest")
 
 
+SQL_CALL = re.compile(r"\b(runSql|runPlain|prepare|exec)\(")
+# A value spliced into the SQL text: concatenation, QString::arg or number formatting inside the call's first argument.
+SPLICE = re.compile(r"\+|\.arg\(|QString::number|std::to_string")
+
+
+def _call_args(text: str, start: int, index: int = 0) -> str:
+    """Text of argument `index` of a call whose '(' ends at `start` (balanced parentheses, quotes skipped)."""
+    depth, i, out, arg = 1, start, [], 0
+    in_str = False
+    while i < len(text) and depth:
+        c = text[i]
+        if in_str:
+            if c == "\\":
+                out.append(text[i:i + 2])
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+            out.append(c)
+        elif c == '"':
+            in_str = True
+            out.append(c)
+        elif c == "(":
+            depth += 1
+            out.append(c)
+        elif c == ")":
+            depth -= 1
+            if depth:
+                out.append(c)
+        elif c == "," and depth == 1:
+            if arg == index:
+                break
+            arg += 1
+            out = []
+        else:
+            out.append(c)
+        i += 1
+    # Only the SQL argument matters; drop string literal contents so SQL text like 'a + b' is not flagged.
+    return re.sub(r'"(?:[^"\\]|\\.)*"', '""', "".join(out))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(ROOT))
@@ -45,6 +86,19 @@ def main() -> int:
                 if m:
                     errors.append(f"ERROR direct database access '{m.group(0)}' in {path.relative_to(root).as_posix()}:{n}"
                                   " (use the workspace service command contract)")
+    # MG-323: in the storage adapter, SQL is only run through runSql()/runPlain()/prepare()/exec() with constant text;
+    # building the SQL argument with +, .arg() or QString::number would splice values into SQL.
+    adapter = root / "src" / "workspace_qt"
+    if adapter.is_dir():
+        for path in sorted(adapter.glob("*.cpp")):
+            scanned += 1
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for m in SQL_CALL.finditer(text):
+                args = _call_args(text, m.end(), 1 if m.group(1) in ("runSql", "runPlain") else 0)
+                if SPLICE.search(args):
+                    line = text.count("\n", 0, m.start()) + 1
+                    errors.append(f"ERROR SQL text built from values in {path.relative_to(root).as_posix()}:{line}"
+                                  " (bind values as parameters)")
     commands = root / "src" / "workspace" / "commands.cpp"
     if commands.is_file():
         text = commands.read_text(encoding="utf-8")

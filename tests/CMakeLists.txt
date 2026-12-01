@@ -365,6 +365,20 @@ if(MIDIGENESIS_BUILD_QT)
         add_dependencies(${n} mock_worker adversarial_worker sample_extension)
     endforeach()
 
+    # MG-323: SQLite workspace adapter (mg_workspace_qt) through the workspace service on real files, and the fixture
+    # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
+    mg_add_qtest(test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
+    target_link_libraries(test_workspace_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    add_executable(workspace_sqlite_fixture tools/workspace_sqlite_fixture.cpp)
+    target_link_libraries(workspace_sqlite_fixture PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_sqlite_fixture)
+    if(Python3_EXECUTABLE)
+        add_test(NAME governance.workspace_sqlite_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_sqlite_oracle.py"
+                 $<TARGET_FILE:workspace_sqlite_fixture> "${CMAKE_CURRENT_BINARY_DIR}/workspace_sqlite_oracle")
+        set_tests_properties(governance.workspace_sqlite_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_sqlite_oracle: OK"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+
     # MG-128: hybrid composition harness. hybrid_run needs a live local server and an owner-chosen model, so it is
     # never run by CTest; its evidence writer/parser is covered by test_hybrid_run against the 127.0.0.1 mock.
     add_library(mg_hybrid_run STATIC tools/hybrid_run_lib.cpp tools/hybrid_run_lib.h)
@@ -526,6 +540,11 @@ if(Python3_FOUND)
     add_test(NAME governance.workspace_access_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py"
              --root "${MG_FIXTURE_DIR}/workspace/access_negative")
     set_tests_properties(governance.workspace_access_negative PROPERTIES WILL_FAIL TRUE)
+    # MG-323: values spliced into adapter SQL text are reported (both call sites of the fixture).
+    add_test(NAME governance.workspace_access_negative_sql COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py"
+             --root "${MG_FIXTURE_DIR}/workspace/access_negative_sql")
+    set_tests_properties(governance.workspace_access_negative_sql PROPERTIES
+        PASS_REGULAR_EXPRESSION "spliced.cpp:4 .*\n.*spliced.cpp:6 ")
 
     # MG-315: Round 3 evaluation protocol (owner walkthroughs, optional consenting sessions, accessibility, local
     # instrumentation); rejects automation or owner walkthroughs presented as participant research.
