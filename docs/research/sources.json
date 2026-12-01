@@ -8523,6 +8523,56 @@
       "informs": [
         "MG-428"
       ]
+    },
+    {
+      "id": "S666",
+      "category": "api-spec",
+      "title": "GetSystemMetrics function (winuser.h): SM_REMOTESESSION and SM_REMOTECONTROL",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025-07-01)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getsystemmetrics",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-429 research); the SM_REMOTESESSION and SM_REMOTECONTROL rows were read.",
+      "claim": "GetSystemMetrics(SM_REMOTESESSION) returns nonzero when the calling process belongs to a Terminal Services client session and zero for the console session; SM_REMOTECONTROL reports whether the session is being remotely controlled (shadowed).",
+      "locator": "nIndex table rows SM_REMOTESESSION (0x1000) and SM_REMOTECONTROL (0x2001)",
+      "method": "Platform API reference.",
+      "limitations": "Detects Remote Desktop client sessions, not every remoting product (third-party remote control of the console session reports 0); says nothing about GPU availability in such sessions.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Refusing the accelerated path in remote client sessions avoids GPU paths that are commonly unavailable or slow there, keeping the predictable raster path.",
+      "alternatives": "Probe GL only (may succeed with a software GL inside the session); ask the user (adds a decision without data).",
+      "test": "core.pianoroll_backend (remote_session reason); test_layered_roll_accel (injected remote probe falls back); real remote desktop run is owner-pending",
+      "decision": "MG-429: probeRendering() sets remoteSession from SM_REMOTESESSION; decideBackend() refuses acceleration there with reason remote_session.",
+      "informs": [
+        "MG-429"
+      ]
+    },
+    {
+      "id": "S667",
+      "category": "api-spec",
+      "title": "Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, software OpenGL fallback)",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6 documentation, current)",
+      "venue": "Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/windows-graphics.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-429 research).",
+      "claim": "Qt on Windows loads the OpenGL implementation at run time; when the system opengl32.dll lacks OpenGL 2 or the environment cannot provide a proper OpenGL 2.0, Qt loads opengl32sw.dll, which pre-built packages ship as Mesa llvmpipe (a software rasterizer); QT_OPENGL and application attributes select desktop or software OpenGL, and a driver blocklist can disable desktop OpenGL for specific GPUs.",
+      "locator": "Page 'Qt for Windows - Graphics Acceleration' (dynamic loading; software fallback; QT_OPENGL; blocklist)",
+      "method": "Toolkit platform documentation.",
+      "limitations": "Does not discuss remote desktop for the OpenGL path; behaviour of specific drivers is not covered.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "An OpenGL context backed by llvmpipe or another software rasterizer gives no acceleration, so Auto must treat it as software and keep the raster path.",
+      "alternatives": "Treat any GL context as accelerated (would route the roll through a slower software GL).",
+      "test": "core.pianoroll_backend (software renderer names: llvmpipe, GDI Generic, Basic Render Driver, SwiftShader); roll_render_bench reports the probed renderer",
+      "decision": "MG-429: OpenGL below 2.0 -> gl_too_old; software renderers -> software_renderer for Auto; On may still choose them explicitly.",
+      "informs": [
+        "MG-429"
+      ]
     }
   ],
   "feature_map": {
@@ -10334,6 +10384,12 @@
       "sources": [
         "S664",
         "S665"
+      ]
+    },
+    "MG-429": {
+      "sources": [
+        "S666",
+        "S667"
       ]
     }
   },
