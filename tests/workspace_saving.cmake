@@ -63,6 +63,20 @@ if(TARGET test_studio_recovery)
     set_tests_properties(test_studio_recovery PROPERTIES RUN_SERIAL TRUE)
 endif()
 
+# MG-351: process termination at every statement boundary of a save (helper terminates itself from the statement
+# hook), repeated kills between saves, and simulated write failures at every statement; acknowledged saves are never
+# lost. Process-level evidence only: no hardware power cut is performed or claimed.
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    add_executable(workspace_powerloss_child tools/workspace_powerloss_child.cpp)
+    target_link_libraries(workspace_powerloss_child PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_powerloss_child)
+    mg_add_qtest(test_workspace_powerloss workspace_qt/test_workspace_powerloss.cpp)
+    target_link_libraries(test_workspace_powerloss PRIVATE mg_workspace_qt)
+    target_compile_definitions(test_workspace_powerloss PRIVATE MG_POWERLOSS_CHILD="$<TARGET_FILE:workspace_powerloss_child>")
+    add_dependencies(test_workspace_powerloss workspace_powerloss_child)
+    set_tests_properties(test_workspace_powerloss PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+endif()
+
 # MG-350: disk failure handling - classification, failed commits never saved (memory store), recovery copies; real
 # SQLite faults: disk full (engine page limit), locked (second connection), read-only file; simulated I/O error.
 add_executable(workspace_disk_fault_core_check core_standalone/workspace_disk_fault_check.cpp)

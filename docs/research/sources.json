@@ -10301,6 +10301,56 @@
       "informs": [
         "MG-350"
       ]
+    },
+    {
+      "id": "S708",
+      "category": "api-spec",
+      "title": "TerminateProcess function (processthreadsapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2025-12-30)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-351 research)",
+      "claim": "TerminateProcess unconditionally ends a process and all its threads; global state of DLLs may be left inconsistent; pending I/O is cancelled or completed before the process object exits; a process terminating itself does not return from the call, and a process cannot prevent its own termination.",
+      "locator": "Remarks",
+      "method": "Vendor API reference (living document).",
+      "limitations": "Termination leaves the operating system's file cache intact; it does not model power loss or drive write caches.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Terminating the helper from inside the statement hook at each statement boundary reproduces a crash at exact transaction points without any clean-up code running.",
+      "alternatives": "Random-time external kills only (kept for between-save kills; they cannot target statement boundaries); debugger breakpoints (rejected: not a crash).",
+      "test": "tests/workspace_qt/test_workspace_powerloss.cpp terminationAtEveryStatement and repeatedKillsBetweenSaves",
+      "decision": "MG-351: the powerloss helper calls TerminateProcess on itself before and after every statement of one save; the evidence states that this is process termination, not a power cut.",
+      "informs": [
+        "MG-351"
+      ]
+    },
+    {
+      "id": "S709",
+      "category": "api-spec",
+      "title": "FlushFileBuffers function (fileapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2018-12-05)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-351 research)",
+      "claim": "Writes normally go to an operating-system buffer that is written to the device later; FlushFileBuffers writes a file's buffered data to the device; frequent flushing is inefficient because of disk caching, and critical data needs unbuffered, write-through I/O.",
+      "locator": "Remarks",
+      "method": "Vendor API reference (living document).",
+      "limitations": "Says nothing about drives that acknowledge a flush before the data is on persistent media; that behavior (S368) can only be checked with real power cuts.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Durability against power loss depends on flushes reaching persistent media, which process-termination tests cannot observe; power-cut evidence must be separate and is not claimed.",
+      "alternatives": "Claiming power-loss safety from process-kill results (rejected: autocreator.md section 5 forbids it).",
+      "test": "None (explains why no hardware result is produced); tests/workspace_qt/test_workspace_powerloss.cpp documents the process-level scope",
+      "decision": "MG-351: evidence separates process termination, simulated write failures and the optional, not performed, owner power-cut procedure.",
+      "informs": [
+        "MG-351"
+      ]
     }
   ],
   "feature_map": {
@@ -12398,6 +12448,12 @@
       "sources": [
         "S706",
         "S707"
+      ]
+    },
+    "MG-351": {
+      "sources": [
+        "S708",
+        "S709"
       ]
     }
   },
