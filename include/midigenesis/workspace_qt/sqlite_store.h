@@ -31,12 +31,16 @@ struct SqliteOptions {
     bool simulateWalUnavailableForTest = false;
 };
 
-// MG-337/MG-338 test-only statement hook: called before each statement executed inside a write transaction (BEGIN
-// IMMEDIATE excluded; the final COMMIT included; ROLLBACK never). `index` counts from 1 per write transaction. A
-// returned error is reported instead of executing the statement (a simulated I/O fault); nullopt lets it run.
+// MG-337/MG-338 test-only statement hook: called for each statement executed inside a write transaction (BEGIN
+// IMMEDIATE excluded; the final COMMIT included; ROLLBACK never), once before it runs (phase Before: a returned error
+// is reported instead of executing it) and once after it ran successfully (phase After: a returned error is reported
+// although the statement's effect is already in the transaction). `index` counts from 1 per write transaction and is
+// the same for both calls of one statement. nullopt lets the statement proceed.
+enum class StatementPhase { Before, After };  // MG-338: After = the statement ran; an error is still reported
 struct StatementInfo {
     int index = 0;
     std::string sql;
+    StatementPhase phase = StatementPhase::Before;
 };
 using StatementHook = std::function<std::optional<Error>(const StatementInfo&)>;
 

@@ -201,6 +201,7 @@ private slots:
         std::optional<SaveView> atCommit;
         std::uint64_t observedAtCommit = 0;
         store.value()->setStatementHookForTest([&](const StatementInfo& s) -> std::optional<mg::Error> {
+            if (s.phase != StatementPhase::Before) return std::nullopt;  // MG-338 adds an after-execution call
             ++statements;
             if (s.index != lastIndex + 1) qWarning() << "non-consecutive statement index" << s.index;
             lastIndex = s.index;
@@ -241,7 +242,8 @@ private slots:
             headBefore = svc->snapshot("main").value().token.str();
             SaveTracker tracker;
             store.value()->setStatementHookForTest([](const StatementInfo& s) -> std::optional<mg::Error> {
-                if (s.sql == "COMMIT") return mg::Error{"ws.store.io", "simulated I/O fault at COMMIT (test hook)"};
+                if (s.sql == "COMMIT" && s.phase == StatementPhase::Before)
+                    return mg::Error{"ws.store.io", "simulated I/O fault at COMMIT (test hook)"};
                 return std::nullopt;
             });
             tracker.beginSave();

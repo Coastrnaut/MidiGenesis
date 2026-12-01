@@ -76,7 +76,12 @@ Status threadCheck(const Impl& impl) {
 // Test-only fault point (StatementHook): every statement of a write transaction except ROLLBACK passes here first.
 std::optional<Error> hookFault(const Impl& impl, const std::string& sql) {
     if (!impl.inWrite || !impl.hook || sql == "ROLLBACK") return std::nullopt;
-    return impl.hook(StatementInfo{++impl.statementIndex, sql});
+    return impl.hook(StatementInfo{++impl.statementIndex, sql, StatementPhase::Before});
+}
+// MG-338: after-phase call for the statement that just ran (same index); an error is reported although it ran.
+std::optional<Error> hookAfter(const Impl& impl, const std::string& sql) {
+    if (!impl.inWrite || !impl.hook || sql == "ROLLBACK") return std::nullopt;
+    return impl.hook(StatementInfo{impl.statementIndex, sql, StatementPhase::After});
 }
 
 // The only place SQL with values is executed: constant SQL text + bound parameters.
@@ -88,6 +93,7 @@ Result<QSqlQuery> runSql(const Impl& impl, const char* sql, std::initializer_lis
     if (!q.prepare(QString::fromUtf8(sql))) return mapError(q.lastError(), "prepare failed");
     for (const auto& b : binds) q.addBindValue(b);
     if (!q.exec()) return mapError(q.lastError(), "statement failed");
+    if (auto f = hookAfter(impl, sql)) return *f;
     return q;
 }
 
@@ -97,6 +103,7 @@ Status runPlain(const Impl& impl, const QString& sql) {
     if (auto f = hookFault(impl, sql.toStdString())) return *f;
     QSqlQuery q(impl.db());
     if (!q.exec(sql)) return mapError(q.lastError(), "statement failed");
+    if (auto f = hookAfter(impl, sql.toStdString())) return *f;
     return okStatus();
 }
 
@@ -338,6 +345,114 @@ Result<std::vector<EventRecord>> readEvents(const Impl& impl, std::size_t limit)
     return out;
 }
 
+
+// ---------------- MG-338 orchestration record reads ----------------
+
+template <class E>
+Result<E> enumOf(std::optional<E> v, const char* what) {
+    if (!v) return corrupt(what);
+    return *v;
+}
+
+Result<std::optional<SessionRecord>> readSession(const Impl& impl, const SessionId& id) {
+    auto q = runSql(impl, "SELECT branch_id, mode, brief_hash, policy, status, created_at, updated_at FROM sessions WHERE id = ?", {text(id.str())});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<SessionRecord>{};
+    const QSqlQuery& r = q.value();
+    auto br = idOf<IdKind::Branch>(r.value(0));
+    auto mode = enumOf(sessionModeFromName(str(r.value(1))), "session mode");
+    auto status = enumOf(sessionStatusFromName(str(r.value(4))), "session status");
+    auto c = timeOf(r.value(5));
+    auto u = timeOf(r.value(6));
+    for (const Error* e : {br.ok() ? nullptr : &br.error(), mode.ok() ? nullptr : &mode.error(), status.ok() ? nullptr : &status.error(),
+                           c.ok() ? nullptr : &c.error(), u.ok() ? nullptr : &u.error()})
+        if (e) return *e;
+    SessionRecord s{id, br.value(), mode.value(), std::nullopt, str(r.value(3)), status.value(), c.value(), u.value()};
+    if (!r.value(2).isNull()) s.briefHash = str(r.value(2));
+    return std::optional<SessionRecord>(std::move(s));
+}
+
+Result<std::optional<TaskRecord>> readTask(const Impl& impl, const TaskId& id) {
+    auto q = runSql(impl,
+                    "SELECT session_id, role, scope, base_revision, read_set, write_set, provider_profile, seed, call_budget, status, reason, "
+                    "created_at, updated_at FROM tasks WHERE id = ?",
+                    {text(id.str())});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<TaskRecord>{};
+    const QSqlQuery& r = q.value();
+    auto ses = idOf<IdKind::Session>(r.value(0));
+    auto base = idOf<IdKind::Revision>(r.value(3));
+    auto status = enumOf(taskStatusFromName(str(r.value(9))), "task status");
+    auto c = timeOf(r.value(11));
+    auto u = timeOf(r.value(12));
+    for (const Error* e : {ses.ok() ? nullptr : &ses.error(), base.ok() ? nullptr : &base.error(), status.ok() ? nullptr : &status.error(),
+                           c.ok() ? nullptr : &c.error(), u.ok() ? nullptr : &u.error()})
+        if (e) return *e;
+    return std::optional<TaskRecord>(TaskRecord{id, ses.value(), str(r.value(1)), str(r.value(2)), base.value(), str(r.value(4)), str(r.value(5)),
+                                                str(r.value(6)), r.value(7).toLongLong(), r.value(8).toLongLong(), status.value(), str(r.value(10)),
+                                                c.value(), u.value()});
+}
+
+Result<std::optional<CandidateRecord>> readCandidate(const Impl& impl, const CandidateId& id) {
+    auto q = runSql(impl,
+                    "SELECT task_id, attempt_id, base_revision, result_hash, patch_hash, validation, metrics, provenance, created_at "
+                    "FROM candidates WHERE id = ?",
+                    {text(id.str())});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<CandidateRecord>{};
+    const QSqlQuery& r = q.value();
+    auto task = idOf<IdKind::Task>(r.value(0));
+    auto att = optIdOf<IdKind::Attempt>(r.value(1));
+    auto base = idOf<IdKind::Revision>(r.value(2));
+    auto val = enumOf(candidateValidationFromName(str(r.value(5))), "candidate validation");
+    auto c = timeOf(r.value(8));
+    for (const Error* e : {task.ok() ? nullptr : &task.error(), att.ok() ? nullptr : &att.error(), base.ok() ? nullptr : &base.error(),
+                           val.ok() ? nullptr : &val.error(), c.ok() ? nullptr : &c.error()})
+        if (e) return *e;
+    CandidateRecord out{id, task.value(), att.value(), base.value(), str(r.value(3)), std::nullopt, val.value(), str(r.value(6)), str(r.value(7)),
+                        c.value()};
+    if (!r.value(4).isNull()) out.patchHash = str(r.value(4));
+    return std::optional<CandidateRecord>(std::move(out));
+}
+
+Result<std::optional<ProposalRecord>> readProposal(const Impl& impl, const ProposalId& id) {
+    auto q = runSql(impl, "SELECT candidate_id, status, created_at, updated_at FROM proposals WHERE id = ?", {text(id.str())});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<ProposalRecord>{};
+    const QSqlQuery& r = q.value();
+    auto cand = idOf<IdKind::Candidate>(r.value(0));
+    auto status = enumOf(proposalStatusFromName(str(r.value(1))), "proposal status");
+    auto c = timeOf(r.value(2));
+    auto u = timeOf(r.value(3));
+    for (const Error* e : {cand.ok() ? nullptr : &cand.error(), status.ok() ? nullptr : &status.error(), c.ok() ? nullptr : &c.error(),
+                           u.ok() ? nullptr : &u.error()})
+        if (e) return *e;
+    return std::optional<ProposalRecord>(ProposalRecord{id, cand.value(), status.value(), c.value(), u.value()});
+}
+
+Result<std::vector<DecisionRecord>> readDecisions(const Impl& impl, std::size_t limit) {
+    auto q = runSql(impl,
+                    "SELECT id, kind, proposal_id, base_revision, result_revision, actor, rationale, created_at FROM decisions "
+                    "ORDER BY created_at DESC, rowid DESC LIMIT ?",
+                    {integer(static_cast<long long>(limit))});
+    if (!q.ok()) return q.error();
+    std::vector<DecisionRecord> out;
+    while (q.value().next()) {
+        const QSqlQuery& r = q.value();
+        auto id = idOf<IdKind::Decision>(r.value(0));
+        auto kind = enumOf(decisionKindFromName(str(r.value(1))), "decision kind");
+        auto prop = optIdOf<IdKind::Proposal>(r.value(2));
+        auto base = idOf<IdKind::Revision>(r.value(3));
+        auto res = optIdOf<IdKind::Revision>(r.value(4));
+        auto c = timeOf(r.value(7));
+        for (const Error* e : {id.ok() ? nullptr : &id.error(), kind.ok() ? nullptr : &kind.error(), prop.ok() ? nullptr : &prop.error(),
+                               base.ok() ? nullptr : &base.error(), res.ok() ? nullptr : &res.error(), c.ok() ? nullptr : &c.error()})
+            if (e) return *e;
+        out.push_back({id.value(), kind.value(), prop.value(), base.value(), res.value(), str(r.value(5)), str(r.value(6)), c.value()});
+    }
+    return out;
+}
+
 #define MG_SQL_READ_METHODS                                                                                            \
     Result<std::optional<WorkspaceRecord>> workspace() override { return readWorkspace(impl_); }                       \
     Result<std::vector<BranchRecord>> branches() override { return readBranches(impl_); }                              \
@@ -351,6 +466,13 @@ Result<std::vector<EventRecord>> readEvents(const Impl& impl, std::size_t limit)
 class SqlReader final : public StoreReader {
 public:
     explicit SqlReader(Impl& impl) : impl_(impl), blobs_(impl, false) {}
+    // MG-338
+    Result<std::optional<SessionRecord>> session(const SessionId& id) override { return readSession(impl_, id); }
+    Result<std::optional<TaskRecord>> task(const TaskId& id) override { return readTask(impl_, id); }
+    Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return readCandidate(impl_, id); }
+    Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return readProposal(impl_, id); }
+    Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return readDecisions(impl_, limit); }
+
     ~SqlReader() override {
         (void)runPlain(impl_, QStringLiteral("COMMIT"));
         impl_.inTransaction = false;
@@ -376,6 +498,66 @@ public:
     MG_SQL_READ_METHODS
     const BlobStore& blobs() override { return blobs_; }
     BlobStore& writeBlobs() override { return blobs_; }
+    // MG-338
+    Result<std::optional<SessionRecord>> session(const SessionId& id) override { return readSession(impl_, id); }
+    Result<std::optional<TaskRecord>> task(const TaskId& id) override { return readTask(impl_, id); }
+    Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return readCandidate(impl_, id); }
+    Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return readProposal(impl_, id); }
+    Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return readDecisions(impl_, limit); }
+    // MG-338: bound parameters only; foreign keys and CHECKs are enforced by the schema.
+    Status insertSession(const SessionRecord& s) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_,
+                               "INSERT INTO sessions (id, branch_id, mode, brief_hash, policy, status, created_at, updated_at) "
+                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                               {text(s.id.str()), text(s.branch.str()), text(std::string(sessionModeName(s.mode))), optText(s.briefHash),
+                                text(s.policy), text(std::string(sessionStatusName(s.status))), timeText(s.createdAt), timeText(s.updatedAt)}));
+    }
+    Status insertTask(const TaskRecord& t) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_,
+                               "INSERT INTO tasks (id, session_id, role, scope, base_revision, read_set, write_set, provider_profile, seed, "
+                               "call_budget, status, reason, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               {text(t.id.str()), text(t.session.str()), text(t.role), text(t.scope), text(t.baseRevision.str()), text(t.readSet),
+                                text(t.writeSet), text(t.providerProfile), integer(t.seed), integer(t.callBudget),
+                                text(std::string(taskStatusName(t.status))), text(t.reason), timeText(t.createdAt), timeText(t.updatedAt)}));
+    }
+    Status insertCandidate(const CandidateRecord& c) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_,
+                               "INSERT INTO candidates (id, task_id, attempt_id, base_revision, result_hash, patch_hash, validation, metrics, "
+                               "provenance, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                               {text(c.id.str()), text(c.task.str()), optText(c.attempt ? std::optional<std::string>(c.attempt->str()) : std::nullopt),
+                                text(c.baseRevision.str()), text(c.resultHash), optText(c.patchHash),
+                                text(std::string(candidateValidationName(c.validation))), text(c.metrics), text(c.provenance),
+                                timeText(c.createdAt)}));
+    }
+    Status insertProposal(const ProposalRecord& p) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_, "INSERT INTO proposals (id, candidate_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+                               {text(p.id.str()), text(p.candidate.str()), text(std::string(proposalStatusName(p.status))),
+                                timeText(p.createdAt), timeText(p.updatedAt)}));
+    }
+    Status insertDecision(const DecisionRecord& d) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_,
+                               "INSERT INTO decisions (id, kind, proposal_id, base_revision, result_revision, actor, rationale, created_at) "
+                               "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                               {text(d.id.str()), text(std::string(decisionKindName(d.kind))),
+                                optText(d.proposal ? std::optional<std::string>(d.proposal->str()) : std::nullopt), text(d.baseRevision.str()),
+                                optText(d.resultRevision ? std::optional<std::string>(d.resultRevision->str()) : std::nullopt), text(d.actor),
+                                text(d.rationale), timeText(d.createdAt)}));
+    }
+    Status setProposalStatus(const ProposalId& id, ProposalStatus expected, ProposalStatus next, UtcTime at) override {
+        if (done_) return closed();
+        auto q = runSql(impl_, "UPDATE proposals SET status = ?, updated_at = ? WHERE id = ? AND status = ?",
+                        {text(std::string(proposalStatusName(next))), timeText(at), text(id.str()),
+                         text(std::string(proposalStatusName(expected)))});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1)
+            return Status::fail("ws.store.constraint", "proposal is missing or not " + std::string(proposalStatusName(expected)));
+        return okStatus();
+    }
 
     Status insertWorkspace(const WorkspaceRecord& w) override {
         if (done_) return closed();
