@@ -26,6 +26,12 @@
 
 **Rationale**: Load stays a read with no side effects. The caller (GUI or CLI on reopen) runs recovery once. Recovery records system transitions and never dispatches, which matches "do not send automatically" in section 6.
 
+## Relation to the MG-330 composer session record
+
+**Decision**: Keep the MG-330 composer session record and the MG-359 durable sessions side by side for now.
+
+**Rationale**: The MG-330 record (`mg.composer.session/1`, merged during this work) holds the legacy studio panel's composer session in the checkpoint draft bundle. MG-359 stores the durable orchestration session (task DAG, lifecycle, history) in the workspace tables. The type names were kept apart (`ws::SessionRow` here, `ws::SessionRecord` there). Moving the studio panel onto MG-359 sessions belongs to the orchestration GUI features that come later.
+
 ## Sources
 
 No external sources are cited. This feature is an internal persistence design based on autocreator.md sections 5 and 6 and on the SQLite transaction behavior already documented for MG-323/324.

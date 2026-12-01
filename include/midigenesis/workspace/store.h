@@ -169,6 +169,48 @@ struct ResultLink {
     std::optional<RevisionId> revision;
 };
 
+// ---------------- MG-359 orchestration sessions (MG-319 sessions, tasks, task_dependencies) ----------------
+
+enum class SessionMode { Guided, Collaborative, Autonomous };
+std::string_view sessionModeName(SessionMode m);  // guided | collaborative | autonomous
+std::optional<SessionMode> sessionModeFromName(std::string_view name);
+enum class SessionStatus { Active, Paused, Completed, Cancelled, Interrupted };
+std::string_view sessionStatusName(SessionStatus s);  // active | paused | completed | cancelled | interrupted
+std::optional<SessionStatus> sessionStatusFromName(std::string_view name);
+
+// One row of `sessions`.
+struct SessionRow {
+    SessionId id;
+    BranchId branch;  // target branch
+    SessionMode mode = SessionMode::Guided;
+    std::optional<std::string> briefHash;  // blob of kind brief
+    std::string policy;                     // JSON, <= 16384 bytes
+    SessionStatus status = SessionStatus::Active;
+    UtcTime createdAt, updatedAt;
+};
+
+// One row of `tasks`.
+struct TaskRow {
+    TaskId id;
+    SessionId session;
+    std::string role;   // 1..32 bytes
+    std::string scope;  // JSON, <= 4000 bytes
+    RevisionId baseRevision;
+    std::string readSet = "[]", writeSet = "[]";  // JSON, <= 16384 bytes each
+    std::string providerProfile = "offline";      // 1..64 bytes, opaque profile id or "offline"
+    std::int64_t seed = 0;
+    std::int64_t callBudget = 0;  // >= 0
+    std::string status = "queued";  // MG-319 vocabulary (MG-357 projection)
+    std::string reason;             // <= 2000 bytes
+    UtcTime createdAt, updatedAt;
+};
+
+// One row of `task_dependencies`: `task` waits for `dependsOn` (same session).
+struct TaskDependencyRow {
+    TaskId task;
+    TaskId dependsOn;
+};
+
 // ---------------- MG-491 encrypted transcript records (migration 0004) ----------------
 
 struct TranscriptSettingsRecord {
@@ -225,6 +267,14 @@ public:
     virtual Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t auditSeq) = 0;
     virtual Result<std::vector<TranscriptInfo>> transcriptList() = 0;  // seq order
     virtual Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) = 0;  // expires_at <= now
+
+    // MG-359 orchestration sessions. Lists are in insertion order; eventsFor is oldest first.
+    virtual Result<std::vector<SessionRow>> sessions() = 0;
+    virtual Result<std::optional<SessionRow>> session(const SessionId& id) = 0;
+    virtual Result<std::vector<TaskRow>> tasks(const SessionId& session) = 0;
+    virtual Result<std::optional<TaskRow>> task(const TaskId& id) = 0;
+    virtual Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& session) = 0;
+    virtual Result<std::vector<EventRecord>> eventsFor(std::string_view subject) = 0;
 };
 
 class StoreTransaction : public StoreReader {
@@ -247,6 +297,13 @@ public:
     virtual Status putTranscriptSettings(const TranscriptSettingsRecord& s) = 0;
     virtual Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) = 0;
     virtual Status eraseTranscript(std::int64_t seq) = 0;
+    // MG-359. updateSession replaces mode, brief, policy, status and updatedAt; updateTask replaces every column but id,
+    // session and createdAt. Unknown rows, broken references and out-of-range values fail with ws.store.constraint.
+    virtual Status insertSession(const SessionRow& s) = 0;
+    virtual Status updateSession(const SessionRow& s) = 0;
+    virtual Status insertTask(const TaskRow& t) = 0;
+    virtual Status updateTask(const TaskRow& t) = 0;
+    virtual Status insertTaskDependency(const TaskDependencyRow& d) = 0;
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;
 };

@@ -61,6 +61,35 @@ std::optional<AttemptState> attemptStateFromName(std::string_view name) {
 }
 bool attemptStateOpen(AttemptState s) { return s == AttemptState::Reserved || s == AttemptState::Dispatched; }
 
+std::string_view sessionModeName(SessionMode m) {
+    switch (m) {
+        case SessionMode::Guided: return "guided";
+        case SessionMode::Collaborative: return "collaborative";
+        case SessionMode::Autonomous: return "autonomous";
+    }
+    return "guided";
+}
+std::optional<SessionMode> sessionModeFromName(std::string_view name) {
+    for (SessionMode m : {SessionMode::Guided, SessionMode::Collaborative, SessionMode::Autonomous})
+        if (sessionModeName(m) == name) return m;
+    return std::nullopt;
+}
+std::string_view sessionStatusName(SessionStatus s) {
+    switch (s) {
+        case SessionStatus::Active: return "active";
+        case SessionStatus::Paused: return "paused";
+        case SessionStatus::Completed: return "completed";
+        case SessionStatus::Cancelled: return "cancelled";
+        case SessionStatus::Interrupted: return "interrupted";
+    }
+    return "active";
+}
+std::optional<SessionStatus> sessionStatusFromName(std::string_view name) {
+    for (SessionStatus s : {SessionStatus::Active, SessionStatus::Paused, SessionStatus::Completed, SessionStatus::Cancelled, SessionStatus::Interrupted})
+        if (sessionStatusName(s) == name) return s;
+    return std::nullopt;
+}
+
 // ---------------- in-memory reference store ----------------
 
 struct StoredBlob {
@@ -84,6 +113,9 @@ struct MemoryWorkspaceStore::State {
     std::optional<TranscriptSettingsRecord> transcriptSettings;  // MG-491
     std::vector<ProviderTranscriptRecord> transcripts;
     std::int64_t lastTranscriptSeq = 0;
+    std::vector<SessionRow> sessions;             // MG-359, insertion order
+    std::vector<TaskRow> tasks;                   // MG-359, insertion order
+    std::vector<TaskDependencyRow> dependencies;  // MG-359, insertion order
 };
 
 namespace {
@@ -288,10 +320,66 @@ std::vector<std::int64_t> expiredSeqs(const State& s, UtcTime now) {
     Result<std::vector<TranscriptInfo>> transcriptList() override { return transcriptInfos(st()); }                  \
     Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) override { return expiredSeqs(st(), now); }
 
+// MG-359: mirrors the CHECK constraints of the MG-319 sessions / tasks tables.
+bool sessionRowValid(const SessionRow& r) {
+    return !r.id.isNull() && !r.branch.isNull() && r.policy.size() <= 16384 && (!r.briefHash || isContentHash(*r.briefHash));
+}
+bool taskStatusValid(std::string_view s) {
+    for (const char* v : {"queued", "running", "waiting_review", "approved", "rejected", "failed", "interrupted", "uncertain", "cancelled", "skipped"})
+        if (s == v) return true;
+    return false;
+}
+bool taskRowValid(const TaskRow& t) {
+    return !t.id.isNull() && !t.session.isNull() && !t.baseRevision.isNull() && !t.role.empty() && t.role.size() <= 32 &&
+           t.scope.size() <= 4000 && t.readSet.size() <= 16384 && t.writeSet.size() <= 16384 && !t.providerProfile.empty() &&
+           t.providerProfile.size() <= 64 && t.callBudget >= 0 && taskStatusValid(t.status) && t.reason.size() <= 2000;
+}
+std::optional<SessionRow> findSession(const State& s, const SessionId& id) {
+    for (const auto& r : s.sessions)
+        if (r.id == id) return r;
+    return std::nullopt;
+}
+std::optional<TaskRow> findTask(const State& s, const TaskId& id) {
+    for (const auto& t : s.tasks)
+        if (t.id == id) return t;
+    return std::nullopt;
+}
+std::vector<TaskRow> sessionTasks(const State& s, const SessionId& id) {
+    std::vector<TaskRow> out;
+    for (const auto& t : s.tasks)
+        if (t.session == id) out.push_back(t);
+    return out;
+}
+std::vector<TaskDependencyRow> sessionDependencies(const State& s, const SessionId& id) {
+    std::vector<TaskDependencyRow> out;
+    for (const auto& d : s.dependencies) {
+        auto t = findTask(s, d.task);
+        if (t && t->session == id) out.push_back(d);
+    }
+    return out;
+}
+std::vector<EventRecord> subjectEvents(const State& s, std::string_view subject) {
+    std::vector<EventRecord> out;
+    for (const auto& e : s.events)
+        if (e.subject && *e.subject == subject) out.push_back(e);
+    return out;
+}
+
+#define MG_MEMORY_SESSION_READ_METHODS                                                                                  \
+    Result<std::vector<SessionRow>> sessions() override { return st().sessions; }                                      \
+    Result<std::optional<SessionRow>> session(const SessionId& id) override { return findSession(st(), id); }          \
+    Result<std::vector<TaskRow>> tasks(const SessionId& id) override { return sessionTasks(st(), id); }                \
+    Result<std::optional<TaskRow>> task(const TaskId& id) override { return findTask(st(), id); }                      \
+    Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override {                            \
+        return sessionDependencies(st(), id);                                                                          \
+    }                                                                                                                  \
+    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return subjectEvents(st(), subject); }
+
 class MemoryReader final : public StoreReader {
 public:
     MG_MEMORY_READ_METHODS
     MG_MEMORY_PROVIDER_READ_METHODS
+    MG_MEMORY_SESSION_READ_METHODS
     explicit MemoryReader(std::shared_ptr<const State> s) : s_(std::move(s)), blobs_(&s_->blobs, nullptr) {}
     const BlobStore& blobs() override { return blobs_; }
 
@@ -307,6 +395,7 @@ class MemoryTransaction final : public StoreTransaction {
 public:
     MG_MEMORY_READ_METHODS
     MG_MEMORY_PROVIDER_READ_METHODS
+    MG_MEMORY_SESSION_READ_METHODS
     MemoryTransaction(MemoryWorkspaceStore& owner, std::unique_lock<std::timed_mutex> lock, const State& base)
         : owner_(owner), lock_(std::move(lock)), s_(base), blobs_(nullptr, &s_.blobs) {}
     const BlobStore& blobs() override { return blobs_; }
@@ -447,6 +536,63 @@ public:
         row.info.cipherBytes = static_cast<std::int64_t>(row.ciphertext.size());
         s_.transcripts.push_back(std::move(row));
         return s_.lastTranscriptSeq;
+    }
+    Status insertSession(const SessionRow& r) override {
+        if (done_) return closed();
+        if (!sessionRowValid(r)) return fail("ws.store.constraint", "session out of bounds");
+        if (findSession(s_, r.id)) return fail("ws.store.constraint", "session id exists");
+        if (std::none_of(s_.branches.begin(), s_.branches.end(), [&](const BranchRecord& b) { return b.id == r.branch; }))
+            return fail("ws.store.constraint", "session branch does not exist");
+        if (r.briefHash && !s_.blobs.count(*r.briefHash)) return fail("ws.store.constraint", "session brief blob does not exist");
+        s_.sessions.push_back(r);
+        return okStatus();
+    }
+    Status updateSession(const SessionRow& r) override {
+        if (done_) return closed();
+        if (!sessionRowValid(r)) return fail("ws.store.constraint", "session out of bounds");
+        if (r.briefHash && !s_.blobs.count(*r.briefHash)) return fail("ws.store.constraint", "session brief blob does not exist");
+        for (auto& x : s_.sessions)
+            if (x.id == r.id) {
+                x.mode = r.mode;
+                x.briefHash = r.briefHash;
+                x.policy = r.policy;
+                x.status = r.status;
+                x.updatedAt = r.updatedAt;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown session");
+    }
+    Status insertTask(const TaskRow& t) override {
+        if (done_) return closed();
+        if (!taskRowValid(t)) return fail("ws.store.constraint", "task out of bounds");
+        if (findTask(s_, t.id)) return fail("ws.store.constraint", "task id exists");
+        if (!findSession(s_, t.session)) return fail("ws.store.constraint", "task session does not exist");
+        if (!s_.revisions.count(t.baseRevision)) return fail("ws.store.constraint", "task base revision does not exist");
+        s_.tasks.push_back(t);
+        return okStatus();
+    }
+    Status updateTask(const TaskRow& t) override {
+        if (done_) return closed();
+        if (!taskRowValid(t)) return fail("ws.store.constraint", "task out of bounds");
+        if (!s_.revisions.count(t.baseRevision)) return fail("ws.store.constraint", "task base revision does not exist");
+        for (auto& x : s_.tasks)
+            if (x.id == t.id) {
+                if (x.session != t.session) return fail("ws.store.constraint", "a task cannot move to another session");
+                const UtcTime created = x.createdAt;
+                x = t;
+                x.createdAt = created;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown task");
+    }
+    Status insertTaskDependency(const TaskDependencyRow& d) override {
+        if (done_) return closed();
+        if (d.task == d.dependsOn) return fail("ws.store.constraint", "a task cannot depend on itself");
+        if (!findTask(s_, d.task) || !findTask(s_, d.dependsOn)) return fail("ws.store.constraint", "dependency references a missing task");
+        for (const auto& x : s_.dependencies)
+            if (x.task == d.task && x.dependsOn == d.dependsOn) return fail("ws.store.constraint", "dependency exists");
+        s_.dependencies.push_back(d);
+        return okStatus();
     }
     Status eraseTranscript(std::int64_t seq) override {
         if (done_) return closed();

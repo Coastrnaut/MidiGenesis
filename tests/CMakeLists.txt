@@ -459,6 +459,9 @@ if(MIDIGENESIS_BUILD_QT)
     # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
     mg_add_qtest(test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
     target_link_libraries(test_workspace_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-359: orchestration sessions on a real SQLite file across close/reopen and crash recovery (no provider calls).
+    mg_add_qtest(test_session_sqlite workspace_qt/test_session_sqlite.cpp)
+    target_link_libraries(test_session_sqlite PRIVATE mg_workspace_qt)
     # MG-324: single writer queue over the SQLite store (writer-thread connection, per-thread readers).
     mg_add_qtest(test_workspace_writer workspace_qt/test_workspace_writer.cpp)
     target_link_libraries(test_workspace_writer PRIVATE mg_workspace_qt)

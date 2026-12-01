@@ -37,6 +37,7 @@ public:
 | `paused` | A non-user move was attempted while the session is paused or interrupted. |
 | `actor` | A session action was attempted by an actor that may not perform it. |
 | `stage` | The system skipped a stage or moved backwards. |
+| `status` | The status change is not valid from the current status (for example, pausing a session that is not active). |
 | `incomplete` | Complete was requested while some tasks are not final. |
 | `corrupt` | The history does not replay, or the projection mismatches the stored status. |
 | `dispatch` | A dispatch intent was recorded for a task that is not running. |
