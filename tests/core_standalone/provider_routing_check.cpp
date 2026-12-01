@@ -1,9 +1,10 @@
-// MG-483/MG-484/MG-486 Qt-free check: provider profiles and role routing link and run against mg_core alone (built and run
+// MG-483/MG-484/MG-486/MG-488 Qt-free check: provider profiles and role routing link and run against mg_core alone (built and run
 // in every preset, including the core-only one). Mock providers only; never a real model.
 #include <cstdio>
 #include <string>
 
 #include "midigenesis/ai/consent_policy.h"
+#include "midigenesis/ai/context_scope.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/orchestration/routing.h"
@@ -64,6 +65,26 @@ int main() {
     check(consentRequired(ProviderKind::LocalCompatible, false, require, ProviderAction::ModelList), "loopback require gates model list");
     check(consentRequired(ProviderKind::Claude, true, ConsentPolicy{}, ProviderAction::StatusCheck), "status check needs consent");
     check(parseLoopbackConsent("garbage") == LoopbackConsent::Require, "fail-closed parse");
+
+    // MG-488: scoped context and the raw-media guard are Qt-free.
+    {
+        Composition c;
+        c.metadata["author"] = "smoke-author";
+        Track t;
+        t.id = 1;
+        t.role = TrackRole::Bass;
+        t.notes.push_back(Note{11, 0, 480, 40, 90});
+        t.notes.push_back(Note{12, 1920, 480, 43, 90});
+        c.tracks.push_back(t);
+        ContextScope scope;
+        scope.tracks = {1};
+        scope.startBar = 1;
+        auto ctx = buildScopedContext(c, scope, PrivacyPolicy{});
+        check(ctx.ok() && ctx.value().sharedNotes == 1 && ctx.value().text.find("smoke-author") == std::string::npos, "scoped context");
+        StructuredRequest media;
+        media.turns = {{"user", "data:audio/wav;base64,UklGRg==", {}, {}}};
+        check(rawMediaViolation(media).has_value(), "raw media detected");
+    }
 
     if (failures) return 1;
     std::printf("provider_routing_check: OK\n");

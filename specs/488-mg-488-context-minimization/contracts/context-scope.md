@@ -1,0 +1,5 @@
+# Contract: scoped context and raw-media guard (MG-488)
+
+- `buildScopedContext(c, scope, policy)`: pure. See data-model.md for errors. Notes are kept only for selected, non-private tracks with start bar in `[startBar, startBar + bars)` (or to the end), minus private regions. The metadata map is never read. `title` only when `policy.shareTitle`. Track refs are the redacted name when `policy.shareTrackNames`, otherwise `<role> <n>`.
+- `rawMediaViolation(req)`: returns the violation kind for the first match in the system prompt, turn texts or tool-result contents: `data_uri` (`data:` followed by a media type and `;` or `,`), `file_uri` (`file:/`), `base64` (a run of 256 or more characters of `[A-Za-z0-9+/=]`), `signature` (`RIFF` followed within 12 bytes by `WAVE`, `MThd`, `ID3` followed by a version byte, `OggS`, `fLaC`), `binary` (a NUL byte).
+- `PrivacyFilteredProvider::send`: when `!policy.allowRawMedia` and a violation exists, it returns a failed response with kind PolicyRefused and code `privacy.raw_media`; the inner provider is not called.

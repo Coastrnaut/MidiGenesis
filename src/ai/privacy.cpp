@@ -10,6 +10,7 @@
 #include <regex>
 #include <sstream>
 
+#include "midigenesis/ai/context_scope.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::ai {
@@ -117,6 +118,10 @@ void clearSessionSecrets() {
     secretStore().clear();
 }
 
+namespace {
+constexpr std::size_t kMaxRedactableRun = 256;  // MG-488: longer unbroken runs are replaced when a pattern fails
+}  // namespace
+
 std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report) {
     RedactionReport r;
     r.charsBefore = text.size();
@@ -133,26 +138,68 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
             pos += 8;
         }
     }
-    static const regex skAnt(R"(sk-ant-[A-Za-z0-9_\-]{8,})");
-    static const regex bearer(R"(Bearer\s+[A-Za-z0-9._~+/=\-]{8,})", kIcase);
-    static const regex apiKey(R"((x-)?api[_\-]?key\s*[=:]\s*[^\s,;"']+)", kIcase);
-    s = replaceAll(s, skAnt, "[secret]", &r.secrets);
-    s = replaceAll(s, bearer, "[secret]", &r.secrets);
-    s = replaceAll(s, apiKey, "[secret]", &r.secrets);
-    // 2. e-mail addresses.
-    static const regex email(R"([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})");
-    s = replaceAll(s, email, "[email]", &r.emails);
-    // 3. paths: file URLs, UNC, drive letters, then home/system and other multi-segment absolute Unix paths.
-    static const regex fileUrl(R"(file:/{2,3}[^\s"'<>|]*)", kIcase);
-    static const regex unc(R"(\\\\[A-Za-z0-9._$\-]+\\[^\s"'<>|]*)");
-    static const regex drive(R"((^|[^A-Za-z0-9_])[A-Za-z]:[\\/][^\s"'<>|]*)");
-    static const regex home(R"((^|[\s(\[{"'=,:;])(~/[^\s"'<>|]*|/(home|Users|root|tmp|var|mnt|opt|etc|srv|media)(/[^\s"'<>|]*)?))");
-    static const regex absUnix(R"((^|[\s(\[{"'=,:;])/[A-Za-z0-9._\-]+/[A-Za-z0-9._\-]+[^\s"'<>|]*)");
-    s = replaceAll(s, fileUrl, "[path]", &r.paths);
-    s = replaceAll(s, unc, "[path]", &r.paths);
-    s = replaceAll(s, drive, "[path]", &r.paths, 1);
-    s = replaceAll(s, home, "[path]", &r.paths, 1);
-    s = replaceAll(s, absUnix, "[path]", &r.paths, 1);
+    // MG-488: std::regex can fail with error_complexity on long unbroken runs (about 500+ characters of one class).
+    // Redaction must never throw (ProviderChain::send never throws) and must never let unredacted text through: on
+    // failure, long runs are replaced by [long token] and the patterns run again; if they still fail, the whole text
+    // is withheld.
+    auto regexPasses = [&r](std::string t) {
+        static const regex skAnt(R"(sk-ant-[A-Za-z0-9_\-]{8,})");
+        static const regex bearer(R"(Bearer\s+[A-Za-z0-9._~+/=\-]{8,})", kIcase);
+        static const regex apiKey(R"((x-)?api[_\-]?key\s*[=:]\s*[^\s,;"']+)", kIcase);
+        t = replaceAll(t, skAnt, "[secret]", &r.secrets);
+        t = replaceAll(t, bearer, "[secret]", &r.secrets);
+        t = replaceAll(t, apiKey, "[secret]", &r.secrets);
+        // 2. e-mail addresses.
+        static const regex email(R"([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})");
+        t = replaceAll(t, email, "[email]", &r.emails);
+        // 3. paths: file URLs, UNC, drive letters, then home/system and other multi-segment absolute Unix paths.
+        static const regex fileUrl(R"(file:/{2,3}[^\s"'<>|]*)", kIcase);
+        static const regex unc(R"(\\\\[A-Za-z0-9._$\-]+\\[^\s"'<>|]*)");
+        static const regex drive(R"((^|[^A-Za-z0-9_])[A-Za-z]:[\\/][^\s"'<>|]*)");
+        static const regex home(R"((^|[\s(\[{"'=,:;])(~/[^\s"'<>|]*|/(home|Users|root|tmp|var|mnt|opt|etc|srv|media)(/[^\s"'<>|]*)?))");
+        static const regex absUnix(R"((^|[\s(\[{"'=,:;])/[A-Za-z0-9._\-]+/[A-Za-z0-9._\-]+[^\s"'<>|]*)");
+        t = replaceAll(t, fileUrl, "[path]", &r.paths);
+        t = replaceAll(t, unc, "[path]", &r.paths);
+        t = replaceAll(t, drive, "[path]", &r.paths, 1);
+        t = replaceAll(t, home, "[path]", &r.paths, 1);
+        t = replaceAll(t, absUnix, "[path]", &r.paths, 1);
+        return t;
+    };
+    const RedactionReport beforeRegex = r;
+    try {
+        s = regexPasses(s);
+    } catch (const std::regex_error&) {
+        r = beforeRegex;  // counts from the failed pass are discarded
+        std::string shortened;
+        std::size_t run = 0, runStart = 0;
+        auto flush = [&] {
+            if (run > kMaxRedactableRun) {
+                shortened += "[long token]";
+                ++r.secrets;
+            } else {
+                shortened.append(s, runStart, run);
+            }
+        };
+        for (std::size_t i = 0; i < s.size(); ++i) {
+            const unsigned char ch = static_cast<unsigned char>(s[i]);
+            if (std::isspace(ch) || ch == '"' || ch == '\'' || ch == '<' || ch == '>' || ch == '|' || ch == ',' || ch == ';') {
+                if (run) flush();
+                run = 0;
+                shortened += s[i];
+            } else {
+                if (!run) runStart = i;
+                ++run;
+            }
+        }
+        if (run) flush();
+        try {
+            s = regexPasses(shortened);
+        } catch (const std::regex_error&) {
+            r = beforeRegex;
+            s = "[text withheld: it could not be checked for private data]";
+            ++r.secrets;
+        }
+    }
     // 4. personal terms (whole word, case-insensitive, length >= 3).
     for (const auto& term : p.personalTerms) s = replaceTerm(s, term, &r.personal);
     r.charsAfter = s.size();
@@ -212,6 +259,11 @@ StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p,
 
 StructuredResponse PrivacyFilteredProvider::send(const StructuredRequest& req) {
     last_ = {};
+    if (!policy_.allowRawMedia)
+        if (auto kind = rawMediaViolation(req))  // MG-488: no raw audio or file content leaves by default
+            return failedResponse(inner_, makeFailure(FailureKind::PolicyRefused, "privacy.raw_media",
+                                                      "the request contains raw media or file content (" + *kind +
+                                                          "); only symbolic music is shared; nothing was sent"));
     return inner_.send(sanitizeRequest(req, policy_, &last_));
 }
 
