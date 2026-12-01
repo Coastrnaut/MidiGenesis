@@ -149,3 +149,12 @@ target_link_libraries(pianoroll_velocity_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_velocity_check)
 add_test(NAME core.pianoroll_velocity COMMAND pianoroll_velocity_check)
 set_tests_properties(core.pianoroll_velocity PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_velocity_check: OK" TIMEOUT 300)
+
+# MG-424: expression lanes - controller policy over all numbers vs the production export policy, line drawing, edit
+# validation, randomized edits against an oracle with canonical order, untouched lanes/notes/tracks, byte-exact undo
+# and the written-and-reread export order (controllers before note-ons), articulation edits vs export counts.
+add_executable(pianoroll_expression_check core_standalone/pianoroll_expression_check.cpp)
+target_link_libraries(pianoroll_expression_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_expression_check)
+add_test(NAME core.pianoroll_expression COMMAND pianoroll_expression_check)
+set_tests_properties(core.pianoroll_expression PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_expression_check: OK" TIMEOUT 300)

@@ -228,6 +228,8 @@ them to be non-empty.
 | S613 | Logic Pro X User Guide: Copy notes in the Piano Roll Editor | official page | 2026-11-30 | MG-422 |
 | S614 | Live 12 Reference Manual: Editing MIDI, 10.5.12 Editing Velocities | official page | 2026-11-30 | MG-423 |
 | S615 | Logic Pro X User Guide: Edit note velocity in the Piano Roll Editor | official page | 2026-11-30 | MG-423 |
+| S616 | MIDI 1.0 Control Change Messages (Data Bytes) | official page | 2026-11-30 | MG-424 |
+| S617 | Live 12 Reference Manual: Clip Envelopes, 27.4 MIDI Controller Cl... | official page | 2026-11-30 | MG-424 |
 
 ## URL equivalences
 

@@ -3274,6 +3274,30 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Group drags keep differences and stop when a note reaches 1 or 127; Alt continues each note to its own limit; the dragged note is auditioned at its previewed velocity through the roll's audition output, re-sounded on every change, silent at the end.
 - Informs: MG-423
 
+**S616** MIDI Association (current web edition (MIDI 1.0 specification tables)). *MIDI 1.0 Control Change Messages (Data Bytes)*. midi.org specification reference (official). No DOI; <https://midi.org/midi-1-0-control-change-messages>. Accessed 2026-11-30; verification: official page (Read-only fetch of the table on 2026-11-30 (MG-424).)
+
+- Claim (Control change table: 0/32 Bank Select, 1 Modulation, 6/38 Data Entry, 11 Expression, 64 Damper Pedal, 96-101 Data Increment/Decrement, NRPN, RPN; 120-127 Channel Mode Messages; RPN 0 Pitch Bend Sensitivity): Controller 64 (damper/sustain) is off for values 63 or lower and on for 64 or higher; controllers 0/32 select banks, 6/38 enter data for the selected RPN/NRPN, 96/97 step it, 98-101 select NRPN/RPN parameters; 120-127 are channel mode messages (all sound off, reset all controllers, local control, all notes off, omni/mono/poly) rather than sound parameters; 1 is modulation and 11 expression.
+- Method: Standards body specification table.
+- Limitations / opposing findings: Reference table only; receiving instruments may interpret controllers differently; pitch-bend value range follows the 14-bit message format and the export's existing clamp (-8192..8191).
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Excluding parameter-selection, data-entry, bank and channel-mode numbers from drawable lanes prevents accidental instrument state changes, and writing sustain only as 0/127 matches how receivers interpret the pedal.
+- Alternatives: Allow any controller number (risky); a separate list duplicating the export policy (two authorities).
+- Test: core.pianoroll_expression (all 128 numbers equal to the export policy; sustain values 0/127 only); test_expression_lane (reserved controller refused, sustain drawing).
+- Decision: Lanes accept controllers 0..119 that exporter::isReservedController does not reserve (0, 6, 32, 38, 96-101 refused; 120-127 out of range); the sustain lane is controller 64 with values thresholded to 0/127.
+- Informs: MG-424
+
+**S617** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Clip Envelopes, 27.4 MIDI Controller Clip Envelopes (with 27.1 and 27.2.2)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/clip-envelopes/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-424); sections 27.4, 27.1 and 27.2.2 read.)
+
+- Claim (27.4 MIDI Controller Clip Envelopes; 27.1 envelope editing (clear envelope); 27.2.2 draw mode with grid steps): MIDI clips have controller envelopes chosen per controller (numbers up to 119, plus pitch bend), created by drawing steps or placing breakpoints, editable for recorded or imported controller data; envelopes can be cleared; envelope drawing follows the editing grid.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; the chapter does not describe export of controller envelopes or erasing single points; breakpoint editing is not adopted here; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Per-lane controller curves drawn as grid steps over the note timeline, with span erase, let musicians shape sustain, modulation, expression and bend in context with the notes.
+- Alternatives: Breakpoint curves with interpolation at playback; per-pixel freehand points.
+- Test: core.pianoroll_expression (line drawing on the grid, span replacement oracle, canonical order and export order); test_expression_lane (draw, erase, cancel).
+- Decision: Expression lanes draw straight lines as points on the roll's grid (one beat without snapping), replacing the lane's points inside the drawn span; Alt-drag erases a span; every gesture is one edit through the edit sink.
+- Informs: MG-424
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3501,6 +3525,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-421 | S610, S611 |
 | MG-422 | S612, S613 |
 | MG-423 | S614, S615 |
+| MG-424 | S616, S617 |
 | MG-432 | S510, S511 |
 | MG-433 | S510, S513 |
 | MG-434 | S510, S427 |

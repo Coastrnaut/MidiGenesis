@@ -1,0 +1,6 @@
+﻿policy: OK
+drawing: OK
+validation: OK
+randomized: 2000 edits applied (canonical order, oracle, export order, undo), 1192 refused by the controller policy, 390 no-ops
+articulation: 1107 edits; keyswitch and controller articulation counts equal the independent change count
+pianoroll_expression_check: OK

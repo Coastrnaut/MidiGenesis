@@ -47,7 +47,8 @@ inline constexpr std::size_t kMaxEditTargets = 100'000;
 // Create (MG-420): adds new notes (`creations`, no targets); IDs are allocated from the song when applied.
 // ResizeStart (MG-421): adds `deltaTick` to each target's start and subtracts it from its length (end fixed).
 // VelocityValues (MG-423): sets each target's velocity to an explicit value (velocities[i] pairs with targets[i]).
-enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing, Create, ResizeStart, VelocityValues };
+// ArticulationSet (MG-424): sets `articulation` on every target (only articulation changes).
+enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing, Create, ResizeStart, VelocityValues, ArticulationSet };
 
 struct NoteTarget {
     StableId noteId = 0;
@@ -88,6 +89,7 @@ struct NoteEdit {
     std::vector<NoteTiming> timings;  // Timing: timings[i].noteId == targets[i].noteId
     std::vector<NewNote> creations;    // Create: notes to add (targets empty)
     std::vector<NoteVelocity> velocities;  // VelocityValues: velocities[i].noteId == targets[i].noteId
+    Articulation articulation = Articulation::Normal;  // ArticulationSet
     std::string scopeToken;   // EditScope::token() the gesture was made in
     std::size_t trackCount() const;  // distinct target tracks
     std::string label() const;       // undo label, e.g. "Move 3 notes in 2 tracks"
@@ -122,10 +124,16 @@ Status checkBulkConfirmation(const NoteEdit& edit, const EditScope& scope, std::
 // Seam for the durable workspace path (MG-327): the roll hands each completed gesture's edit to a sink. Today's GUI
 // sink applies it through StudioDocument::apply (one undo step); the workspace service will implement the same
 // interface with its revision transaction.
+struct ExpressionEdit;  // MG-424, midigenesis/pianoroll/expression.h
+
 class EditSink {
 public:
     virtual ~EditSink() = default;
     virtual Status submit(const NoteEdit& edit, const EditScope& scope) = 0;
+    // MG-424 controller / pitch-bend / pressure lane edits. Sinks that do not support them refuse (default).
+    virtual Status submitExpression(const ExpressionEdit&, const EditScope&) {
+        return Status::fail("pianoroll.expression_unsupported", "this editor cannot change controller lanes");
+    }
 };
 
 }  // namespace mg::roll

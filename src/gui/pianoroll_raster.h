@@ -13,6 +13,7 @@
 #include "midigenesis/core/time.h"
 #include "midigenesis/pianoroll/clipboard.h"
 #include "midigenesis/pianoroll/drawlist.h"
+#include "midigenesis/pianoroll/expression.h"
 #include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/navigation.h"
@@ -55,6 +56,10 @@ public:
     std::shared_ptr<const mg::roll::Scene> scene() const { return scene_; }
     const mg::roll::RenderTheme& theme() const { return theme_; }
     void submitEdit(const mg::roll::NoteEdit& edit);
+    // MG-424: expression lane edits through the same sink (one undo step), song and time map for the lanes.
+    void submitExpression(const mg::roll::ExpressionEdit& edit);
+    const mg::Composition* song() const { return song_; }
+    const mg::TimeMap* timeMap() const { return timeMap_; }
     void setLayerOrder(const mg::roll::LayerOrder& order);
     void setViewport(const mg::roll::Viewport& vp);
     void setTheme(const mg::roll::RenderTheme& theme);
