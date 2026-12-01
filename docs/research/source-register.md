@@ -5019,6 +5019,72 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-406: the classic studio keeps its arrangement under window/state and Studio 2.0 under window/studio2/state (in addition to its per-workspace layouts), so switching shells never applies one panel set's arrangement to the other.
 - Informs: MG-406
 
+**S840** Microsoft (2026). *HAX Toolkit Guideline 1: Make clear what the system can do*. Microsoft HAX Toolkit, Guidelines for Human-AI Interaction. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/guideline/make-clear-what-the-system-can-do/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-467 research); guideline text and patterns 1A-1E read.).
+
+- Claim (Guideline 1 description; patterns 1A introductory blurb, 1C expose system controls, 1E show a set of system outputs): People should be helped to understand what an AI system can and cannot do, including gaps in the tasks and domains it covers, because unclear expectations lead to frustration or misuse; patterns include an introductory explanation, exposed controls and showing the kinds of outputs the system produces.
+- Limitations / opposing findings: General guidance for AI products; it does not prescribe how a multi-role music system should present its roles.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Listing every role contract with what the product actually runs (task kinds, staged coordinator stage, provider use, tool count) and labelling the roles no workflow runs as contract only sets accurate expectations before work starts.
+- Alternatives: Show only runnable roles (hides the 20-role contract); show all roles as available (overstates capability).
+- Test: tests/core_standalone/agentviz_role_catalog_check.cpp (capability oracle, contract-only roles); tests/gui/test_role_catalog_panel.cpp
+- Decision: MG-467: the role catalog shows the 20 contracts with capabilities read from the implementation tables; roles without a task kind or coordinator stage are labelled contract only - not run automatically.
+- Informs: MG-467
+
+**S841** Page Laubheimer (Nielsen Norman Group) (2016). *Cards: UI-Component Definition*. Nielsen Norman Group articles. No DOI; <https://www.nngroup.com/articles/cards-component/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-468 research); definition, When Cards Are Useful and Conclusion read.).
+
+- Claim (Definition; Principle of Common Regions; When Cards Are Useful; Conclusion): A card groups a few related pieces of information about one item into a bounded container; cards suit browsing heterogeneous items, but they are harder to scan and compare than lists because their layouts vary, and homogeneous content is usually better as a list or grid.
+- Limitations / opposing findings: Web and mobile examples; no study of desktop orchestration panels.
+- Provenance / licence: Article paraphrased; nothing copied.
+- Design hypothesis: One card per stored task groups assignment, scope, provider, status, budget and last result; a fixed line order on every card and a role filter counter the comparison weakness of cards.
+- Alternatives: A wide table with one column per field (many empty cells for tasks without attempts or results).
+- Test: tests/core_standalone/agentviz_task_cards_check.cpp (seven fixed lines per card); tests/gui/test_role_task_cards_panel.cpp (role filter)
+- Decision: MG-468: task cards are a vertical list with the same seven lines in the same order on every card, filterable by role.
+- Informs: MG-468
+
+**S842** Microsoft (2026). *HAX Toolkit Guideline 11: Make clear why the system did what it did*. Microsoft HAX Toolkit, Guidelines for Human-AI Interaction. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/guideline/make-clear-why-the-system-did-what-it-did/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-468 research); guideline text and patterns 11A-11G read.).
+
+- Claim (Guideline 11 description; patterns 11A local explanations, 11C present properties of system outputs): People should be able to understand why an AI system behaved as it did; explanations can be local (one output) or global, should present properties of outputs, and should be used judiciously because they can raise over-reliance and automation bias.
+- Limitations / opposing findings: General guidance; it does not address multi-agent music systems or mock providers.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Each card states the recorded properties of its result (how it was produced: offline algorithms, a mock, a provider and model label, or model not recorded) and the last recorded reason, never invented reasoning, so trust follows the record.
+- Alternatives: Show the model's free-text reasoning (rejected: not stored, not reliable, may expose prompts).
+- Test: tests/core_standalone/agentviz_task_cards_check.cpp (mock labelled, model only from ledger or non-mock candidate)
+- Decision: MG-468: the provider line and last-result line state the recorded provenance; mock results are labelled 'mock provider (protocol test, not a real model)' and unrecorded models 'model not recorded'.
+- Informs: MG-468, MG-471
+
+**S843** Microsoft (2026). *Guidelines for progress controls (Windows apps)*. Microsoft Learn, Windows apps design guidance (page dated 2026-07-08). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-469 research); Types of progress, Is this the right control? and Progress controls best practices read.).
+
+- Claim (Types of progress; Is this the right control? (ProgressBar, No progress indication necessary); Progress controls best practices): A determinate progress control shows a percentage and is for operations with a known duration or predictable end; when the completion time is unknown an indeterminate control is used, and for background work that does not need constant attention plain text status can be enough; a line of text may still be needed to say what is underway.
+- Limitations / opposing findings: Written for WinUI controls and single operations; it does not address a matrix of many tasks of unknown duration.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Agent tasks have no known duration, so a percentage would be invented; each cell shows the stored state word with exact task counts instead.
+- Alternatives: A determinate percent bar per cell from done/total tasks (rejected: implies a duration and equal task sizes); an indeterminate animation per cell (rejected: motion without information).
+- Test: tests/core_standalone/agentviz_progress_map_check.cpp (no percent or estimate in any cell; exact counts)
+- Decision: MG-469: progress map cells show one stored status word with a symbol and exact task counts per status, never a percentage, bar or time estimate.
+- Informs: MG-469
+
+**S844** W3C Web Accessibility Initiative (2023). *Understanding Success Criterion 2.5.8: Target Size (Minimum) (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-470 research); In Brief, Intent, Size requirement and Exceptions (Spacing) read.).
+
+- Claim (In Brief; Intent; Size requirement; Exceptions - Spacing): Pointer targets should be at least 24 by 24 CSS pixels, or undersized targets need enough spacing that a 24-pixel circle around each does not touch another target, so that people with limited dexterity do not activate a neighbouring control by mistake.
+- Limitations / opposing findings: Web content criterion applied to a desktop canvas by analogy (design target, not a conformance claim); task bars narrower than 24 px at far zoom remain reachable by keyboard.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Proposal markers are fixed 24 px targets drawn on top of task bars and hit-tested exactly as drawn, so a marker can be clicked without hitting the bar beneath; every event is also reachable with Left/Right and Enter.
+- Alternatives: Markers as thin lines at the region start (hard to hit at any zoom).
+- Test: tests/core_standalone/agentviz_timeline_events_check.cpp (marker width >= 24 px, every-pixel hit oracle); tests/gui/test_task_event_strip.cpp (keyboard)
+- Decision: MG-470: proposal markers are 24 px wide targets on top of the task bars; hit testing uses the drawn rectangles; Left/Right/Enter reach every event.
+- Informs: MG-470
+
+**S845** International Press Telecommunications Council (IPTC) (2025). *IPTC Photo Metadata User Guide: Applying Metadata to AI-generated Images; Guidance for using Digital Source Type*. IPTC Photo Metadata Standard documentation, User Guide. No DOI; <https://www.iptc.org/std/photometadata/documentation/userguide/>. Accessed 2026-12-01; verification: official page (Two read-only page fetches on 2026-12-01 (MG-471 research); the sections Applying Metadata to AI-generated Images and Guidance for using Digital Source Type read.).
+
+- Claim (Applying Metadata to AI-generated Images (AI System Used, AI System Version Used, Creator); Guidance for using Digital Source Type (trainedAlgorithmicMedia, compositeWithTrainedAlgorithmicMedia, algorithmicMedia, digitalCreation, humanEdits)): Media should say how it was made using a controlled vocabulary that separates content created by a trained generative model, content edited with one, purely algorithmic (non-trained) content and human-made content; for AI output, the AI system used and its version are recorded in their own fields, and the creator field is left empty rather than naming a person.
+- Limitations / opposing findings: Written for images; applied by analogy to symbolic music; the vocabulary has no term for scripted test doubles or replays, which the product adds explicitly.
+- Provenance / licence: IPTC documentation paraphrased; nothing copied.
+- Design hypothesis: Authorship badges distinguish the person, a trained model (Claude, Qwen, other local model), and native algorithms, and show the model name and version as recorded; scripted mocks and replays get their own kinds so they are never presented as model output.
+- Alternatives: One 'AI' badge for all non-human output (hides the algorithmic/model difference); naming the provider from its endpoint (guesses).
+- Test: tests/core_standalone/agentviz_provenance_badges_check.cpp (kinds, model and version split, mock and replay never a model)
+- Decision: MG-471: badges use the kinds person, Claude, Qwen, local model, algorithmic, mock, replay, unknown provider and system, with the recorded model label and version; mock and replay badges never carry a model name.
+- Informs: MG-471
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -6062,6 +6128,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-499 | S882 (reused: S427) |
 | MG-500 | S883 (reused: S038, S151, S480, S604) |
 | MG-501 | S884 |
+| MG-467 | S840 (reused: S720, S427) |
+| MG-468 | S841, S842 |
+| MG-469 | S843 (reused: S622, S691) |
+| MG-470 | S844 (reused: S510) |
+| MG-471 | S845 (reused: S842, S624) |
 
 ## Excluded candidates (not counted)
 
