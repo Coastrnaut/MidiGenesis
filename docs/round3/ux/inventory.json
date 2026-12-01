@@ -2184,6 +2184,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Consent needed",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Consent needed",
+      "modal": true,
+      "entries": [
+        "function:RoleConfigPanel::RoleConfigPanel"
+      ],
+      "files": [
+        "src/gui/role_config_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Delete composition",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -6059,6 +6073,7 @@
       "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
       "dialog:QMessageBox:Cancel run",
+      "dialog:QMessageBox:Consent needed",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete this request?",
       "dialog:QMessageBox:Delete transcripts",
@@ -6082,6 +6097,6 @@
     "actions": 77,
     "docks": 16,
     "controls": 219,
-    "dialogs": 54
+    "dialogs": 55
   }
 }
