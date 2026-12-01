@@ -1,0 +1,7 @@
+source revision (worktree HEAD; stubs and tests uncommitted): 3517b8cde3faa074047b4b6eadfca3b4e0cc50ad
+command: ctest --preset windows-msvc-release -R <the ten MG-472..476 tests> -j 10 --output-on-failure (red phase: failing stub definitions)
+ 4/10 Test #453: test_task_conflict_panel .........***Failed    1.00 sec
+ 8/10 Test #765: core.task_conflicts ..............***Failed  Required regular expression not found. Regex=[task_conflicts_check: OK
+CHECK failed: (changeOverlap({"Bass@5", "Bass@6"}, {"Bass@6", "Lead@6"}) == std::vector<std::string>{"Bass@6"}) (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\tests\core_standalone\task_conflicts_check.cpp:29)
+CHECK failed: (changeOverlap({"Bass@5", "Bass@6"}, {"Bass@6", "Lead@6"}) == std::vector<std::string>{"Bass@6"}) (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\tests\core_standalone\task_conflicts_check.cpp:29)
+0% tests passed, 10 tests failed out of 10

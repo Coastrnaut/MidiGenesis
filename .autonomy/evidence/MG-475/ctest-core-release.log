@@ -1,0 +1,8 @@
+command: ctest --preset windows-msvc-core-release -R ^core.result_summaries$ (exit 0)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa230ad7124b2003a/build/windows-msvc-core
+    Start 390: core.result_summaries
+1/1 Test #390: core.result_summaries ............   Passed    0.27 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.29 sec

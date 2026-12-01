@@ -1,0 +1,8 @@
+command: python -I scripts/ux_capability_check.py (exit 1)
+ERROR orphan stageHistoryPanel: control in stage_history_panel.cpp has no capability row
+ERROR orphan stageHistoryStages: control in stage_history_panel.cpp has no capability row
+ERROR orphan stageHistoryStatus: control in stage_history_panel.cpp has no capability row
+ERROR orphan stageHistoryText: control in stage_history_panel.cpp has no capability row
+ERROR orphan stageHistoryTimeline: control in stage_history_panel.cpp has no capability row
+MG-302 cross-check: 90 inventory names checked from inventory.json
+capability map: 735 mapped, 727 extracted, 5 orphans, 0 stale, 5 defects

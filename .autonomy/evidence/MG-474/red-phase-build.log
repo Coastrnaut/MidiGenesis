@@ -1,0 +1,4 @@
+command: cmake --build --preset windows-msvc-release -j 16 (stub definitions of MG-472..476)
+  task_conflicts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\build\windows-msvc\Release\task_conflicts_check.exe
+  test_task_conflict_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\build\windows-msvc\Release\test_task_conflict_panel.exe
+exit code: 0
