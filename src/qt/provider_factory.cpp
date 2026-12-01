@@ -219,6 +219,21 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         persistentBudgetLayer = layer.get();
         push(std::move(layer), "persistent_budget");
     }
+    if (o.failoverPolicy) {
+        chain->pausePort_ = o.failoverPolicy->port;
+        mg::ws::FailoverPolicyProvider::AttemptSource attempts;
+        if (persistentBudgetLayer) attempts = [persistentBudgetLayer] { return persistentBudgetLayer->lastAttempt(); };
+        mg::ws::FailoverPolicyProvider::KeyFileActive keyFile;
+        if (o.accounts) {
+            std::weak_ptr<AccountPool> pool = o.accounts;
+            keyFile = [pool] {
+                auto p = pool.lock();
+                return p && p->activeIndex() >= 0;
+            };
+        }
+        push(std::make_unique<mg::ws::FailoverPolicyProvider>(*cur, chain->pausePort_.get(), std::move(attempts), std::move(keyFile)),
+             "failover_policy");
+    }
     {
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);

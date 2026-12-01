@@ -502,3 +502,22 @@ Deleting never touches the music, its versions and history, candidates, or the a
 dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
 elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
 copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.
+
+### Provider failover policy (MG-493)
+
+One rule (`mg::ai::decideFailover`) decides what happens after a failure. The factory layer `failover_policy`
+(between `budget` and `persistent_budget`) applies it:
+
+- **401/403 (rejected key):** unchanged. With key-file accounts, the next usable key-file account of the *same*
+  provider is tried, with a notice. Otherwise the call fails. The Credential Manager key never switches.
+- **Rate limit (429), spend limit (402, the spend-cap 429, your own spend limit) and overload (529):** the work
+  **pauses**. Nothing is retried automatically, even when the MG-176 budget is configured with retries. No other
+  account and no other provider is used. The pause is stored in the project with the attempt, reason, code and any
+  suggested wait. It stays pending, including after reopening, until you choose:
+  - **Wait and retry** with the same provider: a new attempt is reserved in the budget ledger, so the retry is visible
+    and counted. If the budget is exhausted, the choice is refused and the pause stays.
+  - **Continue offline** with the native algorithms, or **Cancel**: nothing is sent.
+  - **Switch provider** for this unfinished work: only to a *different* provider profile, and only after you have
+    given consent for it. There is no "switch account" choice.
+- Only you can resolve a pause, once. AI roles and the system cannot.
+- Every other failure fails as before (MG-177).

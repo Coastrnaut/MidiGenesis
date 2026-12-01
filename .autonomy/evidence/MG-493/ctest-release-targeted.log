@@ -1,0 +1,79 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-afb2dbbf6867cc385/build/windows-msvc
+      Start 300: governance.architecture
+      Start 310: governance.research_register
+      Start 299: governance.architecture_negative
+      Start 314: governance.research_backlog_negative
+      Start 276: test_provider_entrypoints
+      Start 260: test_workspace_sqlite
+      Start 262: test_provider_budget_sqlite
+      Start 261: test_workspace_writer
+      Start 319: governance.workspace_access
+      Start 313: governance.research_backlog
+      Start 317: governance.workspace_schema_oracle
+      Start  31: core.transcript_vault_standalone
+      Start 265: governance.workspace_sqlite_oracle
+      Start  23: core.workspace_identity_standalone
+      Start 263: test_provider_audit_sqlite
+      Start  27: core.workspace_service_standalone
+ 1/37 Test #261: test_workspace_writer ......................   Passed    0.51 sec
+      Start 258: test_transcript_dpapi
+ 2/37 Test  #31: core.transcript_vault_standalone ...........   Passed    0.46 sec
+ 3/37 Test #262: test_provider_budget_sqlite ................   Passed    0.65 sec
+      Start  29: core.provider_budget_standalone
+      Start 318: governance.workspace_envelope_oracle
+ 4/37 Test #317: governance.workspace_schema_oracle .........   Passed    0.59 sec
+ 5/37 Test #313: governance.research_backlog ................   Passed    0.60 sec
+ 6/37 Test #265: governance.workspace_sqlite_oracle .........   Passed    0.46 sec
+ 7/37 Test  #27: core.workspace_service_standalone ..........   Passed    0.23 sec
+ 8/37 Test  #23: core.workspace_identity_standalone .........   Passed    0.41 sec
+ 9/37 Test #263: test_provider_audit_sqlite .................   Passed    0.32 sec
+      Start  24: core.workspace_schema_standalone
+      Start  25: core.workspace_envelope_standalone
+      Start 246: test_provider_factory
+      Start 315: governance.workspace_adr
+      Start 320: governance.workspace_access_negative
+      Start  30: core.provider_audit_standalone
+10/37 Test #260: test_workspace_sqlite ......................   Passed    1.46 sec
+11/37 Test #258: test_transcript_dpapi ......................   Passed    0.77 sec
+      Start 316: governance.workspace_adr_negative
+      Start  26: core.workspace_blob_standalone
+12/37 Test  #29: core.provider_budget_standalone ............   Passed    0.85 sec
+13/37 Test  #24: core.workspace_schema_standalone ...........   Passed    0.77 sec
+14/37 Test  #25: core.workspace_envelope_standalone .........   Passed    0.60 sec
+15/37 Test #319: governance.workspace_access ................   Passed    1.41 sec
+16/37 Test #318: governance.workspace_envelope_oracle .......   Passed    0.81 sec
+17/37 Test #246: test_provider_factory ......................   Passed    0.29 sec
+      Start 321: governance.workspace_access_negative_sql
+      Start  33: core.workspace_read_model_standalone
+      Start 281: test_transcript_controls
+      Start  32: core.failover_policy_standalone
+      Start  81: test_budget
+      Start 208: test_resilience
+18/37 Test #320: governance.workspace_access_negative .......   Passed    0.73 sec
+19/37 Test  #30: core.provider_audit_standalone .............   Passed    0.70 sec
+20/37 Test #315: governance.workspace_adr ...................   Passed    0.74 sec
+21/37 Test #276: test_provider_entrypoints ..................   Passed    2.19 sec
+22/37 Test #281: test_transcript_controls ...................   Passed    0.29 sec
+      Start 227: test_budget_http
+      Start 251: test_resilience_http
+23/37 Test  #26: core.workspace_blob_standalone .............   Passed    0.67 sec
+24/37 Test #316: governance.workspace_adr_negative ..........   Passed    0.78 sec
+25/37 Test #321: governance.workspace_access_negative_sql ...   Passed    0.63 sec
+26/37 Test  #33: core.workspace_read_model_standalone .......   Passed    0.53 sec
+27/37 Test  #32: core.failover_policy_standalone ............   Passed    0.32 sec
+28/37 Test  #81: test_budget ................................   Passed    0.23 sec
+29/37 Test #208: test_resilience ............................   Passed    0.17 sec
+30/37 Test #251: test_resilience_http .......................   Passed    0.23 sec
+31/37 Test #227: test_budget_http ...........................   Passed    0.43 sec
+32/37 Test #314: governance.research_backlog_negative .......   Passed    3.74 sec
+33/37 Test #299: governance.architecture_negative ...........   Passed    6.43 sec
+34/37 Test #310: governance.research_register ...............   Passed    7.35 sec
+35/37 Test #300: governance.architecture ....................   Passed   14.07 sec
+      Start  28: core.workspace_writer_standalone
+36/37 Test  #28: core.workspace_writer_standalone ...........   Passed    1.47 sec
+      Start 264: test_workspace_lock
+37/37 Test #264: test_workspace_lock ........................   Passed    0.80 sec
+
+100% tests passed out of 37
+
+Total Test time (real) =  16.54 sec

@@ -1497,7 +1497,7 @@ Added 2026-11-30 for the unified provider factory, provider profile IDs and role
 - Alternatives: Fail over on every 4xx/5xx (rejected: evades usage limits); no failover (rejected: removes the owner-approved recovery for revoked keys).
 - Test: tests/qt/test_provider_factory.cpp failoverOnlyOnUnusableKeys (401, 403 switch; 429, 400 spend limit, 529 do not).
 - Decision: MG-482: every Claude chain uses the existing account failover only for 401/403 (unusable key) and never for 429, 400 spend limit or 529, so a usage limit is never dodged by switching accounts. The default budget layer adds no automatic retries.
-- Informs: MG-482, MG-484
+- Informs: MG-482, MG-484, MG-493
 
 
 **S401** OWASP Cheat Sheet Series (living document). *Server Side Request Forgery Prevention Cheat Sheet*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-482 research)).
@@ -2589,7 +2589,7 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Alternatives: Relying on provider limits alone (rejected: they are organization-wide and monthly, not the musician's per-session ceiling); reserving expected rather than worst-case output (rejected: admits overspend under concurrency).
 - Test: tests/core_standalone/provider_budget_check.cpp checkConcurrentSessionLimit and checkRoleAndDimensions.
 - Decision: MG-485: the workspace ledger counts the same three dimensions (requests, input tokens, output tokens) plus user-priced cost, and reserves the worst case (max output tokens) locally before sending so a local limit cannot be crossed by racing calls. MG-493: rate-limit (429), spend (429 spend cap or 400 user limit) and overload conditions pause the work for a manual decision; no automatic retry, account switch or remote fallback.
-- Informs: MG-485
+- Informs: MG-485, MG-493
 
 
 **S532** OWASP Foundation, Cheat Sheet Series contributors (living document). *Logging Cheat Sheet (OWASP Cheat Sheet Series)*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-490 research)).
@@ -2838,6 +2838,7 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-490 | S532 |
 | MG-491 | S533, S534, S454 |
 | MG-492 | S454, S337 |
+| MG-493 | S400, S531 |
 
 ## Excluded candidates (not counted)
 

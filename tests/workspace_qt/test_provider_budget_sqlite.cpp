@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/provider_pause.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/writer_queue.h"
@@ -183,6 +184,36 @@ private slots:
         for (auto& th : threads) th.join();
         q.value()->stop();
         QCOMPARE(admitted.load(), 5);
+    }
+
+    // MG-493: a pending pause survives reopen and is not resolved automatically.
+    void pendingPauseSurvivesRestart() {
+        QTemporaryDir dir;
+        const std::string path = newWorkspace(dir);
+        QVERIFY(!path.empty());
+        ProviderAttemptId attempt;
+        {
+            auto store = SqliteWorkspaceStore::open(path);
+            ProviderBudgetLedger l(*store.value());
+            QVERIFY(l.openSession("p", requestsOnly(5)).ok());
+            auto a = l.reserve(req("p", "r"));
+            QVERIFY(a.ok() && l.markDispatched(a->id).ok());
+            QVERIFY(l.settle(a->id, Settlement{SettleOutcome::FailedSent, false, 0, 0, std::nullopt, "http.429"}).ok());
+            attempt = a->id;
+            const auto f = mg::ai::makeFailure(mg::ai::FailureKind::RateLimited, "http.429", "limited", 429, 3000);
+            QVERIFY(ProviderPauseLog(*store.value()).record(attempt, mg::ai::decideFailover(f, false), f).ok());
+        }
+        auto store = SqliteWorkspaceStore::open(path);
+        ProviderPauseLog log(*store.value());
+        auto pending = log.pending();
+        QVERIFY(pending.ok());
+        QCOMPARE(pending.value().size(), std::size_t(1));
+        QVERIFY(pending.value().front().attempt == attempt);
+        QCOMPARE(pending.value().front().retryAfterMs, 3000);
+        auto retry = log.resolve(attempt, PauseResolution{mg::ai::PauseChoice::WaitAndRetry, "", false}, Actor::user());
+        QVERIFY(retry.ok() && retry.value().newAttempt);
+        QCOMPARE(ProviderBudgetLedger(*store.value()).usage("p").value().requests, std::int64_t{2});
+        QVERIFY(log.pending().value().empty());
     }
 
     void versionOneWorkspaceUpgrades() {
