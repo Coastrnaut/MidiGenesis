@@ -1,0 +1,38 @@
+﻿d50792c10211ea576b42632bb11ded5b9940aff2
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 844: test_candidate_feedback_sqlite
+    Start 425: test_preference_feedback_panel
+Could not find executable C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_preference_feedback_panel.exe
+Looked in the following places:
+C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_preference_feedback_panel.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_preference_feedback_panel.exe.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/Release/test_preference_feedback_panel.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/Release/test_preference_feedback_panel.exe.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_preference_feedback_panel.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Release/test_preference_feedback_panel.exe.exe
+ctest : Unable to find executable: C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/Rele
+ase/test_preference_feedback_panel.exe
+At line:1 char:832
++ ... phase.log"; ctest --preset windows-msvc-release -R "core.preference_f ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unable to find ...dback_panel.exe:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+1/3 Test #425: test_preference_feedback_panel ...***Not Run   0.00 sec
+    Start 843: core.preference_feedback
+2/3 Test #843: core.preference_feedback .........***Failed  Required regular expression not found. Regex=[preference_feedback_check: OK
+]  0.12 sec
+CHECK failed: recordPreference(song, ids, {a.recordHash, b.recordHash, PreferenceChoice::First, ""}, TaskActor::agent("bass_specialist"), ws::UtcTime{1}) .error().code == "orch.preference.not_permitted" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\tests\core_standalone\preference_feedback_check.cpp:49)
+
+3/3 Test #844: test_candidate_feedback_sqlite ...***Failed    0.33 sec
+
+
+0% tests passed, 3 tests failed out of 3
+
+Total Test time (real) =   0.61 sec
+
+The following tests FAILED:
+	425 - test_preference_feedback_panel (Not Run)
+	843 - core.preference_feedback (Failed)
+	844 - test_candidate_feedback_sqlite (Failed)
+Errors while running CTest
