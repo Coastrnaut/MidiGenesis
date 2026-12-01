@@ -1,0 +1,26 @@
+﻿# MG-542 verification 2026-12-01T03:09:46.8908393-05:00, source 70cd6429 + MG-542 working tree
+release build exit 0
+13/20 Test #597: perf.baseline_requires_note .......   Passed    0.04 sec
+14/20 Test #444: research.round3_mg305 .............   Passed    0.17 sec
+15/20 Test #468: research.review_gate ..............   Passed    0.14 sec
+16/20 Test #598: perf.run_deterministic_short ......   Passed    0.05 sec
+17/20 Test #469: research.review_gate_negative .....   Passed    0.30 sec
+18/20 Test #448: research.round3_negative ..........   Passed   18.43 sec
+      Start 670: perf.studio_baseline_smoke
+19/20 Test #670: perf.studio_baseline_smoke ........   Passed    6.96 sec
+      Start 593: perf.ceiling
+20/20 Test #593: perf.ceiling ......................   Passed   12.62 sec
+
+100% tests passed out of 20
+
+Total Test time (real) =  38.25 sec
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a2e7e24cc65b3bdef/build/windows-msvc-core
+core build exit 0
+ 7/10 Test #357: perf.studio_baseline_checker .....   Passed    0.24 sec
+ 8/10 Test #164: research.review_gate .............   Passed    0.38 sec
+ 9/10 Test #165: research.review_gate_negative ....   Passed    0.52 sec
+10/10 Test #144: research.round3_negative .........   Passed   31.97 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =  32.10 sec

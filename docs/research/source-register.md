@@ -3991,6 +3991,30 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-430: the per-track index is partitioned into 16 pitch bands, each start-sorted with block maximum ends and its own longest duration; note and track IDs get hash indexes.
 - Informs: MG-430
 
+**S750** Microsoft (living document (page updated 2024-02-22)). *PROCESS_MEMORY_COUNTERS_EX structure (psapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-542 research); the Members section was read.)
+
+- Claim (Members: PeakWorkingSetSize, PagefileUsage, PeakPagefileUsage, PrivateUsage): PeakWorkingSetSize is the peak working set in bytes; PagefileUsage and PrivateUsage are the commit charge (private memory committed for the process) and PeakPagefileUsage is the peak commit charge over the lifetime of the process.
+- Method: Platform API reference.
+- Limitations / opposing findings: Lifetime peaks cannot be reset per phase inside one process; working set depends on memory pressure from other processes; commit charge excludes shared/mapped memory such as DLL images.
+- Provenance / licence: Cited and paraphrased only; no documentation text copied.
+- Design hypothesis: Running each journey in its own short-lived process makes the lifetime peaks attributable to that journey, giving a comparable per-journey memory baseline.
+- Alternatives: In-process deltas (peaks not resettable); heap instrumentation (misses Qt and driver allocations); ETW traces (heavier, not needed for a baseline).
+- Test: perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)
+- Decision: MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.
+- Informs: MG-542
+
+**S751** Microsoft (living document (page updated 2025-08-15)). *GetSystemTimes function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.)
+
+- Claim (Parameters lpIdleTime, lpKernelTime, lpUserTime; Remarks): GetSystemTimes returns idle, kernel and user time in 100-ns ticks summed over all processors (of the caller's processor group above 64 processors); the kernel time includes the idle time.
+- Method: Platform API reference.
+- Limitations / opposing findings: System-wide busy fraction only (not which process); a 1 s sample before and after a run does not capture load changes during it; on machines with more than 64 processors only one processor group is summed.
+- Provenance / licence: Cited and paraphrased only; no documentation text copied.
+- Design hypothesis: Recording the busy fraction 1 - idle/(kernel + user) before and after a run makes runs on a loaded host (concurrent builds) identifiable, so their timings are not mistaken for idle-host results.
+- Alternatives: PDH processor counters (more setup, same information); no load record (hides noise).
+- Test: perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports
+- Decision: MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).
+- Informs: MG-542
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |

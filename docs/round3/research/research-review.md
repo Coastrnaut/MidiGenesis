@@ -293,6 +293,8 @@ them to be non-empty.
 | S667 | Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, s... | official page | 2026-12-01 | MG-429 |
 | S668 | QPainter Class (Qt 6): Performance section | official page | 2026-12-01 | MG-430 |
 | S669 | Nested Containment List (NCList): a new algorithm for acceleratin... | abstract | 2026-12-01 | MG-430 |
+| S750 | PROCESS_MEMORY_COUNTERS_EX structure (psapi.h) | official page | 2026-12-01 | MG-542 |
+| S751 | GetSystemTimes function (processthreadsapi.h) | official page | 2026-12-01 | MG-542 |
 
 ## URL equivalences
 

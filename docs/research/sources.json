@@ -9345,6 +9345,56 @@
       "informs": [
         "MG-430"
       ]
+    },
+    {
+      "id": "S750",
+      "category": "api-spec",
+      "title": "PROCESS_MEMORY_COUNTERS_EX structure (psapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2024-02-22)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-542 research); the Members section was read.",
+      "claim": "PeakWorkingSetSize is the peak working set in bytes; PagefileUsage and PrivateUsage are the commit charge (private memory committed for the process) and PeakPagefileUsage is the peak commit charge over the lifetime of the process.",
+      "locator": "Members: PeakWorkingSetSize, PagefileUsage, PeakPagefileUsage, PrivateUsage",
+      "method": "Platform API reference.",
+      "limitations": "Lifetime peaks cannot be reset per phase inside one process; working set depends on memory pressure from other processes; commit charge excludes shared/mapped memory such as DLL images.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Running each journey in its own short-lived process makes the lifetime peaks attributable to that journey, giving a comparable per-journey memory baseline.",
+      "alternatives": "In-process deltas (peaks not resettable); heap instrumentation (misses Qt and driver allocations); ETW traces (heavier, not needed for a baseline).",
+      "test": "perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)",
+      "decision": "MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.",
+      "informs": [
+        "MG-542"
+      ]
+    },
+    {
+      "id": "S751",
+      "category": "api-spec",
+      "title": "GetSystemTimes function (processthreadsapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025-08-15)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.",
+      "claim": "GetSystemTimes returns idle, kernel and user time in 100-ns ticks summed over all processors (of the caller's processor group above 64 processors); the kernel time includes the idle time.",
+      "locator": "Parameters lpIdleTime, lpKernelTime, lpUserTime; Remarks",
+      "method": "Platform API reference.",
+      "limitations": "System-wide busy fraction only (not which process); a 1 s sample before and after a run does not capture load changes during it; on machines with more than 64 processors only one processor group is summed.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Recording the busy fraction 1 - idle/(kernel + user) before and after a run makes runs on a loaded host (concurrent builds) identifiable, so their timings are not mistaken for idle-host results.",
+      "alternatives": "PDH processor counters (more setup, same information); no load record (hides noise).",
+      "test": "perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports",
+      "decision": "MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).",
+      "informs": [
+        "MG-542"
+      ]
     }
   ],
   "feature_map": {
@@ -11294,6 +11344,12 @@
       "sources": [
         "S668",
         "S669"
+      ]
+    },
+    "MG-542": {
+      "sources": [
+        "S750",
+        "S751"
       ]
     }
   },
