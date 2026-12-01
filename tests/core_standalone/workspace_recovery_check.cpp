@@ -282,6 +282,22 @@ int checkInFlightWithoutCheckpoint() {
     auto again = scanRecovery(svc.value());
     CHECK(again.ok());
     for (const auto& r : again->reasons) CHECK(r.find("in flight") == std::string::npos);  // recovered: no longer in flight
+    // MG-560 regression (finding F2): a plain request session (policy without the mg.session/1 schema; the MG-339..341
+    // journal-only sessions) is not an orchestration session and must not be reported as unreadable.
+    for (const auto& r : again->reasons) CHECK(r.find("could not be read") == std::string::npos);
+    // A session that claims the orchestration schema but cannot be loaded is still reported (nothing hidden).
+    {
+        WorkspaceSessionRecord broken{ids.next<IdKind::Session>().value(), head->branch.id, SessionMode::Guided, std::nullopt,
+                                      "{\"schema\":\"mg.session/1\"}", SessionStatus::Active, t, t};
+        auto tx = store.write();
+        CHECK(tx.ok());
+        CHECK(tx.value()->insertSession(broken).ok() && tx.value()->commit().ok());
+    }
+    auto withBroken = scanRecovery(svc.value());
+    CHECK(withBroken.ok());
+    bool reported = false;
+    for (const auto& r : withBroken->reasons) reported = reported || r.find("could not be read") != std::string::npos;
+    CHECK(reported);
     return 0;
 }
 

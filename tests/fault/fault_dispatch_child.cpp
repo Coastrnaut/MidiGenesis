@@ -12,6 +12,8 @@
 //   response-before-receipt        the chain returned a valid answer (the ledger settled it); no receipt started (MG-559)
 //   receipt-in-transaction         recordReceipt staged everything; blocked before its COMMIT statement ran (MG-559);
 //                                  an ACK line before the receipt carries proposedEnvelopeHash
+//   receipt-committed              the receipt's COMMIT statement ran (durable); still inside recordReceipt (MG-560)
+//   receipt-returned               recordReceipt returned; nothing has shown the result yet (MG-560)
 // At the point it prints "READY <point> <json>" (the acknowledged crash fingerprint plus ids) and blocks until the test
 // kills it with TerminateProcess. Offline; test-time only.
 #include <QCoreApplication>
@@ -35,7 +37,8 @@ namespace {
 constexpr const char* kTool = "fault_dispatch_child";
 
 const std::vector<std::string> kPoints = {"after-intent", "after-dispatch-mark",     "in-pipeline-before-transport",
-                                          "in-call",      "response-before-receipt", "receipt-in-transaction"};
+                                          "in-call",      "response-before-receipt", "receipt-in-transaction",
+                                          "receipt-committed", "receipt-returned"};
 
 std::string verbOf(const std::string& sql) {
     const auto s = sql.find_first_not_of(" \t\r\n");
@@ -125,9 +128,21 @@ int main(int argc, char** argv) {
             if (i.phase == ws::StatementPhase::Before && verbOf(i.sql) == "COMMIT") readyAndBlock("receipt-in-transaction", before);
             return std::nullopt;
         });
+    if (point == "receipt-committed")
+        sqlite.setStatementHookForTest([&](const ws::StatementInfo& i) -> std::optional<Error> {
+            if (i.phase == ws::StatementPhase::After && verbOf(i.sql) == "COMMIT") readyAndBlock("receipt-committed", before);
+            return std::nullopt;
+        });
     auto stored = journal.recordReceipt(receipt);
     sqlite.setStatementHookForTest({});
     if (!stored.ok()) return childFail(kTool, stored.error());
+    if (point == "receipt-returned") {
+        Json j = acknowledged();
+        j["proposedEnvelopeHash"] = before["proposedEnvelopeHash"];
+        j["candidate"] = Json(stored->candidate.str());
+        j["proposal"] = Json(stored->proposal.str());
+        readyAndBlock("receipt-returned", j);
+    }
     std::fprintf(stderr, "%s: point %s was not reached\n", kTool, point.c_str());
     return 3;
 }
