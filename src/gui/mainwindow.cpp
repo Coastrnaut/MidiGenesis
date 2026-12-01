@@ -198,6 +198,10 @@ void MainWindow::build() {
         // instrument source, set track instrument as one undo step).
         instrumentBrowser_ = new InstrumentBrowserPanel(doc_, transport_, [this] { return instrumentPreview_->backend().get(); }, this);
         tabifyDockWidget(q, dock(instrumentBrowser_, tr("Instrument browser"), "instrumentBrowserDock", Qt::BottomDockWidgetArea));
+        // MG-516: track mixer (song values as undo steps; preview-only trim/mute applied to song renders only).
+        mixer_ = new TrackMixerPanel(doc_, this);
+        tabifyDockWidget(q, dock(mixer_, tr("Track mixer"), "trackMixerDock", Qt::BottomDockWidgetArea));
+        connect(mixer_, &TrackMixerPanel::previewMixChanged, this, [this] { transport_->invalidate(transport::TransportOwner::Song); });
         j->raise();
     }
     {
@@ -317,6 +321,9 @@ void MainWindow::buildMenus() {
     act(view, tr("Instrument browser"), "actionInstrumentBrowser", QKeySequence(), [this] {  // MG-515
         if (auto* d = findChild<QDockWidget*>("instrumentBrowserDock")) { d->show(); d->raise(); }
     });
+    act(view, tr("Track mixer"), "actionTrackMixer", QKeySequence(), [this] {  // MG-516
+        if (auto* d = findChild<QDockWidget*>("trackMixerDock")) { d->show(); d->raise(); }
+    });
     act(view, tr("Composer workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }
     });
@@ -336,9 +343,12 @@ void MainWindow::togglePlayback() {
         statusBar()->showMessage(transport_->describe());
         return;
     }
-    const auto& c = doc_->comp();
+    // MG-516: the song is rendered with the preview-only mix (trim, preview mute); the key names the mix so a changed
+    // mix is never mistaken for current material. The score itself is never changed by the preview mix.
+    const Composition c = exporter::applyPreviewMix(doc_->comp(), mixer_->previewMix());
     if (!qt::hasAudibleNotes(c)) { statusBar()->showMessage(tr("Nothing to preview: no unmuted track has notes")); return; }
-    auto st = transport_->claimAndLoad(TransportOwner::Song, "song", "song", c, {}, instrumentPreview_->backend().get());  // offline render (MG-294 backend); respects mute/solo
+    const QString key = QString("song|%1").arg(QString::fromStdString(mixer_->previewMix().key()));
+    auto st = transport_->claimAndLoad(TransportOwner::Song, "song", key, c, {}, instrumentPreview_->backend().get());  // offline render (MG-294 backend); respects mute/solo
     if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
     st = transport_->play();
     const QString synth = instrumentPreview_->resolution().usingFluidSynth ? tr("FluidSynth %1").arg(instrumentPreview_->resolution().fluidVersion)
