@@ -432,6 +432,27 @@ public:
     virtual Status commit() = 0;
 };
 
+// ---------------- MG-344 journal maintenance (write-ahead journal folding; no rows are ever deleted) ----------------
+
+enum class JournalCheckpointMode { Passive, Truncate };
+
+struct JournalStatus {
+    bool supported = false;              // false: no write-ahead journal to maintain (memory store, read-only, fallback)
+    std::string journalMode;             // engine journal mode, lowercase
+    std::int64_t walBytes = 0;           // size of the journal file now
+    std::int64_t journalSizeLimit = -1;  // bytes kept after a reset (-1 = no limit)
+    int autoCheckpointPages = 0;         // the engine's own passive fold threshold
+};
+
+struct JournalCheckpointResult {
+    bool supported = false;
+    JournalCheckpointMode mode = JournalCheckpointMode::Passive;
+    bool busy = false;      // a reset fold could not finish because readers or a writer were active
+    int logFrames = -1;     // pages in the journal (-1 unknown)
+    int foldedFrames = -1;  // pages copied back so far (-1 unknown)
+    std::int64_t walBytesBefore = 0, walBytesAfter = 0;
+};
+
 class WorkspaceStore {
 public:
     virtual ~WorkspaceStore() = default;
@@ -441,6 +462,14 @@ public:
     // timeout), ws.store.*.
     virtual Result<std::unique_ptr<StoreTransaction>> write() = 0;
     virtual bool readOnly() const = 0;
+    // MG-344: journal status and a fold of the write-ahead journal back into the database (outside any transaction on
+    // this connection). Never deletes or rewrites rows. Stores without a journal report supported = false (default).
+    virtual Result<JournalStatus> journalStatus() { return JournalStatus{}; }
+    virtual Result<JournalCheckpointResult> checkpointJournal(JournalCheckpointMode mode) {
+        JournalCheckpointResult r;
+        r.mode = mode;
+        return r;
+    }
 };
 
 // Thread-safe in-memory reference store: copy-on-write state, one writer at a time (timed mutex; ws.store.busy after

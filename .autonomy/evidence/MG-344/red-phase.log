@@ -1,0 +1,24 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a4960a0418cee0193/build/windows-msvc
+    Start 607: core.workspace_journal_maintenance_standalone
+1/2 Test #607: core.workspace_journal_maintenance_standalone ...***Failed  Required regular expression not found. Regex=[workspace_journal_maintenance_check: OK
+]  0.03 sec
+CHECK failed: !st.ok() && st.error().code == "ws.journal_policy.options" (C:\GIT\MidiGenesis\.claude\worktrees\agent-a4960a0418cee0193\tests\core_standalone\workspace_journal_maintenance_check.cpp:79)
+
+    Start 608: test_workspace_journal
+2/2 Test #608: test_workspace_journal ..........................***Failed    2.88 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   3.06 sec
+
+The following tests FAILED:
+	607 - core.workspace_journal_maintenance_standalone (Failed)
+	608 - test_workspace_journal (Failed)
+ctest : Errors while running CTest
+At line:1 char:307
++ ... } } }; $o = ctest --preset windows-msvc-release -R "journal_maintenan ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

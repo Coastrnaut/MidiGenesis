@@ -77,6 +77,12 @@ public:
     // The only transition to Saved. `token` is the new head when the mutation created a revision.
     void committed(std::optional<RevisionToken> token = std::nullopt);
     void failed(const Error& error);  // sticky until the next committed()
+    // MG-342: the pending change was dropped without a store (no change, or refused by the workspace): back to saved
+    // (when a commit was recorded) or clean. No commit is counted; a sticky failure stays failed.
+    void discardPending();
+    // MG-343: a later successful write of another kind (a checkpoint) cleared the failure it had reported itself: back to
+    // pending (when a change is still unsaved), saved or clean. Never reaches saved while a change is pending.
+    void clearFailure();
     template <class T>
     void finish(const Result<T>& result) {
         if (!result.ok()) return failed(result.error());
@@ -89,6 +95,7 @@ public:
 private:
     mutable std::mutex mutex_;
     SaveView view_;
+    bool pending_ = false;  // MG-343: markPending() seen since the last committed()/discardPending()
 };
 
 }  // namespace mg::ws

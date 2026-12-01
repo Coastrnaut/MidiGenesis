@@ -1347,3 +1347,6 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
+
+# Round 3 saving and recovery (MG-342..MG-346): autosave, checkpoints, WAL maintenance, shutdown, startup recovery.
+include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")

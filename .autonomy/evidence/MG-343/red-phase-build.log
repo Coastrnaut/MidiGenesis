@@ -1,0 +1,9 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  checkpoint_scheduler.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4960a0418cee0193\build\windows-msvc-core\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a4960a0418cee0193/tests/CMakeLists.txt
+  workspace_checkpoint_check.cpp
+  workspace_checkpoint_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a4960a0418cee0193\build\windows-msvc-core\tests\Debug\workspace_checkpoint_core_check.exe

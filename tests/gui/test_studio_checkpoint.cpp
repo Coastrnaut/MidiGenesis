@@ -1,0 +1,149 @@
+// MG-343 periodic checkpoint in the studio, on a real SQLite song workspace in a temporary directory: attaching writes a
+// stage checkpoint (start of the session); MGL editor text is kept by the timer without pressing Save draft (2 s
+// interval, real elapsed time) and restored on reopen; nothing is written while nothing changed; composer persist
+// points are stage checkpoints; closing the window writes the close checkpoint; checkpoints never add versions; reserved
+// AI-outcome keys are refused. Oracle: the workspace opened independently (read-only) after each step.
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "document.h"
+#include "mainwindow.h"
+#include "mgl_editor.h"
+#include "midigenesis/workspace/checkpoint_scheduler.h"
+#include "midigenesis/workspace/journal_maintenance.h"
+#include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+struct Stored {
+    std::optional<ws::CheckpointReason> reason;
+    std::optional<std::string> mgl;
+    std::optional<std::string> view;
+    std::size_t versions = 0;
+    std::string checkpointId;
+};
+Stored readStored(const QString& dir) {
+    Stored s;
+    ws::SqliteOptions o;
+    o.readOnly = true;
+    auto store = ws::SqliteWorkspaceStore::open((dir + "/" + ws::kDatabaseFileName).toStdString(), o);
+    if (!store.ok()) return s;
+    auto svc = ws::WorkspaceService::open(*store.value());
+    if (!svc.ok()) return s;
+    auto cp = svc->latestCheckpoint("main");
+    if (cp.ok() && cp.value()) {
+        s.reason = cp.value()->record.reason;
+        s.checkpointId = cp.value()->record.id.str();
+    }
+    auto b = ws::latestDrafts(svc.value(), "main");
+    if (b.ok()) {
+        s.mgl = b->get("mgl.source");
+        s.view = b->get("session.view");
+    }
+    auto h = svc->history("main", ws::kMaxHistoryLimit);
+    if (h.ok()) s.versions = h->size();
+    return s;
+}
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.checkpointIntervalMs = 2000;
+    return o;
+}
+const char* kPlan = "MGL 1\nCOMPOSITION \"Checkpoint fixture\"\nPPQ 96\nTEMPO 100\n";
+}  // namespace
+
+class TestStudioCheckpoint : public QObject {
+    Q_OBJECT
+private slots:
+    void documentStageTimerAndReservedKeys();
+    void windowKeepsEditorDraftAndClosesCleanly();
+    void journalMaintenanceRunsOffTheStudioThread();
+};
+
+void TestStudioCheckpoint::documentStageTimerAndReservedKeys() {
+    QTemporaryDir dir;
+    const QString ws = dir.filePath("song.mgworkspace");
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(ws).ok());
+    Stored s0 = readStored(ws);
+    QCOMPARE(s0.reason, std::optional<ws::CheckpointReason>(ws::CheckpointReason::Stage));  // session start marker
+    QVERIFY(doc.setCheckpointInterval(2000).ok());
+    QVERIFY(!doc.setCheckpointInterval(500).ok());
+    QTest::qWait(2600);  // clean: nothing written
+    QCOMPARE(readStored(ws).checkpointId, s0.checkpointId);
+    QVERIFY(doc.setDraftDirty("mgl.source", kPlan).ok());
+    QVERIFY(doc.checkpointView()->dirty);
+    QCOMPARE(readStored(ws).mgl, std::nullopt);  // nothing written at the change
+    QTRY_VERIFY_WITH_TIMEOUT(readStored(ws).mgl == std::optional<std::string>(kPlan), 6000);
+    const Stored s1 = readStored(ws);
+    QCOMPARE(s1.reason, std::optional<ws::CheckpointReason>(ws::CheckpointReason::Timer));
+    QCOMPARE(s1.versions, s0.versions);  // checkpoints never add versions
+    QVERIFY(!doc.checkpointView()->dirty);
+    const auto refused = doc.setDraftDirty("candidate.lead", "{}");
+    QVERIFY(!refused.ok() && refused.error().code == "ws.checkpoint.kind");
+    QVERIFY(doc.saveDraft("composer.session", "{}", true).ok());  // composer persist point = stage checkpoint
+    QCOMPARE(readStored(ws).reason, std::optional<ws::CheckpointReason>(ws::CheckpointReason::Stage));
+    QVERIFY(doc.saveDraft("mgl.source", "MGL 1\n").ok());  // explicit Save draft = manual checkpoint
+    QCOMPARE(readStored(ws).reason, std::optional<ws::CheckpointReason>(ws::CheckpointReason::Manual));
+    QVERIFY(doc.checkpointStage().ok());
+    QCOMPARE(readStored(ws).reason, std::optional<ws::CheckpointReason>(ws::CheckpointReason::Stage));
+}
+
+void TestStudioCheckpoint::windowKeepsEditorDraftAndClosesCleanly() {
+    QTemporaryDir dir;
+    auto o = opts(dir);
+    o.workspaceDir = dir.filePath("win.mgworkspace");
+    {
+        MainWindow w(o);
+        w.show();
+        auto* editor = w.findChild<MglEditorPanel*>();
+        QVERIFY(editor);
+        editor->setPlanText(QString::fromUtf8(kPlan));  // typed, never "Save draft"
+        QTRY_VERIFY_WITH_TIMEOUT(readStored(o.workspaceDir).mgl == std::optional<std::string>(kPlan), 6000);
+        QVERIFY(w.close());
+        const Stored closed = readStored(o.workspaceDir);
+        QCOMPARE(closed.reason, std::optional<ws::CheckpointReason>(ws::CheckpointReason::Close));
+        QVERIFY(closed.view && closed.view->rfind("{\"track\":", 0) == 0);  // studio view kept as session data
+    }
+    MainWindow again(o);  // the draft is restored into the editor on reopen
+    auto* editor = again.findChild<MglEditorPanel*>();
+    QVERIFY(editor);
+    QCOMPARE(editor->planText(), QString::fromUtf8(kPlan));
+    QVERIFY(again.close());
+}
+
+// MG-344 smoke: a writable workspace has a maintainer; a request returns at once and a report arrives later; legacy and
+// read-only documents have none.
+void TestStudioCheckpoint::journalMaintenanceRunsOffTheStudioThread() {
+    QTemporaryDir dir;
+    const QString ws = dir.filePath("song.mgworkspace");
+    StudioDocument legacy;
+    QVERIFY(!legacy.requestJournalMaintenance());
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(ws).ok());
+    QVERIFY(!doc.journalReport());
+    QElapsedTimer t;
+    t.start();
+    QVERIFY(doc.requestJournalMaintenance());
+    QVERIFY(t.elapsed() < 50);
+    QTRY_VERIFY_WITH_TIMEOUT(doc.journalReport().has_value(), 5000);
+    QVERIFY(doc.journalReport()->before.supported);
+    QVERIFY(!doc.journalReport()->journalLarge);
+    StudioDocument second;  // the project lock is held: the second document is read-only and never maintains
+    QVERIFY(second.attachWorkspace(ws).ok() && second.workspaceReadOnly());
+    QVERIFY(!second.requestJournalMaintenance());
+}
+
+QTEST_MAIN(TestStudioCheckpoint)
+#include "test_studio_checkpoint.moc"

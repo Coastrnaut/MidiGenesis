@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a4960a0418cee0193/build/windows-msvc
+    Start 632: core.workspace_recovery_standalone
+1/1 Test #632: core.workspace_recovery_standalone ...***Failed  Required regular expression not found. Regex=[workspace_recovery_check: OK
+]  0.12 sec
+CHECK failed: scan.ok() && scan->condition == SessionCondition::Clean && !scan->needsAttention() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a4960a0418cee0193\tests\core_standalone\workspace_recovery_check.cpp:100)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.33 sec
+
+The following tests FAILED:
+	632 - core.workspace_recovery_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:307
++ ... } } }; $o = ctest --preset windows-msvc-release -R "workspace_recover ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
