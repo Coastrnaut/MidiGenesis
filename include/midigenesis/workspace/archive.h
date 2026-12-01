@@ -1,0 +1,106 @@
+#pragma once
+// Portable archive (MG-353). Contract: specs/353-mg-353-portable-archive/contracts/archive.md; decision: autocreator.md
+// section 5 ("portable .mgarchive (single file containing consistent snapshot and manifest, optional rights-cleared
+// assets)"; "Archive includes all referenced revision objects, tasks/candidates and minimal provenance; excludes keys
+// and raw transcripts by default"). An archive is one file in the stored-only container of archive_container.h with:
+//   mgarchive.json          mg.archive/1: entries with SHA-256 and size, workspace id, schema version, transcript
+//                           policy, assets with their licence statements
+//   backup/manifest.json    the MG-347 mg.backup/1 manifest of the snapshot
+//   backup/backup.sqlite    the MG-347 snapshot: written by the engine, rollback journal (no write-ahead sidecar),
+//                           export-excluded transcript tables scrubbed unless the transcript policy keeps them
+//   assets/<name>           optional files the person declares licensed for this archive
+// exportArchive writes a staging backup (createBackup), packs it with the assets into "<target>.partial-<hex>",
+// verifies the whole archive (inspectArchive into a scratch folder) and publishes it under the target name without ever
+// replacing an existing file; every temporary file and folder is removed whatever happens. Part of mg_core: no Qt, no
+// network.
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/backup.h"
+#include "midigenesis/workspace/utc_time.h"
+
+namespace mg::ws {
+
+inline constexpr const char* kArchiveManifestSchema = "mg.archive/1";
+inline constexpr const char* kArchiveExtension = ".mgarchive";
+inline constexpr const char* kArchiveManifestEntry = "mgarchive.json";
+inline constexpr const char* kArchiveBackupManifestEntry = "backup/manifest.json";
+inline constexpr const char* kArchiveDatabaseEntry = "backup/backup.sqlite";
+inline constexpr const char* kArchiveAssetPrefix = "assets/";
+inline constexpr std::size_t kMaxArchiveManifestBytes = 1024u * 1024u;
+inline constexpr std::size_t kMaxArchiveAssets = 64;
+inline constexpr std::size_t kMaxAssetNameBytes = 100;
+inline constexpr std::size_t kMaxLicenceBytes = 300;
+
+// Transcript policy (MG-355). Excluded (default, and the studio's only policy): the export-excluded transcript tables are
+// scrubbed from the snapshot. KeepProtected (explicit request only): transcript rows and settings are kept exactly as
+// stored - ciphertext bound to the Windows account that saved it, unreadable elsewhere; the song never needs them. There
+// is no readable policy: the request carries no cipher and nothing is ever decrypted for an archive.
+enum class ArchiveTranscripts { Excluded, KeepProtected };
+std::string_view archiveTranscriptsName(ArchiveTranscripts t);  // excluded | protected
+
+struct ArchiveAsset {
+    std::string name;     // assets/<name>: [A-Za-z0-9._-], no leading dot, <= 100 bytes, unique ignoring case
+    std::string licence;  // non-empty statement of the rights the person holds, <= 300 bytes, no control characters
+    std::string sourcePath;  // regular file (not a link)
+    bool operator==(const ArchiveAsset&) const = default;
+};
+
+// Asset rules shared by export and import (MG-354).
+bool validArchiveAssetName(const std::string& name);  // [A-Za-z0-9._-]{1,100}, no leading dot
+bool validArchiveLicence(const std::string& text);    // 1..300 bytes, no control characters
+
+struct ArchiveEntryRecord {
+    std::string name, sha256;
+    std::uint64_t bytes = 0;
+    bool operator==(const ArchiveEntryRecord&) const = default;
+};
+
+struct ArchiveManifest {
+    std::string archiveId;
+    UtcTime createdAt;
+    std::string workspaceId;
+    int schemaVersion = 0;
+    ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
+    std::vector<ArchiveEntryRecord> entries;  // every entry except mgarchive.json, sorted by name
+    std::vector<std::pair<std::string, std::string>> assets;  // (name, licence), sorted by name
+    bool operator==(const ArchiveManifest&) const = default;
+};
+std::string archiveManifestToJson(const ArchiveManifest& m);
+Result<ArchiveManifest> archiveManifestFromJson(std::string_view text);  // ws.archive.manifest
+
+struct ArchiveRequest {
+    std::string target;  // ends with .mgarchive; must not exist; its folder must exist
+    ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
+    std::vector<ArchiveAsset> assets;
+    std::optional<UtcTime> now;
+};
+struct ArchiveReport {
+    std::string path;
+    ArchiveManifest manifest;
+    BackupManifest snapshot;
+    std::uint64_t bytes = 0;
+};
+// Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io,
+// ws.archive.too_large, the MG-347
+// backup errors, the inspectArchive errors. Messages carry no absolute paths.
+Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& request, const StoreOpener& open);
+
+struct ArchiveInspection {
+    ArchiveManifest manifest;
+    BackupManifest snapshot;
+    std::string backupDirectory;  // <scratch>/backup: an MG-347 backup folder (verified)
+    std::string assetDirectory;   // <scratch>/assets (empty when there are none)
+};
+// Validates the container, extracts every entry into the new folder `scratch` (created; must not exist), checks every
+// SHA-256 and size against mgarchive.json and verifies the backup folder with verifyBackupFolder. The caller removes
+// `scratch`. Errors: ws.archive.* , ws.backup.*, ws.store.*.
+Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::string& scratch, const StoreOpener& open);
+
+}  // namespace mg::ws

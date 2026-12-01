@@ -1,0 +1,101 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/build/windows-msvc-core
+      Start 362: core.workspace_version_diff_standalone
+      Start 350: core.workspace_workbench_bridge_standalone
+      Start 365: core.workspace_merge_conflicts_standalone
+      Start 361: core.workspace_branch_switch_standalone
+      Start 364: core.workspace_selective_merge_standalone
+      Start  26: core.workspace_identity_standalone
+      Start  36: core.workspace_read_model_standalone
+      Start 386: core.workspace_backup_schedule_standalone
+      Start 389: core.workspace_archive_standalone
+      Start  28: core.workspace_envelope_standalone
+      Start 352: core.mcp_song_workspace_standalone
+      Start 385: core.workspace_restore_standalone
+      Start 358: core.workspace_persistent_undo_standalone
+      Start  27: core.workspace_schema_standalone
+      Start 357: core.workspace_revision_metadata_standalone
+      Start 349: core.workspace_plan_bridge_standalone
+ 1/48 Test  #28: core.workspace_envelope_standalone ..............   Passed    0.50 sec
+      Start  40: core.workspace_intent_standalone
+ 2/48 Test #385: core.workspace_restore_standalone ...............   Passed    0.44 sec
+ 3/48 Test #352: core.mcp_song_workspace_standalone ..............   Passed    0.49 sec
+      Start 348: core.workspace_document_bridge_standalone
+      Start  29: core.workspace_blob_standalone
+ 4/48 Test  #40: core.workspace_intent_standalone ................   Passed    0.22 sec
+ 5/48 Test #357: core.workspace_revision_metadata_standalone .....   Passed    0.35 sec
+      Start  39: core.workspace_receipt_standalone
+      Start 356: core.workspace_revision_graph_standalone
+ 6/48 Test #389: core.workspace_archive_standalone ...............   Passed    0.94 sec
+      Start 382: core.workspace_journal_lifecycle_standalone
+ 7/48 Test  #39: core.workspace_receipt_standalone ...............   Passed    0.17 sec
+      Start  37: core.workspace_durability_standalone
+ 8/48 Test  #29: core.workspace_blob_standalone ..................   Passed    0.32 sec
+ 9/48 Test  #27: core.workspace_schema_standalone ................   Passed    0.75 sec
+      Start 387: core.workspace_backup_standalone
+      Start 353: core.workspace_legacy_import_standalone
+10/48 Test #349: core.workspace_plan_bridge_standalone ...........   Passed    0.70 sec
+11/48 Test #386: core.workspace_backup_schedule_standalone .......   Passed    1.29 sec
+      Start  30: core.workspace_service_standalone
+      Start 388: core.workspace_migration_safety_standalone
+12/48 Test #358: core.workspace_persistent_undo_standalone .......   Passed    1.15 sec
+13/48 Test  #37: core.workspace_durability_standalone ............   Passed    0.38 sec
+      Start  41: core.workspace_inflight_standalone
+      Start  38: core.workspace_atomic_standalone
+14/48 Test #356: core.workspace_revision_graph_standalone ........   Passed    0.78 sec
+15/48 Test #387: core.workspace_backup_standalone ................   Passed    0.55 sec
+      Start  47: core.workspace_budget_link_standalone
+      Start 359: core.workspace_named_versions_standalone
+16/48 Test  #30: core.workspace_service_standalone ...............   Passed    0.57 sec
+17/48 Test #348: core.workspace_document_bridge_standalone .......   Passed    1.15 sec
+18/48 Test #388: core.workspace_migration_safety_standalone ......   Passed    0.50 sec
+19/48 Test #382: core.workspace_journal_lifecycle_standalone .....   Passed    0.86 sec
+20/48 Test #353: core.workspace_legacy_import_standalone .........   Passed    0.63 sec
+21/48 Test  #41: core.workspace_inflight_standalone ..............   Passed    0.39 sec
+22/48 Test  #36: core.workspace_read_model_standalone ............   Passed    1.97 sec
+23/48 Test  #26: core.workspace_identity_standalone ..............   Passed    2.02 sec
+      Start 378: core.workspace_autosave_standalone
+      Start 360: core.workspace_branch_creation_standalone
+      Start 381: core.workspace_shutdown_standalone
+      Start 351: core.workspace_session_record_standalone
+      Start 379: core.workspace_checkpoint_standalone
+      Start 380: core.workspace_journal_maintenance_standalone
+      Start 390: core.workspace_archive_import_standalone
+      Start 354: core.workspace_library_standalone
+24/48 Test  #38: core.workspace_atomic_standalone ................   Passed    0.83 sec
+25/48 Test  #47: core.workspace_budget_link_standalone ...........   Passed    0.67 sec
+      Start 363: core.workspace_agent_provider_standalone
+      Start 383: core.workspace_recovery_standalone
+26/48 Test #359: core.workspace_named_versions_standalone ........   Passed    0.83 sec
+27/48 Test #360: core.workspace_branch_creation_standalone .......   Passed    0.69 sec
+28/48 Test #378: core.workspace_autosave_standalone ..............   Passed    0.75 sec
+29/48 Test #351: core.workspace_session_record_standalone ........   Passed    0.54 sec
+30/48 Test #381: core.workspace_shutdown_standalone ..............   Passed    0.60 sec
+31/48 Test #361: core.workspace_branch_switch_standalone .........   Passed    2.97 sec
+32/48 Test #379: core.workspace_checkpoint_standalone ............   Passed    0.47 sec
+33/48 Test #380: core.workspace_journal_maintenance_standalone ...   Passed    0.41 sec
+34/48 Test #364: core.workspace_selective_merge_standalone .......   Passed    2.86 sec
+      Start 355: core.workspace_health_standalone
+      Start 384: core.workspace_disk_fault_standalone
+      Start 366: core.workspace_revision_restore_standalone
+      Start 408: perf.workspace_scale_record
+      Start 407: perf.workspace_scale_checker
+      Start  34: core.transcript_vault_standalone
+35/48 Test #354: core.workspace_library_standalone ...............   Passed    0.73 sec
+36/48 Test #350: core.workspace_workbench_bridge_standalone ......   Passed    3.59 sec
+37/48 Test #383: core.workspace_recovery_standalone ..............   Passed    0.56 sec
+38/48 Test #355: core.workspace_health_standalone ................   Passed    0.44 sec
+39/48 Test #390: core.workspace_archive_import_standalone ........   Passed    0.79 sec
+40/48 Test #384: core.workspace_disk_fault_standalone ............   Passed    0.33 sec
+41/48 Test #365: core.workspace_merge_conflicts_standalone .......   Passed    3.52 sec
+42/48 Test #363: core.workspace_agent_provider_standalone ........   Passed    0.63 sec
+43/48 Test #408: perf.workspace_scale_record .....................   Passed    0.17 sec
+44/48 Test #407: perf.workspace_scale_checker ....................   Passed    0.18 sec
+45/48 Test  #34: core.transcript_vault_standalone ................   Passed    0.16 sec
+46/48 Test #366: core.workspace_revision_restore_standalone ......   Passed    0.41 sec
+47/48 Test #362: core.workspace_version_diff_standalone ..........   Passed   13.21 sec
+      Start  31: core.workspace_writer_standalone
+48/48 Test  #31: core.workspace_writer_standalone ................   Passed    4.95 sec
+
+100% tests passed out of 48
+
+Total Test time (real) =  18.55 sec

@@ -2056,7 +2056,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Machine scope (any local user can decrypt); application-managed keys (key storage problem); plaintext (forbidden by plan).
 - Test: MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.
 - Decision: Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.
-- Informs: MG-316, MG-491, MG-492
+- Informs: MG-316, MG-491, MG-492, MG-355
 
 **S456** Francesca Ronchini; Luca Comanducci; Simone Marcucci; Fabio Antonacci (2025). *AI-Assisted Music Production: A User Study on Text-to-Music Models*. Proceedings of the 17th International Symposium on Computer Music Multidisciplinary Research (CMMR 2025); arXiv 2509.23364. DOI 10.48550/arXiv.2509.23364; <https://arxiv.org/abs/2509.23364>. Accessed 2026-11-30; verification: full text (Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); sections 3-6 read.).
 
@@ -2106,7 +2106,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Promise zero data loss (unsupported).
 - Test: MG-351/MG-337 tests: process-kill matrix passes; power-loss results reported separately with the actual hardware; documentation contains no hardware-level zero-loss promise.
 - Decision: Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.
-- Informs: MG-316
+- Informs: MG-316, MG-352, MG-356
 
 **S460** Model Context Protocol project (Anthropic and contributors) (2025 (protocol revision 2025-06-18)). *Model Context Protocol specification 2025-06-18: Transports*. modelcontextprotocol.io specification. No DOI; <https://modelcontextprotocol.io/specification/2025-06-18/basic/transports>. Accessed 2026-11-30; verification: official page (Read-only fetch of the specification page on 2026-11-30 (MG-316); read stdio and Streamable HTTP sections.).
 
@@ -4425,7 +4425,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Copying workspace.sqlite with its -wal/-shm files (rejected: inconsistent, S368); the C online backup API (not reachable through the Qt SQL driver, ADR 0001 decision B); re-serializing rows through the store port (rejected: a second format to keep in sync with migrations).
 - Test: tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)
 - Decision: MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.
-- Informs: MG-347
+- Informs: MG-347, MG-352, MG-353
 
 **S701** Microsoft (living document (page dated 2018-12-05)). *MoveFileExW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
 
@@ -4848,6 +4848,68 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: test_accessibility_gate (every button accepts Space; the window does not; Play/Pause still runs from a non-button)
 - Decision: MG-541: application-wide ButtonSpaceGuard installed by the studio window.
 - Informs: MG-541
+### Round 3 migration safety sources (MG-352)
+
+**S770** SQLite project (living page). *ALTER TABLE*. SQLite documentation (lang_altertable.html). No DOI; <https://www.sqlite.org/lang_altertable.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-352 research); section 8 read.).
+
+- Claim (8. Making Other Kinds Of Table Schema Changes): The documented schema-change procedures begin a transaction before the first change and commit only after the last one, so a structural change is applied as one unit.
+- Limitations / opposing findings: The page does not describe failure behaviour part-way; atomicity on failure comes from the transaction itself (S772).
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: If a failure is injected before any migration statement, the database stays at the starting version with every row.
+- Alternatives: One transaction per migration step (rejected: a failure would leave an intermediate version no build was tested on).
+- Test: tests/workspace_qt/test_workspace_migration.cpp (failureAtEveryStatementKeepsOriginal)
+- Decision: MG-352: all pending migrations of one open run in one BEGIN IMMEDIATE transaction together with their schema_migrations records.
+- Informs: MG-352
+
+### Round 3 portable archive sources (MG-353)
+
+**S771** PKWARE Inc. (2022). *APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10*. PKWARE application note (revised 2022-11-01). No DOI; <https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT>. Accessed 2026-12-01; verification: official page (Two read-only page fetches on 2026-12-01 (MG-353/MG-354 research); sections 4.3 and 4.4 read.).
+
+- Claim (4.3.6 Overall .ZIP file format; 4.3.7 Local file header; 4.3.12 Central directory structure; 4.3.16 End of central directory record; 4.4.2 version made by; 4.4.4 general purpose bit flag (bits 0, 3, 11); 4.4.5 compression method (0 = stored); 4.4.7 CRC-32; 4.4.15 external file attributes; 4.4.17.1 file name): A ZIP file is a sequence of local headers with file data followed by a central directory and an end record; flag bit 0 marks encryption, bit 3 a trailing data descriptor and bit 11 UTF-8 names; method 0 stores data uncompressed; CRC-32 covers the uncompressed data; external attributes depend on the host named in 'version made by' (3 = UNIX); stored names are relative, use forward slashes and carry no drive or device letter and no leading slash.
+- Limitations / opposing findings: The specification does not prescribe how readers must treat hostile names, symbolic links or decompression ratios; MidiGenesis restricts itself to a strict subset and refuses everything else.
+- Provenance / licence: PKWARE specification paraphrased; nothing copied.
+- Design hypothesis: If the writer emits only the subset and the reader cross-checks every local header against the central directory, any archive MidiGenesis wrote reads back bit-exact and malformed containers are refused before extraction.
+- Alternatives: Qt's private zip classes (private API); a vendored compression library (new dependency); a custom binary format (no standard tool could list it).
+- Test: tests/core_standalone/workspace_archive_check.cpp; tests/workspace_qt/test_workspace_archive.cpp
+- Decision: MG-353: .mgarchive is a stored-only ZIP subset (UTF-8 names, no encryption, no data descriptors, no ZIP64) written by own Qt-free code with CRC-32 per entry and SHA-256 per entry in mgarchive.json.
+- Informs: MG-353, MG-354
+
+### Round 3 archive import sources (MG-354)
+
+**S772** Microsoft (2024). *Naming Files, Paths, and Namespaces*. Microsoft Learn, Win32 file I/O documentation (page dated 2024-08-28). No DOI; <https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-354 research); Naming Conventions and Fully Qualified vs. Relative Paths read.).
+
+- Claim (File and Directory Names > Naming Conventions; Paths > Fully Qualified vs. Relative Paths): Windows names must not contain the reserved characters < > : " / \ | ? * or control characters 1-31; CON, PRN, AUX, NUL, COM1-9 and LPT1-9 (also with an extension, and with superscript digits) are reserved device names; names must not end with a space or a period; '.' and '..' components and drive-relative forms such as C:tmp.txt resolve outside the plain relative path; case sensitivity must not be assumed.
+- Limitations / opposing findings: Describes Windows naming; archives may come from other systems, so the importer applies the stricter Windows rules to every entry.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: If every entry name passes these rules before extraction, no extracted file can land outside the staging folder or open a device.
+- Alternatives: Resolving each path and checking it stays inside the target after canonicalisation (rejected as the only defence: device names and trailing dots are normalised away by the platform).
+- Test: tests/core_standalone/workspace_archive_import_check.cpp (name table, path cases)
+- Decision: MG-354: archive entry names are refused when they contain reserved or control characters, absolute or drive forms, empty, '.' or '..' components, a trailing dot or space or a device name; duplicates are compared ignoring ASCII case.
+- Informs: MG-354
+
+**S773** David Fifield (2019). *A better zip bomb*. 13th USENIX Workshop on Offensive Technologies (WOOT 19). No DOI; <https://www.usenix.org/conference/woot19/presentation/fifield>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the USENIX presentation page on 2026-12-01 (MG-354 research); abstract read.).
+
+- Claim (Abstract): Overlapping files inside the zip container give a non-recursive zip bomb whose output grows quadratically with its size, over 28 million to one at the format's limits, and more with 64-bit extensions.
+- Limitations / opposing findings: Abstract only; the paper's own mitigation discussion was not read. MidiGenesis imports stored entries only, so its defences are refusing overlap, declared ratios and size limits before reading data.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: If overlap, declared ratio and declared sizes are checked from the directory alone, no bomb is expanded.
+- Alternatives: Streaming decompression with an output cap (not needed: compressed entries are refused).
+- Test: tests/core_standalone/workspace_archive_import_check.cpp (overlapping entries, bomb ratio, oversize)
+- Decision: MG-354: the directory reader refuses overlapping entries, the importer refuses any declared ratio above 1:1 for stored data (100:1 for any method) and enforces per-entry and total size limits before reading data.
+- Informs: MG-354
+
+### Round 3 portable transcript sources (MG-355)
+
+**S774** M. Sonmez Turan, E. Barker, W. Burr, L. Chen (NIST) (2010). *Recommendation for Password-Based Key Derivation: Part 1: Storage Applications (NIST SP 800-132)*. NIST Special Publication 800-132. No DOI; <https://csrc.nist.gov/pubs/sp/800/132/final>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the NIST publication page on 2026-12-01 (MG-355 research); abstract and keywords read.).
+
+- Claim (Abstract; keywords (salt, iteration count)): Master keys can be derived from passwords or passphrases to protect stored data or the keys that protect it; salt and iteration count are the derivation parameters.
+- Limitations / opposing findings: Abstract level only; a 2010 recommendation - current work factors and memory-hard functions would need fresh review before any design is approved.
+- Provenance / licence: NIST publication page paraphrased; nothing copied.
+- Design hypothesis: A passphrase-derived key held only by the musician would make transcripts portable without weakening protection, at the cost of unrecoverable loss if the passphrase is forgotten.
+- Alternatives: DPAPI with the machine scope (still machine-bound); a key stored in the archive (no protection); no portable option (current choice).
+- Test: none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)
+- Decision: MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.
+- Informs: MG-355
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -5374,6 +5436,11 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-386 | S734 |
 | MG-494 | S790, S791, S792 (reused: S740, S556, S631, S651, S744) |
 | MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
+| MG-352 | S770, S700, S459 |
+| MG-353 | S771, S700 |
+| MG-354 | S772, S773, S771 |
+| MG-355 | S774, S454 |
+| MG-356 | S459 |
 
 ## Excluded candidates (not counted)
 

@@ -1,0 +1,303 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a603427acd7d46769/build/windows-msvc
+        Start 725: core.workspace_archive_standalone
+        Start 641: governance.quality_gate_negative
+        Start 480: governance.final_reconcile_negative
+        Start 459: governance.round2_audit
+        Start 446: governance.baseline_negative
+        Start 640: governance.quality_gate
+        Start 487: research.round3_negative
+        Start 462: governance.round3_migration
+        Start 445: governance.distribution
+        Start 452: governance.architecture
+        Start 488: docs.check
+        Start 444: governance.sbom
+        Start 449: governance.active_scope
+        Start 455: governance.threat_model_negative
+        Start 457: governance.protocol_negative
+        Start 463: governance.round3_migration_negative
+  1/141 Test #725: core.workspace_archive_standalone ...............   Passed    1.01 sec
+        Start 451: governance.architecture_negative
+  2/141 Test #463: governance.round3_migration_negative ............   Passed    7.99 sec
+        Start 464: governance.research_register
+  3/141 Test #457: governance.protocol_negative ....................   Passed    8.53 sec
+        Start 477: governance.evaluation_protocol_negative
+  4/141 Test #455: governance.threat_model_negative ................   Passed    9.00 sec
+        Start 456: governance.threat_model
+  5/141 Test #451: governance.architecture_negative ................   Passed    8.75 sec
+        Start 479: governance.provider_privacy_negative
+  6/141 Test #464: governance.research_register ....................   Passed    4.75 sec
+        Start 643: governance.offline_probe_negative
+  7/141 Test #477: governance.evaluation_protocol_negative .........   Passed    5.02 sec
+        Start 330: governance.workspace_fault_oracle
+  8/141 Test #479: governance.provider_privacy_negative ............   Passed    4.12 sec
+        Start 468: governance.research_backlog_negative
+  9/141 Test #456: governance.threat_model .........................   Passed    6.74 sec
+        Start 489: docs.check_negative
+ 10/141 Test #468: governance.research_backlog_negative ............   Passed    2.34 sec
+        Start 481: governance.final_reconcile
+ 11/141 Test #643: governance.offline_probe_negative ...............   Passed    5.01 sec
+        Start 329: test_workspace_crash
+ 12/141 Test #481: governance.final_reconcile ......................   Passed    1.88 sec
+        Start 323: test_workspace_sqlite
+ 13/141 Test #489: docs.check_negative .............................   Passed    3.69 sec
+        Start 644: governance.evidence_map_negative
+ 14/141 Test #488: docs.check ......................................   Passed   19.69 sec
+        Start 331: test_provider_budget_sqlite
+ 15/141 Test #644: governance.evidence_map_negative ................   Passed    1.58 sec
+        Start 408: test_session_workspace
+ 16/141 Test #329: test_workspace_crash ............................   Passed    3.27 sec
+        Start 473: governance.workspace_access
+ 17/141 Test #473: governance.workspace_access .....................   Passed    0.16 sec
+        Start 642: governance.offline_probe_selftest
+ 18/141 Test #323: test_workspace_sqlite ...........................   Passed    3.50 sec
+        Start 341: test_ws_cli
+ 19/141 Test #642: governance.offline_probe_selftest ...............   Passed    1.22 sec
+        Start 324: test_session_sqlite
+ 20/141 Test #331: test_provider_budget_sqlite .....................   Passed    3.07 sec
+        Start 325: test_workspace_writer
+ 21/141 Test #408: test_session_workspace ..........................   Passed    2.12 sec
+        Start 448: governance.active_scope_negative
+ 22/141 Test #324: test_session_sqlite .............................   Passed    0.49 sec
+        Start 326: test_workspace_versions
+ 23/141 Test #445: governance.distribution .........................   Passed   23.58 sec
+        Start 336: test_autonomous_sqlite
+ 24/141 Test #325: test_workspace_writer ...........................   Passed    0.76 sec
+        Start 327: test_workspace_durability
+ 25/141 Test #336: test_autonomous_sqlite ..........................   Passed    0.20 sec
+        Start 458: governance.protocol
+ 26/141 Test #444: governance.sbom .................................   Passed   24.31 sec
+        Start  41: core.workspace_inflight_standalone
+ 27/141 Test #448: governance.active_scope_negative ................   Passed    1.43 sec
+        Start 337: test_pause_resume_sqlite
+ 28/141 Test #458: governance.protocol .............................   Passed    0.96 sec
+        Start 692: core.workspace_revision_graph_standalone
+ 29/141 Test  #41: core.workspace_inflight_standalone ..............   Passed    0.26 sec
+ 30/141 Test #326: test_workspace_versions .........................   Passed    1.60 sec
+        Start  26: core.workspace_identity_standalone
+        Start 357: test_document_workspace
+ 31/141 Test #692: core.workspace_revision_graph_standalone ........   Passed    0.22 sec
+        Start 328: test_workspace_atomic
+ 32/141 Test #337: test_pause_resume_sqlite ........................   Passed    0.35 sec
+        Start 686: core.workspace_workbench_bridge_standalone
+ 33/141 Test #449: governance.active_scope .........................   Passed   25.20 sec
+ 34/141 Test  #26: core.workspace_identity_standalone ..............   Passed    0.28 sec
+ 35/141 Test #327: test_workspace_durability .......................   Passed    1.39 sec
+        Start 450: governance.ci_evidence
+        Start  27: core.workspace_schema_standalone
+        Start  29: core.workspace_blob_standalone
+ 36/141 Test #341: test_ws_cli .....................................   Passed    3.69 sec
+        Start 447: governance.baseline_integrity
+ 37/141 Test  #27: core.workspace_schema_standalone ................   Passed    0.09 sec
+        Start 338: test_cancellation_sqlite
+ 38/141 Test  #29: core.workspace_blob_standalone ..................   Passed    0.12 sec
+        Start  30: core.workspace_service_standalone
+ 39/141 Test #328: test_workspace_atomic ...........................   Passed    0.37 sec
+        Start 693: core.workspace_revision_metadata_standalone
+ 40/141 Test #686: core.workspace_workbench_bridge_standalone ......   Passed    0.39 sec
+        Start  28: core.workspace_envelope_standalone
+ 41/141 Test  #30: core.workspace_service_standalone ...............   Passed    0.19 sec
+ 42/141 Test #447: governance.baseline_integrity ...................   Passed    0.31 sec
+ 43/141 Test #338: test_cancellation_sqlite ........................   Passed    0.27 sec
+        Start 471: governance.workspace_schema_oracle
+        Start 720: core.workspace_backup_schedule_standalone
+        Start 392: test_mgl_workspace
+ 44/141 Test #693: core.workspace_revision_metadata_standalone .....   Passed    0.47 sec
+        Start 708: core.workspace_autosave_standalone
+ 45/141 Test  #28: core.workspace_envelope_standalone ..............   Passed    0.77 sec
+        Start  37: core.workspace_durability_standalone
+ 46/141 Test #471: governance.workspace_schema_oracle ..............   Passed    0.91 sec
+ 47/141 Test #450: governance.ci_evidence ..........................   Passed    1.34 sec
+ 48/141 Test #357: test_document_workspace .........................   Passed    1.52 sec
+        Start 180: test_mcp_workspace
+        Start 694: core.workspace_persistent_undo_standalone
+        Start  42: core.workspace_budget_link_standalone
+ 49/141 Test #708: core.workspace_autosave_standalone ..............   Passed    0.44 sec
+ 50/141 Test #720: core.workspace_backup_schedule_standalone .......   Passed    1.08 sec
+        Start 688: core.mcp_song_workspace_standalone
+        Start  38: core.workspace_atomic_standalone
+ 51/141 Test  #37: core.workspace_durability_standalone ............   Passed    0.40 sec
+ 52/141 Test #694: core.workspace_persistent_undo_standalone .......   Passed    0.24 sec
+        Start 339: test_guided_sqlite
+        Start 332: test_budget_link_sqlite
+ 53/141 Test  #42: core.workspace_budget_link_standalone ...........   Passed    0.25 sec
+ 54/141 Test #392: test_mgl_workspace ..............................   Passed    1.21 sec
+ 55/141 Test #180: test_mcp_workspace ..............................   Passed    0.41 sec
+        Start 723: core.workspace_migration_safety_standalone
+        Start  36: core.workspace_read_model_standalone
+        Start 690: core.workspace_library_standalone
+ 56/141 Test  #38: core.workspace_atomic_standalone ................   Passed    0.32 sec
+ 57/141 Test #688: core.mcp_song_workspace_standalone ..............   Passed    0.38 sec
+ 58/141 Test #332: test_budget_link_sqlite .........................   Passed    0.22 sec
+        Start 684: core.workspace_document_bridge_standalone
+        Start 453: governance.edit_paths_negative
+        Start 333: test_provider_audit_sqlite
+ 59/141 Test #723: core.workspace_migration_safety_standalone ......   Passed    0.42 sec
+ 60/141 Test  #36: core.workspace_read_model_standalone ............   Passed    0.37 sec
+ 61/141 Test #339: test_guided_sqlite ..............................   Passed    0.52 sec
+        Start 695: core.workspace_named_versions_standalone
+        Start 343: governance.workspace_sqlite_oracle
+        Start 472: governance.workspace_envelope_oracle
+ 62/141 Test #690: core.workspace_library_standalone ...............   Passed    0.59 sec
+ 63/141 Test #684: core.workspace_document_bridge_standalone .......   Passed    0.54 sec
+        Start 685: core.workspace_plan_bridge_standalone
+        Start 689: core.workspace_legacy_import_standalone
+ 64/141 Test #330: governance.workspace_fault_oracle ...............   Passed   14.51 sec
+        Start 710: core.workspace_journal_maintenance_standalone
+ 65/141 Test #453: governance.edit_paths_negative ..................   Passed    0.90 sec
+ 66/141 Test #695: core.workspace_named_versions_standalone ........   Passed    0.43 sec
+ 67/141 Test #472: governance.workspace_envelope_oracle ............   Passed    0.40 sec
+ 68/141 Test #343: governance.workspace_sqlite_oracle ..............   Passed    0.40 sec
+ 69/141 Test #685: core.workspace_plan_bridge_standalone ...........   Passed    0.15 sec
+        Start 691: core.workspace_health_standalone
+        Start 334: test_candidate_store_sqlite
+        Start 474: governance.workspace_access_negative
+        Start 475: governance.workspace_access_negative_sql
+        Start 696: core.workspace_branch_creation_standalone
+ 70/141 Test #333: test_provider_audit_sqlite ......................   Passed    1.05 sec
+        Start 425: test_workbench_workspace
+ 71/141 Test #689: core.workspace_legacy_import_standalone .........   Passed    0.33 sec
+ 72/141 Test #710: core.workspace_journal_maintenance_standalone ...   Passed    0.28 sec
+ 73/141 Test #691: core.workspace_health_standalone ................   Passed    0.23 sec
+ 74/141 Test #474: governance.workspace_access_negative ............   Passed    0.14 sec
+ 75/141 Test #334: test_candidate_store_sqlite .....................   Passed    0.19 sec
+        Start 709: core.workspace_checkpoint_standalone
+        Start 469: governance.workspace_adr
+        Start  40: core.workspace_intent_standalone
+        Start 470: governance.workspace_adr_negative
+        Start  39: core.workspace_receipt_standalone
+ 76/141 Test #475: governance.workspace_access_negative_sql ........   Passed    0.29 sec
+ 77/141 Test #696: core.workspace_branch_creation_standalone .......   Passed    0.27 sec
+        Start 712: core.workspace_shutdown_standalone
+        Start 335: test_collaborative_sqlite
+ 78/141 Test #709: core.workspace_checkpoint_standalone ............   Passed    0.30 sec
+ 79/141 Test  #40: core.workspace_intent_standalone ................   Passed    0.24 sec
+ 80/141 Test #469: governance.workspace_adr ........................   Passed    0.27 sec
+        Start 713: core.workspace_journal_lifecycle_standalone
+        Start 687: core.workspace_session_record_standalone
+        Start 508: research.review_gate_negative
+ 81/141 Test  #39: core.workspace_receipt_standalone ...............   Passed    0.41 sec
+ 82/141 Test #470: governance.workspace_adr_negative ...............   Passed    0.43 sec
+ 83/141 Test #712: core.workspace_shutdown_standalone ..............   Passed    0.35 sec
+ 84/141 Test #425: test_workbench_workspace ........................   Passed    0.58 sec
+        Start 714: core.workspace_recovery_standalone
+        Start 467: governance.research_backlog
+        Start 716: core.workspace_disk_fault_standalone
+        Start 718: core.workspace_restore_standalone
+ 85/141 Test #452: governance.architecture .........................   Passed   29.09 sec
+ 86/141 Test #713: core.workspace_journal_lifecycle_standalone .....   Passed    0.25 sec
+ 87/141 Test #335: test_collaborative_sqlite .......................   Passed    0.46 sec
+        Start 454: governance.edit_paths
+        Start 645: governance.evidence_map
+        Start 478: governance.provider_privacy
+ 88/141 Test #687: core.workspace_session_record_standalone ........   Passed    0.22 sec
+ 89/141 Test #714: core.workspace_recovery_standalone ..............   Passed    0.17 sec
+ 90/141 Test #716: core.workspace_disk_fault_standalone ............   Passed    0.11 sec
+        Start 476: governance.evaluation_protocol
+        Start 486: research.round3_mg308
+        Start 482: research.round3_mg304
+ 91/141 Test #718: core.workspace_restore_standalone ...............   Passed    0.09 sec
+        Start 461: governance.baseline_report
+ 92/141 Test #467: governance.research_backlog .....................   Passed    0.17 sec
+        Start 460: governance.owner_review
+ 93/141 Test #454: governance.edit_paths ...........................   Passed    0.09 sec
+        Start 484: research.round3_mg306
+ 94/141 Test #508: research.review_gate_negative ...................   Passed    0.28 sec
+        Start 483: research.round3_mg305
+ 95/141 Test #478: governance.provider_privacy .....................   Passed    0.11 sec
+        Start 485: research.round3_mg307
+ 96/141 Test #476: governance.evaluation_protocol ..................   Passed    0.11 sec
+        Start 721: core.workspace_backup_standalone
+ 97/141 Test #486: research.round3_mg308 ...........................   Passed    0.18 sec
+ 98/141 Test #482: research.round3_mg304 ...........................   Passed    0.17 sec
+ 99/141 Test #461: governance.baseline_report ......................   Passed    0.16 sec
+100/141 Test #460: governance.owner_review .........................   Passed    0.15 sec
+101/141 Test #484: research.round3_mg306 ...........................   Passed    0.11 sec
+102/141 Test #645: governance.evidence_map .........................   Passed    0.20 sec
+103/141 Test #483: research.round3_mg305 ...........................   Passed    0.11 sec
+        Start 507: research.review_gate
+        Start 435: ux.inventory_negative
+        Start 465: ux.task_analysis
+        Start 466: ux.task_analysis_negative
+        Start 496: ux.capability_map
+        Start 497: ux.capability_map_negative
+        Start 498: ux.glossary
+104/141 Test #485: research.round3_mg307 ...........................   Passed    0.15 sec
+        Start 499: ux.glossary_negative
+105/141 Test #721: core.workspace_backup_standalone ................   Passed    0.13 sec
+        Start 500: ux.wireframes
+106/141 Test #507: research.review_gate ............................   Passed    0.11 sec
+        Start 501: ux.wireframes_negative
+107/141 Test #465: ux.task_analysis ................................   Passed    0.10 sec
+        Start 504: ux.trust_language
+108/141 Test #435: ux.inventory_negative ...........................   Passed    0.22 sec
+        Start 505: ux.trust_language_negative
+109/141 Test #498: ux.glossary .....................................   Passed    0.19 sec
+        Start 506: ux.usability_baseline_negative
+110/141 Test #504: ux.trust_language ...............................   Passed    0.13 sec
+111/141 Test #496: ux.capability_map ...............................   Passed    0.21 sec
+112/141 Test #500: ux.wireframes ...................................   Passed    0.23 sec
+113/141 Test #462: governance.round3_migration .....................   Passed   29.70 sec
+114/141 Test #506: ux.usability_baseline_negative ..................   Passed    0.40 sec
+115/141 Test #466: ux.task_analysis_negative .......................   Passed    1.46 sec
+116/141 Test #499: ux.glossary_negative ............................   Passed    3.75 sec
+117/141 Test #505: ux.trust_language_negative ......................   Passed    3.92 sec
+118/141 Test #501: ux.wireframes_negative ..........................   Passed    5.04 sec
+119/141 Test #487: research.round3_negative ........................   Passed   40.06 sec
+120/141 Test #497: ux.capability_map_negative ......................   Passed   16.44 sec
+121/141 Test #640: governance.quality_gate .........................   Passed   56.47 sec
+122/141 Test #446: governance.baseline_negative ....................   Passed   87.09 sec
+123/141 Test #459: governance.round2_audit .........................   Passed  110.05 sec
+124/141 Test #480: governance.final_reconcile_negative .............   Passed  120.40 sec
+125/141 Test #641: governance.quality_gate_negative ................   Passed  155.07 sec
+        Start 715: test_workspace_powerloss
+126/141 Test #715: test_workspace_powerloss ........................   Passed    4.87 sec
+        Start 443: governance.ledger_validator
+127/141 Test #443: governance.ledger_validator .....................   Passed    3.24 sec
+        Start 724: test_workspace_migration
+128/141 Test #724: test_workspace_migration ........................   Passed    1.83 sec
+        Start 414: test_studio_backup
+129/141 Test #414: test_studio_backup ..............................   Passed    1.32 sec
+        Start 342: workspace.ws_cli_process
+130/141 Test #342: workspace.ws_cli_process ........................   Passed    0.87 sec
+        Start 711: test_workspace_journal
+131/141 Test #711: test_workspace_journal ..........................   Passed    3.40 sec
+        Start 426: test_workspace_switcher
+132/141 Test #426: test_workspace_switcher .........................   Passed    1.73 sec
+        Start  31: core.workspace_writer_standalone
+133/141 Test  #31: core.workspace_writer_standalone ................   Passed    1.49 sec
+        Start 722: test_workspace_backup
+134/141 Test #722: test_workspace_backup ...........................   Passed    1.21 sec
+        Start 719: test_workspace_restore
+135/141 Test #719: test_workspace_restore ..........................   Passed    1.00 sec
+        Start 717: test_workspace_disk_faults
+136/141 Test #717: test_workspace_disk_faults ......................   Passed    0.88 sec
+        Start 340: test_workspace_lock
+137/141 Test #340: test_workspace_lock .............................   Passed    1.68 sec
+        Start 726: test_workspace_archive
+138/141 Test #726: test_workspace_archive ..........................   Passed    0.89 sec
+        Start 436: ux.inventory_drift
+139/141 Test #436: ux.inventory_drift ..............................***Failed    3.79 sec
+DRIFT changed dialog:QFileDialog:Choose a backup folder
+DRIFT changed gaps
+DRIFT file docs/round3/ux/inventory.json differs from the regenerated inventory
+DRIFT file docs/round3/ux/inventory.md differs from the regenerated rendering
+FAIL: 4 problem(s); if the UI change is intended run: python -I scripts/ux_inventory.py generate --tool <ux_inventory>
+
+        Start 437: ux.usability_baseline
+140/141 Test #437: ux.usability_baseline ...........................   Passed   25.85 sec
+        Start 438: ux.studio2_first_song
+141/141 Test #438: ux.studio2_first_song ...........................   Passed    3.03 sec
+
+99% tests passed, 1 tests failed out of 141
+
+Total Test time (real) = 212.78 sec
+
+The following tests FAILED:
+	436 - ux.inventory_drift (Failed)
+ctest : Errors while running CTest
+At line:1 char:535
++ ... t -First 5; ctest --preset windows-msvc-release -R "workspace|sqlite| ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
