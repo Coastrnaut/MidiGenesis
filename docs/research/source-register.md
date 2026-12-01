@@ -4224,6 +4224,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-530: RollNoteAccessible children registered in Qt's cache by note ID, invalid once their note leaves the list, deleted and never re-bound; rect clipped to the roll in screen coordinates; childAt hit-tests the drawn rectangles.
 - Informs: MG-530
 
+**S712** Microsoft (2022). *Text scaling (Windows apps)*. Microsoft Learn, Windows apps design: input and text. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/input/text-scaling>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-535 research); redirected to the develop/input/text-scaling path of the same article.).
+
+- Claim (Overview; Support; UX guidance (Use auto-sizing, Use text wrapping, Specify text trimming behavior, Use a tooltip, Support text scaling natively)): Windows lets a person resize text only, from 100 % to 225 %; WinUI supports it by default, but apps with custom controls, hard-coded heights or older frameworks must update, and Win32 support is limited to menus, icons and toolbars; guidance: use auto-sizing instead of absolute sizes, enable text wrapping, prefer clipping to ellipses and offer the full text in a tooltip when text is clipped, and handle TextScaleFactorChanged for native support.
+- Method: Platform design guidance.
+- Limitations / opposing findings: Written for WinUI and XAML; it names the UISettings event but not the registry value this feature reads; no claim about how Qt applications are affected beyond the Win32 statement.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Scaling the Qt application font by the Windows text size, with wrapping and font-relative minimum heights for the prompt and a full-text tooltip for single-line notices, keeps the prompt, notices and save status legible up to 225 %.
+- Alternatives: Rely on DPI scaling (enlarges everything; MG-534); per-panel zoom; no support (text stays at 100 %).
+- Test: tests/gui/test_text_scale.cpp
+- Decision: MG-535: View > Text size with Follow Windows (default) and 100..225 %; the preference is stored at once per user; the prompt wraps with at least 3 lines; the status bar exposes the full notice as tooltip and accessible description.
+- Informs: MG-535
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4575,6 +4587,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-395 | S676, S677 |
 | MG-396 | S678, S679 |
 | MG-530 | S710, S711 |
+| MG-535 | S712 |
 
 ## Excluded candidates (not counted)
 

@@ -313,6 +313,7 @@ them to be non-empty.
 | S679 | Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2) | official page | 2026-12-01 | MG-396 |
 | S710 | ListItem Control Type (UI Automation) | official page | 2026-12-01 | MG-530 |
 | S711 | QAccessibleInterface Class (Qt 6) | official page | 2026-12-01 | MG-530 |
+| S712 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-535 |
 
 ## URL equivalences
 

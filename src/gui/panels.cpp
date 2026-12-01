@@ -1,4 +1,5 @@
 #include "panels.h"
+#include "text_scale.h"
 
 #include "midigenesis/qt/provider_profiles.h"
 #include "editors.h"
@@ -47,6 +48,8 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     auto* form = new QFormLayout;
     prompt_ = new QPlainTextEdit(this);
     prompt_->setAccessibleName(tr("Prompt"));
+    prompt_->setObjectName(QStringLiteral("wizardPrompt"));
+    keepMinimumLines(prompt_, 3);  // MG-535: at least 3 lines at every text size
     prompt_->setPlaceholderText(tr("Describe the music, e.g. 'dark progressive trance at 128 BPM in D minor, 5 minutes'"));
     genre_ = new QComboBox(this);
     genre_->setAccessibleName(tr("Genre"));
@@ -86,6 +89,7 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     }
     estimate_ = new QLabel(this);
     estimate_->setObjectName("barEstimate");
+    estimate_->setWordWrap(true);  // MG-535
     estimate_->setAccessibleName(tr("Bar estimate"));
     llm_ = new QCheckBox(tr("Plan with local LLM"), this);
     llm_->setObjectName("planWithLocalLlm");
