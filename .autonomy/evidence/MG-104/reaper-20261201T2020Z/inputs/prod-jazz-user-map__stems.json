@@ -1,0 +1,167 @@
+{
+ "bars": 32,
+ "duration_seconds": 54.857088,
+ "end_tick": 61440,
+ "format": "mg.stems",
+ "meters": [
+  {
+   "denominator": 4,
+   "numerator": 4,
+   "tick": 0
+  }
+ ],
+ "options": {
+  "articulation_map": {
+   "entries": {
+    "accent": {
+     "controller": 21,
+     "mode": "cc",
+     "value": 90
+    },
+    "legato": {
+     "mode": "keyswitch",
+     "pitch": 2
+    },
+    "marcato": {
+     "mode": "none"
+    },
+    "normal": {
+     "mode": "keyswitch",
+     "pitch": 0
+    },
+    "staccato": {
+     "mode": "keyswitch",
+     "pitch": 1
+    },
+    "tenuto": {
+     "mode": "none"
+    }
+   },
+   "id": "fixture-low-keys",
+   "lead_ticks": 20,
+   "length_ticks": 10,
+   "velocity": 64
+  },
+  "exclude_muted": false,
+  "lanes": []
+ },
+ "ppq": 480,
+ "song": {
+  "bytes": 9734,
+  "file": "prod-jazz-user-map.mid",
+  "sha256": "b577ceeb1b1497e37bd7afca843094f9777273d7425876e2f0f0063a7b9e02e0",
+  "tracks": 5
+ },
+ "stems": [
+  {
+   "articulation": "skipped_percussion",
+   "articulation_events": 0,
+   "bytes": 1715,
+   "channel": 10,
+   "duration_seconds": 54.857088,
+   "excluded": null,
+   "file": "stems/01-drums.mid",
+   "first_tick": 0,
+   "gm_name": "GM percussion (channel 10)",
+   "index": 1,
+   "keyswitch_clamped": 0,
+   "keyswitch_count": 0,
+   "lanes": [],
+   "last_tick": 61380,
+   "mixed_chords": 0,
+   "muted": false,
+   "name": "drums",
+   "note_count": 185,
+   "pitch_max": 51,
+   "pitch_min": 36,
+   "program": 0,
+   "role": "drums",
+   "sha256": "dc3d3dc63f4690dea34c19c69c0ec92dbdb7673c8c7d40e702f70553f5a613da"
+  },
+  {
+   "articulation": "applied",
+   "articulation_events": 0,
+   "bytes": 1269,
+   "channel": 1,
+   "duration_seconds": 54.857088,
+   "excluded": null,
+   "file": "stems/02-bass.mid",
+   "first_tick": 0,
+   "gm_name": "Electric Bass (finger)",
+   "index": 2,
+   "keyswitch_clamped": 1,
+   "keyswitch_count": 1,
+   "lanes": [],
+   "last_tick": 61433,
+   "mixed_chords": 0,
+   "muted": false,
+   "name": "bass",
+   "note_count": 128,
+   "pitch_max": 48,
+   "pitch_min": 29,
+   "program": 33,
+   "role": "bass",
+   "sha256": "33b8aa88c802abba4ed0a062f0867dfe4c87d5aba1d20c61cb9f561359a487a7"
+  },
+  {
+   "articulation": "applied",
+   "articulation_events": 0,
+   "bytes": 5013,
+   "channel": 2,
+   "duration_seconds": 54.857088,
+   "excluded": null,
+   "file": "stems/03-piano.mid",
+   "first_tick": 0,
+   "gm_name": "Acoustic Grand Piano",
+   "index": 3,
+   "keyswitch_clamped": 1,
+   "keyswitch_count": 1,
+   "lanes": [],
+   "last_tick": 61270,
+   "mixed_chords": 0,
+   "muted": false,
+   "name": "piano",
+   "note_count": 576,
+   "pitch_max": 81,
+   "pitch_min": 55,
+   "program": 0,
+   "role": "piano",
+   "sha256": "76f483d1b09fdd1ead8b0a2960ec805349c3e2396b3443113e0917d0c2b929ea"
+  },
+  {
+   "articulation": "applied",
+   "articulation_events": 0,
+   "bytes": 1995,
+   "channel": 3,
+   "duration_seconds": 54.857088,
+   "excluded": null,
+   "file": "stems/04-lead.mid",
+   "first_tick": 0,
+   "gm_name": "Trumpet",
+   "index": 4,
+   "keyswitch_clamped": 1,
+   "keyswitch_count": 1,
+   "lanes": [],
+   "last_tick": 61440,
+   "mixed_chords": 0,
+   "muted": false,
+   "name": "lead",
+   "note_count": 208,
+   "pitch_max": 82,
+   "pitch_min": 67,
+   "program": 56,
+   "role": "lead",
+   "sha256": "5218823b6d1a958e432630e95768654bfa6fdf4ed6e86250ea7da000c7411b20"
+  }
+ ],
+ "tempos": [
+  {
+   "bar": 1,
+   "bpm": 140.00014000014,
+   "tick": 0,
+   "us_per_quarter": 428571
+  }
+ ],
+ "title": "Untitled",
+ "version": 1
+}

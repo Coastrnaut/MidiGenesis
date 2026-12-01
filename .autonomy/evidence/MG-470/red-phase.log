@@ -1,0 +1,23 @@
+﻿MG-470 red phase 2026-12-01T13:16:28.4944199-05:00 source 10ee4466 + uncommitted MG-470 tests; src/orchestration/task_timeline_events.cpp is a stub
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc
+    Start 460: test_task_event_strip
+    Start 759: core.agentviz_timeline_events
+1/2 Test #460: test_task_event_strip ............Exit code 0xc0000374***Exception:   0.19 sec
+
+2/2 Test #759: core.agentviz_timeline_events ....***Exception: SegFault  2.04 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   2.23 sec
+
+The following tests FAILED:
+	460 - test_task_event_strip (Exit code 0xc0000374)
+	759 - core.agentviz_timeline_events (SEGFAULT)
+ctest : Errors while running CTest
+At line:1 char:738
++ ... g utf8 $ev; ctest --preset windows-msvc-release -R "core.agentviz_tim ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

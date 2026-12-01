@@ -1,0 +1,54 @@
+MG-462 Release tests after the fixes: feature, UX capability map and inventory, keyboard map, focus, naming
+source revision: d6ad356d49161a4c60860d354930a5df7e8d8d17 (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T16:14:49Z
+$ ctest --preset windows-msvc-release -j 16 --output-on-failure -R core.offline_fallback|test_offline_fallback_panel|ux\.|test_keyboard_action_map|test_focus_traversal|test_accessible_naming|test_dock_consolidation|test_accessibility_gate
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a417727c7a80cfd3a/build/windows-msvc
+      Start 523: ux.capability_map
+      Start 528: ux.wireframes_negative
+      Start 526: ux.glossary_negative
+      Start 532: ux.trust_language_negative
+      Start 489: ux.task_analysis_negative
+      Start 791: core.offline_fallback
+      Start 414: test_offline_fallback_panel
+      Start 533: ux.usability_baseline_negative
+      Start 458: ux.inventory_negative
+      Start 525: ux.glossary
+      Start 527: ux.wireframes
+      Start 531: ux.trust_language
+      Start 488: ux.task_analysis
+      Start 524: ux.capability_map_negative
+ 1/22 Test #791: core.offline_fallback ............   Passed    0.40 sec
+ 2/22 Test #414: test_offline_fallback_panel ......   Passed    0.45 sec
+ 3/22 Test #488: ux.task_analysis .................   Passed    0.20 sec
+ 4/22 Test #531: ux.trust_language ................   Passed    0.28 sec
+ 5/22 Test #525: ux.glossary ......................   Passed    0.35 sec
+ 6/22 Test #458: ux.inventory_negative ............   Passed    0.41 sec
+ 7/22 Test #527: ux.wireframes ....................   Passed    0.41 sec
+ 8/22 Test #533: ux.usability_baseline_negative ...   Passed    0.81 sec
+ 9/22 Test #523: ux.capability_map ................   Passed    1.24 sec
+10/22 Test #489: ux.task_analysis_negative ........   Passed    2.82 sec
+11/22 Test #532: ux.trust_language_negative .......   Passed    3.48 sec
+12/22 Test #526: ux.glossary_negative .............   Passed    5.18 sec
+13/22 Test #528: ux.wireframes_negative ...........   Passed    7.30 sec
+14/22 Test #524: ux.capability_map_negative .......   Passed   27.78 sec
+      Start 460: ux.usability_baseline
+15/22 Test #460: ux.usability_baseline ............   Passed   33.48 sec
+      Start 459: ux.inventory_drift
+16/22 Test #459: ux.inventory_drift ...............   Passed    5.70 sec
+      Start 377: test_focus_traversal
+17/22 Test #377: test_focus_traversal .............   Passed    2.20 sec
+      Start 369: test_dock_consolidation
+18/22 Test #369: test_dock_consolidation ..........   Passed    1.58 sec
+      Start 385: test_keyboard_action_map
+19/22 Test #385: test_keyboard_action_map .........   Passed    2.98 sec
+      Start 354: test_accessibility_gate
+20/22 Test #354: test_accessibility_gate ..........   Passed    2.26 sec
+      Start 461: ux.studio2_first_song
+21/22 Test #461: ux.studio2_first_song ............   Passed    2.14 sec
+      Start 358: test_accessible_naming
+22/22 Test #358: test_accessible_naming ...........   Passed    0.90 sec
+
+100% tests passed out of 22
+
+Total Test time (real) =  80.17 sec
+exit 0

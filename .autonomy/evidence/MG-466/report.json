@@ -1,0 +1,72 @@
+{
+    "divergences": [
+        "MG-447 brief to MG-452 plan draft mapping is not wired (the journey saves the brief through the Brief tab and drafts with the MG-375 full-song workflow)",
+        "MG-451 plan card does not open the plan editor (both are composer tabs)",
+        "MG-454 approval inbox does not use RunPolicyService::stage (the inbox constructs; the draft approval goes through the document)",
+        "Composer panels are AI composer tabs, not separate View-menu commands",
+        "Provider ingestion does not yet record the MG-455 rationale or link audit rows to candidates (lead note); not exercised"
+    ],
+    "feature": "MG-466",
+    "fingerprint": {
+        "auditRows": 0,
+        "branches": [
+            "candidate/bass_specialist-9=rev_01a2330b-c19d-77ae-8712-4fb3f8ba5d41",
+            "main=rev_01a2330b-c248-7181-86b1-c34764c128d7",
+            "parallel/batch-2=rev_01a2330b-b2e2-7653-ac7a-9a3f74830cf7",
+            "parallel/batch-3=rev_01a2330b-b31b-7829-a841-54d21ba01ff5",
+            "parallel/batch-4=rev_01a2330b-b410-7a6e-8e4d-d09b14b73dde",
+            "parallel/batch-5=rev_01a2330b-b5cf-7b94-bb37-1370ece3e3cd",
+            "parallel/batch-6=rev_01a2330b-b7a2-75a2-ba3a-5b2b7a4c9f1a",
+            "parallel/batch-7=rev_01a2330b-b9c1-7afb-8498-fe4dcd306721",
+            "song/plan-1=rev_01a2330b-b227-7282-ab61-971ef21e5d55"
+        ],
+        "brief": "{\"constraints\":[],\"instruments\":[],\"prompt\":\"A five-minute pop song for a summer evening, driving bass, bright strings.\",\"schema\":\"mg.composer.brief/1\",\"tempo\":112.0}",
+        "candidates": [
+            "2b888d70ba46124afce660f9f792f2ffe02a779f57f0beb7824d48e95ca60550"
+        ],
+        "costs": "2 recorded attempts, 2 counted requests, 1000 input and 1000 output tokens counted; cost 0.0009 USD estimate from your prices (a lower bound: 1 attempt has an unknown cost). The provider's bill is not known here.",
+        "decisions": 0,
+        "harmonyProfile": "pp_1111222233334444",
+        "instructions": [
+            "bc1095b5cb1895f1cbda9d3794fe6c90fece71dd5e3231c2f1f823bb556b5bb0"
+        ],
+        "mainToken": "w1-11-d6091e4ee78f5974275b8838df56a6244ee76a17a148ca8cfa75cd9df1627b04",
+        "rhythmProfile": "offline"
+    },
+    "listening": "owner-pending",
+    "mock": "No provider object was constructed; provider spend rows are scripted ledger records; the full draft used the offline native engines.",
+    "network_requests": 0,
+    "real_api": "owner-pending",
+    "steps": [
+        {
+            "detail": "7 tracks, 160 bars, 6970 notes on parallel/batch-7; main unchanged; brief 3a6272a65e0f",
+            "name": "create_full_draft",
+            "ok": true
+        },
+        {
+            "detail": "Notes: 6970 added, 0 removed, 0 moved, 0 changed. Tracks: 7 changed. Chords: 80 changed. Sections: 6 changed. Constraints: 0 changed. Locks: 0 changed. Song settings changed: 3.",
+            "name": "review_and_approve",
+            "ok": true
+        },
+        {
+            "detail": "harmony -> pp_1111222233334444 (consent confirmed, nothing sent); rhythm -> offline",
+            "name": "switch_provider",
+            "ok": true
+        },
+        {
+            "detail": "instruction bc1095b5cb18 on bass bars 5-12; candidate approved; outside notes unchanged",
+            "name": "revise_region",
+            "ok": true
+        },
+        {
+            "detail": "fingerprint identical (10 fields); resume overview empty; 0 requests",
+            "name": "close_reopen",
+            "ok": true
+        },
+        {
+            "detail": "MIDI 6971 notes parsed back; archive 1654194 bytes verified; existing name refused",
+            "name": "export",
+            "ok": true
+        }
+    ]
+}

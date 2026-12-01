@@ -1,0 +1,30 @@
+﻿# MG-550 native run 2026-12-01T11:43:50.7868498-05:00: startup_resume_bench --out startup.json (5 runs; versions 30 / 10 / 3), Release, offscreen platform, temporary folder on the system drive; source ff188bad + working tree
+startup_resume_bench: Intel(R) Core(TM) i9-14900K
+song160   open                p50      659.3 ms  p95      789.9 ms  max      789.9 ms  verified 5/5
+          phases (median ms): database 8.9 head 40.5 lock 201.5 recovery_scan 40.4 services 104.6 session_start 267.4
+song160   open_after_unclean  p50      305.4 ms  p95      361.6 ms  max      361.6 ms  verified 5/5
+          phases (median ms): database 10.7 head 64.2 lock 8.3 recovery 47.1 recovery_scan 66.7 services 73.6 session_start 5.0
+song160   import_mgproj       p50      314.1 ms  p95      363.9 ms  max      363.9 ms  verified 5/5
+song160   import_smf          p50       20.6 ms  p95       25.7 ms  max       25.7 ms  verified 5/5
+song160   import_archive      p50     6129.3 ms  p95     7830.3 ms  max     7830.3 ms  verified 5/5
+notes100k open                p50     1270.1 ms  p95     5749.6 ms  max     5749.6 ms  verified 5/5
+          phases (median ms): database 2.9 head 465.1 lock 8.8 recovery_scan 410.4 services 38.4 session_start 355.9
+notes100k open_after_unclean  p50     1869.5 ms  p95     6218.3 ms  max     6218.3 ms  verified 5/5
+          phases (median ms): database 16.0 head 457.0 lock 41.8 recovery 386.5 recovery_scan 392.0 services 169.6 session_start 291.8
+notes100k import_mgproj       p50     1554.2 ms  p95     4164.0 ms  max     4164.0 ms  verified 5/5
+notes100k import_smf          p50       72.6 ms  p95       96.2 ms  max       96.2 ms  verified 5/5
+notes100k import_archive      p50     7670.1 ms  p95     8290.1 ms  max     8290.1 ms  verified 5/5
+startup_resume_bench: notes1m: check failed: mgproj import
+startup_resume_bench: notes1m: check failed: mgproj import
+startup_resume_bench: notes1m: check failed: mgproj import
+startup_resume_bench: notes1m: check failed: mgproj import
+startup_resume_bench: notes1m: check failed: mgproj import
+notes1m   open                p50    11803.7 ms  p95    13322.9 ms  max    13322.9 ms  verified 5/5
+          phases (median ms): database 7.6 head 5463.1 lock 9.6 recovery_scan 5641.8 services 104.9 session_start 358.6
+notes1m   open_after_unclean  p50    15949.0 ms  p95    17986.6 ms  max    17986.6 ms  verified 5/5
+          phases (median ms): database 3.8 head 5063.5 lock 9.1 recovery 5062.6 recovery_scan 4388.0 services 85.5 session_start 1673.4
+notes1m   import_mgproj       p50      602.5 ms  p95      677.3 ms  max      677.3 ms  verified 0/5
+notes1m   import_smf          p50      793.3 ms  p95     1173.4 ms  max     1173.4 ms  verified 5/5
+notes1m   import_archive      p50    34680.9 ms  p95    39102.5 ms  max    39102.5 ms  verified 5/5
+startup_resume_bench: report written (15 rows, load before 0.62 after 1.00) WITH FAILED CHECKS
+exit 1

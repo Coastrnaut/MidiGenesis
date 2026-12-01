@@ -1,0 +1,10 @@
+$ python -I tests/oracles/smf_reader_independent.py <exports>/prod-tempo-meter
+production ok: files=7 notes=1040 keyswitches=0 lane_events=0 mismatches=0
+$ python -I tests/oracles/smf_reader_independent.py <exports>/prod-synthwave-default
+production ok: files=7 notes=1040 keyswitches=0 lane_events=0 mismatches=0
+$ python -I tests/oracles/smf_reader_independent.py <exports>/prod-synthwave-keyswitch-lanes
+production ok: files=7 notes=1040 keyswitches=5 lane_events=78 mismatches=0
+$ python -I tests/oracles/smf_reader_independent.py <exports>/prod-synthwave-cc-basic
+production ok: files=7 notes=1040 keyswitches=0 lane_events=0 mismatches=0
+$ python -I tests/oracles/smf_reader_independent.py <exports>/prod-jazz-user-map
+production ok: files=5 notes=1097 keyswitches=3 lane_events=0 mismatches=0

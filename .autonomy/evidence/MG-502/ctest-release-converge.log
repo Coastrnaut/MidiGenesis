@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 840: core.compare_metrics
+    Start 368: test_compare_metrics_panel
+1/2 Test #840: core.compare_metrics .............   Passed    0.31 sec
+2/2 Test #368: test_compare_metrics_panel .......   Passed    0.90 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.19 sec

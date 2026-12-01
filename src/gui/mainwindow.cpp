@@ -3,6 +3,7 @@
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
+#include "pianoroll_raster.h"
 #include "button_space_guard.h"
 #include "shortcut_help.h"
 
@@ -25,6 +26,8 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QProgressDialog>
+#include <QElapsedTimer>
 #include <QPushButton>
 #include <QSettings>
 #include <QSignalBlocker>
@@ -109,7 +112,35 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
                 }
                 return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
             });
-        auto st = doc_->attachWorkspace(opt_.workspaceDir);
+        // MG-550: a progress dialog appears when the open takes longer than 500 ms (phase text, fraction, Cancel while
+        // nothing has been written yet).
+        QElapsedTimer openClock;
+        openClock.start();
+        std::unique_ptr<QProgressDialog> progress;
+        auto st = doc_->attachWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"), [&](ws::OpenPhase phase) {
+            if (!progress && openClock.elapsed() >= 500 && phase != ws::OpenPhase::Done) {
+                progress = std::make_unique<QProgressDialog>(this);
+                progress->setWindowTitle(tr("Opening song workspace"));
+                progress->setAccessibleName(tr("Opening song workspace"));
+                progress->setRange(0, 100);
+                progress->setMinimumDuration(0);
+                progress->setWindowModality(Qt::WindowModal);
+                progress->show();
+            }
+            if (progress) {
+                progress->setLabelText(QString::fromStdString(ws::openPhaseText(phase)));
+                progress->setValue(int(ws::openPhaseFraction(phase) * 100.0));
+                const bool canCancel = ws::openPhaseCancellable(phase);
+                progress->setCancelButtonText(canCancel ? tr("Cancel") : QString());  // no Cancel once writing began
+                QCoreApplication::processEvents();
+                return !(canCancel && progress->wasCanceled());
+            }
+            return true;
+        });
+        progress.reset();
+        if (!st && st.error().code == "doc.open.cancelled") {
+            statusBar()->showMessage(tr("Opening the song workspace was cancelled; nothing was changed."));
+        } else
         statusBar()->showMessage(st ? (doc_->workspaceReadOnly() ? tr("Song workspace opened read-only: another instance is editing it.")
                                                                   : tr("Song workspace opened; every edit is saved as a version."))
                                     : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),
@@ -402,6 +433,7 @@ void MainWindow::build() {
     else m->raise();
     connect(tracks_, &TrackPanel::trackActivated, roll_, &PianoRollWidget::setTrack);
     transport_ = new qt::TransportService(opt_.audioDevice, this);  // MG-512: one transport, one player
+    applyMemoryBudget();  // MG-548
     {
         // MG-521: MIDI input opens a device only when the person chooses one; the remembered name only preselects it.
         midiInput_ = new qt::MidiInputService(opt_.midiInputPortFactory ? opt_.midiInputPortFactory() : qt::makeWinMmInputPort(), this);
@@ -558,8 +590,13 @@ void MainWindow::build() {
     };
     recoveryDecider_ = [this] { return QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?")) == QMessageBox::Yes; };
     // MG-393 migration flag: the Studio 2.0 shell is built only on request; classic stays the default.
-    if (opt_.shell == QStringLiteral("studio2")) shell_ = new StudioShell(this);
-    else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
+    if (opt_.shell == QStringLiteral("studio2")) {
+        shell_ = new StudioShell(this);
+        // MG-549: a fallback of the roll's drawing to software is told once, politely, without moving focus.
+        if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
+            connect(roll, &LayeredRollWidget::renderFallback, alerts_,
+                    [this](const QString& text) { alerts_->post(AlertKind::Rendering, AlertLevel::Polite, text); });
+    } else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
         statusBar()->showMessage(tr("Unknown shell \"%1\"; the classic studio is shown (use classic or studio2).").arg(opt_.shell));
     buildMenus();
     // MG-403: the saved theme choice (default: follow the system) applies at start, and follows system changes.
@@ -1098,6 +1135,52 @@ int MainWindow::startProviderComposeJob(const QString& name, std::function<Resul
     });
     emit providerJobsChanged();
     return id;
+}
+
+// ---- MG-548 memory budget ----
+// Caps from settings (megabytes); invalid values keep the defaults and say so. The history notice and render refusals
+// are reported once each as a plain status message (and kept in memoryNotices()).
+void MainWindow::applyMemoryBudget() {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    MemoryBudget budget;
+    const QVariant u = s->value(QStringLiteral("memory/undoHistoryMb"));
+    const QVariant r = s->value(QStringLiteral("memory/renderCacheMb"));
+    if (u.isValid() || r.isValid()) {
+        bool okU = true, okR = true;
+        const qlonglong um = u.isValid() ? u.toLongLong(&okU) : qlonglong(kDefaultUndoHistoryBytes / kMiB);
+        const qlonglong rm = r.isValid() ? r.toLongLong(&okR) : qlonglong(kDefaultRenderCacheBytes / kMiB);
+        auto b = okU && okR ? memoryBudgetFromMegabytes(um, rm) : Result<MemoryBudget>::fail("memory.options", "not a number");
+        if (b.ok()) {
+            budget = b.value();
+        } else {
+            postMemoryNotice(tr("The memory limits in the settings are not valid (16 MB to 64 GB); the defaults are used: undo history "
+                                "%1 MB, rendered audio %2 MB.")
+                                 .arg(kDefaultUndoHistoryBytes / kMiB)
+                                 .arg(kDefaultRenderCacheBytes / kMiB));
+        }
+    }
+    (void)doc_->setMemoryBudget(budget);
+    transport_->renderCache()->setMaxBytes(static_cast<std::size_t>(budget.renderCacheBytes));
+    renderRefused_ = transport_->renderCache()->stats().refused;
+    connect(transport_, &qt::TransportService::stateChanged, this, [this] {
+        const auto refused = transport_->renderCache()->stats().refused;
+        if (refused > renderRefused_)
+            postMemoryNotice(tr("Rendered audio is not kept: it is larger than the %1 MB memory limit, so playing it again renders it again.")
+                                 .arg(doc_->memoryBudget().renderCacheBytes / kMiB));
+        renderRefused_ = refused;
+    });
+    connect(doc_, &StudioDocument::changed, this, [this] {
+        const QString n = doc_->memoryNotice();
+        if (!n.isEmpty() && n != lastHistoryNotice_) {
+            lastHistoryNotice_ = n;
+            postMemoryNotice(n);
+        }
+    });
+}
+
+void MainWindow::postMemoryNotice(const QString& text) {
+    memoryNotices_ << text;
+    statusBar()->showMessage(text, 10000);
 }
 
 int MainWindow::providerJobsActive() const {

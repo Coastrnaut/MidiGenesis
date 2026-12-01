@@ -10,8 +10,13 @@
 //   durable_flush StudioDocument::flushAutosave after the commit (store returns)   effect: exactly one new version exists
 //                 (when the editor already stored the version during commit, this is the residual flush cost)
 //   hit_test_core roll::hitTest on note centres (core only, no event, no paint)  effect: a note is hit
+//   store_ui_block (MG-547, schema v2) the event loop runs until the version is stored; sample = the longest single
+//                 event-processing stretch on the UI thread (debounce timer, and before the fix the store itself)
+//                 effect: the head is exactly one version newer
+// The document is configured like the studio window: autosave pause --debounce (default 500 ms) and, unless
+// --sync-store 1, stores on the workspace writer thread.
 // After each drag the edit is undone (untimed; effect: the note is back). OS input queueing and display presentation
-// are excluded. The 100 ms target applies to click_select, drag_preview and commit only.
+// are excluded. The 100 ms target applies to click_select, drag_preview, commit and store_ui_block.
 // notes1m uses --drags-1m drags per run (default 3): each 1M-note commit and undo stores a full version (seconds).
 // Usage: interaction_latency_bench --out FILE [--runs R] [--clicks N] [--drags D] [--drags-1m D] [--moves M] [--cases a,b]
 //        exit 0 ok, 1 an effect check or run failed, 2 usage, 3 FILE exists
@@ -123,7 +128,8 @@ struct Point {
 };
 
 int usage() {
-    std::fprintf(stderr, "usage: interaction_latency_bench --out FILE [--runs R] [--clicks N] [--drags D] [--drags-1m D] [--moves M] [--cases a,b]\n");
+    std::fprintf(stderr, "usage: interaction_latency_bench --out FILE [--runs R] [--clicks N] [--drags D] [--drags-1m D] [--moves M] [--cases a,b]"
+                         " [--debounce MS] [--sync-store 0|1]\n");
     return 2;
 }
 
@@ -134,6 +140,8 @@ int main(int argc, char** argv) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     QString out;
     int runs = 3, clicks = 200, drags = 20, drags1m = 3, moves = 25;
+    int debounce = 500;    // MG-547: the studio window's autosave pause (MainWindow::Options::autosaveDebounceMs)
+    bool syncStore = false;  // MG-547: 1 = stores stay on the UI thread (the behaviour before the fix)
     QStringList cases = {"song160", "notes100k", "notes1m"};
     const QStringList args = QCoreApplication::arguments().mid(1);
     for (int i = 0; i + 1 < args.size(); i += 2) {
@@ -145,6 +153,8 @@ int main(int argc, char** argv) {
         else if (args[i] == "--drags-1m") drags1m = std::max(1, v);
         else if (args[i] == "--moves") moves = std::max(1, v);
         else if (args[i] == "--cases") cases = args[i + 1].split(QLatin1Char(','), Qt::SkipEmptyParts);
+        else if (args[i] == "--debounce") debounce = std::clamp(v, 0, 2000);
+        else if (args[i] == "--sync-store") syncStore = v != 0;
         else return usage();
     }
     if (args.size() % 2 != 0 || out.isEmpty()) return usage();
@@ -159,6 +169,7 @@ int main(int argc, char** argv) {
     QJsonArray rows;
     bool failed = false;
     std::map<std::string, int> failures;
+    bool offThreadAll = true;
     auto fail = [&](const char* what, const QString& c) {
         const int n = ++failures[c.toStdString() + ": " + what];
         if (n <= 3) std::fprintf(stderr, "interaction_latency_bench: %s: effect check failed: %s\n", qPrintable(c), what);
@@ -174,6 +185,10 @@ int main(int argc, char** argv) {
         doc.setComposition(made.value(), QStringLiteral("seed"));
         QString err;
         if (!doc.flushAutosave(&err)) return 1;
+        // MG-547: configured like the studio window (MainWindow: setAutosaveOptions({debounce, max(debounce, 2000)})).
+        doc.setOffThreadStoreAllowed(!syncStore);
+        if (!doc.setAutosaveOptions({debounce, std::max(debounce, 2000)}).ok()) return 1;
+        offThreadAll = offThreadAll && doc.storesOffUiThread();
         gui::LayeredRollWidget view;
         view.resize(kW, kH);
         view.show();
@@ -241,7 +256,7 @@ int main(int argc, char** argv) {
             }
             samples["click_select"].push_back(std::move(click));
             // Drags: preview moves, commit, durable flush, then undo (untimed).
-            std::vector<double> preview, commit, flush;
+            std::vector<double> preview, commit, flush, blocks;
             const int caseDrags = caseName == QLatin1String("notes1m") ? drags1m : drags;
             for (int k = 0; k < caseDrags; ++k) {
                 const Point& p = points[std::size_t(k * 7 + 1) % points.size()];
@@ -273,6 +288,27 @@ int main(int argc, char** argv) {
                 const bool changed = moved && moved->start != startBefore;
                 if (drew && changed) ++verified["commit"];
                 else fail("release did not move the note in the song", caseName);
+                // MG-547 store_ui_block: the UI thread keeps processing events (as the studio's event loop does) until
+                // the version is stored; the sample is the longest single event-processing stretch, i.e. the longest
+                // time input would have waited. The debounce timer and, before the fix, the store itself run here.
+                {
+                    double longest = 0.0;
+                    const auto w0 = Clock::now();
+                    bool timedOut = false;
+                    while (doc.hasPendingEdits()) {
+                        const auto e0 = Clock::now();
+                        QCoreApplication::processEvents(QEventLoop::AllEvents);
+                        longest = std::max(longest, msSince(e0));
+                        if (msSince(w0) > 120000.0) {
+                            timedOut = true;
+                            break;
+                        }
+                        std::this_thread::sleep_for(std::chrono::microseconds(500));
+                    }
+                    blocks.push_back(longest);
+                    if (!timedOut && sequenceOf(doc.committedRevisionToken()) == seqBefore + 1) ++verified["store_ui_block"];
+                    else fail("the version was not stored while the event loop ran", caseName);
+                }
                 const auto f0 = Clock::now();
                 const bool flushed = doc.flushAutosave(&err);
                 flush.push_back(msSince(f0));
@@ -287,8 +323,9 @@ int main(int argc, char** argv) {
             samples["drag_preview"].push_back(std::move(preview));
             samples["commit"].push_back(std::move(commit));
             samples["durable_flush"].push_back(std::move(flush));
+            samples["store_ui_block"].push_back(std::move(blocks));
         }
-        for (const char* name : {"hit_test_core", "click_select", "drag_preview", "commit", "durable_flush"}) {
+        for (const char* name : {"hit_test_core", "click_select", "drag_preview", "commit", "durable_flush", "store_ui_block"}) {
             const auto& per = samples[name];
             QJsonObject row;
             row["case"] = caseName;
@@ -309,7 +346,7 @@ int main(int argc, char** argv) {
             std::sort(sorted.begin(), sorted.end());
             const double med = sorted.empty() ? 0.0 : sorted[(sorted.size() - 1) / 2];
             const bool applies = std::strcmp(name, "click_select") == 0 || std::strcmp(name, "drag_preview") == 0 ||
-                                 std::strcmp(name, "commit") == 0;
+                                 std::strcmp(name, "commit") == 0 || std::strcmp(name, "store_ui_block") == 0;
             row["runs"] = runArr;
             row["p95_median_ms"] = med;
             row["p95_spread_ms"] = sorted.empty() ? 0.0 : r4(sorted.back() - sorted.front());
@@ -341,8 +378,10 @@ int main(int argc, char** argv) {
     meta["load_after"] = r4(loadAfter);
     meta["loaded_host"] = loadBefore > 0.5 || loadAfter > 0.5;
     meta["runs"] = runs;
+    meta["autosave_debounce_ms"] = debounce;
+    meta["store_off_ui_thread"] = offThreadAll;  // true only when every case stored on the writer thread
     QJsonObject report;
-    report["schema"] = "mg.interaction.latency.v1";
+    report["schema"] = "mg.interaction.latency.v2";
     report["metadata"] = meta;
     report["target_ms"] = 100.0;
     report["rows"] = rows;

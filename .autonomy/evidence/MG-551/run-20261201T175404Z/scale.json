@@ -1,0 +1,530 @@
+{
+    "memory_ratio": 1.1117,
+    "memory_ratio_ok": true,
+    "metadata": {
+        "build_config": "Release",
+        "compiler": "MSVC 195136260",
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_after": 0.9589,
+        "load_before": 0.554,
+        "loaded_host": true,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "qt": "6.11.1",
+        "sqlite": "3.53.0",
+        "timestamp_utc": "2026-12-01T18:18:43Z"
+    },
+    "plans": [
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH revisions USING INDEX sqlite_autoindex_revisions_1 (id=?)"
+            ],
+            "name": "revision_by_id",
+            "sql": "SELECT id, sequence, branch_id FROM revisions WHERE id = ?"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH revision_parents USING INDEX sqlite_autoindex_revision_parents_1 (revision_id=?)"
+            ],
+            "name": "revision_parents",
+            "sql": "SELECT parent_id FROM revision_parents WHERE revision_id = ? ORDER BY ordinal"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH revisions USING COVERING INDEX sqlite_autoindex_revisions_2"
+            ],
+            "name": "max_sequence",
+            "sql": "SELECT COALESCE(MAX(sequence), 0) FROM revisions"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH checkpoints USING INDEX checkpoints_branch_created (branch_id=?)"
+            ],
+            "name": "latest_checkpoint",
+            "sql": "SELECT id, branch_id, revision_id, session_id, draft_hash, reason, created_at FROM checkpoints WHERE branch_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1"
+        },
+        {
+            "indexed": true,
+            "kind": "page",
+            "lines": [
+                "SCAN events"
+            ],
+            "name": "events_page",
+            "sql": "SELECT id, kind, subject, payload, created_at FROM events ORDER BY seq DESC LIMIT ?"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH events USING INDEX events_subject (subject=?)"
+            ],
+            "name": "events_for_subject",
+            "sql": "SELECT id, kind, subject, payload, created_at FROM events WHERE subject = ? ORDER BY seq"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH events USING INDEX events_kind (kind=?)"
+            ],
+            "name": "latest_event_of_kind",
+            "sql": "SELECT payload FROM events WHERE kind = ? ORDER BY seq DESC LIMIT 1"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH sessions USING INDEX sqlite_autoindex_sessions_1 (id=?)"
+            ],
+            "name": "session_by_id",
+            "sql": "SELECT id, branch_id, mode, brief_hash, policy, status, created_at, updated_at FROM sessions WHERE id = ?"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH tasks USING INDEX tasks_session (session_id=?)"
+            ],
+            "name": "tasks_of_session",
+            "sql": "SELECT id, role FROM tasks WHERE session_id = ? ORDER BY rowid"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH tasks USING INDEX sqlite_autoindex_tasks_1 (id=?)"
+            ],
+            "name": "task_by_id",
+            "sql": "SELECT id, role FROM tasks WHERE id = ?"
+        },
+        {
+            "indexed": true,
+            "kind": "bounded",
+            "lines": [
+                "SEARCH t USING INDEX tasks_session (session_id=?)",
+                "SEARCH d USING COVERING INDEX sqlite_autoindex_task_dependencies_1 (task_id=?)",
+                "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            "name": "task_dependencies_of_session",
+            "sql": "SELECT d.task_id, d.depends_on FROM task_dependencies d JOIN tasks t ON t.id = d.task_id WHERE t.session_id = ? ORDER BY d.rowid"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH candidates USING INDEX sqlite_autoindex_candidates_1 (id=?)"
+            ],
+            "name": "candidate_by_id",
+            "sql": "SELECT task_id, attempt_id, base_revision, result_hash, patch_hash, validation, metrics, provenance, created_at FROM candidates WHERE id = ?"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH candidates USING COVERING INDEX sqlite_autoindex_candidates_1 (id=?)"
+            ],
+            "name": "candidate_exists",
+            "sql": "SELECT 1 FROM candidates WHERE id = ?"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH candidates USING INDEX candidates_attempt (attempt_id=?)"
+            ],
+            "name": "candidate_for_attempt",
+            "sql": "SELECT id FROM candidates WHERE attempt_id = ? ORDER BY rowid LIMIT 1"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH proposals USING INDEX sqlite_autoindex_proposals_1 (id=?)"
+            ],
+            "name": "proposal_by_id",
+            "sql": "SELECT candidate_id, status, created_at, updated_at FROM proposals WHERE id = ?"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH proposals USING INDEX proposals_status (status=?)"
+            ],
+            "name": "proposals_by_status",
+            "sql": "SELECT id FROM proposals WHERE status = ? ORDER BY rowid LIMIT ?"
+        },
+        {
+            "indexed": true,
+            "kind": "page",
+            "lines": [
+                "SCAN proposals"
+            ],
+            "name": "proposals_page",
+            "sql": "SELECT id FROM proposals ORDER BY rowid LIMIT ?"
+        },
+        {
+            "indexed": true,
+            "kind": "page",
+            "lines": [
+                "SCAN decisions USING INDEX decisions_created"
+            ],
+            "name": "decisions_page",
+            "sql": "SELECT id, kind, proposal_id, base_revision, result_revision, actor, rationale, created_at FROM decisions ORDER BY created_at DESC, rowid DESC LIMIT ?"
+        },
+        {
+            "indexed": true,
+            "kind": "lookup",
+            "lines": [
+                "SEARCH blobs USING INDEX sqlite_autoindex_blobs_1 (hash=?)"
+            ],
+            "name": "blob_by_hash",
+            "sql": "SELECT kind, data FROM blobs WHERE hash = ?"
+        }
+    ],
+    "schema": "mg.workspace.scale.v1",
+    "sizes": [
+        {
+            "build_ms": 7612.5137,
+            "counts": {
+                "blobs": 3004,
+                "branches": 1,
+                "candidates": 1000,
+                "checkpoints": 40,
+                "decisions": 100,
+                "events": 1042,
+                "proposals": 100,
+                "revision_parents": 1000,
+                "revisions": 1001,
+                "sessions": 20,
+                "tasks": 1000
+            },
+            "db_bytes": 16138240,
+            "fold_busy": false,
+            "lookups": [
+                {
+                    "max_ms": 2.9466,
+                    "name": "history_page_100",
+                    "p50_ms": 2.1689,
+                    "p95_ms": 2.3297,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 1.2079,
+                    "name": "old_version_verified",
+                    "p50_ms": 0.6982,
+                    "p95_ms": 0.849,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.1225,
+                    "name": "latest_checkpoint",
+                    "p50_ms": 0.0294,
+                    "p95_ms": 0.0461,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.4616,
+                    "name": "session_tasks",
+                    "p50_ms": 0.1535,
+                    "p95_ms": 0.3482,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.0825,
+                    "name": "candidate_by_id",
+                    "p50_ms": 0.0229,
+                    "p95_ms": 0.0329,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 1.4668,
+                    "name": "proposals_pending_100",
+                    "p50_ms": 0.8194,
+                    "p95_ms": 1.1289,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.4967,
+                    "name": "decisions_page_100",
+                    "p50_ms": 0.2022,
+                    "p95_ms": 0.3638,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.4676,
+                    "name": "events_page_100",
+                    "p50_ms": 0.1813,
+                    "p95_ms": 0.2423,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 16.9135,
+                    "name": "commit",
+                    "p50_ms": 3.3987,
+                    "p95_ms": 4.3216,
+                    "samples": 100
+                }
+            ],
+            "open_ms": 1.5084,
+            "peak_working_set_bytes": 19075072,
+            "pruning": {
+                "after": {
+                    "blobs": 3004,
+                    "branches": 1,
+                    "candidates": 1000,
+                    "checkpoints": 40,
+                    "decisions": 100,
+                    "events": 1042,
+                    "proposals": 100,
+                    "revision_parents": 1000,
+                    "revisions": 1001,
+                    "sessions": 20,
+                    "tasks": 1000
+                },
+                "before": {
+                    "blobs": 3004,
+                    "branches": 1,
+                    "candidates": 1000,
+                    "checkpoints": 40,
+                    "decisions": 100,
+                    "events": 1042,
+                    "proposals": 100,
+                    "revision_parents": 1000,
+                    "revisions": 1001,
+                    "sessions": 20,
+                    "tasks": 1000
+                },
+                "identical": true,
+                "versions_verified": 1001
+            },
+            "status": "ok",
+            "versions": 1000,
+            "wal_after_truncate_bytes": 0,
+            "wal_samples": [
+                {
+                    "after_versions": 250,
+                    "wal_bytes": 4194192
+                },
+                {
+                    "after_versions": 500,
+                    "wal_bytes": 4202432
+                },
+                {
+                    "after_versions": 750,
+                    "wal_bytes": 4239512
+                },
+                {
+                    "after_versions": 1000,
+                    "wal_bytes": 4239512
+                }
+            ]
+        },
+        {
+            "build_ms": 81275.3153,
+            "counts": {
+                "blobs": 15004,
+                "branches": 1,
+                "candidates": 5000,
+                "checkpoints": 200,
+                "decisions": 500,
+                "events": 5202,
+                "proposals": 500,
+                "revision_parents": 5000,
+                "revisions": 5001,
+                "sessions": 100,
+                "tasks": 5000
+            },
+            "db_bytes": 79110144,
+            "fold_busy": false,
+            "lookups": [
+                {
+                    "max_ms": 7.2643,
+                    "name": "history_page_100",
+                    "p50_ms": 3.5109,
+                    "p95_ms": 4.4713,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 1.4219,
+                    "name": "old_version_verified",
+                    "p50_ms": 0.9659,
+                    "p95_ms": 1.2301,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.1435,
+                    "name": "latest_checkpoint",
+                    "p50_ms": 0.0424,
+                    "p95_ms": 0.0519,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.39,
+                    "name": "session_tasks",
+                    "p50_ms": 0.2518,
+                    "p95_ms": 0.3309,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.067,
+                    "name": "candidate_by_id",
+                    "p50_ms": 0.029,
+                    "p95_ms": 0.0473,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.9987,
+                    "name": "proposals_pending_100",
+                    "p50_ms": 0.8281,
+                    "p95_ms": 0.8876,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.3993,
+                    "name": "decisions_page_100",
+                    "p50_ms": 0.2025,
+                    "p95_ms": 0.3439,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 0.5668,
+                    "name": "events_page_100",
+                    "p50_ms": 0.308,
+                    "p95_ms": 0.4044,
+                    "samples": 100
+                },
+                {
+                    "max_ms": 134.9139,
+                    "name": "commit",
+                    "p50_ms": 5.7108,
+                    "p95_ms": 28.5678,
+                    "samples": 100
+                }
+            ],
+            "open_ms": 2.331,
+            "peak_working_set_bytes": 21204992,
+            "pruning": {
+                "after": {
+                    "blobs": 15004,
+                    "branches": 1,
+                    "candidates": 5000,
+                    "checkpoints": 200,
+                    "decisions": 500,
+                    "events": 5202,
+                    "proposals": 500,
+                    "revision_parents": 5000,
+                    "revisions": 5001,
+                    "sessions": 100,
+                    "tasks": 5000
+                },
+                "before": {
+                    "blobs": 15004,
+                    "branches": 1,
+                    "candidates": 5000,
+                    "checkpoints": 200,
+                    "decisions": 500,
+                    "events": 5202,
+                    "proposals": 500,
+                    "revision_parents": 5000,
+                    "revisions": 5001,
+                    "sessions": 100,
+                    "tasks": 5000
+                },
+                "identical": true,
+                "versions_verified": 5001
+            },
+            "status": "ok",
+            "versions": 5000,
+            "wal_after_truncate_bytes": 0,
+            "wal_samples": [
+                {
+                    "after_versions": 250,
+                    "wal_bytes": 4194192
+                },
+                {
+                    "after_versions": 500,
+                    "wal_bytes": 4202432
+                },
+                {
+                    "after_versions": 750,
+                    "wal_bytes": 4239512
+                },
+                {
+                    "after_versions": 1000,
+                    "wal_bytes": 4239512
+                },
+                {
+                    "after_versions": 1250,
+                    "wal_bytes": 4260112
+                },
+                {
+                    "after_versions": 1500,
+                    "wal_bytes": 4260112
+                },
+                {
+                    "after_versions": 1750,
+                    "wal_bytes": 4260112
+                },
+                {
+                    "after_versions": 2000,
+                    "wal_bytes": 4260112
+                },
+                {
+                    "after_versions": 2250,
+                    "wal_bytes": 4260112
+                },
+                {
+                    "after_versions": 2500,
+                    "wal_bytes": 4260112
+                },
+                {
+                    "after_versions": 2750,
+                    "wal_bytes": 4260112
+                },
+                {
+                    "after_versions": 3000,
+                    "wal_bytes": 4268352
+                },
+                {
+                    "after_versions": 3250,
+                    "wal_bytes": 4268352
+                },
+                {
+                    "after_versions": 3500,
+                    "wal_bytes": 4268352
+                },
+                {
+                    "after_versions": 3750,
+                    "wal_bytes": 4268352
+                },
+                {
+                    "after_versions": 4000,
+                    "wal_bytes": 4272472
+                },
+                {
+                    "after_versions": 4250,
+                    "wal_bytes": 4272472
+                },
+                {
+                    "after_versions": 4500,
+                    "wal_bytes": 4272472
+                },
+                {
+                    "after_versions": 4750,
+                    "wal_bytes": 4272472
+                },
+                {
+                    "after_versions": 5000,
+                    "wal_bytes": 4272472
+                }
+            ]
+        }
+    ]
+}

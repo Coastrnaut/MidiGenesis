@@ -1,0 +1,14 @@
+MG-464 Qt-free core Release tests
+source revision: 365f6ba621e16a3ffe75dc680ea05997aa86f957 (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T17:19:01Z
+$ ctest --preset windows-msvc-core-release -j 16 --output-on-failure -R core.mgl_compile_guard|core.mgl_standalone|core.workspace_mgl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a417727c7a80cfd3a/build/windows-msvc-core
+    Start   2: core.mgl_standalone
+    Start 431: core.mgl_compile_guard
+1/2 Test #431: core.mgl_compile_guard ...........   Passed    0.04 sec
+2/2 Test   #2: core.mgl_standalone ..............   Passed    0.47 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.55 sec
+exit 0
