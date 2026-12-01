@@ -1,0 +1,96 @@
+﻿MG-410 verification 2026-11-30T18:52:46.5706338-05:00 (working tree on d350bdbd97aac60ee7cc37349997f1a56a2f7be6); Release + core-only; Debug not built by the agent (owner speed rules)
+release build exit 0
+
+440: tokens: OK (embedded bytes equal docs/round3/design/tokens.json; 8 broken documents refused)
+440: palette light: min contrast 3.273, min dE normal 19.95 protan 16.57 deutan 17.98 tritan 16.23
+440: palette dark: min contrast 3.587, min dE normal 21.59 protan 19.98 deutan 17.94 tritan 21.66
+440: palette high-contrast: min contrast 4.309, min dE normal 21.59 protan 19.98 deutan 17.94 tritan 21.66
+440: maths: OK (contrast, Lab views and worst pairs equal the reference checker within 1e-9)
+440: styles: OK (IDs 0..10000 x 3 themes follow the token rule; same-colour tracks differ by pattern or label)
+440: cues: OK (24 state combinations distinct without colour; label ink min contrast 4.594)
+440: custom: OK (accepted in light, rejected with ratio in dark, cues unchanged)
+440: drawlist: OK (14 labels, dashed locked outline, custom colour, track patterns)
+440: pianoroll_palette_check: OK
+439: pianoroll_layers_check: OK
+438: pianoroll_viewport_check: OK
+ 1/15 Test #243: test_layered_roll_raster ...............   Passed    0.38 sec
+437: drawlist: OK
+437: pianoroll_scene_check: OK
+ 2/15 Test #440: core.pianoroll_palette .................   Passed    0.68 sec
+ 3/15 Test #439: core.pianoroll_layers ..................   Passed    0.41 sec
+ 4/15 Test #438: core.pianoroll_viewport ................   Passed    0.45 sec
+ 5/15 Test #437: core.pianoroll_scene ...................   Passed    0.43 sec
+441: palette oracle: 30537 values compared, 0 mismatches
+ 6/15 Test #441: core.pianoroll_palette_oracle ..........   Passed    0.77 sec
+ 7/15 Test #233: test_studio_prefs ......................   Passed    0.46 sec
+293: design tokens: 3 themes, 123 pairs checked, min ratio 3.64, palette min dE 16.2, 0 defects
+ 8/15 Test #293: design.tokens ..........................   Passed    1.50 sec
+ 9/15 Test #287: ux.capability_map ......................   Passed    1.39 sec
+10/15 Test #275: governance.research_backlog ............   Passed    1.89 sec
+11/15 Test #248: test_studio ............................***Failed    5.82 sec
+12/15 Test #294: design.tokens_negative .................   Passed    7.40 sec
+13/15 Test #276: governance.research_backlog_negative ...   Passed    9.53 sec
+14/15 Test #288: ux.capability_map_negative .............   Passed    9.80 sec
+15/15 Test #274: governance.research_register ...........   Passed   10.62 sec
+The following tests passed:
+93% tests passed, 1 tests failed out of 15
+
+
+release ctest exit 8
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a7a892f10ec719927/build/windows-msvc-core
+core build exit 0
+
+1/5 Test #242: core.pianoroll_palette ...........   Passed    0.16 sec
+2/5 Test #243: core.pianoroll_palette_oracle ....   Passed    0.32 sec
+3/5 Test #241: core.pianoroll_layers ............   Passed    0.49 sec
+4/5 Test #240: core.pianoroll_viewport ..........   Passed    0.91 sec
+5/5 Test #239: core.pianoroll_scene .............   Passed    1.91 sec
+100% tests passed out of 5
+
+
+core ctest exit 0
+== test_studio failed once in the parallel run above (no change touches it); isolated rerun:
+
+1/1 Test #248: test_studio ......................   Passed    4.38 sec
+100% tests passed out of 1
+
+
+rerun exit 0
+
+100% tests passed out of 8
+
+
+
+100% tests passed out of 8
+
+
+
+100% tests passed out of 8
+
+
+== convergence T012 (blend in palette.h): rebuild and rerun
+release build exit 0
+
+1/8 Test #243: test_layered_roll_raster .........   Passed    0.54 sec
+2/8 Test #441: core.pianoroll_palette_oracle ....   Passed    1.53 sec
+3/8 Test #440: core.pianoroll_palette ...........   Passed    1.27 sec
+4/8 Test #438: core.pianoroll_viewport ..........   Passed    1.40 sec
+5/8 Test #437: core.pianoroll_scene .............   Passed    0.94 sec
+6/8 Test #439: core.pianoroll_layers ............   Passed    0.29 sec
+7/8 Test #233: test_studio_prefs ................   Passed    0.07 sec
+8/8 Test #248: test_studio ......................   Passed    2.17 sec
+100% tests passed out of 8
+
+
+release ctest exit 0
+core build exit 0
+
+1/5 Test #242: core.pianoroll_palette ...........   Passed    0.09 sec
+2/5 Test #243: core.pianoroll_palette_oracle ....   Passed    0.19 sec
+3/5 Test #241: core.pianoroll_layers ............   Passed    0.27 sec
+4/5 Test #240: core.pianoroll_viewport ..........   Passed    0.52 sec
+5/5 Test #239: core.pianoroll_scene .............   Passed    1.23 sec
+100% tests passed out of 5
+
+
+core ctest exit 0

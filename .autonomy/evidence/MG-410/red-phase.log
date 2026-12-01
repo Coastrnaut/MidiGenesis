@@ -1,0 +1,41 @@
+﻿MG-410 red phase 2026-11-30T18:49:56.4852284-05:00 base d350bdbd97aac60ee7cc37349997f1a56a2f7be6; src/pianoroll/palette.cpp is a stub (label support in the draw list present); tests and oracle written first
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a7a892f10ec719927/build/windows-msvc
+build exit 0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7a892f10ec719927/build/windows-msvc
+    Start 243: test_layered_roll_raster
+    Start 440: core.pianoroll_palette
+    Start 441: core.pianoroll_palette_oracle
+1/3 Test #243: test_layered_roll_raster .........***Failed    0.08 sec
+
+2/3 Test #440: core.pianoroll_palette ...........***Failed  Required regular expression not found. Regex=[pianoroll_palette_check: OK
+]  0.03 sec
+CHECK failed: std::string(TrackPalette::embeddedTokens()) == onDisk (C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a892f10ec719927\tests\core_standalone\pianoroll_palette_check.cpp:43)
+
+3/3 Test #441: core.pianoroll_palette_oracle ....***Failed  Required regular expression not found. Regex=[palette oracle: [0-9]+ values compared, 0 mismatches
+]  0.08 sec
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a892f10ec719927\tests\scripts\pianoroll_palette_oracle.py", line 87, in <module>
+    sys.exit(main(sys.argv))
+             ^^^^^^^^^^^^^^
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a892f10ec719927\tests\scripts\pianoroll_palette_oracle.py", line 55, in main
+    d = dump["themes"][theme]
+        ~~~~~~~~~~~~~~^^^^^^^
+KeyError: 'light'
+
+
+0% tests passed, 3 tests failed out of 3
+
+Total Test time (real) =   0.25 sec
+
+The following tests FAILED:
+	243 - test_layered_roll_raster (Failed)
+	440 - core.pianoroll_palette (Failed)
+	441 - core.pianoroll_palette_oracle (Failed)
+ctest : Errors while running CTest
+At line:1 char:1063
++ ... ppend $log; ctest --preset windows-msvc-release -j 16 -R "core.pianor ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ctest exit 8
