@@ -1,0 +1,181 @@
+// Optional encrypted transcripts (MG-491). See include/midigenesis/workspace/transcripts.h and
+// specs/491-mg-491-optional-encrypted-transcripts/contracts/transcripts.md.
+#include "midigenesis/workspace/transcripts.h"
+
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+
+namespace mg::ws {
+
+namespace {
+constexpr std::int64_t kDayMs = 86'400'000;
+
+template <class T>
+Result<T> fail(const char* code, std::string message) {
+    return Result<T>::fail(code, std::move(message));
+}
+
+// Redacting again must change nothing: the text reaching the vault is already redacted (MG-179).
+bool alreadyRedacted(const std::string& s) { return mg::ai::redactText(s, mg::ai::PrivacyPolicy{}) == s; }
+
+std::string encodePlain(const TranscriptText& t) {
+    return std::string(kTranscriptMagic) + Json(JsonObject{{"request", Json(t.request)}, {"response", Json(t.response)}}).dump();
+}
+}  // namespace
+
+UtcTime addDays(UtcTime t, int days) {
+    const std::int64_t ms = t.ms + static_cast<std::int64_t>(days) * kDayMs;
+    return UtcTime{ms > kMaxUtcMs ? kMaxUtcMs : ms};
+}
+
+TranscriptVault::TranscriptVault(WorkspaceStore& store, Clock clock) : store_(&store), clock_(std::move(clock)) {}
+
+UtcTime TranscriptVault::now() const { return clock_ ? clock_() : utcNow(); }
+
+Result<TranscriptSettings> TranscriptVault::settings() {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto s = rd.value()->transcriptSettings();
+    if (!s.ok()) return s.error();
+    if (!s.value()) return TranscriptSettings{};
+    return TranscriptSettings{s.value()->enabled, s.value()->retentionDays};
+}
+
+Status TranscriptVault::configure(bool enabled, int retentionDays) {
+    if (retentionDays < 1 || retentionDays > 365) return Status::fail("ws.transcript.retention", "retention must be 1..365 days");
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    if (auto s = tx.value()->putTranscriptSettings(TranscriptSettingsRecord{enabled, retentionDays, now()}); !s.ok()) return s;
+    return tx.value()->commit();
+}
+
+Result<std::int64_t> TranscriptVault::save(std::int64_t auditSeq, const TranscriptText& text, TranscriptCipher& cipher) {
+    using R = std::int64_t;
+    // Preconditions on a read snapshot first, so nothing is protected (and no time spent) for a save that cannot happen.
+    TranscriptSettingsRecord settingsRec;
+    {
+        auto rd = store_->read();
+        if (!rd.ok()) return rd.error();
+        auto s = rd.value()->transcriptSettings();
+        if (!s.ok()) return s.error();
+        if (!s.value() || !s.value()->enabled)
+            return fail<R>("ws.transcript.disabled", "transcripts are off for this workspace; nothing was saved");
+        settingsRec = *s.value();
+    }
+    const std::string plain = encodePlain(text);
+    if (plain.size() > kMaxTranscriptPlaintext) return fail<R>("ws.transcript.too_large", "a transcript is limited to 1 MiB; nothing was saved");
+    if (!alreadyRedacted(text.request) || !alreadyRedacted(text.response))
+        return fail<R>("ws.transcript.unredacted", "the text still contains something redaction would remove; nothing was saved");
+    {
+        auto rd = store_->read();
+        if (!rd.ok()) return rd.error();
+        auto a = rd.value()->providerAudit(auditSeq);
+        if (!a.ok()) return a.error();
+        if (!a.value()) return fail<R>("ws.transcript.audit", "no audit entry " + std::to_string(auditSeq));
+        auto existing = rd.value()->transcriptForAudit(auditSeq);
+        if (!existing.ok()) return existing.error();
+        if (existing.value()) return fail<R>("ws.transcript.exists", "this exchange already has a transcript");
+    }
+    // Protect before anything is written. A failure stores nothing: there is no plaintext path.
+    auto protectedBytes = cipher.protect(plain);
+    if (!protectedBytes.ok())
+        return fail<R>("ws.transcript.encrypt", "the transcript could not be encrypted (" + protectedBytes.error().code + "); nothing was saved");
+    if (protectedBytes.value().empty() || protectedBytes.value().size() > kMaxTranscriptCiphertext)
+        return fail<R>("ws.transcript.too_large", "the encrypted transcript is out of bounds; nothing was saved");
+    const UtcTime created = now();
+    ProviderTranscriptRecord rec;
+    rec.info.auditSeq = auditSeq;
+    rec.info.scheme = cipher.scheme();
+    rec.info.plaintextBytes = static_cast<std::int64_t>(plain.size());
+    rec.info.cipherBytes = static_cast<std::int64_t>(protectedBytes.value().size());
+    rec.info.cipherSha256 = sha256Hex(protectedBytes.value());
+    rec.info.createdAt = created;
+    rec.info.expiresAt = addDays(created, settingsRec.retentionDays);
+    rec.ciphertext = std::move(protectedBytes.value());
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto s = tx.value()->transcriptSettings();  // re-check inside the write transaction
+    if (!s.ok()) return s.error();
+    if (!s.value() || !s.value()->enabled) return fail<R>("ws.transcript.disabled", "transcripts were switched off; nothing was saved");
+    auto existing = tx.value()->transcriptForAudit(auditSeq);
+    if (!existing.ok()) return existing.error();
+    if (existing.value()) return fail<R>("ws.transcript.exists", "this exchange already has a transcript");
+    auto seq = tx.value()->insertTranscript(rec);
+    if (!seq.ok()) return seq.error();
+    if (auto c = tx.value()->commit(); !c.ok()) return c.error();
+    return seq;
+}
+
+Result<TranscriptText> TranscriptVault::open(std::int64_t seq, TranscriptCipher& cipher) {
+    using T = TranscriptText;
+    ProviderTranscriptRecord rec;
+    {
+        auto rd = store_->read();
+        if (!rd.ok()) return rd.error();
+        auto r = rd.value()->transcript(seq);
+        if (!r.ok()) return r.error();
+        if (!r.value()) return fail<T>("ws.transcript.missing", "no transcript " + std::to_string(seq));
+        rec = std::move(*r.value());
+    }
+    if (rec.info.scheme != cipher.scheme())
+        return fail<T>("ws.transcript.scheme", "the transcript was protected with " + rec.info.scheme + ", not " + cipher.scheme());
+    if (sha256Hex(rec.ciphertext) != rec.info.cipherSha256)
+        return fail<T>("ws.transcript.integrity", "the stored transcript was altered or damaged");
+    auto plain = cipher.unprotect(rec.ciphertext);
+    if (!plain.ok())
+        return fail<T>("ws.transcript.decrypt", "the transcript cannot be decrypted here (" + plain.error().code +
+                                                    "); it is bound to the Windows user and computer that saved it");
+    const std::string& p = plain.value();
+    if (p.compare(0, kTranscriptMagic.size(), kTranscriptMagic) != 0) return fail<T>("ws.transcript.format", "not a transcript");
+    auto j = Json::parse(std::string_view(p).substr(kTranscriptMagic.size()));
+    if (!j.ok() || !j.value().isObject()) return fail<T>("ws.transcript.format", "transcript content is malformed");
+    const auto& o = j.value().asObject();
+    auto rq = o.find("request");
+    auto rs = o.find("response");
+    if (rq == o.end() || rs == o.end() || !rq->second.isString() || !rs->second.isString())
+        return fail<T>("ws.transcript.format", "transcript content is malformed");
+    return TranscriptText{rq->second.asString(), rs->second.asString()};
+}
+
+Result<std::vector<TranscriptInfo>> TranscriptVault::list() {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return rd.value()->transcriptList();
+}
+
+Status TranscriptVault::remove(std::int64_t seq) {
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto r = tx.value()->transcriptList();
+    if (!r.ok()) return r.error();
+    bool found = false;
+    for (const auto& i : r.value()) found = found || i.seq == seq;
+    if (!found) return Status::fail("ws.transcript.missing", "no transcript " + std::to_string(seq));
+    if (auto s = tx.value()->eraseTranscript(seq); !s.ok()) return s;
+    return tx.value()->commit();
+}
+
+Result<int> TranscriptVault::removeAll() {
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto r = tx.value()->transcriptList();
+    if (!r.ok()) return r.error();
+    for (const auto& i : r.value())
+        if (auto s = tx.value()->eraseTranscript(i.seq); !s.ok()) return s.error();
+    if (auto c = tx.value()->commit(); !c.ok()) return c.error();
+    return static_cast<int>(r.value().size());
+}
+
+Result<int> TranscriptVault::purgeExpired(UtcTime at) {
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto expired = tx.value()->expiredTranscripts(at);
+    if (!expired.ok()) return expired.error();
+    for (auto seq : expired.value())
+        if (auto s = tx.value()->eraseTranscript(seq); !s.ok()) return s.error();
+    if (auto c = tx.value()->commit(); !c.ok()) return c.error();
+    return static_cast<int>(expired.value().size());
+}
+
+}  // namespace mg::ws

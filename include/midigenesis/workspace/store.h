@@ -169,6 +169,30 @@ struct ResultLink {
     std::optional<RevisionId> revision;
 };
 
+// ---------------- MG-491 encrypted transcript records (migration 0004) ----------------
+
+struct TranscriptSettingsRecord {
+    bool enabled = false;
+    int retentionDays = 1;  // 1..365
+    UtcTime updatedAt;
+};
+
+// Metadata of one stored transcript (never the text).
+struct TranscriptInfo {
+    std::int64_t seq = 0;  // assigned by the store
+    std::int64_t auditSeq = 0;
+    std::string scheme;
+    std::int64_t cipherBytes = 0;
+    std::int64_t plaintextBytes = 0;
+    std::string cipherSha256;
+    UtcTime createdAt, expiresAt;
+};
+
+struct ProviderTranscriptRecord {
+    TranscriptInfo info;
+    std::string ciphertext;  // protected bytes only
+};
+
 class StoreReader {
 public:
     virtual ~StoreReader() = default;
@@ -194,6 +218,13 @@ public:
     virtual Result<std::vector<ProviderAuditRecord>> providerAuditForSession(std::string_view sessionLabel) = 0;
     virtual Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view resultHash) = 0;
     virtual Result<bool> candidateExists(const CandidateId& id) = 0;
+
+    // MG-491 encrypted transcripts. Lists return metadata only.
+    virtual Result<std::optional<TranscriptSettingsRecord>> transcriptSettings() = 0;
+    virtual Result<std::optional<ProviderTranscriptRecord>> transcript(std::int64_t seq) = 0;
+    virtual Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t auditSeq) = 0;
+    virtual Result<std::vector<TranscriptInfo>> transcriptList() = 0;  // seq order
+    virtual Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) = 0;  // expires_at <= now
 };
 
 class StoreTransaction : public StoreReader {
@@ -212,6 +243,10 @@ public:
     // MG-490. Append returns the assigned sequence; link sets the result columns once (linkedAt = `at`).
     virtual Result<std::int64_t> appendProviderAudit(const ProviderAuditRecord& e) = 0;
     virtual Status linkProviderAudit(std::int64_t seq, const ResultLink& link, UtcTime at) = 0;
+    // MG-491. eraseTranscript overwrites the ciphertext with zeros, then deletes the row.
+    virtual Status putTranscriptSettings(const TranscriptSettingsRecord& s) = 0;
+    virtual Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) = 0;
+    virtual Status eraseTranscript(std::int64_t seq) = 0;
     // Makes every write visible atomically. After a failed commit nothing is visible. Errors: ws.store.*.
     virtual Status commit() = 0;
 };

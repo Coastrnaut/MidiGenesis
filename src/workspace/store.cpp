@@ -81,6 +81,9 @@ struct MemoryWorkspaceStore::State {
     std::vector<ProviderAttemptRecord> attempts;  // MG-485, creation order
     std::vector<ProviderAuditRecord> audit;       // MG-490, sequence order
     std::int64_t lastAuditSeq = 0;
+    std::optional<TranscriptSettingsRecord> transcriptSettings;  // MG-491
+    std::vector<ProviderTranscriptRecord> transcripts;
+    std::int64_t lastTranscriptSeq = 0;
 };
 
 namespace {
@@ -231,6 +234,28 @@ std::optional<ProviderAuditRecord> findAudit(const State& s, std::int64_t seq) {
     return std::nullopt;
 }
 
+std::optional<ProviderTranscriptRecord> findTranscript(const State& s, std::int64_t seq) {
+    for (const auto& t : s.transcripts)
+        if (t.info.seq == seq) return t;
+    return std::nullopt;
+}
+std::optional<TranscriptInfo> findTranscriptForAudit(const State& s, std::int64_t auditSeq) {
+    for (const auto& t : s.transcripts)
+        if (t.info.auditSeq == auditSeq) return t.info;
+    return std::nullopt;
+}
+std::vector<TranscriptInfo> transcriptInfos(const State& s) {
+    std::vector<TranscriptInfo> out;
+    for (const auto& t : s.transcripts) out.push_back(t.info);
+    return out;
+}
+std::vector<std::int64_t> expiredSeqs(const State& s, UtcTime now) {
+    std::vector<std::int64_t> out;
+    for (const auto& t : s.transcripts)
+        if (t.info.expiresAt <= now) out.push_back(t.info.seq);
+    return out;
+}
+
 #define MG_MEMORY_PROVIDER_READ_METHODS                                                                                \
     Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) override { return findBudget(st(), id); } \
     Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view label) override {                       \
@@ -256,7 +281,12 @@ std::optional<ProviderAuditRecord> findAudit(const State& s, std::int64_t seq) {
     Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view hash) override {                  \
         return auditWhere(st(), [&](const ProviderAuditRecord& e) { return e.resultHash && *e.resultHash == hash; });  \
     }                                                                                                                  \
-    Result<bool> candidateExists(const CandidateId&) override { return false; } /* candidates arrive with MG-363 */
+    Result<bool> candidateExists(const CandidateId&) override { return false; } /* candidates arrive with MG-363 */ \
+    Result<std::optional<TranscriptSettingsRecord>> transcriptSettings() override { return st().transcriptSettings; } \
+    Result<std::optional<ProviderTranscriptRecord>> transcript(std::int64_t seq) override { return findTranscript(st(), seq); } \
+    Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t a) override { return findTranscriptForAudit(st(), a); } \
+    Result<std::vector<TranscriptInfo>> transcriptList() override { return transcriptInfos(st()); }                  \
+    Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) override { return expiredSeqs(st(), now); }
 
 class MemoryReader final : public StoreReader {
 public:
@@ -398,6 +428,35 @@ public:
                 return okStatus();
             }
         return fail("ws.store.constraint", "unknown audit row");
+    }
+    Status putTranscriptSettings(const TranscriptSettingsRecord& t) override {
+        if (done_) return closed();
+        if (t.retentionDays < 1 || t.retentionDays > 365) return fail("ws.store.constraint", "retention must be 1..365 days");
+        s_.transcriptSettings = t;
+        return okStatus();
+    }
+    Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) override {
+        if (done_) return closed().error();
+        if (!findAudit(s_, t.info.auditSeq)) return fail("ws.store.constraint", "transcript references a missing audit row").error();
+        if (findTranscriptForAudit(s_, t.info.auditSeq)) return fail("ws.store.constraint", "audit row already has a transcript").error();
+        if (t.ciphertext.empty() || t.ciphertext.size() > 2097152 || !(t.info.expiresAt > t.info.createdAt) ||
+            (t.info.scheme != "dpapi-user-v1" && t.info.scheme != "test-only-v1"))
+            return fail("ws.store.constraint", "transcript out of bounds").error();
+        ProviderTranscriptRecord row = t;
+        row.info.seq = ++s_.lastTranscriptSeq;
+        row.info.cipherBytes = static_cast<std::int64_t>(row.ciphertext.size());
+        s_.transcripts.push_back(std::move(row));
+        return s_.lastTranscriptSeq;
+    }
+    Status eraseTranscript(std::int64_t seq) override {
+        if (done_) return closed();
+        for (auto it = s_.transcripts.begin(); it != s_.transcripts.end(); ++it)
+            if (it->info.seq == seq) {
+                std::fill(it->ciphertext.begin(), it->ciphertext.end(), '\0');
+                s_.transcripts.erase(it);
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown transcript");
     }
     Status commit() override {
         if (done_) return closed();

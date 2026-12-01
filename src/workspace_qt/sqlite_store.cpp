@@ -561,6 +561,70 @@ Result<bool> readCandidateExists(const Impl& impl, const CandidateId& id) {
     return q.value().next();
 }
 
+// ---------------- MG-491 encrypted transcripts ----------------
+
+Result<TranscriptInfo> transcriptInfoFromRow(const QSqlQuery& r) {
+    TranscriptInfo i;
+    i.seq = r.value(0).toLongLong();
+    i.auditSeq = r.value(1).toLongLong();
+    i.scheme = str(r.value(2));
+    i.cipherBytes = r.value(3).toLongLong();
+    i.plaintextBytes = r.value(4).toLongLong();
+    i.cipherSha256 = str(r.value(5));
+    auto c = timeOf(r.value(6));
+    auto e = timeOf(r.value(7));
+    if (!c.ok()) return c.error();
+    if (!e.ok()) return e.error();
+    i.createdAt = c.value();
+    i.expiresAt = e.value();
+    return i;
+}
+Result<std::vector<TranscriptInfo>> transcriptInfosOf(Result<QSqlQuery> q) {
+    if (!q.ok()) return q.error();
+    std::vector<TranscriptInfo> out;
+    while (q.value().next()) {
+        auto i = transcriptInfoFromRow(q.value());
+        if (!i.ok()) return i.error();
+        out.push_back(std::move(i.value()));
+    }
+    return out;
+}
+Result<std::optional<TranscriptSettingsRecord>> readTranscriptSettings(const Impl& impl) {
+    auto q = runSql(impl, "SELECT enabled, retention_days, updated_at FROM transcript_settings WHERE singleton = 1");
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<TranscriptSettingsRecord>{};
+    auto t = timeOf(q.value().value(2));
+    if (!t.ok()) return t.error();
+    return std::optional<TranscriptSettingsRecord>(
+        TranscriptSettingsRecord{q.value().value(0).toLongLong() != 0, q.value().value(1).toInt(), t.value()});
+}
+Result<std::optional<ProviderTranscriptRecord>> readTranscript(const Impl& impl, std::int64_t seq) {
+    auto q = runSql(impl, "SELECT seq, audit_seq, scheme, length(ciphertext), plaintext_bytes, ciphertext_sha256, created_at, expires_at, ciphertext FROM provider_transcripts WHERE seq = ?", {integer(seq)});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<ProviderTranscriptRecord>{};
+    auto info = transcriptInfoFromRow(q.value());
+    if (!info.ok()) return info.error();
+    const QByteArray data = q.value().value(8).toByteArray();
+    return std::optional<ProviderTranscriptRecord>(
+        ProviderTranscriptRecord{info.value(), std::string(data.constData(), static_cast<std::size_t>(data.size()))});
+}
+Result<std::optional<TranscriptInfo>> readTranscriptForAudit(const Impl& impl, std::int64_t auditSeq) {
+    auto all = transcriptInfosOf(runSql(impl, "SELECT seq, audit_seq, scheme, length(ciphertext), plaintext_bytes, ciphertext_sha256, created_at, expires_at FROM provider_transcripts WHERE audit_seq = ?", {integer(auditSeq)}));
+    if (!all.ok()) return all.error();
+    if (all.value().empty()) return std::optional<TranscriptInfo>{};
+    return std::optional<TranscriptInfo>(all.value().front());
+}
+Result<std::vector<TranscriptInfo>> readTranscriptList(const Impl& impl) {
+    return transcriptInfosOf(runSql(impl, "SELECT seq, audit_seq, scheme, length(ciphertext), plaintext_bytes, ciphertext_sha256, created_at, expires_at FROM provider_transcripts ORDER BY seq"));
+}
+Result<std::vector<std::int64_t>> readExpiredTranscripts(const Impl& impl, UtcTime now) {
+    auto q = runSql(impl, "SELECT seq FROM provider_transcripts WHERE expires_at <= ? ORDER BY seq", {timeText(now)});
+    if (!q.ok()) return q.error();
+    std::vector<std::int64_t> out;
+    while (q.value().next()) out.push_back(q.value().value(0).toLongLong());
+    return out;
+}
+
 #define MG_SQL_READ_METHODS                                                                                            \
     Result<std::optional<WorkspaceRecord>> workspace() override { return readWorkspace(impl_); }                       \
     Result<std::vector<BranchRecord>> branches() override { return readBranches(impl_); }                              \
@@ -588,7 +652,12 @@ Result<bool> readCandidateExists(const Impl& impl, const CandidateId& id) {
     Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view hash) override {                  \
         return readAuditsForResult(impl_, hash);                                                                       \
     }                                                                                                                  \
-    Result<bool> candidateExists(const CandidateId& id) override { return readCandidateExists(impl_, id); }
+    Result<bool> candidateExists(const CandidateId& id) override { return readCandidateExists(impl_, id); }          \
+    Result<std::optional<TranscriptSettingsRecord>> transcriptSettings() override { return readTranscriptSettings(impl_); } \
+    Result<std::optional<ProviderTranscriptRecord>> transcript(std::int64_t seq) override { return readTranscript(impl_, seq); } \
+    Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t a) override { return readTranscriptForAudit(impl_, a); } \
+    Result<std::vector<TranscriptInfo>> transcriptList() override { return readTranscriptList(impl_); }              \
+    Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) override { return readExpiredTranscripts(impl_, now); }
 
 class SqlReader final : public StoreReader {
 public:
@@ -743,6 +812,33 @@ public:
         if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "audit row missing or already linked");
         return okStatus();
     }
+    Status putTranscriptSettings(const TranscriptSettingsRecord& t) override {
+        if (done_) return closed();
+        return statusOf(runSql(impl_,
+                               "INSERT INTO transcript_settings (singleton, enabled, retention_days, updated_at) VALUES (1, ?, ?, ?) "
+                               "ON CONFLICT (singleton) DO UPDATE SET enabled = excluded.enabled, retention_days = excluded.retention_days, "
+                               "updated_at = excluded.updated_at",
+                               {integer(t.enabled ? 1 : 0), integer(t.retentionDays), timeText(t.updatedAt)}));
+    }
+    Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) override {
+        if (done_) return closed().error();
+        auto q = runSql(impl_,
+                        "INSERT INTO provider_transcripts (audit_seq, scheme, ciphertext, ciphertext_sha256, plaintext_bytes, created_at, "
+                        "expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        {integer(t.info.auditSeq), text(t.info.scheme),
+                         QVariant(QByteArray(t.ciphertext.data(), static_cast<qsizetype>(t.ciphertext.size()))), text(t.info.cipherSha256),
+                         integer(t.info.plaintextBytes), timeText(t.info.createdAt), timeText(t.info.expiresAt)});
+        if (!q.ok()) return q.error();
+        return static_cast<std::int64_t>(q.value().lastInsertId().toLongLong());
+    }
+    Status eraseTranscript(std::int64_t seq) override {
+        if (done_) return closed();
+        // Overwrite first (secure_delete then zeroes the freed pages as well), then delete.
+        auto z = runSql(impl_, "UPDATE provider_transcripts SET ciphertext = zeroblob(length(ciphertext)) WHERE seq = ?", {integer(seq)});
+        if (!z.ok()) return z.error();
+        if (z.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown transcript");
+        return statusOf(runSql(impl_, "DELETE FROM provider_transcripts WHERE seq = ?", {integer(seq)}));
+    }
     Status commit() override {
         if (done_) return closed();
         done_ = true;
@@ -882,6 +978,11 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     }
     if (auto s = runPlain(im, QStringLiteral("PRAGMA synchronous = FULL")); !s.ok()) return s.error();
     if (auto s = runPlain(im, QStringLiteral("PRAGMA foreign_keys = ON")); !s.ok()) return s.error();
+    // MG-491: deleted content (e.g. transcript ciphertext) is overwritten with zeros in the database file.
+    if (auto s = runPlain(im, QStringLiteral("PRAGMA secure_delete = ON")); !s.ok()) return s.error();
+    auto secure = pragmaInt(im, "PRAGMA secure_delete");
+    if (!secure.ok()) return secure.error();
+    if (secure.value() != 1) return R::fail("ws.store.pragma", "secure_delete could not be enabled");
     auto jm = pragmaText(im, "PRAGMA journal_mode");
     auto sync = pragmaInt(im, "PRAGMA synchronous");
     auto fk = pragmaInt(im, "PRAGMA foreign_keys");
@@ -931,6 +1032,9 @@ Result<SqliteDiagnostics> SqliteWorkspaceStore::diagnostics() {
     auto fk = pragmaInt(*impl_, "PRAGMA foreign_keys");
     auto app = pragmaInt(*impl_, "PRAGMA application_id");
     auto uv = pragmaInt(*impl_, "PRAGMA user_version");
+    auto sd = pragmaInt(*impl_, "PRAGMA secure_delete");
+    if (!sd.ok()) return sd.error();
+    d.secureDelete = sd.value() == 1;
     for (const Error* e : {v.ok() ? nullptr : &v.error(), jm.ok() ? nullptr : &jm.error(), sync.ok() ? nullptr : &sync.error(),
                            fk.ok() ? nullptr : &fk.error(), app.ok() ? nullptr : &app.error(), uv.ok() ? nullptr : &uv.error()})
         if (e) return *e;

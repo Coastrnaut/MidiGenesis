@@ -185,6 +185,13 @@ mg_apply_flags(provider_audit_core_check)
 add_test(NAME core.provider_audit_standalone COMMAND provider_audit_core_check)
 set_tests_properties(core.provider_audit_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_audit_check: OK")
 
+# MG-491: Qt-free transcript vault check (default off, no plaintext path, expiry, deletion; test-only cipher).
+add_executable(transcript_vault_core_check core_standalone/transcript_vault_check.cpp)
+target_link_libraries(transcript_vault_core_check PRIVATE mg_core)
+mg_apply_flags(transcript_vault_core_check)
+add_test(NAME core.transcript_vault_standalone COMMAND transcript_vault_core_check)
+set_tests_properties(core.transcript_vault_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transcript_vault_check: OK")
+
 # MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
 add_executable(workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
 target_link_libraries(workspace_read_model_core_check PRIVATE mg_core)
@@ -406,6 +413,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
     mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
+    target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
     add_executable(workspace_lock_holder tools/workspace_lock_holder.cpp)
     target_link_libraries(workspace_lock_holder PRIVATE mg_workspace_qt)
