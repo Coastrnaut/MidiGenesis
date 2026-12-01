@@ -10126,7 +10126,8 @@
       "decision": "MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.",
       "informs": [
         "MG-347",
-        "MG-352"
+        "MG-352",
+        "MG-353"
       ]
     },
     {
@@ -10527,6 +10528,31 @@
       "test": "tests/workspace_qt/test_workspace_migration.cpp (failureAtEveryStatementKeepsOriginal)",
       "informs": [
         "MG-352"
+      ]
+    },
+    {
+      "id": "S771",
+      "category": "format-spec",
+      "title": "APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10",
+      "authors": "PKWARE Inc.",
+      "year": "2022",
+      "venue": "PKWARE application note (revised 2022-11-01)",
+      "doi": "none",
+      "url": "https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "Two read-only page fetches on 2026-12-01 (MG-353/MG-354 research); sections 4.3 and 4.4 read.",
+      "method": "Format specification read; reproduced by writing and independently re-reading archives and by crafted malformed archives in the tests.",
+      "locator": "4.3.6 Overall .ZIP file format; 4.3.7 Local file header; 4.3.12 Central directory structure; 4.3.16 End of central directory record; 4.4.2 version made by; 4.4.4 general purpose bit flag (bits 0, 3, 11); 4.4.5 compression method (0 = stored); 4.4.7 CRC-32; 4.4.15 external file attributes; 4.4.17.1 file name",
+      "claim": "A ZIP file is a sequence of local headers with file data followed by a central directory and an end record; flag bit 0 marks encryption, bit 3 a trailing data descriptor and bit 11 UTF-8 names; method 0 stores data uncompressed; CRC-32 covers the uncompressed data; external attributes depend on the host named in 'version made by' (3 = UNIX); stored names are relative, use forward slashes and carry no drive or device letter and no leading slash.",
+      "limitations": "The specification does not prescribe how readers must treat hostile names, symbolic links or decompression ratios; MidiGenesis restricts itself to a strict subset and refuses everything else.",
+      "provenance_license": "PKWARE specification paraphrased; nothing copied.",
+      "decision": "MG-353: .mgarchive is a stored-only ZIP subset (UTF-8 names, no encryption, no data descriptors, no ZIP64) written by own Qt-free code with CRC-32 per entry and SHA-256 per entry in mgarchive.json.",
+      "design_hypothesis": "If the writer emits only the subset and the reader cross-checks every local header against the central directory, any archive MidiGenesis wrote reads back bit-exact and malformed containers are refused before extraction.",
+      "alternatives": "Qt's private zip classes (private API); a vendored compression library (new dependency); a custom binary format (no standard tool could list it).",
+      "test": "tests/core_standalone/workspace_archive_check.cpp; tests/workspace_qt/test_workspace_archive.cpp",
+      "informs": [
+        "MG-353"
       ]
     }
   ],
@@ -12664,6 +12690,12 @@
         "S770",
         "S700",
         "S459"
+      ]
+    },
+    "MG-353": {
+      "sources": [
+        "S771",
+        "S700"
       ]
     }
   },

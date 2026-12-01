@@ -323,7 +323,7 @@ them to be non-empty.
 | S692 | Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2) | official page | 2026-12-01 | MG-533 |
 | S693 | High DPI Desktop Application Development on Windows | official page | 2026-12-01 | MG-534 |
 | S694 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-534 |
-| S700 | VACUUM (SQLite SQL language reference): VACUUM with an INTO clause | official page | 2026-12-01 | MG-347, MG-352 |
+| S700 | VACUUM (SQLite SQL language reference): VACUUM with an INTO clause | official page | 2026-12-01 | MG-347, MG-352, MG-353 |
 | S701 | MoveFileExW function (winbase.h) | official page | 2026-12-01 | MG-347 |
 | S702 | Removing backup snapshots (restic documentation) | official page | 2026-12-01 | MG-348 |
 | S703 | Back up your Mac with Time Machine (Apple Support) | official page | 2026-12-01 | MG-348 |
@@ -340,6 +340,7 @@ them to be non-empty.
 | S724 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-400 |
 | S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
 | S770 | ALTER TABLE | official page | 2026-12-01 | MG-352 |
+| S771 | APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10 | official page | 2026-12-01 | MG-353 |
 
 ## URL equivalences
 

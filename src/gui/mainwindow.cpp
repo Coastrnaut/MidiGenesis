@@ -570,6 +570,17 @@ void MainWindow::buildMenus() {
         if (target.isEmpty()) return;
         QMessageBox::information(this, tr("Restore backup"), restoreBackup(backup, target));
     })->setStatusTip(tr("Check a backup completely and restore it into a new song workspace folder"));
+    // MG-353: one portable file of the whole song (verified; transcripts excluded; never replaces a file).
+    act(file, tr("Export Portable &Archive..."), "actionExportArchive", QKeySequence(), [this] {
+        if (!doc_->attached()) {
+            QMessageBox::information(this, tr("Export portable archive"), tr("Portable archives are made from a song workspace."));
+            return;
+        }
+        const QString target = QFileDialog::getSaveFileName(this, tr("Export portable archive"), QString(),
+                                                            tr("MidiGenesis archive (*.mgarchive)"), nullptr, QFileDialog::DontConfirmOverwrite);
+        if (target.isEmpty()) return;
+        QMessageBox::information(this, tr("Export portable archive"), exportArchive(target));
+    })->setStatusTip(tr("Save the whole song with its history as one verified .mgarchive file"));
     act(file, tr("Backup S&tatus..."), "actionBackupStatus", QKeySequence(), [this] {
         const QString text = doc_->attached() ? doc_->backupStatusText() : tr("Backups are available for song workspaces.");
         QMessageBox::information(this, tr("Backup status"), text);
@@ -1202,6 +1213,17 @@ Status MainWindow::regenerateSelection(std::uint64_t seed) {
         return r ? okStatus() : Status(r.error());
     }, &err);
     return ok ? okStatus() : Status::fail("ui.regen", err.toStdString());
+}
+
+QString MainWindow::exportArchive(const QString& target) {
+    auto r = doc_->exportArchive(target);
+    if (!r.ok())
+        return tr("The archive was not written (%1): %2 The open song is unchanged.")
+            .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
+    return tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts excluded). "
+              "The open song is unchanged.")
+        .arg(static_cast<qulonglong>(r.value().snapshot.snapshot.revisions.size()))
+        .arg(static_cast<qulonglong>(r.value().bytes));
 }
 
 QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {

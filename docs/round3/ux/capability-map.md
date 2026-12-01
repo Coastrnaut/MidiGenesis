@@ -55,6 +55,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionBackupNow` | action | File > Back Up Now | Global | Both | File menu > Back Up Now | 1 | MG-348: verified backup of the song workspace (MG-347 snapshot) |
 | `actionBackupNamed` | action | File > Create Named Backup... | Global | Both | File menu > Create Named Backup | 1 | MG-348: named backups are never removed automatically |
 | `actionRestoreBackup` | action | File > Restore Backup as New Workspace... | Global | Both | File menu > Restore Backup as New Workspace | 2 | MG-349: complete check before opening; restores into a new folder only, the open song is unchanged |
+| `actionExportArchive` | action | File > Export Portable Archive... | Global | Both | File menu > Export Portable Archive | 2 | MG-353: one verified .mgarchive of the whole song (snapshot, manifest, hashes); transcripts excluded; never replaces a file |
 | `actionBackupStatus` | action | File > Backup Status... | Global | Both | File menu > Backup Status; backup status label tooltip | 1 | MG-348: last success, sticky failure, next scheduled backup, space |
 | `backupStatusLabel` | control | Status bar (backup status) | Global | Both | Always visible with a song workspace; Tab focus reads "Backup status: ..." | 0 | MG-348: backup ok / backup failed / no backup yet |
 | `exportAssistantDialog` | control | Guided export dialog | Global | Both | File menu > Guided export | 1 | MG-524 choices, destination, file plan |

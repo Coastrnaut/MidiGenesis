@@ -28,6 +28,7 @@
         "action:actionBackupNow",
         "action:actionBackupNamed",
         "action:actionRestoreBackup",
+        "action:actionExportArchive",
         "action:actionBackupStatus",
         "action:actionQuit"
       ]
@@ -236,6 +237,18 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "Check a backup completely and restore it into a new song workspace folder",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionExportArchive",
+      "menu": "menu:File",
+      "text": "Export Portable Archive...",
+      "objectName": "actionExportArchive",
+      "mnemonic": "A",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Save the whole song with its history as one verified .mgarchive file",
       "shows_dock": ""
     },
     {
@@ -1544,6 +1557,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Export portable archive",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Export portable archive",
+      "modal": true,
+      "entries": [
+        "action:actionExportArchive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Export preview as MIDI",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -1811,6 +1838,20 @@
       ],
       "files": [
         "src/gui/transcript_controls.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Export portable archive",
+      "kind": "live",
+      "class": "QMessageBox",
+      "title": "Export portable archive",
+      "modal": true,
+      "entries": [
+        "action:actionExportArchive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
       ],
       "controls": []
     },
@@ -5346,6 +5387,7 @@
       "action:actionBackupNow",
       "action:actionBackupNamed",
       "action:actionRestoreBackup",
+      "action:actionExportArchive",
       "action:actionBackupStatus",
       "action:actionRetrySave",
       "action:actionSaveRecoveryCopy",
@@ -5424,6 +5466,7 @@
       "dialog:PayloadInspectorDialog",
       "dialog:QFileDialog:Export evaluation",
       "dialog:QFileDialog:Export into",
+      "dialog:QFileDialog:Export portable archive",
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
@@ -5444,9 +5487,9 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 58,
+    "actions": 59,
     "docks": 16,
     "controls": 216,
-    "dialogs": 34
+    "dialogs": 36
   }
 }

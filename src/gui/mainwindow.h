@@ -162,6 +162,8 @@ public:
     // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore
     // Backup as New Workspace... after its two folder prompts.
     QString restoreBackup(const QString& backupDir, const QString& target);
+    // MG-353: exports the open song workspace to the new .mgarchive file `target`; one plain sentence (no paths).
+    QString exportArchive(const QString& target);
     bool checkRecovery();
     Status openProject(const QString& path);
     QString statusText() const;

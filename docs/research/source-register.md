@@ -4425,7 +4425,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Copying workspace.sqlite with its -wal/-shm files (rejected: inconsistent, S368); the C online backup API (not reachable through the Qt SQL driver, ADR 0001 decision B); re-serializing rows through the store port (rejected: a second format to keep in sync with migrations).
 - Test: tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)
 - Decision: MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.
-- Informs: MG-347, MG-352
+- Informs: MG-347, MG-352, MG-353
 
 **S701** Microsoft (living document (page dated 2018-12-05)). *MoveFileExW function (winbase.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-347 research)).
 
@@ -4538,6 +4538,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/workspace_qt/test_workspace_migration.cpp (failureAtEveryStatementKeepsOriginal)
 - Decision: MG-352: all pending migrations of one open run in one BEGIN IMMEDIATE transaction together with their schema_migrations records.
 - Informs: MG-352
+
+### Round 3 portable archive sources (MG-353)
+
+**S771** PKWARE Inc. (2022). *APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10*. PKWARE application note (revised 2022-11-01). No DOI; <https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT>. Accessed 2026-12-01; verification: official page (Two read-only page fetches on 2026-12-01 (MG-353/MG-354 research); sections 4.3 and 4.4 read.).
+
+- Claim (4.3.6 Overall .ZIP file format; 4.3.7 Local file header; 4.3.12 Central directory structure; 4.3.16 End of central directory record; 4.4.2 version made by; 4.4.4 general purpose bit flag (bits 0, 3, 11); 4.4.5 compression method (0 = stored); 4.4.7 CRC-32; 4.4.15 external file attributes; 4.4.17.1 file name): A ZIP file is a sequence of local headers with file data followed by a central directory and an end record; flag bit 0 marks encryption, bit 3 a trailing data descriptor and bit 11 UTF-8 names; method 0 stores data uncompressed; CRC-32 covers the uncompressed data; external attributes depend on the host named in 'version made by' (3 = UNIX); stored names are relative, use forward slashes and carry no drive or device letter and no leading slash.
+- Limitations / opposing findings: The specification does not prescribe how readers must treat hostile names, symbolic links or decompression ratios; MidiGenesis restricts itself to a strict subset and refuses everything else.
+- Provenance / licence: PKWARE specification paraphrased; nothing copied.
+- Design hypothesis: If the writer emits only the subset and the reader cross-checks every local header against the central directory, any archive MidiGenesis wrote reads back bit-exact and malformed containers are refused before extraction.
+- Alternatives: Qt's private zip classes (private API); a vendored compression library (new dependency); a custom binary format (no standard tool could list it).
+- Test: tests/core_standalone/workspace_archive_check.cpp; tests/workspace_qt/test_workspace_archive.cpp
+- Decision: MG-353: .mgarchive is a stored-only ZIP subset (UTF-8 names, no encryption, no data descriptors, no ZIP64) written by own Qt-free code with CRC-32 per entry and SHA-256 per entry in mgarchive.json.
+- Informs: MG-353
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -4910,6 +4923,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-533 | S692, S389, S395 |
 | MG-534 | S693, S694, S428, S424 |
 | MG-352 | S770, S700, S459 |
+| MG-353 | S771, S700 |
 
 ## Excluded candidates (not counted)
 
