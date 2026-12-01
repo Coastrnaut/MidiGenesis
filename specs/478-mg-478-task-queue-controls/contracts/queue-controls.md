@@ -12,6 +12,6 @@
 - Nothing sends a request, starts a task, changes an assignment or writes a song version.
 
 Panel (`src/gui/queue_controls_panel.h`, `mg::gui::QueueControlsPanel(ws::WorkspaceStore&, SessionService&, ws::SessionId)`):
-object names `queueControlsPanel`, `queueControlsList`, `queueControlsEarlier` (Alt+E), `queueControlsLater` (Alt+L),
+object names `queueControlsPanel`, `queueControlsList`, `queueControlsEarlier` (Ctrl+Up), `queueControlsLater` (Ctrl+Down),
 `queueControlsRetry` (Alt+R), `queueControlsSkip` (Alt+K), `queueControlsAcknowledge`, `queueControlsReason`,
 `queueControlsPreview`, `queueControlsStatus`, `queueControlsRefresh` (Alt+U).

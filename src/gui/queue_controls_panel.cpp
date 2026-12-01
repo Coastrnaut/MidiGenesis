@@ -52,10 +52,10 @@ QueueControlsPanel::QueueControlsPanel(ws::WorkspaceStore& store, orch::SessionS
     form->addRow(acknowledge_);
     root->addLayout(form);
     auto* buttons = new QHBoxLayout();
-    earlier_ = new QPushButton(tr("Move earlier (Alt+E)"), this);
+    earlier_ = new QPushButton(tr("Move earlier (Ctrl+Up)"), this);
     earlier_->setObjectName("queueControlsEarlier");
     earlier_->setAccessibleName(tr("Move the selected task earlier"));
-    later_ = new QPushButton(tr("Move later (Alt+L)"), this);
+    later_ = new QPushButton(tr("Move later (Ctrl+Down)"), this);
     later_->setObjectName("queueControlsLater");
     later_->setAccessibleName(tr("Move the selected task later"));
     retry_ = new QPushButton(tr("Retry (Alt+R)"), this);
@@ -82,8 +82,8 @@ QueueControlsPanel::QueueControlsPanel(ws::WorkspaceStore& store, orch::SessionS
     status_->setWordWrap(true);
     root->addWidget(status_);
 
-    const std::pair<QPushButton*, QKeySequence> keys[] = {{earlier_, QKeySequence(Qt::ALT | Qt::Key_E)},
-                                                          {later_, QKeySequence(Qt::ALT | Qt::Key_L)},
+    const std::pair<QPushButton*, QKeySequence> keys[] = {{earlier_, QKeySequence(Qt::CTRL | Qt::Key_Up)},
+                                                          {later_, QKeySequence(Qt::CTRL | Qt::Key_Down)},
                                                           {retry_, QKeySequence(Qt::ALT | Qt::Key_R)},
                                                           {skip_, QKeySequence(Qt::ALT | Qt::Key_K)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};

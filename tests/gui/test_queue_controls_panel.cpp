@@ -1,5 +1,5 @@
 // MG-478 task queue controls panel (offscreen): spoken names; rows read as text (position, task, state in words, what
-// it waits for); Move earlier with Alt+E reorders durably (a new panel over the same store shows the order); Skip of a
+// it waits for); Move earlier with Ctrl+Up reorders durably (a new panel over the same store shows the order); Skip of a
 // hard prerequisite is refused with the dependents named in the preview; Skip of the review with Alt+K is stored;
 // retrying an uncertain task needs the acknowledgement check box; a stale panel is refused and re-reads.
 #include <QApplication>
@@ -42,11 +42,11 @@ private slots:
         QVERIFY(panel.rowTexts().front().startsWith("1. form@song"));
         QVERIFY(panel.rowTexts().front().contains("queued"));
 
-        // Move bass@s03 earlier with Alt+E.
+        // Move bass@s03 earlier with Ctrl+Up.
         QVERIFY(panel.selectTask("bass@s03"));
         auto* list = panel.findChild<QTreeWidget*>("queueControlsList");
         list->setFocus();
-        QTest::keyClick(list, Qt::Key_E, Qt::AltModifier);
+        QTest::keyClick(list, Qt::Key_Up, Qt::ControlModifier);
         QVERIFY2(panel.statusText().contains("Moved"), qPrintable(panel.statusText()));
         const auto keys = panel.keysInOrder();
         QVERIFY(keys.indexOf("bass@s03") + 1 == keys.indexOf("bass@s02"));

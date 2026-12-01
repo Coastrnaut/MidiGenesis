@@ -661,8 +661,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `queueControlsList` | control | Not yet placed (task queue controls panel, MG-478) | Compose | Both | Compose workspace > Roles > Queue once the studio shell hosts it (MG-392..406) | 2 | MG-478 session tasks in queue order as text rows; not docked yet |
 | `queueControlsReason` | control | Not yet placed (task queue controls panel, MG-478) | Compose | Both | Compose workspace > Roles > Queue once the studio shell hosts it (MG-392..406) | 2 | MG-478 optional reason for skip or retry; not docked yet |
 | `queueControlsAcknowledge` | control | Not yet placed (task queue controls panel, MG-478) | Compose | Both | Compose workspace > Roles > Queue once the studio shell hosts it (MG-392..406) | 2 | MG-478 acknowledge a possible second charge before retrying an uncertain task; not docked yet |
-| `queueControlsEarlier` | control | Not yet placed (task queue controls panel, MG-478) | Compose | Both | Compose workspace > Roles > Queue once the studio shell hosts it (MG-392..406) | 2 | MG-478 move the selected pending task earlier (Alt+E; person only); not docked yet |
-| `queueControlsLater` | control | Not yet placed (task queue controls panel, MG-478) | Compose | Both | Compose workspace > Roles > Queue once the studio shell hosts it (MG-392..406) | 2 | MG-478 move the selected pending task later (Alt+L); not docked yet |
+| `queueControlsEarlier` | control | Not yet placed (task queue controls panel, MG-478) | Compose | Both | Compose workspace > Roles > Queue once the studio shell hosts it (MG-392..406) | 2 | MG-478 move the selected pending task earlier (Ctrl+Up; person only); not docked yet |
+| `queueControlsLater` | control | Not yet placed (task queue controls panel, MG-478) | Compose | Both | Compose workspace > Roles > Queue once the studio shell hosts it (MG-392..406) | 2 | MG-478 move the selected pending task later (Ctrl+Down); not docked yet |
 | `queueControlsRetry` | control | Not yet placed (task queue controls panel, MG-478) | Compose | Both | Compose workspace > Roles > Queue once the studio shell hosts it (MG-392..406) | 2 | MG-478 retry failed, interrupted or acknowledged uncertain task (Alt+R); not docked yet |
 | `queueControlsSkip` | control | Not yet placed (task queue controls panel, MG-478) | Compose | Both | Compose workspace > Roles > Queue once the studio shell hosts it (MG-392..406) | 2 | MG-478 skip a task nothing unfinished depends on (Alt+K); not docked yet |
 | `queueControlsRefresh` | control | Not yet placed (task queue controls panel, MG-478) | Compose | Both | Compose workspace > Roles > Queue once the studio shell hosts it (MG-392..406) | 2 | MG-478 read the queue again (Alt+U); not docked yet |
@@ -919,6 +919,21 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `composerTabs` | control | Studio 2.0 AI composer dock | Compose | Both | View menu > Panels > Composer session; View menu > Composer workbench | 2 | MG-399 tabs Session and Workbench (the existing widgets) |
 | `actionShowNotifications` | action | View > Panels > Notifications (Studio 2.0 shell) | Global | Both | View menu > Panels | 2 | MG-400 |
 | `dockNotifications` | dock | Studio 2.0 shell, bottom (tabbed with Jobs; Compose and History, Professional level) | History | Both | View menu > Panels > Notifications; level switch | 2 | MG-400 hosts `notificationsPanel` |
+| `menuRoles` | control | View > Roles (Studio 2.0 shell) | Global | Both | View menu | 1 | MG-481 submenu opening the Roles dock at one view |
+| `actionShowRoleFilters` | action | View > Roles > Filters (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at filters |
+| `actionShowRoleQueue` | action | View > Roles > Queue (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at queue |
+| `actionShowRoleSettings` | action | View > Roles > Role settings (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at role settings |
+| `actionShowReviewCoverage` | action | View > Roles > Review coverage (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at review coverage |
+| `actionShowRoleFindings` | action | View > Roles > Findings (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at findings |
+| `actionShowRoleHandoffs` | action | View > Roles > Hand-offs (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at hand-offs |
+| `actionShowRoleConflicts` | action | View > Roles > Conflicts (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at conflicts |
+| `actionShowRoleResults` | action | View > Roles > Results (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at results |
+| `actionShowStageHistory` | action | View > Roles > Stage history (Studio 2.0 shell) | Global | Both | View menu > Roles | 2 | MG-481 opens the Roles dock at stage history |
+| `dockRoles` | dock | Studio 2.0 shell, right (tabbed with Chords; Compose, Professional level) | Compose | Both | View menu > Roles; level switch | 2 | MG-481 hosts `roleViewsHost` |
+| `roleViewsHost` | control | Studio 2.0 shell, Roles dock | Compose | Both | View menu > Roles | 2 | MG-481 role views of the open song workspace (MG-472..480 panels as tabs) |
+| `roleViewsSession` | control | Studio 2.0 shell, Roles dock | Compose | Both | View menu > Roles | 2 | MG-481 session whose role work is shown |
+| `roleViewsTabs` | control | Studio 2.0 shell, Roles dock | Compose | Both | View menu > Roles | 2 | MG-481 role views as tabs |
+| `roleViewsStatus` | control | Studio 2.0 shell, Roles dock | Compose | Both | View menu > Roles | 2 | MG-481 status in words |
 | `notificationsPanel` | control | Studio 2.0 Notifications dock | History | Both | View menu > Panels > Notifications | 2 | History, details and job counts |
 | `jobSummary` | control | Studio 2.0 Notifications dock | History | Both | View menu > Panels > Notifications | 2 | Actual job counts; no percentage or estimate |
 | `notificationsOpenJobs` | control | Studio 2.0 Notifications dock | History | Both | View menu > Panels > Notifications | 2 | Opens the Jobs panel |

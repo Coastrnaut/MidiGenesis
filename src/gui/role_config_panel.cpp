@@ -74,7 +74,7 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
     tokens_->setAccessibleName(tr("Output tokens per request, 0 for the role default"));
     tokens_->setRange(0, orch::kMaxRoleOutputTokens);
     tokens_->setSpecialValueText(tr("role default"));
-    form->addRow(tr("Output &tokens"), tokens_);
+    form->addRow(tr("Output to&kens"), tokens_);
     tools_ = new QCheckBox(tr("Offer the role's curated musical tools (propose only)"), this);
     tools_->setObjectName("roleConfigTools");
     tools_->setAccessibleName(tools_->text());
@@ -86,7 +86,7 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
     session_ = new QComboBox(this);
     session_->setObjectName("roleConfigSession");
     session_->setAccessibleName(tr("Session whose unfinished tasks of this role would be reassigned"));
-    form->addRow(tr("S&ession"), session_);
+    form->addRow(tr("Sess&ion"), session_);
     budgetLabel_ = new QLineEdit(this);
     budgetLabel_->setObjectName("roleConfigBudgetLabel");
     budgetLabel_->setAccessibleName(tr("Session budget that provider requests of the applied tasks are charged to"));

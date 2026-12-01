@@ -48,6 +48,7 @@ class SimpleComposePage;
 class GlobalTransportBar;
 class ProjectHeaderBar;
 class ContextInspectorPanel;
+class RoleViewsHost;
 class NotificationHub;
 class NotificationBanner;
 class VelocityLaneWidget;
@@ -169,6 +170,7 @@ private:
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
     ProjectHeaderBar* projectHeader_ = nullptr;   // MG-397
     QPointer<ContextInspectorPanel> inspector_;   // MG-398 (the dock may be destroyed before the shell)
+    QPointer<RoleViewsHost> roleViews_;           // MG-481 Roles dock
     NotificationHub* notifications_ = nullptr;    // MG-400
     NotificationBanner* banner_ = nullptr;        // MG-400
     // MG-395
