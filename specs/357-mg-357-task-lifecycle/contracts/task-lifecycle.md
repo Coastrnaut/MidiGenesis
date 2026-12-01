@@ -41,6 +41,7 @@ Any pair that is not in the table is refused with `orch.task.transition`. This i
 | `orch.task.actor_label` | The actor label is malformed or names an unknown agent role. |
 | `orch.task.reason` | The reason is invalid. |
 | `orch.task.sequence` | The sequence number is 0. |
+| `orch.task.task` | The record has no task id (null). |
 | `orch.task.history` | The transition history is invalid. |
 
 ## Restart rule
