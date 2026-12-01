@@ -2,6 +2,7 @@
   "schema_version": 1,
   "generator": "tests/tools/ux_inventory.cpp + scripts/ux_inventory.py",
   "platform": "offscreen",
+  "qt_version": "6.11.1",
   "dialog_discovery": "menu actions triggered on the offscreen platform",
   "window": {
     "accessibleName": "MidiGenesis Studio",

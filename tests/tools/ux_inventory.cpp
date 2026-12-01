@@ -345,6 +345,7 @@ int main(int argc, char** argv) {
         win["central"] = central;
         root["window"] = win;
         root["platform"] = platform;
+        root["qt_version"] = QString::fromLatin1(qVersion());  // shortcut texts differ between Qt releases
 
         // Menus and actions
         QJsonArray menus, actions;
