@@ -1,0 +1,68 @@
+MGAUDIT1 plain cbc4a96b4cff7903a707571663b12ff07b0776f071874c8d06442657ab3e421c
+{
+  "accepted_score_hash": "73e0feb142884d3154d39679969875695c4324e7ea9bf74fb937edebee3ff68f",
+  "app_version": "provider_smoke",
+  "capabilities": {
+    "max_output_tokens": 2048,
+    "structured_output": true,
+    "system_prompt": true,
+    "tool_use": true
+  },
+  "created_utc": "2026-12-01T16:01:10Z",
+  "format": "midigenesis.session-audit",
+  "nondeterminism": "Model provider output is nondeterministic: sending the same request again can return a different answer. Only replaying the recorded transcript of this session reproduces its results; MidiGenesis's own composition steps are deterministic.",
+  "overflow": 0,
+  "records": [
+    {
+      "failure_code": "",
+      "failure_kind": "",
+      "failure_status": 0,
+      "mock": false,
+      "model": "claude-opus-5-5",
+      "provider": "claude@api.anthropic.com",
+      "provider_kind": "claude",
+      "request_hash": "03e11a1c9f7b8a1592291fc1e6591d7083cf62fc5bd2afd5be6b5309e5dd4f7d",
+      "request_id": "req_011ChbHX8fm59whX5jmudNH1",
+      "response_hash": "9d9923617f8a9017a21ea35830be19e5dcd622eeb18eba5165c4aa2753ccc1e4",
+      "schema_hash": "e184990eebef3f1cfe43458a054415eeaad13ce9f17a453d87f5f7d327028e8b",
+      "seq": 1,
+      "stop_reason": "end_turn",
+      "tools": [],
+      "usage": {
+        "cache_creation": 0,
+        "cache_read": 0,
+        "input": 2729,
+        "output": 458,
+        "reasoning": 0,
+        "reported": true
+      }
+    },
+    {
+      "failure_code": "",
+      "failure_kind": "",
+      "failure_status": 0,
+      "mock": false,
+      "model": "claude-opus-5-5",
+      "provider": "claude@api.anthropic.com",
+      "provider_kind": "claude",
+      "request_hash": "ac8218ca022c52d586ea5165be4b8c8fb14c8534f0226f0d4b8e9a2591037e21",
+      "request_id": "req_011ChbHXZ7RnYktCTreyUCW1",
+      "response_hash": "ae8f26fb3a5b73ea18ccae49954493c6eed39533c909b9d5bd63aa3e0d02d668",
+      "schema_hash": "e184990eebef3f1cfe43458a054415eeaad13ce9f17a453d87f5f7d327028e8b",
+      "seq": 2,
+      "stop_reason": "end_turn",
+      "tools": [],
+      "usage": {
+        "cache_creation": 0,
+        "cache_read": 0,
+        "input": 3258,
+        "output": 394,
+        "reasoning": 0,
+        "reported": true
+      }
+    }
+  ],
+  "session": "mg181-claude-20261201160110",
+  "transcript_included": false,
+  "version": 1
+}

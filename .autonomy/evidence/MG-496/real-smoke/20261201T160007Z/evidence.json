@@ -1,0 +1,409 @@
+{
+    "baseline": {
+        "accepted": false,
+        "arm": "baseline",
+        "bars": 36,
+        "compose_ms": 1,
+        "duration_seconds": 90,
+        "error": "",
+        "form": "a1:a:12,b:b:12,a2:a:12",
+        "key": "C major",
+        "meter": "4/4",
+        "metrics": {
+            "arrangement.instrumentation_coverage": 1,
+            "harmony.scale_alignment": 0.9959535344637745,
+            "longform.energy_arc_fit": 0.04503251451995294,
+            "longform.form_balance": 0.6666666666666667,
+            "melody.motif_recurrence": 0.5263157894736842,
+            "rhythm.meter_coherence": 0.05272727272727273
+        },
+        "midi_bytes": 5084,
+        "midi_file": "uplifting-orchestral-c-major-baseline.mid",
+        "midi_sha256": "0806e8afe0cadb71e7e7d8574644279ef6792e9165cc4c7e3a96d0800e7735a5",
+        "note": "no provider configured; algorithmic planner",
+        "notes": 550,
+        "notes_by_role": {
+            "bass": 72,
+            "lead": 118,
+            "piano": 288,
+            "strings": 72
+        },
+        "plan": {
+            "genre": "classical",
+            "key": {
+                "scale": "major",
+                "tonic": 0
+            },
+            "meter": [
+                4,
+                4
+            ],
+            "mood": "uplifting",
+            "provenance": "algorithmic",
+            "sections": [
+                {
+                    "bars": 12,
+                    "energy": 0.5,
+                    "label": "a1",
+                    "type": "a"
+                },
+                {
+                    "bars": 12,
+                    "energy": 0.65,
+                    "label": "b",
+                    "type": "b"
+                },
+                {
+                    "bars": 12,
+                    "energy": 0.5,
+                    "label": "a2",
+                    "type": "a"
+                }
+            ],
+            "tempo": 96,
+            "themes": [
+                "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 181001)"
+            ],
+            "title": "Untitled",
+            "tracks": [
+                {
+                    "engine": "comp_alberti",
+                    "instrument": "acoustic_piano",
+                    "role": "piano"
+                },
+                {
+                    "engine": "motif_sequence_up",
+                    "instrument": "violin",
+                    "role": "lead"
+                },
+                {
+                    "engine": "pad_voice_led",
+                    "instrument": "strings",
+                    "role": "strings"
+                },
+                {
+                    "engine": "bass_root_fifth",
+                    "instrument": "cello",
+                    "role": "bass"
+                }
+            ]
+        },
+        "plan_sha256": "c8ee891baeb20d503102e5cbda369ac65b46a0c00c7643660d33d660ab3c0faa",
+        "plan_source": "algorithmic",
+        "prompt_adherence": 1,
+        "prompt_hard_violations": false,
+        "prompt_items": [
+            "key requested=C major actual=C major (estimated C major) hard ok",
+            "duration requested=90 s actual=90 s hard ok",
+            "genre requested=classical actual=classical soft ok"
+        ],
+        "structure_adherence": 0.8695652173913043,
+        "structure_hard_violations": 0,
+        "structure_soft_violations": 3,
+        "tempo": 96,
+        "tracks": 4
+    },
+    "brief": "uplifting orchestral cue in C major, 90 seconds",
+    "brief_id": "uplifting-orchestral-c-major",
+    "claude": {
+        "account": "account 1",
+        "approvals": [
+            "Key type (owner, 2026-11-30): \"the keys are compared, they are the same\"",
+            "Request approval (owner, 2026-11-30): \"approved, use opus 5.5\"",
+            "Scope: first key-file account, Claude Opus 5.5, one plan request plus at most one repair turn, 2048 output tokens per turn, one model listing; nothing else to the Claude API host"
+        ],
+        "arm": {
+        },
+        "attempt_failures": [
+        ],
+        "attempts": 0,
+        "audit": {
+            "file": "",
+            "records": 0,
+            "replay_checked": false,
+            "replay_note": "",
+            "replay_reproduced": false,
+            "sha256": "",
+            "transcript_included": false
+        },
+        "blocked_reason": "model listing failed: [network] net.unreachable: offline or unreachable: TLS initialization failed",
+        "budget_summary": "",
+        "cost": "",
+        "effort": "low",
+        "endpoint": "https://api.anthropic.com",
+        "fallback_reason": "",
+        "license": "",
+        "listing": {
+            "attempted": true,
+            "elapsed_ms": 239,
+            "failure": "[network] net.unreachable: offline or unreachable: TLS initialization failed",
+            "has_more": false,
+            "ids": [
+            ],
+            "ok": false,
+            "request_id": "",
+            "status": 0
+        },
+        "max_output_tokens": 2048,
+        "model": "",
+        "network_mode": "remote",
+        "outcome": "not-run",
+        "output_validated": false,
+        "provider": "claude",
+        "repair_needed": false,
+        "requests_sent": {
+            "model_listings": 1,
+            "plan_requests": 0,
+            "scope_refusals": 0
+        },
+        "run": true,
+        "sends": [
+        ],
+        "status": "blocked",
+        "timeout_ms": 300000,
+        "usage_totals": {
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "reasoning_tokens": 0
+        }
+    },
+    "feature": "MG-181",
+    "format_version": 1,
+    "key_material_scan": "clean",
+    "local": {
+        "account": "none (loopback)",
+        "approvals": [
+            "Local model (owner, 2026-11-30): \"the owner chose to run MG-128 with their local model\"",
+            "Model qwen/qwen3.8-27b in LM Studio, loopback only"
+        ],
+        "arm": {
+            "accepted": true,
+            "arm": "local",
+            "bars": 45,
+            "compose_ms": 6,
+            "duration_seconds": 90,
+            "error": "",
+            "form": "intro:intro:8,statement:theme:12,development:development:12,climax:climax:13",
+            "key": "C major",
+            "meter": "4/4",
+            "metrics": {
+                "arrangement.instrumentation_coverage": 1,
+                "harmony.scale_alignment": 1,
+                "longform.energy_arc_fit": 0.9680504178950546,
+                "longform.form_balance": 0.7111111111111111,
+                "melody.motif_recurrence": 0.6293706293706294,
+                "rhythm.meter_coherence": 0.09971098265895954
+            },
+            "midi_bytes": 29866,
+            "midi_file": "uplifting-orchestral-c-major-local.mid",
+            "midi_sha256": "63a11dbc6cca45a7085811fabea128692d0e00a114db7d179a0fb223fb3c1ba9",
+            "note": "structured plan from llm:openai-compatible@127.0.0.1:1234 (nondeterministic) after 1 attempt(s)",
+            "notes": 3460,
+            "notes_by_role": {
+                "arpeggio": 720,
+                "bass": 360,
+                "brass": 226,
+                "chords": 687,
+                "drums": 472,
+                "lead": 147,
+                "pad": 130,
+                "piano": 278,
+                "strings": 116,
+                "winds": 324
+            },
+            "plan": {
+                "genre": "cinematic",
+                "key": {
+                    "scale": "major",
+                    "tonic": 0
+                },
+                "meter": [
+                    4,
+                    4
+                ],
+                "mood": "uplifting, hopeful, bright orchestral",
+                "provenance": "llm:openai-compatible@127.0.0.1:1234 (nondeterministic)",
+                "sections": [
+                    {
+                        "bars": 8,
+                        "energy": 0.35,
+                        "label": "intro",
+                        "type": "intro"
+                    },
+                    {
+                        "bars": 12,
+                        "energy": 0.6,
+                        "label": "statement",
+                        "type": "theme"
+                    },
+                    {
+                        "bars": 12,
+                        "energy": 0.75,
+                        "label": "development",
+                        "type": "development"
+                    },
+                    {
+                        "bars": 13,
+                        "energy": 0.95,
+                        "label": "climax",
+                        "type": "climax"
+                    }
+                ],
+                "tempo": 120,
+                "themes": [
+                    "ascending major motif",
+                    "bright C major horizon",
+                    "orchestral swell"
+                ],
+                "title": "Uplifting C Major Cue",
+                "tracks": [
+                    {
+                        "engine": "drums_half_time",
+                        "role": "drums"
+                    },
+                    {
+                        "engine": "bass_pedal",
+                        "role": "bass"
+                    },
+                    {
+                        "engine": "comp_block",
+                        "role": "piano"
+                    },
+                    {
+                        "engine": "motif_sequence_up",
+                        "role": "lead"
+                    },
+                    {
+                        "engine": "pad_evolving_sparse",
+                        "role": "pad"
+                    },
+                    {
+                        "engine": "vl_register_aware",
+                        "role": "strings"
+                    },
+                    {
+                        "engine": "arp_updown",
+                        "role": "arpeggio"
+                    },
+                    {
+                        "engine": "comp_block",
+                        "role": "brass"
+                    },
+                    {
+                        "engine": "comp_comping",
+                        "role": "chords"
+                    },
+                    {
+                        "engine": "contour_arch",
+                        "role": "winds"
+                    }
+                ]
+            },
+            "plan_sha256": "2b03e81f78635ca616a13b8842b9e48d0ae88b9ca589a7fb59b8076c03065e42",
+            "plan_source": "llm:openai-compatible@127.0.0.1:1234 (nondeterministic)",
+            "prompt_adherence": 0.8,
+            "prompt_hard_violations": false,
+            "prompt_items": [
+                "key requested=C major actual=C major (estimated C major) hard ok",
+                "duration requested=90 s actual=90 s hard ok",
+                "genre requested=classical actual=cinematic soft violated"
+            ],
+            "structure_adherence": 0.9487179487179487,
+            "structure_hard_violations": 0,
+            "structure_soft_violations": 2,
+            "tempo": 120,
+            "tracks": 10
+        },
+        "attempt_failures": [
+        ],
+        "attempts": 1,
+        "audit": {
+            "file": "local-audit.mgaudit",
+            "records": 1,
+            "replay_checked": true,
+            "replay_note": "offline replay of the recorded answers reproduced the MIDI byte-for-byte",
+            "replay_reproduced": true,
+            "sha256": "b4f6af461947a16797b6e4637bf40917e8001f12599977048ec5f53d366090be",
+            "transcript_included": false
+        },
+        "blocked_reason": "",
+        "budget_summary": "",
+        "cost": "price not configured",
+        "effort": "",
+        "endpoint": "http://127.0.0.1:1234/v1",
+        "fallback_reason": "",
+        "license": "apache-2.0 (official Hugging Face model card Qwen/Qwen3.8-27B, as stated by the owner)",
+        "listing": {
+            "attempted": true,
+            "elapsed_ms": 102,
+            "failure": "",
+            "has_more": false,
+            "ids": [
+                "qwen/qwen3.8-27b",
+                "text-embedding-nomic-embed-text-v1.5"
+            ],
+            "ok": true,
+            "request_id": "",
+            "status": 0
+        },
+        "max_output_tokens": 4096,
+        "model": "qwen/qwen3.8-27b",
+        "network_mode": "local",
+        "outcome": "accepted",
+        "output_validated": true,
+        "provider": "local",
+        "repair_needed": false,
+        "requests_sent": {
+            "model_listings": 1,
+            "plan_requests": 1,
+            "scope_refusals": 0
+        },
+        "run": true,
+        "sends": [
+            {
+                "cache_creation_input_tokens": 0,
+                "cache_read_input_tokens": 0,
+                "content_bytes": 1417,
+                "content_sha256": "0f35b87aa4d2e780ce30670483937f85b4c3895a04e93b1d0d7d5a3832cea6a1",
+                "cost": "price not configured",
+                "failure": "",
+                "failure_code": "",
+                "failure_kind": "",
+                "failure_status": 0,
+                "index": 1,
+                "input_tokens": 695,
+                "ok": true,
+                "output_tokens": 1865,
+                "payload_bytes": 4915,
+                "payload_preview_sha256": "53edec635baac717576cf42b31aa8c69bdeadf53b968e11a828e278f5efab71f",
+                "reasoning_tokens": 1283,
+                "reasoning_tokens_reported": true,
+                "redactions": 0,
+                "request_id": "chatcmpl-ncwea8hk28scx69bqmsl9",
+                "response_model": "qwen/qwen3.8-27b",
+                "response_model_approved": true,
+                "stop_reason": "end_turn",
+                "stop_reason_raw": "stop",
+                "usage_reported": true,
+                "wall_ms": 29663
+            }
+        ],
+        "status": "completed",
+        "timeout_ms": 900000,
+        "usage_totals": {
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "input_tokens": 695,
+            "output_tokens": 1865,
+            "reasoning_tokens": 1283
+        }
+    },
+    "parsed_constraints": "genre=classical; key=C major; duration_s=90; mood=uplifting",
+    "prompt_text_stored": false,
+    "reasoning_text_stored": false,
+    "revision": "f021e8c71a452785142442b34bcb481595945831",
+    "seed": "181001",
+    "timestamp_utc": "2026-12-01T16:00:07Z"
+}

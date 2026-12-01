@@ -1,0 +1,75 @@
+{
+  "genre": "cinematic",
+  "key": {
+    "scale": "major",
+    "tonic": 0
+  },
+  "meter": [
+    4,
+    4
+  ],
+  "mood": "uplifting, hopeful, triumphant",
+  "provenance": "llm:claude@api.anthropic.com (nondeterministic)",
+  "sections": [
+    {
+      "bars": 8,
+      "energy": 0.3,
+      "label": "Opening",
+      "type": "intro"
+    },
+    {
+      "bars": 12,
+      "energy": 0.55,
+      "label": "Theme",
+      "type": "verse"
+    },
+    {
+      "bars": 12,
+      "energy": 0.9,
+      "label": "Triumph",
+      "type": "climax"
+    },
+    {
+      "bars": 4,
+      "energy": 0.4,
+      "label": "Resolve",
+      "type": "outro"
+    }
+  ],
+  "tempo": 96.0,
+  "themes": [
+    "rising horizon",
+    "new beginnings"
+  ],
+  "title": "Morning Over the Ridge",
+  "tracks": [
+    {
+      "engine": "vl_contrary_outer",
+      "role": "strings"
+    },
+    {
+      "engine": "contour_arch",
+      "role": "lead"
+    },
+    {
+      "engine": "ii_brass_call_response",
+      "role": "brass"
+    },
+    {
+      "engine": "ii_wind_breath",
+      "role": "winds"
+    },
+    {
+      "engine": "bass_root_fifth",
+      "role": "bass"
+    },
+    {
+      "engine": "arp_updown",
+      "role": "arpeggio"
+    },
+    {
+      "engine": "drums_ambient_pulse",
+      "role": "drums"
+    }
+  ]
+}
