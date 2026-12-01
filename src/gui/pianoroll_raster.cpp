@@ -189,6 +189,53 @@ void LayeredRollWidget::setLayerModel(const TrackLayerModel& model) {
     update();
 }
 
+// MG-428 playhead -------------------------------------------------------------------------------------------------------
+
+void LayeredRollWidget::setPlayhead(const PlayheadView& p) {
+    const bool changed = !(p == playhead_);
+    playhead_ = p;
+    Viewport v = vp_;
+    if (follow_.onUpdate(v, playhead_, gesture_.pressed())) setViewport(v);  // view state only
+    if (changed) updateAccessibleText();
+}
+
+QString LayeredRollWidget::playheadText() const {
+    static const mg::TimeMap defaultMap(480);
+    return QString::fromStdString(mg::roll::playheadText(playhead_, timeMap_ ? *timeMap_ : defaultMap));
+}
+
+void LayeredRollWidget::setPlaybackStatus(const QString& text) {
+    playbackStatus_ = text;
+    statusText_ = text;
+    updateAccessibleText();
+}
+
+void LayeredRollWidget::manualHorizontalNavigation() {
+    const bool wasSuspended = follow_.suspended();
+    follow_.onManualHorizontalNavigation(playhead_.playing);
+    if (follow_.suspended() != wasSuspended) {
+        statusText_ = QString::fromStdString(follow_.text());
+        updateAccessibleText();
+    }
+}
+
+void LayeredRollWidget::requestSeek(Tick tick) {
+    follow_.onSeek();
+    emit seekRequested(std::clamp<Tick>(tick, 0, kMaxTick));
+}
+
+void LayeredRollWidget::mouseDoubleClickEvent(QMouseEvent* e) {
+    if (e->button() == Qt::LeftButton && e->modifiers().testFlag(Qt::ShiftModifier)) {
+        const QPoint at = floorPoint(e->position());
+        Tick t = std::max<Tick>(0, vp_.firstTickAtX(at.x()));  // the first tick of the clicked pixel
+        if (snap_.enabled && timeMap_) t = snapTick(t, snap_.division, *timeMap_);
+        requestSeek(t);
+        e->accept();
+        return;
+    }
+    QWidget::mouseDoubleClickEvent(e);
+}
+
 // MG-427 proposal preview --------------------------------------------------------------------------------------------
 
 bool LayeredRollWidget::setProposalPreview(const ProposalDiff& diff, const QStringList& lines) {
@@ -422,6 +469,8 @@ DrawList LayeredRollWidget::currentDrawList() const {
     if (guides_.any() && song_) dl = withGuides(dl, guideLayer(harmonyRegions(*song_), guides_, vp_, theme_));
     // MG-427: read-only proposal overlay above the notes (Overlay/Label layers; never hit targets).
     if (proposal_) appendProposalOverlay(dl, *proposal_, order_, vp_, theme_);
+    // MG-428: loop band (grid layer) and playhead line (overlay layer); display only.
+    appendPlayheadOverlay(dl, playhead_, vp_, theme_);
     return dl;
 }
 
@@ -471,6 +520,10 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
     d += QLatin1Char(' ') + guideText();  // MG-425
+    // MG-428: playhead, follow state and transport refusals.
+    if (playhead_.visible || playhead_.stale) d += QLatin1Char(' ') + playheadText() + QLatin1Char('.');
+    d += QLatin1Char(' ') + QString::fromStdString(follow_.text()) + QLatin1Char('.');
+    if (!playbackStatus_.isEmpty()) d += QLatin1Char(' ') + playbackStatus_;
     // MG-427: proposal preview summary and change lines (or the stale notice).
     if (proposal_) {
         d += QLatin1Char(' ') + QString::fromStdString(proposalSummary(*proposal_)) + QStringLiteral(" (preview only). ");
@@ -773,9 +826,15 @@ void LayeredRollWidget::adoptSelection(const std::vector<StableId>& ids) {
 
 QString LayeredRollWidget::zoomText() const { return QString::fromStdString(zoomDescription(vp_)); }
 
-void LayeredRollWidget::zoomTime(int steps, std::int64_t anchorX) { setViewport(zoomHorizontal(vp_, steps, anchorX)); }
+void LayeredRollWidget::zoomTime(int steps, std::int64_t anchorX) {
+    manualHorizontalNavigation();  // MG-428
+    setViewport(zoomHorizontal(vp_, steps, anchorX));
+}
 void LayeredRollWidget::zoomRows(int steps, std::int64_t anchorY) { setViewport(zoomVertical(vp_, steps, anchorY)); }
-void LayeredRollWidget::panView(std::int64_t dx, std::int64_t dy) { setViewport(panBy(vp_, dx, dy)); }
+void LayeredRollWidget::panView(std::int64_t dx, std::int64_t dy) {
+    if (dx != 0) manualHorizontalNavigation();  // MG-428: vertical-only panning keeps follow
+    setViewport(panBy(vp_, dx, dy));
+}
 
 bool LayeredRollWidget::keyboardAnchor(std::int64_t& x, std::int64_t& y) const {
     const QPoint p = floorPoint(QPointF(mapFromGlobal(QCursor::pos())));
@@ -790,6 +849,7 @@ bool LayeredRollWidget::keyboardAnchor(std::int64_t& x, std::int64_t& y) const {
 }
 
 void LayeredRollWidget::fitSelection() {
+    manualHorizontalNavigation();  // MG-428
     if (!scene_) return;
     const NoteBounds b = noteBounds(*scene_, gesture_.selectedIds());
     if (b.empty) return fitSong();
@@ -797,6 +857,7 @@ void LayeredRollWidget::fitSelection() {
 }
 
 void LayeredRollWidget::fitSong() {
+    manualHorizontalNavigation();  // MG-428
     if (!scene_) return;
     const NoteBounds b = songBounds(*scene_);
     if (b.empty) {
@@ -811,7 +872,10 @@ void LayeredRollWidget::wheelEvent(QWheelEvent* e) {
     const Qt::KeyboardModifiers m = e->modifiers();
     const Viewport next = wheel_.apply(vp_, e->angleDelta().x(), e->angleDelta().y(), m.testFlag(Qt::ControlModifier),
                                        m.testFlag(Qt::ShiftModifier), m.testFlag(Qt::AltModifier), a.x(), a.y());
-    if (!(next == vp_)) setViewport(next);
+    if (!(next == vp_)) {
+        if (next.scrollX != vp_.scrollX || !(next.zoom == vp_.zoom)) manualHorizontalNavigation();  // MG-428
+        setViewport(next);
+    }
     e->accept();
 }
 
@@ -837,6 +901,42 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         }
         if (!ctrl && k == Qt::Key_Z) { fitSelection(); return; }
         if (!ctrl && k == Qt::Key_X) { fitSong(); return; }
+        // MG-428: F follow (resume / off / on), G seek to the note cursor, Ctrl+L loop the selection, Ctrl+Shift+L clear.
+        if (!ctrl && !shift && k == Qt::Key_F) {
+            follow_.pressF();
+            Viewport v = vp_;
+            if (follow_.onUpdate(v, playhead_, gesture_.pressed())) setViewport(v);
+            statusText_ = QString::fromStdString(follow_.text());
+            updateAccessibleText();
+            return;
+        }
+        if (!ctrl && !shift && k == Qt::Key_G) {
+            Tick t = std::max<Tick>(0, vp_.firstTickAtX(0));
+            if (scene_ && gesture_.cursor())
+                if (const NoteItem* n = scene_->findNote(gesture_.cursor())) t = n->start;
+            requestSeek(t);
+            return;
+        }
+        if (ctrl && k == Qt::Key_L) {
+            if (shift) {
+                emit loopClearRequested();
+                return;
+            }
+            TickRange span{kMaxTick, 0};
+            if (scene_)
+                for (StableId id : gesture_.selectedIds())
+                    if (const NoteItem* n = scene_->findNote(id)) {
+                        span.begin = std::min(span.begin, n->start);
+                        span.end = std::max(span.end, n->end());
+                    }
+            if (span.empty()) {
+                statusText_ = tr("Select notes to loop their time span.");
+                updateAccessibleText();
+                return;
+            }
+            emit loopRequested(span);
+            return;
+        }
         // MG-425: K toggles the scale guide, J the chord guide (display only).
         if (!ctrl && !shift && k == Qt::Key_K) {
             setGuideSettings({!guides_.scale, guides_.chord});

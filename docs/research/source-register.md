@@ -3625,6 +3625,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-427: the overlay shows changes over the current song read-only with a textual change list; accept/reject stays with the approval path.
 - Informs: MG-427
 
+**S664** Ableton AG (living document (Live 12 manual, current)). *Live 12 Reference Manual: Arrangement View, 6.2 Navigation and Zooming (Follow), 6.3 Transport and Playback, 6.6 The Arrangement Loop*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-428 research); sections 6.2, 6.3 and 6.6 read (the same chapter page is registered as S570 for other sections).)
+
+- Claim (Sections 6.2 Navigation and Zooming (Follow), 6.3 Transport and Playback, 6.6 The Arrangement Loop): Follow scrolls the arrangement to keep the song position in view; it pauses when the user edits, scrolls the view horizontally or clicks the ruler, and resumes when playback is stopped or restarted or when the user clicks in the arrangement or scrub area; clicking sets a new play position; a loop brace defines the looped region.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW; continuous versus paged scrolling is not specified in the read text; no usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Suspending follow on manual horizontal navigation and resuming it on an explicit action, a seek or a new playback start avoids fighting the musician while keeping the playhead in view by default.
+- Alternatives: Always follow (fights manual scrolling); timed automatic resume (surprising).
+- Test: core.pianoroll_playhead (follow simulation and resume rules); test_layered_roll_playhead (Shift+wheel suspends, F resumes)
+- Decision: MG-428: follow is on by default and pages the view; manual horizontal scroll, zoom, page or fit while playing suspends it; F, a seek or a playback start resumes it; G and Shift+double-click seek; Ctrl+L loops the selection.
+- Informs: MG-428
+
+**S665** Apple Inc. (2016 (Logic Pro X 10.2.1 help, still published)). *Logic Pro X User Guide: Control how windows change as the playhead moves (Catch, Scroll in Play)*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcp5cbf1727.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-428 research).)
+
+- Claim (Page 'Control how windows change as the playhead moves' (Catch modes; Scroll in Play)): Catch makes a window's visible section follow the playhead during playback; with Catch off the display stays put when the playhead passes the edge; preferences can turn Catch on automatically when playback starts or the playhead is moved; Scroll in Play keeps the playhead centred while the content scrolls.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Older (10.2.1) help page of one commercial DAW; does not state what turns Catch off; no usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Re-arming follow when playback starts or the playhead is moved (seek) matches the common expectation that the view catches up with new playback.
+- Alternatives: Centred continuous scrolling (Scroll in Play) - more repaint and harder reading while editing; not adopted as default.
+- Test: core.pianoroll_playhead (resume on playback start and seek, jump into view)
+- Decision: MG-428: playback start and seek re-arm follow and bring an off-screen playhead into view; paging, not centred continuous scrolling, is the default.
+- Informs: MG-428
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3892,6 +3916,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-336 | S596 |
 | MG-426 | S660, S661 |
 | MG-427 | S662, S663 |
+| MG-428 | S664, S665 |
 
 ## Excluded candidates (not counted)
 

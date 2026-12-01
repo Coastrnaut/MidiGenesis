@@ -22,7 +22,7 @@
 
 ## Requirement Consistency
 
-- [ ] CHK008 - Do the new shortcuts (F, Ctrl+L, Ctrl+Shift+L, Ctrl+Shift+Home, Shift+double-click) avoid the roll's existing bindings? [Consistency, Spec §FR-004..§FR-006]
+- [ ] CHK008 - Do the new shortcuts (F, Ctrl+L, Ctrl+Shift+L, G, Shift+double-click) avoid the roll's existing bindings? [Consistency, Spec §FR-004..§FR-006]
 - [ ] CHK009 - Is the transport (MG-512) named as the single owner of position and loop, consistent with Data ownership? [Consistency, Spec §Data ownership]
 
 ## Acceptance Criteria Quality

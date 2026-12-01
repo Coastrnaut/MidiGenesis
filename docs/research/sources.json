@@ -8473,6 +8473,56 @@
       "informs": [
         "MG-427"
       ]
+    },
+    {
+      "id": "S664",
+      "category": "daw-practice",
+      "title": "Live 12 Reference Manual: Arrangement View, 6.2 Navigation and Zooming (Follow), 6.3 Transport and Playback, 6.6 The Arrangement Loop",
+      "authors": "Ableton AG",
+      "year": "living document (Live 12 manual, current)",
+      "venue": "Ableton Live 12 Reference Manual (official)",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/arrangement-view/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-428 research); sections 6.2, 6.3 and 6.6 read (the same chapter page is registered as S570 for other sections).",
+      "claim": "Follow scrolls the arrangement to keep the song position in view; it pauses when the user edits, scrolls the view horizontally or clicks the ruler, and resumes when playback is stopped or restarted or when the user clicks in the arrangement or scrub area; clicking sets a new play position; a loop brace defines the looped region.",
+      "locator": "Sections 6.2 Navigation and Zooming (Follow), 6.3 Transport and Playback, 6.6 The Arrangement Loop",
+      "method": "Vendor product documentation (behaviour description).",
+      "limitations": "One commercial DAW; continuous versus paged scrolling is not specified in the read text; no usability evidence; no UI copied.",
+      "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+      "design_hypothesis": "Suspending follow on manual horizontal navigation and resuming it on an explicit action, a seek or a new playback start avoids fighting the musician while keeping the playhead in view by default.",
+      "alternatives": "Always follow (fights manual scrolling); timed automatic resume (surprising).",
+      "test": "core.pianoroll_playhead (follow simulation and resume rules); test_layered_roll_playhead (Shift+wheel suspends, F resumes)",
+      "decision": "MG-428: follow is on by default and pages the view; manual horizontal scroll, zoom, page or fit while playing suspends it; F, a seek or a playback start resumes it; G and Shift+double-click seek; Ctrl+L loops the selection.",
+      "informs": [
+        "MG-428"
+      ]
+    },
+    {
+      "id": "S665",
+      "category": "daw-practice",
+      "title": "Logic Pro X User Guide: Control how windows change as the playhead moves (Catch, Scroll in Play)",
+      "authors": "Apple Inc.",
+      "year": "2016 (Logic Pro X 10.2.1 help, still published)",
+      "venue": "Apple Logic Pro User Guide (official help)",
+      "doi": "none",
+      "url": "https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcp5cbf1727.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-428 research).",
+      "claim": "Catch makes a window's visible section follow the playhead during playback; with Catch off the display stays put when the playhead passes the edge; preferences can turn Catch on automatically when playback starts or the playhead is moved; Scroll in Play keeps the playhead centred while the content scrolls.",
+      "locator": "Page 'Control how windows change as the playhead moves' (Catch modes; Scroll in Play)",
+      "method": "Vendor product documentation (behaviour description).",
+      "limitations": "Older (10.2.1) help page of one commercial DAW; does not state what turns Catch off; no usability evidence; no UI copied.",
+      "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+      "design_hypothesis": "Re-arming follow when playback starts or the playhead is moved (seek) matches the common expectation that the view catches up with new playback.",
+      "alternatives": "Centred continuous scrolling (Scroll in Play) - more repaint and harder reading while editing; not adopted as default.",
+      "test": "core.pianoroll_playhead (resume on playback start and seek, jump into view)",
+      "decision": "MG-428: playback start and seek re-arm follow and bring an off-screen playhead into view; paging, not centred continuous scrolling, is the default.",
+      "informs": [
+        "MG-428"
+      ]
     }
   ],
   "feature_map": {
@@ -10278,6 +10328,12 @@
       "sources": [
         "S662",
         "S663"
+      ]
+    },
+    "MG-428": {
+      "sources": [
+        "S664",
+        "S665"
       ]
     }
   },
