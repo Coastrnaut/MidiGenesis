@@ -20,6 +20,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionSave` | File > Save | window | Ctrl+S | Ctrl+S or Alt+F, S |
 | `actionExportBundle` | File > Export bundle... | window | none | Alt+F, B |
 | `actionExportProductionMidi` | File > Export production MIDI... | window | none | Alt+F, M |
+| `actionExportAssistant` | File > Guided export... | window | none | Alt+F, G |
 | `actionQuit` | File > Quit | window | Ctrl+Q | Ctrl+Q or Alt+F, Q |
 | `actionUndo` | Edit > Undo | window | Ctrl+Z | Ctrl+Z or Alt+E, U |
 | `actionRedo` | Edit > Redo | window | Ctrl+Y | Ctrl+Y or Alt+E, R |
@@ -32,6 +33,15 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionKeyboardShortcuts` | Tools > Keyboard shortcuts... | window | none | Alt+T, K |
 | `actionPlay` | Transport > Play/Pause | window | Space | Space or Alt+N, P |
 | `actionStop` | Transport > Stop | window | . | . or Alt+N, S |
+| `actionReturnToStart` | Transport > Return to start | window | Ctrl+Home | Ctrl+Home or Alt+N, T |
+| `actionPreviousBar` | Transport > Previous bar | window | [ | [ or Alt+N, V |
+| `actionNextBar` | Transport > Next bar | window | ] | ] or Alt+N, E |
+| `actionAnnouncePosition` | Transport > Announce position | window | Ctrl+Shift+Space | Ctrl+Shift+Space or Alt+N, O |
+| `actionRecordArm` | Transport > Record arm active track | window | none | Alt+N, A |
+| `actionRecord` | Transport > Record | window | Ctrl+Shift+R | Ctrl+Shift+R or Alt+N, R |
+| `actionPlayExternal` | Transport > Play on external MIDI device | window | none | Alt+N, X |
+| `actionMidiPanic` | Transport > MIDI panic (all notes off) | window | none | Alt+N, N |
+| `actionMidiDevices` | Transport > MIDI devices... | window | none | Alt+N, D |
 | `actionThemeLight` | View > Light theme | window | none | Alt+V, L |
 | `actionThemeDark` | View > Dark theme | window | none | Alt+V, D |
 | `actionThemeHighContrast` | View > High contrast | window | none | Alt+V, H |

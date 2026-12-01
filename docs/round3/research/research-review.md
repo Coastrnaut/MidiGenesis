@@ -248,6 +248,16 @@ them to be non-empty.
 | S651 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-377 |
 | S652 | Pro Git, section 10.2 Git Internals - Git Objects | official page | 2026-11-30 | MG-377, MG-381 |
 | S653 | PROV-DM: The PROV Data Model (W3C Recommendation) | official page | 2026-11-30 | MG-378 |
+| S600 | midiInOpen function (mmeapi.h) | official page | 2026-11-30 | MG-521 |
+| S601 | MIM_DATA message (Mmsystem.h) | official page | 2026-11-30 | MG-521, MG-522 |
+| S602 | Windows MIDI Services overview | official page | 2026-11-30 | MG-521, MG-523 |
+| S603 | midiOutShortMsg function (mmeapi.h) | official page | 2026-11-30 | MG-523 |
+| S604 | midiOutReset function (mmeapi.h) | official page | 2026-11-30 | MG-523 |
+| S605 | Live 12 Reference Manual, 10.5.11 Quantizing Notes | official page | 2026-11-30 | MG-522 |
+| S606 | Confirmations (Windows desktop design guidelines) | official page | 2026-11-30 | MG-524 |
+| S607 | Wizards (Windows desktop design guidelines) | official page | 2026-11-30 | MG-524 |
+| S608 | Understanding SC 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-11-30 | MG-525 |
+| S609 | QAccessible Class (Qt 6) | official page | 2026-11-30 | MG-525 |
 | S610 | Live 12 Reference Manual: Editing MIDI, 10.5.4 Moving Notes and 1... | official page | 2026-11-30 | MG-421 |
 | S611 | Logic Pro X User Guide: Move notes in the Piano Roll Editor | official page | 2026-11-30 | MG-421 |
 | S612 | Live 12 Reference Manual: Editing MIDI, 10.5.1 Editing Notes (cop... | official page | 2026-11-30 | MG-422 |
