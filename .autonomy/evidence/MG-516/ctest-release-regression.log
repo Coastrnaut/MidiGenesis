@@ -1,0 +1,145 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/build/windows-msvc
+      Start 450: core.regression_repin_clean
+      Start 268: test_provider_studio
+      Start   4: core.mcp_standalone
+      Start  21: core.orchestration_standalone
+      Start 267: test_provider_panel
+      Start  29: core.cloud_regression
+      Start  30: core.evaluation_standalone
+      Start  34: core.key_accounts
+      Start   1: core.standalone
+      Start  35: core.generator_pipeline
+      Start   2: core.mgl_standalone
+      Start   3: core.provider_routing
+      Start 269: test_streaming_studio
+      Start  41: core.strategy_browser
+      Start  50: core.visual_feed
+      Start 449: core.regression_selftest
+ 1/70 Test #450: core.regression_repin_clean ..........   Passed    0.66 sec
+      Start 453: core.regression_repin_new
+ 2/70 Test  #29: core.cloud_regression ................   Passed    0.40 sec
+ 3/70 Test  #34: core.key_accounts ....................   Passed    0.34 sec
+ 4/70 Test   #1: core.standalone ......................   Passed    0.32 sec
+ 5/70 Test  #30: core.evaluation_standalone ...........   Passed    0.37 sec
+ 6/70 Test  #35: core.generator_pipeline ..............   Passed    0.29 sec
+ 7/70 Test   #3: core.provider_routing ................   Passed    0.23 sec
+ 8/70 Test  #41: core.strategy_browser ................   Passed    0.17 sec
+      Start 257: test_composer_session
+      Start 266: test_provider_entrypoints
+      Start 265: test_mgl_editor
+      Start 241: test_playback_library
+      Start 264: test_key_file_panel
+      Start 106: test_instrument_idioms
+      Start  22: core.composer_workbench_standalone
+ 9/70 Test #106: test_instrument_idioms ...............   Passed    0.21 sec
+      Start 158: test_mgl_editor_support
+10/70 Test  #50: core.visual_feed .....................   Passed    0.44 sec
+11/70 Test   #2: core.mgl_standalone ..................   Passed    0.64 sec
+      Start 448: core.regression_library
+      Start 253: test_studio_prefs
+12/70 Test  #22: core.composer_workbench_standalone ...   Passed    0.25 sec
+      Start  23: core.workspace_identity_standalone
+13/70 Test #158: test_mgl_editor_support ..............   Passed    0.10 sec
+      Start  24: core.workspace_schema_standalone
+14/70 Test  #24: core.workspace_schema_standalone .....   Passed    0.04 sec
+      Start  25: core.workspace_envelope_standalone
+15/70 Test #253: test_studio_prefs ....................   Passed    0.12 sec
+      Start  26: core.workspace_blob_standalone
+16/70 Test  #25: core.workspace_envelope_standalone ...   Passed    0.04 sec
+      Start  86: test_composer_workbench_core
+17/70 Test  #21: core.orchestration_standalone ........   Passed    1.16 sec
+      Start  27: core.transport_standalone
+18/70 Test  #27: core.transport_standalone ............   Passed    0.01 sec
+      Start  28: core.provider_ops
+19/70 Test  #26: core.workspace_blob_standalone .......   Passed    0.07 sec
+      Start 260: test_evaluation
+20/70 Test  #23: core.workspace_identity_standalone ...   Passed    0.19 sec
+21/70 Test  #28: core.provider_ops ....................   Passed    0.06 sec
+      Start 261: test_generator_browser
+      Start 107: test_instrument_source
+22/70 Test #453: core.regression_repin_new ............   Passed    0.70 sec
+23/70 Test  #86: test_composer_workbench_core .........   Passed    0.15 sec
+      Start 255: test_transport_service
+      Start  64: core.tempo_position_standalone
+24/70 Test #107: test_instrument_source ...............   Passed    0.13 sec
+      Start  65: core.instrument_source_standalone
+25/70 Test #255: test_transport_service ...............   Passed    0.13 sec
+      Start 259: test_consent_dialog
+26/70 Test  #64: core.tempo_position_standalone .......   Passed    0.16 sec
+      Start 224: test_transport_state
+27/70 Test  #65: core.instrument_source_standalone ....   Passed    0.07 sec
+      Start 463: core.planner_inline_forms
+28/70 Test #260: test_evaluation ......................   Passed    0.30 sec
+29/70 Test #224: test_transport_state .................   Passed    0.03 sec
+      Start 345: core.metric_baseline
+      Start 219: test_tempo_position
+30/70 Test #259: test_consent_dialog ..................   Passed    0.10 sec
+      Start  66: core.instrument_browser_standalone
+31/70 Test #463: core.planner_inline_forms ............   Passed    0.06 sec
+32/70 Test   #4: core.mcp_standalone ..................   Passed    1.57 sec
+      Start 347: core.metric_catalog_target
+      Start 464: core.quality_probe
+33/70 Test  #66: core.instrument_browser_standalone ...   Passed    0.02 sec
+      Start 455: core.regression_check_missing_pins
+34/70 Test #345: core.metric_baseline .................   Passed    0.05 sec
+      Start 451: core.regression_repin_no_reason
+35/70 Test #464: core.quality_probe ...................   Passed    0.02 sec
+      Start 105: test_instrument_browser
+36/70 Test #219: test_tempo_position ..................   Passed    0.06 sec
+      Start 472: core.fluidsynth_standalone
+37/70 Test #261: test_generator_browser ...............   Passed    0.37 sec
+38/70 Test #105: test_instrument_browser ..............   Passed    0.04 sec
+      Start  67: core.mixer_standalone
+      Start 173: test_mixer
+39/70 Test #455: core.regression_check_missing_pins ...   Passed    0.07 sec
+40/70 Test #451: core.regression_repin_no_reason ......   Passed    0.06 sec
+41/70 Test #347: core.metric_catalog_target ...........   Passed    0.08 sec
+      Start 454: core.regression_repin_exists
+      Start 452: core.regression_repin_empty_reason
+      Start 346: core.metric_freeze_refuses
+42/70 Test #472: core.fluidsynth_standalone ...........   Passed    0.06 sec
+43/70 Test  #67: core.mixer_standalone ................   Passed    0.03 sec
+      Start 204: test_provider_contract
+      Start 205: test_provider_profile
+44/70 Test #173: test_mixer ...........................   Passed    0.09 sec
+45/70 Test #204: test_provider_contract ...............   Passed    0.06 sec
+      Start 244: test_provider_factory
+      Start 245: test_provider_local
+46/70 Test #346: core.metric_freeze_refuses ...........   Passed    0.12 sec
+47/70 Test #454: core.regression_repin_exists .........   Passed    0.13 sec
+48/70 Test #452: core.regression_repin_empty_reason ...   Passed    0.13 sec
+49/70 Test #205: test_provider_profile ................   Passed    0.09 sec
+50/70 Test #241: test_playback_library ................   Passed    1.04 sec
+      Start 246: test_provider_profiles_store
+      Start 247: test_provider_settings
+      Start 248: test_provider_smoke
+51/70 Test #448: core.regression_library ..............   Passed    0.83 sec
+52/70 Test #244: test_provider_factory ................   Passed    0.13 sec
+53/70 Test #257: test_composer_session ................   Passed    1.23 sec
+54/70 Test #449: core.regression_selftest .............   Passed    1.26 sec
+55/70 Test #265: test_mgl_editor ......................   Passed    1.18 sec
+56/70 Test #246: test_provider_profiles_store .........   Passed    0.10 sec
+57/70 Test #264: test_key_file_panel ..................   Passed    1.43 sec
+58/70 Test #247: test_provider_settings ...............   Passed    0.39 sec
+59/70 Test #266: test_provider_entrypoints ............   Passed    1.63 sec
+60/70 Test #269: test_streaming_studio ................   Passed    1.90 sec
+61/70 Test #267: test_provider_panel ..................   Passed    2.23 sec
+62/70 Test #248: test_provider_smoke ..................   Passed    4.46 sec
+63/70 Test #268: test_provider_studio .................   Passed    6.47 sec
+64/70 Test #245: test_provider_local ..................   Passed    5.11 sec
+      Start 270: test_studio
+65/70 Test #270: test_studio ..........................   Passed    2.32 sec
+      Start 263: test_instrument_preview
+66/70 Test #263: test_instrument_preview ..............   Passed    0.49 sec
+      Start 258: test_composer_workbench
+67/70 Test #258: test_composer_workbench ..............   Passed    0.52 sec
+      Start 271: test_track_mixer
+68/70 Test #271: test_track_mixer .....................   Passed    0.43 sec
+      Start 262: test_instrument_browser_panel
+69/70 Test #262: test_instrument_browser_panel ........   Passed    0.23 sec
+      Start  53: core.production_midi
+70/70 Test  #53: core.production_midi .................   Passed    0.06 sec
+
+100% tests passed out of 70
+
+Total Test time (real) =  10.99 sec

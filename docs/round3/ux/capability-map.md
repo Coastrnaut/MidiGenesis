@@ -61,6 +61,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionThemeDark` | action | View > Dark theme | Global | Both | View menu > Theme > Dark; Settings > Appearance | 2 |  |
 | `actionThemeHighContrast` | action | View > High contrast | Global | Both | View menu > Theme > High contrast; Settings > Appearance | 2 |  |
 | `actionThemeLight` | action | View > Light theme | Global | Both | View menu > Theme > Light; Settings > Appearance | 2 | Tokens from MG-312 |
+| `actionTrackMixer` | action | View > Track mixer | Arrange | Both | View menu > Track mixer; Arrange workspace > Mixer | 2 | MG-516 |
 | `actionUndo` | action | Edit > Undo (Ctrl+Z) | History | Both | Edit menu or Ctrl+Z from any workspace; History workspace lists steps | 1 | Shared undo stack across workspaces |
 | `approvedSoundFonts` | control | Instrument preview dock, audio backend group | Global | Professional | Settings > Audio (View menu > Instrument preview > Audio backend) | 3 | MG-514: approved SoundFonts with recorded license and approver |
 | `dockChords` | dock | Right dock 'Chords' | Edit | Professional | Edit workspace > right inspector > Chords; View menu > Chords | 2 |  |
@@ -175,6 +176,10 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `mglSeed` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglStatus` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
 | `mglText` | control | MGL plan dock | Compose | Professional | Compose workspace > Plan > Edit as MGL; View menu > MGL plan | 3 |  |
+| `mixerLegend` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 export meaning of every control |
+| `mixerResetPreview` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 2 | MG-516 resets preview-only values |
+| `mixerStatus` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 status |
+| `mixerTable` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 strips: mute, solo, state, MIDI volume/pan (exported), trim/preview mute (preview only) |
 | `modelManager` | control | Models dock content | Global | Both | Header provider status > Providers and models; View menu > Providers | 2 |  |
 | `networkMode` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `pianoRoll` | control | Central splitter, bottom | Edit | Both | Edit workspace centre (default); AI-first Review opens it read-only | 1 | Becomes the layered multi-track roll in later features |
@@ -257,6 +262,8 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `switchAccount` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioSwitchAccount`; consolidate in the Provider studio (flag for MG-302/303) |
 | `testLlmConnection` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Only explicit user action contacts the local endpoint |
 | `timeline` | control | Central splitter, top | Arrange | Professional | Arrange workspace centre (default); level switch to Professional (Ctrl+Shift+L) | 1 | Arrangement timeline above the piano roll |
+| `trackMixer` | control | Track mixer dock | Arrange | Both | Arrange workspace > Mixer; View menu > Track mixer | 1 | MG-516 panel root |
+| `trackMixerDock` | dock | Track mixer dock (bottom) | Arrange | Both | View menu > Track mixer; Arrange workspace > Mixer | 1 | MG-516 |
 | `trackPanel` | control | Tracks dock content | Edit | Both | Edit workspace left region | 1 |  |
 | `variationBrowser` | control | Variations dock content | Compose | Both | Compose workspace > Alternatives panel | 1 |  |
 | `wbApprove` | control | Composer workbench, Proposals tab | Compose | Both | Compose workspace > Workbench > Proposals | 2 | Compare is read-only until approval; approval is one undo step |

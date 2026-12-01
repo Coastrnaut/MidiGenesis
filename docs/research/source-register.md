@@ -1007,7 +1007,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Living page; only the controller assignments listed were read; no device behaviour is implied.
 - Provenance / licence: MIDI Association page; facts paraphrased, nothing copied or committed.
 - Decision: MG-295 refuses lanes and articulation controllers on 0, 32, 6, 38, 96-101 and 120-127; the cc-basic profile uses undefined controller 20.
-- Informs: MG-295
+- Informs: MG-295, MG-516
 
 
 **S151** MIDI Association (living page). *Summary of MIDI 1.0 Messages*. midi.org. No DOI; <https://midi.org/summary-of-midi-1-0-messages>. Accessed 2026-11-30; verification: official page (https://midi.org/summary-of-midi-1-0-messages).
@@ -1630,6 +1630,17 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Decision: MG-515: the browser lists the 128 GM1 program names with 1-based numbers and families and makes no timbre claim; auditions use the musician's current instrument source (MG-514).
 - Informs: MG-515
 
+**S485** Ableton AG (living document). *Live 12 Reference Manual, chapter 18 Mixing (18.1 The Live Mixer, 18.6 Soloing and Cueing)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/mixing/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-516 research); sections 18.1 and 18.6 were read).
+
+- Claim (Section 18.1 'The Live Mixer' (items 2-5) and section 18.6 'Soloing and Cueing'): Turning off a track's Track Activator mutes its output; the Solo switch solos a track by muting all others, exclusive by default, with Ctrl-click or the Exclusive Solo option allowing several soloed tracks; each track has volume and pan controls; Solo in Place and the Cue mode let a track be previewed without changing what the main output plays, the Track Activator still deciding whether a track is heard at the Main output.
+- Limitations / opposing findings: Vendor manual for one commercial DAW: a convention, not a usability result. Cue mode needs dedicated hardware outputs; MidiGenesis has a single preview output.
+- Provenance / licence: Ableton manual paraphrased; nothing copied.
+- Design hypothesis: Musicians expect mute and solo as monitoring controls where mute wins and several solos may combine, and expect preview-only monitoring adjustments to stay separate from what the main output (here: the song and its export) contains.
+- Alternatives: Exclusive solo by default (deferred to a preference: the existing render rule combines solos); storing preview trims in the song (rejected: monitoring would leak into exports).
+- Test: tests/unit/test_mixer.cpp soloMuteTruthTable, soloRenderEqualsMuteRender, previewMixNeverReachesSongOrExport; tests/gui/test_track_mixer.cpp songValuesAreOneUndoStepEach, previewValuesNeverTouchTheSong.
+- Decision: MG-516: mute/solo are song playback flags with the combining-solo, mute-wins rule shown in words per track; MIDI volume/pan are tick-0 CC7/CC10 song values written to exported MIDI; trim and preview mute are session-only preview values never saved or exported.
+- Informs: MG-516
+
 ### Round 3 human factors and DAW research (MG-304..MG-308) (31)
 
 Round 3 entries carry the extra fields method, alternatives and test; they inform Round 3 features only and are validated per feature by `python -I scripts/round3_research_check.py`.
@@ -2176,6 +2187,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 | MG-513 | S481, S085 |
 | MG-514 | S482, S483 |
 | MG-515 | S484, S151, S482 |
+| MG-516 | S485, S150 |
 
 ## Excluded candidates (not counted)
 

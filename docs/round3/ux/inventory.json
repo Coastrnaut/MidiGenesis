@@ -74,6 +74,7 @@
         "action:actionReducedMotion",
         "action:actionInstrumentPreview",
         "action:actionInstrumentBrowser",
+        "action:actionTrackMixer",
         "action:actionComposerWorkbench",
         "action:actionSaveLayout"
       ]
@@ -341,6 +342,18 @@
       "shows_dock": "dock:instrumentBrowserDock"
     },
     {
+      "id": "action:actionTrackMixer",
+      "menu": "menu:View",
+      "text": "Track mixer",
+      "objectName": "actionTrackMixer",
+      "mnemonic": "",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:trackMixerDock"
+    },
+    {
       "id": "action:actionComposerWorkbench",
       "menu": "menu:View",
       "text": "Composer workbench",
@@ -422,7 +435,8 @@
         "dock:dockJobs",
         "dock:dockVariations",
         "dock:instrumentBrowserDock",
-        "dock:instrumentPreviewDock"
+        "dock:instrumentPreviewDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": false,
@@ -445,7 +459,8 @@
         "dock:dockJobs",
         "dock:dockQuality",
         "dock:instrumentBrowserDock",
-        "dock:instrumentPreviewDock"
+        "dock:instrumentPreviewDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": false,
@@ -528,7 +543,8 @@
         "dock:dockQuality",
         "dock:dockVariations",
         "dock:instrumentBrowserDock",
-        "dock:instrumentPreviewDock"
+        "dock:instrumentPreviewDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": false,
@@ -713,7 +729,8 @@
         "dock:dockJobs",
         "dock:dockQuality",
         "dock:dockVariations",
-        "dock:instrumentBrowserDock"
+        "dock:instrumentBrowserDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": false,
@@ -751,7 +768,8 @@
         "dock:dockJobs",
         "dock:dockQuality",
         "dock:dockVariations",
-        "dock:instrumentPreviewDock"
+        "dock:instrumentPreviewDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": false,
@@ -772,6 +790,31 @@
       ]
     },
     {
+      "id": "dock:trackMixerDock",
+      "title": "Track mixer",
+      "objectName": "trackMixerDock",
+      "area": "bottom",
+      "tab_group": [
+        "dock:dockEvaluation",
+        "dock:dockJobs",
+        "dock:dockQuality",
+        "dock:dockVariations",
+        "dock:instrumentBrowserDock",
+        "dock:instrumentPreviewDock"
+      ],
+      "visible": true,
+      "raised": false,
+      "panel_type": "mg::gui::TrackMixerPanel",
+      "accessible_name": "Track mixer",
+      "closable": true,
+      "floatable": true,
+      "menu_action": "action:actionTrackMixer",
+      "controls": [
+        "control:trackMixerDock/mixerTable",
+        "control:trackMixerDock/mixerResetPreview"
+      ]
+    },
+    {
       "id": "dock:dockJobs",
       "title": "Jobs",
       "objectName": "dockJobs",
@@ -781,7 +824,8 @@
         "dock:dockQuality",
         "dock:dockVariations",
         "dock:instrumentBrowserDock",
-        "dock:instrumentPreviewDock"
+        "dock:instrumentPreviewDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": true,
@@ -3073,6 +3117,34 @@
       "focusable": true
     },
     {
+      "id": "control:trackMixerDock/mixerTable",
+      "owner": "dock:trackMixerDock",
+      "type": "QTableWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Track mixer strips",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:trackMixerDock/mixerResetPreview",
+      "owner": "dock:trackMixerDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Reset preview-only values",
+      "tool_tip": "",
+      "accessible_name": "Reset preview-only trim and preview mute",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockJobs/QTableWidget:Jobs",
       "owner": "dock:dockJobs",
       "type": "QTableWidget",
@@ -3976,6 +4048,7 @@
       "action:actionReducedMotion",
       "action:actionInstrumentPreview",
       "action:actionInstrumentBrowser",
+      "action:actionTrackMixer",
       "action:actionComposerWorkbench",
       "action:actionSaveLayout",
       "action:actionAbout"
@@ -4043,9 +4116,9 @@
   },
   "counts": {
     "menus": 7,
-    "actions": 24,
-    "docks": 15,
-    "controls": 189,
+    "actions": 25,
+    "docks": 16,
+    "controls": 191,
     "dialogs": 17
   }
 }

@@ -351,6 +351,13 @@ mg_apply_flags(instrument_browser_core_check)
 add_test(NAME core.instrument_browser_standalone COMMAND instrument_browser_core_check)
 set_tests_properties(core.instrument_browser_standalone PROPERTIES PASS_REGULAR_EXPRESSION "instrument_browser_check: OK")
 
+# MG-516: Qt-free track mixer check (solo/mute rule, CC7/CC10 song values, preview-only mix), every preset.
+add_executable(mixer_core_check core_standalone/mixer_check.cpp)
+target_link_libraries(mixer_core_check PRIVATE mg_core)
+mg_apply_flags(mixer_core_check)
+add_test(NAME core.mixer_standalone COMMAND mixer_core_check)
+set_tests_properties(core.mixer_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mixer_check: OK")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -421,7 +428,7 @@ if(MIDIGENESIS_BUILD_QT)
         add_dependencies(${n} sample_extension)
     endforeach()
     # MG-512: suites that start the studio window and drive its single transport run serially.
-    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer PROPERTIES RUN_SERIAL TRUE)
 
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
     if(WIN32)
