@@ -25,6 +25,7 @@ const std::vector<PanelInfo>& panelCatalog() {
         {"dockHarmonyLane", "Harmony lane", PanelArea::Bottom, true},
         {"dockMotifLane", "Motif lane", PanelArea::Bottom, true},
         {"dockEnergyCurve", "Energy curve", PanelArea::Bottom, true},
+        {"dockInspector", "Inspector", PanelArea::Right, true},  // MG-398
     };
     return k;
 }
@@ -55,11 +56,11 @@ std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
                     "dockProviderStudio", "dockVariations", "dockJobs"};
         case Workspace::Edit:
             if (!pro) return {"dockTracks"};
-            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit"};
+            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector"};
         case Workspace::Arrange:
             if (!pro) return {"dockTracks", "instrumentPreviewDock"};
-            return {"dockTracks", "dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve",
-                    "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock"};
+            return {"dockTracks", "dockTrackManager", "dockSectionEdit", "dockInspector", "dockHarmonyLane", "dockMotifLane",
+                    "dockEnergyCurve", "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock"};
         case Workspace::Analyze:
             if (!pro) return {"dockQuality"};
             return {"dockQuality", "dockEvaluation"};

@@ -1,5 +1,6 @@
 #include "studio_shell.h"
 #include "project_header_bar.h"
+#include "context_inspector.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -122,6 +123,7 @@ StudioShell::~StudioShell() {
         tl->setLayerModel(nullptr);
     }
     if (keys_) keys_->setAuditionOutput(nullptr);
+    if (inspector_) inspector_->detachSelection();  // MG-398: the dock may outlive the shell's shared selection
     if (velocity_) velocity_->setAuditionOutput(nullptr);
     rollEditor_.reset();
     if (w_ && w_->presentation())
@@ -349,7 +351,11 @@ void StudioShell::buildShellDocks() {
                            shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new EnergyCurvePanel(w_->document(), w_), tr("Energy curve"), "dockEnergyCurve", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
-    for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve"})
+    // MG-398: the context inspector over the window's single shared selection (edits through the document).
+    inspector_ = new ContextInspectorPanel(w_->document(), &selection_, w_);
+    d = shellDock(w_, inspector_, tr("Inspector"), "dockInspector", Qt::RightDockWidgetArea);
+    if (chords) w_->tabifyDockWidget(chords, d);
+    for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector"})
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
 
@@ -361,6 +367,7 @@ bool StudioShell::setLevel(shell::Level l, CommandSource source) {
 }
 
 ArrangementTimelineView* StudioShell::editTimeline() const { return editTimeline_.data(); }
+ContextInspectorPanel* StudioShell::inspector() const { return inspector_.data(); }
 
 void StudioShell::applyLayout(bool force) {
     const Workspace ws = workspace();
@@ -504,6 +511,8 @@ void StudioShell::installMenus() {
                 [this] { w_->showPanel(QStringLiteral("dockMotifLane")); });
         connect(shellAction(panels, "actionShowEnergyCurve", tr("Energ&y curve")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockEnergyCurve")); });
+        connect(shellAction(panels, "actionShowInspector", tr("Conte&xt inspector")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockInspector")); });  // MG-398
     }
     onViewState();
 }

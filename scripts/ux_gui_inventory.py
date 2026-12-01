@@ -35,6 +35,7 @@ HELPERS = [
     ("global_transport_bar.cpp", "button", 1, "control"),        # MG-396 transport buttons
     ("global_transport_bar.cpp", "readoutLabel", 1, "control"),  # MG-396 transport readouts
     ("project_header_bar.cpp", "makeLabel", 1, "control"),       # MG-397 project header labels
+    ("context_inspector.cpp", "inspectorButton", 2, "control"),  # MG-398 inspector buttons
 ]
 # Non-literal setObjectName sites that are helper bodies (or a documented dynamic family).
 KNOWN_DYNAMIC = {
@@ -55,6 +56,7 @@ KNOWN_DYNAMIC = {
     ("studio_shell.cpp", "a->setObjectName(QString::fromLatin1(name));"),  # MG-393 shellAction() helper body
     ("studio_shell.cpp", "d->setObjectName(QString::fromLatin1(name));"),  # MG-395 shellDock() helper body
     ("project_header_bar.cpp", "l->setObjectName(QString::fromLatin1(objectName));"),  # MG-397 makeLabel() helper body
+    ("context_inspector.cpp", "b->setObjectName(QString::fromLatin1(name));"),  # MG-398 inspectorButton() helper body
     ("global_transport_bar.cpp", "b->setObjectName(name);"),  # MG-396 button() helper body
     ("global_transport_bar.cpp", "l->setObjectName(name);"),  # MG-396 readoutLabel() helper body
 }

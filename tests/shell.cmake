@@ -43,10 +43,18 @@ mg_apply_flags(shell_header_check)
 add_test(NAME core.shell_header COMMAND shell_header_check)
 set_tests_properties(core.shell_header PROPERTIES PASS_REGULAR_EXPRESSION "shell_header_check: OK" TIMEOUT 300)
 
+# MG-398: context inspector (contract table, 300 random selections vs an oracle, edits and lock refusals).
+add_executable(shell_inspector_check core_standalone/shell_inspector_check.cpp)
+target_link_libraries(shell_inspector_check PRIVATE mg_core)
+mg_apply_flags(shell_inspector_check)
+add_test(NAME core.shell_inspector COMMAND shell_inspector_check)
+set_tests_properties(core.shell_inspector PROPERTIES PASS_REGULAR_EXPRESSION "shell_inspector_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Suites that start the studio window (and its single transport) run serially.
     foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode
-                                    test_global_transport test_project_header)
+                                    test_global_transport test_project_header
+                                    test_context_inspector)
         if(TEST ${_mg_shell_test})
             set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         endif()
