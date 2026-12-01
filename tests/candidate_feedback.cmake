@@ -39,6 +39,16 @@ mg_apply_flags(revision_request_check)
 add_test(NAME core.revision_request COMMAND revision_request_check)
 set_tests_properties(core.revision_request PROPERTIES PASS_REGULAR_EXPRESSION "revision_request_check: OK" TIMEOUT 300)
 
+# MG-506: variant ranking - values and order equal an independent calculation, unknown never counted as zero and
+# "unknown last", no known criterion last with the reason, choices as 1/(1+e^-s) of an independent fit, diversity
+# penalty = variety x similarity with the earlier position named, reproducible (twice, reopen, read-only), inputs hash,
+# refusals, nothing written, 64-candidate timing.
+add_executable(variant_ranking_check core_standalone/variant_ranking_check.cpp)
+target_link_libraries(variant_ranking_check PRIVATE mg_core)
+mg_apply_flags(variant_ranking_check)
+add_test(NAME core.variant_ranking COMMAND variant_ranking_check)
+set_tests_properties(core.variant_ranking PROPERTIES PASS_REGULAR_EXPRESSION "variant_ranking_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # MG-503 (and MG-504): candidate feedback records on a real SQLite song file survive close and reopen (also read-only).
     mg_add_qtest(test_candidate_feedback_sqlite workspace_qt/test_candidate_feedback_sqlite.cpp)

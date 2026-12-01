@@ -413,6 +413,7 @@ them to be non-empty.
 | S891 | Web Annotation Data Model | official page | 2026-12-01 | MG-503 |
 | S892 | Deep reinforcement learning from human preferences | abstract | 2026-12-01 | MG-504 |
 | S893 | AI Chains: Transparent and Controllable Human-AI Interaction by Chaini... | abstract | 2026-12-01 | MG-505 |
+| S894 | The Use of MMR, Diversity-Based Reranking for Reordering Documents an... | full text | 2026-12-01 | MG-506 |
 
 ## URL equivalences
 
