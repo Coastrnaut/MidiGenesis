@@ -18,4 +18,12 @@ if(COMMAND mg_add_qtest AND TARGET mg_gui AND TARGET mg_workspace_qt)
     target_compile_definitions(test_crash_before_dispatch PRIVATE MG_FAULT_DISPATCH_CHILD="$<TARGET_FILE:fault_dispatch_child>")
     add_dependencies(test_crash_before_dispatch fault_dispatch_child)
     set_tests_properties(test_crash_before_dispatch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+
+    # MG-559: crash after dispatch (during the provider call, after the answer, inside the receipt transaction).
+    mg_add_qtest(test_crash_after_dispatch fault/test_crash_after_dispatch.cpp)
+    target_link_libraries(test_crash_after_dispatch PRIVATE mg_gui mg_qtsupport mg_workspace_qt Qt6::Widgets)
+    target_include_directories(test_crash_after_dispatch PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    target_compile_definitions(test_crash_after_dispatch PRIVATE MG_FAULT_DISPATCH_CHILD="$<TARGET_FILE:fault_dispatch_child>")
+    add_dependencies(test_crash_after_dispatch fault_dispatch_child)
+    set_tests_properties(test_crash_after_dispatch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
 endif()
