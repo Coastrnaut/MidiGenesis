@@ -208,6 +208,8 @@ them to be non-empty.
 | S591 | Write-Ahead Logging, section 5 Read-Only Databases | official page | 2026-11-30 | MG-332 |
 | S592 | RFC 6901 JavaScript Object Notation (JSON) Pointer | full text | 2026-11-30 | MG-333 |
 | S593 | Distributed Link Tracking and Object Identifiers | official page | 2026-11-30 | MG-334 |
+| S594 | GetDiskFreeSpaceExW function (fileapi.h) | official page | 2026-11-30 | MG-335 |
+| S595 | PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements) | official page | 2026-11-30 | MG-335 |
 
 ## URL equivalences
 

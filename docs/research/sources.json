@@ -7232,6 +7232,54 @@
       "informs": [
         "MG-334"
       ]
+    },
+    {
+      "id": "S594",
+      "category": "api-spec",
+      "title": "GetDiskFreeSpaceExW function (fileapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (updated 2025)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getdiskfreespaceexw",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-335 research)",
+      "claim": "The function reports the volume's total free bytes and, separately, the free bytes available to the user of the calling thread; with per-user quotas the latter can be smaller; any directory on the volume may be passed.",
+      "locator": "Parameters (lpFreeBytesAvailableToCaller, lpTotalNumberOfFreeBytes); Remarks",
+      "limitations": "Describes the Win32 call; the implementation uses std::filesystem::space, whose 'available' field is the caller's available space on this platform; values can change between check and write.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-335: the save margin (default 64 MiB) is compared with the space available to the user, checked before every write; unknown space is reported but does not refuse saving.",
+      "design_hypothesis": "Refusing saves below a margin of user-available space prevents disk-full failures in the middle of a commit in common cases.",
+      "alternatives": "Total free bytes (rejected: ignores quotas); no pre-check (rejected: only reacts after a failure).",
+      "test": "tests/core_standalone/workspace_health_check.cpp; tests/workspace_qt/test_ws_cli.cpp healthReportAndGuardedWrites",
+      "informs": [
+        "MG-335"
+      ]
+    },
+    {
+      "id": "S595",
+      "category": "api-spec",
+      "title": "PRAGMA integrity_check and PRAGMA quick_check (SQLite pragma statements)",
+      "authors": "SQLite project (D. R. Hipp et al.)",
+      "year": "living document",
+      "venue": "sqlite.org",
+      "doi": "none",
+      "url": "https://www.sqlite.org/pragma.html#pragma_integrity_check",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-335 research); integrity_check and quick_check sections read.",
+      "claim": "integrity_check scans the database for out-of-order or malformed records, missing pages, missing or extra index entries, UNIQUE/CHECK/NOT NULL violations, freelist problems and unused or doubly used pages, returning 'ok' or one row per problem (default limit 100); it does not find foreign-key violations (foreign_key_check does); quick_check is faster but skips UNIQUE and index-content checks.",
+      "locator": "PRAGMA integrity_check; PRAGMA quick_check",
+      "limitations": "A check reports damage it can see; it cannot prove the absence of all corruption, and it does not repair.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+      "decision": "MG-335: writing commands run the full check (integrity_check, foreign_key_check and blob re-hash) when they open a workspace and refuse to write when it reports problems or cannot run; health reports the problems; nothing is repaired.",
+      "design_hypothesis": "Refusing writes to a database that fails its integrity check avoids making damage worse while keeping intact history readable.",
+      "alternatives": "quick_check before every save (rejected: skips index checks and costs O(N) per save); no check (rejected: writes into damaged files).",
+      "test": "tests/workspace_qt/test_ws_cli.cpp healthReportAndGuardedWrites (damaged copy)",
+      "informs": [
+        "MG-335"
+      ]
     }
   ],
   "feature_map": {
@@ -8858,6 +8906,12 @@
     "MG-334": {
       "sources": [
         "S593"
+      ]
+    },
+    "MG-335": {
+      "sources": [
+        "S594",
+        "S595"
       ]
     }
   },
