@@ -1167,9 +1167,14 @@ if(Python3_FOUND)
     add_test(NAME research.round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_research_check.py")
     # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
     # removed-model rule, internal links, sample compositions) and its negative self-test.
+    # The song workspace CLI (Qt) exists only in the full build; the core-only build checks the docs without it.
+    set(_mg_docs_ws_args)
+    if(TARGET midigenesis_ws)
+        set(_mg_docs_ws_args --ws $<TARGET_FILE:midigenesis_ws>)
+    endif()
     add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"
         --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:metric_tool>
-        --ws $<TARGET_FILE:midigenesis_ws>)
+        ${_mg_docs_ws_args})
     set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*; 0 defects")
     # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
     set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
