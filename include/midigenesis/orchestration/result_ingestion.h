@@ -28,7 +28,8 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
-#include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/footprint.h"
+#include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -97,6 +98,9 @@ struct IngestScope {
         return IngestScope{std::move(role), false, from, to, std::move(tracks)};
     }
 };
+
+// The ingestion scope of an MG-360 task assignment (role, whole song or section bars, scope tracks).
+IngestScope ingestScopeOf(const TaskAssignment& assignment);
 
 enum class IngestOutcome { Accepted, Summarized, Quarantined };
 std::string_view ingestOutcomeName(IngestOutcome o);  // accepted | summarized | quarantined

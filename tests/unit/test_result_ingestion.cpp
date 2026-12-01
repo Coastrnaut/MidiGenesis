@@ -11,6 +11,7 @@
 
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/orchestration/result_ingestion.h"
+#include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -416,10 +417,26 @@ private slots:
         QCOMPARE(w.svc->snapshot("main").take().token.str(), base.token.str());
     }
 
+    void scopeFromTaskAssignment() {
+        TaskAssignment a;
+        a.role = "bass_specialist";
+        a.scope.region = TaskRegion::section("chorus", 9, 16);
+        a.scope.tracks = {"Bass"};
+        const IngestScope s = ingestScopeOf(a);
+        QVERIFY(!s.wholeSong && s.fromBar == 9 && s.toBar == 16 && s.tracks == std::vector<std::string>{"Bass"} && s.role == "bass_specialist");
+        const Composition base = song();
+        QVERIFY(ingestRoleResultJson(base, s, validResult(base)).outcome == IngestOutcome::Accepted);
+        a.scope.region = TaskRegion::wholeSong();
+        QVERIFY(ingestScopeOf(a).wholeSong);
+    }
+
     void outcomesAreRecordedWithoutModelText() {
         Workspace w;
         const Composition base = song();
-        auto task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+        SessionConfig cfg;
+        cfg.branch = "main";
+        auto session = SessionService(w.store).create(cfg, planSongDag({{"a", 1, 8}}).take(), TaskActor::user()).take();
+        const auto task = session.tasks.front().record.id;
         const auto bad = ingestRoleResultJson(base, chorusBass(), result(arr({addOp("Bass", 130, 8 * kBar, 480, 90)})));
         const auto good = ingestRoleResultJson(base, chorusBass(), validResult(base));
         const std::string heads = w.headsDigest();
@@ -444,6 +461,8 @@ private slots:
         QCOMPARE(found, 3);
         QCOMPARE(w.headsDigest(), heads);
         QVERIFY(!recordIngestion(w.store, ws::processIdGenerator(), ws::TaskId{}, good, at).ok());
+        QCOMPARE(recordIngestion(w.store, ws::processIdGenerator(), ws::processIdGenerator().next<ws::IdKind::Task>().take(), good, at).error().code,
+                 std::string("orch.session.not_found"));
     }
 };
 

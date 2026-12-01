@@ -209,6 +209,16 @@ std::optional<std::int64_t> optInt(const Json& o, std::string_view key) {
 
 }  // namespace
 
+IngestScope ingestScopeOf(const TaskAssignment& a) {
+    IngestScope s;
+    s.role = a.role;
+    s.wholeSong = a.scope.region.song;
+    s.fromBar = a.scope.region.fromBar;
+    s.toBar = a.scope.region.toBar;
+    s.tracks = a.scope.tracks;
+    return s;
+}
+
 std::string_view ingestOutcomeName(IngestOutcome o) {
     switch (o) {
         case IngestOutcome::Accepted: return "accepted";
@@ -656,6 +666,9 @@ Status appendTaskEvent(ws::WorkspaceStore& store, ws::IdGenerator& ids, const ws
     if (!id.ok()) return id.error();
     auto tx = store.write();
     if (!tx.ok()) return tx.error();
+    auto row = tx.value()->task(task);  // outcomes are recorded only on durable tasks (MG-359)
+    if (!row.ok()) return row.error();
+    if (!row.value()) return Status::fail("orch.session.not_found", "no task " + task.str());
     if (auto s = tx.value()->appendEvent(ws::EventRecord{id.value(), kTaskResultEventKind, task.str(), std::move(text), at}); !s.ok()) return s;
     return tx.value()->commit();
 }
