@@ -9020,6 +9020,30 @@
       "informs": [
         "MG-380"
       ]
+    },
+    {
+      "id": "S656",
+      "category": "api-spec",
+      "title": "git-branch: list, create, or delete branches",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-branch",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-381 research); DESCRIPTION and OPTIONS (-f, --track) read.",
+      "claim": "Creating a branch makes a new branch head that points at the current commit or at a given start point (a branch, a commit or a tag) without switching to it; an existing branch is only reset with an explicit force option.",
+      "locator": "DESCRIPTION (second synopsis form); OPTIONS -f/--force",
+      "limitations": "Git branches are references in a repository of text files; the page does not state explicitly that other branches are untouched (it follows from adding only a new reference).",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-381: an alternative is created from any retained revision, named version or branch head by adding only a branch record whose head and fork point name that revision; the source branch head, its versions and all content blobs are unchanged, and an existing branch name is refused (no force reset).",
+      "design_hypothesis": "Branch creation that only adds a pointer cannot damage the source and costs no content storage.",
+      "alternatives": "Copy the version's content into new blobs (rejected: duplicates storage, no shared identity); allow forced reset of an existing branch (rejected: would move a head sideways).",
+      "test": "core.workspace_branch_creation_standalone; test_workspace_versions branchFromRetainedRevision",
+      "informs": [
+        "MG-381"
+      ]
     }
   ],
   "feature_map": {
@@ -10916,7 +10940,8 @@
     },
     "MG-381": {
       "sources": [
-        "S652"
+        "S652",
+        "S656"
       ]
     },
     "MG-378": {

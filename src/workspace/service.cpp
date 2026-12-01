@@ -666,6 +666,20 @@ Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::str
 }
 
 Result<BranchRecord> WorkspaceService::createBranch(std::string name, BranchKind kind, std::string_view from, const Actor& caller) {
+    return branchAt(std::move(name), kind, from, std::nullopt, caller);
+}
+
+Result<BranchRecord> WorkspaceService::createBranchFromVersion(std::string name, BranchKind kind, std::string_view versionName,
+                                                               const Actor& caller) {
+    auto v = findVersionName(versionName);
+    if (!v.ok()) return v.error();
+    return branchAt(std::move(name), kind, v->revision.str(), v.value(), caller);
+}
+
+// MG-381: one branch record and one event in one transaction; nothing existing changes. The source version's content is
+// verified (decoded through the verified blob store) before the branch is created, and the new branch shares it.
+Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kind, std::string_view from,
+                                                const std::optional<NamedVersion>& version, const Actor& caller) {
     using R = Result<BranchRecord>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     if (auto s = checkActor(caller); !s.ok()) return s.error();
@@ -677,32 +691,49 @@ Result<BranchRecord> WorkspaceService::createBranch(std::string name, BranchKind
     if (!id.ok()) return id.error();
     if (!evtId.ok()) return evtId.error();
     auto tx = store_->write();
-    if (!tx.ok()) return tx.error();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
     auto& w = *tx.value();
     auto all = w.branches();
     if (!all.ok()) return all.error();
+    const std::string key = asciiLower(name);
     for (const auto& b : all.value())
-        if (b.name == name) return R::fail("ws.service.name", "a branch named '" + name + "' already exists");
-    RevisionId start;
+        if (asciiLower(b.name) == key) return R::fail("ws.service.name", "a branch named '" + b.name + "' already exists");
+    RevisionRecord start;
+    std::optional<BranchRecord> sourceBranch;
     if (from.substr(0, 4) == "rev_") {
         auto rid = parseRevision(from);
         if (!rid.ok()) return rid.error();
         auto r = findRevision(w, rid.value());
         if (!r.ok()) return r.error();
-        start = r->id;
+        start = r.value();
     } else {
         auto b = findBranch(w, from);
         if (!b.ok()) return b.error();
         auto h = headOf(w, b.value());
         if (!h.ok()) return h.error();
-        start = h->id;
+        start = h.value();
+        sourceBranch = b.value();
     }
+    if (version && version->envelopeHash != start.envelopeHash)
+        return R::fail("ws.version.content", "version '" + version->name + "' no longer has the content it was named with");
+    // Never branch from content that cannot be verified.
+    if (auto env = loadEnvelope(w, start); !env.ok()) return env.error();
     const UtcTime t = now();
-    BranchRecord rec{id.value(), std::move(name), kind, start, start, false, t};
+    BranchRecord rec{id.value(), std::move(name), kind, start.id, start.id, false, t};
     if (auto s = w.insertBranch(rec); !s.ok()) return s.error();
+    Json source = Json::object();
+    if (sourceBranch) {
+        source["branch"] = Json(sourceBranch->id.str());
+        source["token"] = Json(tokenOf(start).str());
+    }
+    if (version) source["version_name"] = Json(version->name);
     EventRecord ev{evtId.value(), "branch.created", rec.id.str(),
-                   eventPayload(caller, {{"branch", Json(rec.id.str())}, {"from", Json(start.str())},
-                                         {"kind", Json(std::string(branchKindName(kind)))}}),
+                   eventPayload(caller, {{"branch", Json(rec.id.str())}, {"from", Json(start.id.str())},
+                                         {"kind", Json(std::string(branchKindName(kind)))},
+                                         {"envelope_hash", Json(start.envelopeHash)}, {"source", source}}),
                    t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();

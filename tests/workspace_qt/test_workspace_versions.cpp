@@ -189,6 +189,41 @@ private slots:
         QCOMPARE(snap->revision.envelopeHash, namedHash);
     }
 
+    // MG-381: alternatives from an older version and from a named version leave every head unchanged across reopen.
+    void branchFromRetainedRevision() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        RevisionId first;
+        std::string mainToken;
+        {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            QVERIFY(store.ok());
+            auto svc = WorkspaceService::create(*store.value(), "Branches");
+            QVERIFY(svc.ok());
+            auto a = svc->commit(change(svc->snapshot("main").value(), scoreWith(0)), Actor::user());
+            QVERIFY(a.ok());
+            first = a->revision;
+            QVERIFY(svc->commit(change(svc->snapshot("main").value(), scoreWith(2)), Actor::user()).ok());
+            QVERIFY(svc->nameVersion(first.str(), "Verse take", Actor::user()).ok());
+            mainToken = svc->snapshot("main")->token.str();
+            auto blobsBefore = store.value()->read().value()->blobs().stats();
+            auto b1 = svc->createBranch("Older", BranchKind::Alternative, first.str(), Actor::user());
+            auto b2 = svc->createBranchFromVersion("From name", BranchKind::Alternative, "verse TAKE", Actor::user());
+            QVERIFY(b1.ok() && b2.ok() && b1->head == first && b2->head == first);
+            auto blobsAfter = store.value()->read().value()->blobs().stats();
+            QCOMPARE(blobsAfter.blobs, blobsBefore.blobs);
+            QCOMPARE(svc->snapshot("main")->token.str(), mainToken);
+            QCOMPARE(svc->createBranch("older", BranchKind::Draft, first.str(), Actor::user()).error().code, std::string("ws.service.name"));
+        }
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY(store.ok());
+        auto svc = WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        QCOMPARE(svc->snapshot("main")->token.str(), mainToken);
+        QVERIFY(svc->snapshot("Older")->revision.id == first && svc->snapshot("From name")->revision.id == first);
+        QVERIFY(svc->verifyGraph(true)->ok());
+    }
+
     // MG-379: undo/redo state survives closing and reopening the database file; each step restores exact content.
     void undoAfterReopen() {
         QTemporaryDir dir;

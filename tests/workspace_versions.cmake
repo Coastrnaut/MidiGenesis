@@ -34,3 +34,11 @@ target_link_libraries(workspace_named_versions_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_named_versions_core_check)
 add_test(NAME core.workspace_named_versions_standalone COMMAND workspace_named_versions_core_check)
 set_tests_properties(core.workspace_named_versions_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_named_versions_check: OK")
+
+# MG-381: branch creation - alternatives from a version id, a named version or a branch head; every existing head,
+# history, undo state, name and stored content item unchanged; shared content; damaged or forged sources refused.
+add_executable(workspace_branch_creation_core_check core_standalone/workspace_branch_creation_check.cpp)
+target_link_libraries(workspace_branch_creation_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_branch_creation_core_check)
+add_test(NAME core.workspace_branch_creation_standalone COMMAND workspace_branch_creation_core_check)
+set_tests_properties(core.workspace_branch_creation_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_branch_creation_check: OK")

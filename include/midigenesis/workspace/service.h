@@ -193,6 +193,10 @@ public:
     // New branch whose head is `from` (revision id or branch name/id). Kind Draft or Alternative.
     // Errors: ws.service.name (empty, too long, control characters, duplicate), ws.service.revision, ws.service.branch.
     Result<BranchRecord> createBranch(std::string name, BranchKind kind, std::string_view from, const Actor& caller);
+    // MG-381: an alternative (or draft) starting at a named version (MG-380). Like createBranch, it only adds a branch
+    // record and an event: no head, version, name or stored content changes, and the source content is verified first.
+    // Errors: createBranch errors, ws.version.unknown, ws.version.content.
+    Result<BranchRecord> createBranchFromVersion(std::string name, BranchKind kind, std::string_view versionName, const Actor& caller);
     // Newest first along first parents; limit 1..1000 (ws.service.limit).
     Result<std::vector<RevisionSummary>> history(std::string_view branch, std::size_t limit);
 
@@ -234,6 +238,8 @@ private:
         : store_(&store), ids_(&ids), clock_(std::move(clock)), info_(std::move(info)) {}
     struct Prepared;
     Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller);
+    Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
+                                  const Actor& caller);
     UtcTime now() const;
 
     WorkspaceStore* store_;
