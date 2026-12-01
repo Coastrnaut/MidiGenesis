@@ -219,8 +219,9 @@ int checkExportUnsupportedStore() {
     CHECK(!exists.ok() && exists.error().code == "ws.archive.exists");
     ArchiveRequest prot = req;
     prot.transcripts = ArchiveTranscripts::KeepProtected;
+    // MG-355: "keep protected" is accepted as a policy; on this store it fails later, at the snapshot.
     auto p = exportArchive(store, prot, opener);
-    CHECK(!p.ok() && p.error().code == "ws.archive.transcripts");
+    CHECK(!p.ok() && p.error().code == "ws.store.not_supported");
     return 0;
 }
 

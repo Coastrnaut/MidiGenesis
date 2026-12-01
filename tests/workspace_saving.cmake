@@ -180,3 +180,11 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_workspace_archive_import PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_archive_import PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-355: portable transcript option - default archives carry no transcript bytes; "keep protected" keeps ciphertext only;
+# imported songs open without any key; another key is refused (test-only keyed cipher stands in for DPAPI).
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_portable_transcripts workspace_qt/test_workspace_portable_transcripts.cpp)
+    target_link_libraries(test_workspace_portable_transcripts PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_portable_transcripts PROPERTIES RUN_SERIAL TRUE)
+endif()

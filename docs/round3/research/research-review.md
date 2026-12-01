@@ -149,7 +149,7 @@ them to be non-empty.
 | S451 | QOpenGLWidget Class (Qt 6 documentation) | official page | 2026-11-30 | MG-316 |
 | S452 | 2D Painting Example (Qt OpenGL, Qt 6 documentation) | official page | 2026-11-30 | MG-316 |
 | S453 | QRhiWidget Class (Qt 6.8 documentation) | official page | 2026-11-30 | MG-316 |
-| S454 | CryptProtectData function (dpapi.h) | official page | 2026-11-30 | MG-316 |
+| S454 | CryptProtectData function (dpapi.h) | official page | 2026-11-30 | MG-316, MG-355 |
 | S456 | AI-Assisted Music Production: A User Study on Text-to-Music Models | full text | 2026-11-30 | MG-316 |
 | S457 | Supporting Creative Ownership through Deep Learning-Based Music Var... | full text | 2026-11-30 | MG-316 |
 | S458 | CredWriteW function (wincred.h) | official page | 2026-11-30 | MG-316 |
@@ -370,6 +370,7 @@ them to be non-empty.
 | S771 | APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10 | official page | 2026-12-01 | MG-353, MG-354 |
 | S772 | Naming Files, Paths, and Namespaces | official page | 2026-12-01 | MG-354 |
 | S773 | A better zip bomb | abstract | 2026-12-01 | MG-354 |
+| S774 | Recommendation for Password-Based Key Derivation: Part 1: Storage... | abstract | 2026-12-01 | MG-355 |
 
 ## URL equivalences
 

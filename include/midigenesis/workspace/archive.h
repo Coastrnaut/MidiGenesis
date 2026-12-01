@@ -38,8 +38,10 @@ inline constexpr std::size_t kMaxArchiveAssets = 64;
 inline constexpr std::size_t kMaxAssetNameBytes = 100;
 inline constexpr std::size_t kMaxLicenceBytes = 300;
 
-// Transcript policy. Excluded (default): the export-excluded transcript tables are scrubbed from the snapshot.
-// KeepProtected is refused by MG-353 (ws.archive.transcripts); MG-355 defines it.
+// Transcript policy (MG-355). Excluded (default, and the studio's only policy): the export-excluded transcript tables are
+// scrubbed from the snapshot. KeepProtected (explicit request only): transcript rows and settings are kept exactly as
+// stored - ciphertext bound to the Windows account that saved it, unreadable elsewhere; the song never needs them. There
+// is no readable policy: the request carries no cipher and nothing is ever decrypted for an archive.
 enum class ArchiveTranscripts { Excluded, KeepProtected };
 std::string_view archiveTranscriptsName(ArchiveTranscripts t);  // excluded | protected
 
@@ -85,7 +87,7 @@ struct ArchiveReport {
     BackupManifest snapshot;
     std::uint64_t bytes = 0;
 };
-// Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.transcripts, ws.archive.io,
+// Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io,
 // ws.archive.too_large, the MG-347
 // backup errors, the inspectArchive errors. Messages carry no absolute paths.
 Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& request, const StoreOpener& open);

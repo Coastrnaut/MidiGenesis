@@ -368,9 +368,6 @@ private slots:
         ArchiveRequest r9 = base;
         r9.assets = {{"render.wav", "line\nbreak", u8(a)}};
         refuse(r9, "ws.archive.asset");
-        ArchiveRequest r10 = base;
-        r10.transcripts = ArchiveTranscripts::KeepProtected;
-        refuse(r10, "ws.archive.transcripts");
         // No staging folder next to the song or the output.
         for (const auto& n : folderEntries(dir_.path())) QVERIFY(!n.startsWith(QStringLiteral(".mgarchive-staging-")));
     }
