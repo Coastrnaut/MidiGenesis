@@ -140,6 +140,7 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `jobManager` | control | Jobs dock content | Global | Both | Header task status > task list | 1 |  |
 | `keyFilePath` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | Duplicate today: alias of `studioKeyFilePath`; consolidate in the Provider studio (flag for MG-302/303) |
 | `keyFileStatus` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `layeredPianoRoll` | control | Not yet placed (raster widget, MG-407) | Edit | Both | Edit workspace centre once the studio shell hosts it (MG-392..406); replaces `pianoRoll` after parity | 1 | MG-407 render contract only; not added to the main window yet |
 | `libraryOpen` | control | Library dock | History | Both | History workspace > Library > Open; File menu > Library | 3 |  |
 | `libraryPanel` | control | Library dock content | History | Both | History workspace > Library; File menu > Library | 2 |  |
 | `llmTestResult` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |

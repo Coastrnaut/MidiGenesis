@@ -1,0 +1,174 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1cfecdf36c802395/build/windows-msvc
+      Start 285: governance.research_register
+      Start 305: research.round3_negative
+      Start 298: governance.final_reconcile_negative
+      Start 458: governance.quality_gate_negative
+      Start 280: governance.round2_audit
+      Start 269: governance.baseline_negative
+      Start 457: governance.quality_gate
+      Start 268: governance.distribution
+      Start 306: docs.check
+      Start 267: governance.sbom
+      Start 276: governance.threat_model_negative
+      Start 275: governance.architecture
+      Start 283: governance.round3_migration
+      Start 278: governance.protocol_negative
+      Start 284: governance.round3_migration_negative
+      Start 274: governance.architecture_negative
+ 1/48 Test #274: governance.architecture_negative ..........   Passed    8.09 sec
+      Start 460: governance.offline_probe_negative
+ 2/48 Test #457: governance.quality_gate ...................   Passed    8.19 sec
+      Start 277: governance.threat_model
+ 3/48 Test #285: governance.research_register ..............   Passed    8.87 sec
+      Start 289: governance.research_backlog_negative
+ 4/48 Test #275: governance.architecture ...................   Passed   10.13 sec
+      Start 307: docs.check_negative
+ 5/48 Test #277: governance.threat_model ...................   Passed    3.20 sec
+      Start 299: governance.final_reconcile
+ 6/48 Test #283: governance.round3_migration ...............***Failed  Required regular expression not found. Regex=[round3 migration: OK
+] 11.68 sec
+ids: ledger 581 MG-001..MG-581 contiguous
+ids: plans 581 contiguous (round1 136, round2 165, active 280)
+historical: 301 records, 298 unchanged, 3 allowed, 0 not accepted
+round3: 1 documented manifest wording edit(s) since activation
+round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
+validators: baseline_check ok; ledger validate FAILED
+allowed: MG-299 re-gated pass: newer gate at 4e2936d2c3 descends from d824273235, all checks exit 0 (changed: attempts, checks, evidence, next_action, source_revision, updated_utc)
+allowed: MG-300 lead annotation only (changed: divergence, updated_utc)
+allowed: MG-301 final reconciliation record may progress (changed: attempts, checks, evidence, source_revision, state, updated_utc)
+allowed: MG-316 documented wording edit since activation in acceptance (commit 23e49f4, docs/round3/migration.md)
+FAIL: validator ledger validate: exit 1: 12 violation(s)
+round3 migration: FAILED (1 problem)
+
+      Start 272: governance.active_scope
+ 7/48 Test #272: governance.active_scope ...................   Passed    0.90 sec
+      Start 461: governance.evidence_map_negative
+ 8/48 Test #460: governance.offline_probe_negative .........   Passed    6.05 sec
+      Start 459: governance.offline_probe_selftest
+ 9/48 Test #284: governance.round3_migration_negative ......   Passed   14.17 sec
+      Start 271: governance.active_scope_negative
+10/48 Test #289: governance.research_backlog_negative ......   Passed    5.70 sec
+      Start 273: governance.ci_evidence
+11/48 Test #459: governance.offline_probe_selftest .........   Passed    1.64 sec
+      Start 279: governance.protocol
+12/48 Test #278: governance.protocol_negative ..............   Passed   16.03 sec
+      Start 270: governance.baseline_integrity
+13/48 Test #276: governance.threat_model_negative ..........   Passed   16.10 sec
+      Start 288: governance.research_backlog
+14/48 Test #267: governance.sbom ...........................   Passed   16.17 sec
+      Start 292: governance.workspace_schema_oracle
+15/48 Test #306: docs.check ................................   Passed   16.30 sec
+      Start 293: governance.workspace_envelope_oracle
+16/48 Test #307: docs.check_negative .......................   Passed    6.15 sec
+      Start 462: governance.evidence_map
+17/48 Test #292: governance.workspace_schema_oracle ........   Passed    0.39 sec
+      Start 325: research.review_gate_negative
+18/48 Test #288: governance.research_backlog ...............   Passed    0.51 sec
+      Start 281: governance.owner_review
+19/48 Test #270: governance.baseline_integrity .............   Passed    0.61 sec
+      Start 282: governance.baseline_report
+20/48 Test #293: governance.workspace_envelope_oracle ......   Passed    0.43 sec
+      Start 301: research.round3_mg305
+21/48 Test #273: governance.ci_evidence ....................   Passed    2.26 sec
+22/48 Test #462: governance.evidence_map ...................   Passed    0.42 sec
+23/48 Test #279: governance.protocol .......................   Passed    0.91 sec
+      Start 302: research.round3_mg306
+      Start 303: research.round3_mg307
+      Start 300: research.round3_mg304
+24/48 Test #461: governance.evidence_map_negative ..........   Passed    4.14 sec
+      Start 290: governance.workspace_adr
+25/48 Test #271: governance.active_scope_negative ..........   Passed    2.59 sec
+      Start 304: research.round3_mg308
+26/48 Test #281: governance.owner_review ...................   Passed    0.26 sec
+      Start 291: governance.workspace_adr_negative
+27/48 Test #282: governance.baseline_report ................   Passed    0.21 sec
+      Start 324: research.review_gate
+28/48 Test #301: research.round3_mg305 .....................   Passed    0.21 sec
+      Start 294: governance.evaluation_protocol
+29/48 Test #303: research.round3_mg307 .....................   Passed    0.21 sec
+      Start 295: governance.evaluation_protocol_negative
+30/48 Test #290: governance.workspace_adr ..................   Passed    0.20 sec
+      Start 296: governance.provider_privacy
+31/48 Test #299: governance.final_reconcile ................   Passed    5.63 sec
+      Start 297: governance.provider_privacy_negative
+32/48 Test #300: research.round3_mg304 .....................   Passed    0.25 sec
+33/48 Test #325: research.review_gate_negative .............   Passed    0.53 sec
+34/48 Test #304: research.round3_mg308 .....................   Passed    0.28 sec
+35/48 Test #291: governance.workspace_adr_negative .........   Passed    0.19 sec
+36/48 Test #302: research.round3_mg306 .....................   Passed    0.35 sec
+37/48 Test #324: research.review_gate ......................   Passed    0.20 sec
+38/48 Test #294: governance.evaluation_protocol ............   Passed    0.24 sec
+39/48 Test #296: governance.provider_privacy ...............   Passed    0.21 sec
+40/48 Test #305: research.round3_negative ..................   Passed   21.14 sec
+41/48 Test #297: governance.provider_privacy_negative ......   Passed    7.45 sec
+42/48 Test #295: governance.evaluation_protocol_negative ...   Passed    7.94 sec
+43/48 Test #268: governance.distribution ...................   Passed   28.39 sec
+44/48 Test #269: governance.baseline_negative ..............   Passed   42.78 sec
+45/48 Test #458: governance.quality_gate_negative ..........   Passed   89.89 sec
+46/48 Test #298: governance.final_reconcile_negative .......   Passed  139.09 sec
+47/48 Test #280: governance.round2_audit ...................***Failed  150.39 sec
+..............F.F
+======================================================================
+FAIL: test_real_ledger_valid (__main__.Round2AuditTest.test_real_ledger_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a1cfecdf36c802395\tests\scripts\test_round2_audit.py", line 71, in test_real_ledger_valid
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ERROR MG-304: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-305: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-306: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-307: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-308: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-310: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-313: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-317: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-318: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-319: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-320: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-321: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+12 violation(s)
+
+
+======================================================================
+FAIL: test_scratch_copy_valid (__main__.Round2AuditTest.test_scratch_copy_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a1cfecdf36c802395\tests\scripts\test_round2_audit.py", line 75, in test_scratch_copy_valid
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 1 != 0 : ERROR MG-304: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-305: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-306: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-307: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-308: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-310: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-313: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-317: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-318: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-319: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-320: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+ERROR MG-321: stale evidence: spec/plan changed after gated revision 403f291620 (bd90ada)
+12 violation(s)
+
+
+----------------------------------------------------------------------
+Ran 17 tests in 149.897s
+
+FAILED (failures=2)
+
+      Start 266: governance.ledger_validator
+48/48 Test #266: governance.ledger_validator ...............   Passed    6.98 sec
+
+96% tests passed, 2 tests failed out of 48
+
+Total Test time (real) = 157.52 sec
+
+The following tests FAILED:
+	280 - governance.round2_audit (Failed)
+	283 - governance.round3_migration (Failed)
+ctest : Errors while running CTest
+At line:1 char:576
++ ... figure.log; ctest --preset windows-msvc-release -R "^(research|govern ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -1,0 +1,49 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ae8858f6e6993b9aa/build/windows-msvc
+      Start 252: ux.usability_baseline
+ 1/22 Test #252: ux.usability_baseline ..................   Passed   20.60 sec
+      Start 283: docs.check
+      Start 292: ux.capability_map_negative
+      Start 296: ux.wireframes_negative
+      Start 294: ux.glossary_negative
+      Start 276: governance.research_register
+      Start 300: ux.trust_language_negative
+      Start 284: docs.check_negative
+      Start 280: governance.research_backlog_negative
+      Start 278: ux.task_analysis_negative
+      Start 255: policy.repo_hygiene
+      Start 298: design.tokens_negative
+      Start 301: ux.usability_baseline_negative
+      Start 279: governance.research_backlog
+      Start 250: ux.inventory_negative
+      Start 291: ux.capability_map
+      Start 293: ux.glossary
+ 2/22 Test #293: ux.glossary ............................   Passed    0.19 sec
+      Start 297: design.tokens
+ 3/22 Test #291: ux.capability_map ......................   Passed    0.24 sec
+      Start 295: ux.wireframes
+ 4/22 Test #250: ux.inventory_negative ..................   Passed    0.28 sec
+      Start 277: ux.task_analysis
+ 5/22 Test #279: governance.research_backlog ............   Passed    0.29 sec
+      Start 299: ux.trust_language
+ 6/22 Test #297: design.tokens ..........................   Passed    0.16 sec
+ 7/22 Test #277: ux.task_analysis .......................   Passed    0.12 sec
+ 8/22 Test #295: ux.wireframes ..........................   Passed    0.17 sec
+ 9/22 Test #299: ux.trust_language ......................   Passed    0.15 sec
+10/22 Test #301: ux.usability_baseline_negative .........   Passed    0.63 sec
+11/22 Test #278: ux.task_analysis_negative ..............   Passed    1.85 sec
+12/22 Test #298: design.tokens_negative .................   Passed    1.93 sec
+13/22 Test #294: ux.glossary_negative ...................   Passed    2.75 sec
+14/22 Test #280: governance.research_backlog_negative ...   Passed    2.74 sec
+15/22 Test #300: ux.trust_language_negative .............   Passed    2.87 sec
+16/22 Test #284: docs.check_negative ....................   Passed    3.10 sec
+17/22 Test #276: governance.research_register ...........   Passed    4.43 sec
+18/22 Test #296: ux.wireframes_negative .................   Passed    4.67 sec
+19/22 Test #292: ux.capability_map_negative .............   Passed    5.04 sec
+20/22 Test #283: docs.check .............................   Passed    8.34 sec
+21/22 Test #255: policy.repo_hygiene ....................   Passed   33.60 sec
+      Start 251: ux.inventory_drift
+22/22 Test #251: ux.inventory_drift .....................   Passed    0.81 sec
+
+100% tests passed out of 22
+
+Total Test time (real) =  55.17 sec

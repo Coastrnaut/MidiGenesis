@@ -1,0 +1,20 @@
+﻿# MG-316 checks 2026-11-30T18:41:26.3391234-05:00
+## research_review_check
+research review: 93 verified Round 3 sources (90 distinct URLs, >=40), 9 co-creation studies (>=5), 13/13 plan sources, 69 decisions mapped, 13 review findings, 0 defects
+exit=0
+## negative suite
+research review negative: 20/20 mutations rejected, 0 failures
+exit=0
+## research_check
+categories: accessibility=15, algorithmic=20, api-spec=46, cognition=10, daw-practice=6, design-system=1, evaluation=21, format-spec=9, hci=25, legal-license=10, math-stochastic=24, mir-features=5, orchestration=2, protocol=4, rhythm=9, security=11, theory=7
+verification: abstract=34, bibliographic record=58, full text=17, official page=114, publisher page=2
+excluded candidates: 15
+OK: 225 sources, 165/165 features covered (140 by source, 25 by rationale)
+exit=0
+## round3_research_check
+round3 research MG-304: OK (18/18 guidelines traced, 3 sources cited)
+round3 research MG-305: OK (17 findings, 18/18 heuristics assessed, 5 sources cited)
+round3 research MG-306: OK (10 conventions, 5 verified DAWs, 6 alternatives, 6 sources cited)
+round3 research MG-307: OK (7 primary studies, 3 full text, 5 themes, 7 sources cited)
+round3 research MG-308: OK (23 checklist items, 17/17 required criteria, 13 contrast rows recomputed, 10 sources cited)
+exit=0

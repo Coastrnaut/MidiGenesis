@@ -30,8 +30,8 @@
 ## Phase 6: Polish
 
 - [X] T010 Register research.round3_mg305 in tests/CMakeLists.txt with PASS_REGULAR_EXPRESSION
-- [ ] T011 Run research_check, the self-test, ctest -R research (Release), builds as available; save logs to .autonomy/evidence/MG-305/
-- [ ] T012 Write .autonomy/evidence/MG-305/notes.txt and commit scoped to MG-305
+- [x] T011 Run research_check, the self-test, ctest -R research (Release), builds as available; save logs to .autonomy/evidence/MG-305/
+- [x] T012 Write .autonomy/evidence/MG-305/notes.txt and commit scoped to MG-305
 
 ## Optional real validation (not automated, not claimed)
 
@@ -40,3 +40,5 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006..T009 -> T010 -> T011 -> T012. MVP: Phases 1-3.
+
+- Lead verification 2026-11-30: closing run/commit tasks confirmed done (feature commit present; logs under .autonomy/evidence/MG-305/); Debug build skipped per owner speed rules, compiled by the lead gate.
