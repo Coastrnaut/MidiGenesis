@@ -20,6 +20,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::ws {
@@ -45,6 +46,18 @@ enum class ChangeKind { ManualEdit, LockChange, MglCompile, Undo, Redo, Restore,
 std::string_view changeKindName(ChangeKind k);
 std::optional<ChangeKind> changeKindFromName(std::string_view name);
 
+// MG-378: the software agent (provider profile and model) an agent role acted through. Labels only: never credentials,
+// prompts or transcripts. profile: 1..64 of [A-Za-z0-9._:-]; model: 1..128 printable ASCII without space, '@' or
+// backslash; neither may start with "sk-" (any case). Errors: ws.service.provider.
+inline constexpr std::size_t kMaxProviderProfileBytes = 64;
+inline constexpr std::size_t kMaxProviderModelBytes = 128;
+struct ProviderRef {
+    std::string profile;  // opaque MG-483 profile id
+    std::string model;    // display label
+    bool operator==(const ProviderRef&) const = default;
+};
+Status validateProviderRef(const ProviderRef& p);
+
 // MG-338: a decision recorded in the same transaction as the version it produced. Only `approve` may name a proposal
 // (which must be pending and becomes approved); `reject` is not a commit decision (it creates no version).
 struct DecisionInput {
@@ -62,6 +75,8 @@ struct ChangeRequest {
     std::string scope;       // <= 2000 bytes
     std::vector<RevisionId> mergeParents;  // Merge only: additional parents, distinct, existing, <= 7
     std::optional<DecisionInput> decision;  // MG-338
+    std::optional<ProviderRef> provider;      // MG-378: agent_patch and approval only (ws.service.provider)
+    std::optional<RevisionId> restoreTarget;  // MG-378: restore kinds only; content must equal it (ws.service.restore)
 };
 
 struct StagedChange {
@@ -93,6 +108,51 @@ struct RevisionSummary {
     RevisionRecord record;
     RevisionToken token;
 };
+
+// MG-378: attribution of one version, recorded in the same transaction as the version (the revision.committed event) and
+// cross-checked against the version record when read. Never contains transcripts, prompts or credentials.
+struct RevisionMetadata {
+    RevisionId revision;
+    std::uint64_t sequence = 0;
+    BranchId branch;
+    ActorKind authorType = ActorKind::User;
+    std::string role;    // agents only
+    std::string author;  // Actor label as stored with the version
+    std::string operation;  // "create" or changeKindName
+    std::optional<RevisionId> baseRevision;
+    std::optional<std::string> baseHash;
+    std::string resultHash;
+    std::vector<RevisionId> mergeParents;
+    std::optional<RevisionId> target;  // restore, undo, redo
+    std::string scope, rationale;
+    std::optional<ProviderRef> provider;
+    UtcTime createdAt;
+    bool recorded = false;  // false: derived from the version record (initial version, or saved before MG-378)
+};
+
+// MG-379 durable undo/redo state of a branch head: the version the next undo (redo) restores and the stack depths. The
+// stacks are recorded with every version (persistent linked lists), so the state survives restarts exactly.
+struct UndoState {
+    std::optional<RevisionId> undoTarget, redoTarget;
+    std::size_t undoDepth = 0, redoDepth = 0;
+    bool canUndo() const { return undoTarget.has_value(); }
+    bool canRedo() const { return redoTarget.has_value(); }
+};
+
+// MG-380 named versions: a person's bookmark on one immutable version. Recorded as append-only events (version.named,
+// version.unnamed) keyed by the workspace id; the active set is their fold. A name never moves silently: reusing an
+// active name (ignoring ASCII case and surrounding spaces) is refused; moving it is remove-then-name.
+inline constexpr std::size_t kMaxVersionNameBytes = 128;
+struct NamedVersion {
+    std::string name;          // as given, trimmed
+    RevisionId revision;
+    std::string envelopeHash;  // content identity recorded when named
+    std::string author;        // Actor label
+    UtcTime createdAt;
+    EventId event;
+};
+// Trims ASCII spaces; 1..128 bytes of valid UTF-8 without control characters. Errors: ws.version.name.
+Result<std::string> normalizeVersionName(std::string_view name);
 
 struct CheckpointInfo {
     CheckpointRecord record;
@@ -133,6 +193,10 @@ public:
     // New branch whose head is `from` (revision id or branch name/id). Kind Draft or Alternative.
     // Errors: ws.service.name (empty, too long, control characters, duplicate), ws.service.revision, ws.service.branch.
     Result<BranchRecord> createBranch(std::string name, BranchKind kind, std::string_view from, const Actor& caller);
+    // MG-381: an alternative (or draft) starting at a named version (MG-380). Like createBranch, it only adds a branch
+    // record and an event: no head, version, name or stored content changes, and the source content is verified first.
+    // Errors: createBranch errors, ws.version.unknown, ws.version.content.
+    Result<BranchRecord> createBranchFromVersion(std::string name, BranchKind kind, std::string_view versionName, const Actor& caller);
     // Newest first along first parents; limit 1..1000 (ws.service.limit).
     Result<std::vector<RevisionSummary>> history(std::string_view branch, std::size_t limit);
 
@@ -141,6 +205,32 @@ public:
                                         const Actor& caller);
     Result<std::optional<CheckpointInfo>> latestCheckpoint(std::string_view branch);
 
+    // MG-377 revision graph of one read snapshot (also on read-only workspaces). verifyGraph reports structural
+    // findings and, with `content`, re-verifies every version's component hashes; it never writes or repairs.
+    Result<RevisionGraph> graph();
+    Result<GraphReport> verifyGraph(bool content = false);
+
+    // MG-378 metadata of any retained version (one read snapshot). Errors: ws.service.revision (unknown or malformed id),
+    // ws.service.metadata (recorded metadata disagrees with the version record, or several commit records), ws.store.*.
+    Result<RevisionMetadata> revisionMetadata(std::string_view revision);
+
+    // MG-379 undo/redo state of a branch head (one snapshot; at most three record lookups). A branch starts with empty
+    // stacks at its fork point. Errors: ws.service.branch, ws.service.metadata (damaged undo record), ws.store.*.
+    Result<UndoState> undoState(std::string_view branch);
+
+    // MG-380 named versions (person only for changes). nameVersion errors: ws.service.read_only,
+    // ws.service.not_permitted, ws.version.name, ws.version.exists, ws.service.revision, ws.store.*. removeVersionName
+    // errors: ws.service.read_only, ws.service.not_permitted, ws.version.unknown, ws.store.*.
+    Result<NamedVersion> nameVersion(std::string_view revision, std::string_view name, const Actor& caller);
+    Status removeVersionName(std::string_view name, const Actor& caller);
+    // Active names in naming order (one snapshot).
+    Result<std::vector<NamedVersion>> namedVersions();
+    // ASCII case-insensitive lookup. Errors: ws.version.unknown, ws.version.name.
+    Result<NamedVersion> findVersionName(std::string_view name);
+    // Verified content of a named version. Errors: ws.version.unknown, ws.version.content (the stored version's content
+    // identity differs from the recorded one), ws.blob.*, ws.envelope.*.
+    Result<Snapshot> snapshotNamed(std::string_view name);
+
     WorkspaceStore& store() { return *store_; }
 
 private:
@@ -148,6 +238,8 @@ private:
         : store_(&store), ids_(&ids), clock_(std::move(clock)), info_(std::move(info)) {}
     struct Prepared;
     Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller);
+    Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
+                                  const Actor& caller);
     UtcTime now() const;
 
     WorkspaceStore* store_;

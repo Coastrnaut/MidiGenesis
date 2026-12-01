@@ -88,7 +88,7 @@ std::string payload(std::initializer_list<std::pair<const char*, Json>> fields) 
 // and the projection in the caller's transaction, or, when no legal move exists, leaves the task alone and records the
 // outcome as a journal fact only. Tasks outside orchestration sessions (ad-hoc journal tasks with no lifecycle history)
 // keep the MG-339..341 projection.
-enum class TaskEffect { Legacy, Moved, Unchanged, NoLegalMove };
+enum class TaskEffect { Legacy, Moved, Unchanged, NoLegalMove, KeptByCaller };
 
 std::string_view taskEffectName(TaskEffect e) {
     switch (e) {
@@ -96,6 +96,7 @@ std::string_view taskEffectName(TaskEffect e) {
         case TaskEffect::Moved: return "moved";
         case TaskEffect::Unchanged: return "unchanged";
         case TaskEffect::NoLegalMove: return "no_legal_move";
+        case TaskEffect::KeptByCaller: return "kept_by_caller";
     }
     return "legacy";
 }
@@ -723,11 +724,15 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
         if (auto s = w.insertAttempt(na); !s.ok()) return s.error();
         if (auto s = w.insertJournalEntry(ne); !s.ok()) return s.error();
         // Lifecycle (the person's move): uncertain -> queued (retry_uncertain), failed -> queued (retry),
-        // interrupted -> queued (resume).
-        const std::string why = "explicit retry of " + attempt.str();
-        auto effect = driveTask(w, *ids_, *task.value(), {orch::TaskState::Queued, orch::TaskActor::user(), why, TaskStatus::Queued, why}, t);
-        if (!effect.ok()) return effect.error();
-        taskEffect = effect.value();
+        // interrupted -> queued (resume). keepTaskStatus: the caller (MG-370/371 pause, cancel) moves the task itself.
+        if (options.keepTaskStatus) {
+            taskEffect = TaskEffect::KeptByCaller;
+        } else {
+            const std::string why = "explicit retry of " + attempt.str();
+            auto effect = driveTask(w, *ids_, *task.value(), {orch::TaskState::Queued, orch::TaskActor::user(), why, TaskStatus::Queued, why}, t);
+            if (!effect.ok()) return effect.error();
+            taskEffect = effect.value();
+        }
         EventRecord iev{intentEvt.value(), "attempt.intent", na.id.str(),
                         payload({{"billable", Json(ne.billable)}, {"reserved_micros", Json(reserve)}, {"retry_of", Json(attempt.str())},
                                  {"task", Json(na.task.str())}}),
@@ -738,13 +743,17 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
         if (a.value()->state == DispatchState::Intent || a.value()->state == DispatchState::Uncertain)
             if (auto s = w.transitionAttempt(attempt, a.value()->state, DispatchState::Cancelled, a.value()->usage, std::nullopt, t); !s.ok())
                 return s.error();
-        auto task = w.task(a.value()->task);
-        if (!task.ok()) return task.error();
-        if (!task.value()) return R::fail("ws.journal.not_found", "no task " + a.value()->task.str());
-        const std::string why = "abandoned by the person";
-        auto effect = driveTask(w, *ids_, *task.value(), {orch::TaskState::Cancelled, orch::TaskActor::user(), why, TaskStatus::Cancelled, why}, t);
-        if (!effect.ok()) return effect.error();
-        taskEffect = effect.value();
+        if (options.keepTaskStatus) {
+            taskEffect = TaskEffect::KeptByCaller;  // the caller moves the task through its session (MG-370/371)
+        } else {
+            auto task = w.task(a.value()->task);
+            if (!task.ok()) return task.error();
+            if (!task.value()) return R::fail("ws.journal.not_found", "no task " + a.value()->task.str());
+            const std::string why = "abandoned by the person";
+            auto effect = driveTask(w, *ids_, *task.value(), {orch::TaskState::Cancelled, orch::TaskActor::user(), why, TaskStatus::Cancelled, why}, t);
+            if (!effect.ok()) return effect.error();
+            taskEffect = effect.value();
+        }
     }
     JournalEntry entry = *c->entry;
     entry.resolution = choice;

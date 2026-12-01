@@ -93,6 +93,27 @@ The window is divided into regions (MG-528). Tab and Shift+Tab move through the 
 | 5 | `dockLibrary` | Front panel of the right stack (Library by default) |
 | 6 | `dockJobs` | Front panel of the bottom stack (Jobs by default) |
 
+## Arrangement timeline keys (MG-531)
+
+The arrangement timeline (`arrangementTimelineView`) does every pointer action with keys as well. Each row names the pointer gesture, the keys that do the same, and what CTest `test_accessible_arrangement` compares between the two (two views of one song, one driven by the pointer and one by keys). These keys work only while the timeline has focus; Tab, Shift+Tab and F6 still leave it. The keyboard bar cursor starts at the first bar of the focused section, otherwise at the first visible bar, and stops at the first and last bar of the song. The spoken status names the active track, the section and its bars, and the AI work recorded for that cell (stored status words and exact note counts from the agent overlay, never a progress estimate); without a song workspace it says that AI work is shown for a song workspace only. The agent overlay panel speaks each cell the same way. The table equals `mg::arrange::timelineKeyEquivalents()`.
+
+| Id | Pointer gesture | Keys | End state compared |
+|---|---|---|---|
+| `marker.click` | Click a section marker | Left or Right to the section, then Enter or Space | Focused section; its range over all tracks; section and range notices |
+| `lane.click` | Click a lane header | Up or Down | Active track and track selection; track notice |
+| `lane.ctrl_click` | Ctrl+click a lane header | Ctrl+Up or Ctrl+Down | Lane added to the track selection and made active |
+| `bar.click` | Click a bar on a lane | Ctrl+Left or Ctrl+Right (bar cursor) | One-bar range on the lane's tracks |
+| `bar.shift_click` | Shift+click a bar on a lane | Shift+Left or Shift+Right | Bar range from the anchor bar |
+| `overview.click` | Click the overview strip | Home, End, Page Up or Page Down | Target position visible; follow suspended |
+| `wheel` | Mouse wheel | Page Up or Page Down | View scrolled; follow suspended |
+| `ctrl_wheel` | Ctrl+mouse wheel | + or - | One zoom step |
+| `tooltip` | Hover a section marker | Left or Right (spoken description) | Section description in the spoken text |
+| `escape` | None (keyboard only) | Esc | Range cleared |
+| `fit` | None (keyboard only) | F or Shift+F | Song, range or focused section fits the view |
+| `listing` | None (keyboard only) | Ctrl+L | Whole arrangement as spoken text until the next key |
+
+Automated evidence only: a Narrator walkthrough of these keys is owner-pending (MG-540).
+
 ## Spoken names (MG-529)
 
 Every control that the keyboard reaches has a spoken name: the name Qt passes to screen readers. Each name is at least 2 characters long and contains a letter. It does not end with its control type, and no two buttons in the same panel share it. Every table names its columns. Status texts are read with their current content, and their caption is the description. Each row in the Tracks panel is read as its number, name, colour in words, pattern, role, and mute, solo and lock state. The row also shows the palette colour as a swatch. CTest `test_accessible_naming` scans the window and the studio dialogs. Rules and results: [accessible-naming.md](../research/accessible-naming.md).

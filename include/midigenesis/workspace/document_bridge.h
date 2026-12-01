@@ -19,8 +19,6 @@
 
 namespace mg::ws {
 
-inline constexpr std::size_t kMaxBridgeUndo = 200;
-
 class DocumentBridge {
 public:
     // Reads the head of `branch` (name or id). Errors: snapshot errors (ws.service.branch, ws.blob.*, ws.envelope.*).
@@ -45,24 +43,27 @@ public:
     // Any prepared envelope (MGL compile, workbench) with an explicit kind and base token, as the person.
     Result<CommitResult> commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label);
 
-    bool canUndo() const { return !undo_.empty(); }
-    bool canRedo() const { return !redo_.empty(); }
-    // Appends a version whose content equals the version before the last change of this session (kind undo) or the
-    // last undone one (kind redo). Errors: ws.bridge.empty, ws.service.*.
+    // MG-379: the undo/redo state is the branch's durable state (WorkspaceService::undoState), read on attach, after
+    // every commit of this bridge and on refresh, so it is identical after a restart and shared by every front end.
+    bool canUndo() const { return undoState_.canUndo(); }
+    bool canRedo() const { return undoState_.canRedo(); }
+    const UndoState& undoState() const { return undoState_; }
+    // Appends a version whose content equals the branch's current undo (redo) target. Errors: ws.bridge.empty,
+    // ws.service.* (stale, undo, read_only, locked, ...).
     Result<CommitResult> undo();
     Result<CommitResult> redo();
-    // Re-reads the branch head; true when the token changed (another writer committed). A changed head clears the
-    // undo and redo lists (they described this session's linear history only).
+    // Re-reads the branch head and its undo/redo state; true when the token changed (another writer committed). The
+    // other writer's change becomes the next undo step (undo never jumps over it).
     Result<bool> refresh();
 
     // Code and message of the last refusal; cleared by the next success.
     const std::optional<Error>& lastError() const { return lastError_; }
 
 private:
-    DocumentBridge(WorkspaceService& service, std::string branch, Snapshot head)
-        : service_(&service), branch_(std::move(branch)), head_(std::move(head)) {}
-    Result<CommitResult> submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label, bool clearRedo);
-    Result<CommitResult> finish(Result<CommitResult> r, const RevisionId& previous, bool pushUndo, bool clearRedo);
+    DocumentBridge(WorkspaceService& service, std::string branch, Snapshot head, UndoState undo)
+        : service_(&service), branch_(std::move(branch)), head_(std::move(head)), undoState_(std::move(undo)) {}
+    Result<CommitResult> submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label);
+    Result<CommitResult> finish(Result<CommitResult> r);
     template <class T>
     Result<T> refuse(Error e) {
         lastError_ = e;
@@ -72,7 +73,7 @@ private:
     WorkspaceService* service_;
     std::string branch_;
     Snapshot head_;
-    std::vector<RevisionId> undo_, redo_;
+    UndoState undoState_;
     std::optional<Error> lastError_;
 };
 
