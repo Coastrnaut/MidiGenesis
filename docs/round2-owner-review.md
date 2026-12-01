@@ -33,8 +33,8 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-429 | native GPU and remote desktop evidence | pending | not started |
 | MG-431 | native visual/interaction smoke | pending | not started |
 | MG-496 | approved real Claude/Qwen smoke if needed | pending | not started |
-| MG-521 | actual MIDI input device | pending | not started |
-| MG-523 | actual MIDI output device | pending | not started |
+| MG-521 | actual MIDI input device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
+| MG-523 | actual MIDI output device | pending | Mock-device tests pass; actual MIDI device validation is an owner step (not performed). |
 | MG-526 | actual speaker/DAW validation as available | pending | not started |
 | MG-540 | owner Narrator walkthrough | pending | not started |
 | MG-541 | owner accessibility walkthrough | pending | not started |
@@ -190,7 +190,8 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-486 (Consent gate): divergence: Provider safety moved ahead of MG-485 (budget ledger needed workspace persistence still in progress); Built ahead of its predecessor phase with a recorded divergence (autocreator.md section 7: independent work on disjoint files after shared contracts); spec records it.
 - MG-495 (Provider privacy review): divergence: Documentation-only provider privacy review moved ahead of MG-485..494; no code paths changed; findings handed to MG-486/487/576.
 - MG-512 (Transport state): divergence: Playback moved ahead of MG-497..511 (candidate comparison); independent of it; Built ahead of its predecessor phase with a recorded divergence (autocreator.md section 7: independent work on disjoint files after shared contracts); spec records it.
+- MG-521 (MIDI input): divergence: MIDI devices moved ahead of the remaining playback items with a recorded divergence; independent files; real devices owner-pending.
 - MG-527 (Keyboard action map): divergence: Keyboard/accessibility applied to the current studio ahead of MG-512..526 completion; carried into the new shell; Built ahead of its predecessor phase with a recorded divergence (autocreator.md section 7: independent work on disjoint files after shared contracts); spec records it.
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 
-Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 145 recorded decision(s).
+Totals: 2 blocked feature(s), 28 real-validation sub-gate(s) awaiting the owner, 146 recorded decision(s).
