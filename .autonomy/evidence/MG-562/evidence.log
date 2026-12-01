@@ -1,0 +1,14 @@
+MG-562 Crash during manual edit - evidence log
+Process-kill simulation only (TerminateProcess on a real helper process driving the studio document through its public API, offscreen: no window shown). No hardware power cut performed or claimed (MG-351 owner step). No provider involved.
+Autosave settings as in the studio window: debounce 500 ms, maximum delay 2000 ms.
+red.txt: red phase (edit helper stub): 6 of 6 crash slots failed.
+test_crash_during_manual_edit.txt: 8/8 pass
+  drag: preview B on screen, not pending, badge "saved" (version of A); reopen shows A, versions 3 (B transient, never stored)
+  debounce: edit C pending, badge "pending" / "Unsaved changes" at the kill; reopen shows A, versions 3 (C is the bounded transient loss)
+  debounce-elapsed (2600 ms of event processing, beyond the 2000 ms maximum delay): badge "saved"; reopen shows C, versions 4 (the bound)
+  acked: badge "saved"; reopen shows C, versions 4 (acknowledged edit recovered)
+  every statement of C's save: 24 statements x 2 phases = 48 kills; 47 showed A, 1 showed C (only after the COMMIT statement ran); badge read "saving" at every in-save kill (never claimed saved); 0 partial or duplicated versions; locks and locked material unchanged at every kill
+  sensitivity: lost acknowledged edit, duplicated version, changed lock -> all reported
+ctest-release.log: all five fault suites (MG-558..MG-562) plus document workspace, studio recovery and core autosave: 8/8 pass.
+No product code changed in MG-562 (test harness only); no finding.
+Limitation: timer behaviour depends on host load; a delayed autosave timer would fail the bound check visibly.

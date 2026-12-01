@@ -1,0 +1,22 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1f399a845d2cfd9a/build/windows-msvc
+    Start 820: test_crash_after_candidate
+1/8 Test #820: test_crash_after_candidate ...........   Passed    2.84 sec
+    Start 818: test_crash_before_dispatch
+2/8 Test #818: test_crash_before_dispatch ...........   Passed    1.29 sec
+    Start 819: test_crash_after_dispatch
+3/8 Test #819: test_crash_after_dispatch ............   Passed    1.22 sec
+    Start 375: test_document_workspace
+    Start 793: core.workspace_autosave_standalone
+4/8 Test #793: core.workspace_autosave_standalone ...   Passed    0.04 sec
+5/8 Test #375: test_document_workspace ..............   Passed    1.37 sec
+    Start 459: test_studio_recovery
+6/8 Test #459: test_studio_recovery .................   Passed    0.53 sec
+    Start 821: test_crash_during_approval
+7/8 Test #821: test_crash_during_approval ...........   Passed   31.28 sec
+    Start 822: test_crash_during_manual_edit
+8/8 Test #822: test_crash_during_manual_edit ........   Passed   15.27 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =  54.29 sec
+exit 0
