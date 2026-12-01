@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "109dd8bb2f24926c0a1abfbbaca3039aeecfbbf9",
+  "revision": "82906c99b45c011f21707c4305889a3ad639721d",
   "result": "complete",
   "plan_count": 301,
   "ledger_count": 301,
@@ -29,10 +29,10 @@
   ],
   "evidence": {
     "passed": 299,
-    "checks_verified": 2157,
-    "logs_verified": 242,
-    "real_passes": 9,
-    "round1_outside_history": 131,
+    "checks_verified": 2156,
+    "logs_verified": 251,
+    "real_passes": 11,
+    "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
   },
   "real_validation": [
@@ -122,9 +122,11 @@
     {
       "id": "MG-104",
       "scope": "observed DAW imports",
-      "state": "blocked",
-      "kinds": [],
-      "note": "No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending"
+      "state": "pass",
+      "kinds": [
+        "daw"
+      ],
+      "note": "Owner approved installing REAPER and a baseline re-freeze for this record (2026-12-01). REAPER 7.86 import observed 2026-12-01: 41 files compared with the independent SMF reader (tracks, notes, tempo/meter, markers, programs, controllers agree); findings being fixed in a versioned export follow-up; FL Studio, Ableton Live, Logic Pro, Cubase pending."
     },
     {
       "id": "MG-119",
@@ -237,9 +239,11 @@
     {
       "id": "MG-295",
       "scope": "actual DAW import",
-      "state": "pending",
-      "kinds": [],
-      "note": "Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md)."
+      "state": "pass",
+      "kinds": [
+        "daw"
+      ],
+      "note": "Observed REAPER 7.86 import 2026-12-01 of production exports and stems (keyswitches, CC/bend/pressure lanes, programs, tempo/meter, markers agree with the independent reader); findings (stem track names, same-key overlaps) being fixed in a versioned follow-up; Ableton Live 12 owner check separate."
     },
     {
       "id": "MG-296",
@@ -289,13 +293,13 @@
     "count": 280,
     "note": "out of scope: Round 3, planned in autocreator.md; not part of the MG-001..MG-301 reconciliation",
     "states": {
-      "pass": 206,
-      "pending": 74
+      "pass": 241,
+      "pending": 39
     }
   },
   "history": {
-    "revision": "109dd8bb2f24926c0a1abfbbaca3039aeecfbbf9",
-    "commits": 667,
+    "revision": "82906c99b45c011f21707c4305889a3ad639721d",
+    "commits": 717,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -304,14 +308,12 @@
     "Lead: after any ledger change run `python -I scripts/final_reconcile.py write`, commit the report and confirm `check` passes.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
     "Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending",
-    "Owner: MG-104 real-validation sub-gate 'observed DAW imports' is blocked: No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending",
     "Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).",
     "Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.",
     "Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.",
     "Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason",
     "Owner: MG-286 real-validation sub-gate 'real model and human comparison' is pending: Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181.",
     "Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).",
-    "Owner: MG-295 real-validation sub-gate 'actual DAW import' is pending: Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md).",
     "Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)",
     "Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)",
     "Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.",

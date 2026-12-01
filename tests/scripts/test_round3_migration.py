@@ -90,7 +90,7 @@ class AuditTest(unittest.TestCase):
         # the owner-approved MG-316 wording edit (23e49f4) is reported; any other allowance is a known kind
         self.assertTrue(any("MG-316 documented wording edit" in a for a in r.allowed), r.allowed)
         kinds = ("documented wording edit", "final reconciliation record may progress", "re-gated pass",
-                 "lead annotation only", "backed by")
+                 "lead annotation only", "backed by", "owner-authorized re-freeze")
         for a in r.allowed:
             self.assertTrue(any(k in a for k in kinds), a)
 
@@ -150,6 +150,17 @@ class AuditTest(unittest.TestCase):
         f = rec(self.x["ledger"], "MG-200")
         f["checks"] = [dict(f["checks"][0], exit_code=1)] + f["checks"][1:]
         self.assertFails("MG-200")
+
+    def test_owner_refreeze_without_its_evidence_fails(self):
+        # the MG-104 re-freeze is accepted only while its real-validation sub-gate cites the named owner evidence
+        f = rec(self.x["ledger"], "MG-104")
+        f["real_validation"] = dict(f.get("real_validation") or {}, evidence=[])
+        self.assertFails("MG-104")
+
+    def test_refreeze_of_unlisted_record_fails(self):
+        f = rec(self.x["ledger"], "MG-103")
+        f["source_revision"] = "0" * 40
+        self.assertFails("MG-103")
 
     def test_status_reset_pass_to_pending(self):
         f = rec(self.x["ledger"], "MG-100")

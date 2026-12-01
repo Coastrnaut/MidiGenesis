@@ -16,14 +16,12 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 |---|---|---|---|
 | MG-092 | real rendered audio comparison | pending | Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed |
 | MG-099 | real audio device smoke | pending | Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending |
-| MG-104 | observed DAW imports | blocked | No DAW installed on the reference host (only Ableton USB audio driver); manual imports per docs/guides/daw-compatibility.md pending |
 | MG-123 | clean Windows VM launch | pending | Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action). |
 | MG-127 | human listening review | pending | Human listening review not performed. |
 | MG-129 | real overnight campaign | pending | Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed. |
 | MG-135 | clean machine install | pending | not started |
 | MG-286 | real model and human comparison | pending | Human comparison not required (owner decision 2026-11-30, no participant study); the real-model arms remain pending under MG-181. |
 | MG-294 | real speaker and approved instrument validation | pending | Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session). |
-| MG-295 | actual DAW import | pending | Independent parser oracle passes on 5 sample exports; actual Ableton Live 12 import is a human owner check (samples in the user Documents folder; record form in docs/production/daw-import-checklist.md). |
 | MG-299 | clean Windows VM | pending | owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified) |
 | MG-302 | native actual GUI screenshot inventory | pending | not started |
 | MG-314 | native measured task baseline | pending | not started |
@@ -33,7 +31,7 @@ Do not edit by hand; CTest `governance.owner_review` fails when this file is sta
 | MG-431 | native visual/interaction smoke | pending | Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending. |
 | MG-521 | actual MIDI input device | pending | owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready |
 | MG-523 | actual MIDI output device | pending | owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready |
-| MG-526 | actual speaker/DAW validation as available | pending | Actual offline renderer evidence recorded; speaker listening, DAW import and hardware device loss are owner-pending. |
+| MG-526 | actual speaker/DAW validation as available | pending | Actual offline renderer evidence recorded; REAPER 7.86 DAW import observed 2026-12-01 (see MG-104 reaper-20261201T2020Z); speaker listening and hardware device loss remain owner-pending. |
 | MG-540 | owner Narrator walkthrough | pending | automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to) |
 | MG-541 | owner accessibility walkthrough | pending | Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending |
 | MG-567 | clean machine transfer if available | pending | not started |
@@ -197,4 +195,4 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-542 (Performance baseline): divergence: independent of MG-539..541 (accessibility features in an agent branch, disjoint files): MG-542 measures performance only and uses none of their code
 - MG-578 (SpecKit migration tooling): divergence: Executed first as the Round 3 tooling bootstrap per autocreator.md section 7; audits the owner's activation commit.
 
-Totals: 2 blocked feature(s), 26 real-validation sub-gate(s) awaiting the owner, 151 recorded decision(s).
+Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 151 recorded decision(s).
