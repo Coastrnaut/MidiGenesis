@@ -115,3 +115,11 @@ target_link_libraries(pianoroll_selection_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_selection_check)
 add_test(NAME core.pianoroll_selection COMMAND pianoroll_selection_check)
 set_tests_properties(core.pianoroll_selection PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_selection_check: OK" TIMEOUT 300)
+
+# MG-420: note creation - Create edit validation/apply/undo, draw gesture defaults (snap, length, velocity), cancel,
+# randomized draw gestures with locks, visibility and lock races: one edit per completed gesture, never into locked tracks.
+add_executable(pianoroll_create_check core_standalone/pianoroll_create_check.cpp)
+target_link_libraries(pianoroll_create_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_create_check)
+add_test(NAME core.pianoroll_create COMMAND pianoroll_create_check)
+set_tests_properties(core.pianoroll_create PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_create_check: OK" TIMEOUT 300)

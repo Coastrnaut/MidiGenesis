@@ -38,6 +38,15 @@ struct GestureResult {
     std::vector<PickEntry> picks;  // Kind::Ambiguous
 };
 
+// MG-420 draw tool.
+enum class RollTool : std::uint8_t { Select, Draw };
+struct DrawPreview {
+    bool active = false;
+    StableId trackId = 0;
+    Tick start = 0, duration = 0, minDuration = 0;
+    int pitch = 60, velocity = 100;
+};
+
 struct DragPreview {
     bool active = false;
     EditKind kind = EditKind::Move;
@@ -97,6 +106,19 @@ public:
                             IdSelection* report = nullptr);
     StableId cursor() const { return cursor_; }
 
+    // MG-420 draw tool. In Draw mode a press that does not hit an editable note of the scope starts a new note in the
+    // active track (refused when that track is not in the scope: locked, hidden, not editable, ...); moves preview
+    // the length; release yields exactly one Create edit; cancel (Escape, focus loss, leaving the pitch range) none.
+    void setTool(RollTool t) { cancel(); tool_ = t; }
+    RollTool tool() const { return tool_; }
+    void setActiveTrack(StableId trackId) { activeTrack_ = trackId; }
+    StableId activeTrack() const { return activeTrack_; }
+    int defaultVelocity() const { return defaultVelocity_; }
+    void setDefaultVelocity(int v) { defaultVelocity_ = v < 1 ? 1 : v > 127 ? 127 : v; }
+    const DrawPreview& drawPreview() const { return draw_; }
+    bool drawing() const { return state_ == State::Drawing; }
+    GestureResult createAtCursor(const Scene& scene, const Viewport& vp);  // Ctrl+Enter
+
     // MG-415 overlap pick list. setScope/syncSelection/cancelPick close it; nothing here edits the song.
     bool picking() const { return !picks_.empty(); }
     const std::vector<PickEntry>& pickList() const { return picks_; }
@@ -113,7 +135,7 @@ public:
     const DragPreview& preview() const { return preview_; }
 
 private:
-    enum class State : std::uint8_t { Idle, Pressed, Dragging, Marquee };
+    enum class State : std::uint8_t { Idle, Pressed, Dragging, Marquee, Drawing };
     State state_ = State::Idle;
     EditScope scope_;
     std::vector<NoteTarget> selection_;
@@ -132,6 +154,12 @@ private:
     std::vector<NoteTarget> marqueeBase_;
     std::int64_t curX_ = 0, curY_ = 0;
     StableId cursor_ = 0;
+    RollTool tool_ = RollTool::Select;
+    StableId activeTrack_ = 0;
+    int defaultVelocity_ = 100;
+    DrawPreview draw_{};
+    GestureResult startDraw(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y);
+    GestureResult refuseDraw() const;
     SnapSettings snap_{};
     const TimeMap* snapMap_ = nullptr;
     bool snapOverride_ = false;

@@ -110,6 +110,7 @@ void LayeredRollEditor::refresh() {
     preview_.reset();  // MG-417: a quantize preview never survives a song change (the view clears its overlay too)
     view_->setScene(scene_, &song.timeMap);
     view_->setLayerModel(layers_);
+    view_->setDrawTrack(layers_.active());  // MG-420: notes are drawn into the active track
     view_->setEditScope(currentScope());
     view_->setScopeDescription(scopeDescription());
 }
