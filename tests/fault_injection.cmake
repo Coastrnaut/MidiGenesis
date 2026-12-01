@@ -18,6 +18,10 @@ if(COMMAND mg_add_qtest AND TARGET mg_gui AND TARGET mg_workspace_qt)
     target_link_libraries(fault_approval_child PRIVATE mg_workspace_qt mg_core Qt6::Core)
     target_include_directories(fault_approval_child PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
     mg_apply_flags(fault_approval_child)
+    add_executable(fault_edit_child fault/fault_edit_child.cpp)
+    target_link_libraries(fault_edit_child PRIVATE mg_gui mg_workspace_qt mg_qtsupport mg_core Qt6::Widgets)
+    target_include_directories(fault_edit_child PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    mg_apply_flags(fault_edit_child)
 
     # MG-558: crash before dispatch (intent committed, dispatch mark committed, inside the chain before the transport).
     mg_add_qtest(test_crash_before_dispatch fault/test_crash_before_dispatch.cpp)
@@ -51,4 +55,12 @@ if(COMMAND mg_add_qtest AND TARGET mg_gui AND TARGET mg_workspace_qt)
     target_compile_definitions(test_crash_during_approval PRIVATE MG_FAULT_APPROVAL_CHILD="$<TARGET_FILE:fault_approval_child>")
     add_dependencies(test_crash_during_approval fault_approval_child)
     set_tests_properties(test_crash_during_approval PROPERTIES RUN_SERIAL TRUE TIMEOUT 1800)
+
+    # MG-562: crash during manual edit (drag preview, debounce window, every statement of the save, acknowledged save).
+    mg_add_qtest(test_crash_during_manual_edit fault/test_crash_during_manual_edit.cpp)
+    target_link_libraries(test_crash_during_manual_edit PRIVATE mg_gui mg_qtsupport mg_workspace_qt Qt6::Widgets)
+    target_include_directories(test_crash_during_manual_edit PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    target_compile_definitions(test_crash_during_manual_edit PRIVATE MG_FAULT_EDIT_CHILD="$<TARGET_FILE:fault_edit_child>")
+    add_dependencies(test_crash_during_manual_edit fault_edit_child)
+    set_tests_properties(test_crash_during_manual_edit PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
 endif()
