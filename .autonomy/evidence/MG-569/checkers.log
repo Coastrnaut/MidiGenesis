@@ -1,0 +1,16 @@
+== MG-569 checkers (worktree, after the checklist was written) (2026-12-01T21:08:14Z)
+$ python -I scripts/owner_walkthrough_check.py
+owner_walkthrough_check: OK (18 items, 0 feedback entries)
+exit 0
+$ python -I scripts/owner_walkthrough_check.py --self-test 2>&1 | tail -1
+owner_walkthrough_check self-test: OK (15 planted defects detected)
+exit 0
+$ python -I scripts/owner_scripts_check.py
+owner_scripts_check: OK (4 scripts parsed, policy rules and dry runs passed)
+exit 0
+$ python -I scripts/evaluation_protocol_check.py
+evaluation protocol: OK (8 walkthroughs, 0 records, 8 accessibility checks)
+exit 0
+$ python -I scripts/accessibility_claims_check.py
+accessibility claims: OK (576 files scanned, 0 unsupported claims)
+exit 0
