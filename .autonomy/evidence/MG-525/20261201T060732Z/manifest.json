@@ -1,0 +1,81 @@
+﻿{
+    "feature":  "MG-525",
+    "run_id":  "20261201T060732Z",
+    "source_revision":  "040057d89aed9e929f82c168eb9b60fe1374dc5d",
+    "worktree_dirty":  false,
+    "kind":  "native-windows",
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.26300.0",
+                        "machine":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+                        "cmake":  "cmake version 4.4.0",
+                        "git":  "git version 2.55.0.windows.3",
+                        "powershell":  "5.1.26100.9818",
+                        "cxx_compiler":  null,
+                        "qt6_dir":  "Qt6_DIR:PATH=C:/Qt/6.11.1/msvc2022_64/lib/cmake/Qt6"
+                    },
+    "steps":  [
+                  {
+                      "name":  "configure",
+                      "command":  "cmake --preset windows-msvc",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-525/20261201T060732Z/configure.log",
+                      "log_sha256":  "37cf4526699459509788ad64d242dcc109a6f53b316ded94300fb9f5983d52a0",
+                      "duration_s":  40.7,
+                      "finished_utc":  "2026-12-01T06:08:13.9493767Z"
+                  },
+                  {
+                      "name":  "build-debug",
+                      "command":  "cmake --build --preset windows-msvc-debug -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-525/20261201T060732Z/build-debug.log",
+                      "log_sha256":  "4fbcab39f755e397e649248b05dd44c65c2d8676056e2e08fac452786f3ee0d2",
+                      "duration_s":  809.21,
+                      "finished_utc":  "2026-12-01T06:21:43.2190575Z"
+                  },
+                  {
+                      "name":  "build-release",
+                      "command":  "cmake --build --preset windows-msvc-release -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-525/20261201T060732Z/build-release.log",
+                      "log_sha256":  "38971d1eaed90e63ff9de1e9d69c92ff4dd4e08b1ea8280fb7e14f4d003d8e5e",
+                      "duration_s":  21.99,
+                      "finished_utc":  "2026-12-01T06:22:05.2808467Z"
+                  },
+                  {
+                      "name":  "test-release",
+                      "command":  "ctest --preset windows-msvc-release",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-525/20261201T060732Z/test-release.log",
+                      "log_sha256":  "c81b5c6da9ddad3a0a7455d87f82ee4e6cd1e8fae41f771051a413fa98e60678",
+                      "duration_s":  272.97,
+                      "finished_utc":  "2026-12-01T06:26:38.2548440Z"
+                  },
+                  {
+                      "name":  "core-configure",
+                      "command":  "cmake --preset windows-msvc-core",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-525/20261201T060732Z/core-configure.log",
+                      "log_sha256":  "82399e9912e1702831817609a5ed11f93ff7dbbe33f2943eabec020d6e5e756f",
+                      "duration_s":  18.2,
+                      "finished_utc":  "2026-12-01T06:26:56.4694933Z"
+                  },
+                  {
+                      "name":  "core-build",
+                      "command":  "cmake --build --preset windows-msvc-core-debug -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-525/20261201T060732Z/core-build.log",
+                      "log_sha256":  "3079c787f8d04b4845e2d67e3a35e0d8a21f217dd8ad7c4df5d9d4dc0fb337ab",
+                      "duration_s":  615.4,
+                      "finished_utc":  "2026-12-01T06:37:11.8820301Z"
+                  },
+                  {
+                      "name":  "core-test",
+                      "command":  "ctest --preset windows-msvc-core-debug",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-525/20261201T060732Z/core-test.log",
+                      "log_sha256":  "9a8c6029112c0162753c62f85cce40512a64eb8a8ccc69ad75622c92232b8f77",
+                      "duration_s":  245.13,
+                      "finished_utc":  "2026-12-01T06:41:17.0214534Z"
+                  }
+              ]
+}
