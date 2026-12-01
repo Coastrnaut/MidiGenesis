@@ -12808,6 +12808,181 @@
       ]
     },
     {
+      "id": "S860",
+      "category": "hci",
+      "title": "Search User Interfaces, Chapter 8: Integrating Navigation with Search",
+      "authors": "Marti A. Hearst",
+      "year": "2009",
+      "venue": "Cambridge University Press (online edition searchuserinterfaces.com)",
+      "doi": "none",
+      "url": "https://searchuserinterfaces.com/book/sui_ch8_navigation_and_search.html",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only page fetch of the author's online edition on 2026-12-01 (MG-477 research)",
+      "claim": "Faceted navigation describes each item along several independent facets; selections from different facets combine as a conjunction, and query previews (the number of items each facet label would return) let people see the effect of a choice before making it, avoiding the empty result sets typical of parametric search.",
+      "locator": "Section 8.6 Faceted Navigation; 8.6.1 (Flamenco interface)",
+      "method": "Textbook synthesis of search interface research and usability studies.",
+      "limitations": "Library and web search collections, not task lists; the chapter does not define how several values of one facet combine.",
+      "provenance_license": "Book text paraphrased; nothing copied.",
+      "design_hypothesis": "Facets for role, section, track, status and provider, AND across facets with a count beside every value, let the musician narrow agent work without dead ends and trust that a count is what a choice shows.",
+      "alternatives": "A single free-text search (rejected: no counts, needs exact words); AND within a facet (rejected: a task has one role and one status, so two values would always show nothing).",
+      "test": "tests/core_standalone/agent_filters_check.cpp (brute-force oracle for visible records and every facet count); tests/gui/test_agent_filters_panel.cpp",
+      "decision": "MG-477: OR within a facet, AND across facets; every facet value shows the number of tasks visible if that facet's selection were exactly that value; values with zero matches stay listed.",
+      "informs": [
+        "MG-477"
+      ]
+    },
+    {
+      "id": "S861",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "2023 (living document)",
+      "venue": "w3.org",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-477 research)",
+      "claim": "A short statement about the results of an action, such as how many search results were returned, is a status message when it appears without moving focus; it should be programmatically determinable so assistive technology can announce it, and when such text changes the whole string, not only the number, should be conveyed.",
+      "locator": "Intent; Examples (search results count); modified status text",
+      "method": "Normative guidance with explanatory examples (W3C standard documentation).",
+      "limitations": "Written for web content; desktop applications use it as a design target, not as automatic conformance.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "design_hypothesis": "A single summary sentence 'Showing V of M tasks', updated in place with its whole text as the accessible name, tells keyboard and screen-reader users the effect of each filter change without moving focus.",
+      "alternatives": "Announcing only the number (rejected: ambiguous); a dialog or focus move after each change (rejected: interrupts filtering).",
+      "test": "tests/gui/test_agent_filters_panel.cpp (summary text equals row count; accessible name holds the whole sentence)",
+      "decision": "MG-477: the summary label carries the whole sentence as text and accessible name and is updated after every change without moving focus.",
+      "informs": [
+        "MG-477"
+      ]
+    },
+    {
+      "id": "S862",
+      "category": "orchestration",
+      "title": "DAGs: Control Flow - Trigger Rules and Branching (Apache Airflow documentation)",
+      "authors": "The Apache Software Foundation",
+      "year": "2026 (living documentation, stable)",
+      "venue": "airflow.apache.org",
+      "doi": "none",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-478 research)",
+      "claim": "By default a task runs only when all its direct upstream tasks succeeded (all_success); skipped tasks propagate through this rule, so downstream tasks of a skipped task are skipped as well, which the documentation warns is rarely what is wanted after a branch.",
+      "locator": "Control Flow: Trigger Rules; Branching",
+      "method": "Vendor documentation of a workflow scheduler.",
+      "limitations": "Data pipeline scheduling, not music; Airflow offers other trigger rules that MidiGenesis does not have.",
+      "provenance_license": "Apache documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Because every MidiGenesis prerequisite works like all_success, skipping a prerequisite silently strands every task that depends on it; refusing the skip and naming those tasks keeps the plan executable and the consequence visible.",
+      "alternatives": "Cascade the skip to every dependent automatically (rejected: cancels named work without the person choosing it); treat skipped prerequisites as satisfied (rejected: dependents would build on missing music).",
+      "test": "tests/core_standalone/queue_controls_check.cpp (skip preview equals the graph oracle for every task; skip refused while dependents are unfinished)",
+      "decision": "MG-478: a task can be skipped only when no unfinished task depends on it directly or indirectly; otherwise the skip is refused and every unfinished dependent is named.",
+      "informs": [
+        "MG-478"
+      ]
+    },
+    {
+      "id": "S863",
+      "category": "orchestration",
+      "title": "Using jobs in a workflow: Defining prerequisite jobs (GitHub Docs)",
+      "authors": "GitHub, Inc.",
+      "year": "2026 (living documentation)",
+      "venue": "docs.github.com",
+      "doi": "none",
+      "url": "https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/using-jobs-in-a-workflow",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-478 research)",
+      "claim": "When a job that another job needs fails or is skipped, the dependent job is skipped too unless its condition says otherwise, and in a chain the effect reaches every job downstream; jobs without such links can run in any order.",
+      "locator": "Defining prerequisite jobs",
+      "method": "Vendor documentation of a CI workflow engine.",
+      "limitations": "Software automation, not music; describes one platform's conventions.",
+      "provenance_license": "GitHub documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Only tasks with no dependency path between them may change order; a move that would put a task before one it needs is refused, so the queue always stays in dependency order.",
+      "alternatives": "Free drag-and-drop of any task (rejected: could put a task before its prerequisites); reorder by changing dependencies (rejected: plan editing is MG-452).",
+      "test": "tests/core_standalone/queue_controls_check.cpp (moves past dependent tasks refused; stored order reopened in dependency order)",
+      "decision": "MG-478: move earlier or later swaps a pending task with the nearest pending task in that direction only when no task passed over depends on it or is depended on by it.",
+      "informs": [
+        "MG-478"
+      ]
+    },
+    {
+      "id": "S864",
+      "category": "hci",
+      "title": "The Power of Defaults",
+      "authors": "Jakob Nielsen, Nielsen Norman Group",
+      "year": "2005",
+      "venue": "nngroup.com",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/the-power-of-defaults/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-479 research)",
+      "claim": "Users tend to keep default settings and rarely customize, so the default experience must be optimized and defaults chosen for usefulness; defaults steer behaviour, poor defaults increase errors, and defaults used to push choices must be used with restraint or they damage credibility.",
+      "locator": "The Top Hit's Attraction; Default Values Beyond Search",
+      "method": "Expert article drawing on an eyetracking/search study and usability practice.",
+      "limitations": "Web and search interfaces from 2005; not about AI providers or music software.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "design_hypothesis": "Because people rely on defaults, changing one role's provider in one song must never silently change the default provider, other roles or existing tasks; the change and what stays the same are stated before saving.",
+      "alternatives": "Writing the per-user routing default when a role is configured (rejected: changes every song); applying the new provider to every task immediately (rejected: surprise reassignment).",
+      "test": "tests/core_standalone/role_configuration_check.cpp (routing JSON, other roles and tasks identical after saving); tests/gui/test_role_config_panel.cpp",
+      "decision": "MG-479: role settings are per song and per role, versioned, with a preview stating that the default, other roles and existing tasks are unchanged; tasks change only through an explicit apply.",
+      "informs": [
+        "MG-479"
+      ]
+    },
+    {
+      "id": "S866",
+      "category": "evaluation",
+      "title": "TestCoverage",
+      "authors": "Martin Fowler",
+      "year": "2012",
+      "venue": "martinfowler.com (bliki)",
+      "doi": "none",
+      "url": "https://martinfowler.com/bliki/TestCoverage.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-480 research)",
+      "claim": "Coverage analysis is useful for finding parts that were not examined, but it is of little use as a numeric statement of how good something is: a coverage target invites meeting the number, high numbers can come from weak checks, and whether checking is sufficient cannot be answered by the number.",
+      "locator": "whole article (coverage as a target number vs. a tool for finding untested code)",
+      "method": "Practitioner essay.",
+      "limitations": "About software tests, not musical review; an opinion piece rather than a study.",
+      "provenance_license": "Essay paraphrased; nothing copied.",
+      "design_hypothesis": "A reviewer dashboard that shows which sections were reviewed at the current version and the measured findings themselves helps the musician find what was not examined without implying a quality level.",
+      "alternatives": "A single song-quality percentage (rejected: implies taste certainty and invites optimizing the number); hiding coverage gaps (rejected).",
+      "test": "tests/core_standalone/reviewer_dashboard_check.cpp (counts equal listed ids; wording scan for score and taste words)",
+      "decision": "MG-480: coverage per section and measured findings with their lists; no score, grade or percentage of quality.",
+      "informs": [
+        "MG-480"
+      ]
+    },
+    {
+      "id": "S867",
+      "category": "api-spec",
+      "title": "Qt Test Overview (Qt 6 documentation)",
+      "authors": "The Qt Company",
+      "year": "2026 (living documentation, Qt 6)",
+      "venue": "doc.qt.io",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qtest-overview.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-481 research)",
+      "claim": "Qt Test provides basic GUI testing through keyboard and mouse simulation, can run widget tests without showing anything on screen through the offscreen platform plugin (noted as fully supported only on X11), and supports data-driven test functions.",
+      "locator": "GUI Testing; Keyboard and Mouse Simulation; Offscreen Testing; Data-Driven Testing",
+      "method": "Vendor documentation of a test framework.",
+      "limitations": "Automation only: it exercises widgets, not people; offscreen support is documented as complete only on X11 although the project runs its Windows GUI tests offscreen.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Building every merged agent view offscreen over a reopened on-disk workspace and reading their text shows whether the views map the durable records, without claiming anything about usability.",
+      "alternatives": "Screenshot comparison (rejected: brittle and says nothing about the records); a human walkthrough (out of scope: owner-only and not automated).",
+      "test": "tests/gui/test_visualization_integration.cpp; tests/core_standalone/visualization_integration_check.cpp",
+      "decision": "MG-481: the integration gate builds the merged views offscreen over a reopened SQLite workspace file and compares them with durable records; the core check repeats the mapping on the memory store.",
+      "informs": [
+        "MG-481"
+      ]
+    },
+    {
       "id": "S870",
       "category": "api-spec",
       "title": "git-log: show commit logs",
@@ -13178,178 +13353,78 @@
       ]
     },
     {
-      "id": "S860",
-      "category": "hci",
-      "title": "Search User Interfaces, Chapter 8: Integrating Navigation with Search",
-      "authors": "Marti A. Hearst",
-      "year": "2009",
-      "venue": "Cambridge University Press (online edition searchuserinterfaces.com)",
-      "doi": "none",
-      "url": "https://searchuserinterfaces.com/book/sui_ch8_navigation_and_search.html",
-      "access_date": "2026-12-01",
-      "verification_level": "full text",
-      "verified_via": "One read-only page fetch of the author's online edition on 2026-12-01 (MG-477 research)",
-      "claim": "Faceted navigation describes each item along several independent facets; selections from different facets combine as a conjunction, and query previews (the number of items each facet label would return) let people see the effect of a choice before making it, avoiding the empty result sets typical of parametric search.",
-      "locator": "Section 8.6 Faceted Navigation; 8.6.1 (Flamenco interface)",
-      "method": "Textbook synthesis of search interface research and usability studies.",
-      "limitations": "Library and web search collections, not task lists; the chapter does not define how several values of one facet combine.",
-      "provenance_license": "Book text paraphrased; nothing copied.",
-      "design_hypothesis": "Facets for role, section, track, status and provider, AND across facets with a count beside every value, let the musician narrow agent work without dead ends and trust that a count is what a choice shows.",
-      "alternatives": "A single free-text search (rejected: no counts, needs exact words); AND within a facet (rejected: a task has one role and one status, so two values would always show nothing).",
-      "test": "tests/core_standalone/agent_filters_check.cpp (brute-force oracle for visible records and every facet count); tests/gui/test_agent_filters_panel.cpp",
-      "decision": "MG-477: OR within a facet, AND across facets; every facet value shows the number of tasks visible if that facet's selection were exactly that value; values with zero matches stay listed.",
-      "informs": [
-        "MG-477"
-      ]
-    },
-    {
-      "id": "S861",
-      "category": "accessibility",
-      "title": "Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2)",
-      "authors": "W3C Web Accessibility Initiative",
-      "year": "2023 (living document)",
-      "venue": "w3.org",
-      "doi": "none",
-      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
-      "access_date": "2026-12-01",
-      "verification_level": "official page",
-      "verified_via": "One read-only page fetch on 2026-12-01 (MG-477 research)",
-      "claim": "A short statement about the results of an action, such as how many search results were returned, is a status message when it appears without moving focus; it should be programmatically determinable so assistive technology can announce it, and when such text changes the whole string, not only the number, should be conveyed.",
-      "locator": "Intent; Examples (search results count); modified status text",
-      "method": "Normative guidance with explanatory examples (W3C standard documentation).",
-      "limitations": "Written for web content; desktop applications use it as a design target, not as automatic conformance.",
-      "provenance_license": "W3C document paraphrased; nothing copied.",
-      "design_hypothesis": "A single summary sentence 'Showing V of M tasks', updated in place with its whole text as the accessible name, tells keyboard and screen-reader users the effect of each filter change without moving focus.",
-      "alternatives": "Announcing only the number (rejected: ambiguous); a dialog or focus move after each change (rejected: interrupts filtering).",
-      "test": "tests/gui/test_agent_filters_panel.cpp (summary text equals row count; accessible name holds the whole sentence)",
-      "decision": "MG-477: the summary label carries the whole sentence as text and accessible name and is updated after every change without moving focus.",
-      "informs": [
-        "MG-477"
-      ]
-    },
-    {
-      "id": "S862",
-      "category": "orchestration",
-      "title": "DAGs: Control Flow - Trigger Rules and Branching (Apache Airflow documentation)",
-      "authors": "The Apache Software Foundation",
-      "year": "2026 (living documentation, stable)",
-      "venue": "airflow.apache.org",
-      "doi": "none",
-      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
-      "access_date": "2026-12-01",
-      "verification_level": "official page",
-      "verified_via": "One read-only page fetch on 2026-12-01 (MG-478 research)",
-      "claim": "By default a task runs only when all its direct upstream tasks succeeded (all_success); skipped tasks propagate through this rule, so downstream tasks of a skipped task are skipped as well, which the documentation warns is rarely what is wanted after a branch.",
-      "locator": "Control Flow: Trigger Rules; Branching",
-      "method": "Vendor documentation of a workflow scheduler.",
-      "limitations": "Data pipeline scheduling, not music; Airflow offers other trigger rules that MidiGenesis does not have.",
-      "provenance_license": "Apache documentation paraphrased; nothing copied.",
-      "design_hypothesis": "Because every MidiGenesis prerequisite works like all_success, skipping a prerequisite silently strands every task that depends on it; refusing the skip and naming those tasks keeps the plan executable and the consequence visible.",
-      "alternatives": "Cascade the skip to every dependent automatically (rejected: cancels named work without the person choosing it); treat skipped prerequisites as satisfied (rejected: dependents would build on missing music).",
-      "test": "tests/core_standalone/queue_controls_check.cpp (skip preview equals the graph oracle for every task; skip refused while dependents are unfinished)",
-      "decision": "MG-478: a task can be skipped only when no unfinished task depends on it directly or indirectly; otherwise the skip is refused and every unfinished dependent is named.",
-      "informs": [
-        "MG-478"
-      ]
-    },
-    {
-      "id": "S863",
-      "category": "orchestration",
-      "title": "Using jobs in a workflow: Defining prerequisite jobs (GitHub Docs)",
-      "authors": "GitHub, Inc.",
-      "year": "2026 (living documentation)",
-      "venue": "docs.github.com",
-      "doi": "none",
-      "url": "https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/using-jobs-in-a-workflow",
-      "access_date": "2026-12-01",
-      "verification_level": "official page",
-      "verified_via": "One read-only page fetch on 2026-12-01 (MG-478 research)",
-      "claim": "When a job that another job needs fails or is skipped, the dependent job is skipped too unless its condition says otherwise, and in a chain the effect reaches every job downstream; jobs without such links can run in any order.",
-      "locator": "Defining prerequisite jobs",
-      "method": "Vendor documentation of a CI workflow engine.",
-      "limitations": "Software automation, not music; describes one platform's conventions.",
-      "provenance_license": "GitHub documentation paraphrased; nothing copied.",
-      "design_hypothesis": "Only tasks with no dependency path between them may change order; a move that would put a task before one it needs is refused, so the queue always stays in dependency order.",
-      "alternatives": "Free drag-and-drop of any task (rejected: could put a task before its prerequisites); reorder by changing dependencies (rejected: plan editing is MG-452).",
-      "test": "tests/core_standalone/queue_controls_check.cpp (moves past dependent tasks refused; stored order reopened in dependency order)",
-      "decision": "MG-478: move earlier or later swaps a pending task with the nearest pending task in that direction only when no task passed over depends on it or is depended on by it.",
-      "informs": [
-        "MG-478"
-      ]
-    },
-    {
-      "id": "S864",
-      "category": "hci",
-      "title": "The Power of Defaults",
-      "authors": "Jakob Nielsen, Nielsen Norman Group",
-      "year": "2005",
-      "venue": "nngroup.com",
-      "doi": "none",
-      "url": "https://www.nngroup.com/articles/the-power-of-defaults/",
-      "access_date": "2026-12-01",
-      "verification_level": "official page",
-      "verified_via": "One read-only page fetch on 2026-12-01 (MG-479 research)",
-      "claim": "Users tend to keep default settings and rarely customize, so the default experience must be optimized and defaults chosen for usefulness; defaults steer behaviour, poor defaults increase errors, and defaults used to push choices must be used with restraint or they damage credibility.",
-      "locator": "The Top Hit's Attraction; Default Values Beyond Search",
-      "method": "Expert article drawing on an eyetracking/search study and usability practice.",
-      "limitations": "Web and search interfaces from 2005; not about AI providers or music software.",
-      "provenance_license": "Article paraphrased; nothing copied.",
-      "design_hypothesis": "Because people rely on defaults, changing one role's provider in one song must never silently change the default provider, other roles or existing tasks; the change and what stays the same are stated before saving.",
-      "alternatives": "Writing the per-user routing default when a role is configured (rejected: changes every song); applying the new provider to every task immediately (rejected: surprise reassignment).",
-      "test": "tests/core_standalone/role_configuration_check.cpp (routing JSON, other roles and tasks identical after saving); tests/gui/test_role_config_panel.cpp",
-      "decision": "MG-479: role settings are per song and per role, versioned, with a preview stating that the default, other roles and existing tasks are unchanged; tasks change only through an explicit apply.",
-      "informs": [
-        "MG-479"
-      ]
-    },
-    {
-      "id": "S866",
-      "category": "evaluation",
-      "title": "TestCoverage",
-      "authors": "Martin Fowler",
-      "year": "2012",
-      "venue": "martinfowler.com (bliki)",
-      "doi": "none",
-      "url": "https://martinfowler.com/bliki/TestCoverage.html",
-      "access_date": "2026-12-01",
-      "verification_level": "official page",
-      "verified_via": "One read-only page fetch on 2026-12-01 (MG-480 research)",
-      "claim": "Coverage analysis is useful for finding parts that were not examined, but it is of little use as a numeric statement of how good something is: a coverage target invites meeting the number, high numbers can come from weak checks, and whether checking is sufficient cannot be answered by the number.",
-      "locator": "whole article (coverage as a target number vs. a tool for finding untested code)",
-      "method": "Practitioner essay.",
-      "limitations": "About software tests, not musical review; an opinion piece rather than a study.",
-      "provenance_license": "Essay paraphrased; nothing copied.",
-      "design_hypothesis": "A reviewer dashboard that shows which sections were reviewed at the current version and the measured findings themselves helps the musician find what was not examined without implying a quality level.",
-      "alternatives": "A single song-quality percentage (rejected: implies taste certainty and invites optimizing the number); hiding coverage gaps (rejected).",
-      "test": "tests/core_standalone/reviewer_dashboard_check.cpp (counts equal listed ids; wording scan for score and taste words)",
-      "decision": "MG-480: coverage per section and measured findings with their lists; no score, grade or percentage of quality.",
-      "informs": [
-        "MG-480"
-      ]
-    },
-    {
-      "id": "S867",
+      "id": "S940",
       "category": "api-spec",
-      "title": "Qt Test Overview (Qt 6 documentation)",
-      "authors": "The Qt Company",
-      "year": "2026 (living documentation, Qt 6)",
-      "venue": "doc.qt.io",
+      "title": "ctest(1) command-line reference",
+      "authors": "Kitware",
+      "year": "2026",
+      "venue": "CMake documentation (latest)",
       "doi": "none",
-      "url": "https://doc.qt.io/qt-6/qtest-overview.html",
+      "url": "https://cmake.org/cmake/help/latest/manual/ctest.1.html",
       "access_date": "2026-12-01",
       "verification_level": "official page",
-      "verified_via": "One read-only page fetch on 2026-12-01 (MG-481 research)",
-      "claim": "Qt Test provides basic GUI testing through keyboard and mouse simulation, can run widget tests without showing anything on screen through the offscreen platform plugin (noted as fully supported only on X11), and supports data-driven test functions.",
-      "locator": "GUI Testing; Keyboard and Mouse Simulation; Offscreen Testing; Data-Driven Testing",
-      "method": "Vendor documentation of a test framework.",
-      "limitations": "Automation only: it exercises widgets, not people; offscreen support is documented as complete only on X11 although the project runs its Windows GUI tests offscreen.",
-      "provenance_license": "Qt documentation paraphrased; nothing copied.",
-      "design_hypothesis": "Building every merged agent view offscreen over a reopened on-disk workspace and reading their text shows whether the views map the durable records, without claiming anything about usability.",
-      "alternatives": "Screenshot comparison (rejected: brittle and says nothing about the records); a human walkthrough (out of scope: owner-only and not automated).",
-      "test": "tests/gui/test_visualization_integration.cpp; tests/core_standalone/visualization_integration_check.cpp",
-      "decision": "MG-481: the integration gate builds the merged views offscreen over a reopened SQLite workspace file and compares them with durable records; the core check repeats the mapping on the memory store.",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-570 research)",
+      "claim": "The -N/--show-only option disables execution and lists the tests that would be run (human or json-v1 format); --output-on-failure prints a failing test's output.",
+      "locator": "Run Tests: -N, --show-only[=<format>]; --output-on-failure",
+      "method": "Official tool documentation.",
+      "limitations": "Describes the latest CMake; the local CMake 4.4 behaviour was checked by running it; the listing reflects configure-time registration only.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "The registered test set of a preset at a commit is obtained without building; comparing it with the names in the gate log detects tests that never ran.",
+      "alternatives": "Count only the summary total (misses a swapped or dropped test); parse CMakeLists (misses globbed and conditional tests).",
+      "test": "scripts/gate_evidence_check.py --self-test (missing and extra test cases); ctest-list evidence in .autonomy/evidence/MG-570/",
+      "decision": "MG-570: verify compares each gate test log with the ctest -N list of the same preset produced at the gated commit and refuses missing, extra or other-revision lists.",
       "informs": [
-        "MG-481"
+        "MG-570"
+      ]
+    },
+    {
+      "id": "S941",
+      "category": "api-spec",
+      "title": "SKIP_RETURN_CODE test property",
+      "authors": "Kitware",
+      "year": "2026",
+      "venue": "CMake documentation (latest)",
+      "doi": "none",
+      "url": "https://cmake.org/cmake/help/latest/prop_test/SKIP_RETURN_CODE.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-570 research)",
+      "claim": "A test exiting with its SKIP_RETURN_CODE is marked Not Run instead of failed; timeouts and system-level failures still fail.",
+      "locator": "SKIP_RETURN_CODE (test property)",
+      "method": "Official tool documentation.",
+      "limitations": "Other skip mechanisms (SKIP_REGULAR_EXPRESSION, DISABLED) are separate properties; summary wording depends on the CTest version.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "A green summary can hide skipped tests, so any Not Run, skipped or disabled result must refuse the evidence.",
+      "alternatives": "Trust the percentage line (rejected: skips are not failures there).",
+      "test": "scripts/gate_evidence_check.py --self-test (skipped, not run, disabled cases)",
+      "decision": "MG-570: not-run, skipped, disabled, failed and timeout results on ctest result lines or in the summary list refuse the gate.",
+      "informs": [
+        "MG-570"
+      ]
+    },
+    {
+      "id": "S942",
+      "category": "api-spec",
+      "title": "gh run view",
+      "authors": "GitHub",
+      "year": "2026",
+      "venue": "GitHub CLI manual",
+      "doi": "none",
+      "url": "https://cli.github.com/manual/gh_run_view",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-570 research)",
+      "claim": "gh run view shows a workflow run summary; --json exposes fields including databaseId, headSha, status, conclusion, jobs, url and workflowName; --log, --log-failed and --job select logs.",
+      "locator": "gh run view: options and JSON fields",
+      "method": "Official tool documentation.",
+      "limitations": "Needs an authenticated gh; fields and job step names follow the workflow file; it reports what ran, it does not re-run anything.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Reading the run of the exact gated commit read-only gives a verifiable CI verdict without tokens in scripts.",
+      "alternatives": "REST calls with a token in the script (credential handling); web scraping.",
+      "test": "scripts/gate_evidence_check.py --self-test (CI failure, other commit, in progress, job failed, test step missing, no run); live report in .autonomy/evidence/MG-570/",
+      "decision": "MG-570: verify reads windows-ci for the gated commit with gh run list/view --json and refuses a missing, unfinished or unsuccessful run.",
+      "informs": [
+        "MG-570"
       ]
     }
   ],
@@ -15951,26 +16026,41 @@
     },
     "MG-478": {
       "sources": [
+        "S791",
         "S862",
-        "S863",
-        "S791"
+        "S863"
       ]
     },
     "MG-479": {
       "sources": [
-        "S864",
-        "S311"
+        "S311",
+        "S864"
       ]
     },
     "MG-480": {
       "sources": [
-        "S866",
-        "S807"
+        "S807",
+        "S866"
       ]
     },
     "MG-481": {
       "sources": [
         "S867"
+      ]
+    },
+    "MG-568": {
+      "sources": [],
+      "rationale": "No external source needed: reuses S410, S411, S412 and S783..S785 for the keyboard-only journey and owner checks; the decisions rest on the repository's own tests (research note docs/round3/research/mg-568-accessibility-usability-test.md)."
+    },
+    "MG-569": {
+      "sources": [],
+      "rationale": "No external source needed: reuses S410..S413 and the AI Song Contest co-creation study cited in autocreator.md section 3; the checklist links the existing owner scripts (research note docs/round3/research/mg-569-owner-walkthrough-protocol.md)."
+    },
+    "MG-570": {
+      "sources": [
+        "S940",
+        "S941",
+        "S942"
       ]
     }
   },

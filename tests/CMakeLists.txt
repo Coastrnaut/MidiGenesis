@@ -899,6 +899,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-541: activates both shells and drives Tab, Shift+Tab and Space through every control.
     set_tests_properties(test_accessibility_gate PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
     target_compile_definitions(test_accessibility_review PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    # MG-568: drives the W7 keyboard-only journey in both shells and compares failures with the document's register.
+    set_tests_properties(test_keyboard_journey PROPERTIES RUN_SERIAL TRUE TIMEOUT 400)
+    target_compile_definitions(test_keyboard_journey PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
@@ -1029,6 +1032,23 @@ if(Python3_FOUND)
     add_test(NAME governance.active_scope COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/scope_check.py")
     # MG-142: hosted CI run evidence recorder (refuses unfinished, failed or mismatched runs)
     add_test(NAME governance.ci_evidence COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ci_evidence.py")
+    # MG-568: keyboard-only journey document (register, owner checks pending, evidence classes, claims)
+    add_test(NAME governance.keyboard_journey COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/keyboard_journey_check.py")
+    set_tests_properties(governance.keyboard_journey PROPERTIES PASS_REGULAR_EXPRESSION "keyboard_journey_check: OK")
+    add_test(NAME governance.keyboard_journey_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/keyboard_journey_check.py" --self-test)
+    set_tests_properties(governance.keyboard_journey_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # MG-569: owner walkthrough checklist (items pending, references exist, feedback dated and sourced, wording)
+    add_test(NAME governance.owner_walkthrough COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_walkthrough_check.py")
+    set_tests_properties(governance.owner_walkthrough PROPERTIES PASS_REGULAR_EXPRESSION "owner_walkthrough_check: OK")
+    add_test(NAME governance.owner_walkthrough_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_walkthrough_check.py" --self-test)
+    set_tests_properties(governance.owner_walkthrough_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # MG-570: recorded gate evidence (exact commit, clean tree, log hashes, Release + Qt-free core steps, complete test
+    # logs) for the latest recorded gate, offline; the self-test plants every refusal class including missing tests and
+    # hosted-CI failures. The full verify (same-commit ctest -N list and hosted CI) is a lead step, not run here.
+    add_test(NAME governance.gate_evidence COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/gate_evidence_check.py" manifests)
+    set_tests_properties(governance.gate_evidence PROPERTIES PASS_REGULAR_EXPRESSION "gate_evidence_check manifests: OK")
+    add_test(NAME governance.gate_evidence_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/gate_evidence_check.py" --self-test)
+    set_tests_properties(governance.gate_evidence_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
     # MG-143: module boundaries (include and link rules with ADR traceability)
     add_test(NAME governance.architecture_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_arch_check.py")
     add_test(NAME governance.architecture COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/arch_check.py")
