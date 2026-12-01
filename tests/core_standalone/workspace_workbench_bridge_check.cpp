@@ -158,6 +158,35 @@ int checkReadOnly() {
     return 0;
 }
 
+// MG-560 regression (finding F3): a process that died between creating a candidate's draft branch and committing the
+// candidate leaves an empty draft branch forked at the base. Saving the candidate again reuses that branch: no second
+// draft branch, one candidate version on it.
+int checkEmptyDraftLeftByCrashIsReused() {
+    Fixture f;
+    const Snapshot head = f.bridge->head();
+    const std::string stem = "candidate-melody";
+    // The crashed attempt: only the branch creation committed (same name the save would choose).
+    auto left = f.svc->createBranch(stem + "-" + std::to_string(head.revision.sequence), BranchKind::Draft, head.revision.id.str(),
+                                    Actor::agent("melody"));
+    CHECK(left.ok());
+    const std::size_t before = branchCount(*f.svc);
+    mg::Composition changed = head.envelope.score;
+    CHECK(!changed.tracks.empty() && !changed.tracks.front().notes.empty());
+    changed.tracks.front().notes.front().velocity = changed.tracks.front().notes.front().velocity == 90 ? 91 : 90;
+    auto env = envelopeWithScore(head.envelope, changed, "candidate");
+    CHECK(env.ok());
+    auto saved = saveCandidate(*f.svc, head, stem, env.value(), "melody", "candidate again");
+    CHECK(saved.ok());
+    CHECK(branchCount(*f.svc) == before);    // the empty branch was reused
+    CHECK(saved->branch == left->name);
+    auto snap = f.svc->snapshotAt(saved->revision.str());
+    CHECK(snap.ok() && snap->revision.parents.size() == 1 && snap->revision.parents.front() == head.revision.id);
+    // A branch that already holds a version is never reused: the next save gets its own branch.
+    auto other = saveCandidate(*f.svc, head, stem, env.value(), "melody", "a second candidate");
+    CHECK(other.ok() && other->branch != left->name && branchCount(*f.svc) == before + 1);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -165,6 +194,7 @@ int main() {
     fails += checkEveryProposalAcceptsExactlyThePreview();
     fails += checkRefusals();
     fails += checkReadOnly();
+    fails += checkEmptyDraftLeftByCrashIsReused();
     if (fails) {
         std::fprintf(stderr, "workspace_workbench_bridge_check: %d group(s) failed\n", fails);
         return 1;

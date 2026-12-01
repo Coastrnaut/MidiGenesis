@@ -1,0 +1,11 @@
+********* Start testing of TestCrashDuringApproval *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+QINFO  : TestCrashDuringApproval::initTestCase() MG-561 approval: 1 write transaction(s), 47 statements
+PASS   : TestCrashDuringApproval::initTestCase()
+QINFO  : TestCrashDuringApproval::everyStatementOfTheApproval() MG-561 sweep: 94 kills (47 statements x 2 phases): 93 old whole state, 1 new whole state, 0 half-applied (F4: 0 completed by the person's repeat without a second version, 0 left without a repair path), 0 lost
+PASS   : TestCrashDuringApproval::everyStatementOfTheApproval()
+PASS   : TestCrashDuringApproval::acknowledgedApprovalIsKept()
+PASS   : TestCrashDuringApproval::sensitivity()
+PASS   : TestCrashDuringApproval::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 17551ms
+********* Finished testing of TestCrashDuringApproval *********

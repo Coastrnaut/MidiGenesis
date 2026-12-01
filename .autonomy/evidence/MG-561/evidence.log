@@ -1,0 +1,15 @@
+MG-561 Crash during approval - evidence log
+Process-kill simulation only (TerminateProcess on real helper processes at every statement of the approval). No hardware power cut performed or claimed (MG-351 owner step). No provider involved.
+red.txt: red phase (approval helper stub): dry run failed.
+red-f4b.txt: run before the F4b fix: 98 kills (49 statements x 2 phases, 3 write transactions): 43 old, 1 new, 54 half-applied; 6 (between task move and decision record) left with no decision record and no repair path.
+red-f4.txt: run before the F4 fix (2 write transactions): 96 kills: 43 old, 1 new, 52 half-applied; the sweep now requires 0.
+test_crash_during_approval.txt (after both fixes, lead decision 2026-12-01): 5/5 pass, no expected failure left
+  dry run: 1 write transaction, 47 statements
+  sweep: 94 kills (47 statements x 2 phases): 93 old whole state, 1 new whole state (after the COMMIT statement ran), 0 half-applied, 0 acknowledged approvals lost (monotonic rule), 0 duplicated versions, 0 lock changes; every old-state reopen approved again by the person gives exactly the new state
+  acknowledged approval (killed after decide returned): new whole state
+  sensitivity: half-applied state, lost approval (monotonic rule), duplicated version, changed lock -> all reported
+Findings (both fixed with red-first evidence):
+  F4b: task move and decision record stored together (SessionService::transition optional same-transaction writes).
+  F4: approved version, task move and decision record stored in ONE transaction: ws::TransactionHook / ChangeRequest::alsoInTransaction on the shared compare-and-commit path (called after every check and version write, before COMMIT; its error aborts everything), passed through DocumentBridge::commitEnvelope, acceptStoredCandidate and approveCandidate; SessionService::transitionIn writes the checked move into that transaction; decideCandidate (guided, collaborative, autonomous) uses it. Lock checks, stale refusal and permissions unchanged; every other caller passes no hook.
+ctest-release.log (after F4b): 153/153. ctest-release-f4.log (after F4): 280/280 (all MG-558..562 fault suites, workspace and SQLite suites, journal, recovery, resume, shutdown, provider gate, approval/inbox, candidates, workbench, composer, guided/collaborative/autonomous modes, pause/cancel, lifecycle, conflicts, corrections, promotion, stage history, agent views, document, MCP, MGL, merge, restore, versions, branches, undo, history).
+core-ctest.log (after F4b) 400/400; core-ctest-f4.log (after F4) 400/400; governance-docs-f4.log 54/54.

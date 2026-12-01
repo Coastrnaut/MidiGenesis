@@ -1672,6 +1672,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/agent_controls.cmake")
 # Round 3 saving and recovery (MG-342..MG-346): autosave, checkpoints, WAL maintenance, shutdown, startup recovery.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")
 
+# Round 3 usability and fault-injection testing (MG-558..MG-562): process kills at exact acknowledged points.
+include("${CMAKE_CURRENT_SOURCE_DIR}/fault_injection.cmake")
+
 # Round 3 Studio 2.0 shell (MG-392..MG-396): Qt-free shell checks in every preset; studio shell tests serial.
 include("${CMAKE_CURRENT_SOURCE_DIR}/shell.cmake")
 

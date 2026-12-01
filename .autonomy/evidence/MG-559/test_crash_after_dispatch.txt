@@ -1,0 +1,14 @@
+********* Start testing of TestCrashAfterDispatch *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestCrashAfterDispatch::initTestCase()
+QINFO  : TestCrashAfterDispatch::inCall() MG-559 point=in-call condition_after_recover=clean attempts_before=1 attempts_after_reopen=1 accounted_micros=13130 ledger=dispatched state_after=uncertain
+PASS   : TestCrashAfterDispatch::inCall()
+QINFO  : TestCrashAfterDispatch::responseBeforeReceipt() MG-559 point=response-before-receipt condition_after_recover=clean attempts_before=1 attempts_after_reopen=1 accounted_micros=1600 ledger=completed state_after=uncertain
+PASS   : TestCrashAfterDispatch::responseBeforeReceipt()
+QINFO  : TestCrashAfterDispatch::receiptInTransaction() MG-559 point=receipt-in-transaction condition_after_recover=clean attempts_before=1 attempts_after_reopen=1 accounted_micros=1600 ledger=completed state_after=uncertain
+PASS   : TestCrashAfterDispatch::receiptInTransaction()
+PASS   : TestCrashAfterDispatch::abandonKeepsChargeAndRetryIsExplicit()
+PASS   : TestCrashAfterDispatch::sensitivity()
+PASS   : TestCrashAfterDispatch::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 4303ms
+********* Finished testing of TestCrashAfterDispatch *********

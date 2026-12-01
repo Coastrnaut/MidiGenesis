@@ -1,0 +1,16 @@
+********* Start testing of TestCrashBeforeDispatch *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestCrashBeforeDispatch::initTestCase()
+QINFO  : TestCrashBeforeDispatch::afterIntent() MG-558 point=after-intent condition_after_recover=clean attempts_before=0 attempts_after_reopen=0 accounted_micros=13130 state_after=intent
+PASS   : TestCrashBeforeDispatch::afterIntent()
+PASS   : TestCrashBeforeDispatch::explicitSendAfterIntent()
+QINFO  : TestCrashBeforeDispatch::afterDispatchMark() MG-558 point=after-dispatch-mark condition_after_recover=clean attempts_before=0 attempts_after_reopen=0 accounted_micros=13130 state_after=uncertain
+PASS   : TestCrashBeforeDispatch::afterDispatchMark()
+QINFO  : TestCrashBeforeDispatch::inPipelineBeforeTransport() MG-558 point=in-pipeline-before-transport condition_after_recover=clean attempts_before=0 attempts_after_reopen=0 accounted_micros=13130 state_after=uncertain
+PASS   : TestCrashBeforeDispatch::inPipelineBeforeTransport()
+PASS   : TestCrashBeforeDispatch::explicitRetryAfterUncertain()
+PASS   : TestCrashBeforeDispatch::repeatedAndReadOnlyReopen()
+PASS   : TestCrashBeforeDispatch::sensitivity()
+PASS   : TestCrashBeforeDispatch::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 2577ms
+********* Finished testing of TestCrashBeforeDispatch *********

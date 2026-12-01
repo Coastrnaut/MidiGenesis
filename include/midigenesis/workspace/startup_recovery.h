@@ -8,6 +8,9 @@
 //     dirty        tasks of an active or paused session were left running, or the latest checkpoint is not a close
 //                  checkpoint (MG-343 writes a stage checkpoint at session start, MG-345 the close checkpoint), or the
 //                  close checkpoint does not name the current head (versions stored after the close);
+//                  or (MG-558) a request is still marked dispatched (in flight) while its task is still running: under
+//                  the project lock it can only have been left by a process that stopped, also in workspaces written
+//                  without studio checkpoints (a graceful close already moved such tasks, which stays interrupted);
 //     interrupted  not dirty, and an unfinished session has interrupted or uncertain tasks waiting for Resume;
 //     clean        otherwise (also a workspace without any checkpoint, with a note).
 //   It reports the stored head, the latest checkpoint with its drafts, active and interrupted tasks, the next task,

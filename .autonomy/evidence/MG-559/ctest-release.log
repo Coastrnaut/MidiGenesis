@@ -1,0 +1,14 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a1f399a845d2cfd9a/build/windows-msvc
+    Start 818: test_crash_before_dispatch
+1/4 Test #818: test_crash_before_dispatch ...........   Passed    5.05 sec
+    Start 336: test_workspace_crash
+    Start 799: core.workspace_recovery_standalone
+2/4 Test #799: core.workspace_recovery_standalone ...   Passed    0.09 sec
+3/4 Test #336: test_workspace_crash .................   Passed    2.83 sec
+    Start 819: test_crash_after_dispatch
+4/4 Test #819: test_crash_after_dispatch ............   Passed    3.83 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =  11.94 sec
+exit 0

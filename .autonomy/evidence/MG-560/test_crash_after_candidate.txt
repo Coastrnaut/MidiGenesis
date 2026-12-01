@@ -1,0 +1,14 @@
+********* Start testing of TestCrashAfterCandidate *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestCrashAfterCandidate::initTestCase()
+QINFO  : TestCrashAfterCandidate::receiptCommitted() MG-560 point=receipt-committed proposals=1 attempts_after_reopen=1 charged_requests=1 summary="Previous session: clean. no close record exists yet (a workspace created before checkpoints or never closed by the studio). 1 proposal(s) wait for your review."
+PASS   : TestCrashAfterCandidate::receiptCommitted()
+QINFO  : TestCrashAfterCandidate::receiptReturned() MG-560 point=receipt-returned proposals=1 attempts_after_reopen=1 charged_requests=1 summary="Previous session: clean. no close record exists yet (a workspace created before checkpoints or never closed by the studio). 1 proposal(s) wait for your review."
+PASS   : TestCrashAfterCandidate::receiptReturned()
+QINFO  : TestCrashAfterCandidate::roleCandidateEveryCommit() MG-560 role candidate: 3 write transaction(s) x 2 phases: 5 kills without candidate, 1 with exactly one; storing again after the restart: 6 linked to exactly one candidate, refused codes: none
+PASS   : TestCrashAfterCandidate::roleCandidateEveryCommit()
+PASS   : TestCrashAfterCandidate::roleCandidateReturned()
+PASS   : TestCrashAfterCandidate::sensitivity()
+PASS   : TestCrashAfterCandidate::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 5849ms
+********* Finished testing of TestCrashAfterCandidate *********

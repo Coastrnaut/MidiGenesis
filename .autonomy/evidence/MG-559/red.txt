@@ -1,0 +1,22 @@
+RED PHASE MG-559 at a2274bf8: helper without the in-call, response-before-receipt and receipt-in-transaction points
+********* Start testing of TestCrashAfterDispatch *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestCrashAfterDispatch::initTestCase()
+QWARN  : TestCrashAfterDispatch::inCall() "no READY line; stderr: fault_dispatch_child: unknown point in-call\r\n"
+FAIL!  : TestCrashAfterDispatch::inCall() 'ack.isObject()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\fault\test_crash_after_dispatch.cpp(86) : failure location
+QWARN  : TestCrashAfterDispatch::responseBeforeReceipt() "no READY line; stderr: fault_dispatch_child: unknown point response-before-receipt\r\n"
+FAIL!  : TestCrashAfterDispatch::responseBeforeReceipt() 'ack.isObject()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\fault\test_crash_after_dispatch.cpp(86) : failure location
+QWARN  : TestCrashAfterDispatch::receiptInTransaction() "no READY line; stderr: fault_dispatch_child: unknown point receipt-in-transaction\r\n"
+FAIL!  : TestCrashAfterDispatch::receiptInTransaction() 'ack.isObject()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\fault\test_crash_after_dispatch.cpp(86) : failure location
+QWARN  : TestCrashAfterDispatch::abandonKeepsChargeAndRetryIsExplicit() "no READY line; stderr: fault_dispatch_child: unknown point in-call\r\n"
+FAIL!  : TestCrashAfterDispatch::abandonKeepsChargeAndRetryIsExplicit() 'ack.isObject()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\fault\test_crash_after_dispatch.cpp(143) : failure location
+QWARN  : TestCrashAfterDispatch::sensitivity() "no READY line; stderr: fault_dispatch_child: unknown point in-call\r\n"
+FAIL!  : TestCrashAfterDispatch::sensitivity() 'ack.isObject()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\fault\test_crash_after_dispatch.cpp(186) : failure location
+PASS   : TestCrashAfterDispatch::cleanupTestCase()
+Totals: 2 passed, 5 failed, 0 skipped, 0 blacklisted, 433ms
+********* Finished testing of TestCrashAfterDispatch *********

@@ -1,0 +1,4 @@
+RED PHASE MG-560 finding F3 at c3a2eaac: an empty candidate draft branch left by a crash is not reused
+CHECK failed: branchCount(*f.svc) == before (C:\GIT\MidiGenesis\.claude\worktrees\agent-a1f399a845d2cfd9a\tests\core_standalone\workspace_workbench_bridge_check.cpp:180)
+workspace_workbench_bridge_check: 1 group(s) failed
+exit 1
