@@ -47,9 +47,21 @@ clashed with the Edit menu key and is now "Reject B (&X)".
 | ctest-release-part3-studio-rerun.log, test-studio-direct-runs.log | the one failure is `test_studio::jobsResponsiveCancelTimeoutRetry` (`ticks > 5`, a 10 ms heartbeat during a 150 ms wait), a timing check already noted as load-dependent in the MG-526 evidence; it runs in the classic shell, which these changes do not touch; direct runs passed 2 of 3 with the machine at 95% CPU from other builds |
 | ux-capability-check-part3.log, ux-glossary-check-part3.log, research-check-part3.log | capability map 0 orphans, 0 stale, 0 defects; glossary 0 defects; sources valid |
 
-Divergences left: the MG-471 provenance badge is used inside the hosted panels, not as a separate dock view; the seeded
-integration checks (part 1) cover the MG-472..480 read models, while the MG-467..470 views are covered by the dock test
-and their own panel tests rather than by the seeded restart scenario.
+Convergence (speckit-converge appended T010, T011). The seeded restart scenario now also maps the merged MG-468 task
+cards (each task once, state and provider equal, results exactly the stored candidates), the MG-469 progress map (task
+and cancelled counts equal, cells name only durable live tasks, all 15 live tasks placed) and the MG-470 timeline
+events (one task event per task with its state, proposal markers exactly the stored candidates), before and after
+reopening. A mutation run (markers required empty, cancelled required 0) failed with 2 differences, so the new checks
+are live; the real check passes.
+
+| Log | What it shows |
+|---|---|
+| build-release-converge.log, ctest-release-converge.log | 9/9: both integration checks plus the MG-477..480 checks and panel tests |
+| core-build-release-converge.log, ctest-core-release-converge.log | Qt-free core preset: integration, shell layout, MG-477..480 and MG-467..470 core checks |
+
+Divergences left: the MG-467 role catalog lists roles, not tasks, so it is outside the task mapping (covered by its own
+tests and the dock test); the MG-471 provenance badge is shown inside the task cards and other panels, not as a
+separate view.
 
 Not run / not claimed: Debug build, full suites, any provider, any screen-reader session (automation only), human
 walkthrough. Logs: local user-profile paths replaced by `<user-profile>/`.

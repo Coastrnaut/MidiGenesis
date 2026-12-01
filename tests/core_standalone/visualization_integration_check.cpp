@@ -1,7 +1,8 @@
 // Qt-free MG-481 visualization integration check (mg_core only; every preset including core-only). Runs the seeded
 // scenario of visualization_fixture.h on the memory store, then drops every service object and opens the same store
 // with new services ("restart"), applies the restart rule and checks: every merged visualization view (agent filters,
-// queue controls, per-role configuration apply plan, reviewer dashboard coverage, approval inbox) maps each durable task
+// queue controls, per-role configuration apply plan, reviewer dashboard coverage, approval inbox, MG-468 task cards,
+// MG-469 progress map, MG-470 timeline task events) maps each durable task
 // exactly once with its durable state and provider; history after reopening equals history before plus exactly the two
 // restart transitions; every contribution a view shows (inbox candidates, conflict records, dashboard findings) maps
 // to a durable record and tasks without candidates show none; no provider attempt was made; a read-only reopen maps
@@ -13,9 +14,12 @@
 
 #include "midigenesis/orchestration/agent_findings.h"
 #include "midigenesis/orchestration/agent_handoff.h"
+#include "midigenesis/orchestration/progress_map.h"
+#include "midigenesis/orchestration/role_task_cards.h"
 #include "midigenesis/orchestration/result_summaries.h"
 #include "midigenesis/orchestration/stage_history.h"
 #include "midigenesis/orchestration/task_conflicts.h"
+#include "midigenesis/orchestration/task_timeline_events.h"
 #include "visualization_fixture.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -151,6 +155,60 @@ int mapViews(ws::WorkspaceService& song, ws::WorkspaceStore& store, SessionServi
     {
         auto sh = buildStageHistory(song, sessions, sid).take();
         if (!sh.notes.empty() || sh.entries.empty()) ++diffs;
+    }
+    // MG-468 task cards: each task once, state and provider equal; results are exactly the stored candidates.
+    {
+        auto cs = roleTaskCardsFor(song, sid).take();
+        std::map<std::string, std::pair<TaskState, std::string>> m;
+        for (const auto& c : cs.cards) {
+            m[c.key] = {c.state, c.providerProfile};
+            std::set<std::string> shown, stored;
+            for (const auto& r : c.results) shown.insert(r.recordHash);
+            for (const auto& x : listCandidates(song, c.task).take()) stored.insert(x.recordHash);
+            if (shown != stored) {
+                ++diffs;
+                std::fprintf(stderr, "task card results of %s differ\n", c.key.c_str());
+            }
+        }
+        if (cs.cards.size() != durable.size()) ++diffs;
+        diffs += compareMap(m, durable, "cards");
+    }
+    // MG-469 progress map: counts every task; cells name only durable, not cancelled tasks, each live task somewhere.
+    {
+        auto pm = progressMapFor(song, sid, "main").take();
+        std::size_t cancelled = 0;
+        for (const auto& [k, v] : durable) cancelled += v.first == TaskState::Cancelled ? 1 : 0;
+        if (pm.tasks != durable.size() || pm.cancelled != cancelled) ++diffs;
+        std::set<std::string> inCells;
+        for (const auto& cell : pm.cells)
+            for (const auto& t : cell.tasks) {
+                inCells.insert(t.key);
+                auto it = durable.find(t.key);
+                if (it == durable.end() || it->second.first == TaskState::Cancelled) ++diffs;
+            }
+        if (inCells.size() + cancelled != durable.size()) {
+            ++diffs;
+            std::fprintf(stderr, "progress map shows %zu of %zu live tasks\n", inCells.size(), durable.size() - cancelled);
+        }
+    }
+    // MG-470 timeline events: one task event per task with its state; proposal markers are exactly the stored candidates.
+    {
+        auto tlv = taskTimelineFor(song, sid, "main").take();
+        std::map<std::string, std::pair<TaskState, std::string>> m;
+        std::size_t taskEvents = 0;
+        std::set<std::string> markers, stored;
+        for (const auto& e : tlv.events) {
+            if (e.kind == TaskEventKind::Task) {
+                ++taskEvents;
+                m[e.key] = {e.state, durable.count(e.key) ? durable.at(e.key).second : std::string()};
+            } else {
+                markers.insert(e.recordHash);
+            }
+        }
+        for (const auto& t : sessions.load(sid).value().tasks)
+            for (const auto& x : listCandidates(song, t.record.id).take()) stored.insert(x.recordHash);
+        if (taskEvents != durable.size() || markers != stored) ++diffs;
+        diffs += compareMap(m, durable, "timeline");
     }
     (void)store;
     return diffs;
