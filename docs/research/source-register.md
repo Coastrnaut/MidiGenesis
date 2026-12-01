@@ -1376,7 +1376,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: Informative guidance, not normative; web-oriented.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Token pairs of kind 'ui' (borders, focus ring, track colour on canvas, status glyphs) are checked at 3:1; disabled text is excluded and labelled as such.
-- Informs: MG-312
+- Informs: MG-312, MG-533
 
 **S390** Masataka Okabe, Kei Ito (2002 (modified 2008)). *Color Universal Design (CUD): How to make figures and presentations that are friendly to Colorblind people*. J*FLY data depository (University of Cologne mirror). No DOI; <https://jfly.uni-koeln.de/color/>. Accessed 2026-11-30; verification: official page (Live retrieval of the page).
 
@@ -1424,7 +1424,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: WinUI guidance; Qt mapping of these system colours depends on the Qt version and style.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: High-contrast theme tokens are defined as semantic pairs with a 7:1 text target and documented mapping to the Windows system colour roles; when the OS contrast theme is active the system colours take precedence.
-- Informs: MG-312
+- Informs: MG-312, MG-533
 
 **S396** Tim Neusesser, Evan Sunwall (Nielsen Norman Group) (2023). *Error-Message Guidelines*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/error-message-guidelines/>. Accessed 2026-11-30; verification: official page (Live retrieval of the article page).
 
@@ -3780,6 +3780,19 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-531: in the arrangement timeline Left/Right move between sections and Up/Down between lanes (both stop at the edges), Shift+Left/Right extend the bar range by one bar, Ctrl+arrows add lanes or move a bar cursor, Enter/Space activate, and Tab leaves the widget; the agent overlay grid uses the native table keys.
 - Informs: MG-531
 
+### Round 3 contrast validation sources (MG-533)
+
+**S692** W3C Web Accessibility Initiative (AG Working Group) (2024). *Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2)*. W3C WAI, Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-533 research); Success Criterion, Intent and the inactive-components and rounding notes read.).
+
+- Claim (Success Criterion text; Intent (ratios as thresholds, not rounded); Inactive User Interface Components; Logos): Text needs a contrast ratio of at least 4.5:1 (large text 3:1); incidental text such as text in inactive components is exempt; the ratios are thresholds and computed values must not be rounded up (4.499:1 does not meet 4.5:1).
+- Limitations / opposing findings: Web guidance applied to a desktop application as design targets; the audit covers palette roles, not every pixel a style draws; native system dialogs and Windows contrast themes are outside the measurement.
+- Provenance / licence: W3C document paraphrased; nothing copied.
+- Design hypothesis: Auditing the colours the studio window actually holds catches roles the token checker cannot see (roles the studio left at toolkit defaults).
+- Alternatives: Token-file check only (rejected: the studio did not apply the tokens to every role); a one-off manual measurement (rejected: drifts).
+- Test: tests/gui/test_contrast_audit.cpp (live audit per theme, document drift, planted failure, no conformance claim)
+- Decision: MG-533: the studio's live palette is audited per theme with unrounded WCAG ratios: 4.5:1 for every text role, 3:1 for focus, selection and borders (S389), disabled text listed as exempt; the audit document records exceptions and states design targets only.
+- Informs: MG-533
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4113,6 +4126,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-531 | S690, S691, S336 |
 | MG-526 | S480 |
 | MG-532 | S391, S427 |
+| MG-533 | S692, S389, S395 |
 
 ## Excluded candidates (not counted)
 

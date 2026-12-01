@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 
 #include "midigenesis/export/production_midi.h"
+#include "theme_palette.h"
 
 #include <QAction>
 #include <algorithm>
@@ -660,19 +661,8 @@ bool MainWindow::restoreLayout() {
 }
 
 void MainWindow::applyTheme(const QString& name) {
-    QPalette p = QStyleFactory::create("Fusion") ? QStyleFactory::create("Fusion")->standardPalette() : QApplication::palette();
-    if (name == "dark") {
-        p.setColor(QPalette::Window, QColor(37, 37, 38)); p.setColor(QPalette::WindowText, Qt::white);
-        p.setColor(QPalette::Base, QColor(30, 30, 30)); p.setColor(QPalette::Text, Qt::white);
-        p.setColor(QPalette::Button, QColor(53, 53, 53)); p.setColor(QPalette::ButtonText, Qt::white);
-        p.setColor(QPalette::Highlight, QColor(42, 130, 218)); p.setColor(QPalette::HighlightedText, Qt::black);
-    } else if (name == "high-contrast") {
-        p.setColor(QPalette::Window, Qt::black); p.setColor(QPalette::WindowText, Qt::white);
-        p.setColor(QPalette::Base, Qt::black); p.setColor(QPalette::Text, Qt::yellow);
-        p.setColor(QPalette::Button, Qt::black); p.setColor(QPalette::ButtonText, Qt::white);
-        p.setColor(QPalette::Highlight, Qt::cyan); p.setColor(QPalette::HighlightedText, Qt::black);
-        p.setColor(QPalette::Mid, Qt::white);
-    }
+    // MG-533: every theme takes its colours from the MG-312 design tokens (audited by test_contrast_audit).
+    const QPalette p = tokenPalette(name);
     setPalette(p);
     for (auto* w : findChildren<QWidget*>()) w->setPalette(p);
     theme_ = name == "dark" || name == "high-contrast" ? name : "light";

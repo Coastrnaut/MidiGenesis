@@ -93,13 +93,13 @@ them to be non-empty.
 | S384 | Mental Models and User Experience Design | official page | 2026-11-30 | MG-310 |
 | S387 | Scalable Vector Graphics (SVG) 2: Document Structure | official page | 2026-11-30 | MG-311 |
 | S388 | Web Content Accessibility Guidelines (WCAG) 2.2 | official page | 2026-11-30 | MG-311, MG-312 |
-| S389 | Understanding Success Criterion 1.4.11: Non-text Contrast | official page | 2026-11-30 | MG-312 |
+| S389 | Understanding Success Criterion 1.4.11: Non-text Contrast | official page | 2026-11-30 | MG-312, MG-533 |
 | S390 | Color Universal Design (CUD): How to make figures and presentations... | official page | 2026-11-30 | MG-312 |
 | S391 | A Physiologically-based Model for Simulation of Color Vision Defici... | official page | 2026-11-30 | MG-312, MG-410, MG-532 |
 | S392 | QPalette Class | official page | 2026-11-30 | MG-312 |
 | S393 | QStyleHints Class (colorScheme, accessibility) | official page | 2026-11-30 | MG-312 |
 | S394 | Typography in Windows | official page | 2026-11-30 | MG-312 |
-| S395 | Contrast themes (Windows apps) | official page | 2026-11-30 | MG-312 |
+| S395 | Contrast themes (Windows apps) | official page | 2026-11-30 | MG-312, MG-533 |
 | S396 | Error-Message Guidelines | official page | 2026-11-30 | MG-313 |
 | S397 | Error Messages (Windows desktop UX guidelines) | official page | 2026-11-30 | MG-313 |
 | S398 | Visibility of System Status (Usability Heuristic #1) | official page | 2026-11-30 | MG-313 |
@@ -275,6 +275,7 @@ them to be non-empty.
 | S634 | git-rebase documentation (DESCRIPTION) | official page | 2026-11-30 | MG-365, MG-366 |
 | S690 | Understanding Success Criterion 2.1.1: Keyboard (WCAG 2.2) | official page | 2026-12-01 | MG-531 |
 | S691 | WAI-ARIA Authoring Practices Guide: Grid Pattern (keyboard inter... | official page | 2026-12-01 | MG-531 |
+| S692 | Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG ... | official page | 2026-12-01 | MG-533 |
 
 ## URL equivalences
 

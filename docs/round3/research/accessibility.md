@@ -79,24 +79,28 @@ validation of MG-533.
 
 | ID | Context | Foreground | Background | Ratio | Target | Result | Colour source |
 |---|---|---|---|---|---|---|---|
-| C01 | Dark theme window text | #FFFFFF | #252526 | 15.31:1 | 4.5:1 | meets | `src/gui/mainwindow.cpp:342` `QPalette::WindowText` |
-| C02 | Dark theme editor text | #FFFFFF | #1E1E1E | 16.67:1 | 4.5:1 | meets | `src/gui/mainwindow.cpp:343` `QPalette::Text` |
-| C03 | Dark theme button text | #FFFFFF | #353535 | 12.27:1 | 4.5:1 | meets | `src/gui/mainwindow.cpp:344` `QPalette::ButtonText` |
-| C04 | Dark theme highlighted text | #000000 | #2A82DA | 5.30:1 | 4.5:1 | meets | `src/gui/mainwindow.cpp:345` `QPalette::HighlightedText` |
-| C05 | High-contrast theme editor text | #FFFF00 | #000000 | 19.56:1 | 4.5:1 | meets | `src/gui/mainwindow.cpp:348` `Qt::yellow` |
-| C06 | High-contrast theme window text | #FFFFFF | #000000 | 21.00:1 | 4.5:1 | meets | `src/gui/mainwindow.cpp:347` `QPalette::WindowText` |
-| C07 | High-contrast theme highlighted text | #000000 | #00FFFF | 16.75:1 | 4.5:1 | meets | `src/gui/mainwindow.cpp:350` `Qt::cyan` |
+| C01 | Dark theme window text | #FFFFFF | #252526 | 15.31:1 | 4.5:1 | meets | `specs/533-mg-533-contrast-validation/research.md:30` `QPalette::WindowText` |
+| C02 | Dark theme editor text | #FFFFFF | #1E1E1E | 16.67:1 | 4.5:1 | meets | `specs/533-mg-533-contrast-validation/research.md:31` `QPalette::Text` |
+| C03 | Dark theme button text | #FFFFFF | #353535 | 12.27:1 | 4.5:1 | meets | `specs/533-mg-533-contrast-validation/research.md:32` `QPalette::ButtonText` |
+| C04 | Dark theme highlighted text | #000000 | #2A82DA | 5.30:1 | 4.5:1 | meets | `specs/533-mg-533-contrast-validation/research.md:33` `QPalette::HighlightedText` |
+| C05 | High-contrast theme editor text | #FFFF00 | #000000 | 19.56:1 | 4.5:1 | meets | `specs/533-mg-533-contrast-validation/research.md:36` `Qt::yellow` |
+| C06 | High-contrast theme window text | #FFFFFF | #000000 | 21.00:1 | 4.5:1 | meets | `specs/533-mg-533-contrast-validation/research.md:35` `QPalette::WindowText` |
+| C07 | High-contrast theme highlighted text | #000000 | #00FFFF | 16.75:1 | 4.5:1 | meets | `specs/533-mg-533-contrast-validation/research.md:38` `Qt::cyan` |
 | C08 | Dark theme note fill, velocity 1, on roll base | #223E5A | #1E1E1E | 1.51:1 | 3:1 | below | `src/gui/editors.cpp:104` `src/gui/editors.cpp:105` `src/gui/mainwindow.cpp:345` `setAlpha` |
 | C09 | Dark theme note fill, velocity 96, on roll base | #2663A0 | #1E1E1E | 2.68:1 | 3:1 | below | `src/gui/editors.cpp:105` `src/gui/mainwindow.cpp:343` `setAlpha` |
 | C10 | Dark theme note fill, velocity 127, on roll base | #286FB7 | #1E1E1E | 3.21:1 | 3:1 | meets | `src/gui/editors.cpp:105` `src/gui/mainwindow.cpp:345` `setAlpha` |
 | C11 | High-contrast theme note fill, velocity 1 | #005151 | #000000 | 2.30:1 | 3:1 | below | `src/gui/editors.cpp:105` `src/gui/mainwindow.cpp:350` `setAlpha` |
 | C12 | High-contrast theme note fill, velocity 64 | #009090 | #000000 | 5.39:1 | 3:1 | meets | `src/gui/editors.cpp:105` `src/gui/mainwindow.cpp:350` `setAlpha` |
-| C13 | High-contrast theme locked note, velocity 1 | #515151 | #000000 | 2.65:1 | 3:1 | below | `src/gui/editors.cpp:104` `src/gui/mainwindow.cpp:351` `QPalette::Mid` |
+| C13 | High-contrast theme locked note, velocity 1 | #515151 | #000000 | 2.65:1 | 3:1 | below | `src/gui/editors.cpp:104` `specs/533-mg-533-contrast-validation/research.md:39` `QPalette::Mid` |
 
 Reading: theme text pairs in the dark and high-contrast themes exceed 4.5:1, but note fills drawn with
 velocity-dependent opacity fall below the 3:1 graphics target at low velocities (by calculation: dark theme below
 velocity 116, high-contrast theme below velocity 20), which is why A11Y-05 asks for a separate velocity cue. The dark theme does not set the Mid colour used for
 locked notes, so that pair depends on the platform style and is left to runtime validation (MG-533).
+
+MG-533 update (2026-12-01): rows C01-C07 and C13 measure the baseline palette, which MG-533 replaced with the design
+tokens; their colour source now cites the baseline code as recorded in the MG-533 research notes. The current
+studio palette is audited in [contrast-audit.md](../ux/contrast-audit.md).
 
 ## Limitations
 
