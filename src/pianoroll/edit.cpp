@@ -55,6 +55,10 @@ std::size_t NoteEdit::trackCount() const {
 
 std::string NoteEdit::label() const {
     if (kind == EditKind::Timing) return "Quantize " + id(targets.size()) + (targets.size() == 1 ? " note" : " notes");
+    if (kind == EditKind::ArticulationSet) {
+        const std::size_t n = targets.size(), k = trackCount();
+        return "Set articulation of " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
+    }
     if (kind == EditKind::VelocityValues) {
         const std::size_t n = targets.size(), k = trackCount();
         return "Set velocity of " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
@@ -161,6 +165,9 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
             case EditKind::VelocityValues:
                 if (e.velocities[std::size_t(&tg - e.targets.data())].velocity != n.velocity) anyTimingChange = true;
                 break;
+            case EditKind::ArticulationSet:
+                if (n.articulation != e.articulation) anyTimingChange = true;
+                break;
             case EditKind::Timing: {
                 const NoteTiming& tm = e.timings[std::size_t(&tg - e.targets.data())];
                 ok = tm.start >= 0 && tm.duration >= 1 && tm.start + tm.duration <= kMaxTick;
@@ -170,7 +177,7 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
         }
         if (!ok) return fail("pianoroll.edit_out_of_range", "note " + id(n.id) + " would leave the valid tick, pitch, length or velocity range");
     }
-    if ((e.kind == EditKind::Timing || e.kind == EditKind::VelocityValues) && !anyTimingChange)
+    if ((e.kind == EditKind::Timing || e.kind == EditKind::VelocityValues || e.kind == EditKind::ArticulationSet) && !anyTimingChange)
         return fail("pianoroll.edit_noop", "the edit changes nothing");
     return okStatus();
 }
@@ -219,6 +226,7 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
                 case EditKind::Resize: n.duration += e.deltaDuration; break;
                 case EditKind::ResizeStart: n.start += e.deltaTick; n.duration -= e.deltaTick; break;
                 case EditKind::VelocityValues: n.velocity = velocity.at(n.id); break;
+                case EditKind::ArticulationSet: n.articulation = e.articulation; break;
                 case EditKind::Velocity: n.velocity += e.deltaVelocity; break;
                 case EditKind::Timing: n.start = timing.at(n.id)->start; n.duration = timing.at(n.id)->duration; break;
                 case EditKind::Delete:

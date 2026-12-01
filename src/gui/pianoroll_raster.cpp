@@ -129,6 +129,25 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     emit sceneChanged();
 }
 
+void LayeredRollWidget::submitExpression(const ExpressionEdit& edit) {
+    if (!sink_) {
+        statusText_ = tr("Editing is not connected.");
+        emit editRefused(QStringLiteral("pianoroll.no_sink"), statusText_);
+        updateAccessibleText();
+        return;
+    }
+    const ExpressionEdit e = edit;  // the sink may refresh the view before returning
+    const Status st = sink_->submitExpression(e, gesture_.scope());
+    if (st.ok()) {
+        statusText_ = QString::fromStdString(e.label());
+        emit editApplied(statusText_);
+    } else {
+        statusText_ = QString::fromStdString(st.error().message);
+        emit editRefused(QString::fromStdString(st.error().code), statusText_);
+    }
+    updateAccessibleText();
+}
+
 void LayeredRollWidget::submitEdit(const NoteEdit& edit) {
     GestureResult r;
     r.kind = GestureResult::Kind::Edit;
