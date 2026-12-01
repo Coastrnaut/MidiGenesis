@@ -46,6 +46,9 @@ public:
     bool start(ws::SessionMode mode, const QString& branch);
     bool openPlan(const QString& planId);  // load a stored plan into the form
     void newPlan();                        // default draft, not stored
+    // MG-466 follow-up: a new unsaved plan filled with `d` (from the brief or the plan card); `source` names it in the
+    // status ("the brief", "the plan card"). Nothing is stored until the person saves.
+    void openDraft(const orch::PlanDraft& d, const QString& source);
 
 private:
     void refreshPlans();

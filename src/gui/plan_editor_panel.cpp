@@ -429,6 +429,12 @@ void PlanEditorPanel::newPlan() {
     status_->setText(tr("New plan: not saved yet."));
 }
 
+void PlanEditorPanel::openDraft(const orch::PlanDraft& d, const QString& source) {
+    newPlan();
+    setDraft(d);
+    status_->setText(tr("New plan pre-filled from %1: not saved yet. The source is unchanged.").arg(source));
+}
+
 void PlanEditorPanel::refreshPlans() {
     plans_->clear();
     plans_->addItem(tr("(new unsaved plan)"), QString());

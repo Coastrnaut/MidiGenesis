@@ -233,6 +233,34 @@ int main() {
         CHECK(detached.value()->lines.front().find("reference only") != std::string::npos);
         CHECK(fingerprint(store) == before2);
     }
+    // ---- MG-466 follow-up: "Edit plan" opens the MG-452 plan editor on the same plan ----
+    {
+        const PlanCard& fc = card.value();
+        const orch::PlanDraft d = planDraftFromCard(fc, std::nullopt);
+        CHECK(d.name == "Card fixture");
+        CHECK(d.sections.size() == 6);
+        const char* fixtureNames[] = {"INTRO", "VERSE", "CHORUS", "BRIDGE", "CHORUS2", "OUTRO"};
+        const int cardBars[] = {4, 8, 8, 4, 8, 4};
+        for (std::size_t i = 0; i < 6; ++i) CHECK(d.sections[i].label == fixtureNames[i] && d.sections[i].bars == cardBars[i]);
+        CHECK(d.brief.key == "D minor");
+        CHECK(d.brief.tempoBpm == 90 && d.brief.meterNumerator == 4 && d.brief.meterDenominator == 4);  // the plan's opening
+        CHECK(fc.estimatedSeconds.has_value() && d.brief.targetSeconds == static_cast<int>(std::lround(*fc.estimatedSeconds)));
+        CHECK(d.songKinds == orch::defaultPlanDraft().songKinds && d.sectionKinds == orch::defaultPlanDraft().sectionKinds);
+        CHECK(!orch::hasPlanErrors(orch::validatePlanDraft(d)));
+        CHECK(orch::previewPlan(d).totalBars == fc.totalBars);
+        // With the brief: its free text and lists fill the brief fields; the card decides key, tempo, metre and sections.
+        SongBrief b;
+        b.prompt = "Dark and restless.";
+        b.tempo = 140;
+        b.instruments = {"piano"};
+        const orch::PlanDraft withBrief = planDraftFromCard(fc, b);
+        CHECK(withBrief.brief.prompt == "Dark and restless." && withBrief.brief.instruments == b.instruments);
+        CHECK(withBrief.brief.tempoBpm == 90 && withBrief.sections == d.sections);
+        // A card without sections or tempo keeps the default draft's sections and tempo.
+        PlanCard empty;
+        const orch::PlanDraft fromEmpty = planDraftFromCard(empty, std::nullopt);
+        CHECK(fromEmpty.sections == orch::defaultPlanDraft().sections && fromEmpty.brief.tempoBpm == 120 && fromEmpty.name == "Plan");
+    }
     std::printf("composer_plan_card_check: OK\n");
     return 0;
 }

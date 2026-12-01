@@ -19,6 +19,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/lead_composer.h"
+#include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::composer {
@@ -81,6 +82,13 @@ std::optional<std::string> briefArtistReference(const SongBrief& b);
 // Field-by-field conversion for the offline lead composer (MG-203): prompt -> text, genre, mood, tempo, meter,
 // duration. Instruments and constraints have no lead-composer field; they stay in the brief and the ticket.
 orch::CompositionBrief toCompositionBrief(const SongBrief& b);
+// MG-466 follow-up: field-by-field pre-fill of the MG-452 plan brief - prompt, genre, mood, tempo (rounded to whole
+// BPM), metre, duration (rounded to whole seconds), instruments and constraints. Fields the brief leaves unset keep the
+// value of `base` (the brief has no key field). The brief itself stays the saved source; nothing is stored here and
+// out-of-range values are carried over so the plan editor reports them as field diagnostics.
+orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base = {});
+// `base` (default orch::defaultPlanDraft()) with its brief pre-filled by toPlanBrief; sections and kinds are kept.
+orch::PlanDraft planDraftFromBrief(const SongBrief& b, orch::PlanDraft base = orch::defaultPlanDraft());
 
 // ---------------- save before dispatch ----------------
 struct BriefTicket {
