@@ -21,3 +21,12 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     add_dependencies(test_fault_disk_access fault_lock_holder)
     set_tests_properties(test_fault_disk_access PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
 endif()
+
+# MG-564: corruption recovery on copies of real song files, backups and archives (every page at fixed offsets plus seeded
+# positions, every stored blob, every n-th backup and archive byte, truncated and damaged write-ahead journals); verdict
+# detected / harmless (byte-identical tables) / silent (never); write refusal, read-only inspection and restore-as-new.
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_fault_corruption workspace_qt/test_fault_corruption.cpp)
+    target_link_libraries(test_fault_corruption PRIVATE mg_workspace_qt Qt6::Sql)
+    set_tests_properties(test_fault_corruption PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+endif()
