@@ -74,6 +74,12 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionShowJobs` | action | View > Panels > Jobs | Global | Both | View menu > Panels > Tasks (current label differs; see Current location) | 3 | MG-527: shows, raises and focuses `dockJobs` |
 | `actionShowLibrary` | action | View > Panels > Library | History | Both | View menu > Panels > Library | 3 | MG-527: shows, raises and focuses `dockLibrary` |
 | `actionStop` | action | Transport > Stop (.) | Global | Both | Header transport Stop button or period key | 0 | Common transport |
+| `actionMidiDevices` | action | Transport > MIDI devices... | Global | Both | Transport menu > MIDI devices; command search | 2 | MG-521: choose the MIDI input device; nothing opens until chosen |
+| `midiDevicesDialog` | control | MIDI devices dialog (non-modal) | Global | Both | Transport menu > MIDI devices | 1 | MG-521 device choice, status and activity |
+| `midiInputDevice` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > MIDI input | 2 | MG-521: None or a device; choosing opens it |
+| `midiRefresh` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices > Refresh list | 2 | MG-521 re-lists devices |
+| `midiInputStatus` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (status line) | 1 | MG-521: off, connected, disconnected or failed with the reason |
+| `midiInputActivity` | control | MIDI devices dialog | Global | Both | Transport menu > MIDI devices (activity line) | 1 | MG-521: last received message and count; never recorded |
 | `actionThemeDark` | action | View > Dark theme | Global | Both | View menu > Theme > Dark; Settings > Appearance | 2 |  |
 | `actionThemeHighContrast` | action | View > High contrast | Global | Both | View menu > Theme > High contrast; Settings > Appearance | 2 |  |
 | `actionThemeLight` | action | View > Light theme | Global | Both | View menu > Theme > Light; Settings > Appearance | 2 | Tokens from MG-312 |
