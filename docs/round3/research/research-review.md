@@ -218,6 +218,10 @@ them to be non-empty.
 | S567 | Windows Desktop Design Guidelines: List Views (Usage patterns; Mu... | official page | 2026-11-30 | MG-419 |
 | S568 | Live 12 Reference Manual: Editing MIDI, 10.4.1 Draw Mode | official page | 2026-11-30 | MG-420 |
 | S569 | Logic Pro X User Guide: Add notes in the Piano Roll Editor | official page | 2026-11-30 | MG-420 |
+| S570 | Live 12 Reference Manual: Arrangement View (6.11 Using the ...Tim... | official page | 2026-11-30 | MG-437 |
+| S571 | Dialog controls (Windows apps design guidance) | official page | 2026-11-30 | MG-438 |
+| S572 | MusicXML 4.0 Reference: the <harmony> element | official page | 2026-11-30 | MG-439 |
+| S573 | Algorithms for discovering repeated patterns in multidimensional ... | bibliographic record | 2026-11-30 | MG-440 |
 
 ## URL equivalences
 

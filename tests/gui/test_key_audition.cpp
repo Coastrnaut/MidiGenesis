@@ -212,9 +212,9 @@ private slots:
         QCoreApplication::processEvents();
         auto* kb = w.pianoKeyboard();
         QWidget* area = kb->parentWidget();
-        area->resize(PianoKeyboardWidget::kAutoHideWidth - 1, 300);
+        area->resize(KeyAuditionStrip::kAutoHideWidth - 1, 300);
         QVERIFY(kb->isHidden());
-        area->resize(PianoKeyboardWidget::kAutoHideWidth + 200, 300);
+        area->resize(KeyAuditionStrip::kAutoHideWidth + 200, 300);
         QVERIFY(!kb->isHidden());
     }
 
@@ -237,7 +237,7 @@ private slots:
         kb->followViewport(vp);
         for (int y : {0, 5, 11, 12, 100, 333}) QCOMPARE(kb->pitchAtY(y), vp.pitchAtY(y));
         QCOMPARE(kb->pitchAtY(kb->yOfPitch(70)), 70);
-        QCOMPARE(PianoKeyboardWidget::keyName(61), QString("C#4 (61)"));
+        QCOMPARE(KeyAuditionStrip::keyName(61), QString("C#4 (61)"));
     }
 
     void lockedTrackProgramIsRefused() {  // US4, FR-008 (MG-515 follow-up)

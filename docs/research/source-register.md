@@ -565,7 +565,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Small evaluation; folk-tale material; tension model details unverified.
 - Provenance / licence: IJCAI copyright; no code licence confirmed.
 - Decision: Narrative energy as user-editable per-section target curve scored by distance in critic-guided evolution; motifs bound to named roles; monotone-target correlation test.
-- Informs: MG-153, MG-214, MG-223, MG-244, MG-245, MG-281
+- Informs: MG-153, MG-214, MG-223, MG-244, MG-245, MG-281, MG-441
 
 **S101** Leonhard Euler (1741). *Solutio problematis ad geometriam situs pertinentis*. Commentarii academiae scientiarum Petropolitanae 8:128-140 (presented 1736); Euler Archive E53. No DOI; <https://scholarlycommons.pacific.edu/euler-works/53/>. Accessed 2026-11-30; verification: official page (Euler Archive record https://scholarlycommons.pacific.edu/euler-works/53/ (title, original source citation Commentarii vol. 8 pp. 128-140, published 1741)).
 
@@ -1654,7 +1654,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 - Decision (design hypothesis): Use the 18 guidelines as the requirement checklist for Studio 2.0 AI interaction: every guideline maps to an explicit MidiGenesis requirement, non-goal, failure case and test (docs/round3/research/human-ai-guidelines.md).
 - Alternatives: Google People + AI Guidebook or Apple Human Interface Guidelines (Machine learning) as the organizing frame; rejected as primary because Amershi et al. is the peer-reviewed, empirically checked set named by the AutoCreator.
 - Test: python -I scripts/round3_research_check.py --feature MG-304 verifies 18/18 rows, phases and per-row test, failure case and owner features (CTest research.round3_mg304).
-- Informs: MG-304
+- Informs: MG-304, MG-310, MG-313, MG-441
 
 **S311** Microsoft (HAX Toolkit, Microsoft Research and Aether) (2026 (living page; no update date shown)). *HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1-G18 entries)*. Microsoft HAX Toolkit website. No DOI; <https://www.microsoft.com/en-us/haxtoolkit/library/>. Accessed 2026-11-30; verification: official page (Fetched the Design Library page (G1-G18 titles and one-sentence descriptions) and the Design Library overview page (filters by AI type, product category and guideline).).
 
@@ -2514,6 +2514,56 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Decision: Custom widget with model-owned integer viewport and a synchronized scroll bar; never a full-song-sized widget.
 - Informs: MG-436
 
+### Round 3 arrangement editing sources (MG-437..MG-441)
+
+**S570** Ableton AG (living document). *Live 12 Reference Manual: Arrangement View (6.11 Using the ...Time Commands; 6.1 Lock Envelopes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-437 research); section 6.11 and the Lock Envelopes switch in 6.1 were read)
+
+- Claim (Section 6.11 'Using the ...Time Commands' (Cut Time, Paste Time, Duplicate Time, Delete Time, Insert Silence); section 6.1 Lock Envelopes switch): Unlike Cut/Copy/Paste, the time commands act on all tracks: Duplicate Time inserts a copy of the selected span and lengthens the arrangement, Delete Time and Cut Time remove the span and close the gap so later material moves earlier, Paste Time and Insert Silence insert time; time signature markers inside the span are affected too. A separate Lock Envelopes switch keeps automation at its song position while clips are moved.
+- Method: Vendor product documentation.
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; Live moves time signature markers and allows fragmentary bars, which MidiGenesis does not support; locked tracks are not discussed.
+- Provenance / licence: Ableton manual paraphrased; nothing copied.
+- Design hypothesis: Section edits should behave like whole-song time commands (all tracks move together, later material shifts), with an explicit option to leave material at its song position, analogous to Lock Envelopes.
+- Alternatives: Per-track section moves (rejected: desynchronises parts); marker-only edits as the only behaviour (kept as the explicit StayInPlace policy); moving meter changes with the span (deferred: refuse instead, section.meter_varies).
+- Test: tests/core_standalone/section_edit_check.cpp checkMove, checkDuplicate, checkResizeSplit (per-item oracle), checkStaleAndStructure (meter refusal, tempo notice).
+- Decision: MG-437: move/duplicate/resize/split act on every track with onset ownership; FollowSection or StayInPlace chosen separately for notes and harmony; meter must be uniform over the affected bars; tempo changes stay at their positions with a notice.
+- Informs: MG-437
+
+**S571** Microsoft (2026 (page dated 2026-07-15)). *Dialog controls (Windows apps design guidance)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/controls/dialogs-and-flyouts/dialogs>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-438 research))
+
+- Claim (Sections 'Is this the right control?', 'General guidelines', 'Provide a safe action', 'The three dialog buttons' (CloseButton, DefaultButton) and 'Confirmation dialogs (OK/Cancel)'): Dialogs are appropriate to request confirmation before an action completes; every dialog needs at least one safe, nondestructive button, which Escape also triggers; action buttons should carry specific responses to the question rather than generic labels; one button may be marked default and then answers Enter; inline errors belong on the canvas, not in dialogs.
+- Method: Vendor platform design guidance.
+- Limitations / opposing findings: Guidance for WinUI ContentDialog; MidiGenesis uses Qt Widgets QMessageBox, so only the interaction rules transfer; not usability evidence.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: A removal confirmation that names the track and the material lost, with a specific 'Remove track' button and a safe default Cancel that Escape triggers, prevents accidental destructive edits without slowing deliberate ones.
+- Alternatives: Undo only without confirmation (rejected: acceptance requires confirmation); typing the track name to confirm (rejected: disproportionate for an undoable action).
+- Test: tests/core_standalone/track_ops_check.cpp checkRemoval; tests/gui/test_track_manager_panel.cpp removalNeedsConfirmation, lockedAndColour.
+- Decision: MG-438: removal is two-step (prepareRemoval issues a confirmation bound to the track and song fingerprint; removeTrack refuses anything else); the panel dialog offers 'Remove track' and a default, Escape-bound Cancel; refusals that need no decision (locked) are reported inline without a dialog.
+- Informs: MG-438
+
+**S572** W3C Music Notation Community Group (2021 (MusicXML 4.0)). *MusicXML 4.0 Reference: the <harmony> element*. w3.org MusicXML 4.0 reference. No DOI; <https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/harmony/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-439 research))
+
+- Claim (Element page '<harmony>' (description, content model: root or numeral, kind, inversion, bass, degree, offset; attributes type, default-x)): The harmony element represents harmony analysis, covering pop chord symbols and classical functional harmony; each harmony-chord carries either a root pitch or a scale-degree numeral plus a required kind, optional inversion, bass and degrees; the element is placed within a measure (horizontal position relative to the measure start) independently of notes, and its type attribute distinguishes explicit, implied and alternate analyses.
+- Method: Format specification (community group reference).
+- Limitations / opposing findings: Describes notation interchange, not interaction design; MidiGenesis stores chords with tick start and duration rather than measure-relative placement, and does not export MusicXML harmony in this feature.
+- Provenance / licence: W3C community group reference paraphrased; nothing copied.
+- Design hypothesis: Harmony is a bar-positioned annotation layer separate from notes, so a lane that lists chords by bar and beat with symbol, numeral and bass matches how notation formats model it.
+- Alternatives: Deriving displayed chords from the notes (rejected: a second authority; analysis is a separate feature).
+- Test: tests/core_standalone/harmony_lane_check.cpp checkLane (positions and keys vs hand-computed bar/beat values with a meter change).
+- Decision: MG-439: the harmony lane lists stored chords and key changes by bar and beat with symbol, Roman numeral (or unknown), length in beats, key in force and lock state; edits are addressed by identity-checked references and previewed before one-step commits.
+- Informs: MG-439
+
+**S573** David Meredith, Kjell Lemström, Geraint A. Wiggins (2002). *Algorithms for discovering repeated patterns in multidimensional representations of polyphonic music*. Journal of New Music Research 31(4), 321-345. DOI 10.1076/jnmr.31.4.321.14162; <https://doi.org/10.1076/jnmr.31.4.321.14162>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata fetched on 2026-11-30 (MG-440); no abstract in the record and the full text was not read)
+
+- Claim (Title and bibliographic record only (Crossref)): Bibliographic record of a peer-reviewed article on algorithms that discover repeated patterns in multidimensional (point-set) representations of polyphonic music; no content beyond the title and venue is claimed.
+- Method: Peer-reviewed journal article (record only).
+- Limitations / opposing findings: Only the bibliographic record was verified; no claim is made about the algorithms, their results or their transformation classes. MidiGenesis does not discover patterns: it compares tagged occurrences with stored motif definitions.
+- Provenance / licence: Cited only; no text read or copied; no PDF stored.
+- Design hypothesis: Treating a motif occurrence as the stored pattern under one exact transformation (in a pitch-time representation) gives an exact, explainable relation and an honest 'unknown' when no transformation fits.
+- Alternatives: Approximate similarity scores (rejected: would present guesses as relations); discovering untagged repetitions (non-goal of MG-440).
+- Test: tests/core_standalone/motif_lane_check.cpp checkRelations (oracle = applied MG-033 transform), unknown cases.
+- Decision: MG-440: relations are exact transformations in scale steps (same intervals with octave-free transposition, inversion, retrograde, retrograde inversion, integer augmentation/diminution, prefix fragments); everything else is labelled unknown with a reason.
+- Informs: MG-440
+
 
 **S430** Stuart K. Card, Thomas P. Moran, Allen Newell (1980). *The Keystroke-Level Model for User Performance Time with Interactive Systems*. Communications of the ACM 23(7), 396-410. DOI 10.1145/358886.358895; <https://doi.org/10.1145/358886.358895>. Accessed 2026-11-30; verification: abstract (Read the first page of the scanned article in the Carnegie Mellon University Newell archive (the publisher page returned HTTP 403)).
 
@@ -2836,7 +2886,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Alternatives: Confirm every bulk edit (confirmation fatigue); no confirmation and rely on undo only (scope not visible before acting).
 - Test: core.pianoroll_multiedit (unconfirmed bulk edits refused; confirmation bound to scope token; exact undo); test_layered_roll_multiedit (banner text, Enter confirms, undo exact).
 - Decision: Multi-track mode shows a scope description at all times; the first edit touching more than one track requires confirming the current scope; any scope change requires re-confirmation; every applied edit is one exact undo step.
-- Informs: MG-414, MG-415
+- Informs: MG-414, MG-415, MG-438
 
 **S503** W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force) (2024 (APG, current)). *WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Interaction)*. W3C WAI ARIA Authoring Practices Guide. No DOI; <https://www.w3.org/WAI/ARIA/apg/patterns/listbox/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the pattern page on 2026-11-30 (MG-415).).
 
@@ -3396,6 +3446,11 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-518 | S541, S542 |
 | MG-519 | S543, S480 |
 | MG-520 | S300, S151 |
+| MG-437 | S570 |
+| MG-438 | S571, S505 |
+| MG-439 | S572 |
+| MG-440 | S573 |
+| MG-441 | S062, S310 |
 
 ## Excluded candidates (not counted)
 

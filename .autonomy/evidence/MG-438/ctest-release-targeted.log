@@ -1,0 +1,257 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a2bfb0f87179a1384/build/windows-msvc
+        Start 528: core.track_ops
+        Start 387: cli.generate
+        Start 487: core.regression_repin_clean
+        Start 101: test_export
+        Start 232: test_visual
+        Start  54: cli.av_package
+        Start  57: cli.midi_export
+        Start 207: test_production_midi
+        Start 353: oracle.metric_families
+        Start 349: research.round3_negative
+        Start 350: docs.check
+        Start 316: governance.architecture
+        Start 359: ux.capability_map_negative
+        Start 326: governance.research_register
+        Start 315: governance.architecture_negative
+        Start 363: ux.wireframes_negative
+  1/126 Test #487: core.regression_repin_clean ............   Passed    0.07 sec
+        Start 490: core.regression_repin_new
+  2/126 Test #528: core.track_ops .........................   Passed    0.08 sec
+  3/126 Test #387: cli.generate ...........................   Passed    0.08 sec
+        Start 398: cli.export
+        Start 351: docs.check_negative
+  4/126 Test #207: test_production_midi ...................   Passed    0.08 sec
+        Start 330: governance.research_backlog_negative
+  5/126 Test  #57: cli.midi_export ........................   Passed    0.12 sec
+        Start 361: ux.glossary_negative
+  6/126 Test  #54: cli.av_package .........................   Passed    0.38 sec
+        Start 367: ux.trust_language_negative
+  7/126 Test #490: core.regression_repin_new ..............   Passed    0.60 sec
+        Start 357: oracle.validity_statistics
+  8/126 Test #232: test_visual ............................   Passed    1.05 sec
+        Start 511: core.pianoroll_scene
+  9/126 Test #511: core.pianoroll_scene ...................   Passed    0.17 sec
+        Start 356: oracle.study_statistics
+ 10/126 Test #101: test_export ............................   Passed    1.38 sec
+        Start   4: core.mcp_standalone
+ 11/126 Test #357: oracle.validity_statistics .............   Passed    1.18 sec
+        Start 328: ux.task_analysis_negative
+ 12/126 Test #398: cli.export .............................   Passed    2.22 sec
+        Start 512: core.pianoroll_viewport
+ 13/126 Test #512: core.pianoroll_viewport ................   Passed    0.09 sec
+        Start 513: core.pianoroll_layers
+ 14/126 Test #513: core.pianoroll_layers ..................   Passed    0.05 sec
+        Start 486: core.regression_selftest
+ 15/126 Test #330: governance.research_backlog_negative ...   Passed    2.38 sec
+        Start 516: core.pianoroll_multitrack
+ 16/126 Test #356: oracle.study_statistics ................   Passed    1.27 sec
+        Start 514: core.pianoroll_palette
+ 17/126 Test #514: core.pianoroll_palette .................   Passed    0.01 sec
+        Start  21: core.orchestration_standalone
+ 18/126 Test #516: core.pianoroll_multitrack ..............   Passed    0.06 sec
+        Start 517: core.pianoroll_ghosts
+ 19/126 Test #517: core.pianoroll_ghosts ..................   Passed    0.09 sec
+        Start 384: core.metric_catalog_target
+ 20/126 Test #384: core.metric_catalog_target .............   Passed    0.09 sec
+        Start 382: core.metric_baseline
+ 21/126 Test #382: core.metric_baseline ...................   Passed    0.06 sec
+        Start 383: core.metric_freeze_refuses
+ 22/126 Test #383: core.metric_freeze_refuses .............   Passed    0.01 sec
+        Start 500: core.planner_inline_forms
+ 23/126 Test #500: core.planner_inline_forms ..............   Passed    0.01 sec
+        Start 501: core.quality_probe
+ 24/126 Test #501: core.quality_probe .....................   Passed    0.01 sec
+        Start 509: core.fluidsynth_standalone
+ 25/126 Test #351: docs.check_negative ....................   Passed    2.75 sec
+        Start 518: core.pianoroll_focus
+ 26/126 Test #509: core.fluidsynth_standalone .............   Passed    0.02 sec
+        Start 519: core.pianoroll_multiedit
+ 27/126 Test #518: core.pianoroll_focus ...................   Passed    0.03 sec
+        Start   2: core.mgl_standalone
+ 28/126 Test   #4: core.mcp_standalone ....................   Passed    1.67 sec
+        Start 485: core.regression_library
+ 29/126 Test #519: core.pianoroll_multiedit ...............   Passed    0.23 sec
+        Start 368: ux.usability_baseline_negative
+ 30/126 Test #361: ux.glossary_negative ...................   Passed    2.98 sec
+        Start  70: core.mixer_standalone
+ 31/126 Test  #70: core.mixer_standalone ..................   Passed    0.01 sec
+        Start   1: core.standalone
+ 32/126 Test   #1: core.standalone ........................   Passed    0.01 sec
+        Start 237: test_cloud_regression
+ 33/126 Test #367: ux.trust_language_negative .............   Passed    2.85 sec
+        Start   3: core.provider_routing
+ 34/126 Test   #3: core.provider_routing ..................   Passed    0.01 sec
+        Start 253: test_projectm_loader
+ 35/126 Test #253: test_projectm_loader ...................   Passed    0.07 sec
+        Start  64: oracle.production_midi_negative
+ 36/126 Test   #2: core.mgl_standalone ....................   Passed    0.49 sec
+        Start 264: test_studio_prefs
+ 37/126 Test #264: test_studio_prefs ......................   Passed    0.06 sec
+        Start  33: core.evaluation_standalone
+ 38/126 Test #328: ux.task_analysis_negative ..............   Passed    1.59 sec
+        Start  29: core.workspace_read_model_standalone
+ 39/126 Test  #29: core.workspace_read_model_standalone ...   Passed    0.05 sec
+        Start  30: core.transport_standalone
+ 40/126 Test  #30: core.transport_standalone ..............   Passed    0.01 sec
+        Start 521: core.timeline_hierarchy
+ 41/126 Test #368: ux.usability_baseline_negative .........   Passed    0.45 sec
+        Start  37: core.key_accounts
+ 42/126 Test #237: test_cloud_regression ..................   Passed    0.39 sec
+        Start 329: governance.research_backlog
+ 43/126 Test  #37: core.key_accounts ......................   Passed    0.01 sec
+        Start  31: core.provider_ops
+ 44/126 Test  #31: core.provider_ops ......................   Passed    0.01 sec
+        Start 526: core.timeline_navigation
+ 45/126 Test  #33: core.evaluation_standalone .............   Passed    0.15 sec
+        Start 370: research.review_gate_negative
+ 46/126 Test  #21: core.orchestration_standalone ..........   Passed    1.13 sec
+        Start 520: core.pianoroll_overlap
+ 47/126 Test #520: core.pianoroll_overlap .................   Passed    0.02 sec
+        Start  38: core.generator_pipeline
+ 48/126 Test #486: core.regression_selftest ...............   Passed    1.24 sec
+        Start  44: core.strategy_browser
+ 49/126 Test  #38: core.generator_pipeline ................   Passed    0.02 sec
+        Start  23: core.workspace_identity_standalone
+ 50/126 Test  #64: oracle.production_midi_negative ........   Passed    0.37 sec
+        Start 352: oracle.rng_reference
+ 51/126 Test  #44: core.strategy_browser ..................   Passed    0.03 sec
+        Start  22: core.composer_workbench_standalone
+ 52/126 Test #485: core.regression_library ................   Passed    0.65 sec
+        Start 345: research.round3_mg305
+ 53/126 Test  #22: core.composer_workbench_standalone .....   Passed    0.02 sec
+        Start  67: core.tempo_position_standalone
+ 54/126 Test #352: oracle.rng_reference ...................   Passed    0.03 sec
+        Start 369: research.review_gate
+ 55/126 Test  #67: core.tempo_position_standalone .........   Passed    0.01 sec
+        Start 300: ux.inventory_negative
+ 56/126 Test #329: governance.research_backlog ............   Passed    0.22 sec
+        Start 333: governance.workspace_schema_oracle
+ 57/126 Test #521: core.timeline_hierarchy ................   Passed    0.26 sec
+        Start 527: core.section_edit
+ 58/126 Test #527: core.section_edit ......................   Passed    0.03 sec
+        Start 354: oracle.metric_calibration
+ 59/126 Test  #23: core.workspace_identity_standalone .....   Passed    0.12 sec
+        Start 271: governance.workspace_sqlite_oracle
+ 60/126 Test #526: core.timeline_navigation ...............   Passed    0.27 sec
+        Start 362: ux.wireframes
+ 61/126 Test #370: research.review_gate_negative ..........   Passed    0.27 sec
+        Start  24: core.workspace_schema_standalone
+ 62/126 Test #345: research.round3_mg305 ..................   Passed    0.12 sec
+        Start  68: core.instrument_source_standalone
+ 63/126 Test #369: research.review_gate ...................   Passed    0.11 sec
+        Start 366: ux.trust_language
+ 64/126 Test  #68: core.instrument_source_standalone ......   Passed    0.02 sec
+        Start  53: core.visual_feed
+ 65/126 Test  #24: core.workspace_schema_standalone .......   Passed    0.03 sec
+        Start 386: oracle.production_midi_fixture
+ 66/126 Test #363: ux.wireframes_negative .................   Passed    3.82 sec
+        Start  25: core.workspace_envelope_standalone
+ 67/126 Test  #25: core.workspace_envelope_standalone .....   Passed    0.01 sec
+        Start 355: oracle.multiobjective_ranking
+ 68/126 Test  #53: core.visual_feed .......................   Passed    0.08 sec
+        Start 515: core.pianoroll_palette_oracle
+ 69/126 Test #386: oracle.production_midi_fixture .........   Passed    0.10 sec
+        Start  69: core.instrument_browser_standalone
+ 70/126 Test #362: ux.wireframes ..........................   Passed    0.15 sec
+ 71/126 Test #300: ux.inventory_negative ..................   Passed    0.23 sec
+ 72/126 Test #333: governance.workspace_schema_oracle .....   Passed    0.22 sec
+        Start 491: core.regression_repin_exists
+        Start 360: ux.glossary
+        Start  26: core.workspace_blob_standalone
+ 73/126 Test #354: oracle.metric_calibration ..............   Passed    0.19 sec
+ 74/126 Test  #69: core.instrument_browser_standalone .....   Passed    0.03 sec
+        Start 484: oracle.visual_av_delayed
+        Start 334: governance.workspace_envelope_oracle
+ 75/126 Test #366: ux.trust_language ......................   Passed    0.15 sec
+ 76/126 Test #271: governance.workspace_sqlite_oracle .....   Passed    0.19 sec
+        Start 385: oracle.export_bundle
+        Start 483: oracle.visual_av
+ 77/126 Test #491: core.regression_repin_exists ...........   Passed    0.05 sec
+        Start  55: oracle.visual_feed_alignment
+ 78/126 Test  #26: core.workspace_blob_standalone .........   Passed    0.04 sec
+        Start 480: oracle.cli_bundle
+ 79/126 Test #315: governance.architecture_negative .......   Passed    3.99 sec
+        Start 358: ux.capability_map
+ 80/126 Test #355: oracle.multiobjective_ranking ..........   Passed    0.15 sec
+        Start  66: oracle.tempo_map
+ 81/126 Test #484: oracle.visual_av_delayed ...............   Passed    0.11 sec
+        Start 489: core.regression_repin_empty_reason
+ 82/126 Test #515: core.pianoroll_palette_oracle ..........   Passed    0.16 sec
+        Start  65: oracle.smf_reader_selftest
+ 83/126 Test #360: ux.glossary ............................   Passed    0.14 sec
+ 84/126 Test #385: oracle.export_bundle ...................   Passed    0.11 sec
+        Start  27: core.workspace_service_standalone
+        Start 347: research.round3_mg307
+ 85/126 Test #334: governance.workspace_envelope_oracle ...   Passed    0.13 sec
+ 86/126 Test #483: oracle.visual_av .......................   Passed    0.12 sec
+        Start 525: core.timeline_range
+        Start 522: core.timeline_readonly
+ 87/126 Test  #27: core.workspace_service_standalone ......   Passed    0.03 sec
+ 88/126 Test  #55: oracle.visual_feed_alignment ...........   Passed    0.12 sec
+        Start  63: oracle.production_midi
+        Start 488: core.regression_repin_no_reason
+ 89/126 Test #489: core.regression_repin_empty_reason .....   Passed    0.06 sec
+        Start 327: ux.task_analysis
+ 90/126 Test  #66: oracle.tempo_map .......................   Passed    0.11 sec
+        Start 178: test_mixer
+ 91/126 Test #480: oracle.cli_bundle ......................   Passed    0.15 sec
+        Start 346: research.round3_mg306
+ 92/126 Test #488: core.regression_repin_no_reason ........   Passed    0.03 sec
+        Start 523: core.timeline_markers
+ 93/126 Test #178: test_mixer .............................   Passed    0.03 sec
+        Start 208: test_project
+ 94/126 Test  #65: oracle.smf_reader_selftest .............   Passed    0.10 sec
+        Start 524: core.timeline_lanes
+ 95/126 Test #522: core.timeline_readonly .................   Passed    0.07 sec
+        Start  32: core.cloud_regression
+ 96/126 Test #358: ux.capability_map ......................   Passed    0.16 sec
+        Start 492: core.regression_check_missing_pins
+ 97/126 Test #525: core.timeline_range ....................   Passed    0.09 sec
+        Start 348: research.round3_mg308
+ 98/126 Test #347: research.round3_mg307 ..................   Passed    0.11 sec
+        Start  92: test_core_model
+ 99/126 Test #523: core.timeline_markers ..................   Passed    0.05 sec
+100/126 Test #524: core.timeline_lanes ....................   Passed    0.03 sec
+        Start 344: research.round3_mg304
+        Start 229: test_track_naming
+101/126 Test  #63: oracle.production_midi .................   Passed    0.10 sec
+102/126 Test #492: core.regression_check_missing_pins .....   Passed    0.03 sec
+103/126 Test #327: ux.task_analysis .......................   Passed    0.09 sec
+104/126 Test  #32: core.cloud_regression ..................   Passed    0.04 sec
+        Start 482: oracle.visual_fixture
+        Start  99: test_edit
+        Start 292: test_section_edit_panel
+        Start 296: test_track_manager_panel
+105/126 Test  #92: test_core_model ........................   Passed    0.05 sec
+106/126 Test #229: test_track_naming ......................   Passed    0.03 sec
+107/126 Test #346: research.round3_mg306 ..................   Passed    0.10 sec
+108/126 Test #292: test_section_edit_panel ................   Passed    0.04 sec
+109/126 Test #208: test_project ...........................   Passed    0.11 sec
+110/126 Test #348: research.round3_mg308 ..................   Passed    0.11 sec
+111/126 Test #296: test_track_manager_panel ...............   Passed    0.06 sec
+112/126 Test #344: research.round3_mg304 ..................   Passed    0.10 sec
+113/126 Test #482: oracle.visual_fixture ..................   Passed    0.08 sec
+114/126 Test  #99: test_edit ..............................   Passed    0.13 sec
+115/126 Test #326: governance.research_register ...........   Passed    4.39 sec
+116/126 Test #359: ux.capability_map_negative .............   Passed    6.29 sec
+117/126 Test #316: governance.architecture ................   Passed    7.03 sec
+118/126 Test #350: docs.check .............................   Passed    8.69 sec
+119/126 Test #349: research.round3_negative ...............   Passed   10.44 sec
+120/126 Test #353: oracle.metric_families .................   Passed   18.30 sec
+        Start 302: ux.usability_baseline
+121/126 Test #302: ux.usability_baseline ..................   Passed   12.50 sec
+        Start 301: ux.inventory_drift
+122/126 Test #301: ux.inventory_drift .....................   Passed    1.25 sec
+        Start 294: test_studio
+123/126 Test #294: test_studio ............................   Passed    5.46 sec
+        Start  28: core.workspace_writer_standalone
+124/126 Test  #28: core.workspace_writer_standalone .......   Passed    1.39 sec
+        Start 297: test_track_mixer
+125/126 Test #297: test_track_mixer .......................   Passed    1.31 sec
+        Start  56: core.production_midi
+126/126 Test  #56: core.production_midi ...................   Passed    0.02 sec
+
+100% tests passed out of 126
+
+Total Test time (real) =  40.30 sec

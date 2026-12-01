@@ -1382,6 +1382,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "function:TrackManagerPanel::confirmRemoval"
+      ],
+      "files": [
+        "src/gui/track_manager_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:About MidiGenesis",
       "kind": "live",
       "class": "QMessageBox",
@@ -1499,7 +1513,7 @@
     {
       "id": "control:central/pianoKeyboard",
       "owner": "central",
-      "type": "mg::gui::PianoKeyboardWidget",
+      "type": "mg::gui::KeyAuditionStrip",
       "kind": "custom",
       "text": "",
       "tool_tip": "Press a key to hear it through the active track's instrument. Keyboard: Up/Down choose a key, Space or Enter plays it while held, Escape stops.",
@@ -4764,6 +4778,7 @@
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
+      "dialog:QMessageBox",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Recover",
@@ -4777,6 +4792,6 @@
     "actions": 41,
     "docks": 16,
     "controls": 202,
-    "dialogs": 22
+    "dialogs": 23
   }
 }

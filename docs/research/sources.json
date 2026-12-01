@@ -1526,7 +1526,8 @@
         "MG-223",
         "MG-244",
         "MG-245",
-        "MG-281"
+        "MG-281",
+        "MG-441"
       ]
     },
     {
@@ -3218,7 +3219,8 @@
       "informs": [
         "MG-304",
         "MG-310",
-        "MG-313"
+        "MG-313",
+        "MG-441"
       ]
     },
     {
@@ -6741,7 +6743,8 @@
       "decision": "Multi-track mode shows a scope description at all times; the first edit touching more than one track requires confirming the current scope; any scope change requires re-confirmation; every applied edit is one exact undo step.",
       "informs": [
         "MG-414",
-        "MG-415"
+        "MG-415",
+        "MG-438"
       ]
     },
     {
@@ -7485,6 +7488,106 @@
       "decision": "Default length = one grid step of the current division at the start position (snap on) or one beat (snap off); default velocity = the last velocity the musician set or used on the active track's notes (falls back to 100); Alt places and sizes without snapping.",
       "informs": [
         "MG-420"
+      ]
+    },
+    {
+      "id": "S570",
+      "category": "daw-practice",
+      "title": "Live 12 Reference Manual: Arrangement View (6.11 Using the ...Time Commands; 6.1 Lock Envelopes)",
+      "authors": "Ableton AG",
+      "year": "living document",
+      "venue": "ableton.com Live 12 manual",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/arrangement-view/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-437 research); section 6.11 and the Lock Envelopes switch in 6.1 were read",
+      "locator": "Section 6.11 'Using the ...Time Commands' (Cut Time, Paste Time, Duplicate Time, Delete Time, Insert Silence); section 6.1 Lock Envelopes switch",
+      "claim": "Unlike Cut/Copy/Paste, the time commands act on all tracks: Duplicate Time inserts a copy of the selected span and lengthens the arrangement, Delete Time and Cut Time remove the span and close the gap so later material moves earlier, Paste Time and Insert Silence insert time; time signature markers inside the span are affected too. A separate Lock Envelopes switch keeps automation at its song position while clips are moved.",
+      "method": "Vendor product documentation.",
+      "limitations": "One commercial DAW's documented behaviour, not usability evidence; Live moves time signature markers and allows fragmentary bars, which MidiGenesis does not support; locked tracks are not discussed.",
+      "provenance_license": "Ableton manual paraphrased; nothing copied.",
+      "design_hypothesis": "Section edits should behave like whole-song time commands (all tracks move together, later material shifts), with an explicit option to leave material at its song position, analogous to Lock Envelopes.",
+      "alternatives": "Per-track section moves (rejected: desynchronises parts); marker-only edits as the only behaviour (kept as the explicit StayInPlace policy); moving meter changes with the span (deferred: refuse instead, section.meter_varies).",
+      "test": "tests/core_standalone/section_edit_check.cpp checkMove, checkDuplicate, checkResizeSplit (per-item oracle), checkStaleAndStructure (meter refusal, tempo notice).",
+      "decision": "MG-437: move/duplicate/resize/split act on every track with onset ownership; FollowSection or StayInPlace chosen separately for notes and harmony; meter must be uniform over the affected bars; tempo changes stay at their positions with a notice.",
+      "informs": [
+        "MG-437"
+      ]
+    },
+    {
+      "id": "S571",
+      "category": "hci",
+      "title": "Dialog controls (Windows apps design guidance)",
+      "authors": "Microsoft",
+      "year": "2026 (page dated 2026-07-15)",
+      "venue": "Microsoft Learn, Windows apps documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/controls/dialogs-and-flyouts/dialogs",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-438 research)",
+      "locator": "Sections 'Is this the right control?', 'General guidelines', 'Provide a safe action', 'The three dialog buttons' (CloseButton, DefaultButton) and 'Confirmation dialogs (OK/Cancel)'",
+      "claim": "Dialogs are appropriate to request confirmation before an action completes; every dialog needs at least one safe, nondestructive button, which Escape also triggers; action buttons should carry specific responses to the question rather than generic labels; one button may be marked default and then answers Enter; inline errors belong on the canvas, not in dialogs.",
+      "method": "Vendor platform design guidance.",
+      "limitations": "Guidance for WinUI ContentDialog; MidiGenesis uses Qt Widgets QMessageBox, so only the interaction rules transfer; not usability evidence.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "design_hypothesis": "A removal confirmation that names the track and the material lost, with a specific 'Remove track' button and a safe default Cancel that Escape triggers, prevents accidental destructive edits without slowing deliberate ones.",
+      "alternatives": "Undo only without confirmation (rejected: acceptance requires confirmation); typing the track name to confirm (rejected: disproportionate for an undoable action).",
+      "test": "tests/core_standalone/track_ops_check.cpp checkRemoval; tests/gui/test_track_manager_panel.cpp removalNeedsConfirmation, lockedAndColour.",
+      "decision": "MG-438: removal is two-step (prepareRemoval issues a confirmation bound to the track and song fingerprint; removeTrack refuses anything else); the panel dialog offers 'Remove track' and a default, Escape-bound Cancel; refusals that need no decision (locked) are reported inline without a dialog.",
+      "informs": [
+        "MG-438"
+      ]
+    },
+    {
+      "id": "S572",
+      "category": "format-spec",
+      "title": "MusicXML 4.0 Reference: the <harmony> element",
+      "authors": "W3C Music Notation Community Group",
+      "year": "2021 (MusicXML 4.0)",
+      "venue": "w3.org MusicXML 4.0 reference",
+      "doi": "none",
+      "url": "https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/harmony/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-439 research)",
+      "locator": "Element page '<harmony>' (description, content model: root or numeral, kind, inversion, bass, degree, offset; attributes type, default-x)",
+      "claim": "The harmony element represents harmony analysis, covering pop chord symbols and classical functional harmony; each harmony-chord carries either a root pitch or a scale-degree numeral plus a required kind, optional inversion, bass and degrees; the element is placed within a measure (horizontal position relative to the measure start) independently of notes, and its type attribute distinguishes explicit, implied and alternate analyses.",
+      "method": "Format specification (community group reference).",
+      "limitations": "Describes notation interchange, not interaction design; MidiGenesis stores chords with tick start and duration rather than measure-relative placement, and does not export MusicXML harmony in this feature.",
+      "provenance_license": "W3C community group reference paraphrased; nothing copied.",
+      "design_hypothesis": "Harmony is a bar-positioned annotation layer separate from notes, so a lane that lists chords by bar and beat with symbol, numeral and bass matches how notation formats model it.",
+      "alternatives": "Deriving displayed chords from the notes (rejected: a second authority; analysis is a separate feature).",
+      "test": "tests/core_standalone/harmony_lane_check.cpp checkLane (positions and keys vs hand-computed bar/beat values with a meter change).",
+      "decision": "MG-439: the harmony lane lists stored chords and key changes by bar and beat with symbol, Roman numeral (or unknown), length in beats, key in force and lock state; edits are addressed by identity-checked references and previewed before one-step commits.",
+      "informs": [
+        "MG-439"
+      ]
+    },
+    {
+      "id": "S573",
+      "category": "mir-features",
+      "title": "Algorithms for discovering repeated patterns in multidimensional representations of polyphonic music",
+      "authors": "David Meredith, Kjell Lemström, Geraint A. Wiggins",
+      "year": "2002",
+      "venue": "Journal of New Music Research 31(4), 321-345",
+      "doi": "10.1076/jnmr.31.4.321.14162",
+      "url": "https://doi.org/10.1076/jnmr.31.4.321.14162",
+      "access_date": "2026-11-30",
+      "verification_level": "bibliographic record",
+      "verified_via": "Crossref metadata fetched on 2026-11-30 (MG-440); no abstract in the record and the full text was not read",
+      "locator": "Title and bibliographic record only (Crossref)",
+      "claim": "Bibliographic record of a peer-reviewed article on algorithms that discover repeated patterns in multidimensional (point-set) representations of polyphonic music; no content beyond the title and venue is claimed.",
+      "method": "Peer-reviewed journal article (record only).",
+      "limitations": "Only the bibliographic record was verified; no claim is made about the algorithms, their results or their transformation classes. MidiGenesis does not discover patterns: it compares tagged occurrences with stored motif definitions.",
+      "provenance_license": "Cited only; no text read or copied; no PDF stored.",
+      "design_hypothesis": "Treating a motif occurrence as the stored pattern under one exact transformation (in a pitch-time representation) gives an exact, explainable relation and an honest 'unknown' when no transformation fits.",
+      "alternatives": "Approximate similarity scores (rejected: would present guesses as relations); discovering untagged repetitions (non-goal of MG-440).",
+      "test": "tests/core_standalone/motif_lane_check.cpp checkRelations (oracle = applied MG-033 transform), unknown cases.",
+      "decision": "MG-440: relations are exact transformations in scale steps (same intervals with octave-free transposition, inversion, retrograde, retrograde inversion, integer augmentation/diminution, prefix fragments); everything else is labelled unknown with a reason.",
+      "informs": [
+        "MG-440"
       ]
     }
   ],
@@ -9150,6 +9253,33 @@
       "sources": [
         "S568",
         "S569"
+      ]
+    },
+    "MG-437": {
+      "sources": [
+        "S570"
+      ]
+    },
+    "MG-438": {
+      "sources": [
+        "S505",
+        "S571"
+      ]
+    },
+    "MG-439": {
+      "sources": [
+        "S572"
+      ]
+    },
+    "MG-440": {
+      "sources": [
+        "S573"
+      ]
+    },
+    "MG-441": {
+      "sources": [
+        "S062",
+        "S310"
       ]
     }
   },

@@ -101,7 +101,7 @@ bool KeyAuditioner::eventFilter(QObject* watched, QEvent* event) {
 
 // ---------------- keyboard strip ----------------
 
-PianoKeyboardWidget::PianoKeyboardWidget(KeyAuditioner* auditioner, QWidget* parent) : QWidget(parent), auditioner_(auditioner) {
+KeyAuditionStrip::KeyAuditionStrip(KeyAuditioner* auditioner, QWidget* parent) : QWidget(parent), auditioner_(auditioner) {
     setObjectName("pianoKeyboard");
     setAccessibleName(tr("Piano keyboard (audition)"));
     setFocusPolicy(Qt::StrongFocus);
@@ -112,43 +112,43 @@ PianoKeyboardWidget::PianoKeyboardWidget(KeyAuditioner* auditioner, QWidget* par
     updateAccessible();
 }
 
-void PianoKeyboardWidget::setRowMapping(int topPitch, int rowHeight) {
+void KeyAuditionStrip::setRowMapping(int topPitch, int rowHeight) {
     viewport_.reset();
     topPitch_ = topPitch;
     rowHeight_ = std::max(1, rowHeight);
     update();
 }
 
-void PianoKeyboardWidget::followViewport(const roll::Viewport& vp) {
+void KeyAuditionStrip::followViewport(const roll::Viewport& vp) {
     viewport_ = vp;
     update();
 }
 
-int PianoKeyboardWidget::pitchAtY(int y) const {
+int KeyAuditionStrip::pitchAtY(int y) const {
     if (viewport_) return viewport_->pitchAtY(y);
     return topPitch_ - static_cast<int>(std::floor(double(y) / rowHeight_));
 }
 
-int PianoKeyboardWidget::yOfPitch(int pitch) const {
+int KeyAuditionStrip::yOfPitch(int pitch) const {
     if (viewport_) return static_cast<int>(viewport_->yOfPitch(pitch));
     return (topPitch_ - pitch) * rowHeight_;
 }
 
-QString PianoKeyboardWidget::keyName(int pitch) {
+QString KeyAuditionStrip::keyName(int pitch) {
     return QStringLiteral("%1 (%2)").arg(QString::fromStdString(exporter::keyName(pitch, 4))).arg(pitch);
 }
 
-void PianoKeyboardWidget::setFocusedPitch(int pitch) {
+void KeyAuditionStrip::setFocusedPitch(int pitch) {
     focused_ = std::clamp(pitch, 0, 127);
     updateAccessible();
     update();
 }
 
-void PianoKeyboardWidget::updateAccessible() {
+void KeyAuditionStrip::updateAccessible() {
     setAccessibleDescription(tr("Focused key %1. Up and Down choose a key; Space or Enter plays it while held; Escape stops.").arg(keyName(focused_)));
 }
 
-bool PianoKeyboardWidget::eventFilter(QObject* watched, QEvent* event) {
+bool KeyAuditionStrip::eventFilter(QObject* watched, QEvent* event) {
     if (watched == parentWidget() && event->type() == QEvent::Resize) {
         const bool room = static_cast<QResizeEvent*>(event)->size().width() >= kAutoHideWidth;
         if (room == isHidden()) setVisible(room);
@@ -156,7 +156,7 @@ bool PianoKeyboardWidget::eventFilter(QObject* watched, QEvent* event) {
     return QWidget::eventFilter(watched, event);
 }
 
-bool PianoKeyboardWidget::event(QEvent* e) {
+bool KeyAuditionStrip::event(QEvent* e) {
     if (e->type() == QEvent::ShortcutOverride) {
         switch (static_cast<QKeyEvent*>(e)->key()) {
             case Qt::Key_Space: case Qt::Key_Return: case Qt::Key_Enter: case Qt::Key_Escape: case Qt::Key_Up: case Qt::Key_Down:
@@ -168,7 +168,7 @@ bool PianoKeyboardWidget::event(QEvent* e) {
     return QWidget::event(e);
 }
 
-void PianoKeyboardWidget::paintEvent(QPaintEvent*) {
+void KeyAuditionStrip::paintEvent(QPaintEvent*) {
     QPainter p(this);
     p.fillRect(rect(), palette().base());
     const int rowH = viewport_ ? viewport_->rowHeight : rowHeight_;
@@ -194,7 +194,7 @@ void PianoKeyboardWidget::paintEvent(QPaintEvent*) {
     }
 }
 
-void PianoKeyboardWidget::mousePressEvent(QMouseEvent* e) {
+void KeyAuditionStrip::mousePressEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton) return QWidget::mousePressEvent(e);
     setFocus(Qt::MouseFocusReason);
     mouseDown_ = true;
@@ -204,7 +204,7 @@ void PianoKeyboardWidget::mousePressEvent(QMouseEvent* e) {
     update();
 }
 
-void PianoKeyboardWidget::mouseMoveEvent(QMouseEvent* e) {
+void KeyAuditionStrip::mouseMoveEvent(QMouseEvent* e) {
     if (!mouseDown_ || !auditioner_) return;
     const int pitch = pitchAtY(int(e->position().y()));
     if (auditioner_->active() && pitch != auditioner_->pitch() && pitch >= 0 && pitch <= 127) {  // glide to another key
@@ -214,14 +214,14 @@ void PianoKeyboardWidget::mouseMoveEvent(QMouseEvent* e) {
     }
 }
 
-void PianoKeyboardWidget::mouseReleaseEvent(QMouseEvent* e) {
+void KeyAuditionStrip::mouseReleaseEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton) return QWidget::mouseReleaseEvent(e);
     mouseDown_ = false;
     if (auditioner_) auditioner_->release();
     update();
 }
 
-void PianoKeyboardWidget::keyPressEvent(QKeyEvent* e) {
+void KeyAuditionStrip::keyPressEvent(QKeyEvent* e) {
     switch (e->key()) {
         case Qt::Key_Up: setFocusedPitch(focused_ + 1); return;
         case Qt::Key_Down: setFocusedPitch(focused_ - 1); return;
@@ -243,7 +243,7 @@ void PianoKeyboardWidget::keyPressEvent(QKeyEvent* e) {
     QWidget::keyPressEvent(e);
 }
 
-void PianoKeyboardWidget::keyReleaseEvent(QKeyEvent* e) {
+void KeyAuditionStrip::keyReleaseEvent(QKeyEvent* e) {
     if ((e->key() == Qt::Key_Space || e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) && !e->isAutoRepeat()) {
         keyDown_ = false;
         if (auditioner_) auditioner_->release();
@@ -253,14 +253,14 @@ void PianoKeyboardWidget::keyReleaseEvent(QKeyEvent* e) {
     QWidget::keyReleaseEvent(e);
 }
 
-void PianoKeyboardWidget::focusOutEvent(QFocusEvent* e) {
+void KeyAuditionStrip::focusOutEvent(QFocusEvent* e) {
     QWidget::focusOutEvent(e);
     mouseDown_ = keyDown_ = false;
     if (auditioner_) auditioner_->cancel(QStringLiteral("focus_lost"));
     update();
 }
 
-void PianoKeyboardWidget::hideEvent(QHideEvent* e) {
+void KeyAuditionStrip::hideEvent(QHideEvent* e) {
     QWidget::hideEvent(e);
     mouseDown_ = keyDown_ = false;
     if (auditioner_) auditioner_->cancel(QStringLiteral("hidden"));
