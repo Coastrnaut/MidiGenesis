@@ -1,0 +1,27 @@
+﻿# MG-543 red phase 2026-12-01T03:20:58.0082555-05:00: catalogue stubs, check written first (source 16877c89 + working tree)
+FAIL: three cases
+FAIL: unknown case refused
+FAIL: per-track counts of 100,000
+FAIL: per-track counts of 7,001
+FAIL: bounds refuse 0/160
+FAIL: makeStressSong refuses 0/160
+FAIL: bounds refuse 6/160
+FAIL: makeStressSong refuses 6/160
+FAIL: bounds refuse 2000001/160
+FAIL: makeStressSong refuses 2000001/160
+FAIL: bounds refuse 7000/0
+FAIL: makeStressSong refuses 7000/0
+FAIL: bounds refuse 7000/-3
+FAIL: makeStressSong refuses 7000/-3
+FAIL: bounds refuse 7000/1001
+FAIL: makeStressSong refuses 7000/1001
+FAIL: bounds refuse 18446744073709551615/160
+FAIL: makeStressSong refuses 18446744073709551615/160
+FAIL: bounds accept the limits
+FAIL: seeded songs created
+stressSong(431, 7000, 160) fingerprint 
+stressSong(542, 7000, 160) fingerprint 
+FAIL: MG-431 gate content unchanged
+FAIL: MG-542 baseline content unchanged
+stress_fixtures_check: 22 failure(s)
+exit 1

@@ -4663,6 +4663,126 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/core_standalone/workspace_revision_restore_check.cpp; tests/gui/test_studio_restore.cpp
 - Decision: MG-386: restore appends one version with exactly the chosen content (hash equal), records the target and a restore decision, and leaves every version reachable.
 - Informs: MG-386
+**S750** Microsoft (living document (page updated 2024-02-22)). *PROCESS_MEMORY_COUNTERS_EX structure (psapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-542 research); the Members section was read.)
+
+- Claim (Members: PeakWorkingSetSize, PagefileUsage, PeakPagefileUsage, PrivateUsage): PeakWorkingSetSize is the peak working set in bytes; PagefileUsage and PrivateUsage are the commit charge (private memory committed for the process) and PeakPagefileUsage is the peak commit charge over the lifetime of the process.
+- Method: Platform API reference.
+- Limitations / opposing findings: Lifetime peaks cannot be reset per phase inside one process; working set depends on memory pressure from other processes; commit charge excludes shared/mapped memory such as DLL images.
+- Provenance / licence: Cited and paraphrased only; no documentation text copied.
+- Design hypothesis: Running each journey in its own short-lived process makes the lifetime peaks attributable to that journey, giving a comparable per-journey memory baseline.
+- Alternatives: In-process deltas (peaks not resettable); heap instrumentation (misses Qt and driver allocations); ETW traces (heavier, not needed for a baseline).
+- Test: perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)
+- Decision: MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.
+- Informs: MG-542
+
+**S751** Microsoft (living document (page updated 2025-08-15)). *GetSystemTimes function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. DOI none; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.)
+
+- Claim (Parameters lpIdleTime, lpKernelTime, lpUserTime; Remarks): GetSystemTimes returns idle, kernel and user time in 100-ns ticks summed over all processors (of the caller's processor group above 64 processors); the kernel time includes the idle time.
+- Method: Platform API reference.
+- Limitations / opposing findings: System-wide busy fraction only (not which process); a 1 s sample before and after a run does not capture load changes during it; on machines with more than 64 processors only one processor group is summed.
+- Provenance / licence: Cited and paraphrased only; no documentation text copied.
+- Design hypothesis: Recording the busy fraction 1 - idle/(kernel + user) before and after a run makes runs on a loaded host (concurrent builds) identifiable, so their timings are not mistaken for idle-host results.
+- Alternatives: PDH processor counters (more setup, same information); no load record (hides noise).
+- Test: perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports
+- Decision: MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).
+- Informs: MG-542
+
+**S752** Library of Congress, Sustainability of Digital Formats (living document (page updated 2025-06-10; description updated 2024-03-01)). *Standard MIDI File (SMF) Format Description (fdd000119)*. Library of Congress, Digital Formats. DOI none; <https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-543 research); identification, description and relationship sections read.)
+
+- Claim (Identification and description; Relationship to other formats (MIDI_SD)): The Standard MIDI File is a wrapper format for MIDI sequence data: a header chunk identifies the track chunks that follow, and meta-events carry items such as track names and copyright notices; rendering and fidelity are those of the wrapped MIDI sequence data.
+- Method: Format description maintained by a national library (secondary to the MIDI Association specification RP-001, which is members-only).
+- Limitations / opposing findings: Status marked partial; it does not reproduce the chunk byte layout; the normative specification is the MIDI Association RP-001 document, not read here.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Writing stress cases as Standard MIDI Files makes them usable in other tools, and re-importing the bytes through the project's own reader proves that the note counts survive the interchange format.
+- Alternatives: Ship only the in-memory generator (not usable outside tests); MusicXML (much larger for 1M notes); project JSON (not readable by other tools).
+- Test: core.stress_fixtures (SMF export and re-import of notes100k, and notes1m in optimized builds: per-track counts); perf.stress_fixture_tool_write
+- Decision: MG-543: stress_fixture_tool writes any stress case as an SMF to a new path; the check re-imports SMF bytes and compares per-track counts.
+- Informs: MG-543
+
+**S753** Melissa E. O'Neill (2014). *PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation*. Harvey Mudd College technical report HMC-CS-2014-0905. DOI none; <https://www.pcg-random.org/paper.html>. Accessed 2026-12-01; verification: publisher page (One read-only fetch of the author's paper page on 2026-12-01 (MG-543 research); title, report number, abstract-level description and errata note read; full text not read.)
+
+- Claim (Paper page: description and errata note): PCG builds on a linear congruential generator, a base generator with weak statistical properties but other desirable ones (speed, small state), and improves output quality by permuting the LCG output.
+- Method: Technical report proposing a generator family with empirical statistical testing.
+- Limitations / opposing findings: Statistical quality matters for simulation, not for test fixtures whose content is pinned by a fingerprint; full text not read here.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Stress fixtures need reproducibility and coverage of ranges, not statistical quality, so the MG-430 LCG (high bits) can stay; its exact output is pinned per case by a fingerprint, and keeping it preserves the content earlier evidence used.
+- Alternatives: PCG or mt19937 (better statistics, would change existing fixture content); stored fixture files.
+- Test: core.stress_fixtures (recorded fingerprints; same seed same content; different seed different content)
+- Decision: MG-543: the catalogue wraps the unchanged MG-430 generator; fingerprints are recorded per case.
+- Informs: MG-543
+
+**S754** Google, web.dev (living document (no date shown on the page)). *Measure performance with the RAIL model*. web.dev articles. DOI none; <https://web.dev/articles/rail>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-544 research); response and animation sections read.)
+
+- Claim (Animation (frame budget) and Response sections): At 60 frames per second a frame has at most about 16 ms; the page advises keeping application work to about 10 ms per frame because the browser needs the remainder to render, and completing input-driven transitions within 100 ms so they feel immediate (handling input within 50 ms).
+- Method: Practitioner performance model for web applications; the page itself recommends the newer Core Web Vitals.
+- Limitations / opposing findings: Written for browsers, not native Qt applications; the 10 ms split assumes a browser rendering pipeline; superseded for web metrics by Core Web Vitals.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: The 16.7 ms AutoCreator target must be read as total frame time; a work-only measurement at 16.7 ms leaves no margin for presentation, so the report names presentation as excluded and does not equate a met work target with smooth display.
+- Alternatives: Measure presented frames with a display pipeline probe (not available in a remote session); adopt a 10 ms work target (not the owner's stated target).
+- Test: perf.frame_budget_checker (labels from median p95 vs 16.7 / 33 ms); recorded report
+- Decision: MG-544: frame_budget_bench reports work-only visible-frame time against 16.7 ms and 33 ms and states that presentation is excluded.
+- Informs: MG-544, MG-545
+
+**S755** Microsoft (living document (page updated 2025-12-13)). *Acquiring high-resolution time stamps*. Microsoft Learn, Win32 system information. DOI none; <https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-544 research); guidance, FAQ and resolution sections read.)
+
+- Claim (Guidance for acquiring time stamps; General FAQ; Resolution, Precision, Accuracy, and Stability): QueryPerformanceCounter is the recommended source for measuring short intervals on one system, with resolution of a microsecond or better on TSC-based systems; it is monotonic, unaffected by system time changes, and readings from one thread need no plus or minus one tick ordering allowance; GetTickCount64 has only 10-16 ms resolution.
+- Method: Platform documentation.
+- Limitations / opposing findings: Says nothing about scheduler preemption or load, which dominate frame-time variance on a shared host.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Timing frames with std::chrono::steady_clock (QPC on MSVC) on the UI thread gives sub-microsecond resolution, far below millisecond frame times; variance therefore comes from the workload and host load, which are reported.
+- Alternatives: GetTickCount64 (10-16 ms resolution, unusable for 16.7 ms targets); RDTSC directly (discouraged by the page).
+- Test: perf.frame_budget_smoke; recorded report
+- Decision: MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.
+- Informs: MG-544, MG-545
+
+**S756** Jakob Nielsen (Nielsen Norman Group) (1993 (excerpt from Usability Engineering; page updated 2014)). *Response Times: The 3 Important Limits*. Nielsen Norman Group articles. DOI none; <https://www.nngroup.com/articles/response-times-3-important-limits/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); the three limits and their explanation were read.)
+
+- Claim (The three response-time limits (0.1 s, 1 s, 10 s)): About 0.1 s is the limit for a response to feel instantaneous, as if the user manipulates the object directly; about 1 s keeps the user's flow of thought uninterrupted though the delay is noticed; about 10 s is the limit for keeping attention, beyond which progress feedback is needed.
+- Method: Expert synthesis from earlier human-factors literature (Miller 1968; Card et al. 1991), not a new experiment.
+- Limitations / opposing findings: Rules of thumb, not measured thresholds for music editing; direct-manipulation perception of drag feedback may need tighter bounds; says nothing about how latency is measured.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Click selection, drag preview and visible commit on the roll should complete within 100 ms of the input arriving so they feel like direct manipulation; durable storage may lag behind visible feedback as long as its state is shown.
+- Alternatives: 50 ms input handling (S754's stricter split); 1 s for commit (too loose for direct manipulation).
+- Test: perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report
+- Decision: MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.
+- Informs: MG-545
+
+**S757** The Qt Company (living document (Qt 6)). *QCoreApplication Class (Qt 6): sendEvent and postEvent*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qcoreapplication.html#sendEvent>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); sendEvent and postEvent descriptions read.)
+
+- Claim (QCoreApplication::sendEvent; QCoreApplication::postEvent): sendEvent delivers an event synchronously through notify() to the receiver and returns the handler's result when it has run, without deleting the event; postEvent queues a heap event for later delivery by the event loop.
+- Method: Framework API documentation.
+- Limitations / opposing findings: Synchronous delivery skips the operating system's input queue and any events queued ahead, so measured times exclude OS input latency and queue waits.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Delivering real mouse events with sendEvent and ending with a synchronous repaint measures exactly the application's own input-to-frame work through the same handler path user input takes.
+- Alternatives: OS-level input injection (SendInput: adds OS queueing, needs foreground focus, unreliable in a remote session); postEvent plus event loop (adds unrelated queued work).
+- Test: perf.interaction_latency_smoke; recorded report (effect checks)
+- Decision: MG-545: interaction_latency_bench delivers QMouseEvents with sendEvent and ends each sample with QWidget::repaint.
+- Informs: MG-545
+
+**S758** SQLite project (living document). *EXPLAIN QUERY PLAN*. sqlite.org documentation. DOI none; <https://www.sqlite.org/eqp.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-546 research); table and index lookups, temporary sorting and the format caveat were read.)
+
+- Claim (Sections on table and index scans, temporary sorting B-trees; introductory caveat): EXPLAIN QUERY PLAN reports one line per table access: SCAN visits all rows (possibly in index order), SEARCH visits a subset through an index or the rowid; USING INDEX / USING COVERING INDEX name the index; USE TEMP B-TREE FOR ORDER BY means the rows are sorted in a temporary b-tree, which an index can often avoid. The output format is for interactive analysis and has changed between versions.
+- Method: Engine documentation.
+- Limitations / opposing findings: Format not a stable interface (changed in 3.24.0 and 3.36.0); the check therefore records the SQLite version and tolerates wording; a plan shows access paths, not times.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: A statement whose plan searches an index (no full SCAN of a growing table, no temporary sort of it) keeps its cost bounded by the rows it returns as history grows; the plan is the engine's own evidence.
+- Alternatives: Time lookups at two sizes only (cannot tell an index from a fast scan at small sizes); read the schema by hand (misses the planner's actual choice).
+- Test: perf.workspace_scale_smoke and perf.workspace_scale_record (every profiled statement indexed); test_workspace_schema.py test_migration_0007_history_indexes
+- Decision: MG-546: workspace_scale_bench records EXPLAIN QUERY PLAN for the store's growing-table statements; scans and sorts found on schema 6 are fixed by migration 0007.
+- Informs: MG-546
+
+**S759** SQLite project (living document). *The SQLite Query Optimizer Overview*. sqlite.org documentation. DOI none; <https://www.sqlite.org/optoverview.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-546 research); sections 2, 2.1, 10 and 10.1 were read.)
+
+- Claim (Section 2 (WHERE clause analysis), 2.1 (index term usage examples), 10 (ORDER BY optimizations), 10.1 (partial ORDER BY via index)): Index columns are usable for WHERE terms as a left-most prefix constrained by equality (the right-most usable column may carry an inequality); the planner can satisfy ORDER BY from an index to avoid sorting and weighs that against other uses of indexes.
+- Method: Engine documentation.
+- Limitations / opposing findings: Describes the planner in general; whether a given statement uses a given index is confirmed only by its plan (S758).
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Design hypothesis: Indexing the equality column first and the ORDER BY column second (rowid is implied in every index) lets the planner both find and order the rows from the index, removing the scan and the temporary sort.
+- Alternatives: Rewrite the queries (changes store code paths in several places); cache results in memory (unbounded growth, stale reads).
+- Test: test_workspace_schema.py test_migration_0007_history_indexes (plans use the new indexes, no TEMP B-TREE)
+- Decision: MG-546: migration 0007 adds checkpoints(branch_id, created_at), events(kind), proposals(status) and decisions(created_at).
+- Informs: MG-546
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |

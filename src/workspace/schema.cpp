@@ -23,6 +23,8 @@ extern const char kSchema0005[];  // MG-340
 extern const std::size_t kSchema0005Size;
 extern const char kSchema0006[];  // MG-340/MG-485 integration
 extern const std::size_t kSchema0006Size;
+extern const char kSchema0007[];  // MG-546
+extern const std::size_t kSchema0007Size;
 }  // namespace detail
 
 namespace {
@@ -39,6 +41,8 @@ constexpr std::string_view kSchema0003Sha256 = "6f45545a3a5176c0101f5c9083a0e4a8
 constexpr std::string_view kSchema0005Sha256 = "8ab533a5f8755f7d0d6354a76bb65df83ea64bbb6218a963d8c1a6dd8be33d19";
 // Pinned SHA-256 of 0006_request_journal_provider_link.sql (MG-340/MG-485 integration, LF line endings).
 constexpr std::string_view kSchema0006Sha256 = "a5d761cec59011a211133ec6a5551a8154c3d87288be13fd7195b99c616a0286";
+// Pinned SHA-256 of 0007_history_indexes.sql (MG-546, LF line endings).
+constexpr std::string_view kSchema0007Sha256 = "708b3f77a1447332efc87de8b4ddcafcc5cd2b22e678e7f8814144ccf152ab9d";
 
 std::string upper(std::string_view s) {
     std::string out(s);
@@ -138,6 +142,7 @@ const std::vector<Migration>& migrations() {
         {4, "provider_transcripts", std::string_view(detail::kSchema0004, detail::kSchema0004Size), kSchema0004Sha256},
         {5, "request_journal", std::string_view(detail::kSchema0005, detail::kSchema0005Size), kSchema0005Sha256},
         {6, "request_journal_provider_link", std::string_view(detail::kSchema0006, detail::kSchema0006Size), kSchema0006Sha256},
+        {7, "history_indexes", std::string_view(detail::kSchema0007, detail::kSchema0007Size), kSchema0007Sha256},
     };
     return list;
 }

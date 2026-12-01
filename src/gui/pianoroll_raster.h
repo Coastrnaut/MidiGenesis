@@ -51,6 +51,10 @@ private:
 
 // Executes `list` on any QPaintDevice the painter is open on (widget, QImage, QPicture, QOpenGLWidget).
 void paintDrawList(QPainter& painter, const mg::roll::DrawList& list, mg::roll::RenderBackend* tee = nullptr);
+// MG-429 T012: the pixels an aliased QPainter::drawLine of pen `width` covers on the raster engine for a horizontal or
+// vertical line (both endpoints included); nullopt for a diagonal line. The backend fills this rectangle instead of
+// stroking, so the raster and OpenGL paint engines produce the same pixels.
+std::optional<QRect> axisLineRect(const mg::roll::LineCmd& c, int width);
 
 // Raster (software) layered roll view. MG-413: forwards pointer and key input to the Qt-free RollGesture and hands each
 // completed gesture's NoteEdit to an EditSink (LayeredRollEditor today; the workspace service later, MG-327). It never
