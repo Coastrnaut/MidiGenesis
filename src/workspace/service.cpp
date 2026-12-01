@@ -9,6 +9,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/schema.h"
+#include "midigenesis/workspace/storage_budget.h"
 
 #ifndef MIDIGENESIS_VERSION
 #define MIDIGENESIS_VERSION "0.0.0"
@@ -1140,5 +1141,73 @@ Result<PromotionResult> WorkspaceService::promoteCandidate(const PromotionReques
     if (auto s = w.appendEvent(EventRecord{out.event, kCandidatePromotedEvent, c.id.str(), p.dump(), t}); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
     return out;
+}
+}  // namespace mg::ws
+
+namespace mg::ws {
+// MG-389: explicit, previewed cleanup of unreferenced assistant candidates (one transaction).
+Result<CleanupPlan> WorkspaceService::cleanupCandidates(const std::vector<RevisionId>& revisions, std::string_view code, const Actor& caller) {
+    using R = Result<CleanupPlan>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    if (auto s = checkActor(caller); !s.ok()) return s.error();
+    if (caller.kind != ActorKind::User) return R::fail("ws.service.not_permitted", "only the person removes candidates");
+    if (revisions.empty()) return R::fail("ws.cleanup.empty", "choose at least one candidate to remove");
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    // The plan is recomputed inside the single write transaction: what is removed is exactly what was previewed.
+    auto plan = previewCleanup(w, revisions);
+    if (!plan.ok()) return plan.error();
+    if (plan->code != code)
+        return R::fail("ws.cleanup.changed", "the workspace changed since the preview; preview the cleanup again");
+    std::vector<RevisionRecord> removed;
+    for (const auto& id : plan->revisions) {
+        auto r = findRevision(w, id);
+        if (!r.ok()) return r.error();
+        removed.push_back(r.value());
+    }
+    // Versions first (each clears its own branch's pointers), then their branches, then content only they used.
+    for (const auto& r : removed)
+        if (auto s = w.deleteRevision(r.id); !s.ok()) return Error{s.error().code, std::string("removing version ") + r.id.str() + ": " + s.error().message};
+    for (const auto& b : plan->branches)
+        if (auto s = w.deleteBranch(b); !s.ok()) return Error{s.error().code, std::string("removing branch ") + b.str() + ": " + s.error().message};
+    for (const auto& h : plan->blobs)
+        if (auto s = w.deleteBlob(h); !s.ok()) return Error{s.error().code, std::string("removing content ") + h + ": " + s.error().message};
+    Json branches = Json::array(), versions = Json::array();
+    for (std::size_t i = 0; i < plan->branches.size(); ++i) {
+        Json b = Json::object();
+        b["id"] = Json(plan->branches[i].str());
+        branches.push(std::move(b));
+    }
+    for (const auto& r : removed) {
+        Json v = Json::object();
+        v["id"] = Json(r.id.str());
+        v["envelope_hash"] = Json(r.envelopeHash);
+        v["author"] = Json(r.author);
+        v["sequence"] = Json(static_cast<std::int64_t>(r.sequence));
+        versions.push(std::move(v));
+    }
+    Json names = Json::array();
+    for (const auto& n : plan->branchNames) names.push(Json(n));
+    Json blobs = Json::array();
+    for (const auto& h : plan->blobs) blobs.push(Json(h));
+    Json p = Json::object();
+    p["schema"] = Json(kCleanupSchema);
+    p["actor"] = Json(caller.label());
+    p["branches"] = branches;
+    p["branch_names"] = names;
+    p["revisions"] = versions;
+    p["blobs"] = blobs;
+    p["freed_bytes"] = Json(static_cast<std::int64_t>(plan->freedBytes));
+    p["code"] = Json(plan->code);
+    p["note"] = Json("removed at the person's request; earlier backups may still contain these candidates");
+    if (auto s = w.appendEvent(EventRecord{evtId.value(), kHistoryCleanupEvent, info_.id.str(), p.dump(), now()}); !s.ok()) return s.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return plan;
 }
 }  // namespace mg::ws

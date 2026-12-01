@@ -66,6 +66,7 @@
         "action:actionExtensions",
         "action:actionTranscriptControls",
         "action:actionGenerateExtension",
+        "action:actionStorageCleanup",
         "action:actionCommandPalette",
         "action:actionKeyboardShortcuts"
       ]
@@ -457,6 +458,18 @@
       "text": "Generate into selected track (extension)",
       "objectName": "actionGenerateExtension",
       "mnemonic": "G",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionStorageCleanup",
+      "menu": "menu:Tools",
+      "text": "Storage and cleanup...",
+      "objectName": "actionStorageCleanup",
+      "mnemonic": "S",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -2118,6 +2131,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Remove candidates",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Remove candidates",
+      "modal": true,
+      "entries": [
+        "function:StorageDialog::removeNow"
+      ],
+      "files": [
+        "src/gui/storage_dialog.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Restore backup",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -2167,6 +2194,20 @@
       "modal": true,
       "entries": [
         "close"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:StorageDialog",
+      "kind": "source-scan",
+      "class": "StorageDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "action:actionStorageCleanup"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -5722,6 +5763,7 @@
       "action:actionExtensions",
       "action:actionTranscriptControls",
       "action:actionGenerateExtension",
+      "action:actionStorageCleanup",
       "action:actionKeyboardShortcuts",
       "action:actionRecordArm",
       "action:actionPlayExternal",
@@ -5819,18 +5861,20 @@
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Promote candidate",
       "dialog:QMessageBox:Recover",
+      "dialog:QMessageBox:Remove candidates",
       "dialog:QMessageBox:Restore backup",
       "dialog:QMessageBox:Restore version",
       "dialog:QMessageBox:Start a new composer session",
       "dialog:QMessageBox:Unsaved changes",
+      "dialog:StorageDialog",
       "dialog:TranscriptControlsDialog"
     ]
   },
   "counts": {
     "menus": 9,
-    "actions": 72,
+    "actions": 73,
     "docks": 16,
     "controls": 219,
-    "dialogs": 42
+    "dialogs": 44
   }
 }

@@ -72,3 +72,12 @@ target_link_libraries(workspace_candidate_promotion_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_candidate_promotion_core_check)
 add_test(NAME core.workspace_candidate_promotion_standalone COMMAND workspace_candidate_promotion_core_check)
 set_tests_properties(core.workspace_candidate_promotion_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_candidate_promotion_check: OK")
+
+# MG-389: history storage budget - report against an independent oracle (referenced, stored, shared bytes; growth per
+# version; a restore adds nothing), exact budget thresholds, budget persistence, seven ineligibility reasons and
+# rejection marks, explicit cleanup frees exactly the previewed content and nothing else; refusals remove nothing.
+add_executable(workspace_storage_budget_core_check core_standalone/workspace_storage_budget_check.cpp)
+target_link_libraries(workspace_storage_budget_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_storage_budget_core_check)
+add_test(NAME core.workspace_storage_budget_standalone COMMAND workspace_storage_budget_core_check)
+set_tests_properties(core.workspace_storage_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_storage_budget_check: OK")

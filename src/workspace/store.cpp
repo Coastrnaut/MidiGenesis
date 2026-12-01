@@ -883,6 +883,65 @@ public:
         s_.dependencies.push_back(d);
         return okStatus();
     }
+    // MG-389: referential checks mirror the schema's ON DELETE RESTRICT foreign keys.
+    Status deleteBranch(const BranchId& id) override {
+        if (done_) return closed();
+        for (const auto& s : s_.sessions)
+            if (s.branch == id) return fail("ws.store.constraint", "a session uses branch " + id.str());
+        for (const auto& c : s_.checkpoints)
+            if (c.branch == id) return fail("ws.store.constraint", "a checkpoint uses branch " + id.str());
+        // Versions recorded on the branch are a deferred reference (as in the schema): the caller removes them in the same
+        // transaction (MemoryWorkspaceStore keeps no commit-time check; the SQLite adapter checks at commit).
+        auto it = std::find_if(s_.branches.begin(), s_.branches.end(), [&](const BranchRecord& b) { return b.id == id; });
+        if (it == s_.branches.end()) return fail("ws.store.constraint", "unknown branch " + id.str());
+        s_.branches.erase(it);
+        return okStatus();
+    }
+    Status deleteRevision(const RevisionId& id) override {
+        if (done_) return closed();
+        if (!s_.revisions.count(id)) return fail("ws.store.constraint", "unknown version " + id.str());
+        auto used = [&](const std::string& what) { return fail("ws.store.constraint", what + " references version " + id.str()); };
+        for (const auto& [rid, r] : s_.revisions)
+            if (rid != id && std::find(r.parents.begin(), r.parents.end(), id) != r.parents.end()) return used("version " + rid.str());
+        const BranchId own = s_.revisions.at(id).branch;
+        for (const auto& b : s_.branches)
+            if (b.id != own && (b.head == id || b.forkedFrom == id)) return used("branch " + b.name);
+        for (const auto& d : s_.decisions)
+            if (d.baseRevision == id || d.resultRevision == id) return used("a decision");
+        for (const auto& t : s_.tasks)
+            if (t.baseRevision == id) return used("a task");
+        for (const auto& [cid, c] : s_.candidates)
+            if (c.baseRevision == id) return used("a candidate row");
+        for (const auto& c : s_.checkpoints)
+            if (c.revision == id) return used("a checkpoint");
+        // The version's own branch stops pointing at it (the caller removes that branch in the same transaction).
+        for (auto& b : s_.branches)
+            if (b.id == own) {
+                if (b.head == id) b.head.reset();
+                if (b.forkedFrom == id) b.forkedFrom.reset();
+            }
+        s_.revisions.erase(id);
+        return okStatus();
+    }
+    Status deleteBlob(const std::string& hash) override {
+        if (done_) return closed();
+        auto it = s_.blobs.find(hash);
+        if (it == s_.blobs.end()) return fail("ws.store.constraint", "unknown content " + hash);
+        auto used = [&](const std::string& what) { return fail("ws.store.constraint", what + " references content " + hash); };
+        for (const auto& [rid, r] : s_.revisions)
+            if (r.envelopeHash == hash || r.scoreHash == hash || r.constraintHash == hash || r.lockHash == hash || r.planHash == hash)
+                return used("version " + rid.str());
+        for (const auto& [cid, c] : s_.candidates)
+            if (c.resultHash == hash || c.patchHash == hash) return used("a candidate row");
+        for (const auto& [aid, a] : s_.taskAttempts)
+            if (a.responseHash == hash) return used("an attempt");
+        for (const auto& s : s_.sessions)
+            if (s.briefHash == hash) return used("a session");
+        for (const auto& c : s_.checkpoints)
+            if (c.draftHash == hash) return used("a checkpoint");
+        s_.blobs.erase(it);
+        return okStatus();
+    }
     Status eraseTranscript(std::int64_t seq) override {
         if (done_) return closed();
         for (auto it = s_.transcripts.begin(); it != s_.transcripts.end(); ++it)

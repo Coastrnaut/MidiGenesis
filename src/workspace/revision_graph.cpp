@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <set>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/workspace/envelope.h"
 
 namespace mg::ws {
@@ -64,6 +65,18 @@ Result<RevisionGraph> RevisionGraph::load(StoreReader& reader) {
     g.nodes_ = std::move(found);
     g.branches_ = std::move(branches).take();
     g.maxSequence_ = max.value();
+    // MG-389: sequences of candidates the person removed by an explicit cleanup are recorded, not missing.
+    if (auto ws = reader.workspace(); ws.ok() && ws.value()) {
+        auto events = reader.eventsFor(ws.value()->id.str());
+        if (!events.ok()) return events.error();
+        for (const auto& e : events.value()) {
+            if (e.kind != "history.cleanup") continue;
+            auto j = Json::parse(e.payload);
+            if (!j.ok() || !j->isObject() || !j.value()["revisions"].isArray()) continue;
+            for (const auto& r : j.value()["revisions"].asArray())
+                if (r["sequence"].isInt() && r["sequence"].asInt() > 0) g.removedSequences_.insert(static_cast<std::uint64_t>(r["sequence"].asInt()));
+        }
+    }
     return g;
 }
 
@@ -211,7 +224,8 @@ GraphReport RevisionGraph::check() const {
         for (const auto& [seq, n] : count)
             if (n > 1) add(rep, "ws.graph.sequence", "", "sequence " + std::to_string(seq) + " is used " + std::to_string(n) + " times");
         for (std::uint64_t s = 1; s <= maxSequence_ && rep.findings.size() < 10000; ++s)
-            if (!count.count(s)) add(rep, "ws.graph.sequence", "", "sequence " + std::to_string(s) + " is missing");
+            if (!count.count(s) && !removedSequences_.count(s))
+                add(rep, "ws.graph.sequence", "", "sequence " + std::to_string(s) + " is missing");
         if (!count.empty() && count.rbegin()->first > maxSequence_)
             add(rep, "ws.graph.sequence", "", "sequence above the stored maximum " + std::to_string(maxSequence_));
     }
