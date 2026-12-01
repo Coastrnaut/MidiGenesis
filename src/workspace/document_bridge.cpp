@@ -97,13 +97,14 @@ Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r) {
 }
 
 Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label,
-                                            const std::optional<ProviderRef>& provider) {
+                                            const std::optional<ProviderRef>& provider, const TransactionHook& alsoInTransaction) {
     ChangeRequest req;
     req.baseToken = std::move(baseToken);
     req.proposed = std::move(proposed);
     req.kind = kind;
     req.reason = std::move(label);
     req.provider = provider;
+    req.alsoInTransaction = alsoInTransaction;  // MG-561 (empty unless the caller stores more with the version)
     return submitRequest(std::move(req));
 }
 
@@ -133,11 +134,12 @@ Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_v
 }
 
 Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,
-                                                    const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider) {
+                                                    const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider,
+                                                    const TransactionHook& alsoInTransaction) {
     if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the change has no valid base revision token"});
-    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), provider);
+    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), provider, alsoInTransaction);
 }
 
 Result<CommitResult> DocumentBridge::merge(RevisionEnvelope merged, std::string_view baseToken, std::vector<RevisionId> parents,

@@ -97,6 +97,10 @@ public:
     Result<TaskTransition> transition(const ws::TaskId& task, TaskState expectedFrom, std::uint32_t expectedCount, TaskState to,
                                       const TaskActor& actor, std::string reason,
                                       const std::function<Status(ws::StoreTransaction&)>& alsoInTransaction = {});
+    // MG-561: the same checked move written into a transaction the caller owns (and commits), e.g. inside the person's
+    // compare-and-commit of an approved version, so version, task move and decision are stored together.
+    Result<TaskTransition> transitionIn(ws::StoreTransaction& tx, const ws::TaskId& task, TaskState expectedFrom, std::uint32_t expectedCount,
+                                        TaskState to, const TaskActor& actor, std::string reason);
     // Records, before handing work to a provider, that a request may be sent. Errors: orch.session.dispatch (task not
     // running), orch.session.stale, ws.store.*.
     Status markDispatchIntent(const ws::TaskId& task, std::uint32_t expectedCount);

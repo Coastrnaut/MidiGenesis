@@ -104,7 +104,9 @@ Result<std::vector<StoredCandidate>> listCandidates(ws::WorkspaceService& servic
 // ws.blob.*, ws.workbench.hash, ws.service.*.
 Result<LoadedCandidate> loadCandidate(ws::WorkspaceService& service, std::string_view recordHash);
 // The person's approval of a stored candidate (MG-329 acceptStoredCandidate against the record's base token); refused
-// with ws.bridge.branch when the record names another branch than the person's active one (MG-382).
-Result<ws::CommitResult> approveCandidate(ws::DocumentBridge& person, const CandidateRecord& record, std::string label);
+// with ws.bridge.branch when the record names another branch than the person's active one (MG-382). MG-561:
+// `alsoInTransaction` (optional) is stored in the same transaction as the approved version.
+Result<ws::CommitResult> approveCandidate(ws::DocumentBridge& person, const CandidateRecord& record, std::string label,
+                                          const ws::TransactionHook& alsoInTransaction = {});
 
 }  // namespace mg::orch

@@ -111,12 +111,14 @@ Result<RevisionEnvelope> loadStoredCandidate(WorkspaceService& service, const Re
 }
 
 Result<CommitResult> acceptStoredCandidate(DocumentBridge& bridge, const RevisionId& revision, const std::string& hash,
-                                           std::string_view baseToken, std::string label, const std::optional<BranchId>& origin) {
+                                           std::string_view baseToken, std::string label, const std::optional<BranchId>& origin,
+                                           const TransactionHook& alsoInTransaction) {
     auto env = loadStoredCandidate(bridge.service(), revision, hash);
     if (!env.ok()) return env.error();
     std::optional<ProviderRef> provider;  // MG-378: the approval names the provider of the candidate it accepts
     if (auto meta = bridge.service().revisionMetadata(revision.str()); meta.ok()) provider = meta->provider;
-    auto c = bridge.commitEnvelope(std::move(env).take(), ChangeKind::Approval, baseToken, std::move(label), origin, provider);
+    auto c = bridge.commitEnvelope(std::move(env).take(), ChangeKind::Approval, baseToken, std::move(label), origin, provider,
+                                   alsoInTransaction);
     if (!c.ok()) return c;
     if (c->token.contentHash != hash || bridge.head().revision.envelopeHash != hash)
         return Result<CommitResult>::fail("ws.workbench.hash", "the accepted version does not match the preview");
