@@ -5085,6 +5085,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-479: role settings are per song and per role, versioned, with a preview stating that the default, other roles and existing tasks are unchanged; tasks change only through an explicit apply.
 - Informs: MG-479
 
+### Round 3 reviewer dashboard source (MG-480)
+
+**S866** Martin Fowler (2012). *TestCoverage*. martinfowler.com (bliki). No DOI; <https://martinfowler.com/bliki/TestCoverage.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-480 research))
+
+- Claim (whole article (coverage as a target number vs. a tool for finding untested code)): Coverage analysis is useful for finding parts that were not examined, but it is of little use as a numeric statement of how good something is: a coverage target invites meeting the number, high numbers can come from weak checks, and whether checking is sufficient cannot be answered by the number.
+- Method: Practitioner essay.
+- Limitations / opposing findings: About software tests, not musical review; an opinion piece rather than a study.
+- Provenance / licence: Essay paraphrased; nothing copied.
+- Design hypothesis: A reviewer dashboard that shows which sections were reviewed at the current version and the measured findings themselves helps the musician find what was not examined without implying a quality level.
+- Alternatives: A single song-quality percentage (rejected: implies taste certainty and invites optimizing the number); hiding coverage gaps (rejected).
+- Test: tests/core_standalone/reviewer_dashboard_check.cpp (counts equal listed ids; wording scan for score and taste words)
+- Decision: MG-480: coverage per section and measured findings with their lists; no score, grade or percentage of quality.
+- Informs: MG-480
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5616,7 +5630,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: Only the raw MGL text (rejected: not understandable for most musicians); only prose (rejected: no exact view for experts).
 - Test: tests/core_standalone/composer_plan_card_check.cpp (lines, estimate label, advanced round trip).
 - Decision: MG-451: the card lists the plan in plain sentences, labels the duration as an estimate and offers the canonical MGL as a read-only advanced view of the same AST.
-- Informs: MG-451
+- Informs: MG-451, MG-480
 ### Round 3 AI composer workspace control sources (MG-457..MG-461)
 
 **S820** The Qt Company (2026 (living documentation, Qt 6)). *QSpinBox Class (Qt Widgets, Qt 6 documentation)*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qspinbox.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-457 research))
@@ -5902,6 +5916,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-454 | S812 (reused: S310) |
 | MG-455 | S813 (reused: S310) |
 | MG-456 | S814 (reused: S811) |
+| MG-480 | S866 (reused: S807) |
 | MG-479 | S864 (reused: S311) |
 | MG-478 | S862, S863 (reused: S791) |
 | MG-477 | S860, S861 |

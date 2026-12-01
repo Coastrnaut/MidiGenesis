@@ -1,0 +1,88 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 438
+    Start 438: test_reviewer_dashboard_panel
+
+438: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_reviewer_dashboard_panel.exe
+438: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/tests
+438: Environment variables: 
+438:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;<user-profile>/bin
+438:  C:\Program Files\Git\mingw64\bin
+438:  C:\Program Files\Git\usr\local\bin
+438:  C:\Program Files\Git\usr\bin
+438:  C:\Program Files\Git\usr\bin
+438:  C:\Program Files\Git\mingw64\bin
+438:  C:\Program Files\Git\usr\bin
+438:  <user-profile>/bin
+438:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+438:  C:\WINDOWS\system32
+438:  C:\WINDOWS
+438:  C:\WINDOWS\System32\Wbem
+438:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+438:  C:\WINDOWS\System32\OpenSSH
+438:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+438:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+438:  C:\Program Files\Git\cmd
+438:  C:\Program Files\CMake\bin
+438:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+438:  C:\Development\ghidra_12.2_PUBLIC\support
+438:  C:\Development\craft-anything
+438:  C:\Program Files\GitHub CLI
+438:  C:\Program Files\dotnet
+438:  C:\Program Files\WSL
+438:  <user-profile>/AppData\Local\Programs\Python\Python312\Scripts
+438:  <user-profile>/AppData\Local\Programs\Python\Python312
+438:  <user-profile>/AppData\Local\Programs\Python\Launcher
+438:  <user-profile>/.cargo\bin
+438:  <user-profile>/.local\bin
+438:  <user-profile>/AppData\Local\hermes\bin
+438:  <user-profile>/AppData\Local\Microsoft\WindowsApps
+438:  <user-profile>/AppData\Local\GitHubDesktop\bin
+438:  <user-profile>/.lmstudio\bin
+438:  <user-profile>/AppData\Local\hermes\node
+438:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+438:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+438:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+438:  <user-profile>/AppData\Local\Programs\MiKTeX\miktex\bin\x64
+438:  <user-profile>/AppData\Local\Programs\Cua\cua-driver\bin
+438:  C:\AMDDesignTools\2026.1\Vivado\bin
+438:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+438:  <user-profile>/.dotnet\tools
+438:  <user-profile>/AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+438:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+438:  <user-profile>/AppData\Local\Programs\Python\Python313
+438:  <user-profile>/AppData\Local\Programs\Python\Python312
+438:  C:\Program Files\Git\mingw64\bin
+438:  C:\Program Files\GitHub CLI
+438:  C:\Program Files\Git\usr\bin\vendor_perl
+438:  C:\Program Files\Git\usr\bin\core_perl
+438:  QT_QPA_PLATFORM=offscreen
+438:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+438:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+438: Test timeout computed to be: 600
+test 784
+    Start 784: core.reviewer_dashboard
+
+784: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\reviewer_dashboard_check.exe
+784: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/tests
+784: Environment variables: 
+784:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+784: Test timeout computed to be: 300
+1/2 Test #438: test_reviewer_dashboard_panel ....   Passed    0.22 sec
+784: critic: 5 findings, 1 unknown metrics, 6 metrics
+784: reviewer_dashboard_check: OK
+2/2 Test #784: core.reviewer_dashboard ..........   Passed    0.29 sec
+
+The following tests passed:
+	test_reviewer_dashboard_panel
+	core.reviewer_dashboard
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.49 sec

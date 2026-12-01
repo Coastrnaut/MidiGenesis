@@ -1,0 +1,6 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\src\Release\mg_core.lib
+  reviewer_dashboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\reviewer_dashboard_check.exe
+build exit 0

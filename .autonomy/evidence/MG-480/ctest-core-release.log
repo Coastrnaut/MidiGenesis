@@ -1,0 +1,27 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 396
+    Start 396: core.reviewer_dashboard
+
+396: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\reviewer_dashboard_check.exe
+396: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core/tests
+396: Environment variables: 
+396:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+396: Test timeout computed to be: 300
+396: critic: 5 findings, 1 unknown metrics, 6 metrics
+396: reviewer_dashboard_check: OK
+1/1 Test #396: core.reviewer_dashboard ..........   Passed    0.71 sec
+
+The following tests passed:
+	core.reviewer_dashboard
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.78 sec
+ctest exit 0

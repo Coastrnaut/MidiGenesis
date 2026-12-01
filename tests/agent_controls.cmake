@@ -27,3 +27,13 @@ target_link_libraries(role_configuration_check PRIVATE mg_core)
 mg_apply_flags(role_configuration_check)
 add_test(NAME core.role_configuration COMMAND role_configuration_check)
 set_tests_properties(core.role_configuration PROPERTIES PASS_REGULAR_EXPRESSION "role_configuration_check: OK" TIMEOUT 300)
+
+# MG-480: reviewer dashboard - unresolved findings reproduced by measuring the head again, counts equal their id lists,
+# coverage per section from review tasks on the branch only (current, older version, pending, failed, none), kept
+# critique rounds no longer measured listed as no longer flagged, unknown metrics apart, no score or taste wording,
+# empty song, nothing written.
+add_executable(reviewer_dashboard_check core_standalone/reviewer_dashboard_check.cpp)
+target_link_libraries(reviewer_dashboard_check PRIVATE mg_core)
+mg_apply_flags(reviewer_dashboard_check)
+add_test(NAME core.reviewer_dashboard COMMAND reviewer_dashboard_check)
+set_tests_properties(core.reviewer_dashboard PROPERTIES PASS_REGULAR_EXPRESSION "reviewer_dashboard_check: OK" TIMEOUT 300)

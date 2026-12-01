@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 782: core.queue_controls
+    Start 438: test_reviewer_dashboard_panel
+    Start 783: core.role_configuration
+    Start 781: core.agent_filters
+    Start 784: core.reviewer_dashboard
+    Start  44: core.durable_critique_standalone
+    Start 235: test_orch_critic
+1/7 Test #438: test_reviewer_dashboard_panel ......   Passed    1.34 sec
+2/7 Test #782: core.queue_controls ................   Passed    1.48 sec
+3/7 Test #783: core.role_configuration ............   Passed    1.23 sec
+4/7 Test #781: core.agent_filters .................   Passed    1.08 sec
+5/7 Test #784: core.reviewer_dashboard ............   Passed    0.96 sec
+6/7 Test #235: test_orch_critic ...................   Passed    0.39 sec
+7/7 Test  #44: core.durable_critique_standalone ...   Passed    6.32 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   7.40 sec
