@@ -2850,6 +2850,34 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: The overlap pick list is a focusable single-select list named 'Overlapping notes'; arrows and Tab cycle (with wrap), Home/End jump, Enter picks, Escape cancels; selection does not follow focus - the note selection changes only on Enter or click.
 - Informs: MG-415
 
+### Round 3 piano roll navigation sources (MG-416..MG-420)
+
+Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection tools and note creation; feature notes: docs/round3/research/.
+
+**S560** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.1 The MIDI Note Editor Layout and 10.4.2 Previewing Notes*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-416); sections 10.1 and 10.4.2 read.)
+
+- Claim (10.1 The MIDI Note Editor Layout (note ruler, piano ruler, octave range); 10.4.2 Previewing Notes): The vertical axis of the MIDI editor is a note ruler labelled by octave over the range C-2 to C8 that includes a piano keyboard representation (piano ruler); with the Preview switch on, clicking a key of the piano ruler plays that pitch, and notes are heard as they are added, selected or moved.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; the C-2..C8 octave labelling implies a middle-C-as-C3 convention that differs from scientific pitch notation; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: A keyboard aligned with the pitch rows, labelled by octave and playable for preview, lets musicians identify and hear pitches before editing; because products label middle C differently, the convention must be visible and switchable.
+- Alternatives: Pitch numbers only (no keyboard); fixed single octave convention; no preview.
+- Test: core.pianoroll_keyboard (labels, layout alignment, audition state machine); core.pianoroll_keyboard_oracle (independent labels); test_layered_roll_keyboard.
+- Decision: The layered roll gets a 128-key keyboard sharing the roll's vertical mapping, labelled with a selectable middle-C convention (C4 default, C3, C5) and playable through a replaceable audition output with a guaranteed note-off.
+- Informs: MG-416
+
+**S561** The Qt Company (2025 (Qt 6 documentation, current)). *QKeyEvent Class (Qt 6): isAutoRepeat*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qkeyevent.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-416).)
+
+- Claim (Member Function Documentation: QKeyEvent::isAutoRepeat(); constructor autorep argument; Detailed Description): Key events go to the widget with keyboard focus when keys are pressed or released; isAutoRepeat() reports whether an event comes from an auto-repeating key rather than the initial press, and may be indeterminate for compressed events.
+- Method: Official API reference documentation.
+- Limitations / opposing findings: API documentation; does not state whether auto-repeat also produces release events on every platform, so the design must tolerate repeated press/release pairs.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Ignoring auto-repeated presses (and their paired releases) of the audition key prevents retriggering, so holding Space produces exactly one note-on and one note-off.
+- Alternatives: Retrigger on every repeat (audible stutter, many note-ons); timer-based debouncing (latency, timing dependent).
+- Test: test_layered_roll_keyboard (auto-repeated Space press/release sends nothing extra).
+- Decision: Space press with isAutoRepeat() false starts audition; auto-repeated press and release events are ignored; the non-repeat release stops it.
+- Informs: MG-416
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3036,6 +3064,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-311 | S387, S388, S382 |
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S327, S310, S396, S397, S398 |
+| MG-416 | S560, S561 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
