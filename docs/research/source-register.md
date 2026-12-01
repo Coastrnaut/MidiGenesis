@@ -2056,7 +2056,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Machine scope (any local user can decrypt); application-managed keys (key storage problem); plaintext (forbidden by plan).
 - Test: MG-491/MG-355 tests: decrypt fails under a different user context or with altered entropy; tampered ciphertext is rejected; archive export excludes transcripts by default.
 - Decision: Use user-scope CryptProtectData without prompt flow for optional transcripts; disclose non-portability; no plaintext fallback.
-- Informs: MG-316, MG-491, MG-492
+- Informs: MG-316, MG-491, MG-492, MG-355
 
 **S456** Francesca Ronchini; Luca Comanducci; Simone Marcucci; Fabio Antonacci (2025). *AI-Assisted Music Production: A User Study on Text-to-Music Models*. Proceedings of the 17th International Symposium on Computer Music Multidisciplinary Research (CMMR 2025); arXiv 2509.23364. DOI 10.48550/arXiv.2509.23364; <https://arxiv.org/abs/2509.23364>. Accessed 2026-11-30; verification: full text (Read-only fetch of the arXiv HTML full text (v1) on 2026-11-30 (MG-316); sections 3-6 read.).
 
@@ -4833,6 +4833,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-354: the directory reader refuses overlapping entries, the importer refuses any declared ratio above 1:1 for stored data (100:1 for any method) and enforces per-entry and total size limits before reading data.
 - Informs: MG-354
 
+### Round 3 portable transcript sources (MG-355)
+
+**S774** M. Sonmez Turan, E. Barker, W. Burr, L. Chen (NIST) (2010). *Recommendation for Password-Based Key Derivation: Part 1: Storage Applications (NIST SP 800-132)*. NIST Special Publication 800-132. No DOI; <https://csrc.nist.gov/pubs/sp/800/132/final>. Accessed 2026-12-01; verification: abstract (One read-only page fetch of the NIST publication page on 2026-12-01 (MG-355 research); abstract and keywords read.).
+
+- Claim (Abstract; keywords (salt, iteration count)): Master keys can be derived from passwords or passphrases to protect stored data or the keys that protect it; salt and iteration count are the derivation parameters.
+- Limitations / opposing findings: Abstract level only; a 2010 recommendation - current work factors and memory-hard functions would need fresh review before any design is approved.
+- Provenance / licence: NIST publication page paraphrased; nothing copied.
+- Design hypothesis: A passphrase-derived key held only by the musician would make transcripts portable without weakening protection, at the cost of unrecoverable loss if the passphrase is forgotten.
+- Alternatives: DPAPI with the machine scope (still machine-bound); a key stored in the archive (no protection); no portable option (current choice).
+- Test: none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)
+- Decision: MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.
+- Informs: MG-355
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -5292,6 +5305,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-352 | S770, S700, S459 |
 | MG-353 | S771, S700 |
 | MG-354 | S772, S773, S771 |
+| MG-355 | S774, S454 |
 
 ## Excluded candidates (not counted)
 

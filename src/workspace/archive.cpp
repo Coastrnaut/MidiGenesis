@@ -217,8 +217,6 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     const fs::path folder = target.has_parent_path() ? target.parent_path() : fs::current_path(ec);
     if (!fs::is_directory(folder, ec)) return R::fail("ws.archive.target", "the folder for the archive does not exist");
     if (fs::exists(target, ec) || fs::is_symlink(target, ec)) return R::fail("ws.archive.exists", "a file with that name already exists; nothing is overwritten");
-    if (request.transcripts != ArchiveTranscripts::Excluded)
-        return R::fail("ws.archive.transcripts", "this version exports archives without transcripts only");
     // Assets: validated before anything is written.
     if (request.assets.size() > kMaxArchiveAssets) return R::fail("ws.archive.asset", "too many assets");
     std::set<std::string> assetNames;
@@ -249,7 +247,9 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     br.root = pathToUtf8(staging);
     br.reason = BackupReason::Manual;
     br.label = "portable archive";
-    br.includeTranscripts = false;
+    // MG-355: transcripts are excluded unless explicitly kept as they are protected (ciphertext only). No cipher is ever
+    // involved here: nothing is decrypted, re-encrypted or written as plaintext.
+    br.includeTranscripts = request.transcripts == ArchiveTranscripts::KeepProtected;
     br.now = now;
     auto backup = createBackup(live, br, open);
     if (!backup.ok()) return backup.error();
@@ -259,7 +259,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     m.createdAt = now;
     m.workspaceId = backup->manifest.snapshot.workspaceId;
     m.schemaVersion = backup->manifest.snapshot.schemaVersion;
-    m.transcripts = ArchiveTranscripts::Excluded;
+    m.transcripts = request.transcripts;
     std::vector<ContainerSource> sources;
     const auto addFile = [&](const std::string& name, const fs::path& file) -> Status {
         auto h = sha256File(pathToUtf8(file));

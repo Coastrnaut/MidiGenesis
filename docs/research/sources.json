@@ -5816,7 +5816,8 @@
       "informs": [
         "MG-316",
         "MG-491",
-        "MG-492"
+        "MG-492",
+        "MG-355"
       ]
     },
     {
@@ -11282,6 +11283,31 @@
       "informs": [
         "MG-354"
       ]
+    },
+    {
+      "id": "S774",
+      "category": "security",
+      "title": "Recommendation for Password-Based Key Derivation: Part 1: Storage Applications (NIST SP 800-132)",
+      "authors": "M. Sonmez Turan, E. Barker, W. Burr, L. Chen (NIST)",
+      "year": "2010",
+      "venue": "NIST Special Publication 800-132",
+      "doi": "none",
+      "url": "https://csrc.nist.gov/pubs/sp/800/132/final",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "One read-only page fetch of the NIST publication page on 2026-12-01 (MG-355 research); abstract and keywords read.",
+      "method": "Abstract read; informs a deferred design only (no implementation).",
+      "locator": "Abstract; keywords (salt, iteration count)",
+      "claim": "Master keys can be derived from passwords or passphrases to protect stored data or the keys that protect it; salt and iteration count are the derivation parameters.",
+      "limitations": "Abstract level only; a 2010 recommendation - current work factors and memory-hard functions would need fresh review before any design is approved.",
+      "provenance_license": "NIST publication page paraphrased; nothing copied.",
+      "decision": "MG-355: portable transcript encryption is deferred; a future passphrase-based design must derive keys with a salt and work factor, use authenticated encryption, never store the passphrase and get owner approval first.",
+      "design_hypothesis": "A passphrase-derived key held only by the musician would make transcripts portable without weakening protection, at the cost of unrecoverable loss if the passphrase is forgotten.",
+      "alternatives": "DPAPI with the machine scope (still machine-bound); a key stored in the archive (no protection); no portable option (current choice).",
+      "test": "none (deferred design recorded in docs/round3/research/mg-355-portable-transcripts.md)",
+      "informs": [
+        "MG-355"
+      ]
     }
   ],
   "feature_map": {
@@ -13536,6 +13562,12 @@
         "S772",
         "S773",
         "S771"
+      ]
+    },
+    "MG-355": {
+      "sources": [
+        "S774",
+        "S454"
       ]
     }
   },
