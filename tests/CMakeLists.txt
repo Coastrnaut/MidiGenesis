@@ -1497,3 +1497,6 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")
 
 # Round 3 Studio 2.0 shell (MG-392..MG-396): Qt-free shell checks in every preset; studio shell tests serial.
 include("${CMAKE_CURRENT_SOURCE_DIR}/shell.cmake")
+
+# Round 3 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
+include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
