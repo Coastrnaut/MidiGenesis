@@ -23,4 +23,17 @@ task, with intent/dispatch marks, retry links and person resolutions). Both are 
 a future orchestration feature should link a task attempt to its provider attempt (or retire one of them) so budgets
 are not counted twice.
 
-Logs: configure.log, build-release.log, ctest logs written after the merge (see the parent README).
+Results on the merged tree:
+
+| Log | What |
+|---|---|
+| configure.log, build-release.log | Full Release build after the merge (/W4 /WX clean) |
+| ctest-release-full.log | Full Release ctest before the merge commit existed: 558/560; the 2 failures (governance.round2_audit, governance.round3_migration) reported ledger source revisions "not an ancestor of HEAD" because main's gate commits were not yet ancestors of the uncommitted merge |
+| ctest-governance-after-merge-commit.log | The same governance tests after committing the merge: 3/3 passed |
+| core-configure.log, core-build.log, core-ctest.log | Qt-free core-only build and the full core ctest: 264/264 passed |
+
+Coming collision flagged by the lead: MG-359 (session service) will add `sessions`, `session`, `tasks`,
+`taskDependencies`, `eventsFor` and five transaction methods to the same ports. This branch already adds
+`session(const SessionId&)` returning `WorkspaceSessionRecord`, `task(const TaskId&)`, `insertSession` and
+`insertTask` for the same schema tables; when MG-359 lands, one set should be kept (same rows, same tables) rather than
+two overloads.
