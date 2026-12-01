@@ -6059,6 +6059,17 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-510: an export file is written completely to a temporary name and then linked to its final name, which fails rather than replaces when the name exists; where hard links are unavailable a checked rename is used and its small race window is documented.
 - Informs: MG-510
 
+**S906** Ben Shneiderman (2020). *Human-Centered Artificial Intelligence: Reliable, Safe & Trustworthy*. arXiv:2002.04087 [cs.HC] (UMD HCIL-2020-01). No DOI; <https://arxiv.org/abs/2002.04087>. Accessed 2026-12-01; verification: abstract (One read-only page fetch on 2026-12-01 (MG-511 research); arXiv abstract page read; the journal version was not retrievable (403).).
+
+- Claim (Abstract): Designs can combine high human control with high automation; the framework argues this yields reliable, safe and trustworthy systems that support people's self-efficacy, creativity and responsibility.
+- Limitations / opposing findings: Conceptual framework, not an empirical study; only the abstract was verified.
+- Provenance / licence: Abstract paraphrased; nothing copied.
+- Design hypothesis: Keeping automation high (many candidates) while the person retains every decision supports creative ownership.
+- Alternatives: Automatic promotion of the best-ranked candidate (rejected: removes control).
+- Test: test_comparison_journey_sqlite
+- Decision: MG-511: the comparison journey keeps every candidate, approval and preference under the person's control across restart: assistants only propose, the person promotes or accepts, and nothing is sent on reopen.
+- Informs: MG-511
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -6280,6 +6291,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-504 | S892 (reused: S039, S310) |
 | MG-505 | S893 (reused: S327, S814, S438, S791) |
 | MG-506 | S894 (reused: S111, S039, S310) |
+| MG-511 | S906 |
 
 ## Excluded candidates (not counted)
 

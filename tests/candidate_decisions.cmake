@@ -42,3 +42,18 @@ target_link_libraries(candidate_export_core_check PRIVATE mg_core)
 mg_apply_flags(candidate_export_core_check)
 add_test(NAME core.candidate_export_standalone COMMAND candidate_export_core_check)
 set_tests_properties(core.candidate_export_standalone PROPERTIES PASS_REGULAR_EXPRESSION "candidate_export_check: OK")
+
+# MG-511: comparison journey fingerprint - equal after reopening the service and read-only; each planted change
+# (annotation, preference, rejection fold, view preference, decision/branch/origin) detected by name.
+add_executable(comparison_journey_core_check core_standalone/comparison_journey_check.cpp)
+target_link_libraries(comparison_journey_core_check PRIVATE mg_core)
+mg_apply_flags(comparison_journey_core_check)
+add_test(NAME core.comparison_journey_standalone COMMAND comparison_journey_core_check)
+set_tests_properties(core.comparison_journey_standalone PROPERTIES PASS_REGULAR_EXPRESSION "comparison_journey_check: OK")
+
+# MG-511: the comparison journey gate on a real SQLite song file (compare, listen plan, prefer, revise, rank, decide,
+# export; close, reopen and read-only reopen with an identical fingerprint, raw candidate bytes and export identities).
+if(MIDIGENESIS_BUILD_QT)
+    mg_add_qtest(test_comparison_journey_sqlite workspace_qt/test_comparison_journey_sqlite.cpp)
+    target_link_libraries(test_comparison_journey_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+endif()
