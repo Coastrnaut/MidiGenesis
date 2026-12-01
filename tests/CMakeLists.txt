@@ -788,6 +788,12 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(provider_smoke)
     target_link_libraries(test_provider_smoke PRIVATE mg_provider_smoke)
 
+    # Owner-approved real-provider validation runs (2026-12-01: MG-494 crash-resume, MG-375 full song). Contacts LM Studio
+    # on loopback and, when asked, the Claude API under a hard spend cap, so it is never run by CTest.
+    add_executable(real_validation tools/real_validation.cpp)
+    target_link_libraries(real_validation PRIVATE mg_provider_smoke mg_workspace_qt mg_mcp)
+    mg_apply_flags(real_validation)
+
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
         get_filename_component(n ${src} NAME_WE)

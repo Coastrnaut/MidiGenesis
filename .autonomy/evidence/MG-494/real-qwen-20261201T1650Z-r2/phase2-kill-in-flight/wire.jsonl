@@ -1,0 +1,1 @@
+{"event":"dispatch","id":"MG-494/local/real-qwen-20261201T1650Z-r2/phase2-kill-in-flight#1@2026-12-01T16:15:38.929Z","input_upper_estimate":3325,"max_tokens":8192,"model":"qwen/qwen3.8-27b","provider":"local","target":"MG-494/local/real-qwen-20261201T1650Z-r2/phase2-kill-in-flight","tools_offered":5,"turns":3,"utc":"2026-12-01T16:15:38.929Z","worst_usd":0.0}

@@ -78,6 +78,10 @@ ProviderAuditRecord auditEntryFromExchange(const AuditBinding& b, const mg::ai::
     e.role = b.role;
     e.providerProfile = b.providerProfile;
     e.providerName = (r.providerName.empty() ? provider.name() : r.providerName).substr(0, 64);
+    // The real adapters are named "<kind>@<host:port>" (e.g. claude@api.anthropic.com); labels never hold '@' (no
+    // e-mail-like text in the audit), so the separator is stored as '/'. Without this every real exchange was refused.
+    for (char& c : e.providerName)
+        if (c == '@' || c == '\\') c = '/';
     e.providerKind = providerKindName(provider.capabilities().kind);
     e.mock = provider.isMock() || r.isMock;
     e.model = (r.model.empty() ? req.model : r.model).substr(0, 128);

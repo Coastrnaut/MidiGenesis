@@ -1,0 +1,44 @@
+MGAUDIT1 plain ca1022ba29702deb48bd49ebe168d35e6551d294f904f70430c19625bf5f2192
+{
+  "accepted_score_hash": "63a11dbc6cca45a7085811fabea128692d0e00a114db7d179a0fb223fb3c1ba9",
+  "app_version": "provider_smoke",
+  "capabilities": {
+    "max_output_tokens": 4096,
+    "structured_output": true,
+    "system_prompt": true,
+    "tool_use": true
+  },
+  "created_utc": "2026-12-01T16:00:07Z",
+  "format": "midigenesis.session-audit",
+  "nondeterminism": "Model provider output is nondeterministic: sending the same request again can return a different answer. Only replaying the recorded transcript of this session reproduces its results; MidiGenesis's own composition steps are deterministic.",
+  "overflow": 0,
+  "records": [
+    {
+      "failure_code": "",
+      "failure_kind": "",
+      "failure_status": 0,
+      "mock": false,
+      "model": "qwen/qwen3.8-27b",
+      "provider": "openai-compatible@127.0.0.1:1234",
+      "provider_kind": "local-compatible",
+      "request_hash": "05095896ff847694e3f3fc6f3395b9046f7a900dd9c7a6f7f05314a9c4e10161",
+      "request_id": "chatcmpl-ncwea8hk28scx69bqmsl9",
+      "response_hash": "0e1f683c8f45efd91949e1747c7b9d6c47c3f4a82d5ecbd1f728c60b1d8b71ea",
+      "schema_hash": "e184990eebef3f1cfe43458a054415eeaad13ce9f17a453d87f5f7d327028e8b",
+      "seq": 1,
+      "stop_reason": "end_turn",
+      "tools": [],
+      "usage": {
+        "cache_creation": 0,
+        "cache_read": 0,
+        "input": 695,
+        "output": 1865,
+        "reasoning": 1283,
+        "reported": true
+      }
+    }
+  ],
+  "session": "mg181-local-20261201160007",
+  "transcript_included": false,
+  "version": 1
+}

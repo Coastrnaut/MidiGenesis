@@ -1,0 +1,1 @@
+{"acknowledge_possible_duplicate_charge":true,"billable":true,"choice":"retry","command":"resolve","result":"ws.toolloop.not_permitted","sends_recorded":2,"status_after":"decision_needed","transport_attempts_delta":0}
