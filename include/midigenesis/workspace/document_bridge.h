@@ -9,6 +9,7 @@
 // person (Actor::user()); the bridge never stores paths or credentials. Not thread-safe: use it on the thread that owns
 // the store (MG-323). Part of mg_core: no Qt, no network.
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -18,6 +19,13 @@
 #include "midigenesis/workspace/service.h"
 
 namespace mg::ws {
+
+// MG-342 amendment (owner decision 2026-12-01): one completed gesture of the person, held until it is stored. The song
+// is shared and immutable so that a view's reference to it stays valid while later gestures are added.
+struct GestureStep {
+    std::shared_ptr<const Composition> score;
+    std::string label;
+};
 
 class DocumentBridge {
 public:
@@ -37,6 +45,12 @@ public:
     // Errors: ws.bridge.noop (nothing changed), ws.service.{stale,locked,read_only,text,not_permitted}, ws.envelope.*,
     // ws.store.*.
     Result<CommitResult> edit(Composition edited, std::string label);
+    // MG-342 amendment (owner decision 2026-12-01, "Separate undo steps"): the person's ordered gestures, step 0
+    // computed from score() and each later step from the one before it, stored as one version (and one undo step) per
+    // gesture in ONE store transaction (WorkspaceService::commitSequence). Kind and plan rules per step as edit(). A
+    // step equal to the one before it stores no version. All or nothing: any refusal stores none. Returns the versions
+    // written, oldest first. Errors: those of edit(); ws.bridge.noop when no step changes anything.
+    Result<std::vector<CommitResult>> editSequence(const std::vector<GestureStep>& steps);
     // The person approves a result (assistant proposal, workbench candidate) that was prepared against `baseToken`.
     // The token is passed to the service unchanged - never replaced by the current head token - so a moved head is
     // refused as stale. Errors: ws.bridge.token (empty or malformed), ws.bridge.noop, ws.service.*, ws.envelope.*.
@@ -60,6 +74,16 @@ public:
     // the additional parent) but recorded with a `promote` decision whose rationale names the candidate's content hash.
     Result<CommitResult> promote(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& candidate,
                                  const std::string& candidateHash, std::string label, const std::optional<BranchId>& origin = std::nullopt);
+
+    // MG-508: the person's acceptance of PART of a candidate (a previewed selection): kind approval, ONE parent (the candidate
+    // is not a merge parent, so its other changes stay mergeable), an approve decision whose rationale names the candidate
+    // version, its content hash and `selection` (bars, tracks, preview hash), the candidate's provider label; prepared
+    // against `baseToken`; `origin` is the branch the preview was made for (MG-382). Errors: ws.bridge.branch,
+    // ws.bridge.token, ws.bridge.noop, ws.service.*.
+    Result<CommitResult> acceptPartial(RevisionEnvelope proposed, std::string_view baseToken, const RevisionId& candidate,
+                                       const std::string& candidateHash, const std::string& selection, std::string label,
+                                       const std::optional<BranchId>& origin = std::nullopt,
+                                       const std::optional<ProviderRef>& provider = std::nullopt);
 
     // MG-386: appends a version equal to `target` (a verified snapshot of any retained version) as the person, kind
     // restore with the target recorded and a restore decision, prepared against this bridge's observed head.
@@ -92,6 +116,7 @@ private:
                                 const std::optional<ProviderRef>& provider = std::nullopt);
     Result<CommitResult> submitRequest(ChangeRequest req);  // as the person on this branch; maps noop to ws.bridge.noop
     Result<CommitResult> finish(Result<CommitResult> r);
+    Status reload();  // re-reads the head and undo state after a commit of this bridge
     template <class T>
     Result<T> refuse(Error e) {
         lastError_ = e;

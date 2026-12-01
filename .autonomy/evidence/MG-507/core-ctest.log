@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/build/windows-msvc-core
+    Start 101: core.candidate_store
+    Start 375: core.workspace_candidate_promotion_standalone
+    Start 376: core.workspace_storage_budget_standalone
+    Start 380: core.candidate_branch_promotion_standalone
+1/4 Test #101: core.candidate_store ............................   Passed    0.23 sec
+2/4 Test #375: core.workspace_candidate_promotion_standalone ...   Passed    0.17 sec
+3/4 Test #376: core.workspace_storage_budget_standalone ........   Passed    0.10 sec
+4/4 Test #380: core.candidate_branch_promotion_standalone ......   Passed    0.06 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.33 sec

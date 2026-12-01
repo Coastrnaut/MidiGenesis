@@ -35,7 +35,8 @@ Json songRecord(const Composition& c, const std::string& preset, std::uint64_t s
     Json j = Json::object();
     j["preset"] = preset;
     j["seed"] = static_cast<std::int64_t>(seed);
-    auto bytes = midi::writeSmf(midi::compositionToSmf(c));
+    // Historical fingerprint: the frozen round-1 baseline pins SMF export version 1 bytes.
+    auto bytes = midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V1));
     j["midi_sha256"] = sha256Hex(bytes);
     const auto endPos = c.timeMap.tickToBar(c.endTick());
     j["bars"] = static_cast<std::int64_t>(endPos.bar + (endPos.tickInBar > 0 ? 1 : 0));

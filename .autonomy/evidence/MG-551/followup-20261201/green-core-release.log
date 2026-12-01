@@ -1,0 +1,16 @@
+﻿MG-551 follow-up green phase (windows-msvc-core Release)
+> project_large_import_check.exe
+project_large_import_check: notes100k file bytes 9392572 (64 MiB general JSON default not exceeded)
+project_large_import_check: notes1m file bytes 94910181 (64 MiB general JSON default exceeded)
+project_large_import_check: OK notes1m imported
+exit 0
+
+> ctest --preset windows-msvc-core-release -R "project_large_import|stress_fixtures|legacy_import|security|test_project"
+    Start 360: core.workspace_legacy_import_standalone
+    Start 450: core.stress_fixtures
+2/3 Test #360: core.workspace_legacy_import_standalone ...   Passed    0.27 sec
+3/3 Test #450: core.stress_fixtures ......................   Passed    1.44 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =  14.19 sec

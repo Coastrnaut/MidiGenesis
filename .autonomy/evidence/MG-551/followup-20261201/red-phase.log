@@ -1,0 +1,17 @@
+MG-551 follow-up (2026-12-01): 1,000,000-note .mgproj import - red phase
+Test written first: tests/core_standalone/project_large_import_check.cpp (CTest core.project_large_import), with the
+bound constants declared in include/midigenesis/core/project.h but loadProject still on the general Json::Limits.
+Build: windows-msvc-core, Release (cmake --build --preset windows-msvc-core-release -j 16 --target project_large_import_check)
+
+> build\windows-msvc-core\tests\Release\project_large_import_check.exe
+project_large_import_check: notes100k file bytes 9392572 (64 MiB general JSON default not exceeded)
+project_large_import_check: notes1m file bytes 94910181 (64 MiB general JSON default exceeded)
+project_large_import_check: loadProject notes1m: json.too_large
+FAIL: loadProject imports notes1m
+project_large_import_check: readLegacy notes1m: ws.import.read
+FAIL: workspace legacy reader imports notes1m
+project_large_import_check: 2 failure(s)
+exit 1
+
+The hostile-input checks (element bomb json.too_many, nesting bomb json.too_deep, 256 MiB + 1 byte file io.too_large)
+already pass before the change and must keep passing after it.

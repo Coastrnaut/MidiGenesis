@@ -1,0 +1,36 @@
+CMake is re-running because C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core/tests/CMakeFiles/generate.stamp is out-of-date.
+  the file 'C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/agent_controls.cmake'
+  is newer than 'C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core/tests/CMakeFiles/generate.stamp.depend'
+  result='-1'
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- Configuring done (12.1s)
+-- Generating done (19.1s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  layout.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_layout_check.cpp
+  shell_layout_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\shell_layout_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_consolidation_check.cpp
+  shell_consolidation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\shell_consolidation_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_responsive_check.cpp
+  shell_responsive_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\shell_responsive_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\src\Release\mg_core.lib
+  visualization_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\visualization_integration_check.exe
+build exit 0

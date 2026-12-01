@@ -1,0 +1,105 @@
+  1>Automatic MOC and UIC for target test_smf_export_v2
+  test_smf_export_v2.cpp
+<repo>\tests\unit\test_smf_export_v2.cpp(90,30): error C2039: 'kSmfExportVersion': is not a member of 'mg::midi' [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(90,30): error C2065: 'kSmfExportVersion': undeclared identifier [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(123,51): error C3083: 'SmfExportVersion': the symbol to the left of a '::' must be a type [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(123,69): error C2039: 'V1': is not a member of 'mg::midi' [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(123,69): error C2065: 'V1': undeclared identifier [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(127,9): error C3536: 's': cannot be used before it is initialized [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(128,9): error C2678: binary '!=': no operator found which takes a left-hand operand of type 'std::vector<uint8_t,std::allocator<uint8_t>>' (or there is no acceptable conversion) [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+              <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+              <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+              <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+              <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+              <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+              <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+              <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+              <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+              <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+              <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+          <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+      <repo>\tests\unit\test_smf_export_v2.cpp(128,9):
+<repo>\tests\unit\test_smf_export_v2.cpp(142,51): error C3083: 'SmfExportVersion': the symbol to the left of a '::' must be a type [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(142,69): error C2039: 'V1': is not a member of 'mg::midi' [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(142,69): error C2065: 'V1': undeclared identifier [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(208,89): error C3083: 'SmfExportVersion': the symbol to the left of a '::' must be a type [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(208,107): error C2039: 'V1': is not a member of 'mg::midi' [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]
+<repo>\tests\unit\test_smf_export_v2.cpp(208,107): error C2065: 'V1': undeclared identifier [<repo>\build\windows-msvc\tests\test_smf_export_v2.vcxproj]

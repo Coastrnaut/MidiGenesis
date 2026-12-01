@@ -1,0 +1,84 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+      Start 444: test_professional_mode
+ 1/37 Test #444: test_professional_mode ...........   Passed    6.97 sec
+      Start 460: test_responsive_layout
+ 2/37 Test #460: test_responsive_layout ...........   Passed    5.53 sec
+      Start 471: test_session_view_restore
+ 3/37 Test #471: test_session_view_restore ........   Passed    5.88 sec
+      Start 473: test_shell_parity
+ 4/37 Test #473: test_shell_parity ................   Passed    3.49 sec
+      Start 384: test_context_inspector
+ 5/37 Test #384: test_context_inspector ...........   Passed    3.16 sec
+      Start 404: test_keyboard_action_map
+ 6/37 Test #404: test_keyboard_action_map .........   Passed    2.58 sec
+      Start 480: test_studio
+ 7/37 Test #480: test_studio ......................***Failed    8.90 sec
+
+      Start 395: test_focus_traversal
+ 8/37 Test #395: test_focus_traversal .............   Passed    3.33 sec
+      Start 394: test_first_run_accessibility
+ 9/37 Test #394: test_first_run_accessibility .....   Passed    3.53 sec
+      Start 387: test_dock_consolidation
+10/37 Test #387: test_dock_consolidation ..........   Passed    2.35 sec
+      Start 372: test_aux_windows
+11/37 Test #372: test_aux_windows .................   Passed    2.14 sec
+      Start 494: test_task_conflict_panel
+      Start 454: test_queue_controls_panel
+      Start 507: test_visualization_integration
+      Start 465: test_role_config_panel
+      Start 464: test_role_catalog_panel
+      Start 445: test_progress_map_panel
+      Start 466: test_role_task_cards_panel
+      Start 495: test_task_event_strip
+12/37 Test #494: test_task_conflict_panel .........   Passed    0.81 sec
+13/37 Test #454: test_queue_controls_panel ........   Passed    0.72 sec
+14/37 Test #465: test_role_config_panel ...........   Passed    0.53 sec
+15/37 Test #507: test_visualization_integration ...   Passed    0.63 sec
+16/37 Test #464: test_role_catalog_panel ..........   Passed    0.36 sec
+17/37 Test #445: test_progress_map_panel ..........   Passed    0.23 sec
+      Start 449: test_provenance_badge_label
+18/37 Test #449: test_provenance_badge_label ......   Passed    0.09 sec
+19/37 Test #466: test_role_task_cards_panel .......   Passed    0.32 sec
+20/37 Test #495: test_task_event_strip ............   Passed    0.30 sec
+      Start 358: test_accessibility_gate
+21/37 Test #358: test_accessibility_gate ..........   Passed    2.29 sec
+      Start 389: test_dpi_scaling
+22/37 Test #389: test_dpi_scaling .................   Passed    0.74 sec
+      Start 446: test_project_header
+23/37 Test #446: test_project_header ..............   Passed    2.21 sec
+      Start 436: test_notifications
+24/37 Test #436: test_notifications ...............   Passed    1.21 sec
+      Start 362: test_accessible_naming
+25/37 Test #362: test_accessible_naming ...........   Passed    0.82 sec
+      Start 467: test_role_views_dock
+26/37 Test #467: test_role_views_dock .............   Passed    1.03 sec
+      Start 475: test_shortcut_help
+27/37 Test #475: test_shortcut_help ...............   Passed    0.62 sec
+      Start 377: test_command_palette
+28/37 Test #377: test_command_palette .............   Passed    1.63 sec
+      Start 456: test_reduced_motion
+29/37 Test #456: test_reduced_motion ..............   Passed    2.14 sec
+      Start 359: test_accessibility_review
+30/37 Test #359: test_accessibility_review ........   Passed    0.72 sec
+      Start 497: test_text_scale
+31/37 Test #497: test_text_scale ..................   Passed    0.85 sec
+      Start 493: test_system_prefs
+32/37 Test #493: test_system_prefs ................   Passed    0.79 sec
+      Start 514: test_dpi_scaling_150
+33/37 Test #514: test_dpi_scaling_150 .............   Passed    0.95 sec
+      Start 513: test_dpi_scaling_125
+34/37 Test #513: test_dpi_scaling_125 .............   Passed    0.77 sec
+      Start 515: test_dpi_scaling_200
+35/37 Test #515: test_dpi_scaling_200 .............   Passed    1.67 sec
+      Start 360: test_accessible_alerts
+36/37 Test #360: test_accessible_alerts ...........   Passed    0.72 sec
+      Start 385: test_contrast_audit
+37/37 Test #385: test_contrast_audit ..............   Passed    0.52 sec
+
+97% tests passed, 1 tests failed out of 37
+
+Total Test time (real) =  70.86 sec
+
+The following tests FAILED:
+	480 - test_studio (Failed)
+Errors while running CTest

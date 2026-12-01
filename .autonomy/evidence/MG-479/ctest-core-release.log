@@ -1,0 +1,27 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 395
+    Start 395: core.role_configuration
+
+395: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\role_configuration_check.exe
+395: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core/tests
+395: Environment variables: 
+395:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+395: Test timeout computed to be: 300
+395: invalid table: 12 of 12 refused with their code
+395: role_configuration_check: OK
+1/1 Test #395: core.role_configuration ..........   Passed    0.09 sec
+
+The following tests passed:
+	core.role_configuration
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.20 sec
+ctest exit 0

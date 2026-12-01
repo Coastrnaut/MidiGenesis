@@ -1,0 +1,56 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Automatic MOC and UIC for target mg_core
+  agent_overlay.cpp
+  template_alternative.cpp
+  brief.cpp
+  quickstart.cpp
+  approval_inbox.cpp
+  autonomous_mode.cpp
+  candidate_branch.cpp
+  candidate_store.cpp
+  collaborative_mode.cpp
+  conflict_resolution.cpp
+  dependency_invalidation.cpp
+  durable_critique.cpp
+  edit_sync.cpp
+  full_song_workflow.cpp
+  guided_mode.cpp
+  inline_correction.cpp
+  next_action.cpp
+  parallel_roles.cpp
+  proposal_detail.cpp
+  result_ingestion.cpp
+  Generating Code...
+  Compiling...
+  run_policy.cpp
+  session_controls.cpp
+  session_gate.cpp
+  variant_jobs.cpp
+  project_header.cpp
+  autosave.cpp
+  branch_switch.cpp
+  candidate_promotion.cpp
+  checkpoint_scheduler.cpp
+  document_bridge.cpp
+  library_index.cpp
+  merge_conflicts.cpp
+  plan_bridge.cpp
+  revision_restore.cpp
+  selective_merge.cpp
+  shutdown.cpp
+  workbench_bridge.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target selective_acceptance_core_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ac3a196cae6b5c601/tests/CMakeLists.txt
+  selective_acceptance_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+selective_acceptance_check.obj : error LNK2019: unresolved external symbol "public: class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl mg::orch::SelectivePreview::summary(void)const " (?summary@SelectivePreview@orch@mg@@QEBA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ) referenced in function "int __cdecl `anonymous namespace'::run(void)" (?run@?A0xe4cc04d4@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\tests\selective_acceptance_core_check.vcxproj]
+selective_acceptance_check.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::orch::SelectivePreview> __cdecl mg::orch::previewSelection(class mg::ws::WorkspaceService &,class std::basic_string_view<char,struct std::char_traits<char> >,class std::basic_string_view<char,struct std::char_traits<char> >,class std::basic_string_view<char,struct std::char_traits<char> >,struct mg::orch::AcceptanceSelection const &)" (?previewSelection@orch@mg@@YA?AV?$Result@USelectivePreview@orch@mg@@@2@AEAVWorkspaceService@ws@2@V?$basic_string_view@DU?$char_traits@D@std@@@std@@11AEBUAcceptanceSelection@12@@Z) referenced in function "public: __cdecl `int __cdecl `anonymous namespace'::run(void)'::`2'::<lambda_1>::operator()(struct mg::orch::AcceptanceSelection const &,enum mg::orch::DependencyKind)const " (??R<lambda_1>@?1??run@?A0xe4cc04d4@@YAHXZ@QEBA@AEBUAcceptanceSelection@orch@mg@@W4DependencyKind@45@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\tests\selective_acceptance_core_check.vcxproj]
+selective_acceptance_check.obj : error LNK2019: unresolved external symbol "class mg::Result<struct mg::ws::CommitResult> __cdecl mg::orch::acceptSelection(class mg::ws::DocumentBridge &,struct mg::orch::SelectivePreview const &,class std::basic_string_view<char,struct std::char_traits<char> >,class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >)" (?acceptSelection@orch@mg@@YA?AV?$Result@UCommitResult@ws@mg@@@2@AEAVDocumentBridge@ws@2@AEBUSelectivePreview@12@V?$basic_string_view@DU?$char_traits@D@std@@@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@8@@Z) referenced in function "int __cdecl `anonymous namespace'::run(void)" (?run@?A0xe4cc04d4@@YAHXZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\tests\selective_acceptance_core_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\Release\selective_acceptance_core_check.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\tests\selective_acceptance_core_check.vcxproj]

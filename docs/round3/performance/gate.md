@@ -93,7 +93,7 @@ Rerun of the two contaminated reports with no other benchmark running (host stil
 - No designated reference host: the 16.7 ms visible-rendering target cannot be claimed beyond 'on this host'.
 - The frame-budget baseline (MG-544) measured the accelerated path with software OpenGL (llvmpipe) in a remote session; a run with another renderer or platform is labelled 'different settings' and not compared. GPU reset, Remote Desktop and RemoteFX validation are owner-pending (MG-429, MG-549).
 - The studio (MG-542) and interaction (MG-545) baselines were measured on the windows platform; gate runs use the offscreen platform so no window appears on the owner's desktop, so those rows are 'different settings' until an offscreen baseline is recorded (the first offscreen gate run can serve as one).
-- Importing a 1,000,000-note .mgproj fails outright (MG-550); not a metric until the import succeeds.
+- Importing a 1,000,000-note .mgproj fails outright (MG-550); not a metric until the import succeeds. Follow-up 2026-12-01: the import now works within the documented project bounds (256 MiB, 12,000,000 JSON elements; `core.project_large_import`); not re-measured, so the row stays failed until the next gate run.
 - notes1m interaction commit p95 misses 100 ms (MG-545); notes1m frame p95s miss 33 ms on both paths (MG-544).
 - notes100k whole-song zoom misses 33 ms on the raster path (MG-544).
 - Archive import takes seconds to tens of seconds on every size (MG-550).

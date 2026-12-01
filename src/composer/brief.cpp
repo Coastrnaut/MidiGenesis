@@ -254,6 +254,26 @@ orch::CompositionBrief toCompositionBrief(const SongBrief& b) {
     return c;
 }
 
+orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
+    base.prompt = b.prompt;
+    if (b.genre) base.genre = *b.genre;
+    if (b.mood) base.mood = *b.mood;
+    if (b.tempo && std::isfinite(*b.tempo)) base.tempoBpm = static_cast<int>(std::lround(*b.tempo));
+    if (b.meter) {
+        base.meterNumerator = b.meter->numerator;
+        base.meterDenominator = b.meter->denominator;
+    }
+    if (b.durationSeconds && std::isfinite(*b.durationSeconds)) base.targetSeconds = static_cast<int>(std::lround(*b.durationSeconds));
+    if (!b.instruments.empty()) base.instruments = b.instruments;
+    if (!b.constraints.empty()) base.constraints = b.constraints;
+    return base;
+}
+
+orch::PlanDraft planDraftFromBrief(const SongBrief& b, orch::PlanDraft base) {
+    base.brief = toPlanBrief(b, std::move(base.brief));
+    return base;
+}
+
 Result<BriefTicket> saveForDispatch(const SongBrief& b, std::string branch, const BriefSaver& save, const BriefReader& reread) {
     if (briefIsEmpty(b)) return err("composer.brief.empty", "Describe the song or set at least one musical field first.");
     if (auto st = validateBrief(b); !st.ok()) return st.error();

@@ -1,0 +1,1 @@
+MG-508 red phase 2026-12-01: header, bridge declaration and check written, implementation absent; the core check fails to link (3 unresolved: SelectivePreview::summary, previewSelection, acceptSelection). See red-phase-build.log.

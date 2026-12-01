@@ -9,9 +9,12 @@
 #include <functional>
 #include <string>
 
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/proposal_detail.h"
 #include "midigenesis/orchestration/variant_jobs.h"
+#include "midigenesis/workspace/provider_audit.h"
 #include "session_mode_fixture.h"
 
 using namespace mg;
@@ -415,6 +418,97 @@ std::string convergence() {
 
 }  // namespace
 
+// MG-466 follow-up (MG-455 links in the provider result path): a scripted mock provider behind the persistent audit
+// layer answers each variant request with a role result (summary, a bar-linked finding, one note). Each validated
+// result stored as a candidate gets its MG-455 rationale (source result) and its audit row linked to the candidate
+// record and version, so the proposal detail shows the summary and the request. A native job records the native-engine
+// source when its result states a summary. Nothing is sent: the provider is a scripted mock.
+std::string providerTrace() {
+    World w;
+    VJ_CHECK(w.error.empty());
+    const TaskId t = w.task("bass@s02");
+    std::vector<ai::StructuredResponse> script;
+    for (int i = 0; i < 2; ++i) {
+        NotePatch p;
+        p.add = {NoteAdd{"Bass", 40 + i, 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.stopReason = ai::StopReason::EndTurn;
+        r.text = roleResultDocument("Walks the bass up into bar 5.", {Finding{"Bass", 5, "approach note on beat 3"}}, p).dump();
+        r.usage.reported = true;
+        r.usage.inputTokens = 30;
+        r.usage.outputTokens = 20;
+        script.push_back(r);
+    }
+    ai::ScriptedModelProvider mock("scripted-role", ai::claudeCapabilities(), script);
+    DirectAuditPort port(w.store);
+    PersistentAuditProvider audited(mock, port, AuditBinding{"variants-trace", "bass_specialist", "pp_0011223344556677"});
+    VariantGenerator viaProvider = [&audited](const VariantWork& work) -> Result<VariantProduct> {
+        ai::StructuredRequest req;
+        req.model = "mock-model";
+        req.maxTokens = 256;
+        req.turns = {{"user", "Vary the bass, variant " + std::to_string(work.index)}};
+        const auto resp = audited.send(req);
+        if (!resp.ok) return Result<VariantProduct>::fail(resp.failure.code, resp.failure.message);
+        auto doc = Json::parse(resp.text);
+        if (!doc.ok()) return doc.error();
+        VariantProduct out;
+        out.roleResult = doc.value();
+        out.requests = 1;
+        out.tokens = resp.usage.inputTokens + resp.usage.outputTokens;
+        out.auditSeq = audited.lastSeq();
+        return out;
+    };
+    auto spec = providerSpec(t, 2);
+    auto job = w.jobs->request(spec, TaskActor::user());
+    VJ_CHECK(job.ok());
+    auto done = w.jobs->run(job->id, viaProvider, TaskActor::user());
+    VJ_CHECK(done.ok());
+    VJ_CHECK(mock.calls() == 2);
+    int stored = 0;
+    for (const auto& row : done->rows) {
+        VJ_CHECK(row.result && row.result->outcome == VariantOutcome::Stored);
+        ++stored;
+        const std::string cand = row.result->candidate;
+        auto rat = candidateRationale(*w.song, cand);
+        VJ_CHECK(rat.ok() && rat.value().has_value());
+        VJ_CHECK(rat.value()->source == RationaleSource::Result && rat.value()->summary == "Walks the bass up into bar 5.");
+        VJ_CHECK(rat.value()->findings.size() == 1 && rat.value()->findings[0].bar == 5);
+        ProviderAuditLog log(w.store);
+        auto linked = log.forResult(cand);
+        VJ_CHECK(linked.ok() && linked.value().size() == 1 && linked.value()[0].mock);
+        auto loaded = loadCandidate(*w.song, cand);
+        VJ_CHECK(loaded.ok() && linked.value()[0].revision == loaded.value().record.candidateRevision);
+        auto detail = proposalDetail(*w.song, cand);
+        VJ_CHECK(detail.ok() && detail->rationale && detail->audit.size() == 1);
+        VJ_CHECK(detail->text().find(kRationaleHeading) != std::string::npos);
+        VJ_CHECK(detail->audit[0].find("mock") != std::string::npos);
+    }
+    VJ_CHECK(stored == 2);
+    // Every audit row is linked exactly once; nothing was sent (scripted mock rows only).
+    ProviderAuditLog log(w.store);
+    auto all = log.entries(100);
+    VJ_CHECK(all.ok() && all.value().size() == 2);
+    for (const auto& a : all.value()) VJ_CHECK(a.resultHash.has_value() && a.mock);
+
+    // The trace helper directly: a missing audit row is reported, not fatal; the rationale stays idempotent.
+    auto first = loadCandidate(*w.song, done->rows[0].result->candidate);
+    VJ_CHECK(first.ok());
+    StoredCandidate sc{first.value().record, first.value().recordHash, false};
+    IngestResult again;
+    again.outcome = IngestOutcome::Accepted;
+    again.summary = "Walks the bass up into bar 5.";
+    again.findings = {Finding{"Bass", 5, "approach note on beat 3"}};
+    auto tr = traceStoredResult(*w.song, w.ids, sc, again, RationaleSource::Result, std::int64_t{999}, ws::utcNow());
+    VJ_CHECK(tr.ok() && tr->rationale && !tr->auditLinked && !tr->notes.empty());
+    VJ_CHECK(tr->notes[0].find("ws.audit.entry") != std::string::npos);
+    again.summary = "A different story.";
+    auto other = traceStoredResult(*w.song, w.ids, sc, again, RationaleSource::Result, std::nullopt, ws::utcNow());
+    VJ_CHECK(other.ok() && !other->rationale && !other->notes.empty() && other->notes[0].find("orch.rationale.exists") != std::string::npos);
+    VJ_CHECK(candidateRationale(*w.song, sc.recordHash).value()->summary == "Walks the bass up into bar 5.");
+    return {};
+}
+
 int main() {
     struct Case {
         const char* name;
@@ -427,6 +521,7 @@ int main() {
         {"limits and cancel", limits},
         {"interrupted jobs and reload", interruptedAndReload},
         {"storage failure, time limit and assigned base", convergence},
+        {"provider result rationale and audit links", providerTrace},
     };
     for (const auto& c : cases) {
         std::string err;

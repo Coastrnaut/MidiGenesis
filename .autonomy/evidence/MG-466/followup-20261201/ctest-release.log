@@ -1,0 +1,42 @@
+53/78 Test #877: core.variant_jobs ..........................   Passed    1.07 sec
+      Start 912: core.composer_brief
+54/78 Test #878: core.run_policy ............................   Passed    1.09 sec
+      Start 916: core.composer_plan_card
+55/78 Test #885: core.composer_access .......................   Passed    0.75 sec
+      Start 922: core.variant_ranking
+56/78 Test #912: core.composer_brief ........................   Passed    0.64 sec
+57/78 Test #916: core.composer_plan_card ....................   Passed    0.31 sec
+58/78 Test #537: governance.threat_model_negative ...........   Passed   75.40 sec
+59/78 Test #922: core.variant_ranking .......................   Passed    1.70 sec
+60/78 Test #733: governance.evidence_map_negative ...........   Passed   10.40 sec
+61/78 Test #732: governance.offline_probe_negative ..........   Passed   13.11 sec
+62/78 Test #577: docs.check_negative ........................   Passed   21.81 sec
+63/78 Test #526: governance.sbom ............................   Passed   82.48 sec
+64/78 Test #576: docs.check .................................   Passed   34.01 sec
+65/78 Test #527: governance.distribution ....................   Passed   98.22 sec
+66/78 Test #546: governance.round3_migration ................   Passed  101.40 sec
+67/78 Test #528: governance.baseline_negative ...............   Passed  163.03 sec
+68/78 Test #729: governance.quality_gate ....................   Passed  135.79 sec
+69/78 Test #568: governance.final_reconcile_negative ........   Passed  218.40 sec
+70/78 Test #541: governance.round2_audit ....................   Passed  396.37 sec
+71/78 Test #730: governance.quality_gate_negative ...........   Passed  374.50 sec
+      Start 372: test_brief_panel
+72/78 Test #372: test_brief_panel ...........................   Passed    1.36 sec
+      Start 378: test_composer_accessibility
+73/78 Test #378: test_composer_accessibility ................   Passed    1.47 sec
+      Start 379: test_composer_journey
+74/78 Test #379: test_composer_journey ......................   Passed    5.17 sec
+      Start 439: test_plan_card_panel
+75/78 Test #439: test_plan_card_panel .......................   Passed    0.45 sec
+      Start 445: test_project_header
+76/78 Test #445: test_project_header ........................   Passed    2.89 sec
+      Start 525: governance.ledger_validator
+77/78 Test #525: governance.ledger_validator ................   Passed    8.79 sec
+      Start 896: core.project_large_import
+78/78 Test #896: core.project_large_import ..................   Passed   15.52 sec
+
+100% tests passed out of 78
+
+Total Test time (real) = 476.13 sec
+
+[exited with code 0]

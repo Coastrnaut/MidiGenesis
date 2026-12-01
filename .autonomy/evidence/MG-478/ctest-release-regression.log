@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 271: test_session_service
+    Start 279: test_task_assignment
+    Start 430: test_queue_controls_panel
+    Start 764: core.approval_inbox
+    Start 768: core.queue_controls
+    Start 359: test_agent_filters_panel
+    Start 767: core.agent_filters
+1/7 Test #271: test_session_service .............   Passed    0.88 sec
+2/7 Test #279: test_task_assignment .............   Passed    0.63 sec
+3/7 Test #430: test_queue_controls_panel ........   Passed    0.52 sec
+4/7 Test #764: core.approval_inbox ..............   Passed    0.44 sec
+5/7 Test #768: core.queue_controls ..............   Passed    0.47 sec
+6/7 Test #359: test_agent_filters_panel .........   Passed    0.39 sec
+7/7 Test #767: core.agent_filters ...............   Passed    0.26 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   1.28 sec

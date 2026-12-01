@@ -1,0 +1,4 @@
+# MG-574 red phase (before the guide exists), source revision 2e3b6dd1 + uncommitted MG-572..MG-574 work
+$ python -I scripts/round3_guides_check.py --feature MG-574
+round3 guide MG-574: guide missing: docs/guides/professional.md
+exit 2

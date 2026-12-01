@@ -1,0 +1,77 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+      Start 438: test_queue_controls_panel
+      Start 485: test_visualization_integration
+      Start 446: test_role_config_panel
+      Start 839: core.shell_presentation
+      Start 840: core.shell_switcher
+      Start 841: core.shell_simple
+      Start 842: core.shell_first_run
+      Start 843: core.shell_layout
+      Start 844: core.shell_transport
+      Start 845: core.shell_header
+      Start 846: core.shell_inspector
+      Start 847: core.shell_consolidation
+      Start 848: core.shell_notifications
+      Start 849: core.shell_palette
+      Start 850: core.shell_responsive
+      Start 851: core.shell_icons
+ 1/36 Test #438: test_queue_controls_panel ........   Passed    4.94 sec
+ 2/36 Test #446: test_role_config_panel ...........   Passed    4.65 sec
+ 3/36 Test #485: test_visualization_integration ...   Passed    4.81 sec
+      Start 852: core.shell_theme
+      Start 854: core.shell_view_session
+      Start 855: core.shell_aux_windows
+ 4/36 Test #839: core.shell_presentation ..........   Passed    6.08 sec
+ 5/36 Test #840: core.shell_switcher ..............   Passed    5.41 sec
+ 6/36 Test #841: core.shell_simple ................   Passed    4.91 sec
+ 7/36 Test #842: core.shell_first_run .............   Passed    4.79 sec
+ 8/36 Test #843: core.shell_layout ................   Passed    4.69 sec
+ 9/36 Test #844: core.shell_transport .............   Passed    4.61 sec
+10/36 Test #845: core.shell_header ................   Passed    4.48 sec
+11/36 Test #846: core.shell_inspector .............   Passed    4.30 sec
+12/36 Test #847: core.shell_consolidation .........   Passed    4.08 sec
+13/36 Test #848: core.shell_notifications .........   Passed    3.81 sec
+14/36 Test #849: core.shell_palette ...............   Passed    3.34 sec
+15/36 Test #850: core.shell_responsive ............   Passed    3.05 sec
+      Start 856: core.shell_integration
+16/36 Test #851: core.shell_icons .................   Passed    2.16 sec
+17/36 Test #852: core.shell_theme .................   Passed    1.83 sec
+18/36 Test #854: core.shell_view_session ..........   Passed    1.51 sec
+19/36 Test #855: core.shell_aux_windows ...........   Passed    0.28 sec
+20/36 Test #856: core.shell_integration ...........   Passed    0.14 sec
+      Start 355: test_accessibility_gate
+21/36 Test #355: test_accessibility_gate ..........   Passed    2.64 sec
+      Start 356: test_accessibility_review
+22/36 Test #356: test_accessibility_review ........   Passed    0.85 sec
+      Start 359: test_accessible_naming
+23/36 Test #359: test_accessible_naming ...........   Passed    1.96 sec
+      Start 368: test_aux_windows
+24/36 Test #368: test_aux_windows .................   Passed    2.88 sec
+      Start 376: test_context_inspector
+25/36 Test #376: test_context_inspector ...........   Passed    4.43 sec
+      Start 378: test_dock_consolidation
+26/36 Test #378: test_dock_consolidation ..........   Passed    2.97 sec
+      Start 385: test_first_run_accessibility
+27/36 Test #385: test_first_run_accessibility .....   Passed    3.44 sec
+      Start 386: test_focus_traversal
+28/36 Test #386: test_focus_traversal .............   Passed    3.82 sec
+      Start 395: test_keyboard_action_map
+29/36 Test #395: test_keyboard_action_map .........   Passed    4.31 sec
+      Start 425: test_notifications
+30/36 Test #425: test_notifications ...............   Passed    2.12 sec
+      Start 430: test_professional_mode
+31/36 Test #430: test_professional_mode ...........   Passed    8.87 sec
+      Start 443: test_responsive_layout
+32/36 Test #443: test_responsive_layout ...........   Passed    8.28 sec
+      Start 447: test_role_views_dock
+33/36 Test #447: test_role_views_dock .............   Passed    1.24 sec
+      Start 451: test_session_view_restore
+34/36 Test #451: test_session_view_restore ........   Passed    8.19 sec
+      Start 453: test_shell_parity
+35/36 Test #453: test_shell_parity ................   Passed    6.55 sec
+      Start 455: test_shortcut_help
+36/36 Test #455: test_shortcut_help ...............   Passed    1.47 sec
+
+100% tests passed out of 36
+
+Total Test time (real) =  73.40 sec

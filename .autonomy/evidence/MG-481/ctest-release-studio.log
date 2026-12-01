@@ -1,0 +1,29 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+      Start 357: test_accessible_alerts
+ 1/12 Test #357: test_accessible_alerts ...........   Passed    0.54 sec
+      Start 372: test_command_palette
+ 2/12 Test #372: test_command_palette .............   Passed    1.34 sec
+      Start 377: test_contrast_audit
+ 3/12 Test #377: test_contrast_audit ..............   Passed    0.38 sec
+      Start 380: test_dpi_scaling
+ 4/12 Test #380: test_dpi_scaling .................   Passed    2.17 sec
+      Start 431: test_project_header
+ 5/12 Test #431: test_project_header ..............   Passed    2.16 sec
+      Start 440: test_reduced_motion
+ 6/12 Test #440: test_reduced_motion ..............   Passed    1.05 sec
+      Start 460: test_studio
+ 7/12 Test #460: test_studio ......................   Passed    3.84 sec
+      Start 473: test_system_prefs
+ 8/12 Test #473: test_system_prefs ................   Passed    0.61 sec
+      Start 476: test_text_scale
+ 9/12 Test #476: test_text_scale ..................   Passed    0.78 sec
+      Start 491: test_dpi_scaling_125
+10/12 Test #491: test_dpi_scaling_125 .............   Passed    0.58 sec
+      Start 492: test_dpi_scaling_150
+11/12 Test #492: test_dpi_scaling_150 .............   Passed    0.59 sec
+      Start 493: test_dpi_scaling_200
+12/12 Test #493: test_dpi_scaling_200 .............   Passed    0.58 sec
+
+100% tests passed out of 12
+
+Total Test time (real) =  15.08 sec

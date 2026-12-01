@@ -12,6 +12,7 @@
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/collaborative_mode.h"
 #include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/run_policy.h"
 #include "session_mode_fixture.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -21,6 +22,66 @@ using namespace mg::orch;
 
 namespace {
 std::size_t events(ws::WorkspaceStore& s) { return s.read().value()->events(100000).value().size(); }
+
+bool waiting(ws::WorkspaceService& song, SessionService& sessions, const std::string& candidate) {
+    auto inbox = buildApprovalInbox(song, sessions);
+    if (!inbox.ok()) return false;
+    for (const auto& i : inbox.value().items)
+        if (i.kind == InboxItemKind::Patch && i.candidate == candidate) return true;
+    return false;
+}
+
+// MG-466 follow-up: results enter the inbox through MG-458 RunPolicyService::stage, so the run-policy version each
+// task keeps decides hold or stage (the future-only rule): a task running at a policy change keeps the guided rule and
+// its result waits in the inbox; a task started after the change is staged on the draft and does not wait.
+int policyStaging() {
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "inbox-policy", ids).take();
+    auto person = ws::DocumentBridge::attach(song).take();
+    CHECK(person.edit(mgtest::modeSong(), "seed").ok());
+    CHECK(song.createBranch("draft-1", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    SessionService sessions(store, ids, mgtest::StepClock{});
+    const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "draft-1").take();
+    GuidedMode guided(song, sessions, ids, mgtest::StepClock{});
+    CHECK(guided.decidePlan(sid, DecisionChoice::Approve, TaskActor::user(), "plan ok").ok());
+    auto start = [&](const std::string& key) {
+        return mgtest::moveTask(sessions, sid, key, TaskState::Ready, TaskActor::systemActor()).ok() &&
+               mgtest::moveTask(sessions, sid, key, TaskState::Running, TaskActor::systemActor()).ok();
+    };
+    CHECK(start("form@song"));
+    RunPolicyService policy(song, sessions, ids, mgtest::StepClock{});
+    RunPolicy collab;
+    collab.mode = ws::SessionMode::Collaborative;
+    auto change = policy.apply(sid, collab, TaskActor::user(), "more autonomy");
+    CHECK(change.ok() && change.value().version.version == 1 && change.value().version.kept.size() == 1);
+
+    ApprovalInboxActions actions(song, sessions, ids, mgtest::StepClock{});
+    const auto draftBefore = song.snapshot("draft-1").value().revision.id;
+    // The kept task (version 0, guided): held, waits in the inbox, the draft does not move.
+    auto c1 = mgtest::produceCandidate(song, sessions, sid, "form@song", "draft-1", 43);
+    CHECK(c1.ok());
+    CHECK(!waiting(song, sessions, c1.value().recordHash));
+    auto held = actions.stageResult(sid, c1.value().recordHash);
+    CHECK(held.ok() && held.value().staging.outcome == StagingOutcome::Held && held.value().waiting);
+    CHECK(held.value().policyVersion == 0);
+    CHECK(held.value().text().find("held") != std::string::npos && held.value().text().find("version 0") != std::string::npos);
+    CHECK(song.snapshot("draft-1").value().revision.id == draftBefore);
+    CHECK(waiting(song, sessions, c1.value().recordHash));
+    // A task started after the change (version 1, collaborative): staged on the draft, not waiting.
+    CHECK(start("harmony@song"));
+    auto c2 = mgtest::produceCandidate(song, sessions, sid, "harmony@song", "draft-1", 44);
+    CHECK(c2.ok());
+    auto staged = actions.stageResult(sid, c2.value().recordHash);
+    CHECK(staged.ok() && staged.value().staging.outcome == StagingOutcome::Staged && !staged.value().waiting);
+    CHECK(staged.value().policyVersion == 1 && staged.value().staging.revision.has_value());
+    CHECK(song.snapshot("draft-1").value().revision.id != draftBefore);
+    CHECK(!waiting(song, sessions, c2.value().recordHash));
+    // Staging is not a person's decision: agents' results go through it, and an unknown candidate is refused.
+    auto unknown = actions.stageResult(sid, std::string(64, 'a'));
+    CHECK(!unknown.ok());
+    return 0;
+}
 }  // namespace
 
 int main() {
@@ -178,6 +239,7 @@ int main() {
     CHECK(stageOrder(DurableSessionStage::Plan) < stageOrder(stageForTaskKind(TaskKind::Harmony)));
     CHECK(stageOrder(stageForTaskKind(TaskKind::Bass)) < stageOrder(stageForTaskKind(TaskKind::Orchestration)));
     CHECK(stageOrder(stageForTaskKind(TaskKind::Expression)) < stageOrder(stageForTaskKind(TaskKind::Review)));
+    if (policyStaging() != 0) return 1;
     std::printf("approval_inbox_check: OK\n");
     return 0;
 }

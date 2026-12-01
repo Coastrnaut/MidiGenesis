@@ -312,6 +312,39 @@ int main() {
         auto raw = ws::latestDrafts(s, "main");
         CHECK(raw.ok() && raw.value().get(kBriefDraftKey) == std::string("{\"schema\":\"something.else\"}"));
     }
+    // ---- MG-466 follow-up: the brief pre-fills the MG-452 plan draft (field by field; the brief stays the source) ----
+    {
+        const SongBrief b = full();
+        const orch::PlanBrief pb = toPlanBrief(b);
+        CHECK(pb.prompt == b.prompt);
+        CHECK(pb.genre == "ambient" && pb.mood == "warm, hopeful");
+        CHECK(pb.tempoBpm == 73);  // 72.5 rounded half away from zero
+        CHECK(pb.meterNumerator == 6 && pb.meterDenominator == 8);
+        CHECK(pb.targetSeconds == 210);
+        CHECK(pb.instruments == b.instruments && pb.constraints == b.constraints);
+        CHECK(pb.key.empty());  // the brief has no key field: the base value is kept
+        // Unset brief fields keep the base plan's values.
+        orch::PlanBrief base;
+        base.key = "D minor";
+        base.tempoBpm = 96;
+        base.meterNumerator = 3;
+        base.meterDenominator = 4;
+        base.targetSeconds = 150;
+        base.genre = "jazz";
+        SongBrief onlyPrompt;
+        onlyPrompt.prompt = "Just a sketch.";
+        const orch::PlanBrief kept = toPlanBrief(onlyPrompt, base);
+        CHECK(kept.prompt == "Just a sketch." && kept.key == "D minor" && kept.tempoBpm == 96 && kept.meterNumerator == 3 &&
+              kept.meterDenominator == 4 && kept.targetSeconds == 150 && kept.genre == "jazz");
+        // The draft keeps the base sections and kinds; the mapped draft validates and previews.
+        const orch::PlanDraft d = planDraftFromBrief(b);
+        CHECK(d.brief == pb);
+        CHECK(d.sections == orch::defaultPlanDraft().sections && d.songKinds == orch::defaultPlanDraft().songKinds);
+        CHECK(!orch::hasPlanErrors(orch::validatePlanDraft(d)));
+        CHECK(orch::previewPlan(d).valid);
+        // The mapping is pure: the brief is unchanged and maps identically again.
+        CHECK(b == full() && planDraftFromBrief(b) == d);
+    }
     std::printf("composer_brief_check: OK\n");
     return 0;
 }

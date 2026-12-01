@@ -9,6 +9,11 @@
 // archive. The composer tabs show the remaining failed provider work and the scripted spend. A JSON report records the
 // steps, the fingerprint, that providers were not constructed (scripted rows only) and that the real API check and
 // listening are owner-pending. No provider object is created and nothing is sent.
+// Follow-up 2026-12-01 (the MG-466 divergences): the saved brief pre-fills the MG-452 plan editor; the MG-451 plan card
+// opens the plan editor on the same plan ("Edit plan"); a scripted mock provider behind the persistent audit layer
+// answers an MG-457 variant request and the stored candidate gets its MG-455 rationale and its audit row linked; the
+// approval inbox takes that result in through MG-458 RunPolicyService::stage (the task's kept policy version decides:
+// guided, held, waits in the inbox). The mock audit row is labelled mock; no real request is made.
 #include <QComboBox>
 #include <QDir>
 #include <QDockWidget>
@@ -25,6 +30,7 @@
 #include <tuple>
 
 #include "../core_standalone/session_mode_fixture.h"
+#include "approval_inbox_panel.h"
 #include "brief_panel.h"
 #include "cost_token_panel.h"
 #include "document.h"
@@ -43,6 +49,15 @@
 #include "midigenesis/workspace/version_diff.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "offline_fallback_panel.h"
+#include "composer_tabs.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/plan_editing.h"
+#include "midigenesis/orchestration/proposal_detail.h"
+#include "midigenesis/orchestration/variant_jobs.h"
+#include "midigenesis/workspace/provider_audit.h"
+#include "plan_card_panel.h"
+#include "plan_editor_panel.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -99,8 +114,14 @@ std::vector<NoteKey> notesOutside(const Composition& c, const std::string& track
 }
 
 struct Journey {
-    ws::TaskId harmony, rhythm, bass;
+    ws::TaskId harmony, rhythm, bass, rhythm2;
 };
+
+// The panel inside a composer tab host (created on first show with the workspace open).
+QWidget* hostedPanel(QWidget* tab) {
+    auto* host = qobject_cast<WorkspacePanelHost*>(tab);
+    return host ? host->ensurePanel() : nullptr;
+}
 
 QJsonObject fingerprint(ws::WorkspaceService& svc, const Journey& j) {
     QJsonObject f;
@@ -125,6 +146,14 @@ QJsonObject fingerprint(ws::WorkspaceService& svc, const Journey& j) {
             f["decisions"] = dec.ok() ? int(dec.value().size()) : -1;
             auto audit = rdr.value()->providerAuditEntries(100000);
             f["auditRows"] = audit.ok() ? int(audit.value().size()) : -1;
+            int real = 0, linked = 0;
+            if (audit.ok())
+                for (const auto& a : audit.value()) {
+                    if (!a.mock) ++real;
+                    if (a.resultHash) ++linked;
+                }
+            f["realAuditRows"] = audit.ok() ? real : -1;
+            f["linkedAuditRows"] = audit.ok() ? linked : -1;
         }
     }
     QJsonArray cands;
@@ -134,6 +163,15 @@ QJsonObject fingerprint(ws::WorkspaceService& svc, const Journey& j) {
     else
         cands.append(err(list.error()));
     f["candidates"] = cands;
+    QJsonArray rhythmCands;
+    if (!j.rhythm2.str().empty()) {
+        auto rl = orch::listCandidates(svc, j.rhythm2);
+        if (rl.ok())
+            for (const auto& c : rl.value()) rhythmCands.append(qs(c.recordHash));
+        else
+            rhythmCands.append(err(rl.error()));
+    }
+    f["rhythmCandidates"] = rhythmCands;
     orch::AssignmentService a(svc.store());
     auto h = a.current(j.harmony);
     f["harmonyProfile"] = h.ok() ? qs(h.value().assignment.providerProfile) : err(h.error());
@@ -192,6 +230,42 @@ void TestComposerJourney::journey() {
         QVERIFY(ticket.has_value());
         auto stored0 = composer::loadBriefDraft(*svc, "main");
         QVERIFY(stored0.ok() && stored0.value() && *stored0.value() == brief);
+        // Follow-up (a): Plan song opened the MG-452 plan editor pre-filled from the saved brief; the brief stays the
+        // saved source and the plan is not stored until the person saves it.
+        auto* composerTabs = w->findChild<QDockWidget*>("dockComposer")->findChild<QTabWidget*>("composerTabs");
+        QCOMPARE(composerTabs->currentWidget()->property("mgTab").toString(), QStringLiteral("plan_editor"));
+        auto* editor = qobject_cast<PlanEditorPanel*>(hostedPanel(composerTabs->currentWidget()));
+        QVERIFY(editor);
+        QVERIFY(editor->currentPlanId().isEmpty());
+        QVERIFY(editor->draft().brief == composer::toPlanBrief(brief));
+        QCOMPARE(editor->draft().brief.tempoBpm, 112);
+        QVERIFY2(editor->statusText().contains("the brief"), qPrintable(editor->statusText()));
+        {
+            orch::PlanEditor plans(*svc);
+            auto listed = plans.list();
+            QVERIFY(listed.ok() && listed.value().empty());  // nothing stored
+        }
+        QVERIFY(*composer::loadBriefDraft(*svc, "main").value() == brief);
+        // Follow-up (b): the plan card's "Edit plan" opens the plan editor on the same plan.
+        auto* card = qobject_cast<PlanCardPanel*>(composerTab(*w, "plan_card"));
+        QVERIFY(card);
+        QVERIFY(card->previewFromBrief());
+        QVERIFY(card->editPlan());
+        QCOMPARE(composerTabs->currentWidget()->property("mgTab").toString(), QStringLiteral("plan_editor"));
+        const orch::PlanDraft fromCard = editor->draft();
+        QCOMPARE(int(fromCard.sections.size()), int(card->card()->sections.size()));
+        for (std::size_t i = 0; i < fromCard.sections.size(); ++i) {
+            QCOMPARE(qs(fromCard.sections[i].label), qs(card->card()->sections[i].name));
+            QCOMPARE(fromCard.sections[i].bars, card->card()->sections[i].bars);
+        }
+        QCOMPARE(orch::previewPlan(fromCard).totalBars, card->card()->totalBars);
+        QVERIFY(fromCard.brief.prompt == brief.prompt);
+        QVERIFY2(editor->statusText().contains("the plan card"), qPrintable(editor->statusText()));
+        step("plan_from_brief_and_card", QStringLiteral("plan editor pre-filled from the saved brief (tempo %1); Edit plan on the card opened %2 sections, "
+                                                        "%3 bars; nothing stored")
+                                             .arg(composer::toPlanBrief(brief).tempoBpm)
+                                             .arg(qulonglong(fromCard.sections.size()))
+                                             .arg(card->card()->totalBars));
         const std::string mainBefore = svc->snapshot("main").value().token.str();
         orch::FullSongOptions fo;
         fo.variant = orch::WorkflowVariant::Offline;
@@ -281,6 +355,90 @@ void TestComposerJourney::journey() {
         QCOMPARE(int(std::move(svc->store().read()).take()->providerAuditEntries(100000).value().size()), 0);  // nothing sent
         step("switch_provider", QStringLiteral("harmony -> %1 (consent confirmed, nothing sent); rhythm -> offline").arg(kProfileB));
 
+        qInfo("journey at: %s", "// ---- (3b) provider result trace");
+        // ---- (3b) follow-up (d) and (c): a provider result stored as a candidate, traced, taken in by the inbox ----
+        {
+            const auto head = svc->snapshot("main").value();
+            std::string bassTrack;
+            for (const auto& t : head.envelope.score.tracks)
+                if (t.role == TrackRole::Bass) bassTrack = t.name;
+            if (bassTrack.empty()) bassTrack = head.envelope.score.tracks.front().name;
+            // rhythm@s02 (verse) runs: its only prerequisite form@song succeeded.
+            for (auto to : {orch::TaskState::Ready, orch::TaskState::Running}) QVERIFY(mgtest::moveTask(sessions, sid, "rhythm@s02", to, sys).ok());
+            j.rhythm2 = mgtest::taskId(sessions, sid, "rhythm@s02");
+            const auto& tm = head.envelope.score.timeMap;
+            orch::NotePatch p;
+            p.add = {orch::NoteAdd{bassTrack, 45, tm.barToTick(5) + tm.ticksPerBar(5) / 4, tm.ticksPerBar(5) / 4, 88}};
+            ai::StructuredResponse r;
+            r.ok = true;
+            r.stopReason = ai::StopReason::EndTurn;
+            r.text = orch::roleResultDocument("Adds a pickup into bar 7.", {orch::Finding{bassTrack, 6, "pickup on the last beat"}}, p).dump();
+            r.usage.reported = true;
+            r.usage.inputTokens = 40;
+            r.usage.outputTokens = 30;
+            ai::ScriptedModelProvider mock("scripted-journey-role", ai::claudeCapabilities(), {r});
+            ws::DirectAuditPort port(svc->store());
+            ws::PersistentAuditProvider audited(mock, port, ws::AuditBinding{kBudget, "rhythm_specialist", kProfileB});
+            orch::VariantJobService variants(*svc, sessions, ids, mgtest::StepClock{});
+            orch::VariantJobSpec spec;
+            spec.task = j.rhythm2;
+            spec.count = 1;
+            spec.baseSeed = 7;
+            spec.tracks = {bassTrack};
+            spec.engine = "mock:claude";
+            spec.providerProfile = kProfileB;
+            spec.model = "scripted";
+            spec.mock = true;
+            spec.tokensPerVariant = 100;
+            spec.limits.maxRequests = 1;
+            auto job = variants.request(spec, orch::TaskActor::user());
+            QVERIFY2(job.ok(), job.ok() ? "" : job.error().message.c_str());
+            orch::VariantGenerator viaProvider = [&audited](const orch::VariantWork& work) -> Result<orch::VariantProduct> {
+                ai::StructuredRequest req;
+                req.model = "scripted";
+                req.maxTokens = 256;
+                req.turns = {{"user", "Vary the verse, variant " + std::to_string(work.index)}};
+                const auto resp = audited.send(req);
+                if (!resp.ok) return Result<orch::VariantProduct>::fail(resp.failure.code, resp.failure.message);
+                auto doc = Json::parse(resp.text);
+                if (!doc.ok()) return doc.error();
+                orch::VariantProduct out;
+                out.roleResult = doc.value();
+                out.requests = 1;
+                out.tokens = resp.usage.inputTokens + resp.usage.outputTokens;
+                out.auditSeq = audited.lastSeq();
+                return out;
+            };
+            auto done = variants.run(job->id, viaProvider, orch::TaskActor::user());
+            QVERIFY2(done.ok(), done.ok() ? "" : done.error().message.c_str());
+            QCOMPARE(mock.calls(), 1);
+            QVERIFY(done->rows.size() == 1 && done->rows[0].result);
+            QVERIFY2(done->rows[0].result->outcome == orch::VariantOutcome::Stored, done->rows[0].result->code.c_str());
+            const std::string cand = done->rows[0].result->candidate;
+            auto detail = orch::proposalDetail(*svc, cand);
+            QVERIFY2(detail.ok(), detail.ok() ? "" : detail.error().message.c_str());
+            QVERIFY(detail->rationale && detail->rationale->summary == "Adds a pickup into bar 7." &&
+                    detail->rationale->source == orch::RationaleSource::Result);
+            QCOMPARE(int(detail->audit.size()), 1);
+            QVERIFY2(QString::fromStdString(detail->audit[0]).contains("mock"), detail->audit[0].c_str());
+            // The inbox takes the result in through RunPolicyService::stage: the guided session's version 0 holds it.
+            auto* inbox = qobject_cast<ApprovalInboxPanel*>(hostedPanel(composerTab(*w, "approvals")));
+            QVERIFY(inbox);
+            QVERIFY2(inbox->stageResult(sid, qs(cand)), qPrintable(inbox->statusText()));
+            QVERIFY(inbox->lastStaging() && inbox->lastStaging()->staging.outcome == orch::StagingOutcome::Held);
+            QCOMPARE(int(inbox->lastStaging()->policyVersion), 0);
+            QVERIFY(inbox->lastStaging()->waiting);
+            QVERIFY2(inbox->statusText().contains("held for review"), qPrintable(inbox->statusText()));
+            bool listed = false;
+            for (const auto& it : inbox->items()) listed = listed || it.candidate == cand;
+            QVERIFY(listed);
+            QVERIFY(sessions.load(sid).value().task(j.rhythm2)->state == orch::TaskState::WaitingApproval);
+            QCOMPARE(qs(svc->snapshot("main").value().token.str()), qs(head.token.str()));  // nothing committed
+            step("provider_result_trace", QStringLiteral("scripted mock provider result stored as candidate %1 with its stated summary and its audit row linked; "
+                                                         "the inbox staged it through RunPolicyService::stage: held under run policy version 0 (guided), waiting")
+                                              .arg(qs(cand.substr(0, 12))));
+        }
+
         qInfo("journey at: %s", "// ---- (4) revise a region ----");
         // ---- (4) revise a region ----
         const auto base = svc->snapshot("main").value();
@@ -338,7 +496,9 @@ void TestComposerJourney::journey() {
     QCOMPARE(svc->snapshot("main").value().token.str(), mainBeforeClose);
     auto overview = orch::resumeOverview(svc->store());
     QVERIFY(overview.ok() && overview->items.empty());
-    QCOMPARE(after["auditRows"].toInt(), 0);
+    QCOMPARE(after["realAuditRows"].toInt(), 0);  // only the scripted mock row exists
+    QCOMPARE(after["auditRows"].toInt(), 1);
+    QCOMPARE(after["linkedAuditRows"].toInt(), 1);
     step("close_reopen", QStringLiteral("fingerprint identical (%1 fields); resume overview empty; 0 requests").arg(after.size()));
 
         qInfo("journey at: %s", "// ---- composer tabs");
@@ -363,6 +523,15 @@ void TestComposerJourney::journey() {
     QVERIFY(costTab->totalsText().contains("2 recorded attempts"));
     QWidget* approvals = composerTab(*w2, "approvals");
     QVERIFY(approvals && approvals->findChild<QWidget*>("approvalInboxList"));
+    {
+        // The held result still waits after reopening.
+        auto* inbox = qobject_cast<ApprovalInboxPanel*>(hostedPanel(approvals));
+        QVERIFY(inbox);
+        inbox->refresh();
+        bool waiting = false;
+        for (const auto& it : inbox->items()) waiting = waiting || (it.task && *it.task == j.rhythm2);
+        QVERIFY(waiting);
+    }
 
         qInfo("journey at: %s", "// ---- (6) export ----");
     // ---- (6) export ----
@@ -392,23 +561,32 @@ void TestComposerJourney::journey() {
     out["feature"] = "MG-466";
     out["steps"] = steps;
     out["fingerprint"] = after;
-    out["mock"] = "No provider object was constructed; provider spend rows are scripted ledger records; the full draft used the offline native engines.";
+    out["mock"] = "No real provider object was constructed: one scripted mock provider (ai::ScriptedModelProvider, isMock) answered the variant "
+                  "request behind the persistent audit layer (one audit row, labelled mock); provider spend rows are scripted ledger records; the "
+                  "full draft used the offline native engines.";
     out["network_requests"] = 0;
+    out["mock_audit_rows"] = after["auditRows"].toInt() - after["realAuditRows"].toInt();
     out["real_api"] = "owner-pending";
     out["listening"] = "owner-pending";
     out["divergences"] = QJsonArray{
-        "MG-447 brief to MG-452 plan draft mapping is not wired (the journey saves the brief through the Brief tab and drafts with the MG-375 full-song workflow)",
-        "MG-451 plan card does not open the plan editor (both are composer tabs)",
-        "MG-454 approval inbox does not use RunPolicyService::stage (the inbox constructs; the draft approval goes through the document)",
         "Composer panels are AI composer tabs, not separate View-menu commands",
-        "Provider ingestion does not yet record the MG-455 rationale or link audit rows to candidates (lead note); not exercised"};
+        "The full draft is still made by the MG-375 offline full-song workflow; the MG-452 plan editor is pre-filled and shown but not started",
+        "The future-only half of the policy rule (a task started after a change is staged on the draft) is exercised in approval_inbox_check "
+        "over a draft-branch session, not in this main-branch guided journey",
+        "Only the MG-457 variant job path records the MG-455 rationale and links the audit row; the MG-373 parallel-role path carries no audit "
+        "sequence yet"};
+    out["resolved_divergences"] = QJsonArray{
+        "MG-447 brief to MG-452 plan draft mapping: Plan song pre-fills the plan editor (step plan_from_brief_and_card)",
+        "MG-451 plan card opens the MG-452 plan editor: Edit plan (step plan_from_brief_and_card)",
+        "MG-454 approval inbox stages through MG-458 RunPolicyService::stage (step provider_result_trace)",
+        "Provider result ingestion records the MG-455 rationale and links the audit row to the candidate (step provider_result_trace)"};
     QVERIFY(QDir().mkpath(QString(MG_ARTIFACT_DIR) + "/composer-journey"));
     QFile f(QString(MG_ARTIFACT_DIR) + "/composer-journey/report.json");
     QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
     f.write(QJsonDocument(out).toJson());
     f.close();
-    QCOMPARE(steps.size(), 6);
-    qInfo("composer journey: 6/6 steps; fingerprint identical across close/reopen; 0 requests; real API and listening owner-pending");
+    QCOMPARE(steps.size(), 8);
+    qInfo("composer journey: 8/8 steps; fingerprint identical across close/reopen; 0 requests; real API and listening owner-pending");
 }
 
 QTEST_MAIN(TestComposerJourney)

@@ -1,0 +1,49 @@
+0ae22bf28f0524a20feb210df080665656177ec6
+red phase: scenario seed stubbed (returns an error)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 484: test_visualization_integration
+Could not find executable C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/Release/test_visualization_integration.exe
+Looked in the following places:
+C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/Release/test_visualization_integration.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/Release/test_visualization_integration.exe.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/Release/Release/test_visualization_integration.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/Release/Release/test_visualization_integration.exe.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/Release/test_visualization_integration.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/Release/test_visualization_integration.exe.exe
+Unable to find executable: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/Release/test_visualization_integration.exe
+1/2 Test #484: test_visualization_integration ...***Not Run   0.00 sec
+    Start 812: core.visualization_integration
+2/2 Test #812: core.visualization_integration ...***Failed  Required regular expression not found. Regex=[visualization_integration_check: OK
+]  0.04 sec
+seed failed: red phase: seed not written yet
+CHECK failed: err.empty() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\tests\core_standalone\visualization_integration_check.cpp:168)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.17 sec
+
+The following tests FAILED:
+	484 - test_visualization_integration (Not Run)
+	812 - core.visualization_integration (Failed)
+Errors while running CTest
+red phase (second run after regenerating the stale mg_gui moc output of the merge)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 484: test_visualization_integration
+    Start 812: core.visualization_integration
+1/2 Test #812: core.visualization_integration ...***Failed  Required regular expression not found. Regex=[visualization_integration_check: OK
+]  0.07 sec
+seed failed: red phase: seed not written yet
+CHECK failed: err.empty() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\tests\core_standalone\visualization_integration_check.cpp:168)
+
+2/2 Test #484: test_visualization_integration ...***Failed    0.20 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.39 sec
+
+The following tests FAILED:
+	484 - test_visualization_integration (Failed)
+	812 - core.visualization_integration (Failed)
+Errors while running CTest

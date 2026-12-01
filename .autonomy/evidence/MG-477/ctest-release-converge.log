@@ -1,0 +1,100 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 359
+    Start 359: test_agent_filters_panel
+
+359: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_agent_filters_panel.exe
+359: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/tests
+359: Environment variables: 
+359:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\bin\HostX64\x64
+359:  C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64
+359:  C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64
+359:  C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x86
+359:  C:\Program Files (x86)\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools
+359:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\tools
+359:  C:\Program Files\Microsoft Visual Studio\18\Community\Common7\ide
+359:  C:\Program Files (x86)\HTML Help Workshop
+359:  C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\amd64
+359:  C:\WINDOWS\Microsoft.NET\Framework64\v4.0.30319;C:\WINDOWS\Microsoft.NET\Framework\v4.0.30319;C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin
+359:  C:\WINDOWS\Microsoft.NET\Framework\v4.0.30319;
+359:  <user-profile>/bin
+359:  C:\Program Files\Git\mingw64\bin
+359:  C:\Program Files\Git\usr\local\bin
+359:  C:\Program Files\Git\usr\bin
+359:  C:\Program Files\Git\usr\bin
+359:  C:\Program Files\Git\mingw64\bin
+359:  C:\Program Files\Git\usr\bin
+359:  <user-profile>/bin
+359:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+359:  C:\WINDOWS\system32
+359:  C:\WINDOWS
+359:  C:\WINDOWS\System32\Wbem
+359:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+359:  C:\WINDOWS\System32\OpenSSH
+359:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+359:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+359:  C:\Program Files\Git\cmd
+359:  C:\Program Files\CMake\bin
+359:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+359:  C:\Development\ghidra_12.2_PUBLIC\support
+359:  C:\Development\craft-anything
+359:  C:\Program Files\GitHub CLI
+359:  C:\Program Files\dotnet
+359:  C:\Program Files\WSL
+359:  <user-profile>/AppData\Local\Programs\Python\Python312\Scripts
+359:  <user-profile>/AppData\Local\Programs\Python\Python312
+359:  <user-profile>/AppData\Local\Programs\Python\Launcher
+359:  <user-profile>/.cargo\bin
+359:  <user-profile>/.local\bin
+359:  <user-profile>/AppData\Local\hermes\bin
+359:  <user-profile>/AppData\Local\Microsoft\WindowsApps
+359:  <user-profile>/AppData\Local\GitHubDesktop\bin
+359:  <user-profile>/.lmstudio\bin
+359:  <user-profile>/AppData\Local\hermes\node
+359:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+359:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+359:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+359:  <user-profile>/AppData\Local\Programs\MiKTeX\miktex\bin\x64
+359:  <user-profile>/AppData\Local\Programs\Cua\cua-driver\bin
+359:  C:\AMDDesignTools\2026.1\Vivado\bin
+359:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+359:  <user-profile>/.dotnet\tools
+359:  <user-profile>/AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+359:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+359:  <user-profile>/AppData\Local\Programs\Python\Python313
+359:  <user-profile>/AppData\Local\Programs\Python\Python312
+359:  C:\Program Files\Git\mingw64\bin
+359:  C:\Program Files\GitHub CLI
+359:  C:\Program Files\Git\usr\bin\vendor_perl
+359:  C:\Program Files\Git\usr\bin\core_perl
+359:  QT_QPA_PLATFORM=offscreen
+359:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+359:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+359: Test timeout computed to be: 600
+test 767
+    Start 767: core.agent_filters
+
+767: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\agent_filters_check.exe
+767: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/tests
+767: Environment variables: 
+767:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+767: Test timeout computed to be: 300
+1/2 Test #359: test_agent_filters_panel .........   Passed    0.33 sec
+767: oracle: 310 filters, 7129 facet values checked, 0 differences
+767: timing: 512 records, 5 facets, 144 visible, 1.132 ms
+767: agent_filters_check: OK
+2/2 Test #767: core.agent_filters ...............   Passed    0.22 sec
+
+The following tests passed:
+	test_agent_filters_panel
+	core.agent_filters
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.52 sec

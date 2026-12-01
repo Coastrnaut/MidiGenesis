@@ -1,0 +1,22 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a39d553f02e31b8b8/build/windows-msvc
+    Start 441: test_shell_parity
+1/2 Test #441: test_shell_parity ................***Failed    1.85 sec
+
+    Start 447: test_studio_autosave
+2/2 Test #447: test_studio_autosave .............***Failed    3.26 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   5.20 sec
+
+The following tests FAILED:
+	441 - test_shell_parity (Failed)
+	447 - test_studio_autosave (Failed)
+ctest : Errors while running CTest
+At line:1 char:336
++ ... offscreen'; ctest --test-dir build/windows-msvc -C Release -R "test_s ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

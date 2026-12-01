@@ -1,0 +1,10 @@
+﻿    Start 780: core.workspace_legacy_import_standalone
+    Start 387: test_document_workspace
+1/4 Test #261: test_project ..............................   Passed    0.23 sec
+2/4 Test #780: core.workspace_legacy_import_standalone ...   Passed    0.19 sec
+3/4 Test #387: test_document_workspace ...................   Passed    2.37 sec
+4/4 Test #273: test_security .............................   Passed    5.00 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   5.19 sec

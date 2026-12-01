@@ -1,0 +1,97 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  budget.cpp
+  agent_filters.cpp
+  approval_inbox.cpp
+  autonomous_mode.cpp
+  cancellation.cpp
+  candidate_store.cpp
+  collaborative_mode.cpp
+  conflict_resolution.cpp
+  dependency_invalidation.cpp
+  durable_critique.cpp
+  edit_sync.cpp
+  full_song_workflow.cpp
+  guided_mode.cpp
+  inline_correction.cpp
+  next_action.cpp
+  parallel_roles.cpp
+  pause_resume.cpp
+  plan_editing.cpp
+  proposal_detail.cpp
+  provider_handoff.cpp
+  Generating Code...
+  Compiling...
+  queue_controls.cpp
+  region_instructions.cpp
+  result_ingestion.cpp
+  resume_routing.cpp
+  reviewer_dashboard.cpp
+  role_configuration.cpp
+  role_context.cpp
+  run_policy.cpp
+  session_controls.cpp
+  session_gate.cpp
+  session_service.cpp
+  task_assignment.cpp
+  variant_jobs.cpp
+  archive.cpp
+  archive_import.cpp
+  autosave.cpp
+  backup.cpp
+  backup_schedule.cpp
+  branch_switch.cpp
+  candidate_promotion.cpp
+  Generating Code...
+  Compiling...
+  checkpoint_scheduler.cpp
+  document_bridge.cpp
+  durable_tool_loop.cpp
+  health.cpp
+  history_manifest.cpp
+  history_search.cpp
+  journal_maintenance.cpp
+  legacy_import.cpp
+  library_index.cpp
+  merge_conflicts.cpp
+  plan_bridge.cpp
+  provider_audit.cpp
+  provider_budget.cpp
+  provider_pause.cpp
+  read_model.cpp
+  request_journal.cpp
+  restore.cpp
+  retry_policy.cpp
+  revision_graph.cpp
+  revision_restore.cpp
+  Generating Code...
+  Compiling...
+  selective_merge.cpp
+  service.cpp
+  shutdown.cpp
+  startup_recovery.cpp
+  storage_budget.cpp
+  store.cpp
+  transcripts.cpp
+  version_diff.cpp
+  workbench_bridge.cpp
+  writer_queue.cpp
+  accessible_arrangement.cpp
+  agent_overlay.cpp
+  template_alternative.cpp
+  timeline_compare.cpp
+  project_header.cpp
+  brief.cpp
+  plan_card.cpp
+  prompt_history.cpp
+  quickstart.cpp
+  Generating Code...
+  commands.cpp
+  templates.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  role_configuration_check.cpp
+  role_configuration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\role_configuration_check.exe
+build exit 0

@@ -1,0 +1,1 @@
+﻿MG-507 red phase 2026-12-01T13:59:32: test and header written, implementation absent; the core check fails to link (5 unresolved: resolveSelection, suggestAlternativeName, keepAsAlternative, alternativeOrigin, alternativesOfCandidate). See red-phase-build.log.

@@ -1,0 +1,51 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a8137c48468a0858c/build/windows-msvc
+      Start 512: governance.keyboard_journey
+      Start 513: governance.keyboard_journey_negative
+      Start 131: test_composer_workbench_core
+      Start 541: governance.evaluation_protocol
+      Start 542: governance.evaluation_protocol_negative
+      Start 543: governance.accessibility_review
+      Start 544: governance.accessibility_review_negative
+      Start 545: governance.accessibility_claims
+      Start 546: governance.accessibility_claims_negative
+ 1/23 Test #512: governance.keyboard_journey ................   Passed    0.21 sec
+ 2/23 Test #131: test_composer_workbench_core ...............   Passed    0.22 sec
+ 3/23 Test #543: governance.accessibility_review ............   Passed    0.18 sec
+ 4/23 Test #541: governance.evaluation_protocol .............   Passed    0.20 sec
+ 5/23 Test #546: governance.accessibility_claims_negative ...   Passed    0.30 sec
+ 6/23 Test #513: governance.keyboard_journey_negative .......   Passed    0.48 sec
+ 7/23 Test #544: governance.accessibility_review_negative ...   Passed    0.57 sec
+ 8/23 Test #545: governance.accessibility_claims ............   Passed    8.36 sec
+ 9/23 Test #542: governance.evaluation_protocol_negative ....   Passed    8.63 sec
+      Start 395: test_keyboard_journey
+10/23 Test #395: test_keyboard_journey ......................   Passed    4.04 sec
+      Start 355: test_accessibility_gate
+11/23 Test #355: test_accessibility_gate ....................   Passed    3.23 sec
+      Start 356: test_accessibility_review
+12/23 Test #356: test_accessibility_review ..................   Passed    0.47 sec
+      Start 371: test_command_palette
+13/23 Test #371: test_command_palette .......................   Passed    1.39 sec
+      Start 373: test_composer_workbench
+14/23 Test #373: test_composer_workbench ....................   Passed    2.95 sec
+      Start 377: test_dock_consolidation
+15/23 Test #377: test_dock_consolidation ....................   Passed    1.59 sec
+      Start 384: test_first_run_accessibility
+16/23 Test #384: test_first_run_accessibility ...............   Passed    3.42 sec
+      Start 385: test_focus_traversal
+17/23 Test #385: test_focus_traversal .......................   Passed    2.35 sec
+      Start 394: test_keyboard_action_map
+18/23 Test #394: test_keyboard_action_map ...................   Passed    3.59 sec
+      Start 430: test_professional_mode
+19/23 Test #430: test_professional_mode .....................   Passed    5.57 sec
+      Start 442: test_responsive_layout
+20/23 Test #442: test_responsive_layout .....................   Passed    6.19 sec
+      Start 449: test_shell_parity
+21/23 Test #449: test_shell_parity ..........................   Passed    4.53 sec
+      Start 849: test_responsive_layout_150
+22/23 Test #849: test_responsive_layout_150 .................   Passed    6.00 sec
+      Start 850: test_responsive_layout_200
+23/23 Test #850: test_responsive_layout_200 .................   Passed    5.84 sec
+
+100% tests passed out of 23
+
+Total Test time (real) =  60.94 sec

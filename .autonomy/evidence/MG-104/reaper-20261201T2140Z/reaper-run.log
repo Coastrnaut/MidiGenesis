@@ -1,0 +1,185 @@
+16:41:08.018 start %LOCALAPPDATA%\Temp\mg-owner-tools\reaper\7.86\portable\reaper.exe -nosplash -new <repo>\scripts\daw\reaper_import_check.lua (timeout 300 s)
+16:41:09.573 window 'Scanning VST plugins...' class= controls=[]
+16:41:10.862 window 'REAPER v7.86/win64 (initializing)' class=REAPERwnd controls=[Transport | status | trackview | timeline | REAPER_dock | Mixer | master | Custom1 | Main toolbar]
+16:41:11.433 window 'REAPER v7.86 - EVALUATION LICENSE' class=REAPERwnd controls=[Transport | status | trackview | timeline | REAPER_dock | Mixer | master | Custom1 | Main toolbar]
+16:41:11.669 window 'MIDI File Import' class=#32770 controls=[Expand 6 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:11.683   import dialog: 'Expand 6 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:11.685   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:11.687   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:11.714   import dialog: OK pressed
+16:41:11.936 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:11.940   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:11.942   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:11.947   import dialog: OK pressed
+16:41:11.975 window '[unsaved project] - REAPER v7.86 - EVALUATION LICENSE' class=REAPERwnd controls=[Transport | status | trackview | timeline | REAPER_dock | Mixer | master | Custom1 | Main toolbar | REAPER_dock | Custom1 | REAPER_dock]
+16:41:12.191 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:12.193   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:12.195   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:12.203   import dialog: OK pressed
+16:41:12.422 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:12.426   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:12.428   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:12.432   import dialog: OK pressed
+16:41:12.644 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:12.651   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:12.655   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:12.667   import dialog: OK pressed
+16:41:12.882 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:12.886   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:12.886   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:12.892   import dialog: OK pressed
+16:41:13.104 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:13.108   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:13.110   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:13.114   import dialog: OK pressed
+16:41:13.326 window 'MIDI File Import' class=#32770 controls=[Expand 7 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 6 MIDI markers/cues as project markers | OK | Cancel]
+16:41:13.330   import dialog: 'Expand 7 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:13.343   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:13.345   import dialog: 'Import 6 MIDI markers/cues as project markers' was 1, set 1
+16:41:13.349   import dialog: OK pressed
+16:41:13.775 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 6 MIDI markers/cues as project markers | OK | Cancel]
+16:41:13.797   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:13.799   import dialog: 'Import 6 MIDI markers/cues as project markers' was 1, set 1
+16:41:13.805   import dialog: OK pressed
+16:41:14.022 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 6 MIDI markers/cues as project markers | OK | Cancel]
+16:41:14.024   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:14.026   import dialog: 'Import 6 MIDI markers/cues as project markers' was 1, set 1
+16:41:14.032   import dialog: OK pressed
+16:41:14.293 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 6 MIDI markers/cues as project markers | OK | Cancel]
+16:41:14.345   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:14.347   import dialog: 'Import 6 MIDI markers/cues as project markers' was 1, set 1
+16:41:14.353   import dialog: OK pressed
+16:41:14.560 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 6 MIDI markers/cues as project markers | OK | Cancel]
+16:41:14.562   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:14.564   import dialog: 'Import 6 MIDI markers/cues as project markers' was 1, set 1
+16:41:14.570   import dialog: OK pressed
+16:41:14.782 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 6 MIDI markers/cues as project markers | OK | Cancel]
+16:41:14.784   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:14.786   import dialog: 'Import 6 MIDI markers/cues as project markers' was 1, set 1
+16:41:14.792   import dialog: OK pressed
+16:41:15.022 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 6 MIDI markers/cues as project markers | OK | Cancel]
+16:41:15.025   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:15.025   import dialog: 'Import 6 MIDI markers/cues as project markers' was 1, set 1
+16:41:15.031   import dialog: OK pressed
+16:41:15.241 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 6 MIDI markers/cues as project markers | OK | Cancel]
+16:41:15.243   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:15.246   import dialog: 'Import 6 MIDI markers/cues as project markers' was 1, set 1
+16:41:15.250   import dialog: OK pressed
+16:41:15.531 window 'MIDI File Import' class=#32770 controls=[Expand 4 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 3 MIDI markers/cues as project markers | OK | Cancel]
+16:41:15.539   import dialog: 'Expand 4 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:15.541   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:15.542   import dialog: 'Import 3 MIDI markers/cues as project markers' was 1, set 1
+16:41:15.546   import dialog: OK pressed
+16:41:15.798 window 'MIDI File Import' class=#32770 controls=[Expand 4 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 5 MIDI markers/cues as project markers | OK | Cancel]
+16:41:15.829   import dialog: 'Expand 4 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:15.837   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:15.839   import dialog: 'Import 5 MIDI markers/cues as project markers' was 1, set 1
+16:41:15.845   import dialog: OK pressed
+16:41:16.048 window 'MIDI File Import' class=#32770 controls=[Expand 4 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:16.070   import dialog: 'Expand 4 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:16.072   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:16.074   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:16.080   import dialog: OK pressed
+16:41:16.286 window 'MIDI File Import' class=#32770 controls=[Expand 4 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:16.288   import dialog: 'Expand 4 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:16.290   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:16.294   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:16.298   import dialog: OK pressed
+16:41:16.509 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:16.511   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:16.511   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:16.517   import dialog: OK pressed
+16:41:16.728 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:16.730   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:16.732   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:16.742   import dialog: OK pressed
+16:41:17.000 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:17.013   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:17.016   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:17.020   import dialog: OK pressed
+16:41:17.235 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:17.237   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:17.245   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:17.251   import dialog: OK pressed
+16:41:17.472 window 'MIDI File Import' class=#32770 controls=[Expand 6 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:17.474   import dialog: 'Expand 6 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:17.478   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:17.479   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:17.485   import dialog: OK pressed
+16:41:17.745 window 'MIDI File Import' class=#32770 controls=[Expand 6 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:17.804   import dialog: 'Expand 6 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:17.806   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:17.808   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:17.816   import dialog: OK pressed
+16:41:18.028 window 'MIDI File Import' class=#32770 controls=[Expand 6 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:18.030   import dialog: 'Expand 6 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:18.032   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:18.032   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:18.038   import dialog: OK pressed
+16:41:18.248 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:18.250   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:18.252   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:18.258   import dialog: OK pressed
+16:41:18.470 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:18.472   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:18.474   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:18.480   import dialog: OK pressed
+16:41:18.692 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:18.694   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:18.698   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:18.702   import dialog: OK pressed
+16:41:18.913 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:18.917   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:18.919   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:18.923   import dialog: OK pressed
+16:41:19.137 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:19.139   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:19.141   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:19.145   import dialog: OK pressed
+16:41:19.417 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:19.850   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:19.852   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:19.870   import dialog: OK pressed
+16:41:20.085 window 'MIDI File Import' class=#32770 controls=[Expand 6 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:20.089   import dialog: 'Expand 6 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:20.091   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:20.091   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:20.097   import dialog: OK pressed
+16:41:20.354 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:20.356   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:20.358   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:20.362   import dialog: OK pressed
+16:41:20.576 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:20.578   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:20.580   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:20.586   import dialog: OK pressed
+16:41:20.798 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:20.828   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:20.829   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:20.833   import dialog: OK pressed
+16:41:21.052 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:21.054   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:21.056   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:21.060   import dialog: OK pressed
+16:41:21.272 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:21.274   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:21.276   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:21.282   import dialog: OK pressed
+16:41:21.573 window 'MIDI File Import' class=#32770 controls=[Expand MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:21.668   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:21.670   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:21.674   import dialog: OK pressed
+16:41:21.890 window 'MIDI File Import' class=#32770 controls=[Expand 6 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 4 MIDI markers/cues as project markers | OK | Cancel]
+16:41:21.892   import dialog: 'Expand 6 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:21.894   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:21.896   import dialog: 'Import 4 MIDI markers/cues as project markers' was 1, set 1
+16:41:21.900   import dialog: OK pressed
+16:41:22.111 window 'MIDI File Import' class=#32770 controls=[Expand 7 MIDI tracks to new REAPER tracks | Import MIDI tempo map to project tempo map at 1.1.00 | Import 6 MIDI markers/cues as project markers | OK | Cancel]
+16:41:22.115   import dialog: 'Expand 7 MIDI tracks to new REAPER tracks' was 1, set 1
+16:41:22.117   import dialog: 'Import MIDI tempo map to project tempo map at 1.1.00' was 1, set 1
+16:41:22.119   import dialog: 'Import 6 MIDI markers/cues as project markers' was 1, set 1
+16:41:22.123   import dialog: OK pressed
+16:41:22.558 outcome done after 14.3 s
+16:41:22.716 reaper terminated (nothing saved)
+16:41:22.904 script: done 41
+16:41:22.961 script: 

@@ -136,7 +136,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
     r.fileName = fileNameOf(path);
     switch (format) {
         case LegacyFormat::Project: {
-            auto text = readText(path);
+            auto text = readText(path, kMaxProjectFileBytes);
             if (!text.ok()) return readFail<LegacyRead>(text.error());
             r.sourceSha256 = sha256Hex(text.value());
             auto score = loadProject(path);  // the legacy loader is the oracle
@@ -146,7 +146,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             const auto nl = s.find('\n');
             std::string body = nl == std::string::npos ? std::string() : s.substr(nl + 1);
             if (!body.empty() && body.back() == '\n') body.pop_back();
-            auto original = Json::parse(body);
+            auto original = Json::parse(body, projectJsonLimits());  // the loader's bounds (MG-551 follow-up)
             if (original.ok())
                 for (const auto& p : droppedJsonPaths(original.value(), toJson(score.value())))
                     r.dropped.push_back({p, "field not read by the v1 score model; not imported"});

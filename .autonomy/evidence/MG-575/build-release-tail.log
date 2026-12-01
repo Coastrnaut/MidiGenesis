@@ -1,0 +1,7 @@
+﻿revision: a50be5ccf1134ecab41416607a4c07f9b0045c77
+command: cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 6 (exit 0; 0 compiler or linker errors)
+  workspace_session_record_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a001bf0f7113522e1\build\windows-msvc\Release\workspace_session_record_core_check.exe
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_payload_inspector_dialog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a001bf0f7113522e1\build\windows-msvc\Release\test_payload_inspector_dialog.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a001bf0f7113522e1/CMakeLists.txt

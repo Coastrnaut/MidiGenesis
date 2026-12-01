@@ -583,6 +583,51 @@ Result<StagedChange> WorkspaceService::stage(const ChangeRequest& request, const
 Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, const Actor& caller) {
     using R = Result<CommitResult>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto c = writeCommit(w, request, caller);
+    if (!c.ok()) return c.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return c;
+}
+
+// MG-342 amendment (owner decision 2026-12-01, "Separate undo steps"): ordered versions in one transaction.
+Result<std::vector<CommitResult>> WorkspaceService::commitSequence(std::vector<ChangeRequest> requests, const Actor& caller) {
+    using R = Result<std::vector<CommitResult>>;
+    if (requests.empty()) return R::fail("ws.service.sequence", "no change to store");
+    for (const auto& r : requests)
+        if (r.branch != requests.front().branch) return R::fail("ws.service.sequence", "a change sequence names one branch");
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    std::vector<CommitResult> out;
+    out.reserve(requests.size());
+    std::string base = requests.front().baseToken;
+    for (auto& req : requests) {
+        req.baseToken = base;
+        auto c = writeCommit(w, req, caller);
+        if (!c.ok()) {
+            if (c.error().code == "ws.service.noop") continue;  // equal to the version before it: no version of its own
+            return c.error();                                    // nothing visible: the transaction rolls back
+        }
+        base = c->token.str();
+        out.push_back(std::move(c).take());
+    }
+    if (out.empty()) return R::fail("ws.service.noop", "the change does not alter the version");
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return out;
+}
+
+Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller) {
+    using R = Result<CommitResult>;
     auto revId = ids_->next<IdKind::Revision>();
     auto evtId = ids_->next<IdKind::Event>();
     if (!revId.ok()) return revId.error();
@@ -593,12 +638,6 @@ Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, cons
         if (!d.ok()) return d.error();
         decId = d.value();
     }
-    auto tx = store_->write();
-    if (!tx.ok()) {
-        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
-        return tx.error();
-    }
-    auto& w = *tx.value();
     // Compare-and-commit: the head is re-read inside the single write transaction.
     auto p = prepare(w, request, caller);
     if (!p.ok()) return p.error();
@@ -674,7 +713,6 @@ Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, cons
     }
     EventRecord ev{evtId.value(), "revision.committed", r.id.str(), std::move(payload), t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
-    if (auto s = w.commit(); !s.ok()) return s.error();
     return CommitResult{r.id, r.sequence, tokenOf(r), ev.id, decId};
 }
 

@@ -1,0 +1,20 @@
+6f828310a94f45f054cc7bf0a8cb440ed17bd910
+red phase: stub implementations
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 438: test_reviewer_dashboard_panel
+    Start 784: core.reviewer_dashboard
+1/2 Test #438: test_reviewer_dashboard_panel ....***Failed    0.22 sec
+
+2/2 Test #784: core.reviewer_dashboard ..........***Failed  Required regular expression not found. Regex=[reviewer_dashboard_check: OK
+]  0.14 sec
+CHECK failed: d.ok() && d.value().unresolvedCount() == 0 && !d.value().criticError.empty() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\tests\core_standalone\reviewer_dashboard_check.cpp:65)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.50 sec
+
+The following tests FAILED:
+	438 - test_reviewer_dashboard_panel (Failed)
+	784 - core.reviewer_dashboard (Failed)
+Errors while running CTest

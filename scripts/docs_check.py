@@ -3,13 +3,14 @@
 
 Driven by the built product tools, so it can be rerun after every merge:
 
-  python -I scripts/docs_check.py --midigenesis EXE [--mcp EXE] [--metric-tool EXE] [--root DIR]
+  python -I scripts/docs_check.py --midigenesis EXE [--mcp EXE] [--metric-tool EXE] [--ws EXE] [--root DIR]
                                   [--only examples,counts,generated,models,links,samples] [--write-samples]
 
 Sections
   examples   every fenced block tagged `mg-verify` is run command by command in a fresh scratch directory
              (copies of examples/ and docs/samples/ available as `examples/` and `samples/`); `$ ` lines are
-             commands (product tools only, no shell), following lines are expected output matched in order,
+             commands (product tools only, no shell: midigenesis, midigenesis_mcp and, with --ws, the song
+             workspace command line midigenesis_ws), following lines are expected output matched in order,
              `...` matches any text, `[exit N]` sets the expected exit code, `# ` lines are comments.
   counts     `<!--count:KIND-->N` markers equal the product's own counts.
   generated  docs/mgl/model-reference.md, coverage-matrix.md, mgl-1.schema.json equal `midigenesis mgl ...` output.
@@ -148,7 +149,8 @@ class Checker:
         return re.compile(".*".join(re.escape(part) for part in expected.split("...")))
 
     def check_examples(self):
-        tool_names = {"midigenesis": self.tools.get("midigenesis"), "midigenesis_mcp": self.tools.get("mcp")}
+        tool_names = {"midigenesis": self.tools.get("midigenesis"), "midigenesis_mcp": self.tools.get("mcp"),
+                      "midigenesis_ws": self.tools.get("ws")}
         for doc in self.docs():
             rel = self.rel(doc)
             for block in self.blocks(self.read(doc)):
@@ -443,13 +445,14 @@ def main() -> int:
     ap.add_argument("--midigenesis", required=True)
     ap.add_argument("--mcp")
     ap.add_argument("--metric-tool")
+    ap.add_argument("--ws")
     ap.add_argument("--root")
     ap.add_argument("--only")
     ap.add_argument("--write-samples", action="store_true")
     a = ap.parse_args()
     root = Path(a.root).resolve() if a.root else REPO
     tools = {}
-    for key, val in (("midigenesis", a.midigenesis), ("mcp", a.mcp), ("metric_tool", a.metric_tool)):
+    for key, val in (("midigenesis", a.midigenesis), ("mcp", a.mcp), ("metric_tool", a.metric_tool), ("ws", a.ws)):
         if val is None:
             continue
         p = Path(val).resolve()

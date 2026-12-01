@@ -84,7 +84,6 @@ MainWindow::Options opts(const QTemporaryDir& d, const QString& shell, const QSt
     o.audioDevice = false;
     o.shell = shell;  // empty = classic
     o.workspaceDir = workspace;
-    o.autosaveDebounceMs = 0;  // each completed gesture is stored (and undone) on its own
     o.credentialStore = std::make_shared<MemoryStore>();
     o.credentialTarget = "MidiGenesis/test-mg406-memory";
     return o;

@@ -1,0 +1,15 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  candidate_export.cpp
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\src\orchestration\candidate_export.cpp(163,39): error C2100: you cannot dereference an operand of type 'mg::Result<std::optional<mg::orch::AlternativeOrigin>>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\src\mg_core.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\src\orchestration\candidate_export.cpp(163,49): error C2039: 'candidate': is not a member of 'mg::Result<std::optional<mg::orch::AlternativeOrigin>>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\src\mg_core.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\include\midigenesis\core\result.h(17,7):
+      see declaration of 'mg::Result<std::optional<mg::orch::AlternativeOrigin>>'
+  
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\src\orchestration\candidate_export.cpp(164,44): error C2100: you cannot dereference an operand of type 'mg::Result<std::optional<mg::orch::AlternativeOrigin>>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\src\mg_core.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\src\orchestration\candidate_export.cpp(164,54): error C2039: 'candidateHash': is not a member of 'mg::Result<std::optional<mg::orch::AlternativeOrigin>>' [C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\build\windows-msvc\src\mg_core.vcxproj]
+      C:\GIT\MidiGenesis\.claude\worktrees\agent-ac3a196cae6b5c601\include\midigenesis\core\result.h(17,7):
+      see declaration of 'mg::Result<std::optional<mg::orch::AlternativeOrigin>>'
+  

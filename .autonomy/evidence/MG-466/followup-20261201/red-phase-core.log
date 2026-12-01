@@ -1,0 +1,43 @@
+﻿MG-466 follow-up (2026-12-01): composer integration divergences - red phase
+The new core checks were written first, then compiled (MSBuild, Release, BuildProjectReferences=false, windows-msvc-core)
+against the pre-change public headers (git HEAD 04673b17): every new API they use is missing, so they cannot pass.
+  a) composer_brief_check: SongBrief -> MG-452 PlanBrief/PlanDraft mapping (toPlanBrief, planDraftFromBrief)
+  b) composer_plan_card_check: plan card -> plan editor draft (planDraftFromCard)
+  c) approval_inbox_check: inbox intake through MG-458 RunPolicyService::stage (ApprovalInboxActions::stageResult)
+  d) variant_jobs_check: rationale + audit link in the provider result path (VariantProduct::auditSeq, traceStoredResult)
+Paths are worktree paths of the agent build.
+
+=== composer_brief_check
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_brief_check.cpp(318,21): error C2039: 'PlanBrief': is not a member of 'mg::orch' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_brief_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_brief_check.cpp(318,9): error C4430: missing type specifier - int assumed. Note: C++ does not support default-int [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_brief_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_brief_check.cpp(318,31): error C2146: syntax error: missing ';' before identifier 'pb' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_brief_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_brief_check.cpp(318,31): error C2065: 'pb': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_brief_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_brief_check.cpp(318,36): error C3861: 'toPlanBrief': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_brief_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_brief_check.cpp(319,9): error C2065: 'pb': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_brief_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_brief_check.cpp(320,9): error C2065: 'pb': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_brief_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_brief_check.cpp(321,9): error C2065: 'pb': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_brief_check.vcxproj]
+exit -1
+=== composer_plan_card_check
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_plan_card_check.cpp(239,21): error C2039: 'PlanDraft': is not a member of 'mg::orch' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_plan_card_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_plan_card_check.cpp(239,9): error C4430: missing type specifier - int assumed. Note: C++ does not support default-int [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_plan_card_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_plan_card_check.cpp(239,31): error C2146: syntax error: missing ';' before identifier 'd' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_plan_card_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_plan_card_check.cpp(239,31): error C2065: 'd': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_plan_card_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_plan_card_check.cpp(239,35): error C3861: 'planDraftFromCard': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_plan_card_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_plan_card_check.cpp(240,9): error C2065: 'd': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_plan_card_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_plan_card_check.cpp(241,9): error C2065: 'd': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_plan_card_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\composer_plan_card_check.cpp(244,45): error C2065: 'd': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\composer_plan_card_check.vcxproj]
+exit -1
+=== approval_inbox_check
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\approval_inbox_check.cpp(65,25): error C2039: 'stageResult': is not a member of 'mg::orch::ApprovalInboxActions' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\approval_inbox_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\approval_inbox_check.cpp(66,5): error C3536: 'held': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\approval_inbox_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\approval_inbox_check.cpp(75,27): error C2039: 'stageResult': is not a member of 'mg::orch::ApprovalInboxActions' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\approval_inbox_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\approval_inbox_check.cpp(76,5): error C3536: 'staged': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\approval_inbox_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\approval_inbox_check.cpp(81,28): error C2039: 'stageResult': is not a member of 'mg::orch::ApprovalInboxActions' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\approval_inbox_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\approval_inbox_check.cpp(82,5): error C3536: 'unknown': cannot be used before it is initialized [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\approval_inbox_check.vcxproj]
+exit 1
+=== variant_jobs_check
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\variant_jobs_check.cpp(459,13): error C2039: 'auditSeq': is not a member of 'mg::orch::VariantProduct' [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\variant_jobs_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\variant_jobs_check.cpp(502,15): error C3861: 'traceStoredResult': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\variant_jobs_check.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\tests\core_standalone\variant_jobs_check.cpp(506,18): error C3861: 'traceStoredResult': identifier not found [C:\GIT\MidiGenesis\.claude\worktrees\agent-a26a21c992405b57a\build\windows-msvc-core\tests\variant_jobs_check.vcxproj]
+exit 1
+
