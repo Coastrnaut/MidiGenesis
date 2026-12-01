@@ -1532,6 +1532,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/shell.cmake")
 # Round 3 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
 include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
 
+# Round 3 AI composer workspace controls (MG-462..MG-466): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/composer_controls.cmake")
+
 # Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
 # size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults
 # (100 %, animations on) so results do not depend on the machine that runs them; tests that need system following

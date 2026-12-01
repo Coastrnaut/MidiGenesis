@@ -5272,6 +5272,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.
 - Informs: MG-496
 
+**S830** People + AI Research (PAIR), Google (undated (living guidebook)). *People + AI Guidebook: Errors + Graceful Failure*. pair.withgoogle.com. No DOI; <https://pair.withgoogle.com/chapter/errors-failing/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-462 research))
+
+- Claim (Provide paths forward from failure; Return control to the user; Categorize user-perceived errors): When an AI system fails, provide paths forward; often the easiest is to return control to the person, with the situational awareness, next steps and instructions needed for the handoff; error messages should explain the specific limitation while inviting the person to continue.
+- Method: Practitioner design guidance from an industry research group (no empirical study reported in the chapter).
+- Limitations / opposing findings: Guidance, not evidence; written for consumer AI products, not music software; no publication date on the page.
+- Provenance / licence: Paraphrased; nothing copied (page licensed CC BY-NC-SA 4.0).
+- Design hypothesis: After a provider failure the composer offers one explicit path forward (continue offline with native algorithms) naming what failed and what the choice does and does not do; control returns to the person instead of an automatic fallback.
+- Alternatives: Automatic offline fallback (rejected: silent, the person may not notice the model is gone); offering another remote provider here (rejected: needs fresh consent, MG-494/MG-461).
+- Test: tests/core_standalone/offline_fallback_check.cpp (labels, consequence text, person-only choice); tests/gui/test_offline_fallback_panel.cpp (details and status text).
+- Decision: MG-462: offline fallback offers with a fixed label, failure and consequence text; the choice is the person's only.
+- Informs: MG-462
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5319,6 +5331,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-373 | S743 |
 | MG-374 | S744 |
 | MG-375 | S745 |
+| MG-462 | S830 (reused: S310, S396) |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |
