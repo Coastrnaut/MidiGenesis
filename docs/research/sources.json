@@ -8423,6 +8423,56 @@
       "informs": [
         "MG-426"
       ]
+    },
+    {
+      "id": "S662",
+      "category": "api-spec",
+      "title": "Qt Namespace (Qt 6): Qt::BrushStyle enum",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6 documentation, current)",
+      "venue": "Qt 6 reference documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qt.html#BrushStyle-enum",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-427 research); the BrushStyle enum section was read.",
+      "claim": "QPainter fills shapes with brush patterns beyond solid colour: dense dot patterns of decreasing density, horizontal, vertical and crossing lines, backward and forward diagonal lines and crossing diagonals, gradients and textures.",
+      "locator": "Qt namespace, enum Qt::BrushStyle",
+      "method": "Toolkit API reference.",
+      "limitations": "Describes the available patterns, not their legibility at small sizes or for users with low vision; legibility is not evaluated here.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Distinct fill patterns (diagonal, cross-hatch, dots) plus outline styles let the overlay distinguish added, removed and changed notes without relying on colour.",
+      "alternatives": "Colour-only overlay (fails the non-colour rule); text-only badges (lost when notes are small).",
+      "test": "core.pianoroll_proposal (pattern and outline per change kind); test_layered_roll_proposal (real raster paint)",
+      "decision": "MG-427: added = diagonal hatch + thick outline + '+', removed = cross-hatch + dashed outline + 'x', changed = dashed outline at the old place and dots + thick outline at the new place + '~', all in the track colour.",
+      "informs": [
+        "MG-427"
+      ]
+    },
+    {
+      "id": "S663",
+      "category": "hci",
+      "title": "Track changes in Word",
+      "authors": "Microsoft",
+      "year": "living document (no update date shown)",
+      "venue": "Microsoft Support (Office)",
+      "doi": "none",
+      "url": "https://support.microsoft.com/en-us/office/track-changes-in-word-197ba630-0f5f-4a8e-9a77-3712475e806a",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-427 research).",
+      "claim": "Tracked changes mark insertions with underlining and deletions with strikethrough (colour distinguishes authors), offer views with full markup, simple markup, no markup and the original, and let the reviewer step through and accept or reject each change or all of them.",
+      "locator": "Page 'Track changes in Word' (markup views; accept or reject changes)",
+      "method": "Vendor product documentation (behaviour description) from a text domain, used as an analogy.",
+      "limitations": "Word processing, not music editing; no usability evidence; the analogy covers marking and review, not musical semantics.",
+      "provenance_license": "Cited and paraphrased only; no text or UI assets copied.",
+      "design_hypothesis": "Marking additions and removals with distinct non-colour decorations over the unchanged original, plus a step-through list of changes, lets musicians review a proposal before accepting it.",
+      "alternatives": "Side-by-side before/after only (comparison phase MG-497..); showing only the candidate (hides what is removed).",
+      "test": "core.pianoroll_proposal (textual diff fixture, order); test_layered_roll_proposal (accessible summary and lines, stale removal)",
+      "decision": "MG-427: the overlay shows changes over the current song read-only with a textual change list; accept/reject stays with the approval path.",
+      "informs": [
+        "MG-427"
+      ]
     }
   ],
   "feature_map": {
@@ -10222,6 +10272,12 @@
       "sources": [
         "S660",
         "S661"
+      ]
+    },
+    "MG-427": {
+      "sources": [
+        "S662",
+        "S663"
       ]
     }
   },

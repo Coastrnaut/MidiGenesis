@@ -180,7 +180,8 @@ int diffOracle() {
         // Fingerprints of the scenes the roll would show.
         CHECK(d.baseFingerprint == sceneFingerprint(Scene::build(base).value(), &base.timeMap));
         CHECK(d.candidateFingerprint == sceneFingerprint(Scene::build(cand).value(), &cand.timeMap));
-        CHECK((d.baseFingerprint == d.candidateFingerprint) == (toJson(base).dump() == toJson(cand).dump()) || !d.empty());
+        if (d.empty()) CHECK(d.baseFingerprint == d.candidateFingerprint);  // same notes, tracks, locks and meter
+        else CHECK(d.baseFingerprint != d.candidateFingerprint);
         totalChanges += d.entries.size();
     }
     CHECK(totalChanges > 2000);
@@ -225,6 +226,7 @@ int fingerprints() {
             n.duration = 10;
             c.tracks[0].notes.push_back(n);
         }
+        c.tracks[0].locked = false;  // a note lock under a track lock is invisible in the scene (locked = note || track)
         const std::uint64_t f0 = sceneFingerprint(Scene::build(c).value(), &c.timeMap);
         Composition same = c;  // identical rebuild
         CHECK(sceneFingerprint(Scene::build(same).value(), &same.timeMap) == f0);
@@ -291,7 +293,7 @@ Composition fixtureCandidate() {
     lead.notes[0].pitch = 64;      // 10: D4 -> E4
     lead.notes[1].start = 2400;    // 11: bar 1 beat 2 -> bar 2 beat 2, length unchanged
     lead.notes.erase(lead.notes.begin() + 2);  // 12 removed (locked)
-    lead.notes[1].velocity = 70;   // 13: velocity only
+    lead.notes[2].velocity = 70;   // 13: velocity only (index 2 after the erase: 10, 11, 13)
     Note added;
     added.id = 30;
     added.start = 3840;

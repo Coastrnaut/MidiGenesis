@@ -256,6 +256,8 @@ them to be non-empty.
 | S619 | Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2) | official page | 2026-11-30 | MG-425 |
 | S660 | General MIDI Level 1 (GM1) specification page | official page | 2026-12-01 | MG-426 |
 | S661 | MIDI Chapter Three: Non-code MIDI Extensions (General MIDI) | official page | 2026-12-01 | MG-426 |
+| S662 | Qt Namespace (Qt 6): Qt::BrushStyle enum | official page | 2026-12-01 | MG-427 |
+| S663 | Track changes in Word | official page | 2026-12-01 | MG-427 |
 
 ## URL equivalences
 
