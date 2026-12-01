@@ -109,13 +109,21 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `generators.export` | Generators panel: Export MIDI... | panel:dockGenerators | Alt+X | Alt+X |
 | `generators.reset` | Generators panel: Reset parameters | panel:dockGenerators | Alt+R | Alt+R |
 | `generators.find` | Generators panel: Find strategy | panel:dockGenerators | Ctrl+F | Ctrl+F |
-| `candidateDecisions.keep` | Candidate decisions: Keep as alternative | window:candidateDecisionsWindow | Alt+K | Alt+K |
-| `candidateDecisions.preview` | Candidate decisions: Preview part | window:candidateDecisionsWindow | Alt+P | Alt+P |
-| `candidateDecisions.accept` | Candidate decisions: Accept part | window:candidateDecisionsWindow | Alt+A | Alt+A |
-| `candidateDecisions.reject` | Candidate decisions: Reject | window:candidateDecisionsWindow | Alt+J | Alt+J |
-| `candidateDecisions.restore` | Candidate decisions: Restore | window:candidateDecisionsWindow | Alt+R | Alt+R |
-| `candidateDecisions.export` | Candidate decisions: Export | window:candidateDecisionsWindow | Alt+X | Alt+X |
-| `candidateDecisions.refresh` | Candidate decisions: Refresh | window:candidateDecisionsWindow | Alt+U | Alt+U |
+
+## Candidate decisions window (MG-507..510)
+
+Keys of the Candidate decisions window (Edit > Candidate decisions...). They act only inside that window and are not
+main-window shortcuts.
+
+| Key | Command | Window |
+| --- | --- | --- |
+| Alt+K | Candidate decisions: Keep as alternative | Candidate decisions |
+| Alt+P | Candidate decisions: Preview part | Candidate decisions |
+| Alt+A | Candidate decisions: Accept part | Candidate decisions |
+| Alt+J | Candidate decisions: Reject | Candidate decisions |
+| Alt+R | Candidate decisions: Restore | Candidate decisions |
+| Alt+X | Candidate decisions: Export | Candidate decisions |
+| Alt+U | Candidate decisions: Refresh | Candidate decisions |
 
 ## Focus regions
 
