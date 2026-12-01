@@ -267,6 +267,13 @@ target_link_libraries(workspace_budget_link_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_budget_link_core_check)
 add_test(NAME core.workspace_budget_link_standalone COMMAND workspace_budget_link_core_check)
 set_tests_properties(core.workspace_budget_link_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_budget_link_check: OK")
+# MG-494: Qt-free resume/retry routing check (durable tool-loop crash matrix, one charge across journal and ledger with
+# an adopted reservation, budget renewal, resume overview and provider switch). Every preset.
+add_executable(resume_routing_core_check core_standalone/resume_routing_check.cpp)
+target_link_libraries(resume_routing_core_check PRIVATE mg_core)
+mg_apply_flags(resume_routing_core_check)
+add_test(NAME core.resume_routing_standalone COMMAND resume_routing_core_check)
+set_tests_properties(core.resume_routing_standalone PROPERTIES PASS_REGULAR_EXPRESSION "resume_routing_check: OK")
 # MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
 add_executable(transport_core_check core_standalone/transport_check.cpp)
 target_link_libraries(transport_core_check PRIVATE mg_core)

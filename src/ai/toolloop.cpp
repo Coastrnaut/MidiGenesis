@@ -70,7 +70,29 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     out.transcript = req.turns;
     for (int iteration = 1; iteration <= maxIterations; ++iteration) {
         out.iterations = iteration;
-        StructuredResponse r = provider.send(req);
+        // MG-494: a saved answer replaces the call; otherwise the journal records the dispatch before sending and the
+        // answer before any tool runs.
+        std::optional<StructuredResponse> saved = opts.journal ? opts.journal->savedResponse(iteration) : std::nullopt;
+        StructuredResponse r;
+        if (saved) {
+            r = std::move(*saved);
+            ++out.replayedTurns;
+        } else {
+            if (opts.journal) {
+                if (auto f = opts.journal->beforeSend(iteration, req)) {
+                    out.failure = *f;
+                    return out;
+                }
+            }
+            r = provider.send(req);
+            ++out.providerCalls;
+            if (opts.journal) {
+                if (auto f = opts.journal->afterResponse(iteration, r)) {
+                    out.failure = *f;
+                    return out;
+                }
+            }
+        }
         if (!r.ok) {
             out.failure = r.failure;
             return out;
@@ -132,12 +154,32 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
                 results.toolResults.push_back({c.id, "Error: " + ev.note + ". Call the tool again with input that matches its schema.", true});
                 continue;
             }
-            ToolOutcome res = tool.handler(c.input);
+            // MG-494: a saved (or substituted) result is reused; otherwise the start and the result are recorded.
+            std::optional<ToolOutcome> savedResult = opts.journal ? opts.journal->savedToolResult(iteration, c) : std::nullopt;
+            ToolOutcome res;
+            if (savedResult) {
+                res = std::move(*savedResult);
+                ++out.replayedToolResults;
+            } else {
+                if (opts.journal) {
+                    if (auto f = opts.journal->beforeTool(iteration, c)) {
+                        out.failure = *f;
+                        return out;
+                    }
+                }
+                res = tool.handler(c.input);
+                if (opts.journal) {
+                    if (auto f = opts.journal->afterTool(iteration, c, res)) {
+                        out.failure = *f;
+                        return out;
+                    }
+                }
+            }
             ev.executed = true;
             ev.isError = !res.ok;
-            ev.note = res.ok ? "ok" : "tool reported an error";
+            ev.note = savedResult ? (res.ok ? "ok (saved)" : "error (saved)") : res.ok ? "ok" : "tool reported an error";
             out.log.push_back(ev);
-            ++out.toolCallsExecuted;
+            if (!savedResult) ++out.toolCallsExecuted;  // handlers run by this call
             results.toolResults.push_back({c.id, clipUtf8(res.content, opts.maxResultChars), !res.ok});
         }
         req.turns.push_back(assistant);
