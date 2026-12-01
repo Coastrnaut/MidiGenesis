@@ -4437,6 +4437,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-350: locked-file failures are injected with a real second connection holding BEGIN IMMEDIATE; the failed save stays failed until an explicit retry after the lock is released.
 - Informs: MG-350
 
+**S708** Microsoft (living document (page dated 2025-12-30)). *TerminateProcess function (processthreadsapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-351 research)).
+
+- Claim (Remarks): TerminateProcess unconditionally ends a process and all its threads; global state of DLLs may be left inconsistent; pending I/O is cancelled or completed before the process object exits; a process terminating itself does not return from the call, and a process cannot prevent its own termination.
+- Limitations / opposing findings: Termination leaves the operating system's file cache intact; it does not model power loss or drive write caches.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Terminating the helper from inside the statement hook at each statement boundary reproduces a crash at exact transaction points without any clean-up code running.
+- Alternatives: Random-time external kills only (kept for between-save kills; they cannot target statement boundaries); debugger breakpoints (rejected: not a crash).
+- Test: tests/workspace_qt/test_workspace_powerloss.cpp terminationAtEveryStatement and repeatedKillsBetweenSaves
+- Decision: MG-351: the powerloss helper calls TerminateProcess on itself before and after every statement of one save; the evidence states that this is process termination, not a power cut.
+- Informs: MG-351
+
+**S709** Microsoft (living document (page dated 2018-12-05)). *FlushFileBuffers function (fileapi.h)*. Microsoft Learn, Win32 API reference. No DOI; <https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-351 research)).
+
+- Claim (Remarks): Writes normally go to an operating-system buffer that is written to the device later; FlushFileBuffers writes a file's buffered data to the device; frequent flushing is inefficient because of disk caching, and critical data needs unbuffered, write-through I/O.
+- Limitations / opposing findings: Says nothing about drives that acknowledge a flush before the data is on persistent media; that behavior (S368) can only be checked with real power cuts.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied or committed.
+- Design hypothesis: Durability against power loss depends on flushes reaching persistent media, which process-termination tests cannot observe; power-cut evidence must be separate and is not claimed.
+- Alternatives: Claiming power-loss safety from process-kill results (rejected: autocreator.md section 5 forbids it).
+- Test: None (explains why no hardware result is produced); tests/workspace_qt/test_workspace_powerloss.cpp documents the process-level scope
+- Decision: MG-351: evidence separates process termination, simulated write failures and the optional, not performed, owner power-cut procedure.
+- Informs: MG-351
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4693,6 +4715,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-348 | S702, S703 |
 | MG-349 | S704, S705 |
 | MG-350 | S706, S707 |
+| MG-351 | S708, S709 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
