@@ -72,8 +72,30 @@ void QPainterRollBackend::rects(DrawLayer layer, const DrawStyle& s, std::span<c
 
 void QPainterRollBackend::lines(DrawLayer layer, const DrawStyle& s, std::span<const LineCmd> cmds) {
     if (tee_) tee_->lines(layer, s, cmds);
-    p_.setPen(QPen(qcolor(s.stroke), outlineWidth(s.outline)));
-    for (const auto& c : cmds) p_.drawLine(c.x1, c.y1, c.x2, c.y2);
+    const int w = outlineWidth(s.outline);
+    const QColor colour = qcolor(s.stroke);
+    p_.setPen(QPen(colour, w));
+    for (const auto& c : cmds) {
+        // MG-429 T012: horizontal and vertical lines are filled as the exact pixel rectangle the raster engine covers
+        // for an aliased drawLine (axisLineRect). The OpenGL paint engine rasterizes an aliased line on a pixel edge one
+        // pixel to the left/top of the raster engine; rectangle fills are identical on both engines.
+        if (const auto r = axisLineRect(c, w)) p_.fillRect(*r, colour);
+        else p_.drawLine(c.x1, c.y1, c.x2, c.y2);
+    }
+}
+
+std::optional<QRect> axisLineRect(const LineCmd& c, int width) {
+    if (width < 1) return std::nullopt;
+    const int lo = width / 2;  // an even pen is centred on the pixel edge, an odd pen on the pixel to the right/below
+    if (c.x1 == c.x2) {
+        const int y0 = std::min(c.y1, c.y2), y1 = std::max(c.y1, c.y2);
+        return width == 1 ? QRect(c.x1, y0, 1, y1 - y0 + 1) : QRect(c.x1 - lo, y0 - lo, width, y1 - y0 + width);
+    }
+    if (c.y1 == c.y2) {
+        const int x0 = std::min(c.x1, c.x2), x1 = std::max(c.x1, c.x2);
+        return width == 1 ? QRect(x0, c.y1, x1 - x0 + 1, 1) : QRect(x0 - lo, c.y1 - lo, x1 - x0 + width, width);
+    }
+    return std::nullopt;
 }
 
 void QPainterRollBackend::texts(DrawLayer layer, const DrawStyle& s, std::span<const TextCmd> cmds) {
