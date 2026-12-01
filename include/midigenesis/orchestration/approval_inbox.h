@@ -1,0 +1,108 @@
+#pragma once
+// Approval inbox (MG-454). Contract: specs/454-mg-454-approval-inbox/contracts/approval-inbox.md.
+// One list of everything waiting for the person across the durable song sessions (MG-359): plans not yet approved
+// (guided and collaborative sessions), stored candidates (MG-363) of tasks waiting approval that the person has not
+// decided yet, and collaborative milestones in review. Items are sorted by session stage (plan, foundation, sections,
+// arrangement, review, approval), then musical scope (whole song first, then by first bar), then task queue order,
+// then creation time. Every item carries its real records: session, task, role, region bars, tracks touched, provider
+// profile, model label and mock flag, base revision and whether the base is stale. Approve and reject go through the
+// existing mode decisions (MG-367..369: plan decision, the person's compare-and-commit of a candidate on the session's
+// branch, milestone decision), so they are durable decision records and only the person can make them; compare reads
+// two stored candidates (or one against its base) and stores nothing. Nothing here sends or retries provider work.
+// Part of mg_core: no Qt, no network.
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::orch {
+
+enum class InboxItemKind { Plan, Patch, Milestone };
+std::string_view inboxItemKindName(InboxItemKind k);  // plan | patch | milestone
+
+// The session stage a task kind belongs to: form/harmony/motif -> foundation, bass/rhythm -> sections,
+// orchestration/expression -> arrangement, review -> review.
+DurableSessionStage stageForTaskKind(TaskKind k);
+int stageOrder(DurableSessionStage s);  // plan 0 .. done 6
+
+struct InboxItem {
+    InboxItemKind kind = InboxItemKind::Patch;
+    ws::SessionId session;
+    ws::SessionMode mode = ws::SessionMode::Guided;
+    std::string branch;  // the session's branch name
+    DurableSessionStage stage = DurableSessionStage::Plan;
+    bool wholeSong = true;
+    int fromBar = 0, toBar = 0;  // region of the task (sections) or 0
+    std::vector<std::string> tracks;  // tracks the candidate touches (from its patch), sorted
+    std::string role;
+    std::string taskKey;
+    std::optional<ws::TaskId> task;
+    int queue = 0;
+    std::string candidate;  // MG-363 record hash (patch only)
+    std::string providerProfile, model;
+    bool mock = false;
+    std::size_t added = 0, removed = 0, modified = 0;
+    std::string milestone;  // milestone only
+    std::string planDigest;  // plan only
+    std::optional<DecisionChoice> lastPlanChoice;  // plan only: newest decision on the current plan (reject / revise)
+    bool stale = false;      // the candidate's base is no longer the head of the session's branch
+    ws::UtcTime createdAt;
+    std::string title() const;  // short label, e.g. "Patch - bass_specialist - verse bars 5-12"
+    std::string text() const;   // full readable line with every field, no colour or symbol needed
+};
+
+struct ApprovalInbox {
+    std::vector<InboxItem> items;
+    std::vector<std::string> notes;  // sessions that could not be read, with the reason
+    std::string text() const;
+};
+// Reads every active, paused or interrupted session. Errors: ws.store.* (a damaged session is reported in notes).
+Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionService& sessions);
+
+class ApprovalInboxActions {
+public:
+    using Clock = std::function<ws::UtcTime()>;
+    ApprovalInboxActions(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids = ws::processIdGenerator(), Clock clock = {});
+    // The person's decision on one item (approve or reject; revise only for plans and patches). The item is re-read
+    // from durable records first: an item that is no longer waiting is refused (orch.inbox.gone). Errors: the mode
+    // decision errors (orch.<mode>.not_permitted for agents and the system, ws.service.stale for a moved base, ...).
+    Result<ModeDecision> decide(const InboxItem& item, DecisionChoice choice, const TaskActor& actor, std::string rationale);
+
+private:
+    ws::UtcTime now() const;
+    ws::WorkspaceService* song_;
+    SessionService* sessions_;
+    ws::IdGenerator* ids_;
+    Clock clock_;
+};
+
+struct ComparedSide {
+    std::string candidate;  // record hash ("" = the base version)
+    std::string role, providerProfile, model;
+    bool mock = false;
+    std::size_t added = 0, removed = 0, modified = 0;
+    std::vector<std::string> footprint;
+};
+struct MetricDelta {
+    std::string id;
+    std::optional<double> base, a, b;  // nullopt = unknown (never shown as zero)
+};
+struct CandidateComparison {
+    ComparedSide a, b;
+    std::size_t onlyA = 0, onlyB = 0, common = 0;  // patch operations (by exact content)
+    std::vector<std::string> differences;  // readable, e.g. "only A: add Bass E2 at bar 5 beat 3"
+    std::vector<MetricDelta> metrics;      // symbolic measures, not quality
+    std::string text() const;
+};
+// `b` empty = compare `a` with its base version. Reads only. Errors: cand.*, ws.blob.*, orch.inbox.compare (the two
+// candidates have different base versions).
+Result<CandidateComparison> compareCandidates(ws::WorkspaceService& song, std::string_view a, std::string_view b);
+
+}  // namespace mg::orch

@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/build/windows-msvc-core
+    Start  25: core.composer_workbench_standalone
+    Start 410: core.composer_brief
+    Start 411: core.composer_quickstart
+    Start 412: core.composer_templates
+1/4 Test #412: core.composer_templates ..............   Passed    0.05 sec
+2/4 Test #411: core.composer_quickstart .............   Passed    0.43 sec
+3/4 Test #410: core.composer_brief ..................   Passed    0.74 sec
+4/4 Test  #25: core.composer_workbench_standalone ...   Passed    1.07 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   1.40 sec

@@ -1,0 +1,419 @@
+// Approval inbox (MG-454). See include/midigenesis/orchestration/approval_inbox.h.
+#include "midigenesis/orchestration/approval_inbox.h"
+
+#include <algorithm>
+#include <chrono>
+#include <map>
+#include <set>
+#include <utility>
+
+#include "midigenesis/orchestration/collaborative_mode.h"
+#include "midigenesis/workspace/document_bridge.h"
+
+namespace mg::orch {
+
+namespace {
+
+Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
+
+std::string modeName(ws::SessionMode m) {
+    switch (m) {
+        case ws::SessionMode::Guided: return "guided";
+        case ws::SessionMode::Collaborative: return "collaborative";
+        case ws::SessionMode::Autonomous: return "autonomous";
+    }
+    return "guided";
+}
+std::string_view areaOf(ws::SessionMode m) {
+    switch (m) {
+        case ws::SessionMode::Guided: return "guided";
+        case ws::SessionMode::Collaborative: return "collab";
+        case ws::SessionMode::Autonomous: return "auto";
+    }
+    return "guided";
+}
+bool open(ws::SessionStatus s) {
+    return s == ws::SessionStatus::Active || s == ws::SessionStatus::Paused || s == ws::SessionStatus::Interrupted;
+}
+
+std::string regionText(const InboxItem& i) {
+    if (i.kind == InboxItemKind::Plan) return "whole plan";
+    if (i.kind == InboxItemKind::Milestone) return "milestone '" + i.milestone + "'";
+    if (i.wholeSong) return "whole song";
+    return "bars " + std::to_string(i.fromBar) + "-" + std::to_string(i.toBar);
+}
+
+std::set<std::string> tracksOf(const Composition& base, const NotePatch& p) {
+    std::set<std::string> out;
+    for (const auto& a : p.add) out.insert(a.track);
+    std::map<StableId, std::string> where;
+    for (const auto& t : base.tracks)
+        for (const auto& n : t.notes) where[n.id] = t.name;
+    for (auto id : p.remove)
+        if (where.count(id)) out.insert(where[id]);
+    for (const auto& m : p.modify)
+        if (where.count(m.id)) out.insert(where[m.id]);
+    return out;
+}
+
+}  // namespace
+
+std::string_view inboxItemKindName(InboxItemKind k) {
+    switch (k) {
+        case InboxItemKind::Plan: return "plan";
+        case InboxItemKind::Patch: return "patch";
+        case InboxItemKind::Milestone: return "milestone";
+    }
+    return "patch";
+}
+
+DurableSessionStage stageForTaskKind(TaskKind k) {
+    switch (k) {
+        case TaskKind::Form:
+        case TaskKind::Harmony:
+        case TaskKind::Motif: return DurableSessionStage::Foundation;
+        case TaskKind::Bass:
+        case TaskKind::Rhythm: return DurableSessionStage::Sections;
+        case TaskKind::Orchestration:
+        case TaskKind::Expression: return DurableSessionStage::Arrangement;
+        case TaskKind::Review: return DurableSessionStage::Review;
+    }
+    return DurableSessionStage::Review;
+}
+
+int stageOrder(DurableSessionStage s) {
+    switch (s) {
+        case DurableSessionStage::Plan: return 0;
+        case DurableSessionStage::Foundation: return 1;
+        case DurableSessionStage::Sections: return 2;
+        case DurableSessionStage::Arrangement: return 3;
+        case DurableSessionStage::Review: return 4;
+        case DurableSessionStage::Approval: return 5;
+        case DurableSessionStage::Done: return 6;
+    }
+    return 6;
+}
+
+std::string InboxItem::title() const {
+    std::string t = std::string(inboxItemKindName(kind));
+    t[0] = static_cast<char>(t[0] - 'a' + 'A');
+    if (kind == InboxItemKind::Patch) t += " - " + role + " - " + taskKey + " - " + regionText(*this);
+    else t += " - " + regionText(*this);
+    if (stale) t += " - STALE (base changed)";
+    return t;
+}
+
+std::string InboxItem::text() const {
+    std::string t = title() + ". Stage " + std::string(durableSessionStageName(stage)) + ", " + modeName(mode) + " session " +
+                    session.str() + " on branch " + branch + ".";
+    if (kind == InboxItemKind::Patch) {
+        t += " Changes: " + std::to_string(added) + " added, " + std::to_string(removed) + " removed, " + std::to_string(modified) +
+             " modified";
+        if (!tracks.empty()) {
+            t += " on ";
+            for (std::size_t i = 0; i < tracks.size(); ++i) t += (i ? ", " : "") + tracks[i];
+        }
+        t += ". Source: " + (mock ? std::string("scripted test result (mock), ") : std::string()) + "profile " + providerProfile +
+             (model.empty() ? "" : ", model " + model) + ".";
+        if (stale) t += " The song changed since this was prepared: approving it is refused; ask for a new candidate.";
+    }
+    if (kind == InboxItemKind::Plan && lastPlanChoice) t += " Last decision on this plan: " + std::string(decisionChoiceName(*lastPlanChoice)) + ".";
+    return t;
+}
+
+std::string ApprovalInbox::text() const {
+    std::string t = items.empty() ? "Nothing is waiting for your decision.\n" : std::to_string(items.size()) + " item(s) waiting for your decision:\n";
+    for (std::size_t i = 0; i < items.size(); ++i) t += std::to_string(i + 1) + ". " + items[i].text() + "\n";
+    for (const auto& n : notes) t += "Note: " + n + "\n";
+    return t;
+}
+
+Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionService& sessions) {
+    ApprovalInbox inbox;
+    auto list = sessions.list();
+    if (!list.ok()) return list.error();
+    auto branches = song.branches();
+    if (!branches.ok()) return branches.error();
+    auto branchName = [&](const ws::BranchId& id) {
+        for (const auto& b : branches.value())
+            if (b.id == id) return b;
+        return ws::BranchRecord{};
+    };
+    for (const auto& rec : list.value()) {
+        if (!open(rec.status)) continue;
+        auto view = sessions.load(rec.id);
+        if (!view.ok()) {
+            inbox.notes.push_back("session " + rec.id.str() + " could not be read (" + view.error().code + ")");
+            continue;
+        }
+        const SessionView& v = view.value();
+        const ws::BranchRecord br = branchName(v.record.branch);
+        std::string headToken;
+        if (auto snap = song.snapshot(v.record.branch.str()); snap.ok()) headToken = snap.value().token.str();
+        std::vector<ModeDecision> decisions;
+        {
+            auto rd = song.store().read();
+            if (!rd.ok()) return rd.error();
+            auto ds = sessionDecisions(*rd.value(), rec.id);
+            if (!ds.ok()) {
+                inbox.notes.push_back("decisions of session " + rec.id.str() + " could not be read (" + ds.error().code + ")");
+                continue;
+            }
+            decisions = std::move(ds).take();
+        }
+        std::set<std::string> decided;
+        for (const auto& d : decisions)
+            if (d.subject == DecisionSubject::Patch && !d.candidate.empty()) decided.insert(d.candidate);
+        InboxItem base;
+        base.session = rec.id;
+        base.mode = v.record.mode;
+        base.branch = br.name;
+        base.createdAt = v.record.createdAt;
+        // Plan approval (guided and collaborative sessions).
+        if (v.record.mode != ws::SessionMode::Autonomous) {
+            const std::string digest = planDigest(v.graph);
+            const auto choice = planChoiceFor(decisions, digest);
+            if (choice != DecisionChoice::Approve) {
+                InboxItem p = base;
+                p.kind = InboxItemKind::Plan;
+                p.stage = DurableSessionStage::Plan;
+                p.planDigest = digest;
+                p.lastPlanChoice = choice;
+                p.role = "lead_composer";
+                inbox.items.push_back(std::move(p));
+            }
+        }
+        // Collaborative milestones in review.
+        if (v.record.mode == ws::SessionMode::Collaborative) {
+            CollaborativeMode collab(song, sessions);
+            auto st = collab.status(rec.id);
+            if (st.ok())
+                for (const auto& m : st.value().milestones)
+                    if (m.state == MilestoneState::Review) {
+                        InboxItem mi = base;
+                        mi.kind = InboxItemKind::Milestone;
+                        mi.stage = DurableSessionStage::Approval;
+                        mi.milestone = m.milestone.name;
+                        inbox.items.push_back(std::move(mi));
+                    }
+        }
+        // Candidates of tasks waiting approval, not decided yet.
+        for (const auto& t : v.tasks) {
+            if (t.state != TaskState::WaitingApproval) continue;
+            auto cs = listCandidates(song, t.record.id);
+            if (!cs.ok()) {
+                inbox.notes.push_back("candidates of task " + t.key + " could not be read (" + cs.error().code + ")");
+                continue;
+            }
+            for (const auto& c : cs.value()) {
+                if (decided.count(c.recordHash)) continue;
+                InboxItem it = base;
+                it.kind = InboxItemKind::Patch;
+                it.stage = stageForTaskKind(t.kind);
+                it.wholeSong = t.region.song;
+                it.fromBar = t.region.song ? 0 : t.region.fromBar;
+                it.toBar = t.region.song ? 0 : t.region.toBar;
+                it.role = c.record.provenance.role;
+                it.taskKey = t.key;
+                it.task = t.record.id;
+                it.queue = t.queue;
+                it.candidate = c.recordHash;
+                it.providerProfile = c.record.provenance.providerProfile;
+                it.model = c.record.provenance.model;
+                it.mock = c.record.provenance.mock;
+                it.added = c.record.evaluation.added;
+                it.removed = c.record.evaluation.removed;
+                it.modified = c.record.evaluation.modified;
+                it.createdAt = c.record.createdAt;
+                it.stale = !headToken.empty() && c.record.baseToken != headToken;
+                auto loaded = loadCandidate(song, c.recordHash);
+                if (loaded.ok()) {
+                    auto baseSnap = song.snapshotAt(c.record.baseRevision.str());
+                    if (baseSnap.ok()) {
+                        auto tr = tracksOf(baseSnap.value().envelope.score, loaded.value().patch);
+                        it.tracks.assign(tr.begin(), tr.end());
+                    }
+                }
+                inbox.items.push_back(std::move(it));
+            }
+        }
+    }
+    std::stable_sort(inbox.items.begin(), inbox.items.end(), [](const InboxItem& a, const InboxItem& b) {
+        if (stageOrder(a.stage) != stageOrder(b.stage)) return stageOrder(a.stage) < stageOrder(b.stage);
+        if (a.wholeSong != b.wholeSong) return a.wholeSong;
+        if (a.fromBar != b.fromBar) return a.fromBar < b.fromBar;
+        if (a.queue != b.queue) return a.queue < b.queue;
+        return a.createdAt < b.createdAt;
+    });
+    return inbox;
+}
+
+ApprovalInboxActions::ApprovalInboxActions(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, Clock clock)
+    : song_(&song), sessions_(&sessions), ids_(&ids), clock_(std::move(clock)) {}
+
+ws::UtcTime ApprovalInboxActions::now() const {
+    if (clock_) return clock_();
+    return ws::UtcTime{std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count()};
+}
+
+Result<ModeDecision> ApprovalInboxActions::decide(const InboxItem& item, DecisionChoice choice, const TaskActor& actor, std::string rationale) {
+    const std::string_view area = areaOf(item.mode);
+    if (auto s = checkPersonDecision(actor, rationale, area); !s.ok()) return s.error();
+    // Re-read: the item must still be waiting.
+    auto fresh = buildApprovalInbox(*song_, *sessions_);
+    if (!fresh.ok()) return fresh.error();
+    const bool waiting = std::any_of(fresh.value().items.begin(), fresh.value().items.end(), [&](const InboxItem& f) {
+        return f.kind == item.kind && f.session == item.session && f.candidate == item.candidate && f.milestone == item.milestone;
+    });
+    if (!waiting) return fail("orch.inbox.gone", "this item is no longer waiting for a decision; the inbox was refreshed");
+    auto view = sessions_->load(item.session);
+    if (!view.ok()) return view.error();
+    switch (item.kind) {
+        case InboxItemKind::Plan:
+            return decidePlanFor(*song_, *ids_, now(), view.value(), choice, actor, std::move(rationale));
+        case InboxItemKind::Milestone: {
+            if (choice == DecisionChoice::Revise) return fail("orch.inbox.choice", "a milestone is approved or rejected");
+            CollaborativeMode collab(*song_, *sessions_, *ids_, clock_);
+            return collab.decideMilestone(item.session, item.milestone, choice, actor, std::move(rationale));
+        }
+        case InboxItemKind::Patch: {
+            auto person = ws::DocumentBridge::attach(*song_, view.value().record.branch.str());
+            if (!person.ok()) return person.error();
+            return decideCandidate(*song_, *sessions_, *ids_, now(), view.value(), person.value(), item.candidate, choice, actor,
+                                   std::move(rationale), area);
+        }
+    }
+    return fail("orch.inbox.choice", "unknown item");
+}
+
+// ---------------- compare ----------------
+
+namespace {
+
+std::string opKey(const Json& j) { return j.dump(); }
+
+std::vector<std::pair<std::string, std::string>> opsOf(const NotePatch& p) {
+    std::vector<std::pair<std::string, std::string>> out;  // (key, readable)
+    for (const auto& a : p.add) {
+        Json j = Json::object();
+        j["op"] = Json("add");
+        j["track"] = Json(a.track);
+        j["pitch"] = Json(a.pitch);
+        j["start"] = Json(static_cast<std::int64_t>(a.start));
+        j["duration"] = Json(static_cast<std::int64_t>(a.duration));
+        j["velocity"] = Json(a.velocity);
+        out.emplace_back(opKey(j), "add " + a.track + " pitch " + std::to_string(a.pitch) + " at tick " + std::to_string(a.start));
+    }
+    for (auto id : p.remove) {
+        Json j = Json::object();
+        j["op"] = Json("remove");
+        j["id"] = Json(static_cast<std::int64_t>(id));
+        out.emplace_back(opKey(j), "remove note " + std::to_string(id));
+    }
+    for (const auto& m : p.modify) {
+        Json j = Json::object();
+        j["op"] = Json("modify");
+        j["id"] = Json(static_cast<std::int64_t>(m.id));
+        if (m.pitch) j["pitch"] = Json(*m.pitch);
+        if (m.start) j["start"] = Json(static_cast<std::int64_t>(*m.start));
+        if (m.duration) j["duration"] = Json(static_cast<std::int64_t>(*m.duration));
+        if (m.velocity) j["velocity"] = Json(*m.velocity);
+        out.emplace_back(opKey(j), "modify note " + std::to_string(m.id) + (m.pitch ? " pitch " + std::to_string(*m.pitch) : std::string()) +
+                                       (m.start ? " start " + std::to_string(*m.start) : std::string()));
+    }
+    return out;
+}
+
+ComparedSide sideOf(const LoadedCandidate& c) {
+    ComparedSide s;
+    s.candidate = c.recordHash;
+    s.role = c.record.provenance.role;
+    s.providerProfile = c.record.provenance.providerProfile;
+    s.model = c.record.provenance.model;
+    s.mock = c.record.provenance.mock;
+    s.added = c.record.evaluation.added;
+    s.removed = c.record.evaluation.removed;
+    s.modified = c.record.evaluation.modified;
+    s.footprint = c.record.evaluation.footprint;
+    return s;
+}
+
+std::string num(const std::optional<double>& v) {
+    if (!v) return "unknown";
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), "%.4g", *v);
+    return buf;
+}
+
+}  // namespace
+
+std::string CandidateComparison::text() const {
+    auto side = [](const char* label, const ComparedSide& s) {
+        if (s.candidate.empty()) return std::string(label) + ": the base version (no changes)\n";
+        return std::string(label) + ": " + s.role + ", profile " + s.providerProfile + (s.model.empty() ? "" : ", model " + s.model) +
+               (s.mock ? " (scripted test result, mock)" : "") + "; " + std::to_string(s.added) + " added, " + std::to_string(s.removed) +
+               " removed, " + std::to_string(s.modified) + " modified\n";
+    };
+    std::string t = side("A", a) + side("B", b);
+    t += "Changes only in A: " + std::to_string(onlyA) + "; only in B: " + std::to_string(onlyB) + "; in both: " + std::to_string(common) + "\n";
+    for (const auto& d : differences) t += "- " + d + "\n";
+    if (!metrics.empty()) {
+        t += "Symbolic measures (estimates, not a judgement of quality; unknown stays unknown):\n";
+        for (const auto& m : metrics) t += "- " + m.id + ": base " + num(m.base) + ", A " + num(m.a) + ", B " + num(m.b) + "\n";
+    }
+    return t;
+}
+
+Result<CandidateComparison> compareCandidates(ws::WorkspaceService& song, std::string_view a, std::string_view b) {
+    auto la = loadCandidate(song, a);
+    if (!la.ok()) return la.error();
+    CandidateComparison c;
+    c.a = sideOf(la.value());
+    NotePatch pb;
+    std::optional<LoadedCandidate> lb;
+    if (!b.empty()) {
+        auto l = loadCandidate(song, b);
+        if (!l.ok()) return l.error();
+        if (l.value().record.baseRevision != la.value().record.baseRevision)
+            return fail("orch.inbox.compare", "the two candidates were prepared against different song versions");
+        c.b = sideOf(l.value());
+        pb = l.value().patch;
+        lb = std::move(l).take();
+    }
+    const auto oa = opsOf(la.value().patch);
+    const auto ob = opsOf(pb);
+    std::set<std::string> ka, kb;
+    for (const auto& o : oa) ka.insert(o.first);
+    for (const auto& o : ob) kb.insert(o.first);
+    for (const auto& o : oa) {
+        if (kb.count(o.first)) ++c.common;
+        else {
+            ++c.onlyA;
+            c.differences.push_back("only A: " + o.second);
+        }
+    }
+    for (const auto& o : ob)
+        if (!ka.count(o.first)) {
+            ++c.onlyB;
+            c.differences.push_back("only B: " + o.second);
+        }
+    const auto& ea = la.value().record.evaluation;
+    if (ea.metricsAvailable) {
+        std::map<std::string, std::optional<double>> mb;
+        if (lb)
+            for (const auto& [id, v] : lb->record.evaluation.candidateMetrics) mb[id] = v;
+        std::map<std::string, std::optional<double>> base;
+        for (const auto& [id, v] : ea.baseMetrics) base[id] = v;
+        for (const auto& [id, v] : ea.candidateMetrics) {
+            MetricDelta d;
+            d.id = id;
+            d.base = base.count(id) ? base[id] : std::nullopt;
+            d.a = v;
+            d.b = lb ? (mb.count(id) ? mb[id] : std::nullopt) : d.base;
+            c.metrics.push_back(d);
+        }
+    }
+    return c;
+}
+
+}  // namespace mg::orch

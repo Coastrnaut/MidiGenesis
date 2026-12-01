@@ -1,0 +1,184 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>Automatic MOC and UIC for target mg_core
+  autonomous_mode.cpp
+  cancellation.cpp
+  candidate_store.cpp
+  collaborative_mode.cpp
+  conflict_resolution.cpp
+  dependency_invalidation.cpp
+  durable_critique.cpp
+  edit_sync.cpp
+  full_song_workflow.cpp
+  guided_mode.cpp
+  parallel_roles.cpp
+  pause_resume.cpp
+  result_ingestion.cpp
+  resume_routing.cpp
+  role_context.cpp
+  session_gate.cpp
+  session_service.cpp
+  task_assignment.cpp
+  autosave.cpp
+  backup.cpp
+  Generating Code...
+  Compiling...
+  backup_schedule.cpp
+  branch_switch.cpp
+  checkpoint_scheduler.cpp
+  document_bridge.cpp
+  durable_tool_loop.cpp
+  health.cpp
+  journal_maintenance.cpp
+  legacy_import.cpp
+  library_index.cpp
+  merge_conflicts.cpp
+  plan_bridge.cpp
+  provider_audit.cpp
+  provider_budget.cpp
+  provider_pause.cpp
+  read_model.cpp
+  request_journal.cpp
+  restore.cpp
+  retry_policy.cpp
+  revision_graph.cpp
+  revision_restore.cpp
+  Generating Code...
+  Compiling...
+  selective_merge.cpp
+  service.cpp
+  shutdown.cpp
+  startup_recovery.cpp
+  store.cpp
+  transcripts.cpp
+  version_diff.cpp
+  workbench_bridge.cpp
+  writer_queue.cpp
+  accessible_arrangement.cpp
+  agent_overlay.cpp
+  template_alternative.cpp
+  timeline_compare.cpp
+  project_header.cpp
+  brief.cpp
+  prompt_history.cpp
+  quickstart.cpp
+  workspace_schema_data.cpp
+  Generating Code...
+  commands.cpp
+  schema.cpp
+  templates.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target composer_history_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/tests/CMakeLists.txt
+  composer_history_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  composer_history_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\Release\composer_history_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target mg_workspace_qt
+  project_lock.cpp
+  sql_split.cpp
+  sqlite_store.cpp
+  Generating Code...
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_prompt_history_sqlite
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/tests/CMakeLists.txt
+  test_prompt_history_sqlite.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_prompt_history_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\Release\test_prompt_history_sqlite.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/CMakeLists.txt
+  1>
+  1>
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/CMakeLists.txt
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target mg_mcp
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  provider_factory.cpp
+  role_ingestion.cpp
+  role_tools.cpp
+  transcript_cipher.cpp
+  song_workspace_tools.cpp
+  Generating Code...
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  Generating Code...
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\src\Release\mg_mcp.lib
+  1>Automatic MOC and UIC for target mg_gui
+  accessible_alerts.cpp
+  agent_overlay_panel.cpp
+  arrangement_template_panel.cpp
+  brief_panel.cpp
+  command_palette.cpp
+  composer_session.cpp
+  composer_workbench.cpp
+  context_inspector.cpp
+  document.cpp
+  editors.cpp
+  energy_curve_panel.cpp
+  evaluation.cpp
+  export_assistant_dialog.cpp
+  generator_browser.cpp
+  global_transport_bar.cpp
+  harmony_lane_panel.cpp
+  instrument_browser.cpp
+  instrument_preview.cpp
+  key_audition.cpp
+  mainwindow.cpp
+  Generating Code...
+  Compiling...
+  merge_dialog.cpp
+  mgl_editor.cpp
+  midi_recorder.cpp
+  motif_lane_panel.cpp
+  notification_area.cpp
+  panels.cpp
+  pianoroll_edit.cpp
+  plan_card_panel.cpp
+  project_header_bar.cpp
+  prompt_history_panel.cpp
+  provider_studio.cpp
+  quick_start_wizard.cpp
+  region_lock_panel.cpp
+  roll_audition_bridge.cpp
+  section_edit_panel.cpp
+  shell_presentation.cpp
+  simple_compose_page.cpp
+  studio_shell.cpp
+  take_review_dialog.cpp
+  template_panel.cpp
+  Generating Code...
+  Compiling...
+  timeline_compare_panel.cpp
+  timeline_view.cpp
+  track_manager_panel.cpp
+  track_mixer.cpp
+  transcript_controls.cpp
+  transport_status.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_prompt_history_panel
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/tests/CMakeLists.txt
+  test_prompt_history_panel.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_prompt_history_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\build\windows-msvc\Release\test_prompt_history_panel.exe
