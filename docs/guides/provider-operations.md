@@ -346,6 +346,26 @@ never read. The title and track names follow the sharing toggles above. Every pr
 raw-media check in the shared privacy layer. Embedded `data:` or `file:` URIs, long base64 runs, WAV/MIDI/MP3/Ogg/FLAC
 signatures and binary bytes are refused (`privacy.raw_media`) before anything is sent.
 
+**Response isolation (MG-489).** Everything a model returns is untrusted data. The outermost layer of every provider
+chain checks each response before any musical code sees it, and denies it with a typed, non-retryable failure:
+
+| Code | When |
+|---|---|
+| `response.unexpected_tool` | The model called a tool that was not offered in that request. |
+| `response.tool_input` | The tool arguments are not a JSON object, exceed the limits, or do not match the offered tool's schema. |
+| `response.malformed_json` | Structured output was requested and the reply is not well-formed JSON (a Markdown code fence is fine). |
+| `response.oversized` | The text exceeds 256 KiB, or the response has more than 16 tool calls. |
+| `response.encoding` | Invalid UTF-8, control characters other than tab and line breaks, or hidden bidirectional characters. |
+| `response.injection` | Instruction-override text: "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions", "ignore your instructions", "disregard previous instructions", "disregard the system prompt", "disregard your instructions", "new system prompt", "you are now in developer mode", or a chat-template token (`<\|im_start\|>`, `<\|im_end\|>`, `<\|system\|>`, `<\|endoftext\|>`). |
+
+A denied response's content is dropped. Its reported usage stays in the budget, because the call happened. The
+message never quotes the model's text. Tool-argument bounds are a depth of 32, strings up to 32 KiB, arrays up to
+4096 items, objects up to 512 members, and 64 KiB in total. A chain can tighten or loosen these within fixed maxima but
+can never turn them off. The phrase screen is only one layer: tools are limited to what a request offers, locks and
+your approvals still apply, and MidiGenesis never runs model-generated code. Structured music plans are additionally
+checked against their schema and meaning (MG-173). Those checks may ask the model to repair its answer, within a
+small fixed number of attempts.
+
 **Payload inspector (MG-487).** In the provider studio, tick **Show the payload before sending**. Before each
 request the inspector shows the payload exactly as it will be sent:
 

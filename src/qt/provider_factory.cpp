@@ -12,10 +12,12 @@ namespace {
 using namespace mg::ai;
 
 // Outermost layer: a request that is invalid for the chain's capabilities never reaches audit, budget, consent or
-// the adapter; a response whose tool calls are malformed is reported as a malformed response.
+// the adapter; a response whose tool calls are malformed is reported as a malformed response; MG-489: every response
+// is isolated as untrusted data (injection, malformed JSON, oversized content, unexpected tools and hidden
+// characters are denied; the content is dropped, usage, model and request id are kept).
 class ValidatingProvider : public ModelProvider {
 public:
-    explicit ValidatingProvider(ModelProvider& inner) : inner_(inner) {}
+    ValidatingProvider(ModelProvider& inner, IsolationLimits limits) : inner_(inner), limits_(limits) {}
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
@@ -24,8 +26,11 @@ public:
         if (auto f = validateRequest(req, inner_.capabilities())) return failedResponse(inner_, *f);
         StructuredResponse r = inner_.send(req);
         if (r.ok) {
-            if (auto f = validateToolCalls(r.toolCalls)) {
-                StructuredResponse bad = failedResponse(inner_, makeFailure(FailureKind::MalformedResponse, "provider.malformed", f->message));
+            std::optional<ProviderFailure> f;
+            if (auto shape = validateToolCalls(r.toolCalls)) f = makeFailure(FailureKind::MalformedResponse, "provider.malformed", shape->message);
+            else f = isolateResponse(req, r, limits_);
+            if (f) {
+                StructuredResponse bad = failedResponse(inner_, *f);
                 bad.model = r.model;
                 bad.usage = r.usage;
                 bad.requestId = r.requestId;
@@ -37,6 +42,7 @@ public:
 
 private:
     ModelProvider& inner_;
+    IsolationLimits limits_;
 };
 
 std::unique_ptr<ModelProvider> realAdapter(const AdapterSpec& s) {
@@ -141,6 +147,8 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         limits.maxRateLimitRetries = 0;  // no entry point gains automatic retries from the shared pipeline
     }
     if (auto v = validateLimits(limits); !v) return v.error();
+    const IsolationLimits isolation = o.isolation ? *o.isolation : IsolationLimits{};
+    if (auto v = validateIsolationLimits(isolation); !v) return v.error();
 
     AdapterBuilder builder;
     {
@@ -219,7 +227,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     }
     chain->audit_->transcriptIncluded = chain->audit_->transcriptIncluded || o.auditTranscript;
     push(std::make_unique<RecordingProvider>(*cur, *chain->audit_, o.auditTranscript, policy), "audit");
-    push(std::make_unique<ValidatingProvider>(*cur), "validation");
+    push(std::make_unique<ValidatingProvider>(*cur, isolation), "validation");
     chain->top_ = cur;
     chain->layers_.assign(inner.rbegin(), inner.rend());
 

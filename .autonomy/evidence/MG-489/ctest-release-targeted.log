@@ -1,0 +1,57 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-affc32dbd8c493710/build/windows-msvc
+      Start 230: test_hybrid_run
+      Start 243: test_provider_smoke
+      Start 233: test_local_compatible
+      Start 232: test_llm_client
+      Start 262: test_provider_entrypoints
+      Start 252: test_composer_session
+      Start  81: test_consent_policy
+      Start 221: test_claude_messages
+      Start 223: test_consent
+      Start   3: core.provider_routing
+      Start 237: test_privacy_payload
+      Start  82: test_context_minimization
+      Start 224: test_consent_gate
+      Start 261: test_payload_inspector_dialog
+      Start 239: test_provider_factory
+      Start 254: test_consent_dialog
+ 1/26 Test #230: test_hybrid_run ..................   Passed    2.23 sec
+ 2/26 Test  #81: test_consent_policy ..............   Passed    1.84 sec
+ 3/26 Test #237: test_privacy_payload .............   Passed    1.60 sec
+ 4/26 Test  #82: test_context_minimization ........   Passed    1.54 sec
+ 5/26 Test #224: test_consent_gate ................   Passed    1.48 sec
+ 6/26 Test #239: test_provider_factory ............   Passed    1.33 sec
+ 7/26 Test #261: test_payload_inspector_dialog ....   Passed    1.40 sec
+ 8/26 Test #223: test_consent .....................   Passed    1.73 sec
+ 9/26 Test #221: test_claude_messages .............   Passed    1.78 sec
+10/26 Test #252: test_composer_session ............   Passed    1.92 sec
+11/26 Test #262: test_provider_entrypoints ........   Passed    1.99 sec
+      Start 235: test_payload_inspector
+      Start 250: test_tool_use_claude
+      Start 248: test_structured_claude
+      Start 212: test_structured
+      Start 194: test_privacy
+      Start 225: test_context_chain
+      Start 202: test_response_isolation
+      Start 245: test_response_isolation_chain
+      Start 335: research.review_gate
+      Start 336: research.review_gate_negative
+12/26 Test   #3: core.provider_routing ............   Passed    2.08 sec
+13/26 Test #254: test_consent_dialog ..............   Passed    0.47 sec
+14/26 Test #235: test_payload_inspector ...........   Passed    0.40 sec
+15/26 Test #250: test_tool_use_claude .............   Passed    0.33 sec
+16/26 Test #248: test_structured_claude ...........   Passed    0.28 sec
+17/26 Test #212: test_structured ..................   Passed    0.23 sec
+18/26 Test #194: test_privacy .....................   Passed    0.19 sec
+19/26 Test #225: test_context_chain ...............   Passed    0.14 sec
+20/26 Test #202: test_response_isolation ..........   Passed    0.10 sec
+21/26 Test #245: test_response_isolation_chain ....   Passed    0.07 sec
+22/26 Test #335: research.review_gate .............   Passed    0.07 sec
+23/26 Test #336: research.review_gate_negative ....   Passed    0.17 sec
+24/26 Test #232: test_llm_client ..................   Passed    3.83 sec
+25/26 Test #243: test_provider_smoke ..............   Passed    4.51 sec
+26/26 Test #233: test_local_compatible ............   Passed    8.44 sec
+
+100% tests passed out of 26
+
+Total Test time (real) =   8.64 sec

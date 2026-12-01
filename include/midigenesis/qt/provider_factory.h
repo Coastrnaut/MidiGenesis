@@ -26,6 +26,7 @@
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/consent.h"
@@ -80,6 +81,9 @@ struct ProviderChainOptions {
     // MG-487: when set, every transmission needs an approval armed from this chain's previewPayload(); the adapter
     // checks the exact body digest and URL immediately before sending (payload.not_approved / payload.mismatch).
     std::shared_ptr<PayloadApproval> payloadApproval;
+    // MG-489: response isolation limits for this chain (nullopt -> the defaults). Never disabled: limits out of range
+    // fail the build with isolation.invalid_limits.
+    std::optional<mg::ai::IsolationLimits> isolation;
 };
 
 // What the observer sees for every built chain: no URL, credential, prompt or e-mail.
@@ -149,7 +153,7 @@ public:
     // Called once per successfully built chain, under a mutex (build() may run on job threads).
     void setObserver(std::function<void(const ChainRecord&)> o);
     // Codes: factory.adapter_config, factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
-    // factory.adapter_null, budget.invalid_limits. No I/O; nothing is sent.
+    // factory.adapter_null, budget.invalid_limits, isolation.invalid_limits (MG-489). No I/O; nothing is sent.
     Result<std::unique_ptr<ProviderChain>> build(ProviderChainOptions o) const;
 
 private:
