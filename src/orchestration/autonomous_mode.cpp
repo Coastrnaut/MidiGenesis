@@ -260,7 +260,7 @@ Result<StagingResult> AutonomousMode::stage(const ws::SessionId& session, std::s
     auto r = stageOnDraft(*song_, *sessions_, *ids_, now(), view.value(), candidateRecordHash, holdAll, "auto");
     if (!r.ok()) return r;
     if (r.value().outcome == StagingOutcome::Staged) {
-        auto cp = song_->checkpoint(view.value().record.branch.str(), ws::CheckpointReason::Stage, std::nullopt, ws::Actor::system());
+        auto cp = song_->checkpoint(view.value().record.branch.str(), ws::CheckpointReason::Stage, std::nullopt, ws::Actor{ws::ActorKind::System, {}});
         if (!cp.ok()) return cp.error();
     }
     return r;
