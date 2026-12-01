@@ -1,0 +1,19 @@
+MG-462 red phase: offline_fallback_check against the stub (no offers, choice not implemented)
+source revision: d6ad356d49161a4c60860d354930a5df7e8d8d17 (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T15:29:16Z
+$ ctest --preset windows-msvc-release -R core.offline_fallback --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a417727c7a80cfd3a/build/windows-msvc
+    Start 791: core.offline_fallback
+1/1 Test #791: core.offline_fallback ............***Failed  Required regular expression not found. Regex=[offline_fallback_check: OK
+]  0.12 sec
+offline_fallback_check: FAIL offers->size() == 5 (line 176)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.32 sec
+
+The following tests FAILED:
+	791 - core.offline_fallback (Failed)
+Errors while running CTest
+exit 8

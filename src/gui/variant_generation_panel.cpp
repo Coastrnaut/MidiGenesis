@@ -121,9 +121,9 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
         l->setBuddy(w);
         form->addRow(l, w);
     };
-    addRow(tr("&Variants:"), count_);
+    addRow(tr("V&ariants:"), count_);
     addRow(tr("&Seed:"), seed_);
-    addRow(tr("&Tracks:"), tracks_);
+    addRow(tr("Trac&ks:"), tracks_);
     form->addRow(tr("Engine:"), engineLabel_);
     addRow(tr("&Request limit:"), maxRequests_);
     addRow(tr("T&oken limit:"), maxTokens_);
@@ -143,10 +143,10 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     layout->addWidget(acknowledge_);
 
     auto* buttons = new QHBoxLayout;
-    generate_ = new QPushButton(tr("&Generate"), this);
+    generate_ = new QPushButton(tr("Generate"), this);
     generate_->setObjectName(QStringLiteral("variantGenerate"));
     name(generate_, tr("Generate"), tr("Save the job, then generate the variants one by one"));
-    continue_ = new QPushButton(tr("C&ontinue"), this);
+    continue_ = new QPushButton(tr("Cont&inue"), this);
     continue_->setObjectName(QStringLiteral("variantContinue"));
     name(continue_, tr("Continue job"), tr("Run only the variants of the selected job that have no result"));
     cancel_ = new QPushButton(tr("&Cancel remaining"), this);

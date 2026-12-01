@@ -1,0 +1,20 @@
+MG-462 Qt-free core Release tests
+source revision: d6ad356d49161a4c60860d354930a5df7e8d8d17 (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T16:13:01Z
+$ ctest --preset windows-msvc-core-release -j 16 --output-on-failure -R core.offline_fallback|core.resume_routing|core.orchestration
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a417727c7a80cfd3a/build/windows-msvc-core
+    Start   4: core.orchestration_tasks
+    Start   6: core.orchestration_headers
+    Start  24: core.orchestration_standalone
+    Start  48: core.resume_routing_standalone
+    Start 417: core.offline_fallback
+1/5 Test   #4: core.orchestration_tasks .........   Passed    0.60 sec
+2/5 Test   #6: core.orchestration_headers .......   Passed    0.51 sec
+3/5 Test  #48: core.resume_routing_standalone ...   Passed    0.09 sec
+4/5 Test #417: core.offline_fallback ............   Passed    0.05 sec
+5/5 Test  #24: core.orchestration_standalone ....   Passed    1.11 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =   1.50 sec
+exit 0

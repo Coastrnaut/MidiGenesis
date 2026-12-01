@@ -1,0 +1,60 @@
+﻿CMake is re-running because C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/tests/CMakeFiles/generate.stamp is out-of-date.
+  the file 'C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/candidate_feedback.cmake'
+  is newer than 'C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc/tests/CMakeFiles/generate.stamp.depend'
+  result='-1'
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (3.0s)
+-- Generating done (119.9s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  preference_feedback.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target preference_feedback_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  preference_feedback_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  preference_feedback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\preference_feedback_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>Automatic MOC and UIC for target test_candidate_feedback_sqlite
+  test_candidate_feedback_sqlite.cpp
+  test_candidate_feedback_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\test_candidate_feedback_sqlite.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\sample_extension.exe
+  1>
+  preference_feedback_panel.cpp
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_preference_feedback_panel
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/tests/CMakeLists.txt
+  test_preference_feedback_panel.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+mg_gui.lib(preference_feedback_panel.obj) : error LNK2001: unresolved external symbol "public: virtual struct QMetaObject const * __cdecl mg::gui::PreferenceFeedbackPanel::metaObject(void)const " (?metaObject@PreferenceFeedbackPanel@gui@mg@@UEBAPEBUQMetaObject@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\tests\test_preference_feedback_panel.vcxproj]
+mg_gui.lib(preference_feedback_panel.obj) : error LNK2001: unresolved external symbol "public: virtual void * __cdecl mg::gui::PreferenceFeedbackPanel::qt_metacast(char const *)" (?qt_metacast@PreferenceFeedbackPanel@gui@mg@@UEAAPEAXPEBD@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\tests\test_preference_feedback_panel.vcxproj]
+mg_gui.lib(preference_feedback_panel.obj) : error LNK2001: unresolved external symbol "public: virtual int __cdecl mg::gui::PreferenceFeedbackPanel::qt_metacall(enum QMetaObject::Call,int,void * *)" (?qt_metacall@PreferenceFeedbackPanel@gui@mg@@UEAAHW4Call@QMetaObject@@HPEAPEAX@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\tests\test_preference_feedback_panel.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\Release\test_preference_feedback_panel.exe : fatal error LNK1120: 3 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-a3ec55a21e8212cf4\build\windows-msvc\tests\test_preference_feedback_panel.vcxproj]

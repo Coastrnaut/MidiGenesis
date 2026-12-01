@@ -1,0 +1,16 @@
+﻿# MG-547 drag-release fix, red phase 2026-12-01T08:18:47.3284466-05:00: stores kept on the UI thread (--sync-store 1), studio debounce 500 ms; source f32ce8b3 + working tree (async store implemented, disabled by the flag)
+interaction_latency_bench: platform windows, Intel(R) Core(TM) i9-14900K
+song160   hit_test_core p95 runs 0.000 0.000 0.000 ms; median p95 0.000 ms (target not applicable); effects verified 30000
+song160   click_select  p95 runs 1.476 5.280 0.892 ms; median p95 1.476 ms; 100 ms met; effects verified 600
+song160   drag_preview  p95 runs 5.662 5.238 1.052 ms; median p95 5.238 ms; 100 ms met; effects verified 750
+song160   commit        p95 runs 20.596 18.730 5.678 ms; median p95 18.730 ms; 100 ms met; effects verified 30
+song160   durable_flush p95 runs 0.009 0.001 0.001 ms; median p95 0.001 ms (target not applicable); effects verified 30
+song160   store_ui_block p95 runs 197.674 246.469 22482.231 ms; median p95 246.469 ms; 100 ms MISSED; effects verified 30
+notes100k hit_test_core p95 runs 0.000 0.000 0.000 ms; median p95 0.000 ms (target not applicable); effects verified 30000
+notes100k click_select  p95 runs 35.420 30.004 13.399 ms; median p95 30.004 ms; 100 ms met; effects verified 600
+notes100k drag_preview  p95 runs 27.093 26.087 11.192 ms; median p95 26.087 ms; 100 ms met; effects verified 750
+notes100k commit        p95 runs 350.058 295.832 159.569 ms; median p95 295.832 ms; 100 ms MISSED; effects verified 30
+notes100k durable_flush p95 runs 0.001 0.001 0.001 ms; median p95 0.001 ms (target not applicable); effects verified 30
+notes100k store_ui_block p95 runs 3598.740 3523.311 1078.713 ms; median p95 3523.311 ms; 100 ms MISSED; effects verified 30
+interaction_latency_bench: report written (12 rows, load before 0.96 after 0.26)
+exit 0

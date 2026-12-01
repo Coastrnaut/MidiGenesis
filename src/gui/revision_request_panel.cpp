@@ -1,0 +1,331 @@
+// MG-505 revision request panel.
+#include "revision_request_panel.h"
+
+#include <memory>
+#include <optional>
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDateTime>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QVBoxLayout>
+#include <QtConcurrent/QtConcurrentRun>
+#include <QFutureWatcher>
+
+#include "accessible_naming.h"
+#include "midigenesis/orchestration/candidate_store.h"
+
+namespace mg::gui {
+
+namespace {
+QString q(const std::string& s) { return QString::fromStdString(s); }
+ws::UtcTime now() { return ws::UtcTime{QDateTime::currentMSecsSinceEpoch()}; }
+}  // namespace
+
+RevisionRequestPanel::RevisionRequestPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(parent), song_(&song) {
+    setObjectName("revisionRequestPanel");
+    setAccessibleName(tr("Revision request"));
+    ack_ = [this](const QString& question) {
+        return QMessageBox::question(this, tr("Send again"), question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+    };
+    auto* root = new QVBoxLayout(this);
+    parentLabel_ = new QLabel(this);
+    parentLabel_->setObjectName("revisionRequestParent");
+    parentLabel_->setAccessibleDescription(tr("Candidate to revise"));
+    parentLabel_->setWordWrap(true);
+    root->addWidget(parentLabel_);
+    auto* form = new QFormLayout();
+    text_ = new QLineEdit(this);
+    text_->setObjectName("revisionRequestText");
+    text_->setAccessibleName(tr("What to change"));
+    form->addRow(tr("&What to change"), text_);
+    auto* bars = new QHBoxLayout();
+    fromBar_ = new QSpinBox(this);
+    fromBar_->setObjectName("revisionRequestFromBar");
+    fromBar_->setAccessibleName(tr("First bar of the region"));
+    fromBar_->setRange(1, orch::kMaxInstructionBar);
+    toBar_ = new QSpinBox(this);
+    toBar_->setObjectName("revisionRequestToBar");
+    toBar_->setAccessibleName(tr("Last bar of the region, inclusive"));
+    toBar_->setRange(1, orch::kMaxInstructionBar);
+    bars->addWidget(fromBar_);
+    bars->addWidget(new QLabel(tr("to"), this));
+    bars->addWidget(toBar_);
+    form->addRow(tr("&Bars"), bars);
+    tracks_ = new QLineEdit(this);
+    tracks_->setObjectName("revisionRequestTracks");
+    tracks_->setAccessibleName(tr("Tracks, separated by commas; empty means every track"));
+    form->addRow(tr("&Tracks"), tracks_);
+    route_ = new QComboBox(this);
+    route_->setObjectName("revisionRequestRoute");
+    route_->setAccessibleName(tr("How to revise"));
+    route_->addItem(tr("Typed edit, applied offline now"), int(orch::RevisionRoute::Offline));
+    route_->addItem(tr("Request in words to a provider"), int(orch::RevisionRoute::Provider));
+    form->addRow(tr("&How"), route_);
+    auto* edit = new QHBoxLayout();
+    editKind_ = new QComboBox(this);
+    editKind_->setObjectName("revisionRequestEditKind");
+    editKind_->setAccessibleName(tr("Kind of typed change"));
+    editKind_->addItem(tr("Transpose (semitones)"), int(orch::NativeCorrectionKind::Transpose));
+    editKind_->addItem(tr("Change velocity (steps)"), int(orch::NativeCorrectionKind::Velocity));
+    editKind_->addItem(tr("Remove notes"), int(orch::NativeCorrectionKind::Remove));
+    editKind_->addItem(tr("Change length (percent)"), int(orch::NativeCorrectionKind::Lengthen));
+    amount_ = new QSpinBox(this);
+    amount_->setObjectName("revisionRequestAmount");
+    amount_->setAccessibleName(tr("Amount of the typed change"));
+    amount_->setRange(-300, 300);
+    amount_->setValue(2);
+    edit->addWidget(editKind_, 1);
+    edit->addWidget(amount_);
+    form->addRow(tr("&Edit"), edit);
+    profile_ = new QLineEdit(this);
+    profile_->setObjectName("revisionRequestProfile");
+    profile_->setAccessibleName(tr("Provider profile for a request in words"));
+    form->addRow(tr("&Provider profile"), profile_);
+    model_ = new QLineEdit(this);
+    model_->setObjectName("revisionRequestModel");
+    model_->setAccessibleName(tr("Model label shown with the result"));
+    form->addRow(tr("&Model"), model_);
+    includeNote_ = new QCheckBox(tr("Include my &note about this candidate"), this);
+    includeNote_->setObjectName("revisionRequestIncludeNote");
+    includeNote_->setAccessibleName(tr("Include your annotation note in what is sent"));
+    includeReasons_ = new QCheckBox(tr("Include my preference &reasons"), this);
+    includeReasons_->setObjectName("revisionRequestIncludeReasons");
+    includeReasons_->setAccessibleName(tr("Include your preference reasons about this candidate in what is sent"));
+    form->addRow(QString(), includeNote_);
+    form->addRow(QString(), includeReasons_);
+    root->addLayout(form);
+    preview_ = new QPlainTextEdit(this);
+    preview_->setObjectName("revisionRequestPreview");
+    preview_->setAccessibleName(tr("Exact text a provider would receive, with size and fingerprint"));
+    preview_->setReadOnly(true);
+    root->addWidget(preview_, 1);
+    submit_ = new QPushButton(tr("Save and &apply or send"), this);
+    submit_->setObjectName("revisionRequestSubmit");
+    submit_->setAccessibleName(tr("Save the request, then apply it offline or send it; the original candidate stays unchanged"));
+    root->addWidget(submit_);
+    requests_ = new QListWidget(this);
+    requests_->setObjectName("revisionRequestList");
+    requests_->setAccessibleName(tr("Revision requests of this task and their state"));
+    root->addWidget(requests_, 1);
+    status_ = new QLabel(this);
+    status_->setObjectName("revisionRequestStatus");
+    status_->setAccessibleDescription(tr("Revision request status"));
+    status_->setWordWrap(true);
+    root->addWidget(status_);
+    connect(submit_, &QPushButton::clicked, this, [this] { submit(); });
+    for (auto* cb : {includeNote_, includeReasons_}) connect(cb, &QCheckBox::toggled, this, [this] { previewText(); });
+    exposeLabelTextTree(this);
+    parentLabel_->setText(tr("No candidate selected."));
+}
+
+void RevisionRequestPanel::setSender(Sender sender) { sender_ = std::move(sender); }
+void RevisionRequestPanel::setConsentCheck(ConsentCheck check) { consent_ = std::move(check); }
+void RevisionRequestPanel::setChargeAcknowledgement(ChargeAcknowledgement ack) { ack_ = std::move(ack); }
+
+bool RevisionRequestPanel::setCandidate(const QString& recordHash) {
+    auto l = orch::loadCandidate(*song_, recordHash.toStdString());
+    if (!l.ok()) {
+        have_ = false;
+        parentLabel_->setText(tr("The candidate could not be read: %1").arg(q(l.error().message)));
+        return false;
+    }
+    have_ = true;
+    parent_ = recordHash;
+    task_ = l.value().record.task;
+    parentLabel_->setText(tr("Revising candidate %1 of role %2. The result becomes a new candidate; this one stays unchanged.")
+                              .arg(recordHash.left(12), q(l.value().record.provenance.role)));
+    refreshList();
+    return true;
+}
+
+void RevisionRequestPanel::setText(const QString& text) { text_->setText(text); }
+void RevisionRequestPanel::setBars(int fromBar, int toBar) {
+    fromBar_->setValue(fromBar);
+    toBar_->setValue(toBar);
+}
+void RevisionRequestPanel::setTracks(const QStringList& names) { tracks_->setText(names.join(", ")); }
+void RevisionRequestPanel::setOfflineEdit(orch::NativeCorrectionKind kind, int amount) {
+    route_->setCurrentIndex(0);
+    editKind_->setCurrentIndex(std::max(0, editKind_->findData(int(kind))));
+    amount_->setValue(amount);
+}
+void RevisionRequestPanel::setProvider(const QString& profile, const QString& model, bool mock) {
+    route_->setCurrentIndex(1);
+    profile_->setText(profile);
+    model_->setText(model);
+    mock_ = mock;
+}
+void RevisionRequestPanel::setInclude(bool annotation, bool preferenceReasons) {
+    includeNote_->setChecked(annotation);
+    includeReasons_->setChecked(preferenceReasons);
+}
+
+orch::RevisionRequestSpec RevisionRequestPanel::spec() const {
+    orch::RevisionRequestSpec s;
+    s.parent = parent_.toStdString();
+    s.text = text_->text().trimmed().toStdString();
+    s.fromBar = fromBar_->value();
+    s.toBar = toBar_->value();
+    for (const auto& t : tracks_->text().split(',', Qt::SkipEmptyParts))
+        if (!t.trimmed().isEmpty()) s.tracks.push_back(t.trimmed().toStdString());
+    s.route = static_cast<orch::RevisionRoute>(route_->currentData().toInt());
+    if (s.route == orch::RevisionRoute::Offline) {
+        s.typedEdit = orch::NativeCorrection{static_cast<orch::NativeCorrectionKind>(editKind_->currentData().toInt()), amount_->value()};
+    } else {
+        s.providerProfile = profile_->text().trimmed().toStdString();
+        s.model = model_->text().trimmed().toStdString();
+        s.mock = mock_;
+    }
+    s.includeAnnotation = includeNote_->isChecked();
+    s.includePreferenceReasons = includeReasons_->isChecked();
+    return s;
+}
+
+QString RevisionRequestPanel::previewText() {
+    if (!have_) {
+        preview_->setPlainText(tr("Select a candidate first."));
+        return preview_->toPlainText();
+    }
+    auto p = orch::previewRevisionPayload(*song_, spec());
+    if (!p.ok()) {
+        preview_->setPlainText(tr("Nothing to preview: %1").arg(q(p.error().message)));
+        return preview_->toPlainText();
+    }
+    QString t = q(p.value().scopeText) + "\n" + tr("Size %1 bytes, fingerprint %2.").arg(p.value().size).arg(q(p.value().hash));
+    t += "\n" + (p.value().included.empty() ? tr("Your notes and preference reasons are not included.")
+                                            : tr("Included because you ticked it: %1.").arg(q(p.value().included.size() == 2 ? "note and preference reasons"
+                                                                                                                              : p.value().included.front())));
+    t += "\n\n" + q(p.value().payload.dump(2));
+    preview_->setPlainText(t);
+    return t;
+}
+
+bool RevisionRequestPanel::submit() {
+    if (!have_) {
+        status_->setText(tr("Select a candidate first."));
+        return false;
+    }
+    const auto s = spec();
+    if (s.route == orch::RevisionRoute::Provider && !sender_) {
+        status_->setText(tr("Not saved: no provider is set up for revisions here. Use a typed edit offline."));
+        return false;
+    }
+    previewText();
+    auto saved = orch::saveRevisionRequest(*song_, ws::processIdGenerator(), s, orch::TaskActor::user(), now());
+    if (!saved.ok()) {
+        status_->setText(tr("Not saved: %1").arg(q(saved.error().message)));
+        return false;
+    }
+    if (s.route == orch::RevisionRoute::Offline) {
+        auto r = orch::applyOfflineRevision(*song_, ws::processIdGenerator(), saved.value().id, orch::TaskActor::user(), now());
+        refreshList();
+        if (!r.ok()) {
+            status_->setText(tr("The request is saved, but nothing was stored: %1").arg(q(r.error().message)));
+            return false;
+        }
+        status_->setText(q(r.value().stateText()));
+        if (r.value().state != orch::RevisionState::Stored) return false;
+        lastChild_ = q(r.value().child);
+        return true;
+    }
+    return send(q(saved.value().id), false);
+}
+
+bool RevisionRequestPanel::resend(const QString& requestId) {
+    auto v = orch::loadRevisionRequest(*song_, requestId.toStdString());
+    if (!v.ok()) {
+        status_->setText(tr("Not sent: %1").arg(q(v.error().message)));
+        return false;
+    }
+    bool ack = false;
+    if (v.value().state == orch::RevisionState::Uncertain) {
+        ack = ack_ && ack_(tr("This request was sent before and its outcome is unknown. It may have been received and charged. Send it again?"));
+        if (!ack) {
+            status_->setText(tr("Not sent again."));
+            return false;
+        }
+    }
+    return send(requestId, ack);
+}
+
+bool RevisionRequestPanel::send(const QString& requestId, bool acknowledge) {
+    if (busy_) {
+        status_->setText(tr("A request is being sent; wait for its outcome."));
+        return false;
+    }
+    const QString payload = preview_->toPlainText();
+    const bool consent = consent_ && consent_(profile_->text().trimmed(), payload);
+    auto d = orch::beginRevisionDispatch(*song_, ws::processIdGenerator(), requestId.toStdString(), consent, acknowledge, orch::TaskActor::user(), now());
+    if (!d.ok()) {
+        refreshList();
+        status_->setText(tr("The request is saved; nothing was sent: %1").arg(q(d.error().message)));
+        return false;
+    }
+    // The send is recorded; the provider call runs on a worker thread and the outcome is stored back on this thread.
+    busy_ = true;
+    submit_->setEnabled(false);
+    refreshList();
+    status_->setText(tr("Sending... The request is recorded as sent; its outcome will be stored when it arrives."));
+    auto dispatch = std::make_shared<orch::RevisionDispatch>(d.value());
+    auto reply = std::make_shared<std::optional<Result<orch::RevisionReply>>>();
+    auto sender = sender_;
+    auto* watcher = new QFutureWatcher<void>(this);
+    connect(watcher, &QFutureWatcher<void>::finished, this, [this, watcher, dispatch, reply] {
+        watcher->deleteLater();
+        busy_ = false;
+        submit_->setEnabled(true);
+        const Result<orch::RevisionReply> outcome = reply->has_value() ? **reply : Result<orch::RevisionReply>(Error{"orch.revision.sender", "no reply"});
+        auto r = orch::finishRevisionDispatch(*song_, ws::processIdGenerator(), *dispatch, outcome, now());
+        refreshList();
+        if (!r.ok()) {
+            status_->setText(tr("The reply could not be stored: %1. The request shows as sent with an unknown outcome.").arg(q(r.error().message)));
+            emit revisionFinished(false);
+            return;
+        }
+        status_->setText(q(r.value().stateText()));
+        const bool stored = r.value().state == orch::RevisionState::Stored;
+        if (stored) lastChild_ = q(r.value().child);
+        emit revisionFinished(stored);
+    });
+    watcher->setFuture(QtConcurrent::run([sender, dispatch, reply] {
+        try {
+            *reply = sender(*dispatch);
+        } catch (const std::exception& e) {
+            *reply = Result<orch::RevisionReply>(Error{"orch.revision.sender", e.what()});
+        }
+    }));
+    return true;
+}
+
+void RevisionRequestPanel::refreshList() {
+    requests_->clear();
+    if (!have_) return;
+    auto all = orch::revisionRequests(*song_, task_);
+    if (!all.ok()) {
+        requests_->addItem(tr("Requests could not be read: %1").arg(q(all.error().message)));
+        return;
+    }
+    for (const auto& r : all.value())
+        requests_->addItem(tr("[%1, %2] %3 - %4").arg(q(std::string(orch::revisionRouteName(r.route))), q(std::string(orch::revisionStateName(r.state))),
+                                                    q(r.text), q(r.stateText())));
+    if (all.value().empty()) requests_->addItem(tr("No revision requests for this task yet."));
+}
+
+QStringList RevisionRequestPanel::requestLines() const {
+    QStringList out;
+    for (int i = 0; i < requests_->count(); ++i) out << requests_->item(i)->text();
+    return out;
+}
+
+QString RevisionRequestPanel::statusText() const { return status_->text(); }
+
+}  // namespace mg::gui

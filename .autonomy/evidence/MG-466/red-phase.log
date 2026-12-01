@@ -1,0 +1,12 @@
+MG-466 red phase: first build of tests/gui/test_composer_journey.cpp (Release, 2026-12-01, branch after merging main)
+$ cmake --build --preset windows-msvc-release -j 16
+(excerpt of the failing build log, copied from build-release.log of that run before it was rerun)
+include\midigenesis\orchestration\parallel_roles.h(32,22): error C2374: 'mg::orch::kMaxParallelWorkers': redefinition; multiple initialization [build\windows-msvc\tests\test_composer_journey.vcxproj]
+include\midigenesis\orchestration\parallel_roles.h(32,22): error C2086: 'const int mg::orch::kMaxParallelWorkers': redefinition [build\windows-msvc\tests\test_composer_journey.vcxproj]
+exit 1
+
+Finding: the studio headers (mainwindow.h -> composer session -> orchestration/coordinator.h, kMaxParallelWorkers = 4)
+and the MG-373/MG-375 headers (parallel_roles.h, kMaxParallelWorkers = 16) could not be used in one translation unit,
+so no studio code could drive the full-song workflow. Fix: the legacy coordinator constant is renamed
+kMaxCoordinatorWorkers; orchestration_headers_check now includes parallel_roles.h and full_song_workflow.h next to
+coordinator.h.

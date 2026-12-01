@@ -22,13 +22,24 @@ namespace mg::gui {
 
 using namespace mg::roll;
 
-bool isRemoteSession() {
+// MG-549 (S819): SM_REMOTESESSION reports a RemoteFX vGPU remote session as local, so a session whose id differs from
+// Terminal Server\GlassSessionId (the local console session) is remote too. A missing key keeps the metrics answer.
+bool isRemoteSessionNow() {
 #if defined(_WIN32)
-    return GetSystemMetrics(SM_REMOTESESSION) != 0;
+    if (GetSystemMetrics(SM_REMOTESESSION) != 0) return true;
+    DWORD glass = 0, size = sizeof(glass);
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Control\\Terminal Server", L"GlassSessionId", RRF_RT_REG_DWORD,
+                     nullptr, &glass, &size) != ERROR_SUCCESS)
+        return false;
+    DWORD current = 0;
+    if (!ProcessIdToSessionId(GetCurrentProcessId(), &current)) return false;
+    return current != glass;
 #else
     return false;
 #endif
 }
+
+bool isRemoteSession() { return isRemoteSessionNow(); }
 
 RenderProbe probeRendering(bool refresh) {
     static bool have = false;

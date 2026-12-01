@@ -1,0 +1,13 @@
+﻿# MG-547 measurements 2026-12-01T09:23:50.7341795-05:00, Release, source be863078 + working tree; other agents building on the host (load not controlled)
+32: bounds: workers 3, queue 5: peak running 3 (measured by the bodies 3), peak waiting 5, refused 1, refusal took 0.001 ms
+32: priority: start order i1 i2 n1 n2 b1 b2 (interactive, normal, background; FIFO within)
+32: cancel before start: 20 cancelled, bodies run 0, done callbacks 20 (cancelled)
+32: cancel running (body polls every 1 ms, 50 jobs): cancel-to-stop p50 15.707 ms, p95 16.146 ms, max 17.273 ms
+32: shutdown: 2 running asked to stop and joined, 3 waiting cancelled without running, took 15.918 ms
+32: logical processors 32, default workers 4
+358: MG-547 UI turnaround with 3/3 workers busy and 3 waiting (200 samples): p50 0.005 ms, p95 0.006 ms, max 0.111 ms
+358: MG-547 job list: peak running 3 of 3 workers, peak waiting 6
+358: MG-547 job list: cancel of a running job shown as cancelled after 61.6 ms
+358: MG-547 job list destroyed with 2 running and 3 waiting in 16.5 ms
+The following tests passed:
+100% tests passed out of 2

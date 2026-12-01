@@ -1,0 +1,23 @@
+﻿MG-469 red phase 2026-12-01T13:08:29.4743839-05:00 source be9182d0 + uncommitted MG-469 tests; src/orchestration/progress_map.cpp is a stub
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a0a1c2bec0e2554d8/build/windows-msvc
+    Start 424: test_progress_map_panel
+    Start 757: core.agentviz_progress_map
+1/2 Test #424: test_progress_map_panel ..........***Failed    0.11 sec
+
+2/2 Test #757: core.agentviz_progress_map .......***Exception: SegFault  1.77 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   1.90 sec
+
+The following tests FAILED:
+	424 - test_progress_map_panel (Failed)
+	757 - core.agentviz_progress_map (SEGFAULT)
+ctest : Errors while running CTest
+At line:1 char:728
++ ... g utf8 $ev; ctest --preset windows-msvc-release -R "core.agentviz_pro ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
