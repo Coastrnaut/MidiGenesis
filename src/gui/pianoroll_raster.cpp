@@ -7,7 +7,10 @@
 #include <algorithm>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QCursor>
 #include <QPen>
+#include <QWheelEvent>
+#include <cmath>
 
 namespace mg::gui {
 
@@ -27,6 +30,8 @@ Qt::BrushStyle brushFor(FillPattern p) {
 }
 
 int outlineWidth(Outline o) { return o == Outline::Thick ? 2 : 1; }
+// MG-418: the logical pixel containing a (possibly fractional) logical position, at any display scale.
+QPoint floorPoint(const QPointF& p) { return QPoint(int(logicalPixel(p.x())), int(logicalPixel(p.y()))); }
 }  // namespace
 
 QPainterRollBackend::QPainterRollBackend(QPainter& painter, RenderBackend* tee) : p_(painter), tee_(tee) {}
@@ -131,7 +136,8 @@ void LayeredRollWidget::setViewport(const Viewport& vp) {
     vp_ = vp;
     vp_.width = width();
     vp_.height = height();
-    update();
+    vp_.clampScroll();
+    updateAccessibleText();
     emit viewportChanged();
 }
 
@@ -273,6 +279,7 @@ void LayeredRollWidget::updateAccessibleText() {
     QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText_;
     if (!scopeText_.isEmpty()) d += QLatin1Char(' ') + scopeText_;
     d += QLatin1Char(' ') + gridText() + QLatin1Char('.');
+    d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
     setAccessibleDescription(d);
     update();
@@ -372,7 +379,7 @@ void LayeredRollWidget::handle(const GestureResult& r) {
 void LayeredRollWidget::mousePressEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton || !scene_) return;
     setFocus(Qt::MouseFocusReason);
-    const QPoint p = e->position().toPoint();
+    const QPoint p = floorPoint(e->position());
     pickAt_ = p;
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
     handle(gesture_.press(*scene_, order_, vp_, p.x(), p.y(), e->modifiers().testFlag(Qt::ControlModifier)));
@@ -380,7 +387,7 @@ void LayeredRollWidget::mousePressEvent(QMouseEvent* e) {
 
 void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
     if (!scene_ || !gesture_.pressed()) return;
-    const QPoint p = e->position().toPoint();
+    const QPoint p = floorPoint(e->position());
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
     gesture_.move(*scene_, vp_, p.x(), p.y());  // preview only
     update();
@@ -388,13 +395,79 @@ void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
 
 void LayeredRollWidget::mouseReleaseEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton || !scene_) return;
-    const QPoint p = e->position().toPoint();
+    const QPoint p = floorPoint(e->position());
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
     handle(gesture_.release(*scene_, vp_, p.x(), p.y()));
     gesture_.setSnapOverride(false);
 }
 
+QString LayeredRollWidget::zoomText() const { return QString::fromStdString(zoomDescription(vp_)); }
+
+void LayeredRollWidget::zoomTime(int steps, std::int64_t anchorX) { setViewport(zoomHorizontal(vp_, steps, anchorX)); }
+void LayeredRollWidget::zoomRows(int steps, std::int64_t anchorY) { setViewport(zoomVertical(vp_, steps, anchorY)); }
+void LayeredRollWidget::panView(std::int64_t dx, std::int64_t dy) { setViewport(panBy(vp_, dx, dy)); }
+
+bool LayeredRollWidget::keyboardAnchor(std::int64_t& x, std::int64_t& y) const {
+    const QPoint p = floorPoint(QPointF(mapFromGlobal(QCursor::pos())));
+    if (rect().contains(p)) {
+        x = p.x();
+        y = p.y();
+        return true;
+    }
+    x = width() / 2;
+    y = height() / 2;
+    return false;
+}
+
+void LayeredRollWidget::fitSelection() {
+    if (!scene_) return;
+    const NoteBounds b = noteBounds(*scene_, gesture_.selectedIds());
+    if (b.empty) return fitSong();
+    setViewport(fitBounds(vp_, b));
+}
+
+void LayeredRollWidget::fitSong() {
+    if (!scene_) return;
+    const NoteBounds b = songBounds(*scene_);
+    if (b.empty) {
+        statusText_ = tr("Nothing to fit.");
+        return;
+    }
+    setViewport(fitBounds(vp_, b));
+}
+
+void LayeredRollWidget::wheelEvent(QWheelEvent* e) {
+    const QPoint a = floorPoint(e->position());
+    const Qt::KeyboardModifiers m = e->modifiers();
+    const Viewport next = wheel_.apply(vp_, e->angleDelta().x(), e->angleDelta().y(), m.testFlag(Qt::ControlModifier),
+                                       m.testFlag(Qt::ShiftModifier), m.testFlag(Qt::AltModifier), a.x(), a.y());
+    if (!(next == vp_)) setViewport(next);
+    e->accept();
+}
+
 void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
+    // MG-418 navigation keys (view state only; checked before the editing keys so Ctrl+= never changes velocity).
+    {
+        const bool ctrl = e->modifiers().testFlag(Qt::ControlModifier);
+        const bool shift = e->modifiers().testFlag(Qt::ShiftModifier);
+        std::int64_t ax = 0, ay = 0;
+        const int k = e->key();
+        if (ctrl && (k == Qt::Key_Equal || k == Qt::Key_Plus || k == Qt::Key_Minus || k == Qt::Key_Underscore)) {
+            const int steps = (k == Qt::Key_Minus || k == Qt::Key_Underscore) ? -1 : 1;
+            keyboardAnchor(ax, ay);
+            if (shift) zoomRows(steps, ay);
+            else zoomTime(steps, ax);
+            return;
+        }
+        if (k == Qt::Key_PageUp || k == Qt::Key_PageDown) {
+            const std::int64_t dir = k == Qt::Key_PageUp ? -1 : 1;
+            if (ctrl) panView(dir * vp_.width, 0);
+            else panView(0, dir * 12 * vp_.rowHeight);
+            return;
+        }
+        if (!ctrl && k == Qt::Key_Z) { fitSelection(); return; }
+        if (!ctrl && k == Qt::Key_X) { fitSong(); return; }
+    }
     if (e->key() == Qt::Key_Delete || e->key() == Qt::Key_Backspace) {
         handle(gesture_.deleteSelection());
         return;

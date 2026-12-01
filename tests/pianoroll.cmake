@@ -99,3 +99,11 @@ target_link_libraries(pianoroll_snap_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_snap_check)
 add_test(NAME core.pianoroll_snap COMMAND pianoroll_snap_check)
 set_tests_properties(core.pianoroll_snap PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_snap_check: OK" TIMEOUT 300)
+
+# MG-418: zoom and pan - exact ladders, 20,000 anchored zooms per axis, 10,000 pan round trips, wheel accumulation,
+# simulated display scales 1/1.25/1.5/2 (floored logical pixels), fit optimality.
+add_executable(pianoroll_navigation_check core_standalone/pianoroll_navigation_check.cpp)
+target_link_libraries(pianoroll_navigation_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_navigation_check)
+add_test(NAME core.pianoroll_navigation COMMAND pianoroll_navigation_check)
+set_tests_properties(core.pianoroll_navigation PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_navigation_check: OK" TIMEOUT 300)

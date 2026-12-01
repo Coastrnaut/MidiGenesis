@@ -2902,6 +2902,30 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Grid divisions accept any tuplet n:m with 1..15 and dotted values; quantize options are starts, ends and strength 1..100 percent (rounded toward the grid).
 - Informs: MG-417
 
+**S564** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.2 Zooming and Navigating in the MIDI Note Editor*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-418); section 10.2 read.)
+
+- Claim (10.2 Zooming and Navigating in the MIDI Note Editor): Dragging in the time ruler zooms and scrolls; Ctrl (Win) with the scroll wheel changes time zoom and Alt (Win) with the wheel changes key-track height; scrolling over the note ruler changes the visible octaves; double-clicking a ruler zooms to the selection (or to the clip's notes when nothing is selected); Page Up/Down scrolls an octave, +/- zoom around the time selection, Z zooms to the selection and X zooms out to the whole clip.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; the anchor point of wheel zoom is not stated; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Familiar wheel modifiers (Ctrl: time zoom, Alt: row height) plus keyboard zoom and fit commands make navigation transferable from common DAWs; anchoring zoom at the pointer keeps the musician's target in place.
+- Alternatives: Zoom buttons only; zoom around the view centre; Ctrl+wheel for vertical zoom.
+- Test: core.pianoroll_navigation (anchored zoom invariants, pan round trips, wheel accumulation, fits); test_layered_roll_navigation at several display scale factors.
+- Decision: Wheel: plain scrolls vertically, Shift horizontally, Ctrl zooms time at the pointer, Alt zooms rows at the pointer; keys: Ctrl+=/- time zoom, Ctrl+Shift+=/- row zoom, Z fit selection, X fit song, Page Up/Down one octave.
+- Informs: MG-418
+
+**S565** The Qt Company (2025 (Qt 6 documentation, current)). *QWheelEvent Class (Qt 6): angleDelta, pixelDelta, position*. Qt 6 reference documentation. No DOI; <https://doc.qt.io/qt-6/qwheelevent.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-418).)
+
+- Claim (Property Documentation: angleDelta, pixelDelta; Member Function Documentation: angleDelta(), position()): angleDelta reports wheel rotation in eighths of a degree, with most mice stepping 15 degrees (120 units); finer-resolution wheels send smaller deltas, which an application can accumulate until a full step or apply proportionally; pixelDelta is only provided on some platforms and is unreliable on X11; position reports the cursor position within the window at the time of the event.
+- Method: Official API reference documentation.
+- Limitations / opposing findings: API documentation; it does not prescribe zoom or scroll amounts; pixelDelta is not used here because Windows wheels report angle deltas.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Accumulating angle deltas (zoom steps per full 120 units, scroll proportional with remainders kept) gives the same result for notched and high-resolution wheels.
+- Alternatives: Act on every event (fast drift on high-resolution wheels); use pixelDelta (not available on Windows mice).
+- Test: core.pianoroll_navigation (8 x 15 units equals 1 x 120 units for every action).
+- Decision: WheelNavigator accumulates angleDelta per action; zoom moves one ladder step per 120 units; scrolling moves 3 rows (vertical) or 48 logical pixels (horizontal) per 120 units with remainders kept.
+- Informs: MG-418
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3090,6 +3114,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-313 | S380, S327, S310, S396, S397, S398 |
 | MG-416 | S560, S561 |
 | MG-417 | S562, S563 |
+| MG-418 | S564, S565 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

@@ -14,6 +14,7 @@
 #include "midigenesis/pianoroll/drawlist.h"
 #include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/pianoroll/layers.h"
+#include "midigenesis/pianoroll/navigation.h"
 #include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/pianoroll/snap.h"
 
@@ -84,6 +85,19 @@ public:
     void setQuantizePreview(const std::vector<mg::roll::QuantizeChange>& changes, const QString& summary);
     void clearQuantizePreview();
     const std::vector<mg::roll::QuantizeChange>& quantizePreviewChanges() const { return quantizePreview_; }
+    // MG-418 zoom and pan. Wheel: plain = vertical scroll, Shift = horizontal scroll, Ctrl = time zoom at the pointer,
+    // Alt = row zoom at the pointer (accumulated angle deltas). Keys: Ctrl+= / Ctrl+- time zoom, Ctrl+Shift+= /
+    // Ctrl+Shift+- row zoom (anchored at the pointer when it is over the roll, else the centre), Page Up/Down one
+    // octave, Ctrl+Page Up/Down one view width, Z fit selection (song when nothing is selected), X fit song. Pointer
+    // positions are floored to logical pixels at any display scale. View state only.
+    void zoomTime(int steps, std::int64_t anchorX);
+    void zoomRows(int steps, std::int64_t anchorY);
+    void panView(std::int64_t dx, std::int64_t dy);
+    QString zoomText() const;
+
+public slots:
+    void fitSelection();  // MG-418: Z
+    void fitSong();       // MG-418: X
 
 signals:
     // MG-416: the viewport (scroll, zoom, size) changed; companion views (piano keyboard) re-read viewport().
@@ -100,6 +114,7 @@ protected:
     void mousePressEvent(QMouseEvent* e) override;
     void mouseMoveEvent(QMouseEvent* e) override;
     void mouseReleaseEvent(QMouseEvent* e) override;
+    void wheelEvent(QWheelEvent* e) override;
     void keyPressEvent(QKeyEvent* e) override;
     void focusOutEvent(QFocusEvent* e) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -120,6 +135,8 @@ private:
     mg::roll::SnapSettings snap_{false, mg::roll::noteDivision(16)};
     std::vector<mg::roll::QuantizeChange> quantizePreview_;
     QString quantizeText_;
+    mg::roll::WheelNavigator wheel_;
+    bool keyboardAnchor(std::int64_t& x, std::int64_t& y) const;  // pointer over the roll -> true
     void syncPickList();  // show/hide/refresh the list from the gesture's pick state
 };
 

@@ -485,6 +485,16 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
     set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
 
+    # MG-418: the layered roll navigation test again at emulated Qt display scale factors 1.25, 1.5 and 2.
+    foreach(_mg_scale IN ITEMS "125=1.25" "150=1.5" "200=2")
+        string(REPLACE "=" ";" _mg_pair "${_mg_scale}")
+        list(GET _mg_pair 0 _mg_tag)
+        list(GET _mg_pair 1 _mg_factor)
+        add_test(NAME test_layered_roll_navigation_scale${_mg_tag} COMMAND test_layered_roll_navigation)
+        set_tests_properties(test_layered_roll_navigation_scale${_mg_tag} PROPERTIES ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_SCALE_FACTOR=${_mg_factor}")
+    endforeach()
+
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
     if(WIN32)
         add_library(projectm_stub SHARED stubs/projectm_stub.cpp)
