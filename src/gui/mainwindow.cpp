@@ -25,6 +25,8 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QProgressDialog>
+#include <QElapsedTimer>
 #include <QPushButton>
 #include <QSettings>
 #include <QSignalBlocker>
@@ -107,7 +109,35 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
                 }
                 return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
             });
-        auto st = doc_->attachWorkspace(opt_.workspaceDir);
+        // MG-550: a progress dialog appears when the open takes longer than 500 ms (phase text, fraction, Cancel while
+        // nothing has been written yet).
+        QElapsedTimer openClock;
+        openClock.start();
+        std::unique_ptr<QProgressDialog> progress;
+        auto st = doc_->attachWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"), [&](ws::OpenPhase phase) {
+            if (!progress && openClock.elapsed() >= 500 && phase != ws::OpenPhase::Done) {
+                progress = std::make_unique<QProgressDialog>(this);
+                progress->setWindowTitle(tr("Opening song workspace"));
+                progress->setAccessibleName(tr("Opening song workspace"));
+                progress->setRange(0, 100);
+                progress->setMinimumDuration(0);
+                progress->setWindowModality(Qt::WindowModal);
+                progress->show();
+            }
+            if (progress) {
+                progress->setLabelText(QString::fromStdString(ws::openPhaseText(phase)));
+                progress->setValue(int(ws::openPhaseFraction(phase) * 100.0));
+                const bool canCancel = ws::openPhaseCancellable(phase);
+                progress->setCancelButtonText(canCancel ? tr("Cancel") : QString());  // no Cancel once writing began
+                QCoreApplication::processEvents();
+                return !(canCancel && progress->wasCanceled());
+            }
+            return true;
+        });
+        progress.reset();
+        if (!st && st.error().code == "doc.open.cancelled") {
+            statusBar()->showMessage(tr("Opening the song workspace was cancelled; nothing was changed."));
+        } else
         statusBar()->showMessage(st ? (doc_->workspaceReadOnly() ? tr("Song workspace opened read-only: another instance is editing it.")
                                                                   : tr("Song workspace opened; every edit is saved as a version."))
                                     : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),

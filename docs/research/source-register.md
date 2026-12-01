@@ -4772,7 +4772,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: PDH processor counters (more setup, same information); no load record (hides noise).
 - Test: perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports
 - Decision: MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).
-- Informs: MG-542
+- Informs: MG-542, MG-550
 
 **S752** Library of Congress, Sustainability of Digital Formats (living document (page updated 2025-06-10; description updated 2024-03-01)). *Standard MIDI File (SMF) Format Description (fdd000119)*. Library of Congress, Digital Formats. DOI none; <https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-543 research); identification, description and relationship sections read.)
 
@@ -4832,7 +4832,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Alternatives: 50 ms input handling (S754's stricter split); 1 s for commit (too loose for direct manipulation).
 - Test: perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report
 - Decision: MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.
-- Informs: MG-545
+- Informs: MG-545, MG-550
 
 **S757** The Qt Company (living document (Qt 6)). *QCoreApplication Class (Qt 6): sendEvent and postEvent*. Qt 6 documentation. DOI none; <https://doc.qt.io/qt-6/qcoreapplication.html#sendEvent>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-545 research); sendEvent and postEvent descriptions read.)
 

@@ -21,6 +21,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/autosave.h"
+#include "midigenesis/workspace/open_progress.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/backup_schedule.h"
 #include "midigenesis/workspace/disk_fault.h"
@@ -84,7 +85,10 @@ public:
     // Opens (or creates, when the directory holds no workspace) the song workspace in `dir` and attaches to its main
     // branch. When another instance holds the project lock the workspace is opened read-only. Errors: ws.lock.*,
     // ws.store.*, ws.schema.*, ws.service.*; the document is unchanged on error.
-    Status attachWorkspace(const QString& dir, const QString& title = QStringLiteral("Untitled"));
+    // MG-550: `observer` (optional) is called before each open phase (Lock, Database, Head, RecoveryScan, [Recovery],
+    // SessionStart, Services) and with Done; returning false during a phase before Recovery cancels the open:
+    // doc.open.cancelled, the project lock released, nothing written, the document not attached.
+    Status attachWorkspace(const QString& dir, const QString& title = QStringLiteral("Untitled"), ws::OpenObserver observer = {});
     bool attached() const;
     bool workspaceReadOnly() const;
     // Exact revision token of what comp() shows: "w1-<sequence>-<hash>" attached, "legacy-<n>" otherwise.
@@ -276,7 +280,7 @@ private:
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();
     bool commitEdit(const Composition& next, const QString& label, QString* error);
-    Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly);  // MG-346
+    Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     void armSaveTimer();
     void onSaveTimer();
