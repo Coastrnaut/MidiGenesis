@@ -1574,6 +1574,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_versions.cmake")
 # Round 3 versions and alternatives (MG-382..MG-386): branch switch, version diff, selective merge, conflicts, restore.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_alternatives.cmake")
+# Round 3 candidate decisions (MG-507..MG-511): keep as alternative, selective acceptance, reject and retain, export.
+include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_decisions.cmake")
 # Round 3 arrangement editing (MG-437..MG-441): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/arrangement.cmake")
 

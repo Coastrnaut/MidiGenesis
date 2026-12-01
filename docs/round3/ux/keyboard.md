@@ -46,6 +46,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionRestoreVersion` | Edit > Restore version... | window | none | Alt+E, T |
 | `actionMergeFromBranch` | Edit > Merge from branch... | window | none | Alt+E, M |
 | `actionPromoteCandidate` | Edit > Promote candidate... | window | none | Alt+E, P |
+| `actionCandidateDecisions` | Edit > Candidate decisions... | window | none | Alt+E, D |
 | `actionSearchHistory` | Edit > Search history... | window | Ctrl+Alt+H | Ctrl+Alt+H or Alt+E, H |
 | `actionCompose` | Generate > Compose... | window | Ctrl+G | Ctrl+G or Alt+G, C |
 | `actionRegenerate` | Generate > Regenerate selection | window | Ctrl+R | Ctrl+R or Alt+G, R |
@@ -108,6 +109,8 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `generators.export` | Generators panel: Export MIDI... | panel:dockGenerators | Alt+X | Alt+X |
 | `generators.reset` | Generators panel: Reset parameters | panel:dockGenerators | Alt+R | Alt+R |
 | `generators.find` | Generators panel: Find strategy | panel:dockGenerators | Ctrl+F | Ctrl+F |
+| `candidateDecisions.keep` | Candidate decisions: Keep as alternative | window:candidateDecisionsWindow | Alt+K | Alt+K |
+| `candidateDecisions.refresh` | Candidate decisions: Refresh | window:candidateDecisionsWindow | Alt+U | Alt+U |
 
 ## Focus regions
 

@@ -5657,6 +5657,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-390: every backup and archive manifest lists the branch heads, the whole version graph, names, removed sequences and every referenced content object with a digest; verification recomputes the list from the copied database and checks every object before the archive is accepted.
 - Informs: MG-390
 
+### Round 3 candidate decision sources (MG-507..MG-511)
+
+**S900** Git project (living document). *git-branch: list, create, or delete branches*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-branch>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-507 research); DESCRIPTION and OPTIONS (-f/--force) read.).
+
+- Claim (DESCRIPTION; OPTIONS -f, --force): Creating a branch at a start point only adds a name for that commit: it does not switch to the branch or change HEAD or the working tree, and without --force an existing branch name is never changed.
+- Limitations / opposing findings: Git branches name commits of text repositories; branch names are case-sensitive on most hosts, whereas MidiGenesis refuses names that differ only in ASCII case, and Git records no provenance of why a branch was made.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Branch creation that never moves the current line of work lets musicians keep alternatives without fear of losing the song as it stands.
+- Alternatives: Copy the candidate content into a new version on the alternative (rejected: loses identity with the candidate); reuse an existing name by moving it (rejected: silent change).
+- Test: core.candidate_branch_promotion_standalone; test_candidate_decisions_panel
+- Decision: MG-507: keeping a selected candidate creates a new alternative whose head is the candidate version and changes nothing else (main token identical before and after); a colliding name is refused, never reused; the origin of the alternative is recorded with the candidate's content identity.
+- Informs: MG-507
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5850,6 +5863,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-388 | S871 |
 | MG-389 | S872, S873 |
 | MG-390 | S874 |
+| MG-507 | S900 |
 
 ## Excluded candidates (not counted)
 

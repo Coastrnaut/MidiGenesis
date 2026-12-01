@@ -29,6 +29,7 @@
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QHBoxLayout>
+#include <QVBoxLayout>
 #include <QSplitter>
 #include <QStandardPaths>
 #include <QStatusBar>
@@ -36,6 +37,7 @@
 #include <QStyleFactory>
 #include <QTimer>
 
+#include "candidate_decisions_panel.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/structured.h"
@@ -694,6 +696,8 @@ void MainWindow::buildMenus() {
     });
     // MG-388: keep an assistant's candidate as a named alternative or stage it into the active branch.
     act(edit, tr("&Promote candidate..."), "actionPromoteCandidate", QKeySequence(), [this] { (void)promoteCandidateInteractive(); });
+    // MG-507..MG-510: decisions on compared candidates (keep as alternative, accept part, reject or restore, export).
+    act(edit, tr("Candidate &decisions..."), "actionCandidateDecisions", QKeySequence(), [this] { (void)openCandidateDecisions(); });
     // MG-387: filter every retained version by author, provider, time, instrument, section and decision (reads only).
     act(edit, tr("Search &history..."), "actionSearchHistory", QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_H), [this] {
         if (!doc_->attached()) {
@@ -1641,6 +1645,29 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
     }
     statusBar()->showMessage(tr("Candidate accepted as a new version; the candidate itself is kept unchanged."));
     return true;
+}
+
+CandidateDecisionsPanel* MainWindow::openCandidateDecisions() {
+    if (!doc_->attached() || !doc_->workspaceService()) {
+        statusBar()->showMessage(tr("Candidates exist only in a song workspace."));
+        return nullptr;
+    }
+    if (!candidateDecisions_) {
+        auto* win = new QWidget(this, Qt::Window);
+        win->setObjectName("candidateDecisionsWindow");
+        win->setAccessibleName(tr("Candidate decisions"));
+        win->setWindowTitle(tr("Candidate decisions"));
+        win->setAttribute(Qt::WA_DeleteOnClose);
+        auto* lay = new QVBoxLayout(win);
+        auto* panel = new CandidateDecisionsPanel(*doc_->workspaceService(), win);
+        lay->addWidget(panel);
+        connect(panel, &CandidateDecisionsPanel::workspaceChanged, this, [this] { updateSaveBadge(); });
+        candidateDecisions_ = win;
+    }
+    candidateDecisions_->show();
+    candidateDecisions_->raise();
+    candidateDecisions_->activateWindow();
+    return candidateDecisions_->findChild<CandidateDecisionsPanel*>();
 }
 
 bool MainWindow::switchBranchInteractive(const QString& chosen) {

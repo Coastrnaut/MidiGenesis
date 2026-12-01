@@ -12390,6 +12390,30 @@
       "informs": [
         "MG-390"
       ]
+    },
+    {
+      "id": "S900",
+      "category": "api-spec",
+      "title": "git-branch: list, create, or delete branches",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-branch",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-507 research); DESCRIPTION and OPTIONS (-f/--force) read.",
+      "claim": "Creating a branch at a start point only adds a name for that commit: it does not switch to the branch or change HEAD or the working tree, and without --force an existing branch name is never changed.",
+      "locator": "DESCRIPTION; OPTIONS -f, --force",
+      "limitations": "Git branches name commits of text repositories; branch names are case-sensitive on most hosts, whereas MidiGenesis refuses names that differ only in ASCII case, and Git records no provenance of why a branch was made.",
+      "provenance_license": "Git documentation paraphrased; nothing copied.",
+      "decision": "MG-507: keeping a selected candidate creates a new alternative whose head is the candidate version and changes nothing else (main token identical before and after); a colliding name is refused, never reused; the origin of the alternative is recorded with the candidate's content identity.",
+      "design_hypothesis": "Branch creation that never moves the current line of work lets musicians keep alternatives without fear of losing the song as it stands.",
+      "alternatives": "Copy the candidate content into a new version on the alternative (rejected: loses identity with the candidate); reuse an existing name by moving it (rejected: silent change).",
+      "test": "core.candidate_branch_promotion_standalone; test_candidate_decisions_panel",
+      "informs": [
+        "MG-507"
+      ]
     }
   ],
   "feature_map": {
@@ -14821,6 +14845,11 @@
     "MG-390": {
       "sources": [
         "S874"
+      ]
+    },
+    "MG-507": {
+      "sources": [
+        "S900"
       ]
     }
   },
