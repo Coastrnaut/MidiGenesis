@@ -5657,6 +5657,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-505: revision requests are saved first (MG-456 correction request + revision.request), typed edits apply offline as a child candidate, requests in words show the exact payload and are sent only through the host's provider path after consent with a dispatch record first; no automatic resend of uncertain requests; the parent and base never change.
 - Informs: MG-505
 
+### Round 3 variant ranking source (MG-506)
+
+**S894** Jaime Carbonell, Jade Goldstein (1998). *The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries*. Proceedings of the 21st Annual International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR '98), pp. 335-336. DOI 10.1145/290941.291025; <https://doi.org/10.1145/290941.291025>. Accessed 2026-12-01; verification: full text (Read-only fetch of the authors' copy (cs.cmu.edu) on 2026-12-01 (MG-506 research); the ACM page refused automated access; PDF not stored in the repository)
+
+- Claim (Section 2 (Maximal Marginal Relevance), the MMR definition and the discussion of the lambda parameter): Maximal marginal relevance builds a ranked list one item at a time, each time choosing the item that maximizes a weighted difference between its relevance and its highest similarity to the items already selected; the weight is user-tunable, one extreme giving the plain relevance order and the other a maximal-diversity order.
+- Method: Method definition with a small pilot study (5 users) and summarization evaluation.
+- Limitations / opposing findings: Defined for documents and passages with text similarity; the pilot study is tiny. Here the relevance is the person's chosen criteria and the similarity is the existing melodic-rhythmic fingerprint; no claim about how people perceive musical variety.
+- Provenance / licence: Paper paraphrased; nothing copied.
+- Design hypothesis: With a variety setting, a near-duplicate of a candidate already placed moves down by variety x similarity, so alternatives that differ appear earlier, and each row can state the penalty and the earlier position it resembles.
+- Alternatives: Clustering then round-robin (rejected: harder to explain per position); no diversity (kept: variety 0 is the plain order).
+- Test: tests/core_standalone/variant_ranking_check.cpp (penalty = variety x similarity, explanation names the earlier position, variety 0 equals relevance order); tests/gui/test_variant_ranking_panel.cpp
+- Decision: MG-506: ranking by the person's chosen criteria (weighted mean of known values, unknowns listed), optional choices criterion, optional variety by maximal marginal relevance with the fingerprint similarity; deterministic tie-breaks, explanations and an inputs fingerprint; writes and approves nothing.
+- Informs: MG-506
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5850,6 +5864,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-503 | S891 (reused: S310, S814) |
 | MG-504 | S892 (reused: S039, S310) |
 | MG-505 | S893 (reused: S327, S814, S438, S791) |
+| MG-506 | S894 (reused: S111, S039, S310) |
 
 ## Excluded candidates (not counted)
 

@@ -1,0 +1,9 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3ec55a21e8212cf4/build/windows-msvc
+    Start 847: core.variant_ranking
+    Start 470: test_variant_ranking_panel
+1/2 Test #470: test_variant_ranking_panel .......   Passed    0.50 sec
+2/2 Test #847: core.variant_ranking .............   Passed    1.38 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.57 sec
