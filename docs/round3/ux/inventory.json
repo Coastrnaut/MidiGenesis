@@ -45,7 +45,9 @@
         "action:actionSaveRecoveryCopy",
         "action:actionSwitchBranch",
         "action:actionRestoreVersion",
-        "action:actionMergeFromBranch"
+        "action:actionMergeFromBranch",
+        "action:actionPromoteCandidate",
+        "action:actionSearchHistory"
       ]
     },
     {
@@ -66,6 +68,7 @@
         "action:actionExtensions",
         "action:actionTranscriptControls",
         "action:actionGenerateExtension",
+        "action:actionStorageCleanup",
         "action:actionCommandPalette",
         "action:actionKeyboardShortcuts"
       ]
@@ -393,6 +396,30 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionPromoteCandidate",
+      "menu": "menu:Edit",
+      "text": "Promote candidate...",
+      "objectName": "actionPromoteCandidate",
+      "mnemonic": "P",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSearchHistory",
+      "menu": "menu:Edit",
+      "text": "Search history...",
+      "objectName": "actionSearchHistory",
+      "mnemonic": "H",
+      "shortcut": "Ctrl+Alt+H",
+      "shortcut_native": "Ctrl+Alt+H",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionCompose",
       "menu": "menu:Generate",
       "text": "Compose...",
@@ -458,6 +485,18 @@
       "text": "Generate into selected track (extension)",
       "objectName": "actionGenerateExtension",
       "mnemonic": "G",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionStorageCleanup",
+      "menu": "menu:Tools",
+      "text": "Storage and cleanup...",
+      "objectName": "actionStorageCleanup",
+      "mnemonic": "S",
       "shortcut": "",
       "shortcut_native": "",
       "checkable": false,
@@ -1652,6 +1691,20 @@
       ]
     },
     {
+      "id": "dialog:HistorySearchDialog",
+      "kind": "source-scan",
+      "class": "HistorySearchDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "action:actionSearchHistory"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:KeyboardReferenceDialog",
       "kind": "live",
       "class": "mg::gui::KeyboardReferenceDialog",
@@ -1874,6 +1927,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Folder for the new song",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Folder for the new song",
+      "modal": true,
+      "entries": [
+        "function:QuickStartWizard::QuickStartWizard"
+      ],
+      "files": [
+        "src/gui/quick_start_wizard.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Folder for the recovery copy",
       "kind": "live",
       "class": "QFileDialog",
@@ -2002,6 +2069,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QInputDialog:Promote candidate",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Promote candidate",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::promoteCandidateInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QInputDialog:Restore version",
       "kind": "source-scan",
       "class": "QInputDialog",
@@ -2090,6 +2171,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Delete this request?",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Delete this request?",
+      "modal": true,
+      "entries": [
+        "function:PromptHistoryPanel::PromptHistoryPanel"
+      ],
+      "files": [
+        "src/gui/prompt_history_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Delete transcripts",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -2132,6 +2227,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Promote candidate",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Promote candidate",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::promoteCandidateInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Recover",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -2142,6 +2251,34 @@
       ],
       "files": [
         "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Remove candidates",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Remove candidates",
+      "modal": true,
+      "entries": [
+        "function:StorageDialog::removeNow"
+      ],
+      "files": [
+        "src/gui/storage_dialog.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Replace the brief?",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Replace the brief?",
+      "modal": true,
+      "entries": [
+        "function:TemplatePanel::TemplatePanel"
+      ],
+      "files": [
+        "src/gui/template_panel.cpp"
       ],
       "controls": []
     },
@@ -2195,6 +2332,20 @@
       "modal": true,
       "entries": [
         "close"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:StorageDialog",
+      "kind": "source-scan",
+      "class": "StorageDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "action:actionStorageCleanup"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -5611,6 +5762,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Alt+H",
+      "ids": [
+        "action:actionSearchHistory"
+      ]
+    },
+    {
       "sequence": "Ctrl+F",
       "ids": [
         "shortcut:dock:dockGenerators/Ctrl+F"
@@ -5741,10 +5898,12 @@
       "action:actionSaveRecoveryCopy",
       "action:actionRestoreVersion",
       "action:actionMergeFromBranch",
+      "action:actionPromoteCandidate",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
       "action:actionGenerateExtension",
+      "action:actionStorageCleanup",
       "action:actionKeyboardShortcuts",
       "action:actionRecordArm",
       "action:actionPlayExternal",
@@ -5822,6 +5981,7 @@
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
       "dialog:ConsentDialog",
+      "dialog:HistorySearchDialog",
       "dialog:MergeDialog",
       "dialog:PayloadInspectorDialog",
       "dialog:QFileDialog:Export evaluation",
@@ -5830,30 +5990,37 @@
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
+      "dialog:QFileDialog:Folder for the new song",
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:New song workspace folder",
       "dialog:QFileDialog:Save alternative as new song",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
+      "dialog:QInputDialog:Promote candidate",
       "dialog:QInputDialog:Restore version",
       "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
       "dialog:QMessageBox:Delete composition",
+      "dialog:QMessageBox:Delete this request?",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Import portable archive",
+      "dialog:QMessageBox:Promote candidate",
       "dialog:QMessageBox:Recover",
+      "dialog:QMessageBox:Remove candidates",
+      "dialog:QMessageBox:Replace the brief?",
       "dialog:QMessageBox:Restore backup",
       "dialog:QMessageBox:Restore version",
       "dialog:QMessageBox:Start a new composer session",
       "dialog:QMessageBox:Unsaved changes",
+      "dialog:StorageDialog",
       "dialog:TranscriptControlsDialog"
     ]
   },
   "counts": {
     "menus": 9,
-    "actions": 73,
+    "actions": 76,
     "docks": 16,
     "controls": 219,
-    "dialogs": 43
+    "dialogs": 51
   }
 }

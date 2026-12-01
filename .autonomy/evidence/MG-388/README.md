@@ -30,3 +30,8 @@ acceptance with the candidate as second parent, everything intact after reopenin
 with an access key and runs both paths.
 
 Limits: automated tests only; conflicting staged patches are resolved with the existing merge dialog.
+
+Process note (added after the merge of main): the speckit-implement skill was run for MG-388 after the code had been
+written, against the existing tasks.md: all 13 tasks were verified done and ticked, every named file, edit-path row,
+keyboard and capability row and the research note (source renumbered S801 -> S871) exist; nothing needed fixing. The
+feature tests were rerun on the merged branch (see the MG-391 post-merge logs).
