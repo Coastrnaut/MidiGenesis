@@ -3,6 +3,7 @@
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
+#include "button_space_guard.h"
 #include "shortcut_help.h"
 
 #include "midigenesis/export/production_midi.h"
@@ -553,10 +554,7 @@ void MainWindow::buildMenus() {
         QString p = QFileDialog::getOpenFileName(this, tr("Open project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
         if (!p.isEmpty()) openProject(p);
     });
-    act(file, tr("&Save"), "actionSave", QKeySequence::Save, [this] {
-        QString p = doc_->path().isEmpty() ? QFileDialog::getSaveFileName(this, tr("Save project"), QString(), tr("MidiGenesis projects (*.mgproj)")) : doc_->path();
-        if (!p.isEmpty()) saveProjectAs(p);
-    });
+    act(file, tr("&Save"), "actionSave", QKeySequence::Save, [this] { (void)saveCommand(); });
     act(file, tr("Export &bundle..."), "actionExportBundle", QKeySequence(), [this] {
         QString dir = QFileDialog::getExistingDirectory(this, tr("Export production bundle into"));
         if (dir.isEmpty()) return;
@@ -798,6 +796,7 @@ void MainWindow::buildMenus() {
     if (shell_) shell_->installMenus();  // MG-393: shell commands are part of the keyboard action map
     // MG-527: keyboard action map over every menu command and panel shortcut; user overrides are per-user settings.
     keymap_ = new KeyActionMap(this);
+    new ButtonSpaceGuard(this);  // MG-541: Space presses the focused button instead of running Play/Pause
     {
         std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
         const QStringList skipped = keymap_->load(*s);
@@ -1165,6 +1164,34 @@ void MainWindow::indexInLibrary(const QString& path, const QString& status) {
     libraryPanel_->refresh();
 }
 
+QString MainWindow::askSavePath() {
+    if (savePathProvider_) return savePathProvider_();
+    return QFileDialog::getSaveFileName(this, tr("Save project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+}
+
+bool MainWindow::saveCommand() {
+    if (doc_->attached()) {  // MG-539: every change is already a version; Save stores pending edits now
+        if (doc_->workspaceReadOnly()) {
+            statusBar()->showMessage(tr("Not saved: this song is open read-only."));
+            return false;
+        }
+        QString error;
+        if (doc_->hasPendingEdits() && !doc_->flushAutosave(&error)) {
+            statusBar()->showMessage(tr("Save failed: %1").arg(error));
+            return false;
+        }
+        statusBar()->showMessage(
+            tr("Saved: every change is stored as a version in the song workspace (revision %1).").arg(doc_->committedRevisionToken()));
+        return true;
+    }
+    const QString p = doc_->path().isEmpty() ? askSavePath() : doc_->path();
+    if (p.isEmpty()) {
+        statusBar()->showMessage(tr("Not saved: no file was chosen."));
+        return false;
+    }
+    return static_cast<bool>(saveProjectAs(p));
+}
+
 Status MainWindow::saveProjectAs(const QString& path) {
     auto st = doc_->save(path);
     statusBar()->showMessage(st ? tr("Saved %1").arg(path) : QString::fromStdString(st.error().message));
@@ -1429,7 +1456,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         if (d == 2) { e->ignore(); return; }
         if (d == 0) {
             QString p = doc_->path();
-            if (p.isEmpty()) p = QFileDialog::getSaveFileName(this, tr("Save project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+            if (p.isEmpty()) p = askSavePath();
             if (p.isEmpty() || !doc_->save(p)) { e->ignore(); return; }
         }
     }

@@ -1884,7 +1884,7 @@
       "modal": true,
       "entries": [
         "action:actionSave",
-        "function:MainWindow::closeEvent"
+        "function:MainWindow::askSavePath"
       ],
       "files": [
         "src/gui/mainwindow.cpp"

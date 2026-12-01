@@ -11180,6 +11180,157 @@
       ]
     },
     {
+      "id": "S780",
+      "category": "api-spec",
+      "title": "Keyboard accessibility - Windows apps",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2026-11-10)",
+      "venue": "Microsoft Learn, Windows apps design: accessibility",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+      "claim": "Keyboard access is a primary interaction model: every control that can be activated by pointer must be reachable by Tab and invokable by keyboard (Space and Enter), tab order should follow the visual reading order and be tested, and shortcuts for frequent commands must be discoverable through visible UI, tooltips, automation metadata and help, not only documented.",
+      "locator": "Keyboard navigation among UI elements; Keyboard alternatives to pointer actions; Keyboard shortcuts",
+      "method": "Vendor platform design guidance.",
+      "limitations": "Written for WinUI/XAML apps; it does not prescribe a submit key for multi-line text or first-run focus; no user measurement.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A first-song page whose every step is a Tab-reachable button or a shown key combination, with the combinations printed on the page from the live key map, lets a keyboard-only person finish the journey without discovering hidden keys.",
+      "alternatives": "Keys documented only in the F1 reference; a modal onboarding wizard.",
+      "test": "core.shell_first_run; test_first_run_accessibility (0 pointer events; guide keys bound)",
+      "decision": "MG-539: Ctrl+Enter create in the description, Tab order Create > Listen > Open in Edit > Save song, and a keyboard guide built from the MG-527 key map on the Compose page.",
+      "informs": [
+        "MG-539"
+      ]
+    },
+    {
+      "id": "S781",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "living document",
+      "venue": "W3C WAI, Understanding WCAG 2.2",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+      "claim": "Level A: keyboard focus that can move into a component must be able to move out of it with the keyboard; restricting focus (for example in a modal dialog) is acceptable only when the way out is known, and Escape is the usual exit.",
+      "locator": "Intent; Benefits",
+      "method": "Normative success criterion with informative explanation.",
+      "limitations": "Targets web content; used here as a desktop design target, not a conformance claim.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "A multi-line description field that keeps Tab for focus movement and uses Ctrl+Enter to submit is never a trap, while Enter still breaks lines.",
+      "alternatives": "Enter submits and Shift+Enter breaks a line; Tab inserts a tab character.",
+      "test": "test_first_run_accessibility (refusalsKeepFocus: Tab and Shift+Tab leave the description; Enter types a line break)",
+      "decision": "MG-539: Tab and Shift+Tab always leave the description; Ctrl+Enter creates.",
+      "informs": [
+        "MG-539",
+        "MG-541"
+      ]
+    },
+    {
+      "id": "S782",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 1.3.3: Sensory Characteristics (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "living document",
+      "venue": "W3C WAI, Understanding WCAG 2.2",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+      "claim": "Level A: instructions must not rely only on shape, size, visual location, orientation or sound; a cue given by sound (such as a tone meaning a task is done) needs a text equivalent so people who cannot hear it can still proceed.",
+      "locator": "Intent",
+      "method": "Normative success criterion with informative explanation.",
+      "limitations": "Targets web content instructions; a music studio is inherently audio-centred, so the criterion is applied to task feedback, not to the music itself.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "If every result of the first-song journey (created, failed, cancelled, saved, playback did not start) is stated in text and listening is one option among others, a person without audio output completes the journey.",
+      "alternatives": "Listen as the only next action; a sound when the song is ready.",
+      "test": "core.shell_first_run (playback-unavailable state and text); test_first_run_accessibility (listeningIsOptional)",
+      "decision": "MG-539: Open in Edit and Save song next to Listen; a text state when playback does not start.",
+      "informs": [
+        "MG-539"
+      ]
+    },
+    {
+      "id": "S783",
+      "category": "accessibility",
+      "title": "Contrast themes - Windows apps",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2026-08-29)",
+      "venue": "Microsoft Learn, Windows apps design: accessibility",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-540 research)",
+      "claim": "Contrast themes use a small system palette with high contrast (typically 7:1 or more); people choose Aquatic, Desert, Dusk or Night sky and can edit the colours; apps should use system colour pairs instead of hard-coded colours and be tried in all four built-in themes while running.",
+      "locator": "Introduction; Contrast colors; Best practices; Hard-coded colors",
+      "method": "Vendor platform design guidance.",
+      "limitations": "Written for WinUI/XAML resources; Qt Widgets custom painting does not receive these colours automatically; no user measurement.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "An owner script that switches each built-in Windows contrast theme while the studio runs exposes surfaces that keep hard-coded colours, which the studio's own High contrast theme must then cover.",
+      "alternatives": "Checking only the studio's own High contrast theme; automated palette checks only.",
+      "test": "governance.accessibility_review (HC1..HC3 present, pending, limitations listed)",
+      "decision": "MG-540: HC2 tries all four built-in contrast themes with the studio running; limitation L5/L6 record that the studio does not follow them by itself.",
+      "informs": [
+        "MG-540"
+      ]
+    },
+    {
+      "id": "S784",
+      "category": "accessibility",
+      "title": "Change color contrast in Windows",
+      "authors": "Microsoft",
+      "year": "living document",
+      "venue": "Microsoft Support, Windows accessibility",
+      "doi": "none",
+      "url": "https://support.microsoft.com/en-us/windows/change-color-contrast-in-windows-fedc744c-90ac-69df-aed5-c8a90125e696",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-540 research)",
+      "claim": "In Windows 11 contrast themes are turned on in Settings > Accessibility > Contrast themes by choosing a theme and Apply (None turns them off); left Alt + left Shift + Print Screen turns the contrast theme on or off.",
+      "locator": "Turn contrast themes on or off (Windows 11)",
+      "method": "Vendor end-user help page.",
+      "limitations": "Describes the user procedure only; no design guidance.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Walkthrough steps that name the exact Settings path and key combination let the owner repeat the high-contrast check without guessing.",
+      "alternatives": "Linking to general help only.",
+      "test": "governance.accessibility_review (How to start section references S784)",
+      "decision": "MG-540: How to start names the Settings path and left Alt + left Shift + Print Screen.",
+      "informs": [
+        "MG-540"
+      ]
+    },
+    {
+      "id": "S785",
+      "category": "api-spec",
+      "title": "QEvent Class (Qt 6): QEvent::ShortcutOverride",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6.12 documentation)",
+      "venue": "Qt documentation, Qt Core",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qevent.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-541 research)",
+      "claim": "Before a shortcut fires, a ShortcutOverride key event is sent; a receiver that accepts it handles the key itself and the event is delivered as a normal key press to the focus widget, otherwise the shortcut's action runs.",
+      "locator": "enum QEvent::Type, ShortcutOverride",
+      "method": "Vendor API reference.",
+      "limitations": "Describes the mechanism only; it does not say which keys a widget should claim.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Accepting the Space shortcut override only for an enabled, focused button lets Space press the button while every other focus keeps Space as Play/Pause.",
+      "alternatives": "Moving Play/Pause off Space; per-widget key handlers.",
+      "test": "test_accessibility_gate (every button accepts Space; the window does not; Play/Pause still runs from a non-button)",
+      "decision": "MG-541: application-wide ButtonSpaceGuard installed by the studio window.",
+      "informs": [
+        "MG-541"
+      ]
+    },
+    {
       "id": "S790",
       "category": "orchestration",
       "title": "Non-Determinism of \"Deterministic\" LLM Settings",
@@ -13550,6 +13701,25 @@
       "sources": [
         "S793",
         "S794"
+      ]
+    },
+    "MG-539": {
+      "sources": [
+        "S780",
+        "S781",
+        "S782"
+      ]
+    },
+    "MG-541": {
+      "sources": [
+        "S781",
+        "S785"
+      ]
+    },
+    "MG-540": {
+      "sources": [
+        "S783",
+        "S784"
       ]
     }
   },

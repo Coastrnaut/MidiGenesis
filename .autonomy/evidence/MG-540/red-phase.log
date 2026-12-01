@@ -1,0 +1,14 @@
+﻿== checker
+ERROR cannot read docs\round3\evaluation\accessibility-review.md: [Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\agent-a40334e59af1ad4fa\\docs\\round3\\evaluation\\accessibility-review.md'
+exit 2
+build exit 0
+== announcement test
+
+PASS   : TestAccessibilityReview::initTestCase()
+FAIL!  : TestAccessibilityReview::tableIsComplete() 'rows.size() >= 20' returned FALSE. (0 rows)
+PASS   : TestAccessibilityReview::announcementsMatchStudio2()
+FAIL!  : TestAccessibilityReview::announcementsMatchClassic() 'checked > 0' returned FALSE. ()
+PASS   : TestAccessibilityReview::cleanupTestCase()
+Totals: 3 passed, 2 failed, 0 skipped, 0 blacklisted, 163ms
+
+

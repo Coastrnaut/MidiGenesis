@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -40,6 +41,10 @@ struct NextAction {
     std::string id;     // describe | create | cancel | listen | edit | retry
     std::string label;  // button text, e.g. "Create song"
     bool primary = true;
+    // MG-539: a second way forward shown next to the primary one (empty when none). Listening is never the only way
+    // on: Created offers Open in Edit next to Listen; after playback did not start, Listen is the alternative.
+    std::string altId;
+    std::string altLabel;
 };
 
 class FirstSongFlow {
@@ -52,6 +57,11 @@ public:
     // another job id. `detail` is the job's message for failures.
     void finished(int jobId, std::string_view jobState, std::string_view detail = {});
     void listened();  // playback of the created song started
+    // MG-539: Listen was chosen but playback did not start (no output device, nothing audible). Only in Created; the
+    // state stays Created (listening is never required), Open in Edit becomes primary and the status text says why
+    // in words. Cleared by start() and listened().
+    void playbackUnavailable(std::string_view reason = {});
+    bool playbackIsUnavailable() const { return noPlayback_; }
 
     FlowState state() const { return state_; }
     int jobId() const { return job_; }
@@ -63,6 +73,22 @@ private:
     bool hasBrief_ = false;
     int job_ = -1;
     std::string detail_;
+    bool noPlayback_ = false;
+    std::string playbackReason_;
 };
+
+// MG-539 keyboard guide for the first-song page: describe, create, save and help steps. Keys are portable key texts
+// from the live key map (e.g. "Ctrl+Enter", "Ctrl+S", "F1"); an empty key gives the menu path instead, so the guide
+// never names an unbound key combination.
+struct GuideStep {
+    std::string id;    // describe | create | save | help
+    std::string text;  // one sentence
+    std::string key;   // empty when the step has no key combination
+};
+std::vector<GuideStep> keyboardGuide(std::string_view createKey, std::string_view saveKey, std::string_view helpKey);
+std::string guideText(const std::vector<GuideStep>& steps);  // the sentences joined with spaces
+
+// MG-539: a first run has no stored workspace choice (an unrecognised stored value is still a choice).
+bool isFirstRun(std::string_view storedWorkspace);
 
 }  // namespace mg::shell

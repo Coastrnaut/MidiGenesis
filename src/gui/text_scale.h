@@ -26,6 +26,7 @@ inline constexpr int kTextScaleFollowSystem = 0;
 
 int clampTextScale(int percent);  // 0 stays 0 (follow); otherwise clamped to 100..225
 // Windows: HKCU\Software\Microsoft\Accessibility\TextScaleFactor (100 when absent or out of range); other systems 100.
+// 100 while the test suite pins system preferences (system_prefs.h, MIDIGENESIS_TEST_SYSTEM_PREFS=neutral).
 int systemTextScalePercent();
 
 class TextScaleController : public QObject {

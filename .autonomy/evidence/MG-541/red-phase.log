@@ -1,0 +1,96 @@
+﻿== claims checker (first run, before the quoted-mention rule)
+ERROR specs/540-mg-540-manual-accessibility-review/spec.md: unsupported accessibility claim: quoted examples in FR-007 (mentions, not claims) -> checker refined to treat short quoted phrases in Markdown as mentions
+== gate test with the stub guard
+
+PASS   : TestAccessibilityGate::initTestCase()
+QINFO  : TestAccessibilityGate::classicShell() classic: 171 controls, 0 traps, 67 buttons, 67 without Space, 0 naming 
+defects
+FAIL!  : TestAccessibilityGate::classicShell() 'n.findings.isEmpty()' returned FALSE. (space classic/window: 
+dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space classic/window: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space classic/window: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space classic/window: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space classic/window: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space classic/window: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space classic/window: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space classic/window: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space classic/window: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space classic/window: dockVariations/qt_scrollarea_viewport/variationBrowser
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/addAnthropicProvider
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/removeProvider
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/addCustomProvider
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/loopbackConsentRequired
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/saveApiKey
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/removeApiKey
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/loadKeyFile
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/stopUsingKeyFile
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/switchAccount
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/saveAccountToKeyFile
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/saveAccountToCredentialManager
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/addLocalProfile
+space classic/window: dockModels/qt_scrollarea_viewport/modelManager/removeLocalProfile
+space classic/window: dockEvaluation/qt_scrollarea_viewport/evaluationPanel/qt_tabwidget_tabbar/ScrollRightButton
+space classic/window: dockEvaluation/qt_scrollarea_viewport/evaluationPanel/evaluationRefresh
+space classic/window: dockEvaluation/qt_scrollarea_viewport/evaluationPanel/evaluationExportJson
+space classic/window: dockEvaluation/qt_scrollarea_viewport/evaluationPanel/evaluationExportCsv
+space classic/window: dockMgl/qt_scrollarea_viewport/mglEditor/mglCheck
+space classic/window: dockMgl/qt_scrollarea_viewport/mglEditor/mglFormat
+space classic/window: dockMgl/qt_scrollarea_viewport/mglEditor/mglPreviewButton
+space classic/window: dockMgl/qt_scrollarea_viewport/mglEditor/mglComplete
+space classic/window: dockGenerators/qt_scrollarea_viewport/generatorBrowser/generatorIncludeDisabled
+space classic/window: dockGenerators/qt_scrollarea_viewport/generatorBrowser/generatorPinSeed
+space classic/window: dockGenerators/qt_scrollarea_viewport/generatorBrowser/generatorPreview
+space classic/window: dockGenerators/qt_scrollarea_viewport/generatorBrowser/generatorResetParams
+space classic/window: dockComposerSession/qt_scrollarea_viewport/composerSessionPanel/sessionUseProvider
+space classic/window: dockComposerSession/qt_scrollarea_viewport/composerSessionPanel/sessionStartBrief
+space classic/window: dockComposerSession/qt_scrollarea_viewport/composerSessionPanel/sessionStartPlan
+space classic/window: dockProviderStudio/qt_scrollarea_viewport/providerStudio/studioRevokeAll
+space classic/window: dockProviderStudio/qt_scrollarea_viewport/providerStudio/studioLoadKeyFile
+space classic/window: dockProviderStudio/qt_scrollarea_viewport/providerStudio/studioApplyPrices
+space classic/window: dockProviderStudio/qt_scrollarea_viewport/providerStudio/studioShareTitle
+space classic/window: dockProviderStudio/qt_scrollarea_viewport/providerStudio/studioShareTracks
+space classic/window: dockProviderStudio/qt_scrollarea_viewport/providerStudio/providerStudioInspectPayload
+space classic/window: dockProviderStudio/qt_scro
+QINFO  : TestAccessibilityGate::studio2Shell() studio2: 64 controls, 0 traps, 29 buttons, 27 without Space, 0 naming 
+defects
+FAIL!  : TestAccessibilityGate::studio2Shell() 'n.findings.isEmpty()' returned FALSE. (space studio2/window: 
+studioShell/shellHeader/workspaceTabs/ScrollRightButton
+space studio2/window: studioShell/shellHeader/globalTransport/transportToStart
+space studio2/window: studioShell/shellHeader/globalTransport/transportPlay
+space studio2/window: studioShell/shellHeader/globalTransport/transportStop
+space studio2/window: studioShell/shellHeader/globalTransport/transportLoop
+space studio2/window: studioShell/shellHeader/levelToggle
+space studio2/page 1: studioShell/shellHeader/workspaceTabs/ScrollLeftButton
+space studio2/page 1: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space studio2/page 1: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space studio2/page 1: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space studio2/page 1: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space studio2/page 1: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space studio2/page 1: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space studio2/page 1: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space studio2/page 1: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space studio2/page 1: dockTracks/qt_scrollarea_viewport/trackPanel/qt_scrollarea_viewport
+space studio2/page 2: instrumentPreviewDock/qt_scrollarea_viewport/previewPlay
+space studio2/page 2: instrumentPreviewDock/qt_scrollarea_viewport/previewStop
+space studio2/page 2: instrumentPreviewDock/qt_scrollarea_viewport/previewApplyProgram
+space studio2/page 2: instrumentPreviewDock/qt_scrollarea_viewport/fluidLibraryBrowse
+space studio2/page 2: instrumentPreviewDock/qt_scrollarea_viewport/soundFontBrowse
+space studio2/page 2: instrumentPreviewDock/qt_scrollarea_viewport/soundFontApprove
+space studio2/page 2: instrumentPreviewDock/qt_scrollarea_viewport/backendApply
+space studio2/page 3: studioShell/workspacePages/analyzePage/analyzeShowQuality
+space studio2/page 3: studioShell/workspacePages/analyzePage/analyzeShowEvaluation
+space studio2/page 4: studioShell/workspacePages/historyPage/historyUndo
+space studio2/page 4: dockLibrary/qt_scrollarea_viewport/libraryPanel/libraryOpen)
+QINFO  : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast() light: 32 cue states, 0 colour-only pairs; 
+20 contrast rows, 0 failing
+QINFO  : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast() dark: 32 cue states, 0 colour-only pairs; 
+20 contrast rows, 0 failing
+QINFO  : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast() high-contrast: 32 cue states, 0 
+colour-only pairs; 20 contrast rows, 0 failing
+PASS   : TestAccessibilityGate::themesHaveNoColourOnlyStatusOrLowContrast()
+FAIL!  : TestAccessibilityGate::guardOnlyTakesSpaceForFocusedButtons() 'ButtonSpaceGuard::wantsSpace(b, Qt::Key_Space, 
+Qt::NoModifier)' returned FALSE. ()
+PASS   : TestAccessibilityGate::cleanupTestCase()
+Totals: 3 passed, 3 failed, 0 skipped, 0 blacklisted, 1240ms
+
+
