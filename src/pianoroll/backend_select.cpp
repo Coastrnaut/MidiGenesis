@@ -64,6 +64,21 @@ BackendDecision decideBackend(RenderPreference pref, const RenderProbe& p) {
     return d;
 }
 
+std::string fallbackReasonText(std::string_view reason) {
+    if (reason == "context_lost") return "the graphics context was lost";
+    if (reason == "remote_session") return "a remote desktop session is active";
+    if (reason == "no_context") return "no OpenGL context could be created";
+    if (reason == "module_unavailable") return "OpenGL support is not built in";
+    if (reason == "gl_too_old") return "the OpenGL version is too old";
+    if (reason == "software_renderer") return "only a software OpenGL renderer is available";
+    return std::string(reason);
+}
+
+std::string describeFallback(const BackendDecision& before, const BackendDecision& after) {
+    if (before.path != RenderPath::Accelerated || after.path != RenderPath::Software || after.reason == "preference_off") return {};
+    return "Piano roll drawing switched to software rendering: " + fallbackReasonText(after.reason) + ". Editing is unchanged.";
+}
+
 FrameStats summarize(std::vector<double> v) {
     FrameStats f;
     f.n = v.size();

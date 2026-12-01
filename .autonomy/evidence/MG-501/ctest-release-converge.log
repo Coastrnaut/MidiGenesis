@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 413: test_loop_region_audition
+1/2 Test #413: test_loop_region_audition ........   Passed    0.38 sec
+    Start 772: core.loop_region
+2/2 Test #772: core.loop_region .................   Passed    0.08 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.62 sec

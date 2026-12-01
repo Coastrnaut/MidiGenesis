@@ -17,8 +17,11 @@
 #include <memory>
 #include <optional>
 
+#include "midigenesis/core/memory_budget.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/workspace/autosave.h"
+#include "midigenesis/workspace/open_progress.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/backup_schedule.h"
 #include "midigenesis/workspace/disk_fault.h"
@@ -83,7 +86,10 @@ public:
     // Opens (or creates, when the directory holds no workspace) the song workspace in `dir` and attaches to its main
     // branch. When another instance holds the project lock the workspace is opened read-only. Errors: ws.lock.*,
     // ws.store.*, ws.schema.*, ws.service.*; the document is unchanged on error.
-    Status attachWorkspace(const QString& dir, const QString& title = QStringLiteral("Untitled"));
+    // MG-550: `observer` (optional) is called before each open phase (Lock, Database, Head, RecoveryScan, [Recovery],
+    // SessionStart, Services) and with Done; returning false during a phase before Recovery cancels the open:
+    // doc.open.cancelled, the project lock released, nothing written, the document not attached.
+    Status attachWorkspace(const QString& dir, const QString& title = QStringLiteral("Untitled"), ws::OpenObserver observer = {});
     bool attached() const;
     bool workspaceReadOnly() const;
     // Exact revision token of what comp() shows: "w1-<sequence>-<hash>" attached, "legacy-<n>" otherwise.
@@ -233,6 +239,23 @@ public:
     bool hasPendingEdits() const;
     // Stores the pending copy now. False (with lastErrorCode) when the store failed or was refused.
     bool flushAutosave(QString* error = nullptr);
+    // MG-547 (fix of the MG-545 drag-release measurement): with a debounce > 0 on a writable durable workspace, due
+    // edits are stored on the workspace writer thread (own connection); the UI thread only hands the copy over and
+    // applies the answer. Actions that need the stored head (undo, approvals, export, token) wait for it. The badge says
+    // "Saving..." while a store is in flight and never "Saved" before the commit.
+    bool storesOffUiThread() const;
+    bool storeInFlight() const;
+    // Measurement hook (default true): false keeps every store on the calling thread (the pre-MG-547 behaviour).
+    void setOffThreadStoreAllowed(bool allowed);
+
+    // ---- MG-548 memory budget ----
+    // The legacy undo history keeps at most budget.undoHistoryBytes of song copies (oldest steps dropped); a song
+    // workspace keeps no copies per version (durable history), so the cap does not apply there. Errors: memory.options.
+    Status setMemoryBudget(const MemoryBudget& budget);
+    const MemoryBudget& memoryBudget() const { return budget_; }
+    std::uint64_t historyBytes() const { return history_.bytes(); }  // legacy history, estimated
+    // Plain sentence when the cap dropped undo steps ("Undo keeps the last N steps ..."), else empty.
+    QString memoryNotice() const;
     bool retrySave(QString* error = nullptr);
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
@@ -278,16 +301,22 @@ private:
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();
     bool commitEdit(const Composition& next, const QString& label, QString* error);
-    Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly);  // MG-346
+    Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     void armSaveTimer();
     void onSaveTimer();
+    void pumpStore();                              // MG-547: hands a due copy to the writer thread
+    void startStore(ws::AsyncStoreJob job);
+    void onStoreFinished(std::uint64_t ticket);    // queued from the writer thread
+    ws::FlushResult settleStore(bool fromFlush);   // waits for the store in flight and applies its answer
     void onCheckpointTimer();  // MG-343
 
     Composition comp_;
     UndoHistory history_{200};
     QString path_, journalPath_;
     bool dirty_ = false;
+    bool offThreadAllowed_ = true;  // MG-547
+    MemoryBudget budget_;           // MG-548
     bool journalWritten_ = false;  // MG-345: this window wrote or recovered the legacy recovery journal
     std::uint64_t legacySeq_ = 1;
     std::uint64_t displaySeq_ = 0;  // counts changed() emissions; distinguishes successive pending states

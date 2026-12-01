@@ -1,0 +1,326 @@
+{
+    "metadata": {
+        "build_config": "Release",
+        "compiler": "MSVC 195136260",
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_after": 1,
+        "load_before": 0.622,
+        "loaded_host": true,
+        "logical_processors": 32,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "physical_memory_bytes": 68422488064,
+        "qt": "6.11.1",
+        "runs": 5,
+        "storage": "temporary folder on the system drive (not a network share)",
+        "timestamp_utc": "2026-12-01T16:54:44Z"
+    },
+    "rows": [
+        {
+            "case": "song160",
+            "effects_verified": 5,
+            "max_ms": 789.857,
+            "notes": 7000,
+            "operation": "open",
+            "p50_ms": 659.251,
+            "p95_ms": 789.857,
+            "phases_median_ms": {
+                "database": 8.909,
+                "head": 40.496,
+                "lock": 201.492,
+                "recovery_scan": 40.362,
+                "services": 104.553,
+                "session_start": 267.366
+            },
+            "runs_ms": [
+                718.25,
+                314.067,
+                659.251,
+                789.857,
+                539.479
+            ],
+            "versions": 30
+        },
+        {
+            "case": "song160",
+            "effects_verified": 5,
+            "max_ms": 361.605,
+            "notes": 7000,
+            "operation": "open_after_unclean",
+            "p50_ms": 305.39,
+            "p95_ms": 361.605,
+            "phases_median_ms": {
+                "database": 10.739,
+                "head": 64.191,
+                "lock": 8.284,
+                "recovery": 47.125,
+                "recovery_scan": 66.731,
+                "services": 73.604,
+                "session_start": 5.028
+            },
+            "runs_ms": [
+                307.5,
+                300.824,
+                305.39,
+                252.257,
+                361.605
+            ],
+            "versions": 30
+        },
+        {
+            "case": "song160",
+            "effects_verified": 5,
+            "max_ms": 363.867,
+            "notes": 7000,
+            "operation": "import_mgproj",
+            "p50_ms": 314.123,
+            "p95_ms": 363.867,
+            "runs_ms": [
+                160.942,
+                314.123,
+                337.279,
+                272.906,
+                363.867
+            ],
+            "versions": 30
+        },
+        {
+            "case": "song160",
+            "effects_verified": 5,
+            "max_ms": 25.735,
+            "notes": 7000,
+            "operation": "import_smf",
+            "p50_ms": 20.566,
+            "p95_ms": 25.735,
+            "runs_ms": [
+                20.566,
+                22.335,
+                25.735,
+                14.36,
+                15.166
+            ],
+            "versions": 30
+        },
+        {
+            "case": "song160",
+            "effects_verified": 5,
+            "max_ms": 7830.345,
+            "notes": 7000,
+            "operation": "import_archive",
+            "p50_ms": 6129.264,
+            "p95_ms": 7830.345,
+            "runs_ms": [
+                6129.264,
+                4903.421,
+                5080.919,
+                7830.345,
+                6821.169
+            ],
+            "versions": 30
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 5,
+            "max_ms": 5749.552,
+            "notes": 100000,
+            "operation": "open",
+            "p50_ms": 1270.094,
+            "p95_ms": 5749.552,
+            "phases_median_ms": {
+                "database": 2.923,
+                "head": 465.055,
+                "lock": 8.821,
+                "recovery_scan": 410.375,
+                "services": 38.42,
+                "session_start": 355.891
+            },
+            "runs_ms": [
+                1128.479,
+                5749.552,
+                913.384,
+                1506.403,
+                1270.094
+            ],
+            "versions": 10
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 5,
+            "max_ms": 6218.343,
+            "notes": 100000,
+            "operation": "open_after_unclean",
+            "p50_ms": 1869.456,
+            "p95_ms": 6218.343,
+            "phases_median_ms": {
+                "database": 15.997,
+                "head": 456.966,
+                "lock": 41.79,
+                "recovery": 386.526,
+                "recovery_scan": 392.029,
+                "services": 169.646,
+                "session_start": 291.796
+            },
+            "runs_ms": [
+                6218.343,
+                1902.214,
+                1595.198,
+                1869.456,
+                1557.025
+            ],
+            "versions": 10
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 5,
+            "max_ms": 4163.971,
+            "notes": 100000,
+            "operation": "import_mgproj",
+            "p50_ms": 1554.247,
+            "p95_ms": 4163.971,
+            "runs_ms": [
+                3604.577,
+                1259.541,
+                4163.971,
+                1554.247,
+                838.224
+            ],
+            "versions": 10
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 5,
+            "max_ms": 96.235,
+            "notes": 100000,
+            "operation": "import_smf",
+            "p50_ms": 72.586,
+            "p95_ms": 96.235,
+            "runs_ms": [
+                72.586,
+                59.845,
+                87.745,
+                96.235,
+                57.57
+            ],
+            "versions": 10
+        },
+        {
+            "case": "notes100k",
+            "effects_verified": 5,
+            "max_ms": 8290.077,
+            "notes": 100000,
+            "operation": "import_archive",
+            "p50_ms": 7670.103,
+            "p95_ms": 8290.077,
+            "runs_ms": [
+                8290.077,
+                8260.287,
+                5818.461,
+                7566.598,
+                7670.103
+            ],
+            "versions": 10
+        },
+        {
+            "case": "notes1m",
+            "effects_verified": 5,
+            "max_ms": 13322.892,
+            "notes": 1000000,
+            "operation": "open",
+            "p50_ms": 11803.672,
+            "p95_ms": 13322.892,
+            "phases_median_ms": {
+                "database": 7.649,
+                "head": 5463.102,
+                "lock": 9.562,
+                "recovery_scan": 5641.802,
+                "services": 104.874,
+                "session_start": 358.553
+            },
+            "runs_ms": [
+                11803.672,
+                12182.792,
+                11494.669,
+                13322.892,
+                9604.644
+            ],
+            "versions": 3
+        },
+        {
+            "case": "notes1m",
+            "effects_verified": 5,
+            "max_ms": 17986.612,
+            "notes": 1000000,
+            "operation": "open_after_unclean",
+            "p50_ms": 15948.995,
+            "p95_ms": 17986.612,
+            "phases_median_ms": {
+                "database": 3.764,
+                "head": 5063.503,
+                "lock": 9.138,
+                "recovery": 5062.591,
+                "recovery_scan": 4388.024,
+                "services": 85.451,
+                "session_start": 1673.36
+            },
+            "runs_ms": [
+                14998.929,
+                17986.612,
+                16716.589,
+                14677.162,
+                15948.995
+            ],
+            "versions": 3
+        },
+        {
+            "case": "notes1m",
+            "effects_verified": 0,
+            "max_ms": 677.294,
+            "notes": 1000000,
+            "operation": "import_mgproj",
+            "p50_ms": 602.48,
+            "p95_ms": 677.294,
+            "runs_ms": [
+                646.601,
+                602.48,
+                677.294,
+                564.117,
+                556.508
+            ],
+            "versions": 3
+        },
+        {
+            "case": "notes1m",
+            "effects_verified": 5,
+            "max_ms": 1173.39,
+            "notes": 1000000,
+            "operation": "import_smf",
+            "p50_ms": 793.349,
+            "p95_ms": 1173.39,
+            "runs_ms": [
+                1173.39,
+                905.074,
+                717.622,
+                693.213,
+                793.349
+            ],
+            "versions": 3
+        },
+        {
+            "case": "notes1m",
+            "effects_verified": 5,
+            "max_ms": 39102.479,
+            "notes": 1000000,
+            "operation": "import_archive",
+            "p50_ms": 34680.941,
+            "p95_ms": 39102.479,
+            "runs_ms": [
+                39102.479,
+                35063.881,
+                34680.941,
+                34381.338,
+                31695.11
+            ],
+            "versions": 3
+        }
+    ],
+    "schema": "mg.startup.resume.v1"
+}

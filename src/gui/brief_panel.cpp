@@ -57,7 +57,7 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     genre_->setAccessibleName(tr("Genre"));
     genre_->addItem(tr("Not set"), QString());
     for (const auto& p : gen::genrePresets()) genre_->addItem(qs(p.name), qs(p.id));
-    form->addRow(tr("&Genre"), genre_);
+    form->addRow(tr("Gen&re"), genre_);
 
     mood_ = new QLineEdit(this);
     mood_->setObjectName(QStringLiteral("briefMood"));
@@ -71,7 +71,7 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     tempo_->setRange(0, composer::kMaxBriefTempo);
     tempo_->setDecimals(1);
     tempo_->setSpecialValueText(tr("Not set"));
-    form->addRow(tr("&Tempo"), tempo_);
+    form->addRow(tr("Temp&o"), tempo_);
 
     auto* meterRow = new QHBoxLayout;
     meterNum_ = new QSpinBox(this);
@@ -87,7 +87,7 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     meterRow->addWidget(meterNum_);
     meterRow->addWidget(new QLabel(QStringLiteral("/"), this));
     meterRow->addWidget(meterDen_);
-    form->addRow(tr("M&eter"), meterRow);
+    form->addRow(tr("Meter"), meterRow);
 
     seconds_ = new QDoubleSpinBox(this);
     seconds_->setObjectName(QStringLiteral("briefSeconds"));

@@ -130,7 +130,7 @@ std::optional<std::string> validateSessionConfig(const SessionConfig& c) {
     if (b.proposalsPerRole < 1 || b.proposalsPerRole > 8) return "proposalsPerRole must be 1..8";
     if (b.proposalsPerSession < 1 || b.proposalsPerSession > 32) return "proposalsPerSession must be 1..32";
     if (b.findingsPerSession < 1 || b.findingsPerSession > 1024) return "findingsPerSession must be 1..1024";
-    if (c.parallelWorkers < 1 || c.parallelWorkers > kMaxParallelWorkers) return "parallelWorkers must be 1..4";
+    if (c.parallelWorkers < 1 || c.parallelWorkers > kMaxCoordinatorWorkers) return "parallelWorkers must be 1..4";
     if (!std::isfinite(c.criticThreshold) || c.criticThreshold <= 0 || c.criticThreshold > 1) return "criticThreshold must be in (0, 1]";
     std::vector<std::string> seen;
     for (const auto& r : c.roles) {

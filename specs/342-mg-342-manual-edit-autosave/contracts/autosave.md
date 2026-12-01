@@ -63,3 +63,7 @@ pause; durable saves still batch. Recorded in docs/round3/migration.md; it super
   the head -> `NoChange`. `FlushResult::commits` lists the versions written (oldest first); `commit` is the last.
 - A refusal of any step refuses the whole batch (nothing stored, pending discarded, as before); a storage failure keeps
   every step pending in order; `writesAttempted()` still counts store attempts (one per batch).
+- MG-547 writer-thread path (merged after MG-547): `takeDue()` hands every due step to the writer as
+  `AsyncStoreJob::steps` (oldest first); `storeEdit()` stores them through `DocumentBridge::editSequence` on the writer's
+  own connection (one version per step, one transaction) and returns `StoredEdit::commits`; `finishAsync()` adopts the
+  head; a storage failure puts the in-flight steps back before newer pending ones; nothing is stored on the UI thread.

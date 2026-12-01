@@ -51,7 +51,7 @@ RegionInstructionPanel::RegionInstructionPanel(ws::WorkspaceService& song, QStri
     tracks_ = new QListWidget(this);
     tracks_->setObjectName("regionInstructionTracks");
     tracks_->setAccessibleName(tr("Tracks of the region; none ticked means every track"));
-    form->addRow(tr("&Tracks"), tracks_);
+    form->addRow(tr("Tr&acks"), tracks_);
     auto* notes = new QHBoxLayout();
     chosenLabel_ = new QLabel(this);
     chosenLabel_->setObjectName("regionInstructionChosen");
@@ -78,7 +78,7 @@ RegionInstructionPanel::RegionInstructionPanel(ws::WorkspaceService& song, QStri
     showScope_ = new QPushButton(tr("Show &scope"), this);
     showScope_->setObjectName("regionInstructionShowScope");
     showScope_->setAccessibleName(tr("Show exactly what this instruction includes and leaves out"));
-    save_ = new QPushButton(tr("Sa&ve instruction"), this);
+    save_ = new QPushButton(tr("Save instr&uction"), this);
     save_->setObjectName("regionInstructionSave");
     save_->setAccessibleName(tr("Save the instruction in the song workspace"));
     buttons->addWidget(showScope_);

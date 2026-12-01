@@ -45,6 +45,15 @@ struct BackendDecision {
 // software_renderer (Auto only: On accepts a software GL renderer as an explicit choice).
 BackendDecision decideBackend(RenderPreference pref, const RenderProbe& probe);
 
+// MG-549 render fallback. While the accelerated path is in use the roll re-reads the remote-session state every
+// kRemoteRecheckMs. A transition from the accelerated to the software path (not a deliberate switch to Off) is told to
+// the person once: "Piano roll drawing switched to software rendering: <reason text>. Editing is unchanged."
+inline constexpr int kRemoteRecheckMs = 2000;
+// Plain text of a decision reason ("the graphics context was lost", ...); unknown reasons are returned unchanged.
+std::string fallbackReasonText(std::string_view reason);
+// The sentence for an accelerated -> software transition; empty for every other pair and for reason preference_off.
+std::string describeFallback(const BackendDecision& before, const BackendDecision& after);
+
 struct FrameStats {
     std::size_t n = 0;
     double median = 0, p95 = 0, max = 0, mean = 0;  // milliseconds; p95 by nearest rank

@@ -1,0 +1,6 @@
+command: cmake --preset windows-msvc (exit 0)
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
+-- Configuring done (11.1s)
+-- Generating done (179.2s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa230ad7124b2003a/build/windows-msvc

@@ -1,0 +1,15 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 764: core.candidate_browser
+    Start 366: test_candidate_browser_panel
+    Start 360: test_approval_inbox_panel
+    Start 761: core.approval_inbox
+    Start 762: core.proposal_detail
+1/5 Test #366: test_candidate_browser_panel .....   Passed    0.33 sec
+2/5 Test #360: test_approval_inbox_panel ........   Passed    0.28 sec
+3/5 Test #761: core.approval_inbox ..............   Passed    0.15 sec
+4/5 Test #762: core.proposal_detail .............   Passed    0.09 sec
+5/5 Test #764: core.candidate_browser ...........   Passed   20.44 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =  21.26 sec

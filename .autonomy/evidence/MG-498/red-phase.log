@@ -1,0 +1,19 @@
+# MG-498 red phase: stub diffNotes/candidateNoteDiff (uncommitted stub on 155425c7), ctest --preset windows-msvc-release
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 367: test_candidate_diff_panel
+    Start 766: core.note_diff
+1/2 Test #367: test_candidate_diff_panel ........***Failed    0.09 sec
+
+2/2 Test #766: core.note_diff ...................***Failed  Required regular expression not found. Regex=[note_diff_check: OK
+]  0.03 sec
+CHECK failed: nd.added == 1 && nd.removed == 1 && nd.changed == 4 && nd.locked == 1 (C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\tests\core_standalone\note_diff_check.cpp:93)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.23 sec
+
+The following tests FAILED:
+	367 - test_candidate_diff_panel (Failed)
+	766 - core.note_diff (Failed)
+Errors while running CTest

@@ -201,6 +201,13 @@ set_tests_properties(core.pianoroll_playhead PROPERTIES PASS_REGULAR_EXPRESSION 
 
 # MG-429: render path selection - every refusal reason and its precedence over all failure-flag combinations
 # (remote session, no module, no context, old GL, software renderer, earlier context loss), parsing, frame statistics.
+# MG-549: render-fallback wording and the remote-session re-check interval.
+add_executable(pianoroll_render_fallback_check core_standalone/pianoroll_render_fallback_check.cpp)
+target_link_libraries(pianoroll_render_fallback_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_render_fallback_check)
+add_test(NAME core.pianoroll_render_fallback COMMAND pianoroll_render_fallback_check)
+set_tests_properties(core.pianoroll_render_fallback PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_render_fallback_check: OK")
+
 add_executable(pianoroll_backend_check core_standalone/pianoroll_backend_check.cpp)
 target_link_libraries(pianoroll_backend_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_backend_check)

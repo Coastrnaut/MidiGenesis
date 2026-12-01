@@ -1,0 +1,11 @@
+ 1/10 Test #360: test_agent_handoff_panel .........   Passed    0.80 sec
+ 2/10 Test #271: test_session_service .............   Passed    0.21 sec
+ 3/10 Test #153: test_guided_mode .................   Passed    0.32 sec
+ 4/10 Test #101: core.candidate_store .............   Passed    0.93 sec
+ 5/10 Test #764: core.agent_handoff ...............   Passed    0.86 sec
+ 6/10 Test #102: core.dependency_invalidation .....   Passed    0.79 sec
+ 7/10 Test #109: core.guided_mode .................   Passed    0.63 sec
+ 8/10 Test #279: test_task_assignment .............   Passed    0.30 sec
+ 9/10 Test #280: test_task_dag ....................   Passed    0.17 sec
+10/10 Test #760: core.approval_inbox ..............   Passed    0.22 sec
+100% tests passed out of 10

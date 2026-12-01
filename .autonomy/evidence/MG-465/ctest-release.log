@@ -1,0 +1,210 @@
+MG-465 targeted Release tests (feature, composer panel suites MG-447..464, shell, dock, naming, focus, keyboard map, accessibility gate and review, UX, governance, docs)
+source revision: 3a8eaa0490dacd6ef6281afa4b358ec1b949fa16 (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T18:00:41Z
+$ ctest --preset windows-msvc-release -j 16 --output-on-failure -R core.composer_access|test_composer_accessibility|test_approval_inbox_panel|test_brief_panel|test_inline_correction_panel|test_next_action_card|test_plan_card_panel|test_plan_editor_panel|test_prompt_history_panel|test_proposal_detail_panel|test_provider_handoff_dialog|test_quick_start_wizard|test_region_instruction_panel|test_run_policy_panel|test_session_controls_bar|test_template_panel|test_variant_generation_panel|test_offline_fallback_panel|test_cost_token_panel|test_mgl_advanced_panel|test_dock_consolidation|test_accessib|test_focus_traversal|test_keyboard_action_map|test_professional_mode|test_simple_mode|test_studio$|test_shell_presentation|test_first_run|ux\.|governance|docs\.
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a417727c7a80cfd3a/build/windows-msvc
+        Start 367: test_composer_accessibility
+  1/100 Test #367: test_composer_accessibility ................   Passed    0.74 sec
+        Start 824: core.composer_access
+        Start 693: governance.quality_gate_negative
+        Start 507: governance.round2_audit
+        Start 532: governance.final_reconcile_negative
+        Start 692: governance.quality_gate
+        Start 494: governance.baseline_negative
+        Start 549: ux.capability_map_negative
+        Start 493: governance.distribution
+        Start 500: governance.architecture
+        Start 510: governance.round3_migration
+        Start 492: governance.sbom
+        Start 540: docs.check
+        Start 503: governance.threat_model_negative
+        Start 505: governance.protocol_negative
+        Start 497: governance.active_scope
+        Start 499: governance.architecture_negative
+  2/100 Test #824: core.composer_access .......................   Passed    0.26 sec
+        Start 511: governance.round3_migration_negative
+  3/100 Test #511: governance.round3_migration_negative .......   Passed   11.97 sec
+        Start 512: governance.research_register
+  4/100 Test #499: governance.architecture_negative ...........   Passed   12.34 sec
+        Start 525: governance.evaluation_protocol_negative
+  5/100 Test #497: governance.active_scope ....................   Passed   13.49 sec
+        Start 528: governance.accessibility_claims
+  6/100 Test #505: governance.protocol_negative ...............   Passed   16.60 sec
+        Start 531: governance.provider_privacy_negative
+  7/100 Test #503: governance.threat_model_negative ...........   Passed   16.79 sec
+        Start 553: ux.wireframes_negative
+  8/100 Test #540: docs.check .................................   Passed   19.37 sec
+        Start 541: docs.check_negative
+  9/100 Test #525: governance.evaluation_protocol_negative ....   Passed    8.60 sec
+        Start 551: ux.glossary_negative
+ 10/100 Test #512: governance.research_register ...............   Passed    9.54 sec
+        Start 504: governance.threat_model
+ 11/100 Test #528: governance.accessibility_claims ............   Passed    9.35 sec
+        Start 516: governance.research_backlog_negative
+ 12/100 Test #531: governance.provider_privacy_negative .......   Passed    6.87 sec
+        Start 695: governance.offline_probe_negative
+ 13/100 Test #553: ux.wireframes_negative .....................   Passed    7.28 sec
+        Start 557: ux.trust_language_negative
+ 14/100 Test #541: docs.check_negative ........................   Passed    7.20 sec
+        Start 696: governance.evidence_map_negative
+ 15/100 Test #504: governance.threat_model ....................   Passed    7.68 sec
+        Start 514: ux.task_analysis_negative
+ 16/100 Test #492: governance.sbom ............................   Passed   30.95 sec
+        Start 533: governance.final_reconcile
+ 17/100 Test #516: governance.research_backlog_negative .......   Passed    8.79 sec
+        Start 337: governance.workspace_fault_oracle
+ 18/100 Test #695: governance.offline_probe_negative ..........   Passed    8.80 sec
+        Start 496: governance.active_scope_negative
+ 19/100 Test #551: ux.glossary_negative .......................   Passed   11.39 sec
+        Start 412: test_mgl_advanced_panel
+ 20/100 Test #557: ux.trust_language_negative .................   Passed    8.93 sec
+        Start 498: governance.ci_evidence
+ 21/100 Test #412: test_mgl_advanced_panel ....................   Passed    2.02 sec
+        Start 694: governance.offline_probe_selftest
+ 22/100 Test #500: governance.architecture ....................   Passed   34.97 sec
+        Start 548: ux.capability_map
+ 23/100 Test #493: governance.distribution ....................   Passed   35.54 sec
+        Start 501: governance.edit_paths_negative
+ 24/100 Test #337: governance.workspace_fault_oracle ..........   Passed    4.02 sec
+        Start 506: governance.protocol
+ 25/100 Test #696: governance.evidence_map_negative ...........   Passed    9.27 sec
+        Start 521: governance.workspace_access
+ 26/100 Test #548: ux.capability_map ..........................   Passed    1.21 sec
+        Start 558: ux.usability_baseline_negative
+ 27/100 Test #521: governance.workspace_access ................   Passed    0.69 sec
+        Start 552: ux.wireframes
+ 28/100 Test #514: ux.task_analysis_negative ..................   Passed    7.47 sec
+        Start 495: governance.baseline_integrity
+ 29/100 Test #496: governance.active_scope_negative ...........   Passed    4.71 sec
+        Start 550: ux.glossary
+ 30/100 Test #498: governance.ci_evidence .....................   Passed    3.74 sec
+        Start 527: governance.accessibility_review_negative
+ 31/100 Test #506: governance.protocol ........................   Passed    1.55 sec
+ 32/100 Test #510: governance.round3_migration ................   Passed   37.25 sec
+        Start 809: docs.artwork
+        Start 515: governance.research_backlog
+ 33/100 Test #694: governance.offline_probe_selftest ..........   Passed    2.78 sec
+        Start 519: governance.workspace_schema_oracle
+ 34/100 Test #550: ux.glossary ................................   Passed    0.41 sec
+        Start 481: ux.inventory_negative
+ 35/100 Test #495: governance.baseline_integrity ..............   Passed    0.82 sec
+        Start 513: ux.task_analysis
+ 36/100 Test #501: governance.edit_paths_negative .............   Passed    2.17 sec
+        Start 697: governance.evidence_map
+ 37/100 Test #552: ux.wireframes ..............................   Passed    0.93 sec
+        Start 353: governance.workspace_sqlite_oracle
+ 38/100 Test #527: governance.accessibility_review_negative ...   Passed    0.75 sec
+        Start 556: ux.trust_language
+ 39/100 Test #515: governance.research_backlog ................   Passed    0.54 sec
+        Start 373: test_cost_token_panel
+ 40/100 Test #558: ux.usability_baseline_negative .............   Passed    1.74 sec
+        Start 529: governance.accessibility_claims_negative
+ 41/100 Test #481: ux.inventory_negative ......................   Passed    0.70 sec
+ 42/100 Test #809: docs.artwork ...............................   Passed    0.87 sec
+ 43/100 Test #513: ux.task_analysis ...........................   Passed    0.54 sec
+        Start 520: governance.workspace_envelope_oracle
+        Start 509: governance.baseline_report
+        Start 524: governance.evaluation_protocol
+ 44/100 Test #697: governance.evidence_map ....................   Passed    0.54 sec
+        Start 422: test_offline_fallback_panel
+ 45/100 Test #373: test_cost_token_panel ......................   Passed    0.51 sec
+        Start 522: governance.workspace_access_negative
+ 46/100 Test #519: governance.workspace_schema_oracle .........   Passed    1.07 sec
+ 47/100 Test #353: governance.workspace_sqlite_oracle .........   Passed    0.71 sec
+        Start 502: governance.edit_paths
+        Start 518: governance.workspace_adr_negative
+ 48/100 Test #556: ux.trust_language ..........................   Passed    0.76 sec
+        Start 526: governance.accessibility_review
+ 49/100 Test #509: governance.baseline_report .................   Passed    0.47 sec
+        Start 530: governance.provider_privacy
+ 50/100 Test #422: test_offline_fallback_panel ................   Passed    0.47 sec
+        Start 517: governance.workspace_adr
+ 51/100 Test #520: governance.workspace_envelope_oracle .......   Passed    0.74 sec
+        Start 523: governance.workspace_access_negative_sql
+ 52/100 Test #502: governance.edit_paths ......................   Passed    0.52 sec
+ 53/100 Test #524: governance.evaluation_protocol .............   Passed    0.76 sec
+        Start 508: governance.owner_review
+        Start 360: test_approval_inbox_panel
+ 54/100 Test #529: governance.accessibility_claims_negative ...   Passed    1.03 sec
+        Start 386: test_inline_correction_panel
+ 55/100 Test #518: governance.workspace_adr_negative ..........   Passed    0.89 sec
+ 56/100 Test #530: governance.provider_privacy ................   Passed    0.82 sec
+ 57/100 Test #533: governance.final_reconcile .................   Passed    8.49 sec
+        Start 419: test_next_action_card
+        Start 425: test_plan_editor_panel
+        Start 430: test_proposal_detail_panel
+ 58/100 Test #360: test_approval_inbox_panel ..................   Passed    0.91 sec
+ 59/100 Test #386: test_inline_correction_panel ...............   Passed    0.74 sec
+ 60/100 Test #522: governance.workspace_access_negative .......   Passed    1.55 sec
+ 61/100 Test #517: governance.workspace_adr ...................   Passed    1.19 sec
+ 62/100 Test #523: governance.workspace_access_negative_sql ...   Passed    1.07 sec
+        Start 432: test_provider_handoff_dialog
+        Start 437: test_region_instruction_panel
+        Start 440: test_run_policy_panel
+        Start 442: test_session_controls_bar
+        Start 469: test_variant_generation_panel
+ 63/100 Test #526: governance.accessibility_review ............   Passed    2.32 sec
+ 64/100 Test #508: governance.owner_review ....................   Passed    1.92 sec
+ 65/100 Test #419: test_next_action_card ......................   Passed    1.37 sec
+ 66/100 Test #425: test_plan_editor_panel .....................   Passed    1.22 sec
+ 67/100 Test #430: test_proposal_detail_panel .................   Passed    1.08 sec
+ 68/100 Test #432: test_provider_handoff_dialog ...............   Passed    0.85 sec
+ 69/100 Test #437: test_region_instruction_panel ..............   Passed    0.62 sec
+ 70/100 Test #440: test_run_policy_panel ......................   Passed    0.63 sec
+ 71/100 Test #442: test_session_controls_bar ..................   Passed    0.58 sec
+ 72/100 Test #469: test_variant_generation_panel ..............   Passed    0.80 sec
+ 73/100 Test #549: ux.capability_map_negative .................   Passed   53.01 sec
+ 74/100 Test #494: governance.baseline_negative ...............   Passed  102.11 sec
+ 75/100 Test #692: governance.quality_gate ....................   Passed  116.43 sec
+ 76/100 Test #532: governance.final_reconcile_negative ........   Passed  159.60 sec
+ 77/100 Test #507: governance.round2_audit ....................   Passed  230.22 sec
+ 78/100 Test #693: governance.quality_gate_negative ...........   Passed  275.60 sec
+        Start 483: ux.usability_baseline
+ 79/100 Test #483: ux.usability_baseline ......................   Passed   13.44 sec
+        Start 482: ux.inventory_drift
+ 80/100 Test #482: ux.inventory_drift .........................   Passed    3.72 sec
+        Start 491: governance.ledger_validator
+ 81/100 Test #491: governance.ledger_validator ................   Passed    4.85 sec
+        Start 446: test_shell_presentation
+ 82/100 Test #446: test_shell_presentation ....................   Passed    6.71 sec
+        Start 381: test_first_run_accessibility
+ 83/100 Test #381: test_first_run_accessibility ...............   Passed    5.85 sec
+        Start 427: test_professional_mode
+ 84/100 Test #427: test_professional_mode .....................   Passed    4.23 sec
+        Start 450: test_studio
+ 85/100 Test #450: test_studio ................................   Passed    3.20 sec
+        Start 391: test_keyboard_action_map
+ 86/100 Test #391: test_keyboard_action_map ...................   Passed    1.52 sec
+        Start 382: test_focus_traversal
+ 87/100 Test #382: test_focus_traversal .......................   Passed    1.34 sec
+        Start 448: test_simple_mode
+ 88/100 Test #448: test_simple_mode ...........................   Passed    0.87 sec
+        Start 374: test_dock_consolidation
+ 89/100 Test #374: test_dock_consolidation ....................   Passed    1.00 sec
+        Start 484: ux.studio2_first_song
+ 90/100 Test #484: ux.studio2_first_song ......................   Passed    1.46 sec
+        Start 354: test_accessibility_gate
+ 91/100 Test #354: test_accessibility_gate ....................   Passed    0.98 sec
+        Start 357: test_accessible_arrangement
+ 92/100 Test #357: test_accessible_arrangement ................   Passed    0.14 sec
+        Start 358: test_accessible_naming
+ 93/100 Test #358: test_accessible_naming .....................   Passed    0.53 sec
+        Start 356: test_accessible_alerts
+ 94/100 Test #356: test_accessible_alerts .....................   Passed    0.35 sec
+        Start 355: test_accessibility_review
+ 95/100 Test #355: test_accessibility_review ..................   Passed    0.26 sec
+        Start 365: test_brief_panel
+ 96/100 Test #365: test_brief_panel ...........................   Passed    0.31 sec
+        Start 424: test_plan_card_panel
+ 97/100 Test #424: test_plan_card_panel .......................   Passed    0.53 sec
+        Start 429: test_prompt_history_panel
+ 98/100 Test #429: test_prompt_history_panel ..................   Passed    0.14 sec
+        Start 435: test_quick_start_wizard
+ 99/100 Test #435: test_quick_start_wizard ....................   Passed    0.42 sec
+        Start 461: test_template_panel
+100/100 Test #461: test_template_panel ........................   Passed    0.15 sec
+
+100% tests passed out of 100
+
+Total Test time (real) = 328.51 sec
+exit 0

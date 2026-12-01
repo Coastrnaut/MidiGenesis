@@ -1,0 +1,4 @@
+command: cmake --build --preset windows-msvc-core-release -j 16 (exit 0; lines naming this feature's target, errors and warnings)
+  stage_history.cpp
+  stage_history_check.cpp
+  stage_history_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa230ad7124b2003a\build\windows-msvc-core\tests\Release\stage_history_check.exe

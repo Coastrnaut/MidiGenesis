@@ -1,0 +1,28 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  loop_region.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/tests/CMakeLists.txt
+  loop_region_check.cpp
+  loop_region_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\tests\Release\loop_region_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\src\Release\mg_core.lib
+  ab_audition_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\tests\Release\ab_audition_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\src\Release\mg_core.lib
+  compare_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\tests\Release\compare_sync_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\src\Release\mg_core.lib
+  note_diff_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\tests\Release\note_diff_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\src\Release\mg_core.lib
+  candidate_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a32b142dbe05b8601\build\windows-msvc-core\tests\Release\candidate_browser_check.exe

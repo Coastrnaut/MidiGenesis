@@ -188,6 +188,7 @@ public:
     mg::Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) override { return in_->providerBudget(id); }
     mg::Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view l) override { return in_->sessionBudget(l); }
     mg::Result<std::vector<ProviderBudgetRecord>> roleBudgets(const BudgetId& s) override { return in_->roleBudgets(s); }
+    mg::Result<std::vector<ProviderBudgetRecord>> sessionBudgets() override { return in_->sessionBudgets(); }
     mg::Result<std::optional<ProviderAttemptRecord>> providerAttempt(const ProviderAttemptId& id) override { return in_->providerAttempt(id); }
     mg::Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& s) override { return in_->providerAttempts(s); }
     mg::Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() override { return in_->openProviderAttempts(); }

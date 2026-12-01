@@ -28,3 +28,18 @@ write transaction. A step equal to its predecessor stores no version; a refused 
 stored, as one stored copy was before); a storage failure keeps every step pending in order and the retry stores them
 separately. test_shell_parity passes without its pause-0 workaround. User-profile paths in logs are replaced by
 %USERPROFILE%.
+
+## After merging main (MG-547..551, asynchronous store on the workspace writer thread)
+
+`merge-main/`: the branch merged with main (no reset). `AsyncStoreJob` now carries the ordered `std::vector<GestureStep>`
+(`steps`), `storeEdit()` stores them on the writer thread through `DocumentBridge::editSequence` (one version per step,
+one transaction) and returns `StoredEdit::commits`; `finishAsync()` adopts the head as before; a writer storage failure
+puts the in-flight steps back before newer pending ones. The UI thread still never stores when the pause is above 0.
+The core check gained a writer-path case (compose + edit 100 ms later -> one job with two steps, two versions, one
+counted write transaction, one undo reverts exactly the edit; storage failure keeps both steps in order).
+
+| Log | What |
+|---|---|
+| merge-main/core-build.log, merge-main/build-release.log | Core-only Release and Release builds after the merge (exit 0) |
+| merge-main/core-ctest.log | `ctest --preset windows-msvc-core-release`: 417/417 passed |
+| merge-main/ctest-release.log | Targeted Release ctest (`document|autosave|workspace|shell|undo|studio|recovery|async|interaction_latency|startup|open_progress|^(governance|docs|ux)\.`): 198/198 passed, including test_studio_autosave, test_shell_parity, test_async_jobs, test_open_progress, studio.startup, perf.interaction_latency_smoke and perf.startup_resume_smoke (smoke passes only; no timing benchmark run) |

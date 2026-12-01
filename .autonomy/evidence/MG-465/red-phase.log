@@ -1,0 +1,23 @@
+MG-465 red phase: catalogue stub (empty) and the studio composer dock without the composer tabs
+source revision: 3a8eaa0490dacd6ef6281afa4b358ec1b949fa16 (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T17:45:59Z
+$ ctest --preset windows-msvc-release -R core.composer_access|test_composer_accessibility --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a417727c7a80cfd3a/build/windows-msvc
+    Start 367: test_composer_accessibility
+1/2 Test #367: test_composer_accessibility ......***Failed    1.28 sec
+
+    Start 824: core.composer_access
+2/2 Test #824: core.composer_access .............***Failed  Required regular expression not found. Regex=[composer_access_check: OK
+]  0.19 sec
+composer_access_check: FAIL tabs.size() >= 10 (line 16)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   1.69 sec
+
+The following tests FAILED:
+	367 - test_composer_accessibility (Failed)
+	824 - core.composer_access (Failed)
+Errors while running CTest
+exit 8

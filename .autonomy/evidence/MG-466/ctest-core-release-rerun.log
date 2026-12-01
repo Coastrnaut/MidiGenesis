@@ -1,0 +1,26 @@
+MG-466 Qt-free core Release: research review tests after adding S830..S833 to the review inventory (the other 396 core tests passed in ctest-core-release.log)
+source revision: 557d3a63ae0d84ae639cef5bb4da9bccadc98937 (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T19:30:59Z
+$ ctest --preset windows-msvc-core-release -j 16 --output-on-failure -R research\.
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a417727c7a80cfd3a/build/windows-msvc-core
+    Start 181: research.review_gate
+    Start 182: research.review_gate_negative
+    Start 161: research.round3_negative
+    Start 160: research.round3_mg308
+    Start 157: research.round3_mg305
+    Start 158: research.round3_mg306
+    Start 156: research.round3_mg304
+    Start 159: research.round3_mg307
+1/8 Test #181: research.review_gate .............   Passed    0.21 sec
+2/8 Test #160: research.round3_mg308 ............   Passed    0.17 sec
+3/8 Test #157: research.round3_mg305 ............   Passed    0.18 sec
+4/8 Test #158: research.round3_mg306 ............   Passed    0.17 sec
+5/8 Test #156: research.round3_mg304 ............   Passed    0.16 sec
+6/8 Test #159: research.round3_mg307 ............   Passed    0.16 sec
+7/8 Test #182: research.review_gate_negative ....   Passed    0.65 sec
+8/8 Test #161: research.round3_negative .........   Passed   24.01 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =  24.10 sec
+exit 0

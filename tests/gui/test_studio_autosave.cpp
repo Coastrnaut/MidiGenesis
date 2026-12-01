@@ -91,7 +91,59 @@ private slots:
     void windowBadgeAndLegacy();
     void closeStoresPendingOrRefuses();
     void separateUndoStepsWithDefaultPause();
+    void offThreadStoreIsHonest();  // MG-547 fix of the MG-545 drag-release measurement
 };
+
+// MG-547: with a debounce the completed edit is stored on the workspace writer thread; every badge state observed while
+// a change is not stored is "Unsaved changes" or "Saving...", never "Saved"; one version per gesture; the shown song
+// object keeps its address after the store (views keep valid references); an edit made while a store is in flight is
+// stored afterwards as its own version.
+void TestStudioAutosave::offThreadStoreIsHonest() {
+    QTemporaryDir dir;
+    const QString ws = dir.filePath("song.mgworkspace");
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(ws).ok());
+    doc.setComposition(seed(), "seed");
+    QVERIFY(!doc.storesOffUiThread());  // debounce 0: stored at once on this thread (MG-327)
+    QVERIFY(doc.setAutosaveOptions({100, 2000}).ok());
+    QVERIFY(doc.storesOffUiThread());
+    const Stored s0 = readStored(ws);
+    int dishonest = 0, sawSaving = 0;
+    QObject guard;
+    connect(&doc, &StudioDocument::saveStateChanged, &guard, [&] {
+        const auto b = doc.saveBadge();
+        if (doc.hasPendingEdits() && b.state == ws::BadgeState::Saved) ++dishonest;
+        if (b.state == ws::BadgeState::Saving) ++sawSaving;
+    });
+    QVERIFY(doc.apply("first", [](Composition& c) { return bump(c, 1); }));
+    const Composition* shown = &doc.comp();
+    const std::string first = canon(doc.comp());
+    QTRY_VERIFY_WITH_TIMEOUT(doc.storeInFlight() || !doc.hasPendingEdits(), 5000);
+    if (doc.storeInFlight()) {  // a second gesture while the first is being stored
+        QCOMPARE(doc.saveBadge().state, ws::BadgeState::Saving);
+        QVERIFY(doc.apply("second", [](Composition& c) { return bump(c, 2); }));
+        shown = &doc.comp();
+    }
+    const std::string last = canon(doc.comp());
+    QTRY_VERIFY_WITH_TIMEOUT(!doc.hasPendingEdits(), 10000);
+    QCOMPARE(dishonest, 0);
+    QVERIFY(sawSaving >= 1);
+    const Stored s1 = readStored(ws);
+    QCOMPARE(s1.score, last);
+    QCOMPARE(s1.versions, s0.versions + (last == first ? 1u : 2u));  // one version per stored gesture copy
+    QCOMPARE(doc.saveBadge().state, ws::BadgeState::Saved);
+    QCOMPARE(doc.saveBadge().version.value_or(0), s1.sequence);
+    QCOMPARE(&doc.comp(), shown);  // the same object stays shown after the store
+    QVERIFY(doc.committedRevisionToken().startsWith(QStringLiteral("w1-%1-").arg(s1.sequence)));
+    // Undo right after an edit waits for the store, then appends the undo version.
+    QVERIFY(doc.apply("third", [](Composition& c) { return bump(c, 3); }));
+    QTRY_VERIFY_WITH_TIMEOUT(doc.storeInFlight() || !doc.hasPendingEdits(), 5000);
+    doc.undo();
+    QVERIFY(!doc.hasPendingEdits());
+    const Stored s2 = readStored(ws);
+    QCOMPARE(s2.versions, s1.versions + 2);
+    QCOMPARE(s2.score, last);
+}
 
 void TestStudioAutosave::debouncedStoreAndBadge() {
     QTemporaryDir dir;

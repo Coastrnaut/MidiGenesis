@@ -22,7 +22,7 @@ class QWidget;
 
 namespace mg::gui {
 
-enum class AlertKind { Save, Provider, Approval };
+enum class AlertKind { Save, Provider, Approval, Rendering };  // MG-549: Rendering = drawing fell back to software
 enum class AlertLevel { Polite, Assertive };
 inline constexpr std::size_t kAlertHistory = 20;
 
@@ -54,7 +54,7 @@ private:
     QWidget* source_;
     std::function<void(const QString&)> show_;
     std::deque<Alert> history_;
-    QString last_[3];
+    QString last_[4];
     mg::ws::BadgeState lastBadge_ = mg::ws::BadgeState::Clean;
     int lastAwaiting_ = 0;
     QString lastNotice_, lastStatus_;
