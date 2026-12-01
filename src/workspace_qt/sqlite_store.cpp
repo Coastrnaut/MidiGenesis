@@ -29,6 +29,7 @@ struct SqliteWorkspaceStore::Impl {
     bool inTransaction = false;
     QString path;  // MG-344: database file (the journal is "<path>-wal")
     DurabilityReport durability;  // MG-337: computed at open from the read-back settings
+    std::optional<MigrationBackupInfo> migrationBackup;  // MG-352: published by this open before migrating
     // MG-337/MG-338 test-only statement hook; active between a successful BEGIN IMMEDIATE and the end of that
     // write transaction. Mutable: statement helpers take the Impl by const reference.
     StatementHook hook;
@@ -1655,6 +1656,8 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
 bool SqliteWorkspaceStore::readOnly() const { return impl_->readOnly; }
 
 const DurabilityReport& SqliteWorkspaceStore::durability() const { return impl_->durability; }
+
+const std::optional<MigrationBackupInfo>& SqliteWorkspaceStore::migrationBackup() const { return impl_->migrationBackup; }
 
 // MG-344: journal status; read-only opens and non-WAL journals report supported = false (never maintained there).
 Result<JournalStatus> SqliteWorkspaceStore::journalStatus() {

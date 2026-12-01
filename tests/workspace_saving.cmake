@@ -54,3 +54,22 @@ set_tests_properties(core.workspace_recovery_standalone PROPERTIES PASS_REGULAR_
 if(TARGET test_studio_recovery)
     set_tests_properties(test_studio_recovery PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-352: migration safety - schema classification, mg.migration-backup/1 manifest and folder verification (Qt-free);
+# on real SQLite files a verified pre-migration safety copy in the old layout, failures injected at every migration
+# statement and a child killed inside the migration leave the original readable, newer schemas refused unchanged.
+add_executable(workspace_migration_safety_core_check core_standalone/workspace_migration_safety_check.cpp)
+target_link_libraries(workspace_migration_safety_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_migration_safety_core_check)
+add_test(NAME core.workspace_migration_safety_standalone COMMAND workspace_migration_safety_core_check)
+set_tests_properties(core.workspace_migration_safety_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_migration_safety_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    add_executable(workspace_migration_child tools/workspace_migration_child.cpp)
+    target_link_libraries(workspace_migration_child PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_migration_child)
+    mg_add_qtest(test_workspace_migration workspace_qt/test_workspace_migration.cpp)
+    target_link_libraries(test_workspace_migration PRIVATE mg_workspace_qt Qt6::Sql)
+    target_compile_definitions(test_workspace_migration PRIVATE MG_MIGRATION_CHILD="$<TARGET_FILE:workspace_migration_child>")
+    add_dependencies(test_workspace_migration workspace_migration_child)
+    set_tests_properties(test_workspace_migration PROPERTIES RUN_SERIAL TRUE)
+endif()
