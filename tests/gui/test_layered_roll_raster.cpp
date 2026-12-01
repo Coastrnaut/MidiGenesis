@@ -7,12 +7,18 @@
 #include <QPicture>
 #include <QtTest>
 
+#include <cstdlib>
+#include <map>
+#include <set>
+
+#include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "midigenesis/pianoroll/palette.h"
 #include "pianoroll_raster.h"
 
 using namespace mg;
 using namespace mg::roll;
 using mg::gui::paintDrawList;
+namespace mtf = mg::roll::mtfx;
 
 namespace {
 
@@ -63,6 +69,8 @@ private slots:
     void pixelsMatchDrawList();
     void widgetPaintsSameList();
     void tokenThemedRender();  // MG-410
+    void multiTrackPixelFixture();  // MG-411
+    void widgetUsesLayerModel();    // MG-411
 };
 
 void TestLayeredRollRaster::sameCommandStream() {
@@ -198,6 +206,105 @@ void TestLayeredRollRaster::tokenThemedRender() {
         for (int x = 0; x < img.width(); ++x)
             if (img.pixelColor(x, y) == inkColor) ++inkPixels;
     QVERIFY(inkPixels > 0);
+}
+
+// MG-411 pixel fixture: the shared multi-track fixture rendered offscreen. At every pixel at least 2 px away from all
+// note edges, the image equals the independent expectation: background (or black-key row) composited source-over with
+// every drawn note fill covering the pixel in paint order (context fills translucent, active opaque and last). Also
+// checks that each track's exclusive area shows that track and that overlaps show the active note in front.
+void TestLayeredRollRaster::multiTrackPixelFixture() {
+    const mtf::MultiTrack f = mtf::multiTrack();
+    auto s = Scene::build(f.song);
+    QVERIFY(s.ok());
+    const LayerOrder o = mtf::multiTrackOrder(f);
+    const Viewport vp = mtf::multiTrackView();
+    const RenderTheme th = mtf::multiTrackTheme(f);
+    const DrawList dl = buildDrawList(s.value(), o, vp, th);
+    const std::vector<DrawnNote> dn = drawnNotes(dl, s.value());
+    QVERIFY(!dn.empty());
+    std::map<StableId, Rgba> fillOf;  // drawn fill per note, from the draw list styles
+    for (const auto& b : dl.batches)
+        if (b.layer == DrawLayer::Ghost || b.layer == DrawLayer::Active)
+            for (const auto& r : b.rects) fillOf[r.noteId] = dl.styles[b.style].fill;
+    const QImage img = render(dl);
+    auto blackRow = [&](std::int64_t y) {
+        const int p = vp.pitchAtY(y);
+        const int pc = ((p % 12) + 12) % 12;
+        return pc == 1 || pc == 3 || pc == 6 || pc == 8 || pc == 10;
+    };
+    int compared = 0, overlapCompared = 0, activeOverContext = 0;
+    std::set<StableId> tracksSeen;
+    for (int y = 0; y < img.height(); ++y)
+        for (int x = 0; x < img.width(); ++x) {
+            bool nearEdge = false;
+            Rgba want = blackRow(y) ? th.rowAlt : th.background;
+            int covering = 0;
+            bool contextUnder = false;
+            const DrawnNote* front = nullptr;
+            for (const auto& d : dn) {
+                const bool inOuter = x >= d.x - 1 && x < d.x + d.w + 1 && y >= d.y - 1 && y < d.y + d.h + 1;
+                const bool inInner = x >= d.x + 2 && x < d.x + d.w - 2 && y >= d.y + 2 && y < d.y + d.h - 2;
+                if (inOuter && !inInner) { nearEdge = true; break; }
+                if (inInner) {
+                    want = blendOver(fillOf[d.noteId], want);
+                    ++covering;
+                    if (d.layer == DrawLayer::Ghost) contextUnder = true;
+                    front = &d;
+                }
+            }
+            if (nearEdge) continue;
+            const QColor px = img.pixelColor(x, y);
+            if (std::abs(px.red() - want.r) > 2 || std::abs(px.green() - want.g) > 2 || std::abs(px.blue() - want.b) > 2)
+                QFAIL(qPrintable(QString("pixel %1,%2 is %3 expected %4,%5,%6").arg(x).arg(y).arg(px.name())
+                                     .arg(want.r).arg(want.g).arg(want.b)));
+            ++compared;
+            if (covering >= 2) ++overlapCompared;
+            if (front) {
+                tracksSeen.insert(front->trackId);
+                if (front->layer == DrawLayer::Active && contextUnder) {
+                    // Active note opaque in front: the pixel is exactly the active track colour.
+                    const Rgba a = th.trackColor(f.b);
+                    QCOMPARE(px, QColor(a.r, a.g, a.b));
+                    ++activeOverContext;
+                }
+            }
+        }
+    QVERIFY(compared > 20000);
+    QVERIFY(overlapCompared > 100);
+    QVERIFY(activeOverContext > 50);
+    QCOMPARE(tracksSeen, (std::set<StableId>{f.a, f.b, f.c}));  // hidden D never front-most anywhere
+}
+
+// MG-411: the view takes the MG-409 layer model and MG-410 palette; applying them never changes the song.
+void TestLayeredRollRaster::widgetUsesLayerModel() {
+    mtf::MultiTrack f = mtf::multiTrack();
+    const std::string before = toJson(f.song).dump();
+    auto s = Scene::build(f.song);
+    QVERIFY(s.ok());
+    auto scene = std::make_shared<const Scene>(std::move(s).take());
+    auto model = TrackLayerModel::fromSong(f.song).value();
+    QVERIFY(model.setVisible(f.d, false).ok());
+    QVERIFY(model.setActive(f.c).ok());
+    gui::LayeredRollWidget w;
+    w.resize(320, 120);
+    w.setScene(scene);
+    w.setLayerModel(model);
+    w.setTrackPalette(TrackPalette::builtin(), Theme::Light, &model);
+    Viewport vp = mtf::multiTrackView();
+    w.setViewport(vp);
+    QCOMPARE(w.layerOrder().active, f.c);
+    QVERIFY(w.layerOrder().layers == model.renderOrder().layers);
+    const DrawList dl = w.currentDrawList();
+    const std::vector<DrawnNote> dn = drawnNotes(dl, *scene);
+    QVERIFY(!dn.empty());
+    for (const auto& d : dn) {
+        QVERIFY(d.trackId != f.d);
+        QCOMPARE(d.layer == DrawLayer::Active, d.trackId == f.c);
+    }
+    QCOMPARE(dn.back().trackId, f.c);  // active drawn last
+    QImage grabbed = w.grab().toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    QCOMPARE(grabbed, render(dl));
+    QCOMPARE(toJson(f.song).dump(), before);
 }
 
 QTEST_MAIN(TestLayeredRollRaster)

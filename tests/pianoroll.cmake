@@ -36,3 +36,11 @@ if(Python3_EXECUTABLE)
              COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_palette_oracle.py" $<TARGET_FILE:pianoroll_palette_check>)
     set_tests_properties(core.pianoroll_palette_oracle PROPERTIES PASS_REGULAR_EXPRESSION "palette oracle: [0-9]+ values compared, 0 mismatches" TIMEOUT 300)
 endif()
+
+# MG-411: multi-track rendering - committed drawn-note fixture (layer, track, note, rectangle, paint order), layer
+# stacking with shared styles, hidden layers, front-most drawn note equal to hit testing, bounded batching.
+add_executable(pianoroll_multitrack_check core_standalone/pianoroll_multitrack_check.cpp)
+target_link_libraries(pianoroll_multitrack_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_multitrack_check)
+add_test(NAME core.pianoroll_multitrack COMMAND pianoroll_multitrack_check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/pianoroll/multitrack_drawn_notes.txt")
+set_tests_properties(core.pianoroll_multitrack PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_multitrack_check: OK" TIMEOUT 300)

@@ -12,6 +12,8 @@
 
 #include "midigenesis/core/time.h"
 #include "midigenesis/pianoroll/drawlist.h"
+#include "midigenesis/pianoroll/layers.h"
+#include "midigenesis/pianoroll/palette.h"
 
 class QPainter;
 
@@ -44,6 +46,11 @@ public:
     void setLayerOrder(const mg::roll::LayerOrder& order);
     void setViewport(const mg::roll::Viewport& vp);
     void setTheme(const mg::roll::RenderTheme& theme);
+    // MG-411: the view consumes the MG-409 layer model (render order: visibility, order, active) and the MG-410 palette
+    // theme. Neither call changes the song or persists anything.
+    void setLayerModel(const mg::roll::TrackLayerModel& model);
+    void setTrackPalette(const mg::roll::TrackPalette& palette, mg::roll::Theme theme,
+                         const mg::roll::TrackLayerModel* layers = nullptr);
     const mg::roll::LayerOrder& layerOrder() const { return order_; }
     const mg::roll::Viewport& viewport() const { return vp_; }
     mg::roll::DrawList currentDrawList() const;  // what the next paint will execute
