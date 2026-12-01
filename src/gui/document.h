@@ -9,6 +9,7 @@
 //   versions; .mgproj save/open are export/import of the head, never a second master.
 // approve() is the single path for results prepared elsewhere (composer session, workbench): it names the revision
 // token the result was prepared against and is refused when the song changed since (both modes).
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <functional>
@@ -20,6 +21,12 @@
 
 namespace mg::ws {
 class DocumentBridge;
+struct AutosaveOptions;
+struct SaveBadge;
+struct CheckpointView;
+struct MaintenanceReport;
+struct RecoveryScan;
+enum class RecoveryAction;
 class WorkspaceService;
 struct WorkbenchPreview;
 }
@@ -54,7 +61,10 @@ public:
     Status autosave();
     bool hasRecovery() const;
     Status recover();
-    void clearJournal();
+    // MG-345: the journal path is shared by studio windows of the same user, so a window clears it only when it wrote
+    // (or recovered) it itself during this run, unless `force` (the person explicitly declined the recovery offer).
+    void clearJournal(bool force = false);
+    bool journalWrittenByThisWindow() const { return journalWritten_; }
 
     // ---- MG-327 workspace attachment ----
     // Opens (or creates, when the directory holds no workspace) the song workspace in `dir` and attaches to its main
@@ -94,25 +104,92 @@ public:
     // plan attached. Refusals: ws.plan.*, ws.bridge.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace in legacy.
     bool commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error = nullptr);
     // Unsaved drafts kept in the workspace checkpoint (never the accepted plan). doc.ws.no_workspace in legacy mode.
-    Status saveDraft(const QString& key, const QString& text);
-    std::optional<QString> draft(const QString& key) const;
+    // MG-343: written at once through the periodic checkpoint scheduler, reason manual, or stage when `stage` is true
+    // (composer session stage transitions). Reserved AI-outcome keys are refused (ws.checkpoint.kind).
+    Status saveDraft(const QString& key, const QString& text, bool stage = false);
+    std::optional<QString> draft(const QString& key) const;  // the current (possibly not yet checkpointed) draft
+    // MG-343: marks a draft changed; the periodic checkpoint (default every 10 s) keeps it. Nothing is written now.
+    Status setDraftDirty(const QString& key, const QString& text);
+    Status setCheckpointInterval(qint64 intervalMs);  // 2000..60000 (ws.checkpoint.options)
+    Status checkpointStage();                         // writes a stage checkpoint now
+    Status checkpointClose();                         // writes the close checkpoint now (MG-345 orders it after the flush)
+    const ws::CheckpointView* checkpointView() const;  // attached only, else null
+
+    // ---- MG-344 journal maintenance (writable attached workspace only) ----
+    // Asks the maintenance worker (own thread and connection) to fold the write-ahead journal; returns at once. False
+    // when no maintainer runs (legacy, read-only, fallback). The studio requests it every 30 s.
+    bool requestJournalMaintenance();
+    std::optional<ws::MaintenanceReport> journalReport() const;  // last finished report
+
+    // ---- MG-345 graceful shutdown ----
+    // Stops new dispatch (the hook), stores the pending edit, marks running tasks interrupted/uncertain and writes the
+    // close checkpoint - only after everything before it succeeded. Ok when the close was recorded (or nothing had to be
+    // written: legacy mode, read-only view). On failure nothing is deleted and recovery stays available. `summary`
+    // receives one plain sentence.
+    Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr);
+
+    // ---- MG-346 startup recovery ----
+    // attachWorkspace scans the previous session (read-only, no provider) before it writes the new session-start
+    // marker. When the scan needs attention the decider chooses; without a decider the choice is Recover, which only
+    // records recovery marks (no destructive default). Export writes the stored version to a new .mgproj (an existing
+    // path is refused: ws.recovery.exists) and, like Open read-only, then opens the song read-only (nothing written).
+    struct RecoveryChoice {
+        ws::RecoveryAction action;
+        QString exportPath;  // Export only
+    };
+    using RecoveryDecider = std::function<RecoveryChoice(const ws::RecoveryScan&)>;
+    void setRecoveryDecider(RecoveryDecider d) { recoveryDecider_ = std::move(d); }
+    const ws::RecoveryScan* recoveryScan() const;  // the scan of this attach (null in legacy mode or when not scanned)
+    QString recoverySummary() const;               // one plain sentence: condition, next task, pending proposals
+
+    // ---- MG-342 manual edit autosave (attached mode) ----
+    // Completed gestures become a pending copy stored after the debounce (default 0 = at once, the MG-327 behaviour;
+    // the studio window uses 500 ms). Undo, redo, approvals, plan compiles, export and revisionToken() store any
+    // pending copy first. Errors: ws.autosave.options; doc.ws.no_workspace in legacy mode.
+    Status setAutosaveOptions(const ws::AutosaveOptions& options);
+    bool hasPendingEdits() const;
+    // Stores the pending copy now. False (with lastErrorCode) when the store failed or was refused.
+    bool flushAutosave(QString* error = nullptr);
+    bool retrySave(QString* error = nullptr);
+    // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
+    // changes, never a version.
+    ws::SaveBadge saveBadge() const;
+    bool criticalPersistenceAvailable() const;  // false while a storage failure is unresolved (pauses paid work)
+    // Transient previews (drag/resize): shown by comp(), never stored. Attached mode only; no-ops in legacy mode.
+    void beginPreview(const Composition& preview);
+    void cancelPreview();
+    bool previewing() const;
 
 signals:
     void changed();
+    void saveStateChanged();  // MG-342: the save badge may have changed
+    void journalLarge(qint64 bytes);  // MG-344: the journal stayed at or above the warning size after maintenance
 
 private:
     struct WorkspaceLink;
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();
     bool commitEdit(const Composition& next, const QString& label, QString* error);
+    Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly);  // MG-346
+    bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
+    void armSaveTimer();
+    void onSaveTimer();
+    void onCheckpointTimer();  // MG-343
 
     Composition comp_;
     UndoHistory history_{200};
     QString path_, journalPath_;
     bool dirty_ = false;
+    bool journalWritten_ = false;  // MG-345: this window wrote or recovered the legacy recovery journal
     std::uint64_t legacySeq_ = 1;
     QString lastErrorCode_;
     std::unique_ptr<WorkspaceLink> ws_;
+    RecoveryDecider recoveryDecider_;                 // MG-346
+    std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
+    QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline
+    class QTimer* saveTimer_ = nullptr;
+    class QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
+    class QTimer* journalTimer_ = nullptr;     // MG-344: 30 s maintenance request
 };
 
 }  // namespace mg::gui

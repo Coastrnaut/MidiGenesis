@@ -27,6 +27,7 @@ struct SqliteWorkspaceStore::Impl {
     std::thread::id owner;
     bool readOnly = false;
     bool inTransaction = false;
+    QString path;  // MG-344: database file (the journal is "<path>-wal")
     DurabilityReport durability;  // MG-337: computed at open from the read-back settings
     // MG-337/MG-338 test-only statement hook; active between a successful BEGIN IMMEDIATE and the end of that
     // write transaction. Mutable: statement helpers take the Impl by const reference.
@@ -1422,6 +1423,12 @@ Result<std::string> pragmaText(const Impl& impl, const char* sql) {
 }
 
 std::atomic<unsigned> g_connectionCounter{0};
+constexpr long long kJournalSizeLimit = 64LL * 1024 * 1024;  // MG-344 (= mg::ws::kJournalSizeLimitBytes)
+
+std::int64_t walFileBytes(const Impl& impl) {
+    QFileInfo f(impl.path + QStringLiteral("-wal"));
+    return f.exists() ? static_cast<std::int64_t>(f.size()) : 0;
+}
 
 // Applies pending migrations atomically and verifies the recorded migration hashes.
 Status migrate(Impl& impl, int userVersion) {
@@ -1513,6 +1520,7 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     impl->conn = QStringLiteral("mg_workspace_%1").arg(++g_connectionCounter);
     impl->owner = std::this_thread::get_id();
     impl->readOnly = options.readOnly;
+    impl->path = qpath;
     {
         QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), impl->conn);
         db.setDatabaseName(qpath);
@@ -1569,6 +1577,14 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     auto secure = pragmaInt(im, "PRAGMA secure_delete");
     if (!secure.ok()) return secure.error();
     if (secure.value() != 1) return R::fail("ws.store.pragma", "secure_delete could not be enabled");
+    // MG-344: bound the journal file kept after a reset (read back; refused when it does not take effect).
+    if (!options.readOnly) {
+        static_assert(kJournalSizeLimit == 67108864);  // the literal below
+        if (auto s = runPlain(im, QStringLiteral("PRAGMA journal_size_limit = 67108864")); !s.ok()) return s.error();
+        auto limit = pragmaText(im, "PRAGMA journal_size_limit");
+        if (!limit.ok()) return limit.error();
+        if (limit.value() != std::to_string(kJournalSizeLimit)) return R::fail("ws.store.pragma", "journal_size_limit could not be set");
+    }
     auto jm = pragmaText(im, "PRAGMA journal_mode");
     auto sync = pragmaInt(im, "PRAGMA synchronous");
     auto fk = pragmaInt(im, "PRAGMA foreign_keys");
@@ -1617,6 +1633,49 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
 bool SqliteWorkspaceStore::readOnly() const { return impl_->readOnly; }
 
 const DurabilityReport& SqliteWorkspaceStore::durability() const { return impl_->durability; }
+
+// MG-344: journal status; read-only opens and non-WAL journals report supported = false (never maintained there).
+Result<JournalStatus> SqliteWorkspaceStore::journalStatus() {
+    if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
+    JournalStatus s;
+    auto jm = pragmaText(*impl_, "PRAGMA journal_mode");
+    if (!jm.ok()) return jm.error();
+    s.journalMode = jm.value();
+    s.supported = !impl_->readOnly && s.journalMode == "wal";
+    s.walBytes = walFileBytes(*impl_);
+    auto limit = pragmaText(*impl_, "PRAGMA journal_size_limit");
+    if (!limit.ok()) return limit.error();
+    s.journalSizeLimit = std::stoll(limit.value());
+    auto pages = pragmaInt(*impl_, "PRAGMA wal_autocheckpoint");
+    if (!pages.ok()) return pages.error();
+    s.autoCheckpointPages = pages.value();
+    return s;
+}
+
+// MG-344: folds the journal back into the database file. PASSIVE never waits; TRUNCATE waits at most this connection's
+// busy timeout for readers and otherwise reports busy (it then folds what it can). Never inside a transaction; never
+// deletes or rewrites rows.
+Result<JournalCheckpointResult> SqliteWorkspaceStore::checkpointJournal(JournalCheckpointMode mode) {
+    using R = Result<JournalCheckpointResult>;
+    if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
+    if (impl_->inTransaction) return R::fail("ws.store.busy", "this store has an open transaction");
+    JournalCheckpointResult r;
+    r.mode = mode;
+    auto st = journalStatus();
+    if (!st.ok()) return st.error();
+    if (!st->supported) return r;
+    r.supported = true;
+    r.walBytesBefore = st->walBytes;
+    auto q = runSql(*impl_, mode == JournalCheckpointMode::Truncate ? "PRAGMA wal_checkpoint(TRUNCATE)" : "PRAGMA wal_checkpoint(PASSIVE)");
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return R::fail("ws.store.pragma", "wal_checkpoint returned no row");
+    r.busy = q.value().value(0).toInt() != 0;
+    r.logFrames = q.value().value(1).toInt();
+    r.foldedFrames = q.value().value(2).toInt();
+    q.value().finish();
+    r.walBytesAfter = walFileBytes(*impl_);
+    return r;
+}
 void SqliteWorkspaceStore::setStatementHookForTest(StatementHook hook) { impl_->hook = std::move(hook); }
 
 Result<SqliteDiagnostics> SqliteWorkspaceStore::diagnostics() {

@@ -451,7 +451,7 @@ Status ComposerSessionService::persist() {
     auto* svc = doc_->workspaceService();
     if (!bridge || !svc || svc->readOnly()) return okStatus();  // legacy or read-only: nothing durable to write
     if (restored_ && !coordinator_) {
-        return doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()));
+        return doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()), true);  // MG-343: stage checkpoint
     }
     if (!coordinator_ || isRunning()) return okStatus();
     // Save the candidate of every staged proposal that has none yet: the whole session score after approving it,
@@ -479,7 +479,7 @@ Status ComposerSessionService::persist() {
         }
     }
     const auto rec = buildRecord();
-    auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()));
+    auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()), true);  // MG-343: stage checkpoint
     if (!st.ok()) setStatus(status_ + tr(" (session not saved: %1)").arg(q(st.error().code)));
     return st;
 }

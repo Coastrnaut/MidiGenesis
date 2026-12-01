@@ -13,8 +13,10 @@
 #include <QPointer>
 #include <QInputDialog>
 #include <QLabel>
+#include <QSessionManager>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QHBoxLayout>
@@ -54,6 +56,26 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     resize(1400, 900);
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
     if (!opt_.workspaceDir.isEmpty()) {
+        if (opt_.workspaceRecoveryPrompt)  // MG-346: keyboard-accessible standard dialog with mnemonics
+            doc_->setRecoveryDecider([this](const ws::RecoveryScan& scan) {
+                QMessageBox box(QMessageBox::Warning, tr("Recover song"),
+                                tr("The last session of this song did not close normally."), QMessageBox::NoButton, this);
+                QString details;
+                for (const auto& r : scan.reasons) details += QString::fromStdString(r) + "\n";
+                box.setInformativeText(details + tr("Recover keeps every stored version and draft; nothing is sent."));
+                auto* recover = box.addButton(tr("&Recover"), QMessageBox::AcceptRole);
+                auto* readOnly = box.addButton(tr("Open &read-only"), QMessageBox::RejectRole);
+                auto* exportBtn = box.addButton(tr("&Export..."), QMessageBox::ActionRole);
+                box.setDefaultButton(recover);
+                box.exec();
+                if (box.clickedButton() == readOnly) return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
+                if (box.clickedButton() == exportBtn) {
+                    const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+                    if (!p.isEmpty()) return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, p};
+                    return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
+                }
+                return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
+            });
         auto st = doc_->attachWorkspace(opt_.workspaceDir);
         statusBar()->showMessage(st ? (doc_->workspaceReadOnly() ? tr("Song workspace opened read-only: another instance is editing it.")
                                                                   : tr("Song workspace opened; every edit is saved as a version."))
@@ -62,6 +84,14 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
             if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
         if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
+        if (st && !doc_->workspaceReadOnly()) {  // MG-342: completed edits are stored after a short pause
+            const int debounce = std::clamp(opt_.autosaveDebounceMs, 0, 2000);
+            doc_->setAutosaveOptions({debounce, std::max(debounce, 2000)});
+            if (opt_.checkpointIntervalMs != 10000) (void)doc_->setCheckpointInterval(std::clamp(opt_.checkpointIntervalMs, 2000, 60000));
+        }
+        if (st && doc_->recoveryScan() && doc_->recoveryScan()->condition != ws::SessionCondition::Clean)
+            statusBar()->showMessage(doc_->recoverySummary());  // MG-346: what was recovered, next task, proposals
+        updateSaveBadge();
     }
     // ---- end MG-327 ----
 }
@@ -76,7 +106,9 @@ MainWindow::~MainWindow() {
 }
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
-    auto w = std::make_unique<MainWindow>(opt);
+    Options o = opt;
+    o.workspaceRecoveryPrompt = !smokeTest;  // MG-346: the smoke test never prompts (Recover is the default)
+    auto w = std::make_unique<MainWindow>(o);
     w->show();
     // Offer to restore an interrupted session once the window is up; the smoke test must stay non-interactive.
     if (!smokeTest) QTimer::singleShot(0, w.get(), [p = w.get()] {
@@ -392,8 +424,29 @@ void MainWindow::build() {
         transport_->renderCache()->invalidatePrefix("stem:");  // and the meter stems of earlier versions
         setWindowTitle(QString("MidiGenesis Studio - %1%2").arg(QString::fromStdString(doc_->comp().title), doc_->dirty() ? " *" : ""));
         if (roll_->track() == 0 && !doc_->comp().tracks.empty()) roll_->setTrack(doc_->comp().tracks.front().id);
+        if (doc_->attached() && !doc_->workspaceReadOnly())  // MG-343: studio view kept as session data
+            (void)doc_->setDraftDirty(QStringLiteral("session.view"), QStringLiteral("{\"track\":%1}").arg(roll_->track()));
     });
     statusBar()->showMessage(tr("Ready. Offline algorithmic engine; no network used."));
+    // MG-342: save status badge; "saved" only after the version is stored and names that version.
+    saveBadge_ = new QLabel(this);
+    saveBadge_->setObjectName("saveBadge");
+    saveBadge_->setFocusPolicy(Qt::TabFocus);
+    statusBar()->addPermanentWidget(saveBadge_);
+    connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
+    // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt.
+    connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
+        (void)doc_->shutdown([this] {
+            if (session_ && session_->service()->isRunning()) session_->service()->cancel();
+        });
+    }, Qt::DirectConnection);
+    connect(doc_, &StudioDocument::journalLarge, this, [this](qint64 bytes) {  // MG-344
+        statusBar()->showMessage(tr("The workspace journal is large (%1 MB): another reader keeps it from being folded back. "
+                                    "Close other windows or tools reading this song, or reopen it. Saved versions are not affected.")
+                                     .arg(bytes / (1024 * 1024)));
+    });
+    connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
+    updateSaveBadge();
     autosave_ = new QTimer(this);
     connect(autosave_, &QTimer::timeout, this, [this] { if (doc_->dirty()) doc_->autosave(); });
     if (opt_.autosaveMs > 0) autosave_->start(opt_.autosaveMs);
@@ -449,6 +502,12 @@ void MainWindow::buildMenus() {
     auto* edit = menuBar()->addMenu(tr("&Edit"));
     act(edit, tr("&Undo"), "actionUndo", QKeySequence::Undo, [this] { doc_->undo(); });
     act(edit, tr("&Redo"), "actionRedo", QKeySequence::Redo, [this] { doc_->redo(); });
+    // MG-342: explicit retry after a storage failure (enabled only then; no automatic retry loop).
+    retrySave_ = act(edit, tr("Retry sa&ve"), "actionRetrySave", QKeySequence(), [this] {
+        QString why;
+        if (!doc_->retrySave(&why)) statusBar()->showMessage(tr("Save failed again: %1").arg(why));
+    });
+    updateSaveBadge();
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
@@ -688,7 +747,7 @@ void MainWindow::setReducedMotion(bool on) {
 bool MainWindow::checkRecovery() {
     if (!doc_->hasRecovery()) return false;
     if (recoveryDecider_ && recoveryDecider_()) return doc_->recover().ok();
-    doc_->clearJournal();
+    doc_->clearJournal(true);  // the person declined the offered recovery
     return false;
 }
 
@@ -1031,7 +1090,37 @@ Status MainWindow::regenerateSelection(std::uint64_t seed) {
     return ok ? okStatus() : Status::fail("ui.regen", err.toStdString());
 }
 
+void MainWindow::updateSaveBadge() {
+    if (!saveBadge_) return;
+    const ws::SaveBadge b = doc_->saveBadge();
+    const QString text = QString::fromStdString(b.text);
+    saveBadge_->setText(text);
+    saveBadge_->setAccessibleName(tr("Save status: %1").arg(text));
+    saveBadge_->setToolTip(b.retryOffered ? tr("%1. Choose Edit > Retry save to try again.").arg(text) : text);
+    if (retrySave_) retrySave_->setEnabled(b.retryOffered);
+}
+
 void MainWindow::closeEvent(QCloseEvent* e) {
+    if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
+        const auto stopDispatch = [this] {
+            if (session_ && session_->service()->isRunning()) session_->service()->cancel();
+        };
+        QString summary;
+        Status st = doc_->shutdown(stopDispatch, &summary);
+        for (int attempt = 0; !st.ok() && attempt < 3; ++attempt) {
+            const int d = closeDecider_ ? closeDecider_() : 2;  // 0 retry, 1 close anyway, 2 cancel
+            if (d == 1) break;  // closed without a normal-close record: recovery is offered on reopen
+            if (d != 0) {
+                statusBar()->showMessage(tr("Not closed: %1").arg(summary));
+                e->ignore();
+                return;
+            }
+            st = doc_->shutdown(stopDispatch, &summary);
+        }
+        saveLayout();
+        e->accept();
+        return;
+    }
     if (doc_->dirty() && closeDecider_) {
         int d = closeDecider_();
         if (d == 2) { e->ignore(); return; }
@@ -1041,7 +1130,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             if (p.isEmpty() || !doc_->save(p)) { e->ignore(); return; }
         }
     }
-    doc_->clearJournal();  // clean shutdown
+    doc_->clearJournal();  // clean shutdown; MG-345: only the journal this window wrote
     saveLayout();
     e->accept();
 }
