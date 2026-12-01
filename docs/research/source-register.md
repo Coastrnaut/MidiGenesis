@@ -5600,6 +5600,62 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/gui/test_provider_handoff_dialog.cpp previewConsentApplyReopen (consent asked only on Hand off, declined changes nothing, preview lists moves and stays).
 - Decision: MG-461: specific preview first; consent check only on Hand off for provider targets; offline needs none; declining changes nothing.
 - Informs: MG-461
+### Round 3 persistent history sources (MG-387..MG-391)
+
+**S870** Git project (living document). *git-log: show commit logs*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-log>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-387 research); Commit Limiting, Commit Ordering and History Simplification read.).
+
+- Claim (Commit Limiting (--author, --since/--until, --first-parent); Commit Ordering; History Simplification (TREESAME)): Commit-limiting options (author, date windows, message patterns) further limit the output when combined; output is reverse chronological by default; path limiting shows a commit when it changed the path relative to its parent (TREESAME), and --first-parent follows only first parents.
+- Limitations / opposing findings: Git filters a text repository by regular expressions and dates and can tie on timestamps; it has no notion of musical instruments, sections or decisions, so those categories are an analogy to path limiting.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Filters that only narrow, a unique order key and first-parent touch facts make search results predictable and identical between an index and a full scan.
+- Alternatives: OR across filter kinds (rejected: widens unexpectedly); order by time (rejected: ties make paging unstable); touch facts against every merge parent (rejected: a merge would match everything merged in).
+- Test: core.workspace_history_search_standalone (planted filters, 200 seeded histories against the reference scan, paging)
+- Decision: MG-387: history search combines filters by AND, lists newest first by the unique workspace version sequence (not by time, which can tie), and decides whether a version touched an instrument or section from its change against its first parent.
+- Informs: MG-387
+
+**S871** Scott Chacon and Ben Straub (Git project) (2014, living edition). *Pro Git, section 5.3 Distributed Git - Maintaining a Project*. Pro Git, 2nd edition (git-scm.com). No DOI; <https://git-scm.com/book/en/v2/Distributed-Git-Maintaining-a-Project>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-388 research); Working in Topic Branches, Determining What Is Introduced, Integrating Contributed Work read.).
+
+- Claim (Working in Topic Branches; Determining What Is Introduced; Integrating Contributed Work (Merging Workflows)): Contributed work is tried in a temporary topic branch so it can be adjusted or abandoned without disturbing the main line; before integrating, the maintainer reviews only what the topic introduces by comparing it with its common ancestor (triple-dot diff), and merges into the stable line only after review.
+- Limitations / opposing findings: Describes text patches and human maintainers in Git projects; it does not address musical content, locks or assistant provenance.
+- Provenance / licence: Book text (CC BY-NC-SA 3.0) paraphrased; nothing copied.
+- Design hypothesis: Keeping candidates on their own branch and integrating only reviewed, ancestor-based patches keeps the main line untouched until the person accepts and keeps the candidate's identity in the history.
+- Alternatives: Apply candidates directly to main (rejected: no review step); two-way overwrite with the candidate score (rejected: would revert later main edits); copy the candidate into a new version (rejected: loses its identity).
+- Test: core.workspace_candidate_promotion_standalone; test_studio_promotion
+- Decision: MG-388: an assistant's candidate stays on its own draft branch; the person promotes it either to a named alternative (a new branch head at the very candidate version) or as a staged three-way patch against the target from the common ancestor; the target changes only on the person's acceptance, with the candidate as merge parent.
+- Informs: MG-388
+
+**S872** SQLite project (living document). *SQLite: VACUUM*. SQLite documentation (sqlite.org). No DOI; <https://www.sqlite.org/lang_vacuum.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-389 research); Description, VACUUM with an INTO clause and How VACUUM works read.).
+
+- Claim (Section 2 Description; Section 2.1 VACUUM with an INTO clause; Section 3 How VACUUM works): Deleting content usually does not shrink the database file: freed pages are kept for reuse unless auto_vacuum is enabled; VACUUM rebuilds the database into minimal space, and VACUUM INTO writes a vacuumed copy to a new file without changing the original.
+- Limitations / opposing findings: Engine documentation; says nothing about which data an application may delete.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied.
+- Design hypothesis: Reporting removed content rather than file size keeps the space figures honest.
+- Alternatives: Run VACUUM after every cleanup (rejected: long exclusive rebuild of the live file); claim the file shrank (rejected: false).
+- Test: core.workspace_storage_budget_standalone; test_studio_storage
+- Decision: MG-389: the storage report states freed bytes as the removed content items, not as a smaller file; no automatic VACUUM after cleanup (backups already use VACUUM INTO).
+- Informs: MG-389
+
+**S873** Git project (living document). *git-gc: cleanup unnecessary files and optimize the local repository*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-gc>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-389 research); DESCRIPTION, NOTES and CONFIGURATION (gc.pruneExpire) read.).
+
+- Claim (DESCRIPTION; NOTES; CONFIGURATION gc.pruneExpire): Housekeeping compresses revisions and removes only unreachable objects; anything referenced from branches, tags, the index, remote-tracking branches or reflogs is kept, and a grace period (default two weeks) protects recently created unreachable objects.
+- Limitations / opposing findings: Git prunes unreachable objects automatically after a grace period; MidiGenesis deliberately never deletes automatically (section 5), so only the reachability rule is adopted.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: Removing only unreferenced candidates, explicitly, cannot lose accepted history.
+- Alternatives: Automatic expiry after a grace period (rejected: no silent deletion of unique history); hiding candidates instead of removing them (rejected: frees no space).
+- Test: core.workspace_storage_budget_standalone (ineligibility reasons, exact preview)
+- Decision: MG-389: cleanup offers only assistant candidates that no version, branch, decision, name, checkpoint or kept content references, and removes them only on the person's confirmation of an exact preview.
+- Informs: MG-389
+
+**S874** Git project (living document). *git-bundle: move objects and refs by archive*. Git reference manual (git-scm.com). No DOI; <https://git-scm.com/docs/git-bundle>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-390 research); DESCRIPTION, BUNDLE FORMAT, OBJECT PREREQUISITES and OPTIONS (verify) read.).
+
+- Claim (DESCRIPTION; BUNDLE FORMAT; OBJECT PREREQUISITES; OPTIONS verify): A bundle carries the references it moves together with the objects reachable from them; git bundle verify checks that a bundle is valid and complete before use, and a self-contained bundle can be cloned like a repository.
+- Limitations / opposing findings: Git bundles move commits of text repositories and may depend on prerequisite commits; a MidiGenesis archive is always self-contained and also carries names and removed-version records that Git has no notion of.
+- Provenance / licence: Git documentation paraphrased; nothing copied.
+- Design hypothesis: An independent, verified statement of the whole history makes a lost revision or alternative in transit detectable.
+- Alternatives: Rely on the database file alone (no statement of what should arrive); a new manifest schema version (rejected: would invalidate older readers).
+- Test: core.workspace_history_manifest_standalone; test_history_portability
+- Decision: MG-390: every backup and archive manifest lists the branch heads, the whole version graph, names, removed sequences and every referenced content object with a digest; verification recomputes the list from the copied database and checks every object before the archive is accepted.
+- Informs: MG-390
 
 ### Round 3 features (sources added so far)
 
@@ -5790,6 +5846,10 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-459 | S821 (reused: S310, S398, S622) |
 | MG-460 | S822 (reused: S398, S622) |
 | MG-461 | S823 (reused: S310, S790, S821) |
+| MG-387 | S870 |
+| MG-388 | S871 |
+| MG-389 | S872, S873 |
+| MG-390 | S874 |
 
 ## Excluded candidates (not counted)
 

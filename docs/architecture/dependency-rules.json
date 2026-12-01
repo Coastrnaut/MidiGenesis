@@ -66,7 +66,7 @@
      "adr": "0007-unified-provider-factory"},
     {"id": "workspace-writes-service-only", "paths": ["src", "include"],
      "allow": ["src/workspace/service.cpp", "src/workspace/store.cpp", "src/workspace_qt/sqlite_store.cpp"],
-     "patterns": ["(?:\\.|->)\\s*(?:insertWorkspace|insertBranch|setBranchHead|insertRevision|insertCheckpoint)\\s*\\("],
+     "patterns": ["(?:\\.|->)\\s*(?:insertWorkspace|insertBranch|setBranchHead|insertRevision|insertCheckpoint|deleteBranch|deleteRevision|deleteBlob)\\s*\\("],
      "skip_preprocessor": true,
      "adr": "0008-workspace-single-authority"},
     {"id": "workspace-open-hosts-only", "paths": ["src", "include"],

@@ -1,0 +1,11 @@
+﻿workspace_history_integration_core_check.exe : planted: version rev_01a2326a-6028-7d62-8af7-d7fcd207bfe9 deleted 
+outside the service
+At line:1 char:705
++ ... Length)) }; & build/windows-msvc/Release/workspace_history_integratio ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (planted: versio...ide the service:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+CHECK failed (seed 1 step 9 op 6): snap.ok() && snap->token.contentHash == hash (C:\GIT\MidiGenesis\.claude\worktrees\a
+gent-aff07b9121ee7c764\tests\core_standalone\workspace_history_integration_check.cpp:438)
+planted loss detected

@@ -1,0 +1,33 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc
+    Start 736: core.workspace_history_manifest_standalone
+1/2 Test #736: core.workspace_history_manifest_standalone ...***Failed  Required regular expression not found. Regex=[workspace_history_manifest_check: OK
+]  0.09 sec
+CHECK failed: m.revisions.size() == graph.value().size() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aff07b9121ee7c764\tests\core_standalone\workspace_history_manifest_check.cpp:117)
+
+    Start 769: test_history_portability
+Could not find executable C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/Release/test_history_portability.exe
+Looked in the following places:
+C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/Release/test_history_portability.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/Release/test_history_portability.exe.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/Release/Release/test_history_portability.exe
+C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/Release/Release/test_history_portability.exe.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/Release/test_history_portability.exe
+Release/C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/Release/test_history_portability.exe.exe
+2/2 Test #769: test_history_portability .....................***Not Run   0.00 sec
+ctest : Unable to find executable: 
+C:/GIT/MidiGenesis/.claude/worktrees/agent-aff07b9121ee7c764/build/windows-msvc/Release/test_history_portability.exe
+At line:1 char:824
++ ... $env:PATH"; ctest --preset windows-msvc-release -R "history_manifest| ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unable to find ...portability.exe:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.31 sec
+
+The following tests FAILED:
+	736 - core.workspace_history_manifest_standalone (Failed)
+	769 - test_history_portability (Not Run)
+Errors while running CTest
