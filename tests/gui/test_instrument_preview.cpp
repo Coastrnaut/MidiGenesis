@@ -70,7 +70,7 @@ private slots:
         for (const auto& n : names) {
             auto* wdg = p->findChild<QWidget*>(n);
             QVERIFY2(wdg, qPrintable(n));
-            QVERIFY2(!wdg->accessibleName().isEmpty(), qPrintable(n));
+            QVERIFY2((!wdg->accessibleName().isEmpty() || !wdg->accessibleDescription().isEmpty()), qPrintable(n));  // MG-529 label policy
         }
         int missing = 0;  // SC-005: every interactive control
         for (auto* b : p->findChildren<QAbstractButton*>()) missing += b->accessibleName().isEmpty();
@@ -179,7 +179,7 @@ private slots:
             auto* rights = p->findChild<QLabel*>("soundFontRights");
             auto* list = p->findChild<QListWidget*>("approvedSoundFonts");
             QVERIFY(source && banner && rights && list);
-            for (QWidget* wdg : std::initializer_list<QWidget*>{source, banner, rights, list}) QVERIFY(!wdg->accessibleName().isEmpty());
+            for (QWidget* wdg : std::initializer_list<QWidget*>{source, banner, rights, list}) QVERIFY(!wdg->accessibleName().isEmpty() || !wdg->accessibleDescription().isEmpty());  // MG-529 label policy
             QCOMPARE(source->count(), 3);
             QCOMPARE(source->currentData().toString(), QString("automatic"));
             QVERIFY(banner->isHidden());  // nothing configured: neutral, no fallback warning

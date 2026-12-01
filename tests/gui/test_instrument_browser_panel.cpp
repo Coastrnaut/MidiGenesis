@@ -61,7 +61,7 @@ private slots:
                               "instrumentStopPreview", "instrumentTrack", "instrumentSetTrack", "instrumentBrowserStatus"}) {
             auto* wdg = b->findChild<QWidget*>(n);
             QVERIFY2(wdg, n);
-            QVERIFY2(!wdg->accessibleName().isEmpty(), n);
+            QVERIFY2((!wdg->accessibleName().isEmpty() || !wdg->accessibleDescription().isEmpty()), n);  // MG-529: status labels speak live text; caption in the description
         }
         QCOMPARE(b->resultCount(), 128);
         b->setQuery("sax");

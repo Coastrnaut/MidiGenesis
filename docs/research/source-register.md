@@ -2462,7 +2462,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied.
 - Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
 - Decision: Layer model keeps one active track edited by default and other visible tracks as context, with per-layer editable flags for an explicit multi-track editing policy; non-colour cues are required in addition (MG-410) because grey-versus-colour alone would encode state only in colour.
-- Informs: MG-409
+- Informs: MG-409, MG-411, MG-412, MG-413, MG-414
 
 **S427** W3C Web Accessibility Initiative (AG Working Group) (2023 (Understanding WCAG 2.2, current)). *Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)*. W3C WAI Understanding documents. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the Understanding page).
 
@@ -2470,7 +2470,49 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Web-content guidance applied to a desktop canvas as a design target, not a conformance claim; does not address categorical palettes with many hues.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.
-- Informs: MG-410
+- Informs: MG-410, MG-434
+
+### Round 3 timeline sources (MG-432..MG-436)
+
+**S510** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Arrangement View (6.1 Layout, 6.2 Navigation and Zooming, 6.4 Locators, 6.9 Selecting Clips and Time)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-432).)
+
+- Claim (6.1 Layout (Arrangement Overview, track lanes, locators); 6.2 Navigation and Zooming (zoom to time selection, +/- keys, Follow); 6.4 Launching the Arrangement with Locators; 6.9 Selecting Clips and Time): Clips sit in per-track lanes stacked vertically; an Overview strip shows the whole arrangement with an outline of the visible part that can be dragged to scroll or zoom and double-clicked to show everything; a key zooms to the current time selection and another steps back through zoom states; +/- zoom around the selection; Follow keeps the playback position in view and pauses while the user scrolls or edits; locators are named points that can be jumped to; dragging in the background selects a timespan, shift-click extends it.
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; locators are points, not sections with lengths; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Decision: Timeline shows section markers above coloured track lanes with derived per-section clips; navigation offers fit song, fit section/selection, anchored zoom, scroll and a minimap with a visible-window rectangle; follow mode is suspended by manual scrolling.
+- Informs: MG-432, MG-433, MG-434, MG-435, MG-436
+
+**S511** Andy Cockburn; Amy Karlson; Benjamin B. Bederson (2009). *A review of overview+detail, zooming, and focus+context interfaces*. ACM Computing Surveys 41(1), 1-31. DOI 10.1145/1456650.1456652; <https://doi.org/10.1145/1456650.1456652>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata and abstract fetched on 2026-11-30 (MG-432); the publisher page refused automated access (HTTP 403), full text not read.)
+
+- Claim (Abstract (four approaches: overview+detail, zooming, focus+context, cue-based techniques)): Interfaces that let users move between focused and contextual views fall into four approaches: overview+detail separates the views spatially, zooming separates them in time, focus+context shows the focus inside the context, and cue-based techniques highlight or suppress items.
+- Limitations / opposing findings: Only the abstract was read; the paper's empirical comparisons were not checked; survey classification is not evidence that this layout is usable.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Use overview+detail (timeline + minimap above the roll) plus linear zoom; reject fisheye distortion because exact tick/bar positions must stay linear.
+- Informs: MG-432, MG-436
+
+**S512** Ben Shneiderman (1996). *The eyes have it: a task by data type taxonomy for information visualizations*. Proceedings 1996 IEEE Symposium on Visual Languages, pp. 336-343. DOI 10.1109/VL.1996.545307; <https://doi.org/10.1109/VL.1996.545307>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata fetched on 2026-11-30 (MG-436); no abstract in the record and full text not read.)
+
+- Claim (Bibliographic record only (title, proceedings, pages)): Bibliographic record of the paper that proposes a task-by-data-type taxonomy for information visualisation (widely cited for the overview, zoom and filter, details-on-demand mantra; that content was not re-read in this pass).
+- Limitations / opposing findings: Only the bibliographic record was verified; the mantra is cited from the paper's title context and secondary familiarity, not re-read; no empirical evidence.
+- Provenance / licence: Cited only.
+- Decision: Initial timeline view fits the whole song; one action fits a section or selection.
+- Informs: MG-436
+
+**S513** W3C Web Accessibility Initiative (AG Working Group) (2023 (Understanding WCAG 2.2, current)). *Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2)*. W3C WAI Understanding documents. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the Understanding page on 2026-11-30 (MG-435).)
+
+- Claim (Success Criterion text (Level AA); Intent; Examples (slider track click, adjacent text input)): Functionality that uses dragging must also be operable by a single pointer without dragging unless dragging is essential; people using trackballs, head pointers or eye gaze find dragging hard; clicking a slider track or typing a value are acceptable alternatives.
+- Limitations / opposing findings: Web-content criterion applied to a desktop widget as a design target, not a conformance claim.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Every range selection is reachable by click, shift-click and keyboard; drag is an optional shortcut.
+- Informs: MG-433, MG-435
+
+**S514** The Qt Company (2026 (Qt 6.12.1 documentation)). *QAbstractScrollArea Class (Qt Widgets)*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/qabstractscrollarea.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-436).)
+
+- Claim (Detailed Description (viewport, scroll bars, subclass responsibilities, scrollContentsBy, painting the viewport)): A scroll area has a central viewport with scroll bars that appear when content exceeds it; subclasses must set scroll bar range, value and page step, react to scroll bar changes, paint the viewport according to the values and call update on the viewport; programmatic scrolling should go through the scroll bars.
+- Limitations / opposing findings: Describes the toolkit contract only; scroll bar values are int, so very long songs need pixel ranges within int.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Custom widget with model-owned integer viewport and a synchronized scroll bar; never a full-song-sized widget.
+- Informs: MG-436
 
 
 **S430** Stuart K. Card, Thomas P. Moran, Allen Newell (1980). *The Keystroke-Level Model for User Performance Time with Interactive Systems*. Communications of the ACM 23(7), 396-410. DOI 10.1145/358886.358895; <https://doi.org/10.1145/358886.358895>. Accessed 2026-11-30; verification: abstract (Read the first page of the scanned article in the Carnegie Mellon University Newell archive (the publisher page returned HTTP 403)).
@@ -2635,6 +2677,178 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Decision: MG-489: tool inputs and structured outputs are validated against the offered schema with the existing bounded validator, after the isolation size and depth limits.
 - Informs: MG-489
 
+
+### Round 3 keyboard, focus and naming sources (MG-527..MG-529)
+
+Added 2026-11-30 for the keyboard action map, focus traversal and accessible naming. Feature notes: docs/round3/research/.
+
+**S490** Microsoft (2024 (page dated 2024-06-11)). *Access keys design guidelines (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/input/access-keys>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-527 research)).
+
+- Claim (sections 'Overview', 'Set access key scope', 'Avoid access key collisions', 'Choose access keys'): An access key is Alt plus one or more alphanumeric keys; access keys may be scoped (a primary scope such as the menu bar and secondary scopes inside it) and may repeat across scopes. A collision is two elements in the same scope with the same key, and the system then processes only the first, so keys should be unique within a scope. Single-character keys, the command's first letter or a distinctive consonant, and well-known precedents (F for File) are recommended.
+- Limitations / opposing findings: Written for WinUI/XAML access keys, not Qt menus; Qt maps '&' mnemonics to Alt+letter with comparable behaviour (S492). No user data in the page.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Unique access keys per scope make every menu command reachable with a short predictable key path.
+- Alternatives: Arrow-key menu navigation only (works but slow and not discoverable); renaming the Tools menu (rejected: convention).
+- Test: tests/gui/test_keyboard_action_map.cpp conflictKindsAreDetected, defaultMapHasNoConflictsAndKnownFixes, everyCriticalCommandReachable.
+- Decision: MG-527: each menu-bar menu and each command inside a menu has an access key unique in its scope; duplicates are reported as conflicts; Transport moves to Alt+N so Tools keeps the conventional Alt+T.
+- Informs: MG-527
+
+
+**S491** Microsoft (2026 (page dated 2026-08-28)). *Keyboard accelerators (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/input/keyboard-accelerators>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-527 research)).
+
+- Claim (sections 'Scoped accelerators', 'Resolving accelerators', 'Common Keyboard Accelerators'): Accelerators are app-wide or scoped to a region and fire only while focus is in that scope. When two accelerators share a key combination the first one found wins. Common accelerators include Ctrl+N (new item), Ctrl+Z undo, Ctrl+Y redo, Ctrl+S save, Ctrl+F find, F6 and Shift+F6 for the next and previous pane; apps should stay consistent with these.
+- Limitations / opposing findings: WinUI guidance; the page does not list a Quit accelerator; consistency, not a usability measurement.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Explicit scopes plus overlap detection prevent silent first-match shadowing.
+- Alternatives: Allow overlaps and rely on Qt's ambiguity signal (rejected: the user gets no feedback).
+- Test: tests/gui/test_keyboard_action_map.cpp conflictKindsAreDetected, assignClearResetAndRefusals.
+- Decision: MG-527: window and panel scopes in the action map; the same key in overlapping scopes is a conflict because only one command can win; conventional Ctrl keys kept; F6/Shift+F6 reserved for pane movement (MG-528).
+- Informs: MG-527, MG-528
+
+
+**S492** The Qt Company (living page (Qt 6.11)). *QShortcut Class (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qshortcut.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-527 research)).
+
+- Claim (Detailed Description; property 'context'; signal activatedAmbiguously()): A shortcut's context (Qt::ShortcutContext) decides when it may fire; the default is window scope. A completed key sequence that still matches more than one shortcut emits activatedAmbiguously() instead of activated(). An '&' in widget text creates an Alt+letter mnemonic ('&&' for a literal ampersand); Windows usually hides the underline until Alt is pressed.
+- Limitations / opposing findings: API reference; behaviour of ambiguous matches seen by the user (nothing happens) is inferred from the signal contract.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Detecting ambiguity at assignment time avoids keys that silently stop working.
+- Alternatives: Handle activatedAmbiguously at run time (rejected: too late for the user).
+- Test: tests/gui/test_keyboard_action_map.cpp assignClearResetAndRefusals.
+- Decision: MG-527: panel shortcuts use WidgetWithChildrenShortcut and carry stable ids; duplicate keys in overlapping contexts are refused because an ambiguous key would do nothing.
+- Informs: MG-527
+
+
+**S493** The Qt Company (living page (Qt 6.11)). *QKeySequence Class (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qkeysequence.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-527 research)).
+
+- Claim (Detailed Description, 'Standard Shortcuts' table; enum SequenceFormat (NativeText, PortableText)): PortableText is the platform-neutral format meant for reading and writing files; NativeText is for display. Standard keys map to platform bindings, and the standard-shortcut table lists no Quit key for Windows (Ctrl+Q only on Apple, KDE and GNOME).
+- Limitations / opposing findings: Living page; tables can change between Qt versions.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Portable storage keeps bindings readable and stable across sessions and machines.
+- Alternatives: Store key codes as integers (rejected: unreadable, layout dependent).
+- Test: tests/gui/test_keyboard_action_map.cpp overridesPersistAndCorruptDataSkipped, defaultMapHasNoConflictsAndKnownFixes.
+- Decision: MG-527: overrides stored as PortableText, displayed as NativeText; Quit gets an explicit Ctrl+Q because the Windows standard binding is empty.
+- Informs: MG-527
+
+**S494** The Qt Company (living page (Qt 6.11)). *Keyboard Focus in Widgets (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/focus.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-528 research)).
+
+- Claim (sections 'Focus Motion' (Tab or Shift+Tab), 'The User Moves the Focus to This Window'): Tab and Shift+Tab move focus around a circular per-window list whose default order is widget construction order; QWidget::setTabOrder changes it. Most focusable widgets should take part in Tab focus; text editors that need to insert tabs are the noted exception. When a window regains focus, the widget that last had focus gets it back.
+- Limitations / opposing findings: The page says nothing about visible focus indicators or compound widgets; behaviour of dynamically created children is inferred from 'construction order'.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: A live, region-based order stays logical when panels rebuild their controls.
+- Alternatives: One-time QWidget::setTabOrder at build (rejected: rebuilt children are appended at the end of the chain).
+- Test: tests/gui/test_focus_traversal.cpp tabCycleFollowsRegionOrder, noKeyboardTrapsInWindow.
+- Decision: MG-528: the studio computes its Tab order live by region instead of relying on construction order, because panels rebuild children at run time; text editors move focus on Tab.
+- Informs: MG-528
+
+
+**S495** Microsoft (2026 (page dated 2026-11-10)). *Keyboard accessibility (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/keyboard-accessibility>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-528 research)).
+
+- Claim (sections 'Keyboard navigation among UI elements', 'Keyboard navigation between application panes with F6', 'An example of a visual state for a focus indicator'): Tab order defaults to insertion order and should match the visual reading order; divergence must be intentional and tested. F6 moves between major panes, Shift+F6 reverses, it must be implemented explicitly, and each F6 region should have an accessible name. Composite controls keep one tab stop and use arrow keys inside. Focusable custom controls must show a clear visual focus indicator.
+- Limitations / opposing findings: WinUI guidance; Qt Widgets differ in mechanism. No measurement of how users perceive the order.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Region jumps plus a visual-order Tab path reduce keystrokes without hiding controls.
+- Alternatives: Tab only (rejected: dozens of stops per panel); custom key per panel (kept: View > Panels from MG-527 complements F6).
+- Test: tests/gui/test_focus_traversal.cpp f6CyclesRegions, canvasesShowFocusOutline.
+- Decision: MG-528: named regions in visual order, F6/Shift+F6 commands, item views leave on Tab and navigate with arrows, and the custom canvases draw a 2 px focus outline.
+- Informs: MG-528
+
+**S496** Microsoft (2026 (page dated 2026-08-29)). *Expose basic accessibility information (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/basic-accessibility-information>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-529 research)).
+
+- Claim (sections 'Accessible name', 'Role and value' (note on repeating role terms), 'Accessible description (optional)', 'Accessible names from dynamic data'): Every element that conveys meaning or supports interaction needs an accessible name; buttons take it from visible text and image-only buttons need an explicit text equivalent of the action. Names must not repeat the role or type, because screen readers append the control type. The name is the short primary identifier; extra context belongs in the description, read on demand. Names produced from dynamic data must be checked after the data is bound.
+- Limitations / opposing findings: WinUI/XAML guidance; Qt Widgets reach UI Automation through Qt's own bridge. No measurement of comprehension.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Short, unique, type-free names plus descriptions for context make each control identifiable by ear.
+- Alternatives: Keep fixed captions as names (rejected: hides the status); put everything in the name (rejected: long, repetitive announcements).
+- Test: tests/gui/test_accessible_naming.cpp plantedDefectsAreReported, windowScanHasNoDefects, statusLabelsSpeakTheirText, trackRowsAreSpoken.
+- Decision: MG-529: the scan requires a non-empty, letter-bearing name that does not end with the control type; status captions move to the description so the live text is the name; track rows get spoken descriptions built from the song data.
+- Informs: MG-529
+
+
+**S497** The Qt Company (living page (Qt 6.11)). *QWidget Class: accessibleName and accessibleDescription (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qwidget.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-529 research); only the accessibleName, accessibleDescription and focusPolicy entries were read).
+
+- Claim (Property Documentation: accessibleName, accessibleDescription): accessibleName is the primary name assistive technology announces and must be set when the widget shows no text; it is empty by default. accessibleDescription conveys what the widget does, adds context to a short name and falls back to the tool tip when empty.
+- Limitations / opposing findings: Property reference; how Qt combines the property with visible text for each widget type is defined by QAccessible interfaces, which the scan reads directly instead of assuming.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Reading the exposed name rather than the property avoids false passes and false failures.
+- Alternatives: Property-only checks as in the MG-119 smoke (kept as a subset).
+- Test: tests/gui/test_accessible_naming.cpp plantedDefectsAreReported (label.hidden); tests/gui/test_studio.cpp accessibilitySmoke.
+- Decision: MG-529: an explicit accessibleName on a text label replaces its text, so the label naming policy moves captions into accessibleDescription; the scan judges QAccessibleInterface::text(Name), the value actually exposed.
+- Informs: MG-529
+### Round 3 layered editing sources (MG-411..MG-415)
+
+Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, explicit multi-track editing and overlap selection; feature notes: docs/round3/research/.
+
+**S501** Apple Inc. (2018 (Logic Pro X 10.4 help, still published)). *Logic Pro User Guide: View multiple MIDI regions in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcpa8ff98b7.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-411); the current support.apple.com page lists the same topic but its body did not render to automated retrieval.).
+
+- Claim (Page 'View multiple MIDI regions in the Piano Roll Editor' (whole page: showing several regions, help tag, region start lines, single-region view)): Notes from several MIDI regions can be shown at once in the Piano Roll (by selecting several regions or by link modes for a folder or project); notes from different regions can be selected and edited together; a help tag reports the number of selected events and the number of regions they come from; each region's start is marked by a vertical line in the region colour; double-clicking a note temporarily shows only that note's region.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Version 10.4 help page; the current guide body was not retrievable automatically; product documentation of one commercial DAW, not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Musicians expect several tracks' notes in one roll with per-track colour identity, and a visible count of how many notes from how many tracks an action affects.
+- Alternatives: One roll per track; merged roll without track identity.
+- Test: core.pianoroll_multitrack (every visible track drawn with identity; layer order); MG-414 scope summary counts notes per track.
+- Decision: The layered roll draws all visible tracks together with track identity recoverable for every drawn note; bulk edits show the number of notes and tracks in scope (MG-414).
+- Informs: MG-411, MG-414
+
+**S500** Image-Line Software (2026 (FL Studio online manual, current)). *FL Studio Online Manual: Piano roll (Ghost Notes, Ghost Note Menu, Editable ghosts option)*. FL Studio Online Manual (official). No DOI; <https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/pianoroll.htm>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual page on 2026-11-30 (MG-412).).
+
+- Claim (Sections 'Piano roll Controls', 'Using the Piano roll', 'Ghost Notes', 'Ghost Note Menu (Icon)'): The piano roll shows ghost notes from other channels of the pattern and from overlapping pattern clips; in-pattern ghosts are drawn as solid blocks and out-of-pattern ghosts as open blocks; a toolbar control chooses which channels, tracks or clips show ghosts (show all/none); a dedicated gesture on a ghost note switches to the channel that owns it; an 'Editable ghosts' option, off unless chosen, lets ghost notes be edited like normal notes.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied; the editable-ghosts option is a counter-example to our focus rule and is recorded as a rejected alternative.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Context notes from other tracks help orientation, but editing them should require an explicit choice; a quick way to identify (and switch to) a ghost's track reduces mode errors.
+- Alternatives: Editable ghosts in focus mode (rejected: violates MG-412 acceptance); hiding ghosts entirely (that is layer visibility, MG-409).
+- Test: core.pianoroll_ghosts: focus hit tests never return context candidates; inspection marks ghosts context and not editable; ghost outline pass and dimming option.
+- Decision: Ghosts are context only in focus mode (never editable hit-test candidates); an inspection hit test identifies a ghost's track; dimming is optional with a visibility floor; outlines are drawn after all ghost fills so overlaps stay distinguishable.
+- Informs: MG-412, MG-413
+
+**S502** The Qt Company (2026 (Qt 6 documentation, current)). *QUndoCommand Class (Qt 6): command compression (id, mergeWith) and pushing commands*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qundocommand.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class reference on 2026-11-30 (MG-413).).
+
+- Claim (Detailed Description (command compression, macros, stack ownership); Member Function Documentation: id(), mergeWith(), isObsolete()): Undo commands represent single user actions pushed onto an undo stack that owns them; pushing after an undo discards the undone commands; consecutive commands with the same non-negative id may be merged by mergeWith so that undoing the merged command equals undoing both; several commands can be grouped as a macro; obsolete commands are removed on push.
+- Method: Vendor API documentation.
+- Limitations / opposing findings: Describes Qt's undo framework mechanics, not a usability finding; MidiGenesis uses its own snapshot undo (StudioDocument/UndoHistory) and later the workspace revision path.
+- Provenance / licence: Cited and paraphrased only; no documentation text or code copied.
+- Design hypothesis: An edit should be recorded once per completed user action; continuous pointer movement belongs to transient view state, not to the undo history, so no merging of per-move commands is needed.
+- Alternatives: Write on every mouse move and merge undo commands (rejected: document writes per pointer event, violates the Round 3 rule).
+- Test: core.pianoroll_focus (50 moves -> one edit result); test_layered_roll_focus (one document change and one undo step per drag; exact undo).
+- Decision: The gesture controller keeps drag state transient and emits one NoteEdit on release; the sink applies it as one undoable document step labelled with the action and counts.
+- Informs: MG-413, MG-414
+
+**S504** Page Laubheimer (Nielsen Norman Group) (2019). *Modes in User Interfaces: When They Help and When They Hurt Users*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/modes/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the article on 2026-11-30 (MG-413).).
+
+- Claim (Sections Definition; Common Mode Errors and Usability Problems; Discoverability Problems and Modes; Summary (recommendations on mode indicators, labels, constructive messages, quasimodes)): A mode makes the same input produce different results depending on system state; mode slips happen when users lose track of the active mode; recommendations include at least two visible indicators of the active mode, clear naming and labels, avoiding modes where errors are costly, constructive messages when input seems intended for another mode, sparing use of confirmations, and quasimodes (held keys) as a way to avoid slips at some cost in discoverability.
+- Method: Practitioner guidance article synthesising usability observations.
+- Limitations / opposing findings: Expert guidance, not a controlled study of music editors; recommendations are general.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Focus and multi-track editing are modes; showing the mode and scope in text and visuals, and explaining refused input, reduces edits applied to the wrong tracks.
+- Alternatives: Silent refusal of input on context notes; implicit multi-track editing by selection.
+- Test: test_layered_roll_focus: status/accessible text names the mode and active track; context click yields a message naming the owning track. MG-414: scope summary shown before bulk edits.
+- Decision: The roll states the mode and target tracks as text in addition to the visual foreground/ghost cue; refused gestures explain why and how to proceed; multi-track editing requires an explicit switch and a shown scope.
+- Informs: MG-413, MG-414
+
+**S505** Page Laubheimer (Nielsen Norman Group) (2015). *Preventing User Errors: Avoiding Conscious Mistakes*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/user-mistakes/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the article on 2026-11-30 (MG-414).).
+
+- Claim (Sections The 2 Gulfs; Preview Results; Preventing Both Mistakes and Slips (Remove Memory Burdens, Confirm Before Destructive Actions, Support Undo, Warn Before Errors Are Made)): Mistakes arise when the user's mental model does not match the system and users cannot see how actions change state; recommended remedies include previewing results before committing, confirming consequential or destructive actions with specifically labelled controls while avoiding overuse of confirmations (which trains users to dismiss them), supporting undo as a safety net, and warning before errors are made.
+- Method: Practitioner guidance article synthesising usability observations.
+- Limitations / opposing findings: Expert guidance, not a controlled study of music editors; it does not prescribe how often a scope confirmation should be requested.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: Showing the multi-track scope (tracks in and out, with reasons) and confirming it once per scope before the first bulk edit, plus exact undo, reduces unintended edits to other tracks without confirmation fatigue.
+- Alternatives: Confirm every bulk edit (confirmation fatigue); no confirmation and rely on undo only (scope not visible before acting).
+- Test: core.pianoroll_multiedit (unconfirmed bulk edits refused; confirmation bound to scope token; exact undo); test_layered_roll_multiedit (banner text, Enter confirms, undo exact).
+- Decision: Multi-track mode shows a scope description at all times; the first edit touching more than one track requires confirming the current scope; any scope change requires re-confirmation; every applied edit is one exact undo step.
+- Informs: MG-414, MG-415
+
+**S503** W3C Web Accessibility Initiative (ARIA Authoring Practices Task Force) (2024 (APG, current)). *WAI-ARIA Authoring Practices Guide: Listbox Pattern (Keyboard Interaction)*. W3C WAI ARIA Authoring Practices Guide. No DOI; <https://www.w3.org/WAI/ARIA/apg/patterns/listbox/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the pattern page on 2026-11-30 (MG-415).).
+
+- Claim (Section Keyboard Interaction: single-select listbox (focus on entry, Down/Up Arrow, Home/End, type-ahead, selection follows focus)): For a single-select listbox, focus enters on the selected option or the first option; Down/Up Arrow move focus to the next/previous option; Home/End (optional, recommended for longer lists) move to the first/last option; type-ahead is recommended; selection may optionally follow focus, which can help in some situations and hurt accessibility in others.
+- Method: Normative-style authoring guidance from the W3C accessibility working group.
+- Limitations / opposing findings: Web (ARIA) guidance applied to a native desktop list as a design target, not a conformance claim; no screen-reader test was performed for this feature.
+- Provenance / licence: Cited and paraphrased only.
+- Design hypothesis: A pick list for overlapping notes that follows the familiar listbox keyboard model (arrows, Home/End, Enter to choose, Escape to cancel) is operable without a mouse and predictable for keyboard and assistive-technology users.
+- Alternatives: Context menu (modal popup); selection following focus (would change the note selection while browsing the list).
+- Test: core.pianoroll_overlap (cycling with wrap, first/last, accept/cancel); test_layered_roll_overlap (keyboard-only workflow on the widget, focus return).
+- Decision: The overlap pick list is a focusable single-select list named 'Overlapping notes'; arrows and Tab cycle (with wrap), Home/End jump, Enter picks, Escape cancels; selection does not follow focus - the note selection changes only on Enter or click.
+- Informs: MG-415
 
 ### Round 3 playback sources (MG-517..MG-520)
 
@@ -2845,6 +3059,9 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-408 | S420, S424, S425, S428 |
 | MG-409 | S426 |
 | MG-410 | S427, S388, S390, S391 |
+| MG-527 | S490, S491, S492, S493 |
+| MG-528 | S491, S494, S495 |
+| MG-529 | S496, S497 |
 
 | MG-314 | S430, S431, S432, S433, S434 |
 | MG-322 | S473 |
@@ -2861,6 +3078,16 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-514 | S482, S483 |
 | MG-515 | S484, S151, S482 |
 | MG-516 | S485, S150 |
+| MG-411 | S501, S426 |
+| MG-412 | S500, S426 |
+| MG-413 | S502, S504, S426, S500 |
+| MG-414 | S505, S501, S502, S504, S426 |
+| MG-415 | S503, S505 |
+| MG-432 | S510, S511 |
+| MG-433 | S510, S513 |
+| MG-434 | S510, S427 |
+| MG-435 | S510, S513 |
+| MG-436 | S510, S511, S512, S514 |
 | MG-517 | S540, S480 |
 | MG-519 | S480 |
 
@@ -2884,3 +3111,6 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | Initial survey R19: Briot, Hadjeres & Pachet, Deep Learning Techniques for Music Generation | Not re-verified; out of active scope (no neural training). |
 | Initial survey R20: Empirical study on perception of AI-generated music (CIKM 2022) | Not re-verified in the MG-140 pass. |
 | Cubase Pro 16 help: Handling Several MIDI Parts (Steinberg) | Automated retrieval (2026-11-30, MG-409) returned only the site navigation, not the article body; not relied on. |
+| Logic Pro User Guide: Arrangement markers overview (Apple) | Automated retrieval (2026-11-30, MG-432) returned only the guide's table of contents, not the article body; not relied on. |
+| Cubase Pro 14 help: Arranger Track (Steinberg) | Automated retrieval (2026-11-30, MG-432) returned only the site navigation, not the article body; not relied on. |
+| Bitwig Studio user guide: arranger chapter | Guessed URL returned HTTP 404 (2026-11-30, MG-432); not searched further. |

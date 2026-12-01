@@ -55,6 +55,7 @@
 #include <map>
 #include <optional>
 
+#include "accessible_naming.h"
 #include "mainwindow.h"
 
 namespace {
@@ -193,6 +194,7 @@ struct Collector {
         j["text"] = text;
         j["tool_tip"] = c->toolTip().simplified();
         j["accessible_name"] = c->accessibleName().simplified();
+        j["spoken_name"] = mg::gui::spokenName(c);  // MG-529: the name Qt exposes to assistive technology
         j["has_object_name"] = !isQtInternalName(c->objectName());
         j["has_accessible_name"] = !c->accessibleName().trimmed().isEmpty();
         j["enabled"] = c->isEnabled();
