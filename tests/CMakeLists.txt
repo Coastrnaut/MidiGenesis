@@ -431,6 +431,13 @@ set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
 set_tests_properties(cli.usage_exit_code PROPERTIES WILL_FAIL TRUE)
 
+# MG-362: Qt-free structured result ingestion check (every preset incl. core-only).
+add_executable(result_ingestion_check core_standalone/result_ingestion_check.cpp)
+target_link_libraries(result_ingestion_check PRIVATE mg_core)
+mg_apply_flags(result_ingestion_check)
+add_test(NAME core.result_ingestion COMMAND result_ingestion_check)
+set_tests_properties(core.result_ingestion PROPERTIES PASS_REGULAR_EXPRESSION "result_ingestion_check: OK")
+
 if(MIDIGENESIS_BUILD_QT)
     function(mg_add_qtest name)
         add_executable(${name} ${ARGN})

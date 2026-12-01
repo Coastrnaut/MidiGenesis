@@ -3377,6 +3377,32 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-321 | S369, S371, S372, S373 |
 | MG-301 | No external source needed: final reconciliation audits the ledger and evidence. |
 
+### Round 3 orchestration result sources (MG-362..MG-366)
+
+**S630** OWASP Cheat Sheet Series (2026 (living document)). *Input Validation Cheat Sheet*. OWASP Cheat Sheet Series (cheatsheetseries.owasp.org). No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-362 research))
+
+- Claim (Input Validation Strategies (syntactic and semantic validation; Allowlist vs Denylist); Parse Safely, Then Validate; Common Pitfalls): Validation should cover both syntax (expected type and format) and semantics (whether the value makes sense for the operation, e.g. an end after a start); allowlists that define what is accepted are preferred over denylists; size and parser-depth limits apply before parsing and values are validated before business processing or storage; data from internal sources is validated when it crosses a trust boundary.
+- Method: Practitioner security guidance (community-maintained cheat sheet).
+- Limitations / opposing findings: Web-application oriented; it does not address model output or musical semantics specifically, and it is a living document whose wording may change.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: Treating each role result and each tool call/result as untrusted input crossing a trust boundary, validated by bounded parsing, then a closed schema (allowlist of fields), then musical semantics (ranges, existing ids, scope, locks), prevents invalid or out-of-scope music from reaching a candidate.
+- Alternatives: Denylist screening only (rejected: the guidance prefers allowlists); semantic checks only in the approval UI (rejected: too late, candidates would already exist).
+- Test: tests/unit/test_result_ingestion.cpp invalidOutputIsQuarantined (30 fixtures), tests/core_standalone/result_ingestion_check.cpp.
+- Decision: MG-362: ingestion layers are isolation (size, encoding, injection, offered tools), closed-schema validation, then semantic checks in code; any failure quarantines the whole result with codes and paths only.
+- Informs: MG-362
+
+**S631** Anthropic (2026 (living document)). *Handle tool calls (tool_result blocks and is_error)*. Claude Platform documentation (platform.claude.com). No DOI; <https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-362 research))
+
+- Claim (Handling results from client tools (tool_use fields, steps 1-5, tool_result fields, formatting requirements, warning on untrusted content); Handling errors with is_error): A client tool_use block carries an id, a name and an input that conforms to the tool's input schema; the caller answers every tool_use block with one tool_result naming its tool_use_id, results first in the next user turn, optionally with is_error for failed or invalid calls, and should bound retries; tool results often carry content from outside the caller's control and should be treated as untrusted because of indirect prompt injection.
+- Method: Vendor API documentation (living document).
+- Limitations / opposing findings: Describes the Claude Messages API; local OpenAI-compatible servers use a different wire format (mapped by MG-174), and the page gives no guarantee about model behaviour.
+- Provenance / licence: Anthropic documentation paraphrased; nothing copied.
+- Design hypothesis: Re-checking every recorded tool call (offered name, schema, bounds) and every tool result (one answer per earlier call id, bounds, encoding, injection markers) at ingestion makes tool use subject to the same trust boundary as a final answer.
+- Alternatives: Trusting the tool loop's in-flight checks alone (rejected: ingestion must be independent of the loop that produced the transcript).
+- Test: tests/unit/test_result_ingestion.cpp toolRunStagesOnlyValidCandidates; tests/unit/test_mcp_role_ingestion.cpp.
+- Decision: MG-362: ingestToolRun applies response isolation to every tool call with the offered tools as allowlist and to every tool result, requires each result to answer exactly one earlier call, and quarantines the whole run on any issue.
+- Informs: MG-362
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -3451,6 +3477,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-439 | S572 |
 | MG-440 | S573 |
 | MG-441 | S062, S310 |
+| MG-362 | S630, S631 |
 
 ## Excluded candidates (not counted)
 
