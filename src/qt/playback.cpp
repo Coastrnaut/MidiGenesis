@@ -11,7 +11,9 @@
 
 namespace mg::qt {
 
-PcmSource::PcmSource(QObject* parent) : QIODevice(parent) { open(QIODevice::ReadOnly); }
+// MG-515: unbuffered, so QIODevice never keeps read-ahead samples of earlier material: after a stop, seek or reload
+// the very next read reflects the new state (no stale audio can sound after an audition was stopped or replaced).
+PcmSource::PcmSource(QObject* parent) : QIODevice(parent) { open(QIODevice::ReadOnly | QIODevice::Unbuffered); }
 
 void PcmSource::setPcm(QByteArray pcm, int sampleRate, int channels) {
     pcm_ = std::move(pcm);

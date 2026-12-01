@@ -21,6 +21,7 @@
 #include "generator_browser.h"
 
 #include "composer_workbench.h"
+#include "instrument_browser.h"
 #include "instrument_preview.h"
 #include "panels.h"
 #include "provider_studio.h"
@@ -70,6 +71,7 @@ public:
     qt::TransportService* transport() { return transport_; }
     qt::PreviewPlayer* player() { return transport_->player(); }
     InstrumentPreviewPanel* instrumentPreview() { return instrumentPreview_; }  // MG-294
+    InstrumentBrowserPanel* instrumentBrowser() { return instrumentBrowser_; }  // MG-515
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
     // MG-482: the single provider factory every model request of this window goes through (tests install mocks here).
     qt::ProviderFactory& providerFactory() { return *providerFactory_; }
@@ -148,6 +150,7 @@ private:
     QTimer* autosave_;
     qt::TransportService* transport_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
+    InstrumentBrowserPanel* instrumentBrowser_ = nullptr;  // MG-515
     ProviderStudio* providerStudio_ = nullptr;  // MG-292
 
     ComposerWorkbench* workbench_ = nullptr;

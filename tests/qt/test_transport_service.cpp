@@ -150,6 +150,18 @@ private slots:
         QCOMPARE(QString::fromStdString(formatPosition(s.musicalPosition())), QString("1.3.0"));
     }
 
+    void stopLeavesNoBufferedAudio() {  // MG-515: no read-ahead samples of stopped material can sound afterwards
+        TransportService s;
+        QVERIFY(s.claimAndLoad(TransportOwner::InstrumentPreview, "p", "p", phrase(8)).ok());
+        QVERIFY(s.play().ok());
+        QByteArray small(4, 0);
+        QCOMPARE(s.player()->source()->read(small.data(), small.size()), qint64(4));  // a tiny read must not prefetch
+        s.stop();
+        QVERIFY(nextReadSilent(s));
+        QVERIFY(s.claimAndLoad(TransportOwner::Song, "song", "song", phrase(4, 40)).ok());
+        QVERIFY(nextReadSilent(s));  // loaded but not playing: silence, not the previous material
+    }
+
     void stoppedAtEndIsDetected() {
         TransportService s;
         QVERIFY(s.claimAndLoad(TransportOwner::InstrumentPreview, "p", "p", phrase(1)).ok());

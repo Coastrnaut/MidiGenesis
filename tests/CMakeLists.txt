@@ -344,6 +344,13 @@ mg_apply_flags(instrument_source_core_check)
 add_test(NAME core.instrument_source_standalone COMMAND instrument_source_core_check)
 set_tests_properties(core.instrument_source_standalone PROPERTIES PASS_REGULAR_EXPRESSION "instrument_source_check: OK")
 
+# MG-515: Qt-free instrument browser check (GM catalogue, search, one-note audition, set rules), every preset.
+add_executable(instrument_browser_core_check core_standalone/instrument_browser_check.cpp)
+target_link_libraries(instrument_browser_core_check PRIVATE mg_core)
+mg_apply_flags(instrument_browser_core_check)
+add_test(NAME core.instrument_browser_standalone COMMAND instrument_browser_core_check)
+set_tests_properties(core.instrument_browser_standalone PROPERTIES PASS_REGULAR_EXPRESSION "instrument_browser_check: OK")
+
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)
@@ -414,7 +421,7 @@ if(MIDIGENESIS_BUILD_QT)
         add_dependencies(${n} sample_extension)
     endforeach()
     # MG-512: suites that start the studio window and drive its single transport run serially.
-    set_tests_properties(test_studio test_composer_workbench test_instrument_preview PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel PROPERTIES RUN_SERIAL TRUE)
 
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
     if(WIN32)

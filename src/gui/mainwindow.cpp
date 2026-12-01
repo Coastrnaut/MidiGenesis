@@ -194,6 +194,11 @@ void MainWindow::build() {
         connect(instrumentPreview_, &InstrumentPreviewPanel::backendChanged, this, [this] {
             transport_->invalidateAll();  // every rendered audio used the old instruments
         });
+        // MG-515: instrument browser (GM search, pitch audition through the shared transport with the current
+        // instrument source, set track instrument as one undo step).
+        instrumentBrowser_ = new InstrumentBrowserPanel(doc_, transport_, [this] { return instrumentPreview_->backend().get(); }, this);
+        tabifyDockWidget(q, dock(instrumentBrowser_, tr("Instrument browser"), "instrumentBrowserDock", Qt::BottomDockWidgetArea));
+        j->raise();
     }
     {
         // MG-293: composer workbench; only loadPlanText/approve change doc_ (one undo step each); audition claims the shared transport (MG-512).
@@ -308,6 +313,9 @@ void MainWindow::buildMenus() {
     rm->setCheckable(true);
     act(view, tr("Instrument preview"), "actionInstrumentPreview", QKeySequence(), [this] {  // MG-294
         if (auto* d = findChild<QDockWidget*>("instrumentPreviewDock")) { d->show(); d->raise(); }
+    });
+    act(view, tr("Instrument browser"), "actionInstrumentBrowser", QKeySequence(), [this] {  // MG-515
+        if (auto* d = findChild<QDockWidget*>("instrumentBrowserDock")) { d->show(); d->raise(); }
     });
     act(view, tr("Composer workbench"), "actionComposerWorkbench", QKeySequence(), [this] {  // MG-293
         if (auto* d = findChild<QDockWidget*>("dockComposerWorkbench")) { d->show(); d->raise(); }

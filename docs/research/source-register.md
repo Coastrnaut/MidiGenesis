@@ -1016,7 +1016,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Summary page; the page does not define note-on with velocity 0 (the independent reader treats it as note-off per common SMF practice).
 - Provenance / licence: MIDI Association page; paraphrased, not committed.
 - Decision: Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.
-- Informs: MG-295
+- Informs: MG-295, MG-515
 
 
 ### Round 3 workspace storage (18)
@@ -1606,7 +1606,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Alternatives: Live synthesis with streamed note-ons (rejected for now: stuck notes on interruption need all-notes-off handling and a real-time thread).
 - Test: tests/gui/test_instrument_preview.cpp sourceSelectorRightsAndVisibleFallback; tests/unit/test_instrument_browser.cpp pitchPreviewEndsInSilence.
 - Decision: MG-514: FluidSynth remains an optional, explicitly selected source with oscillator fallback; MG-515: pitch auditions are offline one-note renders that always end in silence, and any new claim or stop silences the shared transport.
-- Informs: MG-514
+- Informs: MG-514, MG-515
 
 **S483** FluidSynth project (living document). *FluidSynth API reference: SoundFont Management*. fluidsynth.org API documentation. No DOI; <https://www.fluidsynth.org/api/group__soundfont__management.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-514 research)).
 
@@ -1618,6 +1618,17 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 - Test: tests/qt/test_fluidsynth_loader.cpp explicitFluidSynthFallsBackVisibly, oscillatorChoiceLoadsNoLibrary; tests/unit/test_instrument_source.cpp decisionTable.
 - Decision: MG-514: three explicit instrument sources (automatic, oscillator, FluidSynth); an unusable FluidSynth choice plays with the oscillator under a visible banner naming the cause; the oscillator choice never loads the external library; rights shown only from recorded approvals.
 - Informs: MG-514
+
+**S484** MIDI Association (living page). *General MIDI Level 1*. midi.org. No DOI; <https://midi.org/?p=1417>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-515 research)).
+
+- Claim (Page 'General MIDI Level 1' (sections 'General MIDI', 'Level 1')): Under MIDI, sounds are selected by program number rather than by a description of the sound; General MIDI Level 1 assigns a specific instrument name to each program number, but the specification does not define the acoustic characteristics of each named sound.
+- Limitations / opposing findings: Overview page; the full GM1 document (sound set table, percussion map) is a member download and was not fetched. The 16 family groupings and program names used are the existing project table already used by production MIDI export (MG-295).
+- Provenance / licence: MIDI Association page paraphrased; nothing copied or committed.
+- Design hypothesis: An instrument browser can promise names and numbers but not timbre: the same program sounds different on the oscillator and on any SoundFont.
+- Alternatives: Describing the expected sound of each program (rejected: not defined by GM1 and backend-dependent).
+- Test: tests/unit/test_instrument_browser.cpp programListAndFamilies, search; tests/gui/test_instrument_browser.cpp dockSearchAndAccessibleNames.
+- Decision: MG-515: the browser lists the 128 GM1 program names with 1-based numbers and families and makes no timbre claim; auditions use the musician's current instrument source (MG-514).
+- Informs: MG-515
 
 ### Round 3 human factors and DAW research (MG-304..MG-308) (31)
 
@@ -2164,6 +2175,7 @@ Round 3 entries carry the extra fields method, alternatives and test; they infor
 | MG-512 | S480, S481 |
 | MG-513 | S481, S085 |
 | MG-514 | S482, S483 |
+| MG-515 | S484, S151, S482 |
 
 ## Excluded candidates (not counted)
 
