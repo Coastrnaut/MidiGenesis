@@ -3673,6 +3673,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: Each workspace has a default professional layout; Save layout stores the current arrangement for the current workspace and level; Reset layout returns to the default.
 - Informs: MG-395
 
+**S678** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and 3.6 Arrangement and Session*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/live-manual/12/live-concepts/>. Accessed 2026-12-01; verification: official page (Read-only fetch of the manual chapter on 2026-12-01 (MG-396); sections 3.1 and 3.6 read.)
+
+- Claim (3.1 The Control Bar; 3.6 Arrangement and Session): A single control bar holds the transport, tempo and view selector; switching between the two main views during playback changes only the interface, not what is playing.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; no study of usability; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: One transport in the global header, shared by all workspaces, keeps playback running and the position, loop, tempo, key and meter visible across workspace switches.
+- Alternatives: A transport per workspace page; transport only in a menu.
+- Test: test_global_transport (switching workspaces keeps play state and position; one transport object).
+- Decision: The shell header holds one transport bar (play/pause, stop, return to start, loop, position, tempo, key, meter) bound to the single TransportService; workspace switches never stop or reset it.
+- Informs: MG-396
+
+**S679** W3C Web Accessibility Initiative (2023 (WCAG 2.2 Understanding document, current)). *Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2)*. W3C WAI Understanding WCAG 2.2 (official). No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html>. Accessed 2026-12-01; verification: official page (Read-only fetch of the Understanding page on 2026-12-01 (MG-396).)
+
+- Claim (Success Criterion 1.4.2 Audio Control (Level A): intent): Audio that plays automatically for more than three seconds must be pausable or stoppable, or have its own volume control, so that it does not interfere with screen-reader speech.
+- Method: Standards body guidance (accessibility success criterion).
+- Limitations / opposing findings: Web content guidance applied to a desktop application by analogy; it does not prescribe transport design.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Playback never starts by itself on workspace switch or reopen, and Stop and Play/Pause stay reachable by key and button in every workspace.
+- Alternatives: Auto-play after generation (rejected).
+- Test: test_global_transport (no playback after switching or composing; Space and period work in every workspace).
+- Decision: The global transport starts only on an explicit Play; Stop and Play/Pause are in the header of every workspace with keys and accessible names.
+- Informs: MG-396
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3942,6 +3966,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-393 | S672, S673 |
 | MG-394 | S674, S675 |
 | MG-395 | S676, S677 |
+| MG-396 | S678, S679 |
 
 ## Excluded candidates (not counted)
 

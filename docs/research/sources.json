@@ -8573,6 +8573,56 @@
       "informs": [
         "MG-395"
       ]
+    },
+    {
+      "id": "S678",
+      "category": "daw-practice",
+      "title": "Live 12 Reference Manual: Live Concepts, 3.1 The Control Bar and 3.6 Arrangement and Session",
+      "authors": "Ableton AG",
+      "year": "2026 (Live 12 manual, current)",
+      "venue": "Ableton Live 12 Reference Manual (official)",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/live-manual/12/live-concepts/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "Read-only fetch of the manual chapter on 2026-12-01 (MG-396); sections 3.1 and 3.6 read.",
+      "locator": "3.1 The Control Bar; 3.6 Arrangement and Session",
+      "claim": "A single control bar holds the transport, tempo and view selector; switching between the two main views during playback changes only the interface, not what is playing.",
+      "method": "Vendor product documentation (behaviour description).",
+      "limitations": "One commercial DAW's documented behaviour; no study of usability; no UI copied.",
+      "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+      "design_hypothesis": "One transport in the global header, shared by all workspaces, keeps playback running and the position, loop, tempo, key and meter visible across workspace switches.",
+      "alternatives": "A transport per workspace page; transport only in a menu.",
+      "test": "test_global_transport (switching workspaces keeps play state and position; one transport object).",
+      "decision": "The shell header holds one transport bar (play/pause, stop, return to start, loop, position, tempo, key, meter) bound to the single TransportService; workspace switches never stop or reset it.",
+      "informs": [
+        "MG-396"
+      ]
+    },
+    {
+      "id": "S679",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 1.4.2: Audio Control (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative",
+      "year": "2023 (WCAG 2.2 Understanding document, current)",
+      "venue": "W3C WAI Understanding WCAG 2.2 (official)",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "Read-only fetch of the Understanding page on 2026-12-01 (MG-396).",
+      "locator": "Success Criterion 1.4.2 Audio Control (Level A): intent",
+      "claim": "Audio that plays automatically for more than three seconds must be pausable or stoppable, or have its own volume control, so that it does not interfere with screen-reader speech.",
+      "method": "Standards body guidance (accessibility success criterion).",
+      "limitations": "Web content guidance applied to a desktop application by analogy; it does not prescribe transport design.",
+      "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+      "design_hypothesis": "Playback never starts by itself on workspace switch or reopen, and Stop and Play/Pause stay reachable by key and button in every workspace.",
+      "alternatives": "Auto-play after generation (rejected).",
+      "test": "test_global_transport (no playback after switching or composing; Space and period work in every workspace).",
+      "decision": "The global transport starts only on an explicit Play; Stop and Play/Pause are in the header of every workspace with keys and accessible names.",
+      "informs": [
+        "MG-396"
+      ]
     }
   ],
   "feature_map": {
@@ -10390,6 +10440,12 @@
       "sources": [
         "S676",
         "S677"
+      ]
+    },
+    "MG-396": {
+      "sources": [
+        "S678",
+        "S679"
       ]
     }
   },

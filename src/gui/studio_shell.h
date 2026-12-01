@@ -38,6 +38,7 @@ class ArrangementTimelineView;
 class PianoKeyboardWidget;
 class TransportAuditionOutput;
 class SimpleComposePage;
+class GlobalTransportBar;
 class VelocityLaneWidget;
 class ExpressionLaneWidget;
 
@@ -76,6 +77,9 @@ public:
     // Forgets the saved arrangement of the current workspace and level and applies the default (View > Reset layout).
     void resetLayout();
 
+    // MG-396: the global transport bar in the header.
+    GlobalTransportBar* transportBar() const { return transportBar_; }
+
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
 
@@ -106,6 +110,7 @@ private:
     mg::tl::SharedSelection selection_;
     mg::tl::SharedPlayhead playhead_;
     SimpleComposePage* composePage_ = nullptr;  // MG-394
+    GlobalTransportBar* transportBar_ = nullptr;  // MG-396
     // MG-395
     QToolButton* levelToggle_ = nullptr;
     QPointer<ArrangementTimelineView> editTimeline_;

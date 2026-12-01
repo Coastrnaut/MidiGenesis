@@ -97,6 +97,8 @@ transport stay as they are.
 | `actionWorkspaceArrange` | View > Workspaces > Arrange | window | Ctrl+3 | Ctrl+3 or Alt+V, O, A |
 | `actionWorkspaceAnalyze` | View > Workspaces > Analyze | window | Ctrl+4 | Ctrl+4 or Alt+V, O, N |
 | `actionWorkspaceHistory` | View > Workspaces > History | window | Ctrl+5 | Ctrl+5 or Alt+V, O, H |
+| `actionTransportToStart` | Transport > Return to start | window | none | Alt+N, T |
+| `actionTransportLoop` | Transport > Loop | window | Ctrl+L | Ctrl+L or Alt+N, L |
 | `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
 | `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
 | `actionShowTrackManager` | View > Panels > Track manager | window | none | Alt+V, P, R |
@@ -108,3 +110,5 @@ transport stay as they are.
 The workspace tabs under the header take focus with Tab; Left and Right move between them (each move switches the
 workspace). The Professional button in the header is the same command as View > Professional level (MG-395); View >
 Save layout stores the panel arrangement of the current workspace and level, View > Reset layout restores its default.
+The header transport (MG-396) runs the same commands as the Transport menu: Play/Pause (Space), Stop (period), Return
+to start and Loop (Ctrl+L); its position slider takes focus with Tab and moves with the arrow and page keys.
