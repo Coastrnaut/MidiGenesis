@@ -1,0 +1,9 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  region_instructions.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa5f99a4c8f0de530\build\windows-msvc-core\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/tests/CMakeLists.txt
+  region_instructions_check.cpp
+  region_instructions_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa5f99a4c8f0de530\build\windows-msvc-core\tests\Debug\region_instructions_check.exe

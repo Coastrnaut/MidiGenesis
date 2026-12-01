@@ -56,7 +56,7 @@ include/midigenesis/workspace/candidate_promotion.h, src/workspace/candidate_pro
 include/midigenesis/workspace/document_bridge.h, src/workspace/document_bridge.cpp (promote)
 tests/core_standalone/workspace_candidate_promotion_check.cpp, tests/workspace_alternatives.cmake
 src/gui/document.{h,cpp}, src/gui/mainwindow.{h,cpp}, tests/gui/test_studio_promotion.cpp
-docs/round3/architecture/edit-paths.md, docs/round3/research/mg-388-candidate-promotion.md, sources S801
+docs/round3/architecture/edit-paths.md, docs/round3/research/mg-388-candidate-promotion.md, sources S871
 docs/round3/ux/{keyboard.md,capability-map.md,inventory.*}
 ```
 

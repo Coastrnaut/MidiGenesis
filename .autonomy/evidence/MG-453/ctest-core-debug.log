@@ -1,0 +1,11 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc-core
+    Start 379: core.plan_editing
+    Start 374: core.region_locks
+    Start 380: core.region_instructions
+1/3 Test #379: core.plan_editing ................   Passed    0.10 sec
+2/3 Test #374: core.region_locks ................   Passed    0.14 sec
+3/3 Test #380: core.region_instructions .........   Passed    0.21 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   0.34 sec

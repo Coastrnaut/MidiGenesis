@@ -1,0 +1,40 @@
+﻿********* Start testing of TestShellParity *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestShellParity::initTestCase()
+QWARN  : TestShellParity::everyClassicCommandAndPanelIsReachable() QFontDatabase: Cannot find font directory C:/Qt/6.11.1/msvc2022_64/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestShellParity::everyClassicCommandAndPanelIsReachable() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::everyClassicCommandAndPanelIsReachable() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::everyClassicCommandAndPanelIsReachable() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::everyClassicCommandAndPanelIsReachable() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::everyClassicCommandAndPanelIsReachable() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::everyClassicCommandAndPanelIsReachable() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::everyClassicCommandAndPanelIsReachable() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::everyClassicCommandAndPanelIsReachable() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::everyClassicCommandAndPanelIsReachable() This plugin does not support propagateSizeHints()
+QINFO  : TestShellParity::everyClassicCommandAndPanelIsReachable()
+FAIL!  : TestShellParity::everyClassicCommandAndPanelIsReachable() 'problems.isEmpty()' returned FALSE. (dockChords: panel not shown in Studio 2.0)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af76bc302c08bd6af\tests\gui\test_shell_parity.cpp(240) : failure location
+FAIL!  : TestShellParity::preferencesCarryOverBothWays() 'shell::preferenceRule(k.toStdString()) != nullptr' returned FALSE. (shell/level)
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af76bc302c08bd6af\tests\gui\test_shell_parity.cpp(264) : failure location
+QWARN  : TestShellParity::dockArrangementIsKeptPerShell() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::dockArrangementIsKeptPerShell() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::dockArrangementIsKeptPerShell() QSettings::value: Empty key passed
+FAIL!  : TestShellParity::dockArrangementIsKeptPerShell() '!s.value(QString::fromStdString(shell::dockStateKey(shell::kStudio2Shell))).toByteArray().isEmpty()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af76bc302c08bd6af\tests\gui\test_shell_parity.cpp(285) : failure location
+PASS   : TestShellParity::providerEntryPointsUseTheOneFactory()
+QWARN  : TestShellParity::endToEndInStudio2() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::endToEndInStudio2() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::endToEndInStudio2() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::endToEndInStudio2() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::endToEndInStudio2() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::endToEndInStudio2() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::endToEndInStudio2() This plugin does not support propagateSizeHints()
+QWARN  : TestShellParity::endToEndInStudio2() This plugin does not support propagateSizeHints()
+FAIL!  : TestShellParity::endToEndInStudio2() Compared values are not the same
+   Actual   (noteCount(w.document()->comp())): 0
+   Expected (composed)                       : 4970
+C:\GIT\MidiGenesis\.claude\worktrees\agent-af76bc302c08bd6af\tests\gui\test_shell_parity.cpp(378) : failure location
+PASS   : TestShellParity::cleanupTestCase()
+Totals: 3 passed, 4 failed, 0 skipped, 0 blacklisted, 2746ms
+********* Finished testing of TestShellParity *********

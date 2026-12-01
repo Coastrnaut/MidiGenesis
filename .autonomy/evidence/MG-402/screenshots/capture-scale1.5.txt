@@ -1,0 +1,11 @@
+********* Start testing of TestResponsiveLayout *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestResponsiveLayout::initTestCase()
+QINFO  : TestResponsiveLayout::capture() host windows screen WinDisc logical QSize(1152, 723) available QSize(1152, 691) device pixel ratio 1.5 toolkit scale 150 %
+QINFO  : TestResponsiveLayout::capture() captured mg-402-compose-simple-1155x710-scale150-windows.png logical QSize(1155, 710) device pixels QSize(1733, 1065) critical controls 13 inaccessible 0  status: Workspace: Compose (1 of 5)
+QINFO  : TestResponsiveLayout::capture() captured mg-402-edit-professional-1155x710-scale150-windows.png logical QSize(1155, 710) device pixels QSize(1733, 1065) critical controls 13 inaccessible 0  status: Panels folded to keep the editor usable in this window size: right, left. View > Panel areas brings them back.
+QINFO  : TestResponsiveLayout::capture() captured mg-402-arrange-professional-1155x710-scale150-windows.png logical QSize(1155, 710) device pixels QSize(1733, 1065) critical controls 12 inaccessible 0  status: Panels folded to keep the editor usable in this window size: right, left. View > Panel areas brings them back.
+PASS   : TestResponsiveLayout::capture()
+PASS   : TestResponsiveLayout::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 1858ms
+********* Finished testing of TestResponsiveLayout *********

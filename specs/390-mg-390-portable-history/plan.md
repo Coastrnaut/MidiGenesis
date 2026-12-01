@@ -48,7 +48,7 @@ include/midigenesis/workspace/history_manifest.h, src/workspace/history_manifest
 include/midigenesis/workspace/backup.h, src/workspace/backup.cpp
 tests/core_standalone/workspace_history_manifest_check.cpp, tests/workspace_alternatives.cmake
 tests/workspace_qt/test_history_portability.cpp, tests/CMakeLists.txt
-docs/round3/research/mg-390-portable-history.md, source S804
+docs/round3/research/mg-390-portable-history.md, source S874
 ```
 
 ## Fixture and oracle

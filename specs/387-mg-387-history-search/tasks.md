@@ -45,7 +45,7 @@
 
 ## Phase 8: Polish
 
-- [X] T020 [P] Source S800 in docs/research/sources.json and source-register.md; note docs/round3/research/mg-387-history-search.md; research-review inventory row; `python -I scripts/research_check.py`
+- [X] T020 [P] Source S870 in docs/research/sources.json and source-register.md; note docs/round3/research/mg-387-history-search.md; research-review inventory row; `python -I scripts/research_check.py`
 - [X] T021 [P] Keyboard reference, capability map and UX inventory regenerated for the new command and dialog
 - [X] T022 Release build, targeted ctest, Qt-free core build and core ctest; logs under .autonomy/evidence/MG-387/
 

@@ -41,5 +41,5 @@ The phase gate is two test suites; no product code changes are planned (fixes on
 ```text
 tests/core_standalone/workspace_history_integration_check.cpp, tests/workspace_alternatives.cmake
 tests/workspace_qt/test_history_integration.cpp, tests/workspace_saving.cmake
-docs/round3/research/mg-391-history-integration.md (sources S800..S804 reused; no new source)
+docs/round3/research/mg-391-history-integration.md (sources S870..S874 reused; no new source)
 ```

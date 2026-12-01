@@ -1,0 +1,29 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc
+      Start 109: core.guided_mode
+      Start 414: test_plan_editor_panel
+      Start 738: core.plan_editing
+      Start 358: test_approval_inbox_panel
+      Start 423: test_region_instruction_panel
+      Start 101: core.candidate_store
+      Start 418: test_proposal_detail_panel
+      Start 741: core.proposal_detail
+      Start 739: core.region_instructions
+      Start 740: core.approval_inbox
+      Start 379: test_inline_correction_panel
+      Start 742: core.inline_correction
+ 1/12 Test #414: test_plan_editor_panel ...........   Passed    0.93 sec
+ 2/12 Test #358: test_approval_inbox_panel ........   Passed    0.77 sec
+ 3/12 Test #423: test_region_instruction_panel ....   Passed    0.69 sec
+ 4/12 Test #418: test_proposal_detail_panel .......   Passed    0.60 sec
+ 5/12 Test #109: core.guided_mode .................   Passed    1.05 sec
+ 6/12 Test #738: core.plan_editing ................   Passed    0.86 sec
+ 7/12 Test #101: core.candidate_store .............   Passed    0.65 sec
+ 8/12 Test #741: core.proposal_detail .............   Passed    0.55 sec
+ 9/12 Test #739: core.region_instructions .........   Passed    0.29 sec
+10/12 Test #742: core.inline_correction ...........   Passed    0.07 sec
+11/12 Test #379: test_inline_correction_panel .....   Passed    0.08 sec
+12/12 Test #740: core.approval_inbox ..............   Passed    0.14 sec
+
+100% tests passed out of 12
+
+Total Test time (real) =   1.70 sec

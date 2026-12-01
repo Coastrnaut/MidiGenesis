@@ -60,7 +60,7 @@ include/midigenesis/workspace/service.h, src/workspace/service.cpp (cleanupCandi
 docs/architecture/dependency-rules.json (rule pattern), docs/round3/architecture/edit-paths.md, scripts/edit_paths_check.py
 src/gui/storage_dialog.{h,cpp}, src/gui/document.{h,cpp}, src/gui/mainwindow.cpp
 tests/core_standalone/workspace_storage_budget_check.cpp, tests/workspace_alternatives.cmake, tests/gui/test_studio_storage.cpp
-docs/round3/research/mg-389-history-storage-budget.md, sources S802, S803
+docs/round3/research/mg-389-history-storage-budget.md, sources S872, S873
 ```
 
 ## Thread and transaction boundaries

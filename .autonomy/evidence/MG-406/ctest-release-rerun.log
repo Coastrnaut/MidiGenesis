@@ -1,0 +1,17 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af76bc302c08bd6af/build/windows-msvc
+    Start 460: ux.usability_baseline
+1/6 Test #460: ux.usability_baseline ............   Passed   18.49 sec
+    Start 430: test_studio
+2/6 Test #430: test_studio ......................   Passed    3.41 sec
+    Start 425: test_shell_parity
+3/6 Test #425: test_shell_parity ................   Passed    2.49 sec
+    Start 462: studio.startup
+    Start 463: studio.startup_classic
+    Start 770: core.shell_integration
+4/6 Test #770: core.shell_integration ...........   Passed    0.03 sec
+5/6 Test #463: studio.startup_classic ...........   Passed    0.30 sec
+6/6 Test #462: studio.startup ...................   Passed    0.36 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =  24.92 sec

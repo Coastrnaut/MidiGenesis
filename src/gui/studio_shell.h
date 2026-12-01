@@ -9,12 +9,17 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
+#include <array>
 #include <memory>
 #include <vector>
 
 #include "midigenesis/pianoroll/layers.h"
+#include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/shell/commands.h"
 #include "midigenesis/shell/presentation.h"
+#include "midigenesis/shell/responsive.h"
+#include "midigenesis/shell/view_session.h"
+#include "midigenesis/shell/aux_windows.h"
 #include "midigenesis/timeline/navigation.h"
 #include "midigenesis/timeline/selection.h"
 
@@ -26,8 +31,10 @@ class QSplitter;
 class QStackedWidget;
 class QTabBar;
 class QTabWidget;
+class QTimer;
 class QToolButton;
 class QWidget;
+class QDockWidget;
 
 namespace mg::gui {
 
@@ -44,6 +51,8 @@ class ContextInspectorPanel;
 class NotificationHub;
 class NotificationBanner;
 class VelocityLaneWidget;
+class TrackManagerPanel;
+class AuxWindow;
 class ExpressionLaneWidget;
 
 class StudioShell : public QObject {
@@ -91,6 +100,42 @@ public:
     NotificationHub* notifications() const { return notifications_; }
     NotificationBanner* banner() const { return banner_; }
 
+    // ---- MG-402 responsive layout ----
+    // Edit page splitter: arrangement strip (0), roll with its keyboard (1, never collapsible), velocity lane (2),
+    // expression lane (3). Sizes are a per-level view preference.
+    QSplitter* editSplitter() const { return editSplitter_; }
+    static constexpr int editSplitterRollIndex() { return 1; }
+    void saveEditSplitter();
+    // Panel areas: folding hides the area's open docks and remembers them (and which were in front); unfolding shows
+    // exactly those again. View preference per workspace and level; never changes the song or the transport.
+    bool folded(mg::shell::PanelArea a) const { return fold_.folded(a); }
+    const mg::shell::FoldState& foldState() const { return fold_; }
+    void toggleFold(mg::shell::PanelArea a);
+    void toggleFocusEditor();
+    // View > Panels and showPanel(): a panel in a folded area unfolds that area first.
+    void unfoldForPanel(const QString& dockName);
+
+    // MG-403: the token theme of the shell's canvases (layered roll with the track manager's colours, both arrangement
+    // timelines, track manager). Called by MainWindow on every theme change.
+    void applyTheme(mg::roll::Theme t);
+    mg::roll::Theme theme() const { return theme_; }
+
+    // ---- MG-404 session view restore ----
+    // The view of the open song (workspace, level, roll zoom and scroll, hidden and active tracks, inspector) per project
+    // and branch: song workspace -> its view preferences (scope "branch:<id>"); .mgproj file -> per-user settings keyed by
+    // a hash of the path; untitled -> nothing. Saving or restoring never changes the song or its revision.
+    mg::shell::ViewSession captureViewSession() const;
+    void applyViewSession(mg::shell::ViewSession v);
+    bool restoreViewSession();  // true when a saved view was applied
+    bool saveViewSession();     // true when a view was stored (false: untitled, read-only or a refused write)
+    QString lastViewMessage() const { return viewMessage_; }
+
+    // ---- MG-405 auxiliary windows ----
+    // Detached editor and analysis views of the one song (at most kMaxAuxPerKind each). Null when the limit is reached
+    // (a status message says so). Closing one stops nothing but that view.
+    AuxWindow* openAuxWindow(mg::shell::AuxKind kind);
+    std::vector<AuxWindow*> auxWindows(mg::shell::AuxKind kind) const;
+
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
 
@@ -137,6 +182,36 @@ private:
     void consolidateDocks();                     // MG-399
     bool redirectPanel(const QString& oldDock);  // MG-399
     void applyLayout(bool force = false);
+    mg::roll::Theme theme_ = mg::roll::Theme::Light;  // MG-403
+    // MG-405
+    mg::shell::AuxRegistry aux_;
+    std::vector<QPointer<AuxWindow>> auxWins_;
+    // MG-404
+    QTimer* viewSave_ = nullptr;
+    bool viewRestoring_ = false;
+    bool viewReady_ = false;  // the project's view was restored (or there was none): from now on changes are saved
+    QString viewMessage_;
+    void scheduleViewSave();
+    QString legacyViewKey() const;
+    QPointer<TrackManagerPanel> trackManager_;        // MG-403
+    // MG-402
+    QSplitter* editSplitter_ = nullptr;
+    QTimer* splitterSave_ = nullptr;
+    QTimer* fitTimer_ = nullptr;
+    mg::shell::FoldState fold_;
+    std::array<int, 3> foldExtent_{};  // last known extent of each area (for the automatic unfold check)
+    std::array<bool, 3> pinned_{};     // areas the musician brought back after an automatic fold
+    bool eventFilter(QObject* watched, QEvent* event) override;
+    std::vector<QDockWidget*> openDocksIn(mg::shell::PanelArea a) const;
+    int areaExtent(mg::shell::PanelArea a) const;
+    void foldArea(mg::shell::PanelArea a, mg::shell::FoldMode mode);
+    void unfoldArea(mg::shell::PanelArea a);
+    void saveFoldState();
+    void loadFoldState();
+    void refreshFoldActions();
+    void applyEditSplitter();
+    void defaultEditSplitter();
+    void fitToWindow();
     // Edit
     QTabWidget* editViews_ = nullptr;
     QPointer<LayeredRollWidget> roll_;

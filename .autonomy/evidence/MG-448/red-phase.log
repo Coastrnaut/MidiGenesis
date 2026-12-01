@@ -1,0 +1,18 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/build/windows-msvc
+    Start 419: test_quick_start_wizard
+1/2 Test #419: test_quick_start_wizard ..........Exit code 0xc0000409***Exception:   0.31 sec
+
+    Start 777: core.composer_quickstart
+2/2 Test #777: core.composer_quickstart .........***Failed  Required regular expression not found. Regex=[composer_quickstart_check: OK
+]  0.06 sec
+CHECK failed: back.ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\tests\core_standalone\composer_quickstart_check.cpp:54)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.67 sec
+
+The following tests FAILED:
+	419 - test_quick_start_wizard (Exit code 0xc0000409)
+	777 - core.composer_quickstart (Failed)
+Errors while running CTest

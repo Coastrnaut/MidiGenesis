@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc
+    Start 379: test_inline_correction_panel
+    Start 742: core.inline_correction
+1/2 Test #379: test_inline_correction_panel .....   Passed    0.58 sec
+2/2 Test #742: core.inline_correction ...........   Passed    0.08 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.70 sec

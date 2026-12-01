@@ -28,7 +28,7 @@
 - [X] T009 StudioDocument::candidateVersions/promoteCandidate/stagePromotion/acceptPromotion in src/gui/document.{h,cpp}; Edit > Promote candidate... (Alt+E, P) in src/gui/mainwindow.{h,cpp} with list, mode choice, names or staged summary and confirmation
 - [X] T010 tests/gui/test_studio_promotion.cpp (real SQLite workspace: promote to alternative and stage+accept; reopen; window command) marked RUN_SERIAL in tests/CMakeLists.txt
 - [X] T011 [P] Edit-path rows (promotion to alternative; accepted staged patch) in docs/round3/architecture/edit-paths.md
-- [X] T012 [P] Source S801, docs/round3/research/mg-388-candidate-promotion.md, research-review row; keyboard.md, capability map, UX inventory
+- [X] T012 [P] Source S871, docs/round3/research/mg-388-candidate-promotion.md, research-review row; keyboard.md, capability map, UX inventory
 - [X] T013 Release build, targeted ctest, Qt-free core build and core ctest; evidence README
 
 ## Dependencies

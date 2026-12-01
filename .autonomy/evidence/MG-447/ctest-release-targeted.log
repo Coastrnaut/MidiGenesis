@@ -1,0 +1,231 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7f26377967751399/build/windows-msvc
+      Start 361: test_brief_panel
+ 1/76 Test #361: test_brief_panel ...........................   Passed    0.46 sec
+      Start 776: core.composer_brief
+      Start 337: governance.workspace_fault_oracle
+      Start 353: governance.workspace_sqlite_oracle
+      Start 456: ux.inventory_negative
+      Start 465: governance.sbom
+      Start 466: governance.distribution
+      Start 467: governance.baseline_negative
+      Start 468: governance.baseline_integrity
+      Start 469: governance.active_scope_negative
+      Start 470: governance.active_scope
+      Start 471: governance.ci_evidence
+      Start 472: governance.architecture_negative
+      Start 473: governance.architecture
+      Start 474: governance.edit_paths_negative
+      Start 475: governance.edit_paths
+      Start 476: governance.threat_model_negative
+ 2/76 Test #776: core.composer_brief ........................   Passed    0.29 sec
+      Start 477: governance.threat_model
+ 3/76 Test #353: governance.workspace_sqlite_oracle .........   Passed    0.39 sec
+      Start 478: governance.protocol_negative
+ 4/76 Test #475: governance.edit_paths ......................   Passed    0.32 sec
+ 5/76 Test #456: ux.inventory_negative ......................   Passed    0.45 sec
+      Start 479: governance.protocol
+      Start 480: governance.round2_audit
+ 6/76 Test #474: governance.edit_paths_negative .............   Passed    1.63 sec
+      Start 481: governance.owner_review
+ 7/76 Test #468: governance.baseline_integrity ..............   Passed    1.85 sec
+      Start 482: governance.baseline_report
+ 8/76 Test #481: governance.owner_review ....................   Passed    0.25 sec
+ 9/76 Test #471: governance.ci_evidence .....................   Passed    1.91 sec
+      Start 483: governance.round3_migration
+      Start 484: governance.round3_migration_negative
+10/76 Test #482: governance.baseline_report .................   Passed    0.26 sec
+      Start 485: governance.research_register
+11/76 Test #479: governance.protocol ........................   Passed    1.80 sec
+      Start 486: ux.task_analysis
+12/76 Test #469: governance.active_scope_negative ...........   Passed    2.39 sec
+      Start 487: ux.task_analysis_negative
+13/76 Test #486: ux.task_analysis ...........................   Passed    0.25 sec
+      Start 488: governance.research_backlog
+14/76 Test #488: governance.research_backlog ................   Passed    0.47 sec
+      Start 489: governance.research_backlog_negative
+15/76 Test #337: governance.workspace_fault_oracle ..........   Passed    3.27 sec
+      Start 490: governance.workspace_adr
+16/76 Test #490: governance.workspace_adr ...................   Passed    0.32 sec
+      Start 491: governance.workspace_adr_negative
+17/76 Test #491: governance.workspace_adr_negative ..........   Passed    0.24 sec
+      Start 492: governance.workspace_schema_oracle
+18/76 Test #492: governance.workspace_schema_oracle .........   Passed    0.75 sec
+      Start 493: governance.workspace_envelope_oracle
+19/76 Test #493: governance.workspace_envelope_oracle .......   Passed    0.32 sec
+      Start 494: governance.workspace_access
+20/76 Test #494: governance.workspace_access ................   Passed    0.38 sec
+      Start 495: governance.workspace_access_negative
+21/76 Test #495: governance.workspace_access_negative .......   Passed    0.14 sec
+      Start 496: governance.workspace_access_negative_sql
+22/76 Test #496: governance.workspace_access_negative_sql ...   Passed    0.17 sec
+      Start 497: governance.evaluation_protocol
+23/76 Test #497: governance.evaluation_protocol .............   Passed    0.32 sec
+      Start 498: governance.evaluation_protocol_negative
+24/76 Test #487: ux.task_analysis_negative ..................   Passed    3.46 sec
+      Start 499: governance.provider_privacy
+25/76 Test #499: governance.provider_privacy ................   Passed    0.19 sec
+      Start 500: governance.provider_privacy_negative
+26/76 Test #477: governance.threat_model ....................   Passed    6.24 sec
+      Start 501: governance.final_reconcile_negative
+27/76 Test #470: governance.active_scope ....................   Passed    7.66 sec
+      Start 502: governance.final_reconcile
+28/76 Test #489: governance.research_backlog_negative .......   Passed    5.28 sec
+      Start 503: research.round3_mg304
+29/76 Test #503: research.round3_mg304 ......................   Passed    0.20 sec
+      Start 504: research.round3_mg305
+30/76 Test #504: research.round3_mg305 ......................   Passed    0.25 sec
+      Start 505: research.round3_mg306
+31/76 Test #505: research.round3_mg306 ......................   Passed    0.40 sec
+      Start 506: research.round3_mg307
+32/76 Test #506: research.round3_mg307 ......................   Passed    0.22 sec
+      Start 507: research.round3_mg308
+33/76 Test #507: research.round3_mg308 ......................   Passed    0.19 sec
+      Start 508: research.round3_negative
+34/76 Test #485: governance.research_register ...............   Passed    8.89 sec
+      Start 509: docs.check
+35/76 Test #472: governance.architecture_negative ...........   Passed   11.04 sec
+      Start 510: docs.check_negative
+36/76 Test #502: governance.final_reconcile .................   Passed    4.49 sec
+      Start 517: ux.capability_map
+37/76 Test #484: governance.round3_migration_negative .......   Passed   10.60 sec
+      Start 518: ux.capability_map_negative
+38/76 Test #500: governance.provider_privacy_negative .......   Passed    6.57 sec
+      Start 519: ux.glossary
+39/76 Test #517: ux.capability_map ..........................***Failed  Required regular expression not found. Regex=[capability map: [0-9]+ mapped, [0-9]+ extracted, 0 orphans, 0 stale, 0 defects
+]  0.49 sec
+ERROR orphan briefConstraints: control in brief_panel.cpp has no capability row
+ERROR orphan briefGenre: control in brief_panel.cpp has no capability row
+ERROR orphan briefInstruments: control in brief_panel.cpp has no capability row
+ERROR orphan briefIssues: control in brief_panel.cpp has no capability row
+ERROR orphan briefMeterDenominator: control in brief_panel.cpp has no capability row
+ERROR orphan briefMeterNumerator: control in brief_panel.cpp has no capability row
+ERROR orphan briefMood: control in brief_panel.cpp has no capability row
+ERROR orphan briefPanel: control in brief_panel.cpp has no capability row
+ERROR orphan briefPlan: control in brief_panel.cpp has no capability row
+ERROR orphan briefPrompt: control in brief_panel.cpp has no capability row
+ERROR orphan briefSeconds: control in brief_panel.cpp has no capability row
+ERROR orphan briefStatus: control in brief_panel.cpp has no capability row
+ERROR orphan briefTempo: control in brief_panel.cpp has no capability row
+MG-302 cross-check: 87 inventory names checked from inventory.json
+capability map: 606 mapped, 606 extracted, 13 orphans, 0 stale, 13 defects
+
+      Start 520: ux.glossary_negative
+40/76 Test #519: ux.glossary ................................   Passed    0.56 sec
+      Start 521: ux.wireframes
+41/76 Test #498: governance.evaluation_protocol_negative ....   Passed    7.65 sec
+      Start 522: ux.wireframes_negative
+42/76 Test #521: ux.wireframes ..............................   Passed    0.35 sec
+      Start 525: ux.trust_language
+43/76 Test #525: ux.trust_language ..........................   Passed    0.20 sec
+      Start 526: ux.trust_language_negative
+44/76 Test #478: governance.protocol_negative ...............   Passed   13.48 sec
+      Start 527: ux.usability_baseline_negative
+45/76 Test #476: governance.threat_model_negative ...........   Passed   14.08 sec
+      Start 528: research.review_gate
+46/76 Test #528: research.review_gate .......................   Passed    0.18 sec
+      Start 529: research.review_gate_negative
+47/76 Test #527: ux.usability_baseline_negative .............   Passed    0.85 sec
+      Start 661: governance.quality_gate
+48/76 Test #529: research.review_gate_negative ..............   Passed    0.60 sec
+      Start 662: governance.quality_gate_negative
+49/76 Test #510: docs.check_negative ........................   Passed    4.98 sec
+      Start 663: governance.offline_probe_selftest
+50/76 Test #663: governance.offline_probe_selftest ..........   Passed    1.50 sec
+      Start 664: governance.offline_probe_negative
+51/76 Test #520: ux.glossary_negative .......................   Passed    5.06 sec
+      Start 665: governance.evidence_map_negative
+52/76 Test #526: ux.trust_language_negative .................   Passed    4.30 sec
+      Start 666: governance.evidence_map
+53/76 Test #666: governance.evidence_map ....................   Passed    0.37 sec
+      Start 707: core.workspace_plan_bridge_standalone
+54/76 Test #707: core.workspace_plan_bridge_standalone ......   Passed    0.13 sec
+      Start 737: core.workspace_checkpoint_standalone
+55/76 Test #737: core.workspace_checkpoint_standalone .......   Passed    0.06 sec
+      Start 753: core.shell_simple
+56/76 Test #753: core.shell_simple ..........................   Passed    0.06 sec
+57/76 Test #522: ux.wireframes_negative .....................   Passed    5.59 sec
+58/76 Test #665: governance.evidence_map_negative ...........   Passed    2.50 sec
+59/76 Test #664: governance.offline_probe_negative ..........   Passed    4.91 sec
+60/76 Test #466: governance.distribution ....................   Passed   22.75 sec
+61/76 Test #465: governance.sbom ............................   Passed   23.16 sec
+62/76 Test #473: governance.architecture ....................   Passed   23.72 sec
+63/76 Test #509: docs.check .................................   Passed   14.83 sec
+64/76 Test #483: governance.round3_migration ................   Passed   24.93 sec
+65/76 Test #518: ux.capability_map_negative .................***Failed   17.69 sec
+...F.....F..........
+======================================================================
+FAIL: test_baseline_passes (__main__.CapabilityMapTests.test_baseline_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\tests\scripts\test_ux_capability_check.py", line 54, in test_baseline_passes
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan briefConstraints: control in brief_panel.cpp has no capability row
+ERROR orphan briefGenre: control in brief_panel.cpp has no capability row
+ERROR orphan briefInstruments: control in brief_panel.cpp has no capability row
+ERROR orphan briefIssues: control in brief_panel.cpp has no capability row
+ERROR orphan briefMeterDenominator: control in brief_panel.cpp has no capability row
+ERROR orphan briefMeterNumerator: control in brief_panel.cpp has no capability row
+ERROR orphan briefMood: control in brief_panel.cpp has no capability row
+ERROR orphan briefPanel: control in brief_panel.cpp has no capability row
+ERROR orphan briefPlan: control in brief_panel.cpp has no capability row
+ERROR orphan briefPrompt: control in brief_panel.cpp has no capability row
+ERROR orphan briefSeconds: control in brief_panel.cpp has no capability row
+ERROR orphan briefStatus: control in brief_panel.cpp has no capability row
+ERROR orphan briefTempo: control in brief_panel.cpp has no capability row
+MG-302 cross-check: skipped (no inventory JSON under docs/round3/ux/)
+capability map: 606 mapped, 606 extracted, 13 orphans, 0 stale, 13 defects
+
+
+======================================================================
+FAIL: test_inventory_present_and_mapped (__main__.CapabilityMapTests.test_inventory_present_and_mapped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-a7f26377967751399\tests\scripts\test_ux_capability_check.py", line 150, in test_inventory_present_and_mapped
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ERROR orphan briefConstraints: control in brief_panel.cpp has no capability row
+ERROR orphan briefGenre: control in brief_panel.cpp has no capability row
+ERROR orphan briefInstruments: control in brief_panel.cpp has no capability row
+ERROR orphan briefIssues: control in brief_panel.cpp has no capability row
+ERROR orphan briefMeterDenominator: control in brief_panel.cpp has no capability row
+ERROR orphan briefMeterNumerator: control in brief_panel.cpp has no capability row
+ERROR orphan briefMood: control in brief_panel.cpp has no capability row
+ERROR orphan briefPanel: control in brief_panel.cpp has no capability row
+ERROR orphan briefPlan: control in brief_panel.cpp has no capability row
+ERROR orphan briefPrompt: control in brief_panel.cpp has no capability row
+ERROR orphan briefSeconds: control in brief_panel.cpp has no capability row
+ERROR orphan briefStatus: control in brief_panel.cpp has no capability row
+ERROR orphan briefTempo: control in brief_panel.cpp has no capability row
+MG-302 cross-check: 2 inventory names checked from baseline-inventory.json
+capability map: 606 mapped, 606 extracted, 13 orphans, 0 stale, 13 defects
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 17.410s
+
+FAILED (failures=2)
+
+66/76 Test #508: research.round3_negative ...................   Passed   25.28 sec
+67/76 Test #467: governance.baseline_negative ...............   Passed   55.86 sec
+68/76 Test #661: governance.quality_gate ....................   Passed   52.91 sec
+69/76 Test #501: governance.final_reconcile_negative ........   Passed   86.83 sec
+70/76 Test #480: governance.round2_audit ....................   Passed  120.14 sec
+71/76 Test #662: governance.quality_gate_negative ...........   Passed  185.06 sec
+      Start 426: test_simple_mode
+72/76 Test #426: test_simple_mode ...........................   Passed    2.21 sec
+      Start 457: ux.inventory_drift
+73/76 Test #457: ux.inventory_drift .........................   Passed    4.44 sec
+      Start 458: ux.usability_baseline
+74/76 Test #458: ux.usability_baseline ......................   Passed   22.44 sec
+      Start 459: ux.studio2_first_song
+75/76 Test #459: ux.studio2_first_song ......................   Passed    3.09 sec
+      Start 464: governance.ledger_validator
+76/76 Test #464: governance.ledger_validator ................   Passed    7.25 sec
+
+97% tests passed, 2 tests failed out of 76
+
+Total Test time (real) = 240.42 sec
+
+The following tests FAILED:
+	517 - ux.capability_map (Failed)
+	518 - ux.capability_map_negative (Failed)
+Errors while running CTest

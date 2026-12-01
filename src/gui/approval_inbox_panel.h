@@ -1,0 +1,61 @@
+#pragma once
+// MG-454 approval inbox panel: every plan, candidate and milestone waiting for the person, sorted by stage and musical
+// scope, each row described in words (stage, kind, region, role, source, stale state) so nothing depends on colour.
+// Approve (Alt+A), Reject (Alt+R) and Compare (Alt+C) act on the selected row; decisions are the durable mode decisions
+// of the workspace (person only) and the list is re-read after each one. Compare shows the selected candidate against
+// its base, or against a second candidate of the same task chosen with "Compare with". Not docked yet.
+#include <QString>
+#include <QStringList>
+#include <QWidget>
+
+#include <memory>
+#include <vector>
+
+#include "midigenesis/orchestration/approval_inbox.h"
+
+class QLabel;
+class QLineEdit;
+class QPlainTextEdit;
+class QPushButton;
+class QTreeWidget;
+class QComboBox;
+
+namespace mg::gui {
+
+class ApprovalInboxPanel : public QWidget {
+    Q_OBJECT
+public:
+    ApprovalInboxPanel(ws::WorkspaceService& song, orch::SessionService& sessions, QWidget* parent = nullptr);
+
+    void refresh();
+    int itemCount() const;
+    QStringList rowTexts() const;   // spoken text of every row, in order
+    bool selectRow(int row);
+    bool approveSelected();
+    bool rejectSelected();
+    bool compareSelected();
+    QString compareText() const;
+    QString statusText() const;
+    const std::vector<orch::InboxItem>& items() const { return items_; }
+
+private:
+    const orch::InboxItem* selected() const;
+    bool decide(orch::DecisionChoice choice);
+    void updateButtons();
+
+    ws::WorkspaceService* song_;
+    orch::SessionService* sessions_;
+    std::unique_ptr<orch::ApprovalInboxActions> actions_;
+    std::vector<orch::InboxItem> items_;
+    QTreeWidget* list_ = nullptr;
+    QLineEdit* rationale_ = nullptr;
+    QComboBox* compareWith_ = nullptr;
+    QPushButton* approve_ = nullptr;
+    QPushButton* reject_ = nullptr;
+    QPushButton* compare_ = nullptr;
+    QPushButton* refresh_ = nullptr;
+    QPlainTextEdit* compareText_ = nullptr;
+    QLabel* status_ = nullptr;
+};
+
+}  // namespace mg::gui

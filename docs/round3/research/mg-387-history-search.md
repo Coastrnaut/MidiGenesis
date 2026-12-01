@@ -1,13 +1,13 @@
 # MG-387 History search: research notes
 
-Round 3 research note (one file per feature). Source S800 is registered in docs/research/sources.json and
+Round 3 research note (one file per feature). Source S870 is registered in docs/research/sources.json and
 docs/research/source-register.md; it was read live on 2026-12-01 as a read-only page fetch. Claims are paraphrased.
 Nothing was downloaded or committed. MG-377 (S650, S652) and MG-383 sources cover the graph and the identity diff that
 history search builds on.
 
 | ID | Source | Exact section | Paraphrase | Design hypothesis | Alternatives | Test |
 |---|---|---|---|---|---|---|
-| S800 | Git, git-log | Commit Limiting; Commit Ordering; History Simplification | Limiting options narrow the listing when combined; the listing is newest first; a commit is shown for a path when it changed that path against its parent; --first-parent follows first parents only. | Filters combine by AND, order is the unique version sequence newest first, and instrument/section touch facts come from the change against the first parent. | OR across filter kinds; ordering by time (ties); touch facts against every merge parent. | `core.workspace_history_search_standalone` checkPlanted, checkSeeded |
+| S870 | Git, git-log | Commit Limiting; Commit Ordering; History Simplification | Limiting options narrow the listing when combined; the listing is newest first; a commit is shown for a path when it changed that path against its parent; --first-parent follows first parents only. | Filters combine by AND, order is the unique version sequence newest first, and instrument/section touch facts come from the change against the first parent. | OR across filter kinds; ordering by time (ties); touch facts against every merge parent. | `core.workspace_history_search_standalone` checkPlanted, checkSeeded |
 
 ## Design summary
 

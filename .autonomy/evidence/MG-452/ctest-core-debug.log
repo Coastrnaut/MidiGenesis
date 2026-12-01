@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa5f99a4c8f0de530/build/windows-msvc-core
+    Start  46: core.session_gate_standalone
+    Start 105: core.collaborative_mode
+    Start 109: core.guided_mode
+    Start 379: core.plan_editing
+1/4 Test #379: core.plan_editing ................   Passed    0.11 sec
+2/4 Test #109: core.guided_mode .................   Passed    0.31 sec
+3/4 Test #105: core.collaborative_mode ..........   Passed    1.62 sec
+4/4 Test  #46: core.session_gate_standalone .....   Passed    2.19 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   2.25 sec
