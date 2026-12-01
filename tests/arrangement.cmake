@@ -41,3 +41,44 @@ target_link_libraries(energy_curve_check PRIVATE mg_core)
 mg_apply_flags(energy_curve_check)
 add_test(NAME core.energy_curve COMMAND energy_curve_check)
 set_tests_properties(core.energy_curve PROPERTIES PASS_REGULAR_EXPRESSION "energy_curve_check: OK" TIMEOUT 300)
+
+# MG-442: arrangement templates - catalog browse/filter, adaptation per-bar oracle, every catalog template validates,
+# refusals store nothing, workspace alternative branch with main unchanged, legacy file never overwrites, 100k timing.
+add_executable(arrangement_templates_check core_standalone/arrangement_templates_check.cpp)
+target_link_libraries(arrangement_templates_check PRIVATE mg_core)
+mg_apply_flags(arrangement_templates_check)
+add_test(NAME core.arrangement_templates COMMAND arrangement_templates_check)
+set_tests_properties(core.arrangement_templates PROPERTIES PASS_REGULAR_EXPRESSION "arrangement_templates_check: OK" TIMEOUT 300)
+
+# MG-443: region locks - model and limits, exact-bound matrix (notes by sounding interval, controls by tick, chords),
+# kinds and track scoping, exemption, malformed fail-closed, unchanged summaries without locks, workspace: agents refused
+# inside / accepted outside, agents cannot change locks, person lock changes, reopen and restore, .mgproj round-trip.
+add_executable(region_locks_check core_standalone/region_locks_check.cpp)
+target_link_libraries(region_locks_check PRIVATE mg_core)
+mg_apply_flags(region_locks_check)
+add_test(NAME core.region_locks COMMAND region_locks_check)
+set_tests_properties(core.region_locks PROPERTIES PASS_REGULAR_EXPRESSION "region_locks_check: OK" TIMEOUT 300)
+
+# MG-444: agent overlay - per-cell counts and items from real stored candidates and a session record, ids resolve,
+# task coverage by role, stale/missing/unreadable states, no percentages, reading writes nothing.
+add_executable(agent_overlay_check core_standalone/agent_overlay_check.cpp)
+target_link_libraries(agent_overlay_check PRIVATE mg_core)
+mg_apply_flags(agent_overlay_check)
+add_test(NAME core.agent_overlay COMMAND agent_overlay_check)
+set_tests_properties(core.agent_overlay PROPERTIES PASS_REGULAR_EXPRESSION "agent_overlay_check: OK" TIMEOUT 300)
+
+# MG-445: timeline comparison - hand-computed differences (sections, notes by stable id, tracks, chords, key, tempo,
+# metre), identical versions, different lengths, workspace versions read by branch and by id without writing.
+add_executable(timeline_compare_check core_standalone/timeline_compare_check.cpp)
+target_link_libraries(timeline_compare_check PRIVATE mg_core)
+mg_apply_flags(timeline_compare_check)
+add_test(NAME core.timeline_compare COMMAND timeline_compare_check)
+set_tests_properties(core.timeline_compare PROPERTIES PASS_REGULAR_EXPRESSION "timeline_compare_check: OK" TIMEOUT 300)
+
+# MG-446: arrangement phase integration gate - large fixture (160 bars, 20 tracks, 100,000 notes): plan, rearrange,
+# restart, export (exact duration, conductor track), constraints, branch provenance, locks and read models after restart.
+add_executable(arrangement_integration_check core_standalone/arrangement_integration_check.cpp)
+target_link_libraries(arrangement_integration_check PRIVATE mg_core)
+mg_apply_flags(arrangement_integration_check)
+add_test(NAME core.arrangement_integration COMMAND arrangement_integration_check)
+set_tests_properties(core.arrangement_integration PROPERTIES PASS_REGULAR_EXPRESSION "arrangement_integration_check: OK" TIMEOUT 600)

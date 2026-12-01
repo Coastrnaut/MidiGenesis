@@ -1,0 +1,77 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3139ac6dc0c37cfe/build/windows-msvc-core
+      Start  28: core.workspace_writer_standalone
+ 1/36 Test  #28: core.workspace_writer_standalone .............   Passed    4.42 sec
+      Start 314: core.arrangement_templates
+      Start  33: core.workspace_read_model_standalone
+      Start 306: core.workspace_workbench_bridge_standalone
+      Start  23: core.workspace_identity_standalone
+      Start  24: core.workspace_schema_standalone
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start  27: core.workspace_service_standalone
+      Start 309: core.section_edit
+      Start 304: core.workspace_document_bridge_standalone
+      Start 305: core.workspace_plan_bridge_standalone
+      Start 308: core.mcp_song_workspace_standalone
+      Start 307: core.workspace_session_record_standalone
+      Start 313: core.energy_curve
+      Start   4: core.mcp_standalone
+      Start   5: mcp.export_musicxml_xsd
+ 2/36 Test  #25: core.workspace_envelope_standalone ...........   Passed    0.50 sec
+ 3/36 Test  #27: core.workspace_service_standalone ............   Passed    0.39 sec
+ 4/36 Test  #26: core.workspace_blob_standalone ...............   Passed    0.44 sec
+ 5/36 Test  #24: core.workspace_schema_standalone .............   Passed    0.55 sec
+ 6/36 Test #307: core.workspace_session_record_standalone .....   Passed    0.14 sec
+      Start   6: mcp.stdio_bad_grant
+      Start   7: mcp.stdio_resources
+      Start   8: mcp.stdio_grant_project_mutate
+      Start   9: mcp.stdio_legacy
+      Start  10: mcp.stdio_modern
+ 7/36 Test #313: core.energy_curve ............................   Passed    0.12 sec
+      Start  11: mcp.stdio_noise
+ 8/36 Test   #8: mcp.stdio_grant_project_mutate ...............   Passed    0.07 sec
+ 9/36 Test   #6: mcp.stdio_bad_grant ..........................   Passed    0.08 sec
+      Start  12: mcp.stdio_interactive
+      Start  13: mcp.end_to_end
+10/36 Test #308: core.mcp_song_workspace_standalone ...........   Passed    0.31 sec
+      Start  14: mcp.stdio_purity_negative
+11/36 Test #304: core.workspace_document_bridge_standalone ....   Passed    0.44 sec
+      Start  15: mcp.stdio_bad_root
+12/36 Test #305: core.workspace_plan_bridge_standalone ........   Passed    0.40 sec
+      Start  16: mcp.stdio_usage
+13/36 Test  #15: mcp.stdio_bad_root ...........................   Passed    0.05 sec
+      Start  17: mcp.print_config
+14/36 Test  #16: mcp.stdio_usage ..............................   Passed    0.06 sec
+      Start  18: mcp.print_config_refused
+15/36 Test  #14: mcp.stdio_purity_negative ....................   Passed    0.12 sec
+      Start  19: mcp.print_config_bad_host
+16/36 Test #309: core.section_edit ............................   Passed    0.65 sec
+      Start  20: mcp.tool_catalog_current
+17/36 Test   #7: mcp.stdio_resources ..........................   Passed    0.30 sec
+      Start  21: core.orchestration_standalone
+18/36 Test  #19: mcp.print_config_bad_host ....................   Passed    0.12 sec
+      Start 310: core.track_ops
+19/36 Test  #10: mcp.stdio_modern .............................   Passed    0.40 sec
+20/36 Test   #9: mcp.stdio_legacy .............................   Passed    0.41 sec
+      Start 311: core.harmony_lane
+      Start 315: core.region_locks
+21/36 Test  #11: mcp.stdio_noise ..............................   Passed    0.51 sec
+22/36 Test  #18: mcp.print_config_refused .....................   Passed    0.32 sec
+23/36 Test #310: core.track_ops ...............................   Passed    0.15 sec
+24/36 Test  #17: mcp.print_config .............................   Passed    0.34 sec
+25/36 Test  #12: mcp.stdio_interactive ........................   Passed    0.46 sec
+26/36 Test  #20: mcp.tool_catalog_current .....................   Passed    0.37 sec
+27/36 Test #311: core.harmony_lane ............................   Passed    0.24 sec
+28/36 Test  #33: core.workspace_read_model_standalone .........   Passed    1.38 sec
+29/36 Test #315: core.region_locks ............................   Passed    0.22 sec
+30/36 Test  #13: mcp.end_to_end ...............................   Passed    0.86 sec
+31/36 Test  #23: core.workspace_identity_standalone ...........   Passed    1.64 sec
+32/36 Test   #5: mcp.export_musicxml_xsd ......................   Passed    1.81 sec
+33/36 Test #306: core.workspace_workbench_bridge_standalone ...   Passed    2.45 sec
+34/36 Test #314: core.arrangement_templates ...................   Passed    3.11 sec
+35/36 Test  #21: core.orchestration_standalone ................   Passed   15.88 sec
+36/36 Test   #4: core.mcp_standalone ..........................   Passed   22.90 sec
+
+100% tests passed out of 36
+
+Total Test time (real) =  28.16 sec

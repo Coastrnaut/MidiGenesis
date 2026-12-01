@@ -1,0 +1,8 @@
+﻿timeline_compare_check.exe : CHECK failed: r.tracks.size() == 4 
+(C:\GIT\MidiGenesis\.claude\worktrees\agent-a3139ac6dc0c37cfe\tests\core_standalone\timeline_compare_check.cpp:83)
+At line:1 char:646
++ ...  -First 10; & build/windows-msvc/Release/timeline_compare_check.exe * ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CHECK failed: r...e_check.cpp:83):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -1,0 +1,8 @@
+﻿agent_overlay_check.exe : CHECK failed: o.items.size() == 6 
+(C:\GIT\MidiGenesis\.claude\worktrees\agent-a3139ac6dc0c37cfe\tests\core_standalone\agent_overlay_check.cpp:139)
+At line:1 char:643
++ ...  -First 10; & build/windows-msvc/Release/agent_overlay_check.exe *> . ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CHECK failed: o..._check.cpp:139):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

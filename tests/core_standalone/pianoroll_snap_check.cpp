@@ -203,7 +203,8 @@ int snappedDrag() {
     g.setSnap(s, &f.c.timeMap);
     const NoteItem* n1 = scene.findNote(f.n1);
     CHECK(n1);
-    const std::int64_t px = vp.xOfTick(n1->start) + 2, py = vp.yOfPitch(60) + 2;
+    // + 6: inside the body (MG-421 made the first 4 px of a note its start handle).
+    const std::int64_t px = vp.xOfTick(n1->start) + 6, py = vp.yOfPitch(60) + 2;
     CHECK(g.press(scene, order, vp, px, py).kind != GestureResult::Kind::Refused);
     // Many intermediate moves, then release: the result depends only on the final displacement.
     Lcg rng{7};

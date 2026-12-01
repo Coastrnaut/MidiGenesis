@@ -1,0 +1,43 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-af14609098ad1970f/build/windows-msvc-core
+      Start 290: core.pianoroll_multiedit
+      Start 287: core.pianoroll_multitrack
+      Start 296: core.pianoroll_selection
+      Start 288: core.pianoroll_ghosts
+      Start 282: core.pianoroll_scene
+      Start 298: core.pianoroll_move
+      Start 299: core.pianoroll_clipboard
+      Start 283: core.pianoroll_viewport
+      Start 294: core.pianoroll_snap
+      Start 284: core.pianoroll_layers
+      Start 286: core.pianoroll_palette_oracle
+      Start 289: core.pianoroll_focus
+      Start 285: core.pianoroll_palette
+      Start 292: core.pianoroll_keyboard
+      Start 291: core.pianoroll_overlap
+      Start 293: core.pianoroll_keyboard_oracle
+ 1/19 Test #285: core.pianoroll_palette ...........   Passed    0.11 sec
+      Start 297: core.pianoroll_create
+ 2/19 Test #293: core.pianoroll_keyboard_oracle ...   Passed    0.08 sec
+      Start 295: core.pianoroll_navigation
+ 3/19 Test #286: core.pianoroll_palette_oracle ....   Passed    0.30 sec
+      Start 300: core.pianoroll_velocity
+ 4/19 Test #292: core.pianoroll_keyboard ..........   Passed    0.24 sec
+ 5/19 Test #291: core.pianoroll_overlap ...........   Passed    0.19 sec
+ 6/19 Test #297: core.pianoroll_create ............   Passed    0.15 sec
+ 7/19 Test #284: core.pianoroll_layers ............   Passed    0.37 sec
+ 8/19 Test #295: core.pianoroll_navigation ........   Passed    0.07 sec
+ 9/19 Test #289: core.pianoroll_focus .............   Passed    0.33 sec
+10/19 Test #294: core.pianoroll_snap ..............   Passed    0.53 sec
+11/19 Test #283: core.pianoroll_viewport ..........   Passed    0.70 sec
+12/19 Test #288: core.pianoroll_ghosts ............   Passed    1.27 sec
+13/19 Test #298: core.pianoroll_move ..............   Passed    1.23 sec
+14/19 Test #282: core.pianoroll_scene .............   Passed    1.30 sec
+15/19 Test #299: core.pianoroll_clipboard .........   Passed    1.43 sec
+16/19 Test #296: core.pianoroll_selection .........   Passed    1.72 sec
+17/19 Test #300: core.pianoroll_velocity ..........   Passed    1.30 sec
+18/19 Test #287: core.pianoroll_multitrack ........   Passed    2.21 sec
+19/19 Test #290: core.pianoroll_multiedit .........   Passed    2.66 sec
+
+100% tests passed out of 19
+
+Total Test time (real) =   2.71 sec

@@ -47,14 +47,22 @@ struct DrawPreview {
     int pitch = 60, velocity = 100;
 };
 
+// MG-421: the axis a constrained move is limited to (None = free move or not a move).
+enum class Axis : std::uint8_t { None, Time, Pitch };
+
 struct DragPreview {
     bool active = false;
-    EditKind kind = EditKind::Move;
-    Tick deltaTick = 0;
+    EditKind kind = EditKind::Move;  // Move, Resize (end handle) or ResizeStart (start handle, MG-421)
+    Tick deltaTick = 0;              // Move, ResizeStart
     int deltaPitch = 0;
     Tick deltaDuration = 0;
+    Axis axis = Axis::None;
     std::vector<StableId> notes;  // ascending
 };
+
+// MG-421 status / accessible text of a drag preview: "Move 3 notes: +480 ticks, -2 semitones[, time only|, pitch
+// only]", "Resize end of 1 note: +120 ticks", "Resize start of 2 notes: -240 ticks"; empty when inactive.
+std::string describePreview(const DragPreview& p);
 
 class RollGesture {
 public:
@@ -72,7 +80,19 @@ public:
                         bool additive = false);
     void move(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y);  // preview only
     GestureResult release(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y);
-    void cancel();  // abandons a press or drag; no edit
+    // Abandons a press, drag, lasso or drawing; never an edit. MG-421: a cancelled note press or drag restores the
+    // selection from before the press; returns true when that changed the selection.
+    bool cancel();
+    // MG-421: Shift held during a move drag limits it to the axis with the larger pixel displacement since the press
+    // (ties: time), re-evaluated on every move; releasing restores the free move. No effect on resizes.
+    void setConstrain(bool held) { constrain_ = held; }
+    bool constrained() const { return constrain_; }
+    // MG-421 keyboard edge resizing: moves the selection's start or end edge by `steps` grid positions of the anchor
+    // (earliest start, ties lowest ID; one beat per step without snapping), clamped to the song range. One Resize /
+    // ResizeStart edit, None when nothing changes, Refused (pianoroll.edit_nonpositive_length) when a selected note
+    // would become shorter than one tick, pianoroll.empty_selection without a selection.
+    enum class Edge : std::uint8_t { Start, End };
+    GestureResult resizeEdge(const Scene& scene, Edge edge, int steps);
     GestureResult deleteSelection();
     // MG-414 keyboard paths: each call yields at most one edit (clamped like drags); None when it would change nothing.
     GestureResult selectAll(const Scene& scene);                // every unlocked note of the scope's tracks
@@ -139,6 +159,9 @@ private:
     State state_ = State::Idle;
     EditScope scope_;
     std::vector<NoteTarget> selection_;
+    std::vector<NoteTarget> preSelection_;  // MG-421: selection before the current note press (restored on cancel)
+    bool constrain_ = false;
+    void reset();  // ends any gesture state without restoring the selection (completed gestures)
     DragPreview preview_;
     EditKind pressKind_ = EditKind::Move;
     bool additive_ = false;
