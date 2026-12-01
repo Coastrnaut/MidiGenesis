@@ -3688,6 +3688,17 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-378: every version records who is responsible (author type person/agent/system and role), the operation that produced it, what it was derived from (base revision and hash) and its result hash; a provider profile and model are recorded only as the software agent an agent role acted through, never as the author, and never with credentials or transcripts.
 - Informs: MG-378
 
+**S654** Free Software Foundation (living document). *GNU Emacs Manual, section Undo*. gnu.org (GNU Emacs Manual). No DOI; <https://www.gnu.org/software/emacs/manual/html_node/emacs/Undo.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-379 research); the Undo node only.).
+
+- Claim (Undo node: undo, undo-only, undo-redo, undo-limit / undo-strong-limit / undo-outer-limit): Emacs records undo as changes in the buffer's history: undo commands themselves become undoable once another command breaks the sequence, undo-only continues undoing without redoing, undo-redo undoes previous undos, and the record is bounded by byte limits.
+- Limitations / opposing findings: A text editor's in-memory undo of one buffer, not a persistent multi-user song history; its limits discard old records, which the workspace history never does.
+- Provenance / licence: GNU Emacs Manual (GNU FDL) paraphrased; nothing copied.
+- Design hypothesis: Append-only undo keeps every state recoverable while explicit undo/redo stacks preserve the expected redo behaviour.
+- Alternatives: Emacs-style undo of undos without a redo stack (rejected: unfamiliar to musicians used to DAW undo/redo); moving the branch head back (rejected: rewrites history).
+- Test: core.workspace_persistent_undo_standalone; test_workspace_versions undoAfterReopen
+- Decision: MG-379: undo and redo append versions (undo is itself history), while the familiar linear undo/redo semantics are kept as explicit stacks whose state is derived from durable per-version records, so they survive a restart; a new change clears redo as in common editors.
+- Informs: MG-379
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3961,6 +3972,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-444 | S622, S310 |
 | MG-445 | S623, S510 |
 | MG-446 | S624, S085 |
+| MG-379 | S654 |
 
 ## Excluded candidates (not counted)
 

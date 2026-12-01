@@ -8601,6 +8601,30 @@
       "informs": [
         "MG-378"
       ]
+    },
+    {
+      "id": "S654",
+      "category": "daw-practice",
+      "title": "GNU Emacs Manual, section Undo",
+      "authors": "Free Software Foundation",
+      "year": "living document",
+      "venue": "gnu.org (GNU Emacs Manual)",
+      "doi": "none",
+      "url": "https://www.gnu.org/software/emacs/manual/html_node/emacs/Undo.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-379 research); the Undo node only.",
+      "claim": "Emacs records undo as changes in the buffer's history: undo commands themselves become undoable once another command breaks the sequence, undo-only continues undoing without redoing, undo-redo undoes previous undos, and the record is bounded by byte limits.",
+      "locator": "Undo node: undo, undo-only, undo-redo, undo-limit / undo-strong-limit / undo-outer-limit",
+      "limitations": "A text editor's in-memory undo of one buffer, not a persistent multi-user song history; its limits discard old records, which the workspace history never does.",
+      "provenance_license": "GNU Emacs Manual (GNU FDL) paraphrased; nothing copied.",
+      "decision": "MG-379: undo and redo append versions (undo is itself history), while the familiar linear undo/redo semantics are kept as explicit stacks whose state is derived from durable per-version records, so they survive a restart; a new change clears redo as in common editors.",
+      "design_hypothesis": "Append-only undo keeps every state recoverable while explicit undo/redo stacks preserve the expected redo behaviour.",
+      "alternatives": "Emacs-style undo of undos without a redo stack (rejected: unfamiliar to musicians used to DAW undo/redo); moving the branch head back (rejected: rewrites history).",
+      "test": "core.workspace_persistent_undo_standalone; test_workspace_versions undoAfterReopen",
+      "informs": [
+        "MG-379"
+      ]
     }
   ],
   "feature_map": {
@@ -10442,6 +10466,11 @@
     "MG-378": {
       "sources": [
         "S653"
+      ]
+    },
+    "MG-379": {
+      "sources": [
+        "S654"
       ]
     }
   },

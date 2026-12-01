@@ -125,13 +125,13 @@ int checkCommitStaleAndHistory() {
     auto rd = store.read();
     auto ev = rd.value()->events(20).value();
     CHECK(!ev.empty() && ev[0].kind == "revision.committed" && ev[0].payload.find("\"kind\":\"undo\"") != std::string::npos);
-    // FR-018: payloads carry only ids, kinds, sequences, hashes and caller labels (MG-378 added the attribution keys:
+    // FR-018: payloads carry only ids, kinds, sequences, hashes and caller labels (MG-378 added the attribution keys and MG-379 the undo/redo history:
     // author type, role, base revision and hash, result hash, merge parents, restored target and provider labels).
     auto payload = mg::Json::parse(ev[0].payload);
     CHECK(payload.ok() && payload->isObject());
     std::vector<std::string> keys;
     for (const auto& [k, v] : payload->asObject()) keys.push_back(k);
-    CHECK((keys == std::vector<std::string>{"actor", "author_type", "base_hash", "base_revision", "branch", "kind", "merge_parents", "meta",
+    CHECK((keys == std::vector<std::string>{"actor", "author_type", "base_hash", "base_revision", "branch", "history", "kind", "merge_parents", "meta",
                                             "provider", "result_hash", "revision", "role", "sequence", "target"}));
     CHECK(payload.value()["provider"].isNull() && payload.value()["target"].isString());
     CHECK(payload.value()["actor"].asString() == "user");

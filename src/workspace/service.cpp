@@ -107,6 +107,83 @@ std::string_view actorKindName(ActorKind k) {
     return "user";
 }
 
+// ---------------- MG-379 durable undo/redo stacks ----------------
+// Each version's commit record carries "history": the undo and redo stack tops after it (references to the versions
+// that pushed those nodes) and the node it pushed itself ({"value","next","depth"}). Nodes are immutable and shared, so
+// a stack is a persistent linked list and any head's state is read with a constant number of lookups.
+struct UndoNode {
+    RevisionId value;
+    std::optional<RevisionId> next;
+    std::uint64_t depth = 0;
+};
+struct UndoHistory {
+    std::optional<RevisionId> undo, redo;
+    std::optional<UndoNode> push;
+};
+
+std::optional<RevisionId> optRevision(const Json& j) {
+    if (!j.isString()) return std::nullopt;
+    auto r = RevisionId::parse(j.asString());
+    if (!r.ok()) return std::nullopt;
+    return r.value();
+}
+
+// The single commit record of a version, or nothing (the initial version). Several records: ws.service.metadata.
+Result<std::optional<Json>> commitRecord(StoreReader& rd, const RevisionId& id) {
+    using R = Result<std::optional<Json>>;
+    auto events = rd.eventsFor(id.str());
+    if (!events.ok()) return events.error();
+    std::optional<Json> out;
+    for (const auto& e : events.value()) {
+        if (e.kind != "revision.committed") continue;
+        if (out) return R::fail("ws.service.metadata", "several commit records for " + id.str());
+        auto j = Json::parse(e.payload);
+        if (!j.ok() || !j->isObject()) return R::fail("ws.service.metadata", "unreadable commit record for " + id.str());
+        out = std::move(j).take();
+    }
+    return R(std::move(out));
+}
+
+Result<UndoHistory> historyOf(StoreReader& rd, const RevisionId& id) {
+    using R = Result<UndoHistory>;
+    auto rec = commitRecord(rd, id);
+    if (!rec.ok()) return rec.error();
+    UndoHistory h;
+    if (!rec.value() || !(*rec.value())["history"].isObject()) return h;  // initial version or saved before MG-379
+    const Json& hj = (*rec.value())["history"];
+    h.undo = optRevision(hj["undo"]);
+    h.redo = optRevision(hj["redo"]);
+    if (hj["push"].isObject()) {
+        auto v = optRevision(hj["push"]["value"]);
+        const auto depth = hj["push"]["depth"].asInt(0);
+        if (!v || depth < 1) return R::fail("ws.service.metadata", "damaged undo record of " + id.str());
+        h.push = UndoNode{*v, optRevision(hj["push"]["next"]), static_cast<std::uint64_t>(depth)};
+    }
+    return h;
+}
+
+Result<UndoNode> undoNodeOf(StoreReader& rd, const RevisionId& creator) {
+    auto h = historyOf(rd, creator);
+    if (!h.ok()) return h.error();
+    if (!h->push) return Result<UndoNode>::fail("ws.service.metadata", "undo record of " + creator.str() + " is missing");
+    return *h->push;
+}
+
+// The history a branch sees at its head: empty at the fork point (the head was committed on another branch).
+Result<UndoHistory> branchHistory(StoreReader& rd, const BranchRecord& b, const RevisionRecord& head) {
+    if (head.branch != b.id) return UndoHistory{};
+    return historyOf(rd, head.id);
+}
+
+Result<std::uint64_t> depthOf(StoreReader& rd, const std::optional<RevisionId>& ref) {
+    if (!ref) return std::uint64_t{0};
+    auto n = undoNodeOf(rd, *ref);
+    if (!n.ok()) return n.error();
+    return n->depth;
+}
+
+Json refJson(const std::optional<RevisionId>& r) { return r ? Json(r->str()) : Json(); }
+
 bool startsWithKeyPrefix(std::string_view s) {
     return s.size() >= 3 && (s[0] == 's' || s[0] == 'S') && (s[1] == 'k' || s[1] == 'K') && s[2] == '-';
 }
@@ -165,6 +242,10 @@ struct WorkspaceService::Prepared {
     RevisionRecord head;
     EncodedEnvelope encoded;
     bool noop = false;
+    // MG-379: the node this version pushes and the stack tops after it (self = the new version).
+    UndoNode push;
+    std::optional<RevisionId> undoTop, redoTop;
+    bool undoSelf = false, redoSelf = false;
 };
 
 UtcTime WorkspaceService::now() const { return clock_ ? clock_() : utcNow(); }
@@ -356,8 +437,40 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (t.value()->envelopeHash != encoded->envelope.hash)
             return R::fail("ws.service.restore", "the proposed content differs from the restored version");
     }
+    // MG-379: durable undo/redo. Undo and redo must restore exactly the current top of their stack.
+    const bool undoKind = req.kind == ChangeKind::Undo || req.kind == ChangeKind::Redo;
+    auto hist = branchHistory(rd, branch.value(), head.value());
+    // A damaged undo record never blocks ordinary changes: they start fresh stacks; undo/redo are refused.
+    if (!hist.ok() && (undoKind || hist.error().code != "ws.service.metadata")) return hist.error();
+    if (!hist.ok()) hist = UndoHistory{};
     Prepared out{branch.value(), head.value(), std::move(encoded).take(), false};
     out.noop = out.encoded.envelope.hash == out.head.envelopeHash;
+    if (undoKind) {
+        const bool undo = req.kind == ChangeKind::Undo;
+        const auto& top = undo ? hist->undo : hist->redo;
+        if (!top) return R::fail("ws.service.undo", undo ? "nothing to undo on this branch" : "nothing to redo on this branch");
+        auto node = undoNodeOf(rd, *top);
+        if (!node.ok()) return node.error();
+        if (!req.restoreTarget || *req.restoreTarget != node->value)
+            return R::fail("ws.service.undo", std::string(undo ? "undo" : "redo") + " restores " + node->value.str() + " only");
+        const auto& other = undo ? hist->redo : hist->undo;
+        auto d = depthOf(rd, other);
+        if (!d.ok()) return d.error();
+        out.push = UndoNode{head->id, other, d.value() + 1};
+        if (undo) {
+            out.undoTop = node->next;
+            out.redoSelf = true;
+        } else {
+            out.redoTop = node->next;
+            out.undoSelf = true;
+        }
+    } else {
+        auto d = depthOf(rd, hist->undo);
+        if (!d.ok() && d.error().code != "ws.service.metadata") return d.error();
+        if (d.ok()) out.push = UndoNode{head->id, hist->undo, d.value() + 1};
+        else out.push = UndoNode{head->id, std::nullopt, 1};  // damaged stack below: start fresh
+        out.undoSelf = true;
+    }
     return out;
 }
 
@@ -424,6 +537,15 @@ Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, cons
         if (d.proposal)
             if (auto s = w.setProposalStatus(*d.proposal, ProposalStatus::Pending, ProposalStatus::Approved, t); !s.ok()) return s.error();
     }
+    // MG-379 undo/redo stacks after this version.
+    Json historyJson = Json::object();
+    historyJson["undo"] = p->undoSelf ? Json(r.id.str()) : refJson(p->undoTop);
+    historyJson["redo"] = p->redoSelf ? Json(r.id.str()) : refJson(p->redoTop);
+    Json pushJson = Json::object();
+    pushJson["value"] = Json(p->push.value.str());
+    pushJson["next"] = refJson(p->push.next);
+    pushJson["depth"] = Json(p->push.depth);
+    historyJson["push"] = pushJson;
     // MG-378 metadata, recorded with the version in the same transaction.
     Json merged = Json::array();
     for (const auto& m : request.mergeParents) merged.push(Json(m.str()));
@@ -445,7 +567,8 @@ Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, cons
                                                 {"result_hash", Json(r.envelopeHash)},
                                                 {"merge_parents", merged},
                                                 {"target", request.restoreTarget ? Json(request.restoreTarget->str()) : Json()},
-                                                {"provider", provider}});
+                                                {"provider", provider},
+                                                {"history", historyJson}});
     if (decId) {  // only commits that carry a decision name it (existing payloads unchanged)
         Json j = Json::parse(payload).value();
         j["decision"] = decId->str();
@@ -676,6 +799,32 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         m.provider = std::move(pr);
     }
     return m;
+}
+
+Result<UndoState> WorkspaceService::undoState(std::string_view branch) {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto& reader = *rd.value();
+    auto b = findBranch(reader, branch);
+    if (!b.ok()) return b.error();
+    auto head = headOf(reader, b.value());
+    if (!head.ok()) return head.error();
+    auto hist = branchHistory(reader, b.value(), head.value());
+    if (!hist.ok()) return hist.error();
+    UndoState st;
+    if (hist->undo) {
+        auto n = undoNodeOf(reader, *hist->undo);
+        if (!n.ok()) return n.error();
+        st.undoTarget = n->value;
+        st.undoDepth = static_cast<std::size_t>(n->depth);
+    }
+    if (hist->redo) {
+        auto n = undoNodeOf(reader, *hist->redo);
+        if (!n.ok()) return n.error();
+        st.redoTarget = n->value;
+        st.redoDepth = static_cast<std::size_t>(n->depth);
+    }
+    return st;
 }
 
 }  // namespace mg::ws
