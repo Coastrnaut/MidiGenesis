@@ -391,6 +391,12 @@ target_link_libraries(render_cache_core_check PRIVATE mg_core)
 mg_apply_flags(render_cache_core_check)
 add_test(NAME core.render_cache_standalone COMMAND render_cache_core_check)
 set_tests_properties(core.render_cache_standalone PROPERTIES PASS_REGULAR_EXPRESSION "render_cache_check: OK")
+# MG-519: Qt-free streaming check (chunked worker stream equals the whole render), every preset.
+add_executable(streaming_core_check core_standalone/streaming_check.cpp)
+target_link_libraries(streaming_core_check PRIVATE mg_core)
+mg_apply_flags(streaming_core_check)
+add_test(NAME core.streaming_standalone COMMAND streaming_core_check)
+set_tests_properties(core.streaming_standalone PROPERTIES PASS_REGULAR_EXPRESSION "streaming_check: OK")
 
 add_test(NAME cli.version COMMAND midigenesis --version)
 set_tests_properties(cli.version PROPERTIES PASS_REGULAR_EXPRESSION "midigenesis ${PROJECT_VERSION}")

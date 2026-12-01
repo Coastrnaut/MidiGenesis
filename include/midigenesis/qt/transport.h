@@ -45,6 +45,12 @@ public:
     // MG-518: the shared cache of immutable rendered audio (also used by MG-517 meter stems).
     std::shared_ptr<exporter::RenderCache> renderCache() const { return cache_; }
     static std::string cacheScope(transport::TransportOwner owner, const QString& label);
+    // MG-519: oscillator songs longer than the threshold stream from a worker (no whole render on the calling
+    // thread); 0 disables streaming. Default 60 s.
+    void setStreamingThreshold(double seconds) { streamThreshold_ = seconds; }
+    double streamingThreshold() const { return streamThreshold_; }
+    bool isStreaming() const { return player_->source()->streaming(); }
+    exporter::StreamStats streamStats() const;
     const std::vector<transport::TransportEvent>& events() const { return state_.events(); }
     // MG-513: the playhead as bar/beat/tick of the loaded material's tempo and meter map (not the live document).
     MusicalPosition musicalPosition();
@@ -63,6 +69,7 @@ private:
     TimeMap map_{480};  // tempo/meter map of the loaded material (MG-513)
     bool useDevice_;
     int renders_ = 0, loads_ = 0, cacheHits_ = 0;
+    double streamThreshold_ = 60.0;
     std::shared_ptr<exporter::RenderCache> cache_ = std::make_shared<exporter::RenderCache>();
 };
 

@@ -17,6 +17,11 @@ TransportService::TransportService(bool useDevice, QObject* parent) : QObject(pa
     connect(player_, &PreviewPlayer::stateChanged, this, [this](bool) { emit stateChanged(); });
 }
 
+exporter::StreamStats TransportService::streamStats() const {
+    const auto& s = player_->source()->stream();
+    return s ? s->stats() : exporter::StreamStats{};
+}
+
 std::string TransportService::cacheScope(TransportOwner owner, const QString& label) {
     switch (owner) {
         case TransportOwner::Song: return "song";
@@ -44,7 +49,14 @@ Status TransportService::claimAndLoad(TransportOwner owner, const QString& label
     // MG-518: reuse immutable rendered audio of exactly this content, instrument and settings in this owner's scope.
     const exporter::RenderKey rk = exporter::makeRenderKey(cacheScope(owner, label), c, backend, opt);
     Status st = okStatus();
-    if (auto hit = rk.valid() ? cache_->find(rk) : nullptr) {
+    // MG-519: long oscillator songs stream from a worker; nothing is rendered here.
+    const auto frames = audio::renderFrames(c, opt);
+    const bool stream = !backend && streamThreshold_ > 0.0 && frames.ok() &&
+                        double(frames.value()) / double(opt.sampleRate) > streamThreshold_;
+    if (stream) {
+        ++renders_;
+        st = player_->loadStreaming(c, opt);
+    } else if (auto hit = rk.valid() ? cache_->find(rk) : nullptr) {
         ++cacheHits_;
         player_->loadBuffer(*hit);
     } else {
@@ -150,7 +162,14 @@ QString TransportService::describe() {
     QString who = QString::fromLatin1(transport::ownerName(s.owner)).replace('_', ' ');
     if (!s.label.empty() && s.owner == TransportOwner::CandidateAudition) who += QString(" (%1)").arg(QString::fromStdString(s.label));
     const QString st = s.stale ? tr("Out of date") : s.state == PlayState::Playing ? tr("Playing") : s.state == PlayState::Paused ? tr("Paused") : tr("Stopped");
-    return tr("%1: %2 at %3").arg(st, who, QString::fromStdString(formatPosition(musicalPosition())));
+    QString text = tr("%1: %2 at %3").arg(st, who, QString::fromStdString(formatPosition(musicalPosition())));
+    if (isStreaming()) {  // MG-519: actual stream counters, not an estimate
+        const auto ss = streamStats();
+        text += tr(" (streaming: %1 underruns").arg(ss.underruns);
+        if (!ss.error.empty()) text += tr(", render error %1").arg(QString::fromStdString(ss.error));
+        text += QLatin1Char(')');
+    }
+    return text;
 }
 
 }  // namespace mg::qt

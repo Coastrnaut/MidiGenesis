@@ -18,6 +18,8 @@ Status MeterService::measure(const Composition& song, const exporter::PreviewMix
     if (snap.owner != TransportOwner::Song) return Status::fail("meters.not_song", "the transport does not hold song audio");
     if (snap.stale) return Status::fail("meters.stale", "the loaded song audio is out of date");
     const PcmSource* src = transport_->player()->source();
+    // MG-519: streamed audio has no complete played buffer to measure; nothing is estimated.
+    if (src->streaming()) return Status::fail("meters.streaming", "streamed song audio is not measured");
     if (src->frames() == 0) return Status::fail("meters.no_audio", "the player holds no audio");
     auto tl = exporter::measureTrackMeters(song, mix, opt, backend, windowSeconds, transport_->renderCache().get());
     if (!tl) return tl.error();
