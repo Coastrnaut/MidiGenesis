@@ -1,0 +1,19 @@
+MG-464 red phase: core.mgl_compile_guard against the stub (always allowed)
+source revision: 365f6ba621e16a3ffe75dc680ea05997aa86f957 (plus uncommitted feature changes in the worktree)
+date: 2026-12-01T16:55:30Z
+$ ctest --preset windows-msvc-release -R core.mgl_compile_guard --output-on-failure
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a417727c7a80cfd3a/build/windows-msvc
+    Start 822: core.mgl_compile_guard
+1/1 Test #822: core.mgl_compile_guard ...........***Failed  Required regular expression not found. Regex=[mgl_compile_guard_check: OK
+]  0.04 sec
+mgl_compile_guard_check: FAIL d.outcome == expect (line 35)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.18 sec
+
+The following tests FAILED:
+	822 - core.mgl_compile_guard (Failed)
+Errors while running CTest
+exit 8

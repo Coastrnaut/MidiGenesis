@@ -5474,6 +5474,18 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-463: the cost and token view labels every number's source and calls costs estimates from the person's prices.
 - Informs: MG-463
 
+**S832** Jakob Nielsen (Nielsen Norman Group) (2018 (reviewed 2026-08-07)). *Confirmation Dialogs Can Prevent User Errors (If Not Overused)*. nngroup.com article. No DOI; <https://www.nngroup.com/articles/confirmation-dialog/>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-464 research))
+
+- Claim (Guidelines for Confirmation Dialog Design (guidelines 1-4 and 6-7); closing paragraph on undo): Confirm only actions with serious consequences, state the specific consequence instead of a generic question, avoid routine confirmations that train people to click through, and keep undo available because errors still happen.
+- Method: Practitioner guidance (usability heuristics), no new study reported.
+- Limitations / opposing findings: Written about dialogs in general; no music-software evidence; thresholds are left to task analysis.
+- Provenance / licence: Paraphrased; nothing copied.
+- Design hypothesis: A compile asks for an explicit, specific second Apply only when it would replace hand-edited music (or music without an accepted plan); compiling the plan's own output stays one step; undo keeps the previous version.
+- Alternatives: Modal Yes/No dialog on every compile (rejected: overuse and generic wording, and it blocks keyboard-only automation); refusing to compile over hand edits (rejected: removes control).
+- Test: tests/core_standalone/mgl_compile_guard_check.cpp (decision table); tests/gui/test_mgl_advanced_panel.cpp (second Apply, undo).
+- Decision: MG-464: compile guard with a second Apply bound to the dry run, song version and seed.
+- Informs: MG-464
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5523,6 +5535,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-375 | S745 |
 | MG-462 | S830 (reused: S310, S396) |
 | MG-463 | S831 (reused: S065, S074, S396) |
+| MG-464 | S832 (reused: S380) |
 
 | MG-407 | S420, S421, S422, S423, S424, S429 |
 | MG-408 | S420, S424, S425, S428 |
