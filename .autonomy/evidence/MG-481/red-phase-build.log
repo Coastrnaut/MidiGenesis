@@ -1,0 +1,81 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>
+  loop_region.cpp
+  ab_audition.cpp
+  agent_findings.cpp
+  agent_handoff.cpp
+  candidate_browser.cpp
+  candidate_note_diff.cpp
+  result_summaries.cpp
+  stage_history.cpp
+  task_conflicts.cpp
+  compare_sync.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target visualization_integration_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  visualization_integration_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  visualization_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\visualization_integration_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  ab_audition_controller.cpp
+  ab_audition_panel.cpp
+  agent_findings_panel.cpp
+  agent_handoff_panel.cpp
+  candidate_browser_panel.cpp
+  candidate_diff_panel.cpp
+  result_summary_panel.cpp
+  side_by_side_panel.cpp
+  stage_history_panel.cpp
+  task_conflict_panel.cpp
+  Generating Code...
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_visualization_integration
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_visualization_integration.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+mg_gui.lib(agent_findings_panel.obj) : error LNK2001: unresolved external symbol "public: virtual struct QMetaObject const * __cdecl mg::gui::AgentFindingsPanel::metaObject(void)const " (?metaObject@AgentFindingsPanel@gui@mg@@UEBAPEBUQMetaObject@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(agent_findings_panel.obj) : error LNK2001: unresolved external symbol "public: virtual void * __cdecl mg::gui::AgentFindingsPanel::qt_metacast(char const *)" (?qt_metacast@AgentFindingsPanel@gui@mg@@UEAAPEAXPEBD@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(agent_findings_panel.obj) : error LNK2001: unresolved external symbol "public: virtual int __cdecl mg::gui::AgentFindingsPanel::qt_metacall(enum QMetaObject::Call,int,void * *)" (?qt_metacall@AgentFindingsPanel@gui@mg@@UEAAHW4Call@QMetaObject@@HPEAPEAX@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(agent_findings_panel.obj) : error LNK2019: unresolved external symbol "public: void __cdecl mg::gui::AgentFindingsPanel::navigateRequested(class QString const &,__int64,__int64,class QList<__int64> const &)" (?navigateRequested@AgentFindingsPanel@gui@mg@@QEAAXAEBVQString@@_J1AEBV?$QList@_J@@@Z) referenced in function "public: bool __cdecl mg::gui::AgentFindingsPanel::activateRow(int)" (?activateRow@AgentFindingsPanel@gui@mg@@QEAA_NH@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(agent_findings_panel.obj) : error LNK2019: unresolved external symbol "public: static struct QMetaObject const mg::gui::AgentFindingsPanel::staticMetaObject" (?staticMetaObject@AgentFindingsPanel@gui@mg@@2UQMetaObject@@B) referenced in function "public: __cdecl mg::gui::AgentFindingsPanel::AgentFindingsPanel(class mg::ws::WorkspaceService &,class mg::orch::SessionService &,class QWidget *)" (??0AgentFindingsPanel@gui@mg@@QEAA@AEAVWorkspaceService@ws@2@AEAVSessionService@orch@2@PEAVQWidget@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(agent_handoff_panel.obj) : error LNK2001: unresolved external symbol "public: virtual struct QMetaObject const * __cdecl mg::gui::AgentHandoffPanel::metaObject(void)const " (?metaObject@AgentHandoffPanel@gui@mg@@UEBAPEBUQMetaObject@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(agent_handoff_panel.obj) : error LNK2001: unresolved external symbol "public: virtual void * __cdecl mg::gui::AgentHandoffPanel::qt_metacast(char const *)" (?qt_metacast@AgentHandoffPanel@gui@mg@@UEAAPEAXPEBD@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(agent_handoff_panel.obj) : error LNK2001: unresolved external symbol "public: virtual int __cdecl mg::gui::AgentHandoffPanel::qt_metacall(enum QMetaObject::Call,int,void * *)" (?qt_metacall@AgentHandoffPanel@gui@mg@@UEAAHW4Call@QMetaObject@@HPEAPEAX@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(agent_handoff_panel.obj) : error LNK2019: unresolved external symbol "public: static struct QMetaObject const mg::gui::AgentHandoffPanel::staticMetaObject" (?staticMetaObject@AgentHandoffPanel@gui@mg@@2UQMetaObject@@B) referenced in function "public: __cdecl mg::gui::AgentHandoffPanel::AgentHandoffPanel(class mg::ws::WorkspaceService &,class mg::orch::SessionService &,class QWidget *)" (??0AgentHandoffPanel@gui@mg@@QEAA@AEAVWorkspaceService@ws@2@AEAVSessionService@orch@2@PEAVQWidget@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(result_summary_panel.obj) : error LNK2001: unresolved external symbol "public: virtual struct QMetaObject const * __cdecl mg::gui::ResultSummaryPanel::metaObject(void)const " (?metaObject@ResultSummaryPanel@gui@mg@@UEBAPEBUQMetaObject@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(result_summary_panel.obj) : error LNK2001: unresolved external symbol "public: virtual void * __cdecl mg::gui::ResultSummaryPanel::qt_metacast(char const *)" (?qt_metacast@ResultSummaryPanel@gui@mg@@UEAAPEAXPEBD@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(result_summary_panel.obj) : error LNK2001: unresolved external symbol "public: virtual int __cdecl mg::gui::ResultSummaryPanel::qt_metacall(enum QMetaObject::Call,int,void * *)" (?qt_metacall@ResultSummaryPanel@gui@mg@@UEAAHW4Call@QMetaObject@@HPEAPEAX@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(result_summary_panel.obj) : error LNK2019: unresolved external symbol "public: static struct QMetaObject const mg::gui::ResultSummaryPanel::staticMetaObject" (?staticMetaObject@ResultSummaryPanel@gui@mg@@2UQMetaObject@@B) referenced in function "public: __cdecl mg::gui::ResultSummaryPanel::ResultSummaryPanel(class mg::ws::WorkspaceService &,class mg::orch::SessionService &,class QWidget *)" (??0ResultSummaryPanel@gui@mg@@QEAA@AEAVWorkspaceService@ws@2@AEAVSessionService@orch@2@PEAVQWidget@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(stage_history_panel.obj) : error LNK2001: unresolved external symbol "public: virtual struct QMetaObject const * __cdecl mg::gui::StageHistoryPanel::metaObject(void)const " (?metaObject@StageHistoryPanel@gui@mg@@UEBAPEBUQMetaObject@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(stage_history_panel.obj) : error LNK2001: unresolved external symbol "public: virtual void * __cdecl mg::gui::StageHistoryPanel::qt_metacast(char const *)" (?qt_metacast@StageHistoryPanel@gui@mg@@UEAAPEAXPEBD@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(stage_history_panel.obj) : error LNK2001: unresolved external symbol "public: virtual int __cdecl mg::gui::StageHistoryPanel::qt_metacall(enum QMetaObject::Call,int,void * *)" (?qt_metacall@StageHistoryPanel@gui@mg@@UEAAHW4Call@QMetaObject@@HPEAPEAX@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(stage_history_panel.obj) : error LNK2019: unresolved external symbol "public: static struct QMetaObject const mg::gui::StageHistoryPanel::staticMetaObject" (?staticMetaObject@StageHistoryPanel@gui@mg@@2UQMetaObject@@B) referenced in function "public: __cdecl mg::gui::StageHistoryPanel::StageHistoryPanel(class mg::ws::WorkspaceService &,class mg::orch::SessionService &,class QWidget *)" (??0StageHistoryPanel@gui@mg@@QEAA@AEAVWorkspaceService@ws@2@AEAVSessionService@orch@2@PEAVQWidget@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(task_conflict_panel.obj) : error LNK2001: unresolved external symbol "public: virtual struct QMetaObject const * __cdecl mg::gui::TaskConflictPanel::metaObject(void)const " (?metaObject@TaskConflictPanel@gui@mg@@UEBAPEBUQMetaObject@@XZ) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(task_conflict_panel.obj) : error LNK2001: unresolved external symbol "public: virtual void * __cdecl mg::gui::TaskConflictPanel::qt_metacast(char const *)" (?qt_metacast@TaskConflictPanel@gui@mg@@UEAAPEAXPEBD@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(task_conflict_panel.obj) : error LNK2001: unresolved external symbol "public: virtual int __cdecl mg::gui::TaskConflictPanel::qt_metacall(enum QMetaObject::Call,int,void * *)" (?qt_metacall@TaskConflictPanel@gui@mg@@UEAAHW4Call@QMetaObject@@HPEAPEAX@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+mg_gui.lib(task_conflict_panel.obj) : error LNK2019: unresolved external symbol "public: static struct QMetaObject const mg::gui::TaskConflictPanel::staticMetaObject" (?staticMetaObject@TaskConflictPanel@gui@mg@@2UQMetaObject@@B) referenced in function "public: __cdecl mg::gui::TaskConflictPanel::TaskConflictPanel(class mg::ws::WorkspaceService &,class mg::orch::SessionService &,class mg::ws::IdGenerator &,class QWidget *)" (??0TaskConflictPanel@gui@mg@@QEAA@AEAVWorkspaceService@ws@2@AEAVSessionService@orch@2@AEAVIdGenerator@42@PEAVQWidget@@@Z) [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_visualization_integration.exe : fatal error LNK1120: 21 unresolved externals [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\tests\test_visualization_integration.vcxproj]
+build exit 1

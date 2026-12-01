@@ -1,0 +1,9 @@
+﻿direct run 1 :
+Totals: 23 passed, 0 failed, 0 skipped, 0 blacklisted, 6782ms
+direct run 2 :
+Totals: 23 passed, 0 failed, 0 skipped, 0 blacklisted, 6259ms
+direct run 3 :
+FAIL!  : TestStudio::jobsResponsiveCancelTimeoutRetry() 'ticks > 5' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\tests\gui\test_studio.cpp(295) : failure location
+Totals: 22 passed, 1 failed, 0 skipped, 0 blacklisted, 8800ms
+machine CPU load during runs: 95% (other agents building)

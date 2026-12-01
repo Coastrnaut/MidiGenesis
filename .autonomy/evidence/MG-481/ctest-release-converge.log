@@ -1,0 +1,23 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 363: test_agent_filters_panel
+1/9 Test #363: test_agent_filters_panel .........   Passed    0.23 sec
+    Start 454: test_queue_controls_panel
+2/9 Test #454: test_queue_controls_panel ........   Passed    0.28 sec
+    Start 462: test_reviewer_dashboard_panel
+3/9 Test #462: test_reviewer_dashboard_panel ....   Passed    0.17 sec
+    Start 507: test_visualization_integration
+4/9 Test #507: test_visualization_integration ...   Passed    0.41 sec
+    Start 837: core.agent_filters
+5/9 Test #837: core.agent_filters ...............   Passed    0.23 sec
+    Start 838: core.queue_controls
+6/9 Test #838: core.queue_controls ..............   Passed    0.36 sec
+    Start 839: core.role_configuration
+7/9 Test #839: core.role_configuration ..........   Passed    0.17 sec
+    Start 840: core.reviewer_dashboard
+8/9 Test #840: core.reviewer_dashboard ..........   Passed    0.31 sec
+    Start 841: core.visualization_integration
+9/9 Test #841: core.visualization_integration ...   Passed    0.30 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   2.97 sec

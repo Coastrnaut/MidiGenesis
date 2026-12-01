@@ -1,0 +1,46 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target agent_filters_check
+  agent_filters_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\agent_filters_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>Automatic MOC and UIC for target test_agent_filters_panel
+  test_agent_filters_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_agent_filters_panel.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target test_session_service
+  test_session_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_session_service.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target test_task_assignment
+  test_task_assignment.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_task_assignment.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target approval_inbox_check
+  approval_inbox_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\approval_inbox_check.exe
+build exit 0

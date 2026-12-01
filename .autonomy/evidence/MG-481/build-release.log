@@ -1,0 +1,27 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  visualization_integration_check.cpp
+  visualization_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\visualization_integration_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>Automatic MOC and UIC for target test_visualization_integration
+  test_visualization_integration.cpp
+  test_visualization_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_visualization_integration.exe
+build exit 0

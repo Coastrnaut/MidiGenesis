@@ -1,0 +1,630 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_presentation_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_presentation_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_presentation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_presentation_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_switcher_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_switcher_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_switcher_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_switcher_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_simple_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_simple_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_simple_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_simple_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_first_run_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_first_run_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_first_run_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_first_run_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  shell_layout_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_layout_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_transport_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_transport_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_transport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_transport_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_header_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_header_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_header_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_header_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_inspector_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_inspector_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_inspector_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_inspector_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_consolidation_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_consolidation_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_consolidation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_consolidation_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_notifications_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_notifications_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_notifications_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_notifications_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_palette_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_palette_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_palette_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_responsive_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_responsive_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_responsive_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_responsive_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_icons_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_icons_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_icons_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_icons_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_theme_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_theme_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_theme_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_theme_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_view_session_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_view_session_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_view_session_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_view_session_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_aux_windows_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_aux_windows_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_aux_windows_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_aux_windows_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target shell_integration_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  shell_integration_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  shell_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\shell_integration_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_role_views_dock.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_role_views_dock.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_shell_parity
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_shell_parity.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_shell_parity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_shell_parity.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_keyboard_action_map
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_keyboard_action_map.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_keyboard_action_map.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_keyboard_action_map.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_focus_traversal
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_focus_traversal.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_focus_traversal.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_focus_traversal.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_accessibility_gate
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_accessibility_gate.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_accessibility_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_accessibility_gate.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  1>
+  1>
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_accessible_naming
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_accessible_naming.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_accessible_naming.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_accessible_naming.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_professional_mode
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_professional_mode.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_professional_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_professional_mode.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_responsive_layout
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_responsive_layout.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_responsive_layout.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_responsive_layout.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_dock_consolidation
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_dock_consolidation.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_dock_consolidation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_dock_consolidation.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_notifications
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_notifications.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_notifications.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_notifications.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_context_inspector
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_context_inspector.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_context_inspector.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_context_inspector.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_aux_windows
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_aux_windows.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_aux_windows.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_aux_windows.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_session_view_restore
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_session_view_restore.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_session_view_restore.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_session_view_restore.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_shortcut_help
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_shortcut_help.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_shortcut_help.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_shortcut_help.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_accessibility_review
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_accessibility_review.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_accessibility_review.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_accessibility_review.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_first_run_accessibility
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_first_run_accessibility.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_first_run_accessibility.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_first_run_accessibility.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_queue_controls_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_queue_controls_panel.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_role_config_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_role_config_panel.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>Automatic MOC and UIC for target test_visualization_integration
+  test_visualization_integration.cpp
+  test_visualization_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_visualization_integration.exe
+build exit 0

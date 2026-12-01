@@ -1,0 +1,64 @@
+0fa280189752489b9accd812028d6d2f2586044c
+red phase: stub implementations (after merging main)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 439: test_role_config_panel
+    Start 783: core.role_configuration
+1/2 Test #783: core.role_configuration ..........***Failed  Required regular expression not found. Regex=[role_configuration_check: OK
+]  0.03 sec
+invalid case orch.roleconfig.role not refused as expected
+invalid case orch.roleconfig.offline_only not refused as expected
+invalid case orch.roleconfig.profile_missing not refused as expected
+invalid case orch.roleconfig.profile_missing not refused as expected
+invalid case orch.roleconfig.model not refused as expected
+invalid case orch.roleconfig.budget not refused as expected
+invalid case orch.roleconfig.budget not refused as expected
+invalid case orch.roleconfig.budget not refused as expected
+invalid case orch.roleconfig.budget not refused as expected
+invalid case orch.roleconfig.budget not refused as expected
+invalid case orch.roleconfig.tools not refused as expected
+invalid case orch.roleconfig.tools not refused as expected
+CHECK failed: refused == static_cast<int>(bad.size()) (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\tests\core_standalone\role_configuration_check.cpp:110)
+invalid table: 0 of 12 refused with their code
+
+2/2 Test #439: test_role_config_panel ...........***Exception: SegFault  0.18 sec
+A crash occurred in C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_role_config_panel.exe.
+While testing configureByKeyboard
+Function time: 2ms Total time: 3ms
+
+Exception address: 0x00007FFCCA5930A4
+Exception code   : 0xc0000005
+Nearby symbol    : QString::startsWith
+
+Stack:
+#  1: QTest::CrashHandler::prepareStackTrace() - 0x00007FFD20299F50
+#  2: UnhandledExceptionFilter() - 0x00007FFD7F64F8B0
+#  3: strncpy() - 0x00007FFD8237C790
+#  4: _C_specific_handler() - 0x00007FFD823376A0
+#  5: _chkstk() - 0x00007FFD8237AAA0
+#  6: RtlWow64GetCurrentMachine() - 0x00007FFD822D6330
+#  7: KiUserExceptionDispatcher() - 0x00007FFD8237A450
+#  8: QString::startsWith() - 0x00007FFCCA5930A0
+#  9: Unable to obtain symbol
+# 10: QMetaMethodInvoker::invokeImpl() - 0x00007FFCCA4B70E0
+# 11: QMetaMethod::invokeImpl() - 0x00007FFCCA4B6EC0
+# 12: QTest::ignoreMessage() - 0x00007FFD202761D0
+# 13: QTest::ignoreMessage() - 0x00007FFD202761D0
+# 14: QTest::ignoreMessage() - 0x00007FFD202761D0
+# 15: QTest::ignoreMessage() - 0x00007FFD202761D0
+# 16: QTest::qRun() - 0x00007FFD2027B5B0
+# 17: QTest::qExec() - 0x00007FFD20278B60
+# 18: Unable to obtain symbol
+# 19: Unable to obtain symbol
+# 20: BaseThreadInitThunk() - 0x00007FFD8006DD90
+# 21: RtlUserThreadStart() - 0x00007FFD822D9C30
+
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.32 sec
+
+The following tests FAILED:
+	439 - test_role_config_panel (SEGFAULT)
+	783 - core.role_configuration (Failed)
+Errors while running CTest

@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 480: test_studio
+1/1 Test #480: test_studio ......................***Failed   11.75 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =  11.97 sec
+
+The following tests FAILED:
+	480 - test_studio (Failed)
+ctest : Errors while running CTest
+At line:1 char:302
++ ... tch {} } }; ctest --test-dir build/windows-msvc -C Release -R "^test_ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Output from these tests are in: 
+C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

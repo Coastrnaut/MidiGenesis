@@ -25,6 +25,7 @@ const std::vector<PanelInfo>& panelCatalog() {
         {"dockProviders", "AI providers", PanelArea::Right, true},  // MG-399 Models + Provider studio
         {"dockComposer", "AI composer", PanelArea::Right, true},    // MG-399 Composer session + workbench
         {"dockNotifications", "Notifications", PanelArea::Bottom, true},  // MG-400
+        {"dockRoles", "Roles", PanelArea::Right, true},                  // MG-481 role views
     };
     return k;
 }
@@ -51,7 +52,7 @@ std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
     switch (w) {
         case Workspace::Compose:
             if (!pro) return {};
-            return {"dockComposer", "dockMgl", "dockGenerators", "dockProviders", "dockVariations", "dockJobs", "dockNotifications"};
+            return {"dockComposer", "dockMgl", "dockGenerators", "dockProviders", "dockVariations", "dockJobs", "dockNotifications", "dockRoles"};
         case Workspace::Edit:
             if (!pro) return {"dockTracks"};
             return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector"};

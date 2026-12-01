@@ -430,6 +430,13 @@ them to be non-empty.
 | S853 | About merge conflicts (GitHub Docs) | official page | 2026-12-01 | MG-474 |
 | S854 | About pull request reviews (GitHub Docs) | official page | 2026-12-01 | MG-475 |
 | S855 | Event Sourcing pattern (Azure Architecture Center) | official page | 2026-12-01 | MG-476 |
+| S860 | Search User Interfaces, Chapter 8: Integrating Navigation with Se... | full text | 2026-12-01 | MG-477 |
+| S861 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-477 |
+| S862 | DAGs: Control Flow - Trigger Rules and Branching (Apache Airflow ... | official page | 2026-12-01 | MG-478 |
+| S863 | Using jobs in a workflow: Defining prerequisite jobs (GitHub Docs... | official page | 2026-12-01 | MG-478 |
+| S864 | The Power of Defaults | official page | 2026-12-01 | MG-479 |
+| S866 | TestCoverage | official page | 2026-12-01 | MG-480 |
+| S867 | Qt Test Overview (Qt 6 documentation) | official page | 2026-12-01 | MG-481 |
 | S870 | git-log: show commit logs | official page | 2026-12-01 | MG-387 |
 | S871 | Pro Git, section 5.3 Distributed Git - Maintaining a Project | official page | 2026-12-01 | MG-388 |
 | S872 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |

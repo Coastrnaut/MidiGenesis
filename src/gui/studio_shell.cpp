@@ -1,4 +1,6 @@
 #include "studio_shell.h"
+#include "role_views_host.h"
+#include "task_event_strip.h"
 #include "aux_window.h"
 #include "project_header_bar.h"
 #include "context_inspector.h"
@@ -355,6 +357,12 @@ QWidget* StudioShell::buildArrangePage() {
         if (rollEditor_) (void)rollEditor_->setActiveTrack(static_cast<StableId>(id));
     });
     lay->addWidget(arrangeTimeline_, 1);
+    // MG-481: the MG-470 task event strip under the arrangement timeline, on its bar axis and shared selection.
+    taskStrip_ = new TaskEventStrip(w_->document(), arrangeTimeline_, &selection_, page);
+    lay->addWidget(taskStrip_);
+    connect(w_->document(), &StudioDocument::projectOpened, taskStrip_, [this] {
+        if (taskStrip_) taskStrip_->refresh();
+    });
     return page;
 }
 
@@ -452,8 +460,12 @@ void StudioShell::buildShellDocks() {
     // MG-400: notification history, details and actual job counts, tabbed with the Jobs panel.
     d = shellDock(w_, new NotificationsPanel(notifications_, w_, w_), tr("Notifications"), "dockNotifications", Qt::BottomDockWidgetArea);
     if (auto* jobs = w_->findChild<QDockWidget*>(QStringLiteral("dockJobs"))) w_->tabifyDockWidget(jobs, d);
+    // MG-481: the Roles dock (role views of the open song workspace), opened from View > Roles.
+    roleViews_ = new RoleViewsHost(w_->document(), w_->providerProfiles(), w_);
+    d = shellDock(w_, roleViews_, tr("Roles"), "dockRoles", Qt::RightDockWidgetArea);
+    if (chords) w_->tabifyDockWidget(chords, d);
     for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector",
-                             "dockNotifications"})
+                             "dockNotifications", "dockRoles"})
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
 
@@ -818,6 +830,26 @@ void StudioShell::installMenus() {
         connect(shellAction(panels, "actionShowNotifications", tr("Noti&fications")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockNotifications")); });  // MG-400
     }
+    // MG-481: View > Roles opens the Roles dock at one role view (literal names for the UX inventory).
+    auto* roles = new QMenu(tr("&Roles"), view);
+    roles->setObjectName(QStringLiteral("menuRoles"));
+    view->addMenu(roles);
+    auto openRoleView = [this](const char* view) {
+        w_->showPanel(QStringLiteral("dockRoles"));
+        if (roleViews_) (void)roleViews_->showView(QString::fromLatin1(view));
+    };
+    connect(shellAction(roles, "actionShowRoleCatalog", tr("C&atalog")), &QAction::triggered, this, [openRoleView] { openRoleView("catalog"); });
+    connect(shellAction(roles, "actionShowRoleTaskCards", tr("Task car&ds")), &QAction::triggered, this, [openRoleView] { openRoleView("cards"); });
+    connect(shellAction(roles, "actionShowProgressMap", tr("&Progress map")), &QAction::triggered, this, [openRoleView] { openRoleView("progress"); });
+    connect(shellAction(roles, "actionShowRoleFilters", tr("&Filters")), &QAction::triggered, this, [openRoleView] { openRoleView("filters"); });
+    connect(shellAction(roles, "actionShowRoleQueue", tr("&Queue")), &QAction::triggered, this, [openRoleView] { openRoleView("queue"); });
+    connect(shellAction(roles, "actionShowRoleSettings", tr("Role &settings")), &QAction::triggered, this, [openRoleView] { openRoleView("settings"); });
+    connect(shellAction(roles, "actionShowReviewCoverage", tr("Review &coverage")), &QAction::triggered, this, [openRoleView] { openRoleView("coverage"); });
+    connect(shellAction(roles, "actionShowRoleFindings", tr("Fi&ndings")), &QAction::triggered, this, [openRoleView] { openRoleView("findings"); });
+    connect(shellAction(roles, "actionShowRoleHandoffs", tr("&Hand-offs")), &QAction::triggered, this, [openRoleView] { openRoleView("handoffs"); });
+    connect(shellAction(roles, "actionShowRoleConflicts", tr("C&onflicts")), &QAction::triggered, this, [openRoleView] { openRoleView("conflicts"); });
+    connect(shellAction(roles, "actionShowRoleResults", tr("&Results")), &QAction::triggered, this, [openRoleView] { openRoleView("results"); });
+    connect(shellAction(roles, "actionShowStageHistory", tr("Stage his&tory")), &QAction::triggered, this, [openRoleView] { openRoleView("stages"); });
     onViewState();
 }
 

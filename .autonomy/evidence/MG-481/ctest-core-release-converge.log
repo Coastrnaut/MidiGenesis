@@ -1,0 +1,41 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core
+      Start 437: core.shell_layout
+      Start 419: core.visualization_integration
+      Start 418: core.reviewer_dashboard
+      Start 416: core.queue_controls
+      Start 415: core.agent_filters
+      Start 417: core.role_configuration
+      Start 352: core.timeline_hierarchy
+      Start 353: core.timeline_readonly
+      Start 354: core.timeline_markers
+      Start 355: core.timeline_lanes
+      Start 356: core.timeline_range
+      Start 357: core.timeline_navigation
+      Start 384: core.agentviz_role_catalog
+      Start 385: core.agentviz_task_cards
+      Start 386: core.agentviz_progress_map
+      Start 387: core.agentviz_timeline_events
+ 1/18 Test #437: core.shell_layout .................   Passed    6.27 sec
+ 2/18 Test #418: core.reviewer_dashboard ...........   Passed    7.10 sec
+ 3/18 Test #416: core.queue_controls ...............   Passed    7.00 sec
+ 4/18 Test #415: core.agent_filters ................   Passed    6.87 sec
+ 5/18 Test #417: core.role_configuration ...........   Passed    6.76 sec
+ 6/18 Test #419: core.visualization_integration ....   Passed    7.31 sec
+ 7/18 Test #354: core.timeline_markers .............   Passed    5.76 sec
+ 8/18 Test #352: core.timeline_hierarchy ...........   Passed    6.20 sec
+ 9/18 Test #355: core.timeline_lanes ...............   Passed    5.29 sec
+10/18 Test #356: core.timeline_range ...............   Passed    4.96 sec
+11/18 Test #353: core.timeline_readonly ............   Passed    5.81 sec
+12/18 Test #357: core.timeline_navigation ..........   Passed    4.56 sec
+13/18 Test #384: core.agentviz_role_catalog ........   Passed    3.36 sec
+14/18 Test #385: core.agentviz_task_cards ..........   Passed    2.31 sec
+      Start 388: core.agentviz_provenance_badges
+      Start 397: core.timeline_compare
+15/18 Test #386: core.agentviz_progress_map ........   Passed    2.24 sec
+16/18 Test #387: core.agentviz_timeline_events .....   Passed    2.09 sec
+17/18 Test #388: core.agentviz_provenance_badges ...   Passed    0.15 sec
+18/18 Test #397: core.timeline_compare .............   Passed    0.25 sec
+
+100% tests passed out of 18
+
+Total Test time (real) =   9.24 sec

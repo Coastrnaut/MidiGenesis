@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 484: test_visualization_integration
+    Start 808: core.agent_filters
+    Start 812: core.visualization_integration
+    Start 360: test_agent_filters_panel
+1/4 Test #808: core.agent_filters ...............   Passed    0.26 sec
+2/4 Test #812: core.visualization_integration ...   Passed    0.26 sec
+3/4 Test #360: test_agent_filters_panel .........   Passed    0.24 sec
+4/4 Test #484: test_visualization_integration ...   Passed    0.55 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.74 sec

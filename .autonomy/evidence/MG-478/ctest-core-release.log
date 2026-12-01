@@ -1,0 +1,29 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 388
+    Start 388: core.queue_controls
+
+388: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc-core\tests\Release\queue_controls_check.exe
+388: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc-core/tests
+388: Environment variables: 
+388:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+388: Test timeout computed to be: 300
+388: skip oracle: 16 tasks, 0 differences
+388: move oracle: 40 accepted, 24 refused, 0 differences
+388: timing: 512-task queue view 24.7 ms
+388: queue_controls_check: OK
+1/1 Test #388: core.queue_controls ..............   Passed    0.27 sec
+
+The following tests passed:
+	core.queue_controls
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.34 sec
+ctest exit 0

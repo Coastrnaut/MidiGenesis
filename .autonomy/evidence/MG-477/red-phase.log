@@ -1,0 +1,20 @@
+48d4d01d82946dc4d4e848e130efa1f1f4a78d9b
+red phase: stub implementations (first attempt: test missing role.h include, fixed)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 359: test_agent_filters_panel
+    Start 766: core.agent_filters
+1/2 Test #359: test_agent_filters_panel .........***Failed    0.13 sec
+
+2/2 Test #766: core.agent_filters ...............***Failed  Required regular expression not found. Regex=[agent_filters_check: OK
+]  0.07 sec
+CHECK failed: none.ok() && none.value().records.empty() && none.value().notes.empty() (C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\tests\core_standalone\agent_filters_check.cpp:111)
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.34 sec
+
+The following tests FAILED:
+	359 - test_agent_filters_panel (Failed)
+	766 - core.agent_filters (Failed)
+Errors while running CTest

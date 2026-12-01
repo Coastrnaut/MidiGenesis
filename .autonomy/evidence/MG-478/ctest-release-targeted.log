@@ -1,0 +1,90 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 430
+    Start 430: test_queue_controls_panel
+
+430: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_queue_controls_panel.exe
+430: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/tests
+430: Environment variables: 
+430:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;<user-profile>/bin
+430:  C:\Program Files\Git\mingw64\bin
+430:  C:\Program Files\Git\usr\local\bin
+430:  C:\Program Files\Git\usr\bin
+430:  C:\Program Files\Git\usr\bin
+430:  C:\Program Files\Git\mingw64\bin
+430:  C:\Program Files\Git\usr\bin
+430:  <user-profile>/bin
+430:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+430:  C:\WINDOWS\system32
+430:  C:\WINDOWS
+430:  C:\WINDOWS\System32\Wbem
+430:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+430:  C:\WINDOWS\System32\OpenSSH
+430:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+430:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+430:  C:\Program Files\Git\cmd
+430:  C:\Program Files\CMake\bin
+430:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+430:  C:\Development\ghidra_12.2_PUBLIC\support
+430:  C:\Development\craft-anything
+430:  C:\Program Files\GitHub CLI
+430:  C:\Program Files\dotnet
+430:  C:\Program Files\WSL
+430:  <user-profile>/AppData\Local\Programs\Python\Python312\Scripts
+430:  <user-profile>/AppData\Local\Programs\Python\Python312
+430:  <user-profile>/AppData\Local\Programs\Python\Launcher
+430:  <user-profile>/.cargo\bin
+430:  <user-profile>/.local\bin
+430:  <user-profile>/AppData\Local\hermes\bin
+430:  <user-profile>/AppData\Local\Microsoft\WindowsApps
+430:  <user-profile>/AppData\Local\GitHubDesktop\bin
+430:  <user-profile>/.lmstudio\bin
+430:  <user-profile>/AppData\Local\hermes\node
+430:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+430:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+430:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+430:  <user-profile>/AppData\Local\Programs\MiKTeX\miktex\bin\x64
+430:  <user-profile>/AppData\Local\Programs\Cua\cua-driver\bin
+430:  C:\AMDDesignTools\2026.1\Vivado\bin
+430:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+430:  <user-profile>/.dotnet\tools
+430:  <user-profile>/AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+430:  <user-profile>/AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+430:  <user-profile>/AppData\Local\Programs\Python\Python313
+430:  <user-profile>/AppData\Local\Programs\Python\Python312
+430:  C:\Program Files\Git\mingw64\bin
+430:  C:\Program Files\GitHub CLI
+430:  C:\Program Files\Git\usr\bin\vendor_perl
+430:  C:\Program Files\Git\usr\bin\core_perl
+430:  QT_QPA_PLATFORM=offscreen
+430:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+430:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+430: Test timeout computed to be: 600
+test 768
+    Start 768: core.queue_controls
+
+768: Test command: C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\queue_controls_check.exe
+768: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc/tests
+768: Environment variables: 
+768:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+768: Test timeout computed to be: 300
+768: skip oracle: 16 tasks, 0 differences
+768: move oracle: 40 accepted, 24 refused, 0 differences
+768: timing: 512-task queue view 26.4 ms
+768: queue_controls_check: OK
+1/2 Test #768: core.queue_controls ..............   Passed    0.19 sec
+2/2 Test #430: test_queue_controls_panel ........   Passed    0.39 sec
+
+The following tests passed:
+	core.queue_controls
+	test_queue_controls_panel
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.55 sec

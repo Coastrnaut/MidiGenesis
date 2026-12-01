@@ -1,0 +1,18 @@
+e1621aa32e985830019a18261b9ff008db1c1a40
+red phase: stub implementations
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/build/windows-msvc
+    Start 430: test_queue_controls_panel
+    Start 768: core.queue_controls
+1/2 Test #430: test_queue_controls_panel ........***Failed    0.08 sec
+
+2/2 Test #768: core.queue_controls ..............Exit code 0xc0000409***Exception:   2.10 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   2.31 sec
+
+The following tests FAILED:
+	430 - test_queue_controls_panel (Failed)
+	768 - core.queue_controls (Exit code 0xc0000409)
+Errors while running CTest

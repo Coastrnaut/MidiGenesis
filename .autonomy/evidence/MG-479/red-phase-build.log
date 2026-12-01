@@ -1,0 +1,208 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  1>Automatic MOC and UIC for target mg_core
+  budget.cpp
+  agent_filters.cpp
+  approval_inbox.cpp
+  autonomous_mode.cpp
+  cancellation.cpp
+  candidate_store.cpp
+  collaborative_mode.cpp
+  conflict_resolution.cpp
+  dependency_invalidation.cpp
+  durable_critique.cpp
+  edit_sync.cpp
+  full_song_workflow.cpp
+  guided_mode.cpp
+  inline_correction.cpp
+  next_action.cpp
+  parallel_roles.cpp
+  pause_resume.cpp
+  plan_editing.cpp
+  proposal_detail.cpp
+  provider_handoff.cpp
+  Generating Code...
+  Compiling...
+  queue_controls.cpp
+  region_instructions.cpp
+  result_ingestion.cpp
+  resume_routing.cpp
+  reviewer_dashboard.cpp
+  role_configuration.cpp
+  role_context.cpp
+  run_policy.cpp
+  session_controls.cpp
+  session_gate.cpp
+  session_service.cpp
+  task_assignment.cpp
+  variant_jobs.cpp
+  archive.cpp
+  archive_import.cpp
+  autosave.cpp
+  backup.cpp
+  backup_schedule.cpp
+  branch_switch.cpp
+  candidate_promotion.cpp
+  Generating Code...
+  Compiling...
+  checkpoint_scheduler.cpp
+  document_bridge.cpp
+  durable_tool_loop.cpp
+  health.cpp
+  history_manifest.cpp
+  history_search.cpp
+  journal_maintenance.cpp
+  legacy_import.cpp
+  library_index.cpp
+  merge_conflicts.cpp
+  plan_bridge.cpp
+  provider_audit.cpp
+  provider_budget.cpp
+  provider_pause.cpp
+  read_model.cpp
+  request_journal.cpp
+  restore.cpp
+  retry_policy.cpp
+  revision_graph.cpp
+  revision_restore.cpp
+  Generating Code...
+  Compiling...
+  selective_merge.cpp
+  service.cpp
+  shutdown.cpp
+  startup_recovery.cpp
+  storage_budget.cpp
+  store.cpp
+  transcripts.cpp
+  version_diff.cpp
+  workbench_bridge.cpp
+  writer_queue.cpp
+  accessible_arrangement.cpp
+  agent_overlay.cpp
+  template_alternative.cpp
+  timeline_compare.cpp
+  project_header.cpp
+  brief.cpp
+  plan_card.cpp
+  prompt_history.cpp
+  quickstart.cpp
+  Generating Code...
+  commands.cpp
+  templates.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target role_configuration_check
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  role_configuration_check.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  role_configuration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\role_configuration_check.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>Automatic MOC and UIC for target mg_workspace_qt
+  1>
+  role_ingestion.cpp
+  provider_factory.cpp
+  project_lock.cpp
+  role_tools.cpp
+  sql_split.cpp
+  transcript_cipher.cpp
+  song_workspace_tools.cpp
+  sqlite_store.cpp
+  Generating Code...
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  Generating Code...
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\Release\mg_mcp.lib
+  Generating Code...
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>Automatic MOC and UIC for target mg_gui
+  accessible_alerts.cpp
+  agent_filters_panel.cpp
+  agent_overlay_panel.cpp
+  approval_inbox_panel.cpp
+  arrangement_template_panel.cpp
+  aux_window.cpp
+  brief_panel.cpp
+  command_palette.cpp
+  composer_session.cpp
+  composer_workbench.cpp
+  context_inspector.cpp
+  document.cpp
+  editors.cpp
+  energy_curve_panel.cpp
+  evaluation.cpp
+  export_assistant_dialog.cpp
+  generator_browser.cpp
+  global_transport_bar.cpp
+  harmony_lane_panel.cpp
+  history_search_dialog.cpp
+  Generating Code...
+  Compiling...
+  inline_correction_panel.cpp
+  instrument_browser.cpp
+  instrument_preview.cpp
+  key_audition.cpp
+  mainwindow.cpp
+  merge_dialog.cpp
+  mgl_editor.cpp
+  midi_recorder.cpp
+  motif_lane_panel.cpp
+  next_action_card.cpp
+  notification_area.cpp
+  panels.cpp
+  pianoroll_edit.cpp
+  plan_card_panel.cpp
+  plan_editor_panel.cpp
+  project_header_bar.cpp
+  prompt_history_panel.cpp
+  proposal_detail_panel.cpp
+  provider_handoff_dialog.cpp
+  provider_studio.cpp
+  Generating Code...
+  Compiling...
+  queue_controls_panel.cpp
+  quick_start_wizard.cpp
+  region_instruction_panel.cpp
+  region_lock_panel.cpp
+  reviewer_dashboard_panel.cpp
+  role_config_panel.cpp
+  roll_audition_bridge.cpp
+  run_policy_panel.cpp
+  section_edit_panel.cpp
+  session_controls_bar.cpp
+  shell_presentation.cpp
+  simple_compose_page.cpp
+  storage_dialog.cpp
+  studio_shell.cpp
+  take_review_dialog.cpp
+  template_panel.cpp
+  timeline_compare_panel.cpp
+  timeline_view.cpp
+  track_manager_panel.cpp
+  track_mixer.cpp
+  Generating Code...
+  Compiling...
+  transcript_controls.cpp
+  transport_status.cpp
+  variant_generation_panel.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\src\gui\Release\mg_gui.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  1>Automatic MOC and UIC for target test_role_config_panel
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-aa2062de963221829/tests/CMakeLists.txt
+  test_role_config_panel.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  test_role_config_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2062de963221829\build\windows-msvc\Release\test_role_config_panel.exe
+build exit 0
