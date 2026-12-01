@@ -3504,6 +3504,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-343: the studio passes QElapsedTimer milliseconds to the Qt-free schedulers; only UTC times are stored in checkpoints.
 - Informs: MG-343
 
+**S644** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *Checkpoint a database (sqlite3_wal_checkpoint_v2)*. sqlite.org C/C++ interface reference. No DOI; <https://www.sqlite.org/c3ref/wal_checkpoint_v2.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-344 research)).
+
+- Claim (Checkpoint modes (SQLITE_CHECKPOINT_PASSIVE, FULL, RESTART, TRUNCATE); output parameters pnLog/pnCkpt; SQLITE_BUSY cases): PASSIVE folds as many journal frames as possible without waiting for readers or writers and never calls the busy handler; FULL, RESTART and TRUNCATE wait (through the busy handler) for the writer lock and for readers, block new writers while pending, and TRUNCATE also resets the journal file to zero bytes; when the busy handler gives up they fold what they can and return busy; the log and checkpointed frame counts report progress.
+- Limitations / opposing findings: Describes the engine contract only; says nothing about storage hardware or power loss; the pragma form returns the same three values as a row.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied or committed.
+- Design hypothesis: A passive fold that never waits plus a reset fold limited to a 50 ms busy timeout on a separate connection keeps the journal bounded without ever stalling the studio's writes; a partial fold is reported as deferred rather than as an error.
+- Alternatives: FULL or RESTART folds (rejected: block writers while waiting for readers); relying only on the engine's automatic passive fold (rejected: never resets the file after a long reader).
+- Test: tests/workspace_qt/test_workspace_journal.cpp; tests/core_standalone/workspace_journal_maintenance_check.cpp
+- Decision: MG-344: passive fold from 4 MiB, reset fold from 64 MiB with a 50 ms busy timeout on the maintenance connection; busy or partial folds are deferred; maintenance never touches the save status.
+- Informs: MG-344
+
+**S645** SQLite Consortium / D. Richard Hipp (sqlite.org) (living page). *PRAGMA journal_size_limit and PRAGMA wal_checkpoint (SQLite pragma statements)*. sqlite.org. No DOI; <https://www.sqlite.org/pragma.html#pragma_journal_size_limit>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-344 research)).
+
+- Claim (PRAGMA journal_size_limit; PRAGMA wal_checkpoint; PRAGMA wal_autocheckpoint): journal_size_limit caps the size of a leftover journal or write-ahead log file after a commit or log reset (default: no limit); wal_checkpoint(mode) runs a fold with PASSIVE/FULL/RESTART/TRUNCATE semantics and returns one row (busy flag, frames in the log, frames folded); wal_autocheckpoint sets the engine's automatic passive fold threshold (default 1000 pages).
+- Limitations / opposing findings: Living page; the limit applies per connection and only to the named database; values must be read back to know they took effect.
+- Provenance / licence: SQLite documentation (public domain) paraphrased; nothing copied or committed.
+- Design hypothesis: Setting and reading back a 64 MiB journal size limit at every writable open bounds the file kept after a reset without changing durability settings.
+- Alternatives: Leaving the default unlimited size (rejected: a reset leaves a large file behind); a zero limit (rejected: needless file truncation on every reset).
+- Test: tests/workspace_qt/test_workspace_journal.cpp readOnlyAndPragma
+- Decision: MG-344: journal_size_limit = 67108864 read back at writable opens (ws.store.pragma otherwise); folds use the pragma form outside transactions.
+- Informs: MG-344
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3703,6 +3725,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-341 | S556, S557 |
 | MG-342 | S640, S641, S463 |
 | MG-343 | S642, S643, S640 |
+| MG-344 | S644, S645, S360, S361 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |

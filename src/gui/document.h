@@ -24,6 +24,7 @@ class DocumentBridge;
 struct AutosaveOptions;
 struct SaveBadge;
 struct CheckpointView;
+struct MaintenanceReport;
 class WorkspaceService;
 struct WorkbenchPreview;
 }
@@ -109,6 +110,12 @@ public:
     Status checkpointClose();                         // writes the close checkpoint now (MG-345 orders it after the flush)
     const ws::CheckpointView* checkpointView() const;  // attached only, else null
 
+    // ---- MG-344 journal maintenance (writable attached workspace only) ----
+    // Asks the maintenance worker (own thread and connection) to fold the write-ahead journal; returns at once. False
+    // when no maintainer runs (legacy, read-only, fallback). The studio requests it every 30 s.
+    bool requestJournalMaintenance();
+    std::optional<ws::MaintenanceReport> journalReport() const;  // last finished report
+
     // ---- MG-342 manual edit autosave (attached mode) ----
     // Completed gestures become a pending copy stored after the debounce (default 0 = at once, the MG-327 behaviour;
     // the studio window uses 500 ms). Undo, redo, approvals, plan compiles, export and revisionToken() store any
@@ -130,6 +137,7 @@ public:
 signals:
     void changed();
     void saveStateChanged();  // MG-342: the save badge may have changed
+    void journalLarge(qint64 bytes);  // MG-344: the journal stayed at or above the warning size after maintenance
 
 private:
     struct WorkspaceLink;
@@ -151,6 +159,7 @@ private:
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline
     class QTimer* saveTimer_ = nullptr;
     class QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
+    class QTimer* journalTimer_ = nullptr;     // MG-344: 30 s maintenance request
 };
 
 }  // namespace mg::gui

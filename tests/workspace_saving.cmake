@@ -17,3 +17,17 @@ target_link_libraries(workspace_checkpoint_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_checkpoint_core_check)
 add_test(NAME core.workspace_checkpoint_standalone COMMAND workspace_checkpoint_core_check)
 set_tests_properties(core.workspace_checkpoint_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_checkpoint_check: OK")
+
+# MG-344: journal maintenance - policy table and bounds, maintainer on its own thread with a scripted store (requests
+# return at once, one queued request, busy/partial folds deferred, save status untouched), and on real SQLite files
+# (passive and reset folds keep every version, a held reader defers without blocking an edit, read-only not maintained).
+add_executable(workspace_journal_maintenance_core_check core_standalone/workspace_journal_maintenance_check.cpp)
+target_link_libraries(workspace_journal_maintenance_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_journal_maintenance_core_check)
+add_test(NAME core.workspace_journal_maintenance_standalone COMMAND workspace_journal_maintenance_core_check)
+set_tests_properties(core.workspace_journal_maintenance_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_journal_maintenance_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_journal workspace_qt/test_workspace_journal.cpp)
+    target_link_libraries(test_workspace_journal PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_journal PROPERTIES RUN_SERIAL TRUE)
+endif()

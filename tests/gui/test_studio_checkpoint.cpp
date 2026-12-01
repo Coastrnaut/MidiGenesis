@@ -10,6 +10,7 @@
 #include "mainwindow.h"
 #include "mgl_editor.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
+#include "midigenesis/workspace/journal_maintenance.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -67,6 +68,7 @@ class TestStudioCheckpoint : public QObject {
 private slots:
     void documentStageTimerAndReservedKeys();
     void windowKeepsEditorDraftAndClosesCleanly();
+    void journalMaintenanceRunsOffTheStudioThread();
 };
 
 void TestStudioCheckpoint::documentStageTimerAndReservedKeys() {
@@ -119,6 +121,28 @@ void TestStudioCheckpoint::windowKeepsEditorDraftAndClosesCleanly() {
     QVERIFY(editor);
     QCOMPARE(editor->planText(), QString::fromUtf8(kPlan));
     QVERIFY(again.close());
+}
+
+// MG-344 smoke: a writable workspace has a maintainer; a request returns at once and a report arrives later; legacy and
+// read-only documents have none.
+void TestStudioCheckpoint::journalMaintenanceRunsOffTheStudioThread() {
+    QTemporaryDir dir;
+    const QString ws = dir.filePath("song.mgworkspace");
+    StudioDocument legacy;
+    QVERIFY(!legacy.requestJournalMaintenance());
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(ws).ok());
+    QVERIFY(!doc.journalReport());
+    QElapsedTimer t;
+    t.start();
+    QVERIFY(doc.requestJournalMaintenance());
+    QVERIFY(t.elapsed() < 50);
+    QTRY_VERIFY_WITH_TIMEOUT(doc.journalReport().has_value(), 5000);
+    QVERIFY(doc.journalReport()->before.supported);
+    QVERIFY(!doc.journalReport()->journalLarge);
+    StudioDocument second;  // the project lock is held: the second document is read-only and never maintains
+    QVERIFY(second.attachWorkspace(ws).ok() && second.workspaceReadOnly());
+    QVERIFY(!second.requestJournalMaintenance());
 }
 
 QTEST_MAIN(TestStudioCheckpoint)

@@ -8,6 +8,7 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
+#include "midigenesis/workspace/journal_maintenance.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -29,7 +30,9 @@ struct StudioDocument::WorkspaceLink {
     ws::SaveTracker tracker;                   // MG-337/MG-342 save status of this document
     std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
     std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
+    std::unique_ptr<ws::JournalMaintainer> journal;      // MG-344: own thread and connection; never the studio's
     ~WorkspaceLink() {
+        journal.reset();  // joins the maintenance thread (closes its connection there) before anything else
         checkpoints.reset();
         autosave.reset();
         bridge.reset();
@@ -53,6 +56,12 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     checkpointTimer_ = new QTimer(this);
     checkpointTimer_->setInterval(1000);
     connect(checkpointTimer_, &QTimer::timeout, this, &StudioDocument::onCheckpointTimer);
+    journalTimer_ = new QTimer(this);
+    journalTimer_->setInterval(static_cast<int>(ws::kDefaultMaintenanceIntervalMs));
+    connect(journalTimer_, &QTimer::timeout, this, [this] {
+        if (auto r = journalReport(); r && r->journalLarge) emit journalLarge(r->walBytesAfter);
+        requestJournalMaintenance();
+    });
 }
 
 StudioDocument::~StudioDocument() = default;
@@ -453,6 +462,17 @@ Status StudioDocument::checkpointClose() {
 
 const ws::CheckpointView* StudioDocument::checkpointView() const { return ws_ ? &ws_->checkpoints->view() : nullptr; }
 
+bool StudioDocument::requestJournalMaintenance() {
+    if (!ws_ || !ws_->journal) return false;
+    (void)ws_->journal->run(clock_.elapsed());  // the report is read later through journalReport(); never waited for here
+    return true;
+}
+
+std::optional<ws::MaintenanceReport> StudioDocument::journalReport() const {
+    if (!ws_ || !ws_->journal) return std::nullopt;
+    return ws_->journal->lastReport();
+}
+
 void StudioDocument::onCheckpointTimer() {
     if (!ws_ || ws_->bridge->readOnly()) return;
     const bool hadError = ws_->checkpoints->view().error.has_value();
@@ -489,8 +509,22 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title)
     if (!cps.ok()) return cps.error();
     link->checkpoints.emplace(std::move(cps).take());
     if (!link->bridge->readOnly()) (void)link->checkpoints->stage(clock_.elapsed());
+    // MG-344: journal maintenance on its own thread and connection (short busy timeout: a reset fold never holds the
+    // writer lock waiting for readers). Only for a writable write-ahead-log workspace; failure to start is not fatal.
+    if (!link->bridge->readOnly() && link->store->durability().cls == ws::DurabilityClass::Durable) {
+        const std::string dbPath = (QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString();
+        auto m = ws::JournalMaintainer::start([dbPath]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+            ws::SqliteOptions o;
+            o.busyTimeoutMs = 50;
+            auto s = ws::SqliteWorkspaceStore::open(dbPath, o);
+            if (!s.ok()) return s.error();
+            return std::shared_ptr<ws::WorkspaceStore>(std::move(s).take());
+        });
+        if (m.ok()) link->journal = std::move(m).take();
+    }
     ws_ = std::move(link);
     checkpointTimer_->start();
+    if (ws_->journal) journalTimer_->start();
     path_.clear();
     dirty_ = false;
     ok();

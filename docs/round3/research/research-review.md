@@ -248,6 +248,8 @@ them to be non-empty.
 | S641 | What is AutoSave? (Microsoft 365 support) | official page | 2026-11-30 | MG-342 |
 | S642 | Help protect your files in case of a crash (Microsoft 365 support... | official page | 2026-11-30 | MG-343 |
 | S643 | QElapsedTimer Class (Qt 6) | official page | 2026-11-30 | MG-343 |
+| S644 | Checkpoint a database (sqlite3_wal_checkpoint_v2) | official page | 2026-11-30 | MG-344 |
+| S645 | PRAGMA journal_size_limit and PRAGMA wal_checkpoint (SQLite pragm... | official page | 2026-11-30 | MG-344 |
 
 ## URL equivalences
 
