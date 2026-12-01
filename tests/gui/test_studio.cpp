@@ -21,6 +21,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "accessible_naming.h"
 #include "mainwindow.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -464,6 +465,16 @@ private slots:
             }
         }
         QVERIFY(checked > 20);
+        // MG-529: the spoken names (what Qt exposes to assistive technology) pass the accessible naming scan.
+        for (QWidget* root : std::initializer_list<QWidget*>{&w, &wz, w.extensionsDialog()}) {
+            QStringList defects;
+            for (const auto& nd : namingDefects(root)) {
+                // Deferred to the instrument-preview owner (concurrent playback work); tracked in test_accessible_naming.
+                if (nd.rule == "label.hidden" && nd.path.startsWith("dock:instrumentPreviewDock/")) continue;
+                defects << nd.rule + " " + nd.path + " '" + nd.name + "'";
+            }
+            QVERIFY2(defects.isEmpty(), qPrintable(defects.join("\n")));
+        }
         int corners = 0;  // MG-142: Qt 6.8 leaves the table corner button unnamed unless the studio names it
         for (QAbstractButton* b : w.findChildren<QAbstractButton*>())
             if (b->inherits("QTableCornerButton")) { QVERIFY2(!b->accessibleName().isEmpty(), "unnamed table corner button"); ++corners; }

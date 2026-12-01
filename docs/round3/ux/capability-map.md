@@ -51,12 +51,27 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `actionNew` | action | File > New (Ctrl+N) | Global | Both | Header song menu > New song, or Ctrl+N | 1 | Today New replaces the song as one undoable step and detaches the file path without a prompt; review for MG-302/MG-313 |
 | `actionOpen` | action | File > Open (Ctrl+O) | Global | Both | Header song menu > Open, or Ctrl+O | 1 |  |
 | `actionPlay` | action | Transport > Play/Pause (Space) | Global | Both | Header transport Play button or Space | 0 | Common transport |
-| `actionQuit` | action | File > Quit (platform Quit key; none on Windows) | Global | Both | File menu > Quit; window close (Alt+F4) | 1 | Unsaved-changes dialog guards it |
+| `actionQuit` | action | File > Quit (Ctrl+Q, MG-527) | Global | Both | File menu > Quit or Ctrl+Q; window close (Alt+F4) | 1 | Unsaved-changes dialog guards it |
 | `actionRedo` | action | Edit > Redo (Ctrl+Y) | History | Both | Edit menu or Ctrl+Y from any workspace | 1 |  |
 | `actionReducedMotion` | action | View > Reduce motion | Global | Both | View menu > Reduce motion; Settings > Appearance | 2 |  |
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |
 | `actionSave` | action | File > Save (Ctrl+S) | Global | Both | Header save-state control, File menu or Ctrl+S | 1 | Header shows saved/saving/failed (MG-313 labels) |
 | `actionSaveLayout` | action | View > Save layout | Global | Professional | View menu > Save layout | 1 | Per workspace and level |
+| `actionNextPanel` | action | View > Next panel (F6) | Global | Both | F6 from any workspace; View menu > Next panel | 1 | MG-528 region focus cycling |
+| `actionPreviousPanel` | action | View > Previous panel (Shift+F6) | Global | Both | Shift+F6 from any workspace; View menu > Previous panel | 1 | MG-528 region focus cycling |
+| `actionKeyboardShortcuts` | action | Tools > Keyboard shortcuts | Global | Both | Tools menu > Keyboard shortcuts (Alt+T, K); Settings > Keyboard | 2 | MG-527 editable bindings; per-user preference, never song data |
+| `actionShowTracks` | action | View > Panels > Tracks | Edit | Both | View menu > Panels > Tracks | 3 | MG-527: shows, raises and focuses `dockTracks` |
+| `actionShowChords` | action | View > Panels > Chords | Edit | Professional | View menu > Panels > Chords | 3 | MG-527: shows, raises and focuses `dockChords` |
+| `actionShowQuality` | action | View > Panels > Quality | Analyze | Both | View menu > Panels > Quality | 3 | MG-527: shows, raises and focuses `dockQuality` |
+| `actionShowVariations` | action | View > Panels > Variations | Compose | Both | View menu > Panels > Alternatives (current label differs; see Current location) | 3 | MG-527: shows, raises and focuses `dockVariations` |
+| `actionShowModels` | action | View > Panels > Models | Global | Both | View menu > Panels > Models | 3 | MG-527: shows, raises and focuses `dockModels` |
+| `actionShowEvaluation` | action | View > Panels > Evaluation | Analyze | Professional | View menu > Panels > Evaluation | 3 | MG-527: shows, raises and focuses `dockEvaluation` |
+| `actionShowMgl` | action | View > Panels > MGL plan | Compose | Professional | View menu > Panels > MGL plan | 3 | MG-527: shows, raises and focuses `dockMgl` |
+| `actionShowGenerators` | action | View > Panels > Generators | Compose | Professional | View menu > Panels > Generators | 3 | MG-527: shows, raises and focuses `dockGenerators` |
+| `actionShowComposerSession` | action | View > Panels > Composer session | Compose | Both | View menu > Panels > Composer session | 3 | MG-527: shows, raises and focuses `dockComposerSession` |
+| `actionShowProviderStudio` | action | View > Panels > Provider studio | Global | Both | View menu > Panels > Provider studio | 3 | MG-527: shows, raises and focuses `dockProviderStudio` |
+| `actionShowJobs` | action | View > Panels > Jobs | Global | Both | View menu > Panels > Tasks (current label differs; see Current location) | 3 | MG-527: shows, raises and focuses `dockJobs` |
+| `actionShowLibrary` | action | View > Panels > Library | History | Both | View menu > Panels > Library | 3 | MG-527: shows, raises and focuses `dockLibrary` |
 | `actionStop` | action | Transport > Stop (.) | Global | Both | Header transport Stop button or period key | 0 | Common transport |
 | `actionThemeDark` | action | View > Dark theme | Global | Both | View menu > Theme > Dark; Settings > Appearance | 2 |  |
 | `actionThemeHighContrast` | action | View > High contrast | Global | Both | View menu > Theme > High contrast; Settings > Appearance | 2 |  |
@@ -307,6 +322,13 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `wbTabs` | control | Composer workbench | Compose | Both | Compose workspace > Workbench | 1 |  |
 | `wbToolFilter` | control | Composer workbench, Tools/Roles tabs | Analyze | Professional | Analyze workspace > Tools and roles; View menu > Composer workbench | 3 | Read-only reference of musical tools and 20 role profiles |
 | `wbTools` | control | Composer workbench, Tools/Roles tabs | Analyze | Professional | Analyze workspace > Tools and roles; View menu > Composer workbench | 3 | Read-only reference of musical tools and 20 role profiles |
+| `keyboardShortcutsDialog` | control | Keyboard shortcuts dialog (Tools menu) | Global | Both | Tools menu > Keyboard shortcuts | 2 | MG-527 dialog |
+| `keymapTable` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 2 | Command, scope, key and keyboard path per binding |
+| `keymapEditor` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 |  |
+| `keymapAssign` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 | Refuses reserved and conflicting keys |
+| `keymapClear` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 |  |
+| `keymapReset` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 3 |  |
+| `keymapStatus` | control | Keyboard shortcuts dialog | Global | Both | Tools menu > Keyboard shortcuts | 2 | Text reason for every refusal |
 | `generatorParam_*` | control-family | Generators dock (one widget per strategy parameter) | Compose | Professional | Compose workspace > Generators; View menu > Generators > Parameters | 3 | Dynamic family |
 | `dialog:open-project` | dialog | File > Open file dialog | Global | Both | Header song menu > Open, or Ctrl+O | 1 | Opens .mgproj (import-compatible v1) |
 | `dialog:save-project` | dialog | File > Save file dialog | Global | Both | Ctrl+S on a new song | 1 |  |
@@ -318,6 +340,6 @@ and switch, and provider status. The Provider studio is the target home; the Mod
 | `menu:edit` | menu | Menu bar | Global | Both | Menu bar or Alt+E | 1 |  |
 | `menu:generate` | menu | Menu bar | Compose | Both | Menu bar or Alt+G | 1 | Entries also in the Compose workspace |
 | `menu:tools` | menu | Menu bar | Global | Both | Menu bar or Alt+T | 1 |  |
-| `menu:transport` | menu | Menu bar | Global | Both | Menu bar; header transport | 1 |  |
+| `menu:transport` | menu | Menu bar | Global | Both | Menu bar or Alt+N (MG-527; was Alt+T, shared with Tools); header transport | 1 |  |
 | `menu:view` | menu | Menu bar | Global | Both | Menu bar or Alt+V | 1 | Lists every panel: the AI-first route to Professional panels |
 | `menu:help` | menu | Menu bar | Global | Both | Menu bar or Alt+H | 1 |  |

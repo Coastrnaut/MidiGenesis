@@ -188,15 +188,29 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     keepA_ = button(tr("Keep as A (Alt+K)"), "generatorKeepA", tr("Keep preview as candidate A"));
     keepB_ = button(tr("Keep as B (Alt+B)"), "generatorKeepB", tr("Keep preview as candidate B"));
     applyBtn_ = button(tr("Apply (Alt+A)"), "generatorApply", tr("Apply preview to the target track (undoable)"));
-    exportBtn_ = button(tr("Export MIDI... (Alt+E)"), "generatorExport", tr("Export preview as MIDI"));
+    exportBtn_ = button(tr("Export MIDI... (Alt+X)"), "generatorExport", tr("Export preview as MIDI"));  // MG-527: was Alt+E (hid the Edit menu)
     resetBtn_ = button(tr("Reset parameters (Alt+R)"), "generatorResetParams", tr("Reset parameters to defaults"));
     // Explicit panel shortcuts (not mnemonics): they work on every platform plugin and never clash with a mnemonic.
-    const std::pair<QPushButton*, QKeySequence> keys[] = {{previewBtn_, QKeySequence(Qt::ALT | Qt::Key_P)}, {keepA_, QKeySequence(Qt::ALT | Qt::Key_K)},
-                                                          {keepB_, QKeySequence(Qt::ALT | Qt::Key_B)}, {applyBtn_, QKeySequence(Qt::ALT | Qt::Key_A)},
-                                                          {exportBtn_, QKeySequence(Qt::ALT | Qt::Key_E)}, {resetBtn_, QKeySequence(Qt::ALT | Qt::Key_R)}};
-    for (const auto& [b, k] : keys) {
+    // MG-527: each shortcut carries a stable id for the keyboard action map (editable bindings) and the button it
+    // presses, so a rebinding also updates the button text; Alt+X replaces Alt+E, which hid the Edit menu's access key.
+    struct PanelKey {
+        QPushButton* button;
+        QKeySequence key;
+        const char* id;
+        QString label;
+    };
+    const PanelKey keys[] = {{previewBtn_, QKeySequence(Qt::ALT | Qt::Key_P), "generators.preview", tr("Preview")},
+                             {keepA_, QKeySequence(Qt::ALT | Qt::Key_K), "generators.keepA", tr("Keep as A")},
+                             {keepB_, QKeySequence(Qt::ALT | Qt::Key_B), "generators.keepB", tr("Keep as B")},
+                             {applyBtn_, QKeySequence(Qt::ALT | Qt::Key_A), "generators.apply", tr("Apply")},
+                             {exportBtn_, QKeySequence(Qt::ALT | Qt::Key_X), "generators.export", tr("Export MIDI...")},
+                             {resetBtn_, QKeySequence(Qt::ALT | Qt::Key_R), "generators.reset", tr("Reset parameters")}};
+    for (const auto& [b, k, id, label] : keys) {
         auto* sc = new QShortcut(k, this);
         sc->setContext(Qt::WidgetWithChildrenShortcut);
+        sc->setProperty("mgKeyId", QString::fromLatin1(id));
+        sc->setProperty("mgKeyLabel", label);
+        sc->setProperty("mgKeyButton", QVariant::fromValue<QObject*>(b));
         connect(sc, &QShortcut::activated, b, [b] { if (b->isEnabled()) b->click(); });
         b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
     }
@@ -241,6 +255,8 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     setTabOrder(table_, details_);
     auto* find = new QShortcut(QKeySequence::Find, this);
     find->setContext(Qt::WidgetWithChildrenShortcut);
+    find->setProperty("mgKeyId", QStringLiteral("generators.find"));
+    find->setProperty("mgKeyLabel", tr("Find strategy"));
     connect(find, &QShortcut::activated, this, [this] { search_->setFocus(Qt::ShortcutFocusReason); search_->selectAll(); });
 
     connect(search_, &QLineEdit::textChanged, this, &GeneratorBrowserPanel::refreshList);

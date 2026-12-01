@@ -1,0 +1,208 @@
+// Layered piano roll edit scope and note edits (MG-413, MG-414). Qt-free.
+#include "midigenesis/pianoroll/edit.h"
+
+#include <algorithm>
+#include <map>
+#include <set>
+
+namespace mg::roll {
+
+namespace {
+
+Status fail(const char* code, std::string msg) { return Status::fail(code, std::move(msg)); }
+
+std::string id(StableId v) { return std::to_string(v); }
+
+const Track* trackOf(const Composition& song, StableId trackId) {
+    for (const auto& t : song.tracks)
+        if (t.id == trackId) return &t;
+    return nullptr;
+}
+
+}  // namespace
+
+bool EditScope::contains(StableId trackId) const { return std::binary_search(tracks.begin(), tracks.end(), trackId); }
+
+std::string EditScope::token() const {
+    std::string s = mode == EditMode::Focus ? "focus:" : "multi:";
+    for (std::size_t i = 0; i < tracks.size(); ++i) s += (i ? "," : "") + id(tracks[i]);
+    return s;
+}
+
+EditScope focusScope(const Composition& song, const LayerOrder& order) {
+    EditScope s;
+    s.mode = EditMode::Focus;
+    if (order.active == 0) {
+        s.excluded.push_back({0, "no_active"});
+        return s;
+    }
+    const LayerView* lv = order.find(order.active);
+    const Track* t = trackOf(song, order.active);
+    if (!lv || !t) s.excluded.push_back({order.active, "unknown_track"});
+    else if (!lv->visible) s.excluded.push_back({order.active, "hidden"});
+    else if (!lv->editable) s.excluded.push_back({order.active, "not_editable"});
+    else if (t->locked) s.excluded.push_back({order.active, "track_locked"});
+    else s.tracks.push_back(order.active);
+    return s;
+}
+
+std::size_t NoteEdit::trackCount() const {
+    std::set<StableId> t;
+    for (const auto& x : targets) t.insert(x.trackId);
+    return t.size();
+}
+
+std::string NoteEdit::label() const {
+    const char* verb = kind == EditKind::Move ? "Move" : kind == EditKind::Resize ? "Resize" : kind == EditKind::Delete ? "Delete" : "Change velocity of";
+    const std::size_t n = targets.size(), k = trackCount();
+    return std::string(verb) + " " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
+}
+
+Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope& scope) {
+    if (e.targets.empty()) return fail("pianoroll.edit_empty", "the edit names no notes");
+    if (e.targets.size() > kMaxEditTargets) return fail("pianoroll.edit_too_large", "too many target notes");
+    if (e.scopeToken != scope.token())
+        return fail("pianoroll.scope_changed", "the edit was made in scope '" + e.scopeToken + "' but the scope is now '" + scope.token() + "'");
+    const bool noop = (e.kind == EditKind::Move && e.deltaTick == 0 && e.deltaPitch == 0) ||
+                      (e.kind == EditKind::Resize && e.deltaDuration == 0) || (e.kind == EditKind::Velocity && e.deltaVelocity == 0);
+    if (noop) return fail("pianoroll.edit_noop", "the edit changes nothing");
+    // Index the song once: note id -> (track, note).
+    std::map<StableId, std::pair<const Track*, const Note*>> where;
+    for (const auto& t : song.tracks)
+        for (const auto& n : t.notes) where.emplace(n.id, std::make_pair(&t, &n));
+    std::set<StableId> seen;
+    for (const auto& tg : e.targets) {
+        if (!seen.insert(tg.noteId).second) return fail("pianoroll.edit_duplicate_target", "note " + id(tg.noteId) + " is named twice");
+        if (!scope.contains(tg.trackId))
+            return fail("pianoroll.out_of_scope", "note " + id(tg.noteId) + " is in track " + id(tg.trackId) + ", which is not in the edit scope");
+        auto it = where.find(tg.noteId);
+        if (it == where.end()) return fail("pianoroll.note_missing", "note " + id(tg.noteId) + " no longer exists");
+        const Track& t = *it->second.first;
+        const Note& n = *it->second.second;
+        if (t.id != tg.trackId)
+            return fail("pianoroll.note_track_mismatch", "note " + id(tg.noteId) + " now belongs to track " + id(t.id) + ", not " + id(tg.trackId));
+        if (t.locked) return fail("pianoroll.track_locked", "track " + id(t.id) + " is locked");
+        if (n.locked) return fail("pianoroll.note_locked", "note " + id(n.id) + " is locked");
+        bool ok = true;
+        switch (e.kind) {
+            case EditKind::Move:
+                ok = n.start + e.deltaTick >= 0 && n.start + e.deltaTick + n.duration <= kMaxTick && n.pitch + e.deltaPitch >= kMinPitch &&
+                     n.pitch + e.deltaPitch <= kMaxPitch;
+                break;
+            case EditKind::Resize: ok = n.duration + e.deltaDuration >= 1 && n.start + n.duration + e.deltaDuration <= kMaxTick; break;
+            case EditKind::Velocity: ok = n.velocity + e.deltaVelocity >= 1 && n.velocity + e.deltaVelocity <= 127; break;
+            case EditKind::Delete: break;
+        }
+        if (!ok) return fail("pianoroll.edit_out_of_range", "note " + id(n.id) + " would leave the valid tick, pitch, length or velocity range");
+    }
+    return okStatus();
+}
+
+Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
+    if (Status v = validateEdit(song, e, scope); !v.ok()) return v;
+    std::set<StableId> ids;
+    for (const auto& tg : e.targets) ids.insert(tg.noteId);
+    std::set<StableId> touched;
+    for (const auto& tg : e.targets) touched.insert(tg.trackId);
+    for (auto& t : song.tracks) {
+        if (!touched.count(t.id)) continue;
+        if (e.kind == EditKind::Delete) {
+            std::erase_if(t.notes, [&](const Note& n) { return ids.count(n.id) != 0; });
+            continue;
+        }
+        for (auto& n : t.notes) {
+            if (!ids.count(n.id)) continue;
+            switch (e.kind) {
+                case EditKind::Move: n.start += e.deltaTick; n.pitch += e.deltaPitch; break;
+                case EditKind::Resize: n.duration += e.deltaDuration; break;
+                case EditKind::Velocity: n.velocity += e.deltaVelocity; break;
+                case EditKind::Delete: break;
+            }
+        }
+        // Keep the canonical note order (start, pitch, id); controls are not touched.
+        std::stable_sort(t.notes.begin(), t.notes.end(), [](const Note& a, const Note& b) {
+            if (a.start != b.start) return a.start < b.start;
+            if (a.pitch != b.pitch) return a.pitch < b.pitch;
+            return a.id < b.id;
+        });
+    }
+    return okStatus();
+}
+
+EditScope multiTrackScope(const Composition& song, const LayerOrder& order, const std::vector<StableId>& chosen) {
+    EditScope s;
+    s.mode = EditMode::MultiTrack;
+    std::set<StableId> want(chosen.begin(), chosen.end());
+    for (const auto& t : song.tracks) {
+        const LayerView* lv = order.find(t.id);
+        if (!want.count(t.id)) s.excluded.push_back({t.id, "not_chosen"});
+        else if (!lv) s.excluded.push_back({t.id, "unknown_track"});
+        else if (!lv->visible) s.excluded.push_back({t.id, "hidden"});
+        else if (!lv->editable) s.excluded.push_back({t.id, "not_editable"});
+        else if (t.locked) s.excluded.push_back({t.id, "track_locked"});
+        else s.tracks.push_back(t.id);
+        want.erase(t.id);
+    }
+    for (StableId missing : want) s.excluded.push_back({missing, "unknown_track"});
+    std::sort(s.tracks.begin(), s.tracks.end());
+    return s;
+}
+
+namespace {
+std::string reasonText(const std::string& r) {
+    if (r == "not_chosen") return "not chosen";
+    if (r == "hidden") return "hidden";
+    if (r == "not_editable") return "not editable";
+    if (r == "track_locked") return "track locked";
+    if (r == "unknown_track") return "unknown track";
+    if (r == "no_active") return "no active track";
+    return r;
+}
+std::string trackText(const Composition& song, StableId id) {
+    const Track* t = trackOf(song, id);
+    return t && !t->name.empty() ? std::to_string(id) + " " + t->name : std::to_string(id);
+}
+}  // namespace
+
+std::string describeScope(const Composition& song, const EditScope& scope) {
+    std::string s;
+    if (scope.empty()) {
+        s = "Nothing can be edited.";
+    } else if (scope.mode == EditMode::Focus) {
+        s = "Focus edit: track " + trackText(song, scope.tracks.front()) + ".";
+    } else {
+        s = "Multi-track edit: " + std::to_string(scope.tracks.size()) + (scope.tracks.size() == 1 ? " track: " : " tracks: ");
+        for (std::size_t i = 0; i < scope.tracks.size(); ++i) s += (i ? ", " : "") + trackText(song, scope.tracks[i]);
+        s += ".";
+    }
+    if (!scope.excluded.empty() && (scope.empty() || scope.mode == EditMode::MultiTrack)) {
+        s += " Not included: ";
+        for (std::size_t i = 0; i < scope.excluded.size(); ++i) {
+            const auto& e = scope.excluded[i];
+            s += i ? ", " : "";
+            s += e.trackId ? trackText(song, e.trackId) + " (" + reasonText(e.reason) + ")" : reasonText(e.reason);
+        }
+        s += ".";
+    }
+    return s;
+}
+
+std::string describeEdit(const Composition& song, const NoteEdit& edit) {
+    std::map<StableId, std::size_t> perTrack;
+    for (const auto& t : edit.targets) ++perTrack[t.trackId];
+    std::string s = edit.label() + ":";
+    bool first = true;
+    for (const auto& [track, n] : perTrack) {
+        s += (first ? " " : ", ") + std::to_string(n) + " in track " + trackText(song, track);
+        first = false;
+    }
+    return s;
+}
+
+Status checkBulkConfirmation(const NoteEdit& edit, const EditScope& scope, std::string_view confirmedToken) {
+    if (scope.mode != EditMode::MultiTrack || edit.trackCount() <= 1 || confirmedToken == scope.token()) return okStatus();
+    return fail("pianoroll.scope_unconfirmed", "This edit changes " + std::to_string(edit.trackCount()) +
+                                                   " tracks. Confirm the multi-track scope first.");
+}
+
+}  // namespace mg::roll

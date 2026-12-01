@@ -23,6 +23,8 @@
 #include "composer_workbench.h"
 #include "instrument_browser.h"
 #include "instrument_preview.h"
+#include "focus_traversal.h"
+#include "keymap.h"
 #include "panels.h"
 #include "provider_studio.h"
 #include "track_mixer.h"
@@ -85,6 +87,9 @@ public:
     mg::ai::ProviderProfileRegistry providerProfiles() const { return models_->providerProfiles(); }
 
     ComposerWorkbench* composerWorkbench() { return workbench_; }  // MG-293 "Composer workbench" dock
+    KeyActionMap* keyActionMap() { return keymap_; }  // MG-527 keyboard action map
+    FocusNavigator* focusNavigator() { return nav_; }  // MG-528 focus regions, Tab order and F6
+    void showPanel(const QString& dockName);         // MG-527: show, raise and focus a dock by object name
     void togglePlayback();
     void stopPlayback();
 
@@ -131,6 +136,7 @@ public:
 
 protected:
     void closeEvent(QCloseEvent* e) override;
+    bool focusNextPrevChild(bool next) override;  // MG-528
 
 private:
     // MG-171/MG-486: the user's affirmative answer for this exact destination and model (existing grant, or the consent
@@ -163,6 +169,8 @@ private:
     ProviderStudio* providerStudio_ = nullptr;  // MG-292
 
     ComposerWorkbench* workbench_ = nullptr;
+    KeyActionMap* keymap_ = nullptr;  // MG-527
+    FocusNavigator* nav_ = nullptr;   // MG-528
     QString theme_ = "light";
     bool reducedMotion_ = false;
     std::function<bool()> recoveryDecider_;

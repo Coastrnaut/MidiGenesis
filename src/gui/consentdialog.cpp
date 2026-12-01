@@ -1,6 +1,8 @@
 // MG-171 network consent dialog.
 #include "consentdialog.h"
 
+#include "accessible_naming.h"
+
 #include <QButtonGroup>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -52,6 +54,7 @@ ConsentDialog::ConsentDialog(const qt::ConsentRequest& request, QWidget* parent)
     lay->addLayout(row);
     connect(allow_, &QPushButton::clicked, this, &ConsentDialog::allow);
     connect(deny_, &QPushButton::clicked, this, &ConsentDialog::deny);
+    exposeLabelTextTree(this);  // MG-529: the summary is spoken with its content (the caption becomes the description)
 }
 
 QString ConsentDialog::summaryText() const { return summary_->text(); }

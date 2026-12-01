@@ -60,7 +60,7 @@ private slots:
         QVERIFY(m);
         for (const char* n : {"mixerLegend", "mixerTable", "mixerResetPreview", "mixerStatus"}) {
             auto* wdg = m->findChild<QWidget*>(n);
-            QVERIFY2(wdg && !wdg->accessibleName().isEmpty(), n);
+            QVERIFY2(wdg && (!wdg->accessibleName().isEmpty() || !wdg->accessibleDescription().isEmpty()), n);  // MG-529 label policy
         }
         const QString legend = m->findChild<QLabel*>("mixerLegend")->text();
         QVERIFY(legend.contains("exported MIDI"));
