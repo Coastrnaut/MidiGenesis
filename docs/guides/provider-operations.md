@@ -452,3 +452,21 @@ reports that the score may differ.
 Windows account using the Windows data protection API: only the same Windows user, normally on the
 same computer, can open it, and any modification is detected. They follow the same retention as
 transcripts (not saved by default; 1 to 365 days) and can be deleted per session or all at once.
+
+### Workspace audit (MG-490)
+
+Besides the per-session audit files above, every exchange through a chain with a workspace audit binding (factory
+layer `persistent_audit`, directly inside `audit`) is written to the project (migration `0003_provider_audit.sql`,
+`midigenesis/workspace/provider_audit.h`). One row per exchange holds provider name and kind, mock flag, model, profile
+id, session and role, the request-schema, request and response fingerprints (the same SHA-256 values as the MG-180
+audit), tool names, the redacted request id, stop reason, outcome (`completed`, `failed` or `refused` before
+sending), failure kind, code and HTTP status, reported usage, and the MG-485 attempt when the chain is budgeted.
+
+- **No transcript.** Rows never hold prompts, answers, tool arguments, keys, e-mail addresses or paths. Optional
+  encrypted transcripts are a separate, opt-in feature.
+- **Linked to the music.** A row can be linked once to the exact result: the stored, content-addressed score blob,
+  and optionally the candidate and the committed version. Looking up a result returns its rows, and the stored bytes
+  re-hash to the linked fingerprint.
+- **Append-only.** MidiGenesis never edits or deletes rows. Deleting a transcript leaves them intact. This protects
+  against mistakes in the app, not against someone editing the file directly.
+- A failed audit write never changes the answer. The layer counts it (`auditFailures()`) so the host can show it.

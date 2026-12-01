@@ -26,10 +26,12 @@ std::string replaced(std::string s, const std::string& from, const std::string& 
 
 int checkShippedSchema() {
     const auto& ms = migrations();
-    // MG-319 initial + MG-485 provider budget ledger; each migration is pinned and sets its own user_version.
-    CHECK(ms.size() == static_cast<std::size_t>(kSchemaVersion) && kSchemaVersion == 2);
+    // MG-319 initial + MG-485 provider budget ledger + MG-490 audit; each migration is pinned and sets its own user_version.
+    CHECK(ms.size() == static_cast<std::size_t>(kSchemaVersion) && kSchemaVersion == 3);
     CHECK(ms[0].version == 1 && ms[0].name == "initial");
     CHECK(ms[1].version == 2 && ms[1].name == "provider_budget");
+    CHECK(ms[2].version == 3 && ms[2].name == "provider_audit");
+    CHECK(mg::sha256Hex(std::string(ms[1].sql)) == "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595");  // 0002 unchanged
     CHECK(mg::sha256Hex(std::string(ms[0].sql)) == "6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89");  // 0001 unchanged
     for (const auto& m : ms) {
         const std::string sql(m.sql);
@@ -87,6 +89,11 @@ int checkNegativeDdl() {
                    "ws.schema.missing_table", "provider_attempts"));
     CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE INDEX provider_attempts_role ON provider_attempts (role_budget_id);\n", "")),
                    "ws.schema.fk_index", "provider_attempts.role_budget_id"));
+    // MG-490: the audit table is required and its result link keeps an index.
+    CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE TABLE provider_audit (", "CREATE TABLE provider_log (")), "ws.schema.missing_table",
+                   "provider_audit"));
+    CHECK(hasIssue(validateSchema(replaced(ddl, "CREATE INDEX provider_audit_result ON provider_audit (result_hash);\n", "")),
+                   "ws.schema.fk_index", "provider_audit.result_hash"));
     // A comment or string containing keywords does not confuse the parser.
     CHECK(validateSchema("-- CREATE TABLE nope (x TEXT);\n" + ddl).empty());
     return 0;
@@ -94,12 +101,14 @@ int checkNegativeDdl() {
 
 int checkMigrationPlanning() {
     auto from0 = planMigrations(0);
-    CHECK(from0.ok() && from0->size() == 2 && from0->front().version == 1 && from0->back().version == 2);
-    auto from1 = planMigrations(1);  // MG-485: a version-1 workspace upgrades with 0002 only
-    CHECK(from1.ok() && from1->size() == 1 && from1->front().version == 2);
-    auto from2 = planMigrations(2);
-    CHECK(from2.ok() && from2->empty());
-    CHECK(planMigrations(3).error().code == "ws.schema.newer");
+    CHECK(from0.ok() && from0->size() == 3 && from0->front().version == 1 && from0->back().version == 3);
+    auto from1 = planMigrations(1);  // a version-1 workspace upgrades with 0002 and 0003
+    CHECK(from1.ok() && from1->size() == 2 && from1->front().version == 2);
+    auto from2 = planMigrations(2);  // MG-490
+    CHECK(from2.ok() && from2->size() == 1 && from2->front().version == 3);
+    auto from3 = planMigrations(3);
+    CHECK(from3.ok() && from3->empty());
+    CHECK(planMigrations(4).error().code == "ws.schema.newer");
     CHECK(planMigrations(-1).error().code == "ws.schema.version");
     CHECK(std::string(kMinSqliteVersion) == "3.37.0");
     return 0;

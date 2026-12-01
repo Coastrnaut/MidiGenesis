@@ -178,6 +178,13 @@ mg_apply_flags(provider_budget_core_check)
 add_test(NAME core.provider_budget_standalone COMMAND provider_budget_core_check)
 set_tests_properties(core.provider_budget_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_budget_check: OK")
 
+# MG-490: Qt-free provider audit persistence check (append, validation, result links, decorator, no text).
+add_executable(provider_audit_core_check core_standalone/provider_audit_check.cpp)
+target_link_libraries(provider_audit_core_check PRIVATE mg_core)
+mg_apply_flags(provider_audit_core_check)
+add_test(NAME core.provider_audit_standalone COMMAND provider_audit_core_check)
+set_tests_properties(core.provider_audit_standalone PROPERTIES PASS_REGULAR_EXPRESSION "provider_audit_check: OK")
+
 # MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
 add_executable(workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
 target_link_libraries(workspace_read_model_core_check PRIVATE mg_core)
@@ -396,6 +403,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
     mg_add_qtest(test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
     target_link_libraries(test_provider_budget_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
+    mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
+    target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
     add_executable(workspace_lock_holder tools/workspace_lock_holder.cpp)
     target_link_libraries(workspace_lock_holder PRIVATE mg_workspace_qt)

@@ -15,11 +15,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DDL = ROOT / "src" / "workspace" / "schema" / "0001_initial.sql"
 DDL2 = ROOT / "src" / "workspace" / "schema" / "0002_provider_budget.sql"
+DDL3 = ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql"  # MG-490
 FIX = ROOT / "tests" / "fixtures" / "workspace" / "schema"
 SCHEMA_CPP = ROOT / "src" / "workspace" / "schema.cpp"
 REQUIRED = ["schema_migrations", "workspace", "blobs", "revisions", "revision_parents", "branches", "sessions", "tasks",
             "task_dependencies", "attempts", "candidates", "proposals", "decisions", "events", "checkpoints", "audit",
-            "view_preferences", "provider_budgets", "provider_attempts"]
+            "view_preferences", "provider_budgets", "provider_attempts", "provider_audit"]
 
 
 def ddl_text():
@@ -30,10 +31,14 @@ def ddl2_text():
     return DDL2.read_bytes().decode("utf-8").replace("\r\n", "\n")
 
 
+def ddl3_text():
+    return DDL3.read_bytes().decode("utf-8").replace("\r\n", "\n")
+
+
 def fresh():
     con = sqlite3.connect(":memory:", isolation_level=None)
     con.execute("PRAGMA foreign_keys=ON")
-    con.executescript("BEGIN;" + ddl_text() + ddl2_text() + "COMMIT;")
+    con.executescript("BEGIN;" + ddl_text() + ddl2_text() + ddl3_text() + "COMMIT;")
     return con
 
 
@@ -77,7 +82,7 @@ class SchemaOracle(unittest.TestCase):
         con = fresh()
         names = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
         self.assertTrue(set(REQUIRED) <= names, set(REQUIRED) - names)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 3)
         self.assertEqual(con.execute("PRAGMA application_id").fetchone()[0], 1296520011)
         for (sql,) in con.execute("select sql from sqlite_master where type='table'"):
             self.assertIn("STRICT", sql.upper())
@@ -140,7 +145,11 @@ class SchemaOracle(unittest.TestCase):
                          "0001_initial.sql changed: add a new migration instead of editing a released one")
         self.assertIn(f'"{digest}"', SCHEMA_CPP.read_text(encoding="utf-8"),
                       "0001_initial.sql changed: add a new migration instead of editing a released one")
+        digest3 = hashlib.sha256(ddl3_text().encode("utf-8")).hexdigest()
+        self.assertIn(f'"{digest3}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                      "0003_provider_audit.sql changed: add a new migration instead of editing a released one")
         digest2 = hashlib.sha256(ddl2_text().encode("utf-8")).hexdigest()
+        self.assertEqual(digest2, "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595")
         self.assertIn(f'"{digest2}"', SCHEMA_CPP.read_text(encoding="utf-8"),
                       "0002_provider_budget.sql changed: add a new migration instead of editing a released one")
 
@@ -154,6 +163,55 @@ class SchemaOracle(unittest.TestCase):
         self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
         self.assertEqual(con.execute("select count(*) from revisions").fetchone()[0], 2)  # v1 data kept
         self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_v2_upgrades_to_v3(self):
+        con = sqlite3.connect(":memory:", isolation_level=None)
+        con.execute("PRAGMA foreign_keys=ON")
+        con.executescript("BEGIN;" + ddl_text() + ddl2_text() + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
+        con.executescript("BEGIN;" + ddl3_text() + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 3)
+
+    def test_provider_audit_constraints(self):
+        con = seeded()
+        blob = con.execute("SELECT hash FROM blobs LIMIT 1").fetchone()[0]
+        rev = con.execute("SELECT id FROM revisions LIMIT 1").fetchone()[0]
+        h = "a" * 64
+        cols = ("session_label, role, provider_profile, provider_name, provider_kind, mock, model, request_id, schema_hash, "
+                "request_hash, response_hash, tools, stop_reason, outcome, failure_kind, failure_code, http_status, usage_known, "
+                "input_tokens, output_tokens, result_hash, revision_id, created_at, linked_at")
+
+        def row(**kw):
+            base = dict(session_label="s", role="r", provider_profile="p", provider_name="mock", provider_kind="offline", mock=1,
+                        model="m", request_id="", schema_hash=h, request_hash=h, response_hash=h, tools="[]", stop_reason="",
+                        outcome="completed", failure_kind="", failure_code="", http_status=0, usage_known=0, input_tokens=None,
+                        output_tokens=None, result_hash=None, revision_id=None, created_at=TS, linked_at=None)
+            base.update(kw)
+            return base
+
+        def insert(r):
+            con.execute(f"INSERT INTO provider_audit ({cols}) VALUES ({', '.join('?' * 24)})", tuple(r[c.strip()] for c in cols.split(",")))
+
+        insert(row())
+        insert(row(result_hash=blob, revision_id=rev, linked_at=TS))
+        insert(row(outcome="refused", response_hash=None, failure_code="budget.persistent_refused"))
+        bad = {
+            "completed without response": row(response_hash=None),
+            "failed with response": row(outcome="failed"),
+            "bad outcome": row(outcome="sent"),
+            "link without time": row(result_hash=blob),
+            "revision without result": row(revision_id=rev),
+            "orphan result": row(result_hash="b" * 64, linked_at=TS),
+            "uppercase hash": row(request_hash="A" * 64),
+            "usage without flag": row(input_tokens=3),
+            "status out of range": row(http_status=1000),
+        }
+        for name, r in bad.items():
+            with self.subTest(case=name):
+                with self.assertRaises(sqlite3.DatabaseError):
+                    insert(r)
+        with self.assertRaises(sqlite3.DatabaseError):  # RESTRICT: a linked result blob cannot be deleted
+            con.execute("DELETE FROM blobs WHERE hash = ?", (blob,))
 
     def test_provider_budget_constraints(self):
         def run(con, *rows):

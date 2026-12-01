@@ -15,6 +15,7 @@
 #include <sstream>
 #include <thread>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/schema.h"
 
@@ -470,6 +471,96 @@ Result<std::vector<ProviderAttemptRecord>> readOpenAttempts(const Impl& impl) {
                              "WHERE state IN ('reserved', 'dispatched') ORDER BY rowid"));
 }
 
+// ---------------- MG-490 provider audit ----------------
+
+std::string toolsJson(const std::vector<std::string>& tools) {
+    mg::JsonArray a;
+    for (const auto& t : tools) a.push_back(mg::Json(t));
+    return mg::Json(a).dump();
+}
+
+Result<ProviderAuditRecord> auditFromRow(const QSqlQuery& r) {
+    ProviderAuditRecord e;
+    e.seq = r.value(0).toLongLong();
+    auto attempt = optIdOf<IdKind::ProviderAttempt>(r.value(1));
+    auto candidate = optIdOf<IdKind::Candidate>(r.value(23));
+    auto revision = optIdOf<IdKind::Revision>(r.value(24));
+    auto created = timeOf(r.value(25));
+    if (!attempt.ok()) return attempt.error();
+    if (!candidate.ok()) return candidate.error();
+    if (!revision.ok()) return revision.error();
+    if (!created.ok()) return created.error();
+    e.attempt = attempt.value();
+    e.sessionLabel = str(r.value(2));
+    e.role = str(r.value(3));
+    e.providerProfile = str(r.value(4));
+    e.providerName = str(r.value(5));
+    e.providerKind = str(r.value(6));
+    e.mock = r.value(7).toLongLong() != 0;
+    e.model = str(r.value(8));
+    e.requestId = str(r.value(9));
+    e.schemaHash = str(r.value(10));
+    e.requestHash = str(r.value(11));
+    if (!r.value(12).isNull()) e.responseHash = str(r.value(12));
+    auto tools = mg::Json::parse(str(r.value(13)));
+    if (!tools.ok() || !tools.value().isArray()) return corrupt("audit tools");
+    for (const auto& t : tools.value().asArray()) e.tools.push_back(t.asString());
+    e.stopReason = str(r.value(14));
+    const std::string outcome = str(r.value(15));
+    if (outcome == "completed") e.outcome = AuditOutcome::Completed;
+    else if (outcome == "failed") e.outcome = AuditOutcome::Failed;
+    else if (outcome == "refused") e.outcome = AuditOutcome::Refused;
+    else return corrupt("audit outcome");
+    e.failureKind = str(r.value(16));
+    e.failureCode = str(r.value(17));
+    e.httpStatus = r.value(18).toInt();
+    e.usageKnown = r.value(19).toLongLong() != 0;
+    e.inputTokens = optIntOf(r.value(20));
+    e.outputTokens = optIntOf(r.value(21));
+    if (!r.value(22).isNull()) e.resultHash = str(r.value(22));
+    e.candidate = candidate.value();
+    e.revision = revision.value();
+    e.createdAt = created.value();
+    if (!r.value(26).isNull()) {
+        auto linked = timeOf(r.value(26));
+        if (!linked.ok()) return linked.error();
+        e.linkedAt = linked.value();
+    }
+    return e;
+}
+
+Result<std::vector<ProviderAuditRecord>> auditsOf(Result<QSqlQuery> q) {
+    if (!q.ok()) return q.error();
+    std::vector<ProviderAuditRecord> out;
+    while (q.value().next()) {
+        auto e = auditFromRow(q.value());
+        if (!e.ok()) return e.error();
+        out.push_back(std::move(e.value()));
+    }
+    return out;
+}
+
+Result<std::optional<ProviderAuditRecord>> readAudit(const Impl& impl, std::int64_t seq) {
+    auto all = auditsOf(runSql(impl, "SELECT seq, attempt_id, session_label, role, provider_profile, provider_name, provider_kind, mock, model, request_id, schema_hash, request_hash, response_hash, tools, stop_reason, outcome, failure_kind, failure_code, http_status, usage_known, input_tokens, output_tokens, result_hash, candidate_id, revision_id, created_at, linked_at FROM provider_audit WHERE seq = ?", {integer(seq)}));
+    if (!all.ok()) return all.error();
+    if (all.value().empty()) return std::optional<ProviderAuditRecord>{};
+    return std::optional<ProviderAuditRecord>(all.value().front());
+}
+Result<std::vector<ProviderAuditRecord>> readAudits(const Impl& impl, std::size_t limit) {
+    return auditsOf(runSql(impl, "SELECT seq, attempt_id, session_label, role, provider_profile, provider_name, provider_kind, mock, model, request_id, schema_hash, request_hash, response_hash, tools, stop_reason, outcome, failure_kind, failure_code, http_status, usage_known, input_tokens, output_tokens, result_hash, candidate_id, revision_id, created_at, linked_at FROM provider_audit ORDER BY seq LIMIT ?", {integer(static_cast<long long>(limit))}));
+}
+Result<std::vector<ProviderAuditRecord>> readAuditsForSession(const Impl& impl, std::string_view label) {
+    return auditsOf(runSql(impl, "SELECT seq, attempt_id, session_label, role, provider_profile, provider_name, provider_kind, mock, model, request_id, schema_hash, request_hash, response_hash, tools, stop_reason, outcome, failure_kind, failure_code, http_status, usage_known, input_tokens, output_tokens, result_hash, candidate_id, revision_id, created_at, linked_at FROM provider_audit WHERE session_label = ? ORDER BY seq", {text(std::string(label))}));
+}
+Result<std::vector<ProviderAuditRecord>> readAuditsForResult(const Impl& impl, std::string_view hash) {
+    return auditsOf(runSql(impl, "SELECT seq, attempt_id, session_label, role, provider_profile, provider_name, provider_kind, mock, model, request_id, schema_hash, request_hash, response_hash, tools, stop_reason, outcome, failure_kind, failure_code, http_status, usage_known, input_tokens, output_tokens, result_hash, candidate_id, revision_id, created_at, linked_at FROM provider_audit WHERE result_hash = ? ORDER BY seq", {text(std::string(hash))}));
+}
+Result<bool> readCandidateExists(const Impl& impl, const CandidateId& id) {
+    auto q = runSql(impl, "SELECT 1 FROM candidates WHERE id = ?", {text(id.str())});
+    if (!q.ok()) return q.error();
+    return q.value().next();
+}
+
 #define MG_SQL_READ_METHODS                                                                                            \
     Result<std::optional<WorkspaceRecord>> workspace() override { return readWorkspace(impl_); }                       \
     Result<std::vector<BranchRecord>> branches() override { return readBranches(impl_); }                              \
@@ -488,7 +579,16 @@ Result<std::vector<ProviderAttemptRecord>> readOpenAttempts(const Impl& impl) {
         return readAttempt(impl_, id);                                                                                 \
     }                                                                                                                  \
     Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& s) override { return readAttempts(impl_, s); } \
-    Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() override { return readOpenAttempts(impl_); }
+    Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() override { return readOpenAttempts(impl_); }    \
+    Result<std::optional<ProviderAuditRecord>> providerAudit(std::int64_t seq) override { return readAudit(impl_, seq); } \
+    Result<std::vector<ProviderAuditRecord>> providerAuditEntries(std::size_t limit) override { return readAudits(impl_, limit); } \
+    Result<std::vector<ProviderAuditRecord>> providerAuditForSession(std::string_view label) override {                \
+        return readAuditsForSession(impl_, label);                                                                     \
+    }                                                                                                                  \
+    Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view hash) override {                  \
+        return readAuditsForResult(impl_, hash);                                                                       \
+    }                                                                                                                  \
+    Result<bool> candidateExists(const CandidateId& id) override { return readCandidateExists(impl_, id); }
 
 class SqlReader final : public StoreReader {
 public:
@@ -611,6 +711,36 @@ public:
                          text(a.failureCode), timeText(a.updatedAt), text(a.id.str())});
         if (!q.ok()) return q.error();
         if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "unknown provider attempt " + a.id.str());
+        return okStatus();
+    }
+    Result<std::int64_t> appendProviderAudit(const ProviderAuditRecord& e) override {
+        if (done_) return closed().error();
+        auto q = runSql(impl_,
+                        "INSERT INTO provider_audit (attempt_id, session_label, role, provider_profile, provider_name, provider_kind, mock, "
+                        "model, request_id, schema_hash, request_hash, response_hash, tools, stop_reason, outcome, failure_kind, "
+                        "failure_code, http_status, usage_known, input_tokens, output_tokens, created_at) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        {optText(e.attempt ? std::optional<std::string>(e.attempt->str()) : std::nullopt), text(e.sessionLabel), text(e.role),
+                         text(e.providerProfile), text(e.providerName), text(e.providerKind), integer(e.mock ? 1 : 0), text(e.model),
+                         text(e.requestId), text(e.schemaHash), text(e.requestHash), optText(e.responseHash), text(toolsJson(e.tools)),
+                         text(e.stopReason), text(std::string(e.outcome == AuditOutcome::Completed ? "completed"
+                                                              : e.outcome == AuditOutcome::Refused ? "refused"
+                                                                                                    : "failed")),
+                         text(e.failureKind), text(e.failureCode), integer(e.httpStatus), integer(e.usageKnown ? 1 : 0), optInt(e.inputTokens),
+                         optInt(e.outputTokens), timeText(e.createdAt)});
+        if (!q.ok()) return q.error();
+        return static_cast<std::int64_t>(q.value().lastInsertId().toLongLong());
+    }
+    Status linkProviderAudit(std::int64_t seq, const ResultLink& link, UtcTime at) override {
+        if (done_) return closed();
+        auto q = runSql(impl_,
+                        "UPDATE provider_audit SET result_hash = ?, candidate_id = ?, revision_id = ?, linked_at = ? "
+                        "WHERE seq = ? AND result_hash IS NULL",
+                        {text(link.resultHash), optText(link.candidate ? std::optional<std::string>(link.candidate->str()) : std::nullopt),
+                         optText(link.revision ? std::optional<std::string>(link.revision->str()) : std::nullopt), timeText(at),
+                         integer(seq)});
+        if (!q.ok()) return q.error();
+        if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "audit row missing or already linked");
         return okStatus();
     }
     Status commit() override {

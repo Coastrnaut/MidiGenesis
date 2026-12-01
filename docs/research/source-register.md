@@ -2592,6 +2592,18 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 - Informs: MG-485
 
 
+**S532** OWASP Foundation, Cheat Sheet Series contributors (living document). *Logging Cheat Sheet (OWASP Cheat Sheet Series)*. cheatsheetseries.owasp.org. No DOI; <https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-490 research)).
+
+- Claim (Design, implementation, and testing: Event attributes; Data to exclude. Deployment and operation: Protection. Attacks on Logs: Integrity): Application event logs should record when, where, who and what for each event (timestamps and an interaction identifier, application and code location, identity, event type and description). Session identifiers, access tokens, passwords, encryption keys and sensitive personal data should usually not be logged directly; remove, mask, hash or encrypt them instead. Logs at rest need protection against tampering and deletion, and access to them should be restricted.
+- Limitations / opposing findings: General web-application guidance, not specific to AI provider calls or desktop applications; a local database file is not tamper-proof against a user with file access.
+- Provenance / licence: OWASP content (CC BY-SA) paraphrased; nothing copied.
+- Design hypothesis: Fingerprints plus identity fields give durable provenance for every AI contribution without retaining anything sensitive.
+- Alternatives: Storing redacted request and answer text in the audit (rejected: that is a transcript, opt-in and encrypted under MG-491); keeping audit only in memory (rejected: lost on restart).
+- Test: tests/core_standalone/provider_audit_check.cpp (no marker text, validation refusals); tests/workspace_qt/test_provider_audit_sqlite.cpp (no marker bytes in the database files).
+- Decision: MG-490: the workspace audit row records when (created_at), where (provider, kind, model, profile id), who (session label, role) and what (outcome, failure code, usage, fingerprints) for each provider exchange. Prompts, answers, tool arguments, keys, e-mail and paths are never stored; content is represented only by SHA-256 fingerprints. Rows are append-only through the application, with RESTRICT foreign keys.
+- Informs: MG-490
+
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2799,6 +2811,7 @@ Added 2026-11-30 for the consent gate, payload inspector, context minimization a
 | MG-488 | S438, S437, S441 |
 | MG-489 | S439, S440, S441, S442, S443, S444 |
 | MG-485 | S530, S531, S376 |
+| MG-490 | S532 |
 
 ## Excluded candidates (not counted)
 

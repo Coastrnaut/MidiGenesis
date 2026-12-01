@@ -364,6 +364,38 @@ private slots:
         QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("factory.persistent_budget"));
     }
 
+    // MG-490: the workspace audit layer records every exchange (with its MG-485 attempt) and never the text.
+    void persistentAuditLayerRecordsExchanges() {
+        auto store = std::make_shared<mg::ws::MemoryWorkspaceStore>();
+        mg::ws::BudgetLimitValues lim;
+        lim.maxRequests = 1;
+        QVERIFY(mg::ws::ProviderBudgetLedger(*store).openSession("audit-test", lim).ok());
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.script = {okResponse("ANSWER-TEXT-XYZ")};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.persistentBudget = ProviderChainOptions::PersistentBudget{std::make_shared<mg::ws::DirectBudgetPort>(*store), "audit-test",
+                                                                    "melody", "prof_local"};
+        o.persistentAudit = ProviderChainOptions::PersistentAudit{std::make_shared<mg::ws::DirectAuditPort>(*store), "audit-test",
+                                                                  "melody", "prof_local"};
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        const std::vector<std::string> want{"validation", "audit", "persistent_audit", "privacy", "budget", "persistent_budget", "adapter"};
+        QCOMPARE(chain.value()->layers(), want);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QVERIFY(!chain.value()->send(simpleRequest()).ok);  // budget refusal is audited too
+        QCOMPARE(chain.value()->persistentAudit()->auditFailures(), 0);
+        auto rows = mg::ws::ProviderAuditLog(*store).entries(10);
+        QVERIFY(rows.ok());
+        QCOMPARE(rows.value().size(), std::size_t(2));
+        QVERIFY(rows.value()[0].outcome == mg::ws::AuditOutcome::Completed && rows.value()[0].attempt);
+        QVERIFY(rows.value()[1].outcome == mg::ws::AuditOutcome::Refused);
+        QCOMPARE(QString::fromStdString(rows.value()[0].requestHash), QString::fromStdString(chain.value()->audit().records.front().requestHash));
+        QVERIFY(rows.value()[0].responseHash && *rows.value()[0].responseHash == chain.value()->audit().records.front().responseHash);
+    }
+
     void defaultBudgetNeverRetriesRateLimits() {
         ProviderFactory f;
         MockSeam seam{localCaps()};
