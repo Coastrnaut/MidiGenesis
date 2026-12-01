@@ -1,0 +1,9 @@
+﻿# MG-551 red phase 2026-12-01T12:04:38.2250587-05:00 (source ff188bad + working tree): gate script, manifest and fixtures not yet present
+Test-Path scripts/performance_gate.py = False
+Test-Path docs/round3/performance/gate-manifest.json = False
+Test-Path tests/fixtures/perf/performance_gate_valid.json = False
+python -I scripts/performance_gate.py --selftest tests/fixtures/perf -> exit 2
+python.exe: can't open file 
+scripts\\performance_gate.py': [Errno 2] No such 
+file or directory
+Expected: perf.performance_gate_checker and perf.performance_gate_record (registered in tests/performance.cmake) fail until T005-T007.

@@ -1,0 +1,8 @@
+﻿# MG-551 verification 2026-12-01T14:09:48.5854384-05:00, source fd10a1a8 + MG-551 working tree
+cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 16 -> exit 0 (/W4 /WX; frame_budget_bench changed: widget not mapped on the desktop)
+cmake --build --preset windows-msvc-core-release -j 16 -> exit 0 (no core change)
+ctest --preset windows-msvc-release -j 16 -R "perf\.performance_gate|perf\.frame_budget_(checker|record)|^(governance|docs)\." -> 100% of 57 passed (perf.performance_gate_checker cases=6, perf.performance_gate_record metrics=60, perf.performance_gate_rerun_record metrics=60, frame_budget checker/record, governance/docs incl. research_register)
+perf.frame_budget_smoke deliberately not run after the change: the lead asked for no further benchmark processes while another agent measured Remote Desktop timing; the changed bench ran three times before (song160 check run, full gate run, rerun) and its reports pass frame_budget_check (rerun: 18 rows).
+python -I scripts/research_check.py -> OK: 501 sources, 165/165 features covered
+python -I scripts/performance_gate.py --selftest tests/fixtures/perf -> selftest OK cases=6 (valid accepted; no host, missing metric, false target, hidden regression refused; rule flags a doubled p95)
+Gate runs: run-20261201T173942Z stopped (STOPPED.md); run-20261201T175404Z full, re-evaluated with --contaminated frame and interaction; run-20261201T183644Z frame+interaction rerun. Summary: docs/round3/performance/gate.md.

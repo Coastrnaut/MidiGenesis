@@ -171,3 +171,19 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 endif()
+# MG-551: performance gate. The benchmarks themselves run through scripts/run-performance-gate.ps1 (tens of minutes),
+# never in CTest; CTest checks the gate rules on fixtures and the recorded gate run of the baseline host.
+if(Python3_EXECUTABLE)
+    add_test(NAME perf.performance_gate_checker
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/performance_gate.py" --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf")
+    set_tests_properties(perf.performance_gate_checker PROPERTIES PASS_REGULAR_EXPRESSION "performance_gate: selftest OK cases=6" TIMEOUT 120)
+    add_test(NAME perf.performance_gate_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/performance_gate.py" check
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-551/run-20261201T175404Z/gate.json")
+    set_tests_properties(perf.performance_gate_record PROPERTIES PASS_REGULAR_EXPRESSION "performance_gate: OK metrics=60 " TIMEOUT 120)
+    # The clean rerun of the two reports that the full run measured under concurrent load (other reports not run).
+    add_test(NAME perf.performance_gate_rerun_record
+             COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/performance_gate.py" check
+                     "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-551/run-20261201T183644Z/gate.json")
+    set_tests_properties(perf.performance_gate_rerun_record PROPERTIES PASS_REGULAR_EXPRESSION "performance_gate: OK metrics=60 " TIMEOUT 120)
+endif()
