@@ -8196,6 +8196,30 @@
         "MG-377",
         "MG-381"
       ]
+    },
+    {
+      "id": "S653",
+      "category": "api-spec",
+      "title": "PROV-DM: The PROV Data Model (W3C Recommendation)",
+      "authors": "L. Moreau and P. Missier (eds.), W3C Provenance Working Group",
+      "year": "2013 (Recommendation of 30 April 2013)",
+      "venue": "W3C Technical Report",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/prov-dm/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-378 research); sections 2.1 and 5.1-5.3 read (the first two thirds of the page).",
+      "claim": "Provenance is modelled with entities, activities that generate or use them, and agents that bear responsibility; generation, derivation (an update yielding a new entity), attribution of an entity to an agent and association of an agent with an activity are distinct relations, and agents may be persons, organizations or software agents, possibly acting on behalf of another agent.",
+      "locator": "Sections 2.1.1-2.1.3 (overview); 5.1.3 Generation; 5.2.1 Derivation; 5.3.1 Agent types; 5.3.2 Attribution; 5.3.3 Association; 5.3.4 Delegation",
+      "limitations": "A general provenance vocabulary, not a music or version-control standard; MidiGenesis does not emit PROV serializations, it borrows the distinctions. The last third of the page was not read.",
+      "provenance_license": "W3C document (W3C document licence) paraphrased; nothing copied.",
+      "decision": "MG-378: every version records who is responsible (author type person/agent/system and role), the operation that produced it, what it was derived from (base revision and hash) and its result hash; a provider profile and model are recorded only as the software agent an agent role acted through, never as the author, and never with credentials or transcripts.",
+      "design_hypothesis": "Separating attribution (who), activity (operation) and derivation (base and result) lets every accepted change be traced without a raw provider transcript.",
+      "alternatives": "Free-text author strings only (rejected: not machine-checkable); store the provider transcript as provenance (rejected: transcripts are optional, off by default and private).",
+      "test": "core.workspace_revision_metadata_standalone",
+      "informs": [
+        "MG-378"
+      ]
     }
   ],
   "feature_map": {
@@ -9971,6 +9995,11 @@
     "MG-381": {
       "sources": [
         "S652"
+      ]
+    },
+    "MG-378": {
+      "sources": [
+        "S653"
       ]
     }
   },
