@@ -40,4 +40,4 @@ T001 → T008; T002 → T004..T007 → T008 → T009 → T010 → T011.
 
 ## Phase 8: Convergence
 
-- [ ] T012 Replace the four "Screenshot pending" placeholders in docs/guides/quickstart.md with the MG-302 native captures (`.autonomy/evidence/MG-302/native-*.png`) once that batch is merged into main per FR-004 (partial; external dependency, blocked on MG-302)
+- [X] T012 Replace the four "Screenshot pending" placeholders in docs/guides/quickstart.md with the MG-302 native captures (`.autonomy/evidence/MG-302/native-*.png`) once that batch is merged into main per FR-004 (partial; external dependency, blocked on MG-302)
