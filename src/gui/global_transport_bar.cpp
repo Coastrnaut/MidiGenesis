@@ -7,6 +7,7 @@
 #include <QToolButton>
 
 #include "accessible_naming.h"
+#include "fit_label.h"
 #include "mainwindow.h"
 
 namespace mg::gui {
@@ -24,8 +25,9 @@ QToolButton* button(QWidget* parent, const QString& name, const QString& text, c
     b->setFocusPolicy(Qt::TabFocus);
     return b;
 }
-QLabel* readoutLabel(QWidget* parent, const QString& name, const QString& caption) {
-    auto* l = new QLabel(parent);
+QLabel* readoutLabel(QWidget* parent, const QString& name, const QString& caption, bool elides = false) {
+    // MG-402: secondary readouts elide in a narrow window (whole text kept as the spoken name); the position never does.
+    QLabel* l = elides ? new FitLabel(parent) : new QLabel(parent);
     l->setObjectName(name);
     l->setAccessibleDescription(caption);
     l->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);
@@ -48,13 +50,13 @@ GlobalTransportBar::GlobalTransportBar(MainWindow* window, QWidget* parent) : QW
     seek_->setObjectName(QStringLiteral("transportSeek"));
     seek_->setAccessibleName(tr("Playback position"));
     seek_->setRange(0, 1000);
-    seek_->setMinimumWidth(120);
+    seek_->setMinimumWidth(80);  // MG-402: fits the 1280x720 header
     seek_->setFocusPolicy(Qt::TabFocus);
     position_ = readoutLabel(this, QStringLiteral("transportPosition"), tr("Position (bar.beat.tick)"));
-    tempo_ = readoutLabel(this, QStringLiteral("transportTempo"), tr("Tempo at the playhead"));
-    key_ = readoutLabel(this, QStringLiteral("transportKey"), tr("Key at the playhead"));
-    meter_ = readoutLabel(this, QStringLiteral("transportMeter"), tr("Meter at the playhead"));
-    state_ = readoutLabel(this, QStringLiteral("transportState"), tr("Transport state"));
+    tempo_ = readoutLabel(this, QStringLiteral("transportTempo"), tr("Tempo at the playhead"), true);
+    key_ = readoutLabel(this, QStringLiteral("transportKey"), tr("Key at the playhead"), true);
+    meter_ = readoutLabel(this, QStringLiteral("transportMeter"), tr("Meter at the playhead"), true);
+    state_ = readoutLabel(this, QStringLiteral("transportState"), tr("Transport state"), true);
     for (QWidget* x : std::initializer_list<QWidget*>{start_, play_, stop_, loop_, seek_, position_, tempo_, key_, meter_, state_}) row->addWidget(x);
     row->addStretch(1);
 

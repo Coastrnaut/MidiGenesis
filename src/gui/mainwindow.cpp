@@ -704,6 +704,7 @@ bool MainWindow::focusNextPrevChild(bool next) {  // MG-528: region-ordered Tab;
 }
 
 void MainWindow::showPanel(const QString& dockName) {  // MG-527
+    if (shell_) shell_->unfoldForPanel(dockName);  // MG-402: a panel in a folded area brings its area back
     if (panelRedirect_ && panelRedirect_(dockName)) return;  // MG-399 (studio2 consolidated docks)
     auto* d = findChild<QDockWidget*>(dockName);
     if (!d) { statusBar()->showMessage(tr("That panel is not available in this session.")); return; }

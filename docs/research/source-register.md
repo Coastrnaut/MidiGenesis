@@ -4414,6 +4414,28 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-401: Ctrl+K command palette (rebindable through the MG-527 editor) over the keyboard action map's window commands, music-term aliases, unavailable commands listed with reasons and never run.
 - Informs: MG-401
 
+**S760** The Qt Company (2026). *QSplitter Class (Qt 6)*. Qt 6 documentation, Qt Widgets module (page shows Qt 6.12.1). No DOI; <https://doc.qt.io/qt-6/qsplitter.html>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-402 research); Detailed Description, childrenCollapsible, setCollapsible, saveState/restoreState and Security Considerations read.).
+
+- Claim (Detailed Description (resizing between minimum size hint and maximum size; saving layouts); Properties: childrenCollapsible; setCollapsible(); setSizes(); Security Considerations (restoreState checks only format and version)): Splitter children resize between their minimum size hint and maximum size; collapsible children can be dragged to zero, and collapsibility can be set per child; saveState returns a versioned byte array and restoreState reports failure; restoreState validates only the outer format and version, so it should receive only state the same application saved.
+- Limitations / opposing findings: API reference, not a usability study; behaviour of the installed Qt 6 version is what the test exercises; saved state is a per-user view preference, never shared input.
+- Provenance / licence: Qt documentation paraphrased; nothing copied.
+- Design hypothesis: A resizable, persistent split lets the musician give the roll more room on a 720-pixel-high window without losing the strip or lanes.
+- Alternatives: Fixed heights (current: wastes room on small windows); one dock per lane (more window chrome).
+- Test: tests/gui/test_responsive_layout.cpp (editSplitter)
+- Decision: MG-402: the Edit page parts share one vertical splitter; the roll child is not collapsible and keeps a 640x300 minimum; the strip and lanes may collapse; sizes are saved per level and a failed restore keeps the default sizes.
+- Informs: MG-402
+
+**S761** Microsoft (2026). *Screen sizes and breakpoints for responsive design (Windows apps)*. Microsoft Learn, Windows apps design guidance (page dated 2026-07-13). No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-402 research); Breakpoints and Effective pixels and scale factor read.).
+
+- Claim (Introduction (design for the app window, not the screen); Breakpoints table (large class from 1008 effective pixels, PC window sizes 1366x768 and 1920x1080); Effective pixels and scale factor (scaling plateaus 100% to 400%)): Design for a few width classes of the app window rather than for every screen; sizes are in effective pixels that the system scales by plateaus such as 100%, 150% and 200%, so a layout defined in effective pixels holds at every scale.
+- Limitations / opposing findings: Written for XAML apps; Qt Widgets uses logical pixels with the toolkit scale factor, which the tests use as the equivalent; the 1280x720 floor is a project choice, not from the source.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Defining the guarantee in logical window size covers 1280x720 at 100%, 1920x1080 at 150% and 2560x1440 at 200% with one test.
+- Alternatives: A hard 1280x720 minimum window size (rejected: prevents snapping the window to half of a 1920-wide screen); per-scale layouts.
+- Test: tests/gui/test_responsive_layout.cpp (criticalControlsAt1280x720 at QT_SCALE_FACTOR 1, 1.5 and 2)
+- Decision: MG-402: the shell guarantees its critical controls at 1280x720 logical pixels at 100/150/200% scale; smaller windows fold panel areas (bottom, right, left) instead of clipping; no fixed minimum window size.
+- Informs: MG-402
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -4779,6 +4801,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-532 | S391, S427 |
 | MG-533 | S692, S389, S395 |
 | MG-534 | S693, S694, S428, S424 |
+| MG-402 | S760, S761 |
 
 ## Excluded candidates (not counted)
 

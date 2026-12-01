@@ -7,6 +7,7 @@
 #include <QToolButton>
 
 #include "document.h"
+#include "fit_label.h"
 #include "mainwindow.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "panels.h"
@@ -14,8 +15,9 @@
 namespace mg::gui {
 
 namespace {
-QLabel* makeLabel(QWidget* parent, const char* objectName) {
-    auto* l = new QLabel(parent);
+QLabel* makeLabel(QWidget* parent, const char* objectName, bool elides = true) {
+    // MG-402: header text elides in a narrow window (whole text kept as the spoken text and tooltip); the save state never does.
+    QLabel* l = elides ? new FitLabel(parent) : new QLabel(parent);
     l->setObjectName(QString::fromLatin1(objectName));
     l->setTextFormat(Qt::PlainText);
     l->setFocusPolicy(Qt::NoFocus);
@@ -41,7 +43,7 @@ ProjectHeaderBar::ProjectHeaderBar(MainWindow* window, QWidget* parent) : QWidge
     song_->setFont(f);
     branch_ = makeLabel(this, "headerBranch");
     revision_ = makeLabel(this, "headerRevision");
-    save_ = makeLabel(this, "headerSaveState");
+    save_ = makeLabel(this, "headerSaveState", false);
     retry_ = new QToolButton(this);
     retry_->setObjectName(QStringLiteral("headerRetrySave"));
     retry_->setText(tr("Retry save"));
