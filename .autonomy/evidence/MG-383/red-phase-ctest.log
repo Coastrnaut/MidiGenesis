@@ -1,0 +1,20 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aec94cfe4f4226745/build/windows-msvc
+    Start 666: core.workspace_version_diff_standalone
+1/1 Test #666: core.workspace_version_diff_standalone ...***Failed  Required regular expression not found. Regex=[workspace_version_diff_check: OK
+]  0.06 sec
+CHECK failed: diffEnvelopes(env(a), env(a)).summary() == "No differences." (C:\GIT\MidiGenesis\.claude\worktrees\agent-aec94cfe4f4226745\tests\core_standalone\workspace_version_diff_check.cpp:69)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.30 sec
+
+The following tests FAILED:
+	666 - core.workspace_version_diff_standalone (Failed)
+ctest : Errors while running CTest
+At line:1 char:571
++ ... TEXITCODE"; ctest --preset windows-msvc-release -R "workspace_version ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

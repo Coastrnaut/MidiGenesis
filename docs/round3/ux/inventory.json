@@ -40,7 +40,10 @@
         "action:actionUndo",
         "action:actionRedo",
         "action:actionRetrySave",
-        "action:actionSaveRecoveryCopy"
+        "action:actionSaveRecoveryCopy",
+        "action:actionSwitchBranch",
+        "action:actionRestoreVersion",
+        "action:actionMergeFromBranch"
       ]
     },
     {
@@ -324,6 +327,42 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "Write the music shown now to a new project file in another folder",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSwitchBranch",
+      "menu": "menu:Edit",
+      "text": "Switch branch...",
+      "objectName": "actionSwitchBranch",
+      "mnemonic": "B",
+      "shortcut": "Ctrl+Alt+B",
+      "shortcut_native": "Ctrl+Alt+B",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRestoreVersion",
+      "menu": "menu:Edit",
+      "text": "Restore version...",
+      "objectName": "actionRestoreVersion",
+      "mnemonic": "T",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionMergeFromBranch",
+      "menu": "menu:Edit",
+      "text": "Merge from branch...",
+      "objectName": "actionMergeFromBranch",
+      "mnemonic": "M",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
       "shows_dock": ""
     },
     {
@@ -1611,6 +1650,20 @@
       ]
     },
     {
+      "id": "dialog:MergeDialog",
+      "kind": "source-scan",
+      "class": "MergeDialog",
+      "title": "",
+      "modal": true,
+      "entries": [
+        "action:actionMergeFromBranch"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:MidiDevicesDialog",
       "kind": "live",
       "class": "mg::gui::MidiDevicesDialog",
@@ -1881,6 +1934,34 @@
       "controls": []
     },
     {
+      "id": "dialog:QInputDialog:Restore version",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Restore version",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::restoreVersionInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QInputDialog:Switch branch",
+      "kind": "source-scan",
+      "class": "QInputDialog",
+      "title": "Switch branch",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::switchBranchInteractive"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -1976,6 +2057,20 @@
       "modal": true,
       "entries": [
         "action:actionRestoreBackup"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Restore version",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Restore version",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::restoreVersionInteractive"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -5414,6 +5509,12 @@
       ]
     },
     {
+      "sequence": "Ctrl+Alt+B",
+      "ids": [
+        "action:actionSwitchBranch"
+      ]
+    },
+    {
       "sequence": "Ctrl+F",
       "ids": [
         "shortcut:dock:dockGenerators/Ctrl+F"
@@ -5540,6 +5641,8 @@
       "action:actionBackupStatus",
       "action:actionRetrySave",
       "action:actionSaveRecoveryCopy",
+      "action:actionRestoreVersion",
+      "action:actionMergeFromBranch",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -5620,6 +5723,7 @@
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
       "dialog:ConsentDialog",
+      "dialog:MergeDialog",
       "dialog:PayloadInspectorDialog",
       "dialog:QFileDialog:Export evaluation",
       "dialog:QFileDialog:Export into",
@@ -5631,11 +5735,14 @@
       "dialog:QFileDialog:Save alternative as new song",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
+      "dialog:QInputDialog:Restore version",
+      "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Recover",
       "dialog:QMessageBox:Restore backup",
+      "dialog:QMessageBox:Restore version",
       "dialog:QMessageBox:Start a new composer session",
       "dialog:QMessageBox:Unsaved changes",
       "dialog:TranscriptControlsDialog"
@@ -5643,9 +5750,9 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 67,
+    "actions": 70,
     "docks": 16,
     "controls": 219,
-    "dialogs": 35
+    "dialogs": 39
   }
 }
