@@ -15,8 +15,9 @@
 
 namespace mg::ws {
 
-// 1: MG-319 initial; 2: MG-485 provider budget ledger; 3: MG-490 audit; 4: MG-491 encrypted transcripts
-inline constexpr int kSchemaVersion = 4;
+// 1: MG-319 initial; 2: MG-485 provider budget ledger; 3: MG-490 audit; 4: MG-491 encrypted transcripts;
+// 5: MG-340 request intent journal; 6: request journal link to the MG-485 provider ledger (one accounting truth)
+inline constexpr int kSchemaVersion = 6;
 inline constexpr std::int32_t kApplicationId = 1296520011;  // 0x4D47574B "MGWK"
 inline constexpr const char* kMinSqliteVersion = "3.37.0";
 
@@ -26,7 +27,7 @@ struct Migration {
     std::string_view sql;
     std::string_view sha256;  // pinned hash of `sql`
 };
-// Ordered list of migrations (version 1..kSchemaVersion).
+// Migrations ordered by strictly increasing version; the last one is kSchemaVersion (versions may have gaps).
 const std::vector<Migration>& migrations();
 
 // Migrations to run on a database at `currentVersion` (0 = empty). Errors: ws.schema.newer (database written by a

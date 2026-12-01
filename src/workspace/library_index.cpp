@@ -214,8 +214,8 @@ LibraryIndex rebuildLibrary(const std::vector<WorkspaceSighting>& sightings, con
     return idx;
 }
 
-Resolution resolveWorkspace(LibraryIndex& idx, const WorkspaceId& id, const IdAtPath& idAtPath, const std::vector<WorkspaceSighting>& sightings) {
-    Resolution r;
+LibraryResolution resolveWorkspace(LibraryIndex& idx, const WorkspaceId& id, const IdAtPath& idAtPath, const std::vector<WorkspaceSighting>& sightings) {
+    LibraryResolution r;
     LibraryEntry* e = findMutable(idx, id);
     if (!e) {
         r.kind = ResolveKind::Unknown;

@@ -46,6 +46,14 @@ enum class ChangeKind { ManualEdit, LockChange, MglCompile, Undo, Redo, Restore,
 std::string_view changeKindName(ChangeKind k);
 std::optional<ChangeKind> changeKindFromName(std::string_view name);
 
+// MG-338: a decision recorded in the same transaction as the version it produced. Only `approve` may name a proposal
+// (which must be pending and becomes approved); `reject` is not a commit decision (it creates no version).
+struct DecisionInput {
+    DecisionKind kind = DecisionKind::Approve;
+    std::optional<ProposalId> proposal;
+    std::string rationale;  // <= 2000 bytes
+};
+
 struct ChangeRequest {
     std::string branch;      // branch name or "brn_" id
     std::string baseToken;   // RevisionToken::str() of the version the change was prepared against
@@ -54,6 +62,7 @@ struct ChangeRequest {
     std::string reason;      // <= 2000 bytes
     std::string scope;       // <= 2000 bytes
     std::vector<RevisionId> mergeParents;  // Merge only: additional parents, distinct, existing, <= 7
+    std::optional<DecisionInput> decision;  // MG-338
 };
 
 struct StagedChange {
@@ -70,6 +79,7 @@ struct CommitResult {
     std::uint64_t sequence = 0;
     RevisionToken token;
     EventId event;
+    std::optional<DecisionId> decision;  // MG-338: set when the request carried a decision
 };
 
 struct Snapshot {
@@ -113,7 +123,9 @@ public:
     // Every validation a commit runs, on a read snapshot; stores nothing.
     Result<StagedChange> stage(const ChangeRequest& request, const Actor& caller);
     // Compare-and-commit. Errors: ws.service.read_only, ws.service.text, ws.service.branch, ws.service.stale,
-    // ws.service.locked, ws.service.not_permitted, ws.service.noop, ws.service.merge, ws.envelope.*, ws.store.*.
+    // ws.service.locked, ws.service.not_permitted, ws.service.noop, ws.service.merge, ws.service.decision,
+    // ws.service.proposal, ws.envelope.*, ws.store.*. MG-338: blobs, revision, parents, head move, decision, proposal
+    // approval and event are written in ONE store transaction; any error leaves nothing visible.
     Result<CommitResult> commit(const ChangeRequest& request, const Actor& caller);
     // Appends the content of `target` as a new version of `branch` (kind Restore, Undo or Redo).
     Result<CommitResult> restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,

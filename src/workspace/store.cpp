@@ -36,6 +36,98 @@ std::optional<CheckpointReason> checkpointReasonFromName(std::string_view name) 
     return std::nullopt;
 }
 
+
+// ---------------- MG-338 orchestration record names (schema spellings) ----------------
+
+namespace {
+template <class E, std::size_t N>
+std::optional<E> fromTable(const std::pair<E, std::string_view> (&t)[N], std::string_view n) {
+    for (const auto& [e, s] : t)
+        if (s == n) return e;
+    return std::nullopt;
+}
+template <class E, std::size_t N>
+std::string_view toTable(const std::pair<E, std::string_view> (&t)[N], E v) {
+    for (const auto& [e, s] : t)
+        if (e == v) return s;
+    return t[0].second;
+}
+constexpr std::pair<SessionMode, std::string_view> kSessionModes[] = {
+    {SessionMode::Guided, "guided"}, {SessionMode::Collaborative, "collaborative"}, {SessionMode::Autonomous, "autonomous"}};
+constexpr std::pair<SessionStatus, std::string_view> kSessionStatuses[] = {
+    {SessionStatus::Active, "active"}, {SessionStatus::Paused, "paused"}, {SessionStatus::Completed, "completed"},
+    {SessionStatus::Cancelled, "cancelled"}, {SessionStatus::Interrupted, "interrupted"}};
+constexpr std::pair<TaskStatus, std::string_view> kTaskStatuses[] = {
+    {TaskStatus::Queued, "queued"}, {TaskStatus::Running, "running"}, {TaskStatus::WaitingReview, "waiting_review"},
+    {TaskStatus::Approved, "approved"}, {TaskStatus::Rejected, "rejected"}, {TaskStatus::Failed, "failed"},
+    {TaskStatus::Interrupted, "interrupted"}, {TaskStatus::Uncertain, "uncertain"}, {TaskStatus::Cancelled, "cancelled"},
+    {TaskStatus::Skipped, "skipped"}};
+constexpr std::pair<CandidateValidation, std::string_view> kValidations[] = {
+    {CandidateValidation::Valid, "valid"}, {CandidateValidation::Invalid, "invalid"}};
+constexpr std::pair<ProposalStatus, std::string_view> kProposalStatuses[] = {
+    {ProposalStatus::Pending, "pending"}, {ProposalStatus::Approved, "approved"}, {ProposalStatus::Rejected, "rejected"},
+    {ProposalStatus::Stale, "stale"}, {ProposalStatus::Superseded, "superseded"}};
+constexpr std::pair<DecisionKind, std::string_view> kDecisionKinds[] = {
+    {DecisionKind::Approve, "approve"}, {DecisionKind::Reject, "reject"}, {DecisionKind::Revise, "revise"},
+    {DecisionKind::Promote, "promote"}, {DecisionKind::Restore, "restore"}, {DecisionKind::Merge, "merge"},
+    {DecisionKind::Lock, "lock"}, {DecisionKind::DetachPlan, "detach_plan"}};
+}  // namespace
+
+std::string_view dispatchStateName(DispatchState v) {
+    switch (v) {
+        case DispatchState::Intent: return "intent";
+        case DispatchState::Dispatched: return "dispatched";
+        case DispatchState::Completed: return "completed";
+        case DispatchState::Failed: return "failed";
+        case DispatchState::Uncertain: return "uncertain";
+        case DispatchState::Cancelled: return "cancelled";
+    }
+    return "intent";
+}
+std::optional<DispatchState> dispatchStateFromName(std::string_view n) {
+    for (DispatchState v : {DispatchState::Intent, DispatchState::Dispatched, DispatchState::Completed, DispatchState::Failed,
+                            DispatchState::Uncertain, DispatchState::Cancelled})
+        if (dispatchStateName(v) == n) return v;
+    return std::nullopt;
+}
+std::string_view responseStateName(ResponseState v) {
+    switch (v) {
+        case ResponseState::None: return "none";
+        case ResponseState::Incomplete: return "incomplete";
+        case ResponseState::Complete: return "complete";
+    }
+    return "none";
+}
+std::string_view resolutionName(Resolution v) {
+    switch (v) {
+        case Resolution::Send: return "send";
+        case Resolution::Retry: return "retry";
+        case Resolution::Abandon: return "abandon";
+    }
+    return "send";
+}
+std::optional<ResponseState> responseStateFromName(std::string_view n) {
+    for (ResponseState v : {ResponseState::None, ResponseState::Incomplete, ResponseState::Complete})
+        if (responseStateName(v) == n) return v;
+    return std::nullopt;
+}
+std::optional<Resolution> resolutionFromName(std::string_view n) {
+    for (Resolution v : {Resolution::Send, Resolution::Retry, Resolution::Abandon})
+        if (resolutionName(v) == n) return v;
+    return std::nullopt;
+}
+std::string_view sessionModeName(SessionMode v) { return toTable(kSessionModes, v); }
+std::string_view sessionStatusName(SessionStatus v) { return toTable(kSessionStatuses, v); }
+std::string_view taskStatusName(TaskStatus v) { return toTable(kTaskStatuses, v); }
+std::string_view candidateValidationName(CandidateValidation v) { return toTable(kValidations, v); }
+std::string_view proposalStatusName(ProposalStatus v) { return toTable(kProposalStatuses, v); }
+std::string_view decisionKindName(DecisionKind v) { return toTable(kDecisionKinds, v); }
+std::optional<SessionMode> sessionModeFromName(std::string_view n) { return fromTable(kSessionModes, n); }
+std::optional<SessionStatus> sessionStatusFromName(std::string_view n) { return fromTable(kSessionStatuses, n); }
+std::optional<TaskStatus> taskStatusFromName(std::string_view n) { return fromTable(kTaskStatuses, n); }
+std::optional<CandidateValidation> candidateValidationFromName(std::string_view n) { return fromTable(kValidations, n); }
+std::optional<ProposalStatus> proposalStatusFromName(std::string_view n) { return fromTable(kProposalStatuses, n); }
+std::optional<DecisionKind> decisionKindFromName(std::string_view n) { return fromTable(kDecisionKinds, n); }
 std::string_view budgetKindName(BudgetKind k) { return k == BudgetKind::Role ? "role" : "session"; }
 std::optional<BudgetKind> budgetKindFromName(std::string_view name) {
     if (name == "session") return BudgetKind::Session;
@@ -78,6 +170,15 @@ struct MemoryWorkspaceStore::State {
     std::vector<EventRecord> events;
     BlobMap blobs;
     std::uint64_t maxSequence = 0;
+    // MG-338
+    std::map<CandidateId, CandidateRecord> candidates;
+    std::map<ProposalId, ProposalRecord> proposals;
+    std::vector<DecisionRecord> decisions;  // insertion order
+    // MG-339
+    std::map<AttemptId, AttemptRecord> taskAttempts;
+    std::vector<AttemptId> attemptOrder;
+    std::vector<ProposalId> proposalOrder;
+    std::map<AttemptId, JournalEntry> journal;  // MG-340
     std::vector<ProviderBudgetRecord> budgets;    // MG-485, creation order
     std::vector<ProviderAttemptRecord> attempts;  // MG-485, creation order
     std::vector<ProviderAuditRecord> audit;       // MG-490, sequence order
@@ -85,6 +186,9 @@ struct MemoryWorkspaceStore::State {
     std::optional<TranscriptSettingsRecord> transcriptSettings;  // MG-491
     std::vector<ProviderTranscriptRecord> transcripts;
     std::int64_t lastTranscriptSeq = 0;
+    std::vector<WorkspaceSessionRecord> sessions;  // MG-338/MG-359, insertion order
+    std::vector<TaskRecord> tasks;                 // MG-338/MG-359, insertion order
+    std::vector<TaskDependencyRow> dependencies;  // MG-359, insertion order
 };
 
 namespace {
@@ -166,6 +270,19 @@ bool descendsFrom(const State& s, const RevisionId& id, const RevisionId& ancest
         for (const auto& p : it->second.parents) stack.push_back(p);
     }
     return false;
+}
+
+template <class M, class K>
+std::optional<typename M::mapped_type> findIn(const M& m, const K& k) {
+    auto it = m.find(k);
+    if (it == m.end()) return std::nullopt;
+    return it->second;
+}
+template <class T>
+std::vector<T> newest(const std::vector<T>& v, std::size_t limit) {
+    std::vector<T> out;
+    for (auto it = v.rbegin(); it != v.rend() && out.size() < limit; ++it) out.push_back(*it);
+    return out;
 }
 
 std::optional<RevisionRecord> findRevision(const State& s, const RevisionId& id) {
@@ -298,18 +415,110 @@ std::vector<std::int64_t> expiredSeqs(const State& s, UtcTime now) {
     Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view hash) override {                  \
         return auditWhere(st(), [&](const ProviderAuditRecord& e) { return e.resultHash && *e.resultHash == hash; });  \
     }                                                                                                                  \
-    Result<bool> candidateExists(const CandidateId&) override { return false; } /* candidates arrive with MG-363 */ \
+    Result<bool> candidateExists(const CandidateId& id) override { return st().candidates.count(id) != 0; } /* MG-338 */  \
     Result<std::optional<TranscriptSettingsRecord>> transcriptSettings() override { return st().transcriptSettings; } \
     Result<std::optional<ProviderTranscriptRecord>> transcript(std::int64_t seq) override { return findTranscript(st(), seq); } \
     Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t a) override { return findTranscriptForAudit(st(), a); } \
     Result<std::vector<TranscriptInfo>> transcriptList() override { return transcriptInfos(st()); }                  \
     Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) override { return expiredSeqs(st(), now); }
 
+// MG-359: mirrors the CHECK constraints of the MG-319 sessions / tasks tables.
+bool sessionRowValid(const WorkspaceSessionRecord& r) {
+    return !r.id.isNull() && !r.branch.isNull() && r.policy.size() <= 16384 && (!r.briefHash || isContentHash(*r.briefHash));
+}
+bool taskRowValid(const TaskRecord& t) {
+    return !t.id.isNull() && !t.session.isNull() && !t.baseRevision.isNull() && !t.role.empty() && t.role.size() <= 32 &&
+           t.scope.size() <= 4000 && t.readSet.size() <= 16384 && t.writeSet.size() <= 16384 && !t.providerProfile.empty() &&
+           t.providerProfile.size() <= 64 && t.callBudget >= 0 && t.reason.size() <= 2000;
+}
+std::optional<WorkspaceSessionRecord> findSession(const State& s, const SessionId& id) {
+    for (const auto& r : s.sessions)
+        if (r.id == id) return r;
+    return std::nullopt;
+}
+std::optional<TaskRecord> findTask(const State& s, const TaskId& id) {
+    for (const auto& t : s.tasks)
+        if (t.id == id) return t;
+    return std::nullopt;
+}
+std::vector<TaskRecord> sessionTasks(const State& s, const SessionId& id) {
+    std::vector<TaskRecord> out;
+    for (const auto& t : s.tasks)
+        if (t.session == id) out.push_back(t);
+    return out;
+}
+std::vector<TaskDependencyRow> sessionDependencies(const State& s, const SessionId& id) {
+    std::vector<TaskDependencyRow> out;
+    for (const auto& d : s.dependencies) {
+        auto t = findTask(s, d.task);
+        if (t && t->session == id) out.push_back(d);
+    }
+    return out;
+}
+std::vector<EventRecord> subjectEvents(const State& s, std::string_view subject) {
+    std::vector<EventRecord> out;
+    for (const auto& e : s.events)
+        if (e.subject && *e.subject == subject) out.push_back(e);
+    return out;
+}
+
+#define MG_MEMORY_SESSION_READ_METHODS                                                                                  \
+    Result<std::vector<WorkspaceSessionRecord>> sessions() override { return st().sessions; }                                      \
+    Result<std::optional<WorkspaceSessionRecord>> session(const SessionId& id) override { return findSession(st(), id); }        \
+    Result<std::vector<TaskRecord>> tasks(const SessionId& id) override { return sessionTasks(st(), id); }                \
+    Result<std::optional<TaskRecord>> task(const TaskId& id) override { return findTask(st(), id); }                    \
+    Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override {                            \
+        return sessionDependencies(st(), id);                                                                          \
+    }                                                                                                                  \
+    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return subjectEvents(st(), subject); }
+
 class MemoryReader final : public StoreReader {
 public:
     MG_MEMORY_READ_METHODS
     MG_MEMORY_PROVIDER_READ_METHODS
+    MG_MEMORY_SESSION_READ_METHODS
     explicit MemoryReader(std::shared_ptr<const State> s) : s_(std::move(s)), blobs_(&s_->blobs, nullptr) {}
+    // MG-338
+    Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return findIn(st().candidates, id); }
+    Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return findIn(st().proposals, id); }
+    Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return newest(st().decisions, limit); }
+    // MG-339
+    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return findIn(st().taskAttempts, id); }
+    Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override {
+        std::vector<AttemptRecord> out;
+        for (const auto& id : st().attemptOrder) {
+            if (out.size() >= limit) break;
+            const auto& a = st().taskAttempts.at(id);
+            if (!state || a.state == *state) out.push_back(a);
+        }
+        return out;
+    }
+    // MG-340
+    Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return findIn(st().journal, id); }
+    Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override {
+        std::vector<AttemptRecord> out;
+        for (const auto& id : st().attemptOrder) {
+            const auto& a = st().taskAttempts.at(id);
+            auto t = findTask(st(), a.task);
+            if (t && t->session == session) out.push_back(a);
+        }
+        return out;
+    }
+    Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override {
+        for (const auto& [cid, c] : st().candidates)
+            if (c.attempt && *c.attempt == id) return std::optional<CandidateRecord>(c);
+        return std::optional<CandidateRecord>{};
+    }
+    Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
+        std::vector<ProposalRecord> out;
+        for (const auto& id : st().proposalOrder) {
+            if (out.size() >= limit) break;
+            const auto& p = st().proposals.at(id);
+            if (!status || p.status == *status) out.push_back(p);
+        }
+        return out;
+    }
+
     const BlobStore& blobs() override { return blobs_; }
 
 private:
@@ -324,10 +533,140 @@ class MemoryTransaction final : public StoreTransaction {
 public:
     MG_MEMORY_READ_METHODS
     MG_MEMORY_PROVIDER_READ_METHODS
+    MG_MEMORY_SESSION_READ_METHODS
     MemoryTransaction(MemoryWorkspaceStore& owner, std::unique_lock<std::timed_mutex> lock, const State& base)
         : owner_(owner), lock_(std::move(lock)), s_(base), blobs_(nullptr, &s_.blobs) {}
     const BlobStore& blobs() override { return blobs_; }
     BlobStore& writeBlobs() override { return blobs_; }
+    // MG-338
+    Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return findIn(st().candidates, id); }
+    Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return findIn(st().proposals, id); }
+    Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return newest(st().decisions, limit); }
+    // MG-339
+    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return findIn(st().taskAttempts, id); }
+    Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override {
+        std::vector<AttemptRecord> out;
+        for (const auto& id : st().attemptOrder) {
+            if (out.size() >= limit) break;
+            const auto& a = st().taskAttempts.at(id);
+            if (!state || a.state == *state) out.push_back(a);
+        }
+        return out;
+    }
+    // MG-340
+    Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return findIn(st().journal, id); }
+    Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override {
+        std::vector<AttemptRecord> out;
+        for (const auto& id : st().attemptOrder) {
+            const auto& a = st().taskAttempts.at(id);
+            auto t = findTask(st(), a.task);
+            if (t && t->session == session) out.push_back(a);
+        }
+        return out;
+    }
+    Status insertJournalEntry(const JournalEntry& e) override {
+        if (done_) return closed();
+        if (auto s = checkJournal(e); !s.ok()) return s;
+        if (s_.journal.count(e.attempt)) return fail("ws.store.constraint", "journal entry exists");
+        s_.journal.emplace(e.attempt, e);
+        return okStatus();
+    }
+    Status updateJournalEntry(const JournalEntry& e) override {
+        if (done_) return closed();
+        if (auto s = checkJournal(e); !s.ok()) return s;
+        auto it = s_.journal.find(e.attempt);
+        if (it == s_.journal.end()) return fail("ws.store.constraint", "no journal entry");
+        it->second = e;
+        return okStatus();
+    }
+    Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override {
+        for (const auto& [cid, c] : st().candidates)
+            if (c.attempt && *c.attempt == id) return std::optional<CandidateRecord>(c);
+        return std::optional<CandidateRecord>{};
+    }
+    Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override {
+        std::vector<ProposalRecord> out;
+        for (const auto& id : st().proposalOrder) {
+            if (out.size() >= limit) break;
+            const auto& p = st().proposals.at(id);
+            if (!status || p.status == *status) out.push_back(p);
+        }
+        return out;
+    }
+    Status insertAttempt(const AttemptRecord& a) override {
+        if (done_) return closed();
+        if (s_.taskAttempts.count(a.id)) return fail("ws.store.constraint", "attempt id exists");
+        if (!findTask(s_, a.task)) return fail("ws.store.constraint", "attempt task does not exist");
+        if (auto s = checkAttemptFields(a.reservedBudgetMicros, a.usage, a.responseHash); !s.ok()) return s;
+        s_.taskAttempts.emplace(a.id, a);
+        s_.attemptOrder.push_back(a.id);
+        return okStatus();
+    }
+    Status transitionAttempt(const AttemptId& id, DispatchState expected, DispatchState next, const Usage& usage,
+                             const std::optional<std::string>& responseHash, UtcTime at) override {
+        if (done_) return closed();
+        auto it = s_.taskAttempts.find(id);
+        if (it == s_.taskAttempts.end() || it->second.state != expected)
+            return fail("ws.store.constraint", "attempt is missing or not " + std::string(dispatchStateName(expected)));
+        if (auto s = checkAttemptFields(it->second.reservedBudgetMicros, usage, responseHash); !s.ok()) return s;
+        it->second.state = next;
+        it->second.usage = usage;
+        if (responseHash) it->second.responseHash = responseHash;
+        it->second.updatedAt = at;
+        return okStatus();
+    }
+    Status setTaskStatus(const TaskId& id, TaskStatus status, const std::string& reason, UtcTime at) override {
+        if (done_) return closed();
+        if (reason.size() > 2000) return fail("ws.store.constraint", "task reason too long");
+        for (auto& x : s_.tasks)
+            if (x.id == id) {
+                x.status = status;
+                x.reason = reason;
+                x.updatedAt = at;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown task");
+    }
+    Status insertCandidate(const CandidateRecord& c) override {
+        if (done_) return closed();
+        if (s_.candidates.count(c.id)) return fail("ws.store.constraint", "candidate id exists");
+        if (!findTask(s_, c.task)) return fail("ws.store.constraint", "candidate task does not exist");
+        if (!s_.revisions.count(c.baseRevision)) return fail("ws.store.constraint", "candidate base revision does not exist");
+        if (!s_.blobs.count(c.resultHash) || (c.patchHash && !s_.blobs.count(*c.patchHash)))
+            return fail("ws.store.constraint", "candidate references a missing blob");
+        if (c.attempt && !attemptExists(*c.attempt)) return fail("ws.store.constraint", "candidate attempt does not exist");
+        if (c.metrics.size() > 65536 || c.provenance.size() > 4000) return fail("ws.store.constraint", "candidate field out of bounds");
+        s_.candidates.emplace(c.id, c);
+        return okStatus();
+    }
+    Status insertProposal(const ProposalRecord& p) override {
+        if (done_) return closed();
+        if (s_.proposals.count(p.id)) return fail("ws.store.constraint", "proposal id exists");
+        if (!s_.candidates.count(p.candidate)) return fail("ws.store.constraint", "proposal candidate does not exist");
+        s_.proposals.emplace(p.id, p);
+        s_.proposalOrder.push_back(p.id);
+        return okStatus();
+    }
+    Status insertDecision(const DecisionRecord& d) override {
+        if (done_) return closed();
+        for (const auto& x : s_.decisions)
+            if (x.id == d.id) return fail("ws.store.constraint", "decision id exists");
+        if (d.proposal && !s_.proposals.count(*d.proposal)) return fail("ws.store.constraint", "decision proposal does not exist");
+        if (!s_.revisions.count(d.baseRevision) || (d.resultRevision && !s_.revisions.count(*d.resultRevision)))
+            return fail("ws.store.constraint", "decision revision does not exist");
+        if (d.actor.empty() || d.actor.size() > 32 || d.rationale.size() > 2000) return fail("ws.store.constraint", "decision field out of bounds");
+        s_.decisions.push_back(d);
+        return okStatus();
+    }
+    Status setProposalStatus(const ProposalId& id, ProposalStatus expected, ProposalStatus next, UtcTime at) override {
+        if (done_) return closed();
+        auto it = s_.proposals.find(id);
+        if (it == s_.proposals.end() || it->second.status != expected)
+            return fail("ws.store.constraint", "proposal is missing or not " + std::string(proposalStatusName(expected)));
+        it->second.status = next;
+        it->second.updatedAt = at;
+        return okStatus();
+    }
 
     Status insertWorkspace(const WorkspaceRecord& w) override {
         if (done_) return closed();
@@ -468,6 +807,64 @@ public:
         s_.transcripts.push_back(std::move(row));
         return s_.lastTranscriptSeq;
     }
+    // MG-338/MG-359: the same referential and size rules as schema 0001.
+    Status insertSession(const WorkspaceSessionRecord& r) override {
+        if (done_) return closed();
+        if (!sessionRowValid(r)) return fail("ws.store.constraint", "session out of bounds");
+        if (findSession(s_, r.id)) return fail("ws.store.constraint", "session id exists");
+        if (std::none_of(s_.branches.begin(), s_.branches.end(), [&](const BranchRecord& b) { return b.id == r.branch; }))
+            return fail("ws.store.constraint", "session branch does not exist");
+        if (r.briefHash && !s_.blobs.count(*r.briefHash)) return fail("ws.store.constraint", "session brief blob does not exist");
+        s_.sessions.push_back(r);
+        return okStatus();
+    }
+    Status updateSession(const WorkspaceSessionRecord& r) override {
+        if (done_) return closed();
+        if (!sessionRowValid(r)) return fail("ws.store.constraint", "session out of bounds");
+        if (r.briefHash && !s_.blobs.count(*r.briefHash)) return fail("ws.store.constraint", "session brief blob does not exist");
+        for (auto& x : s_.sessions)
+            if (x.id == r.id) {
+                x.mode = r.mode;
+                x.briefHash = r.briefHash;
+                x.policy = r.policy;
+                x.status = r.status;
+                x.updatedAt = r.updatedAt;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown session");
+    }
+    Status insertTask(const TaskRecord& t) override {
+        if (done_) return closed();
+        if (!taskRowValid(t)) return fail("ws.store.constraint", "task out of bounds");
+        if (findTask(s_, t.id)) return fail("ws.store.constraint", "task id exists");
+        if (!findSession(s_, t.session)) return fail("ws.store.constraint", "task session does not exist");
+        if (!s_.revisions.count(t.baseRevision)) return fail("ws.store.constraint", "task base revision does not exist");
+        s_.tasks.push_back(t);
+        return okStatus();
+    }
+    Status updateTask(const TaskRecord& t) override {
+        if (done_) return closed();
+        if (!taskRowValid(t)) return fail("ws.store.constraint", "task out of bounds");
+        if (!s_.revisions.count(t.baseRevision)) return fail("ws.store.constraint", "task base revision does not exist");
+        for (auto& x : s_.tasks)
+            if (x.id == t.id) {
+                if (x.session != t.session) return fail("ws.store.constraint", "a task cannot move to another session");
+                const UtcTime created = x.createdAt;
+                x = t;
+                x.createdAt = created;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown task");
+    }
+    Status insertTaskDependency(const TaskDependencyRow& d) override {
+        if (done_) return closed();
+        if (d.task == d.dependsOn) return fail("ws.store.constraint", "a task cannot depend on itself");
+        if (!findTask(s_, d.task) || !findTask(s_, d.dependsOn)) return fail("ws.store.constraint", "dependency references a missing task");
+        for (const auto& x : s_.dependencies)
+            if (x.task == d.task && x.dependsOn == d.dependsOn) return fail("ws.store.constraint", "dependency exists");
+        s_.dependencies.push_back(d);
+        return okStatus();
+    }
     Status eraseTranscript(std::int64_t seq) override {
         if (done_) return closed();
         for (auto it = s_.transcripts.begin(); it != s_.transcripts.end(); ++it)
@@ -494,6 +891,37 @@ public:
 private:
     const State& st() const { return s_; }
     static Status closed() { return fail("ws.store.closed", "transaction already finished"); }
+    bool hasBranch(const BranchId& b) const {
+        for (const auto& x : s_.branches)
+            if (x.id == b) return true;
+        return false;
+    }
+    bool attemptExists(const AttemptId& id) const { return s_.taskAttempts.count(id) != 0; }
+    Status checkJournal(const JournalEntry& e) const {
+        if (!s_.taskAttempts.count(e.attempt)) return fail("ws.store.constraint", "journal attempt does not exist");
+        if (e.retryOf && (!s_.taskAttempts.count(*e.retryOf) || *e.retryOf == e.attempt))
+            return fail("ws.store.constraint", "journal retry_of must name another existing attempt");
+        if (e.requestDigest.size() != 64 ||
+            !std::all_of(e.requestDigest.begin(), e.requestDigest.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }))
+            return fail("ws.store.constraint", "request digest must be 64 lowercase hex characters");
+        if (e.resolvedBy && (e.resolvedBy->empty() || e.resolvedBy->size() > 32)) return fail("ws.store.constraint", "resolved_by out of bounds");
+        if (e.providerAttempt) {  // migration 0006: existing provider attempt, linked by at most one entry
+            if (!findAttempt(s_, *e.providerAttempt)) return fail("ws.store.constraint", "journal provider attempt does not exist");
+            for (const auto& [id, x] : s_.journal)
+                if (id != e.attempt && x.providerAttempt && *x.providerAttempt == *e.providerAttempt)
+                    return fail("ws.store.constraint", "provider attempt is already linked to another journal entry");
+        }
+        return okStatus();
+    }
+    Status checkAttemptFields(std::int64_t reserved, const Usage& u, const std::optional<std::string>& responseHash) const {
+        if (reserved < 0) return fail("ws.store.constraint", "reserved budget must be >= 0");
+        const bool anyUsage = u.inputTokens || u.outputTokens || u.costMicros;
+        if (!u.known && anyUsage) return fail("ws.store.constraint", "unknown usage carries no numbers");
+        for (const auto& v : {u.inputTokens, u.outputTokens, u.costMicros})
+            if (v && *v < 0) return fail("ws.store.constraint", "usage must be >= 0");
+        if (responseHash && !s_.blobs.count(*responseHash)) return fail("ws.store.constraint", "attempt response blob missing");
+        return okStatus();
+    }
     MemoryWorkspaceStore& owner_;
     std::unique_lock<std::timed_mutex> lock_;
     State s_;
