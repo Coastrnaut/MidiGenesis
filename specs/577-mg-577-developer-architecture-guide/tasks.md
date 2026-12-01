@@ -34,8 +34,8 @@ Tests requested (FR-006, FR-007, FR-009): checker rules before the guide text.
 
 - [X] T009 Write `## Limitations` and `## Related documents`; add a link line to docs/architecture/boundaries.md
 - [X] T010 Green runs (guide checker, self-test, arch_check, edit_paths_check, scope_check) into .autonomy/evidence/MG-577/
-- [ ] T011 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\."` into .autonomy/evidence/MG-577/ctest-governance-docs.log
-- [ ] T012 `git merge main`; rerun T010/T011 if main changed; commit scoped
+- [X] T011 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\."` into .autonomy/evidence/MG-577/ctest-governance-docs.log
+- [X] T012 `git merge main`; rerun T010/T011 if main changed; commit scoped
 
 ## Optional real validation
 
