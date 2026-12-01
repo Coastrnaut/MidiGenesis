@@ -583,7 +583,8 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
         JournalEntry ne{na.id, c->entry->billable, digest, attempt, std::nullopt, ResponseState::None, std::nullopt, std::nullopt, t, t};
         if (auto s = w.insertAttempt(na); !s.ok()) return s.error();
         if (auto s = w.insertJournalEntry(ne); !s.ok()) return s.error();
-        if (auto s = w.setTaskStatus(a.value()->task, TaskStatus::Queued, "explicit retry of " + attempt.str(), t); !s.ok()) return s.error();
+        if (!options.keepTaskStatus)
+            if (auto s = w.setTaskStatus(a.value()->task, TaskStatus::Queued, "explicit retry of " + attempt.str(), t); !s.ok()) return s.error();
         EventRecord iev{intentEvt.value(), "attempt.intent", na.id.str(),
                         payload({{"billable", Json(ne.billable)}, {"reserved_micros", Json(reserve)}, {"retry_of", Json(attempt.str())},
                                  {"task", Json(na.task.str())}}),
@@ -594,7 +595,8 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
         if (a.value()->state == DispatchState::Intent || a.value()->state == DispatchState::Uncertain)
             if (auto s = w.transitionAttempt(attempt, a.value()->state, DispatchState::Cancelled, a.value()->usage, std::nullopt, t); !s.ok())
                 return s.error();
-        if (auto s = w.setTaskStatus(a.value()->task, TaskStatus::Cancelled, "abandoned by the person", t); !s.ok()) return s.error();
+        if (!options.keepTaskStatus)
+            if (auto s = w.setTaskStatus(a.value()->task, TaskStatus::Cancelled, "abandoned by the person", t); !s.ok()) return s.error();
     }
     JournalEntry entry = *c->entry;
     entry.resolution = choice;
