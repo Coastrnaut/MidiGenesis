@@ -79,5 +79,11 @@ Result<std::optional<PlanCard>> planCardForSong(ws::WorkspaceService& service, s
 // Offline preview from the brief (lead composer, seed 1). Errors: composer.brief.* (invalid brief),
 // composer.brief.artist_reference, composer.plan.brief (the planner refused; its message is kept), composer.plan.format.
 Result<PlanCard> planCardFromBrief(const SongBrief& b);
+// MG-466 follow-up ("Edit plan" on the card): the MG-452 plan draft of the same plan - name from the title, the
+// sections in order (name, bars), the opening key, tempo (whole BPM) and metre, the estimated duration as the target;
+// the brief (when given) fills the free text, genre, mood, instruments and constraints through toPlanBrief, and the
+// card decides key, tempo, metre, target and sections. Fields the card lacks keep orch::defaultPlanDraft() values;
+// every kind of work stays enabled. Nothing is stored: the plan editor shows it as an unsaved draft.
+orch::PlanDraft planDraftFromCard(const PlanCard& card, const std::optional<SongBrief>& brief);
 
 }  // namespace mg::composer

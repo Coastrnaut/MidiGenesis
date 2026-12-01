@@ -1,0 +1,94 @@
+{
+    "divergences": [
+        "Composer panels are AI composer tabs, not separate View-menu commands",
+        "The full draft is still made by the MG-375 offline full-song workflow; the MG-452 plan editor is pre-filled and shown but not started",
+        "The future-only half of the policy rule (a task started after a change is staged on the draft) is exercised in approval_inbox_check over a draft-branch session, not in this main-branch guided journey",
+        "Only the MG-457 variant job path records the MG-455 rationale and links the audit row; the MG-373 parallel-role path carries no audit sequence yet"
+    ],
+    "feature": "MG-466",
+    "fingerprint": {
+        "auditRows": 1,
+        "branches": [
+            "candidate/bass_specialist-9=rev_01a2336c-794e-7f69-8b00-f782ad4ad9e2",
+            "candidate/rhythm_specialist-9=rev_01a2336c-760b-71e1-8a4c-0d5764392bf7",
+            "main=rev_01a2336c-7a0f-70b6-af6e-d5bf31291eda",
+            "parallel/batch-2=rev_01a2336c-6e3f-7216-8daa-e8a80b317164",
+            "parallel/batch-3=rev_01a2336c-6e71-7c7d-9f67-8c2b36622e7e",
+            "parallel/batch-4=rev_01a2336c-6edb-7efa-b9c2-07b01e78fef8",
+            "parallel/batch-5=rev_01a2336c-6f89-78c3-86e0-9df73dc65e54",
+            "parallel/batch-6=rev_01a2336c-710a-77ea-97af-e7f23f4b99b8",
+            "parallel/batch-7=rev_01a2336c-72b1-78da-bf6e-baabc9e8530d",
+            "song/plan-1=rev_01a2336c-6e19-728c-8155-283ae43db97c"
+        ],
+        "brief": "{\"constraints\":[],\"instruments\":[],\"prompt\":\"A five-minute pop song for a summer evening, driving bass, bright strings.\",\"schema\":\"mg.composer.brief/1\",\"tempo\":112.0}",
+        "candidates": [
+            "78bdc4b2a2f63ccaa70cbe6bd430a2cf010da4d34be7011111868bd445127c22"
+        ],
+        "costs": "2 recorded attempts, 2 counted requests, 1000 input and 1000 output tokens counted; cost 0.0009 USD estimate from your prices (a lower bound: 1 attempt has an unknown cost). The provider's bill is not known here.",
+        "decisions": 0,
+        "harmonyProfile": "pp_1111222233334444",
+        "instructions": [
+            "bc1095b5cb1895f1cbda9d3794fe6c90fece71dd5e3231c2f1f823bb556b5bb0"
+        ],
+        "linkedAuditRows": 1,
+        "mainToken": "w1-12-d6091e4ee78f5974275b8838df56a6244ee76a17a148ca8cfa75cd9df1627b04",
+        "realAuditRows": 0,
+        "rhythmCandidates": [
+            "7a106b88ddf3bc5fe3737dc11e40ff2cd6797a6f71e5e1a387459157de2d5556"
+        ],
+        "rhythmProfile": "offline"
+    },
+    "listening": "owner-pending",
+    "mock": "No real provider object was constructed: one scripted mock provider (ai::ScriptedModelProvider, isMock) answered the variant request behind the persistent audit layer (one audit row, labelled mock); provider spend rows are scripted ledger records; the full draft used the offline native engines.",
+    "mock_audit_rows": 1,
+    "network_requests": 0,
+    "real_api": "owner-pending",
+    "resolved_divergences": [
+        "MG-447 brief to MG-452 plan draft mapping: Plan song pre-fills the plan editor (step plan_from_brief_and_card)",
+        "MG-451 plan card opens the MG-452 plan editor: Edit plan (step plan_from_brief_and_card)",
+        "MG-454 approval inbox stages through MG-458 RunPolicyService::stage (step provider_result_trace)",
+        "Provider result ingestion records the MG-455 rationale and links the audit row to the candidate (step provider_result_trace)"
+    ],
+    "steps": [
+        {
+            "detail": "plan editor pre-filled from the saved brief (tempo 112); Edit plan on the card opened 7 sections, 84 bars; nothing stored",
+            "name": "plan_from_brief_and_card",
+            "ok": true
+        },
+        {
+            "detail": "7 tracks, 160 bars, 6970 notes on parallel/batch-7; main unchanged; brief 3a6272a65e0f",
+            "name": "create_full_draft",
+            "ok": true
+        },
+        {
+            "detail": "Notes: 6970 added, 0 removed, 0 moved, 0 changed. Tracks: 7 changed. Chords: 80 changed. Sections: 6 changed. Constraints: 0 changed. Locks: 0 changed. Song settings changed: 3.",
+            "name": "review_and_approve",
+            "ok": true
+        },
+        {
+            "detail": "harmony -> pp_1111222233334444 (consent confirmed, nothing sent); rhythm -> offline",
+            "name": "switch_provider",
+            "ok": true
+        },
+        {
+            "detail": "scripted mock provider result stored as candidate 7a106b88ddf3 with its stated summary and its audit row linked; the inbox staged it through RunPolicyService::stage: held under run policy version 0 (guided), waiting",
+            "name": "provider_result_trace",
+            "ok": true
+        },
+        {
+            "detail": "instruction bc1095b5cb18 on bass bars 5-12; candidate approved; outside notes unchanged",
+            "name": "revise_region",
+            "ok": true
+        },
+        {
+            "detail": "fingerprint identical (13 fields); resume overview empty; 0 requests",
+            "name": "close_reopen",
+            "ok": true
+        },
+        {
+            "detail": "MIDI 6971 notes parsed back; archive 1926072 bytes verified; existing name refused",
+            "name": "export",
+            "ok": true
+        }
+    ]
+}

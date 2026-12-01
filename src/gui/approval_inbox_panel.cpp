@@ -189,6 +189,19 @@ bool ApprovalInboxPanel::decide(orch::DecisionChoice choice) {
     return true;
 }
 
+bool ApprovalInboxPanel::stageResult(const ws::SessionId& session, const QString& candidate) {
+    auto r = actions_->stageResult(session, candidate.toStdString());
+    if (!r.ok()) {
+        status_->setText(tr("Result not taken in: %1").arg(q(r.error().message)));
+        refresh();
+        return false;
+    }
+    refresh();
+    status_->setText(tr("Result %1: %2.").arg(candidate.left(12), q(r.value().text())));
+    lastStaging_ = r.value();
+    return true;
+}
+
 bool ApprovalInboxPanel::approveSelected() { return decide(orch::DecisionChoice::Approve); }
 bool ApprovalInboxPanel::rejectSelected() { return decide(orch::DecisionChoice::Reject); }
 

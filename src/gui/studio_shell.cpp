@@ -502,9 +502,31 @@ void StudioShell::consolidateDocks() {
         addTab(brief, "brief", tr("Brief"));
         addTab(new TemplatePanel(brief, composer), "templates", tr("Templates"));
         addTab(new PromptHistoryPanel(w_->document(), brief, composer), "history", tr("History"));
-        addTab(new PlanCardPanel(w_->document(), brief, composer), "plan_card", tr("Plan card"));
-        addTab(host(tr("the plan editor"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new PlanEditorPanel(s.song, &s.sessions, p); }),
-               "plan_editor", tr("Plan editor"));
+        auto* planCard = new PlanCardPanel(w_->document(), brief, composer);
+        addTab(planCard, "plan_card", tr("Plan card"));
+        // MG-466 follow-up: a new plan editor starts from the brief written in the Brief tab (MG-447 -> MG-452 field
+        // mapping; the brief stays the saved source and the plan is not stored until the person saves it).
+        auto* planHost = host(tr("the plan editor"), [brief](ComposerServices& s, QWidget* p) -> QWidget* {
+            auto* editor = new PlanEditorPanel(s.song, &s.sessions, p);
+            const composer::SongBrief b = brief->brief();
+            if (!composer::briefIsEmpty(b)) editor->openDraft(composer::planDraftFromBrief(b), tr("the brief"));
+            return editor;
+        });
+        addTab(planHost, "plan_editor", tr("Plan editor"));
+        auto openInPlanEditor = [composer, planHost](const orch::PlanDraft& d, const QString& source) {
+            auto* editor = qobject_cast<PlanEditorPanel*>(planHost->ensurePanel());
+            if (!editor) return;
+            editor->openDraft(d, source);
+            composer->setCurrentWidget(planHost);
+        };
+        // "Plan song" in the Brief tab (the brief is stored before the ticket is issued) and "Edit plan" on the plan
+        // card (MG-451) both open the plan editor on that plan.
+        connect(brief, &BriefPanel::planRequested, this, [openInPlanEditor](const composer::BriefTicket& t) {
+            auto b = composer::parseBrief(t.text);
+            if (b.ok()) openInPlanEditor(composer::planDraftFromBrief(b.value()), tr("the brief"));
+        });
+        connect(planCard, &PlanCardPanel::editPlanRequested, this,
+                [openInPlanEditor](const orch::PlanDraft& d) { openInPlanEditor(d, tr("the plan card")); });
         addTab(host(tr("region instructions"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new RegionInstructionPanel(s.song, QStringLiteral("main"), p); }),
                "regions", tr("Regions"));
         addTab(host(tr("the approval inbox"), [](ComposerServices& s, QWidget* p) -> QWidget* { return new ApprovalInboxPanel(s.song, s.sessions, p); }),

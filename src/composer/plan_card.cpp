@@ -240,4 +240,24 @@ Result<PlanCard> planCardFromBrief(const SongBrief& b) {
     return buildPlanCard(lead.plan->plan, PlanSource::Preview);
 }
 
+orch::PlanDraft planDraftFromCard(const PlanCard& card, const std::optional<SongBrief>& brief) {
+    orch::PlanDraft d = orch::defaultPlanDraft();
+    if (brief) d.brief = toPlanBrief(*brief, d.brief);
+    if (card.title && !card.title->empty()) d.name = *card.title;
+    if (card.key) d.brief.key = *card.key;
+    if (!card.tempos.empty() && std::isfinite(card.tempos.front().second))
+        d.brief.tempoBpm = static_cast<int>(std::lround(card.tempos.front().second));
+    if (!card.meters.empty()) {
+        d.brief.meterNumerator = card.meters.front().second.first;
+        d.brief.meterDenominator = card.meters.front().second.second;
+    }
+    if (card.estimatedSeconds && std::isfinite(*card.estimatedSeconds))
+        d.brief.targetSeconds = static_cast<int>(std::lround(*card.estimatedSeconds));
+    if (!card.sections.empty()) {
+        d.sections.clear();
+        for (const auto& s : card.sections) d.sections.push_back(orch::PlanSection{s.name, s.bars});
+    }
+    return d;
+}
+
 }  // namespace mg::composer

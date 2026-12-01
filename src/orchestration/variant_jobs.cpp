@@ -1,6 +1,7 @@
 // Variant jobs (MG-457). See include/midigenesis/orchestration/variant_jobs.h and
 // specs/457-mg-457-candidate-generation-ui/contracts/variant-jobs.md.
 #include "midigenesis/orchestration/variant_jobs.h"
+#include "midigenesis/orchestration/proposal_detail.h"
 
 #include <algorithm>
 #include <chrono>
@@ -568,6 +569,10 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
             auto stored = storeIngestedCandidate(*song_, *ids_, spec.task, CandidateProvenance{work.role, spec.providerProfile, spec.model, spec.mock},
                                                  work.base, ir, now(), opts);
             if (!stored.ok()) return stored.error();
+            // MG-455 links in the provider result path: the stated summary and the audit row of the request.
+            auto trace = traceStoredResult(*song_, *ids_, stored.value(), ir, spec.providerBacked() ? RationaleSource::Result : RationaleSource::NativeEngine,
+                                           p.auditSeq, now());
+            if (!trace.ok()) return trace.error();
             r.outcome = VariantOutcome::Stored;
             r.candidate = stored.value().recordHash;
             r.created = stored.value().created;
