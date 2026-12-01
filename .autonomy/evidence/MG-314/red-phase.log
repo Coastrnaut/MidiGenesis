@@ -1,0 +1,39 @@
+# MG-314 red phase 2026-11-30T23:24:53Z, source revision 9d9dadb (+ uncommitted checker). Command: python -I tests/scripts/test_ux_baseline.py
+# Checker and negative suite exist; harness and committed baseline do not. Expected: synthetic mutations detected, committed-baseline test FAILS.
+test_cli_verify_reports_defect (__main__.UxBaselineCheckTest.test_cli_verify_reports_defect) ... ok
+test_committed_baseline_verifies (__main__.UxBaselineCheckTest.test_committed_baseline_verifies) ... FAIL
+test_klm_mismatch (__main__.UxBaselineCheckTest.test_klm_mismatch) ... ok
+test_missing_environment_field (__main__.UxBaselineCheckTest.test_missing_environment_field) ... ok
+test_missing_label_in_json (__main__.UxBaselineCheckTest.test_missing_label_in_json) ... ok
+test_missing_label_in_markdown (__main__.UxBaselineCheckTest.test_missing_label_in_markdown) ... ok
+test_missing_probe (__main__.UxBaselineCheckTest.test_missing_probe) ... ok
+test_primary_flag_differs_from_mg303 (__main__.UxBaselineCheckTest.test_primary_flag_differs_from_mg303) ... ok
+test_primary_total_differs_from_summary (__main__.UxBaselineCheckTest.test_primary_total_differs_from_summary) ... ok
+test_rerun_count_drift_detected (__main__.UxBaselineCheckTest.test_rerun_count_drift_detected) ... ok
+test_rerun_outcome_and_discoverability_drift_detected (__main__.UxBaselineCheckTest.test_rerun_outcome_and_discoverability_drift_detected) ... ok
+test_rerun_probe_drift_detected (__main__.UxBaselineCheckTest.test_rerun_probe_drift_detected) ... ok
+test_rerun_timing_below_ceiling_is_not_a_defect (__main__.UxBaselineCheckTest.test_rerun_timing_below_ceiling_is_not_a_defect) ... ok
+test_script_error_outcome (__main__.UxBaselineCheckTest.test_script_error_outcome) ... ok
+test_stale_markdown (__main__.UxBaselineCheckTest.test_stale_markdown) ... ok
+test_step_ids_differ_from_mg303 (__main__.UxBaselineCheckTest.test_step_ids_differ_from_mg303) ... ok
+test_synthetic_baseline_is_clean (__main__.UxBaselineCheckTest.test_synthetic_baseline_is_clean) ... ok
+test_targets_table_mismatch (__main__.UxBaselineCheckTest.test_targets_table_mismatch) ... ok
+test_timing_over_ceiling (__main__.UxBaselineCheckTest.test_timing_over_ceiling) ... ok
+test_timing_summary_mismatch (__main__.UxBaselineCheckTest.test_timing_summary_mismatch) ... ok
+test_totals_not_sum_of_steps (__main__.UxBaselineCheckTest.test_totals_not_sum_of_steps) ... ok
+test_unknown_inventory_reference (__main__.UxBaselineCheckTest.test_unknown_inventory_reference) ... ok
+test_user_path_leak (__main__.UxBaselineCheckTest.test_user_path_leak) ... ok
+
+======================================================================
+FAIL: test_committed_baseline_verifies (__main__.UxBaselineCheckTest.test_committed_baseline_verifies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\GIT\MidiGenesis\.claude\worktrees\agent-ae8858f6e6993b9aa\tests\scripts\test_ux_baseline.py", line 195, in test_committed_baseline_verifies
+    self.assertTrue(UB.JSON_PATH.exists(), "docs/round3/ux/usability-baseline.json is not committed yet")
+AssertionError: False is not true : docs/round3/ux/usability-baseline.json is not committed yet
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.255s
+
+FAILED (failures=1)
+exit=1

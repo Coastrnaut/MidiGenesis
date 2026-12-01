@@ -250,11 +250,12 @@ class Round3ResearchCheckTest(unittest.TestCase):
         self.assertFails(root, "MG-306", "no-copy statement")
 
     def test_mg306_unverified_not_marked(self):
+        # S322 was upgraded to an official page (MG-316, lead browser reading); downgrade it in the temp register so the
+        # note's unmarked S322 lines must be rejected.
         root = self.make_root()
-        def strip(t):
-            return "".join(ln.replace("unverified", "verified") if ln.startswith("| ") and "S322" in ln else ln
-                           for ln in t.splitlines(keepends=True))
-        self.edit_note(root, "MG-306", strip)
+        def downgrade(d):
+            next(s for s in d["sources"] if s["id"] == "S322")["verification_level"] = "bibliographic record"
+        self.edit_register(root, downgrade)
         self.assertFails(root, "MG-306", "S322 is a bibliographic-record source")
 
     def test_mg306_too_few_conventions(self):

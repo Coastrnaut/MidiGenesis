@@ -73,7 +73,7 @@ int checkBounds() {
     MemoryBlobStore s(16);
     CHECK(s.put(BlobKind::Draft, std::string(16, 'x')).ok());
     CHECK(s.put(BlobKind::Draft, std::string(17, 'x')).error().code == "ws.blob.too_large");
-    CHECK(kMaxBlobBytes == 64u * 1024u * 1024u);  // matches the MG-319 blobs.size CHECK
+    static_assert(kMaxBlobBytes == 64u * 1024u * 1024u, "matches the MG-319 blobs.size CHECK");
     return 0;
 }
 

@@ -1,0 +1,24 @@
+﻿MG-409 red phase 2026-11-30T18:40:22.2567155-05:00 base 89482b82401e27ba647dd6af4e1300f45d2ab1d6; src/pianoroll/layers.cpp is a stub; tests written first
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/agent-a7a892f10ec719927/build/windows-msvc
+build exit 0
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a7a892f10ec719927/build/windows-msvc
+    Start 439: core.pianoroll_layers
+1/1 Test #439: core.pianoroll_layers ............***Failed  Required regular expression not found. Regex=[pianoroll_layers_check: OK
+]  0.12 sec
+CHECK failed: m.layers().size() == 6 && m.active() == c.tracks[0].id (C:\GIT\MidiGenesis\.claude\worktrees\agent-a7a892f10ec719927\tests\core_standalone\pianoroll_layers_check.cpp:78)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.30 sec
+
+The following tests FAILED:
+	439 - core.pianoroll_layers (Failed)
+ctest : Errors while running CTest
+At line:1 char:984
++ ... ppend $log; ctest --preset windows-msvc-release -j 16 -R "core.pianor ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ctest exit 8

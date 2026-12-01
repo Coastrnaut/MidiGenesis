@@ -126,7 +126,8 @@ def source_counts(src_root):
 # ---------------------------------------------------------------------------------------------- build
 def build(live, src_root):
     inv = {"schema_version": 1, "generator": "tests/tools/ux_inventory.cpp + scripts/ux_inventory.py",
-           "platform": live.get("platform", ""), "dialog_discovery": live.get("dialog_discovery", ""),
+           "platform": live.get("platform", ""), "qt_version": live.get("qt_version", ""),
+           "dialog_discovery": live.get("dialog_discovery", ""),
            "window": live["window"]}
     dock_title = {d["title"]: "dock:" + d["objectName"] for d in live["docks"]}
     dock_by_class = {short(d["panel_type"]): "dock:" + d["objectName"] for d in live["docks"] if d.get("panel_type")}
@@ -381,10 +382,22 @@ def run_tool(tool, models_dir, platform, json_out=None, shots=None, triggers=Tru
 
 
 def generate(tool, models_dir):
+    # Live dialog discovery depends on event-loop timing (a dialog opened by an action is occasionally not caught),
+    # so the tool runs three times and the live dialog lists are united; everything else comes from the first run.
+    live = None
     with tempfile.TemporaryDirectory(prefix="mg_ux_") as t:
-        out = Path(t) / "live.json"
-        run_tool(tool, models_dir, "offscreen", json_out=out)
-        live = json.loads(out.read_text(encoding="utf-8"))
+        for i in range(3):
+            out = Path(t) / f"live{i}.json"
+            run_tool(tool, models_dir, "offscreen", json_out=out)
+            run = json.loads(out.read_text(encoding="utf-8"))
+            if live is None:
+                live = run
+                continue
+            seen = {json.dumps(d, sort_keys=True) for d in live.get("dialogs", [])}
+            for d in run.get("dialogs", []):
+                if json.dumps(d, sort_keys=True) not in seen and not any(
+                        x.get("name") == d.get("name") and x.get("entry") == d.get("entry") for x in live["dialogs"]):
+                    live["dialogs"].append(d)
     inv = build(live, ROOT)
     leaks = find_path_leaks(inv)
     if leaks:
@@ -419,6 +432,22 @@ def cmd_generate(a):
     return 0
 
 
+def qt_minor(v):
+    return ".".join(str(v).split(".")[:2])
+
+
+def strip_shortcuts(inv):
+    """Copy of an inventory without Qt-release-dependent shortcut text (used only across Qt versions)."""
+    out = json.loads(json.dumps(inv))
+    for sec in ("actions", "controls", "menus"):
+        for a in out.get(sec, []):
+            for k in [k for k in a if "shortcut" in k.lower() or k == "mnemonic"]:
+                a.pop(k)
+    for k in ("shortcuts", "gaps", "local_shortcuts", "qt_version", "counts"):
+        out.pop(k, None)
+    return out
+
+
 def cmd_check(a):
     inv = generate(a.tool, a.models_dir)
     errs = oracle(inv)
@@ -428,11 +457,18 @@ def cmd_check(a):
     except (OSError, ValueError) as e:
         print(f"DRIFT cannot read {jpath.relative_to(ROOT).as_posix()}: {e}")
         return 1
-    errs += diff_inventories(committed, inv)
-    if jpath.read_text(encoding="utf-8").replace("\r\n", "\n") != dumps(inv):
-        errs.append("DRIFT file docs/round3/ux/inventory.json differs from the regenerated inventory")
-    if not mpath.exists() or mpath.read_text(encoding="utf-8").replace("\r\n", "\n") != render_md(inv):
-        errs.append("DRIFT file docs/round3/ux/inventory.md differs from the regenerated rendering")
+    if qt_minor(committed.get("qt_version", "")) != qt_minor(inv.get("qt_version", "")):
+        # Standard key sequences (e.g. Quit) and the derived conflict list depend on the Qt release, so a build
+        # against another Qt compares everything except shortcut text; the committed files stay authoritative.
+        print(f"NOTE: Qt {inv.get('qt_version') or '?'} differs from the recorded Qt "
+              f"{committed.get('qt_version') or '?'}; shortcut texts and shortcut-derived gaps are not compared")
+        errs += diff_inventories(strip_shortcuts(committed), strip_shortcuts(inv))
+    else:
+        errs += diff_inventories(committed, inv)
+        if jpath.read_text(encoding="utf-8").replace("\r\n", "\n") != dumps(inv):
+            errs.append("DRIFT file docs/round3/ux/inventory.json differs from the regenerated inventory")
+        if not mpath.exists() or mpath.read_text(encoding="utf-8").replace("\r\n", "\n") != render_md(inv):
+            errs.append("DRIFT file docs/round3/ux/inventory.md differs from the regenerated rendering")
     for name in REVIEW_FILES:
         p = UX_DIR / name
         if p.exists():

@@ -1,0 +1,17 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ae8858f6e6993b9aa/build/windows-msvc
+    Start 276: governance.research_register
+    Start 280: governance.research_backlog_negative
+    Start 279: governance.research_backlog
+    Start 254: policy.qt_abi
+    Start 255: policy.repo_hygiene
+    Start 256: policy.secret_scan_negative
+1/6 Test #254: policy.qt_abi ..........................   Passed    0.02 sec
+2/6 Test #256: policy.secret_scan_negative ............   Passed    0.12 sec
+3/6 Test #279: governance.research_backlog ............   Passed    0.14 sec
+4/6 Test #280: governance.research_backlog_negative ...   Passed    1.55 sec
+5/6 Test #276: governance.research_register ...........   Passed    2.41 sec
+6/6 Test #255: policy.repo_hygiene ....................   Passed    2.54 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   2.59 sec

@@ -447,6 +447,21 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 
+    # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
+    # the real studio window offscreen with QTest input; scripts/ux_baseline.py checks counts against the committed
+    # docs/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
+    add_executable(ux_baseline tools/ux_baseline.cpp)
+    target_link_libraries(ux_baseline PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
+    set_target_properties(ux_baseline PROPERTIES AUTOMOC ON)
+    mg_apply_flags(ux_baseline)
+    if(Python3_EXECUTABLE)
+        add_test(NAME ux.usability_baseline COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_baseline.py" check
+                 --tool $<TARGET_FILE:ux_baseline> --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3)
+        set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+            PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+
     add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test)
     set_tests_properties(studio.startup PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
@@ -516,6 +531,19 @@ if(Python3_FOUND)
     add_test(NAME governance.workspace_envelope_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.py"
              $<TARGET_FILE:workspace_envelope_core_check> "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
+
+    # MG-315: Round 3 evaluation protocol (owner walkthroughs, optional consenting sessions, accessibility, local
+    # instrumentation); rejects automation or owner walkthroughs presented as participant research.
+    add_test(NAME governance.evaluation_protocol COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/evaluation_protocol_check.py")
+    set_tests_properties(governance.evaluation_protocol PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol: OK")
+    add_test(NAME governance.evaluation_protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evaluation_protocol_check.py")
+    set_tests_properties(governance.evaluation_protocol_negative PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol selftest: all [0-9]+ defects detected")
+    # MG-495: provider privacy notice and review (recipients, unknown retention, no unattributed blanket privacy or
+    # zero-retention claims) and its negative self-test.
+    add_test(NAME governance.provider_privacy COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/provider_privacy_check.py")
+    set_tests_properties(governance.provider_privacy PROPERTIES PASS_REGULAR_EXPRESSION "provider privacy: OK")
+    add_test(NAME governance.provider_privacy_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_provider_privacy_check.py")
+    set_tests_properties(governance.provider_privacy_negative PROPERTIES PASS_REGULAR_EXPRESSION "provider privacy selftest: all [0-9]+ defects detected")
     # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
     # pending features are listed as next actions and only integrity errors fail)
     add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")
@@ -562,6 +590,8 @@ if(Python3_FOUND)
     set_tests_properties(oracle.validity_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
     # Round 3 UX/design document checks (MG-309..MG-313).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_ux.cmake")
+    # Round 3 research review gate (MG-316).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/round3_research.cmake")
 endif()
 
 # Catalog fixture/doc generator (explicit developer tool, not a test).
@@ -976,3 +1006,6 @@ if(MIDIGENESIS_BUILD_QT)
             PASS_REGULAR_EXPRESSION "fluidsynth_tool: OK pieces=2 nonsilent=2" ENVIRONMENT "${_mg_qt_env}")
     endif()
 endif()
+
+# Round 3 layered piano roll model and render contract (MG-407..MG-410): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/pianoroll.cmake")
