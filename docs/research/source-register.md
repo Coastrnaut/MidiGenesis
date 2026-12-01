@@ -3014,6 +3014,17 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 - Decision: MG-333: every project field the v1 score model does not read is reported by its JSON Pointer path (with ~0/~1 escaping), so the musician sees exactly what was not imported.
 - Informs: MG-333
 
+**S593** Microsoft (living document (updated 2025)). *Distributed Link Tracking and Object Identifiers*. Microsoft Learn, Win32 file I/O documentation. No DOI; <https://learn.microsoft.com/en-us/windows/win32/fileio/distributed-link-tracking-and-object-identifiers>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-334 research)).
+
+- Claim (Introduction; Object Identifiers; Link Tracking Features): References stored as paths break when a file or a containing folder is renamed or moved; the link tracking service follows moved files by an object identifier that rename, backup and restore keep but copy operations do not; shell shortcuts also use a heuristic search starting four directory levels below the last location, which may not succeed and can be slow.
+- Limitations / opposing findings: Describes NTFS link tracking for shortcuts and OLE links, not application libraries; MidiGenesis does not use object identifiers, and copied workspaces keep their identity unlike copied NTFS files.
+- Provenance / licence: Microsoft documentation paraphrased; nothing copied.
+- Design hypothesis: Identity-based resolution survives moves and renames without ever opening the wrong song.
+- Alternatives: Path-keyed library (rejected: breaks on move); heuristic matching by title and size (rejected: could pick the wrong song).
+- Test: tests/core_standalone/workspace_library_check.cpp checkResolve; tests/workspace_qt/test_ws_cli.cpp libraryRebuildResolveAndInterrupted
+- Decision: MG-334: library entries are keyed by workspace identity, moved workspaces are resolved by identity under the indexed folders (default depth 4), several locations of one identity are reported ambiguous rather than chosen, and a remembered location now holding another identity is rejected.
+- Informs: MG-334
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3251,6 +3262,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-331 | S525 |
 | MG-332 | S590, S591 |
 | MG-333 | S592 |
+| MG-334 | S593 |
 
 ## Excluded candidates (not counted)
 

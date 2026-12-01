@@ -59,6 +59,31 @@ What is not imported (listed in the report under "not imported"):
 | Journal | earlier snapshots and a torn tail |
 | All | v1 undo history (never saved), journal timestamps, folder paths |
 
+## Song library (MG-334)
+
+```text
+midigenesis_ws library rebuild --index FILE --root DIR [--root DIR]... [--depth N] [--json]
+midigenesis_ws library list    --index FILE [--recent N] [--json]
+midigenesis_ws library resolve ID --index FILE --root DIR [--root DIR]... [--json]
+midigenesis_ws library opened  DIR --index FILE [--json]
+midigenesis_ws library forget  ID --index FILE [--json]
+```
+
+- The library is only an index: one entry per workspace identity with title, location, version and branch counts,
+  last change, last opening and an "interrupted" mark. It can be deleted and rebuilt at any time; songs live in their
+  workspaces and are never changed by the library (scans open workspaces read-only and never take the project lock).
+- `rebuild` scans the folders (depth 1..8, default 4; links and junctions are not followed). It keeps last-opened
+  times from a readable previous library file, replaces an unreadable one, lists damaged workspaces as unreadable, and
+  keeps songs it no longer finds as "missing" until you `forget` them.
+- `resolve` finds a song by identity: at its remembered location if that still holds it (other copies are listed,
+  never chosen); otherwise at its single new location (the library is updated); with several copies and no
+  remembered location it reports "ambiguous" and lets you choose; a different song now living at the remembered
+  location is never returned.
+- "Interrupted" means the last session ended without closing the workspace, or the composer session has tasks not
+  finished or proposals waiting for a decision. Nothing is resumed or sent automatically.
+- The library file holds identities, titles, counts, times and the locations under the folders you chose to index;
+  no song content and no credentials.
+
 ## Exit codes
 
 0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),

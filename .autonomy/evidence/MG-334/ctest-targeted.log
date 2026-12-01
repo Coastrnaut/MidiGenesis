@@ -1,0 +1,407 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a54e08f268e5d07b4/build/windows-msvc
+        Start 453: cli.mgl_compile_a
+        Start 454: cli.mgl_compile_b
+        Start 399: cli.generate
+        Start 435: cli.campaign_clean
+        Start  61: cli.midi_export
+        Start 485: cli.mgl_corpus_song_b
+        Start 408: cli.generate_profile_metre_synthwave
+        Start 484: cli.mgl_corpus_song_a
+        Start  44: cli.pipeline_project_setup
+        Start 404: cli.generate_profile_metre_jazz_waltz
+        Start 406: cli.generate_profile_metre_celtic_jig
+        Start 451: cli.mgl_format_out
+        Start 473: cli.mgl_examples_out
+        Start 480: cli.mgl_coverage_out
+        Start 472: cli.mgl_schema_out
+        Start 354: governance.final_reconcile_negative
+  1/201 Test #435: cli.campaign_clean .................................   Passed    0.17 sec
+        Start 436: cli.campaign_interrupted
+  2/201 Test  #44: cli.pipeline_project_setup .........................   Passed    0.13 sec
+  3/201 Test #453: cli.mgl_compile_a ..................................   Passed    0.82 sec
+  4/201 Test #454: cli.mgl_compile_b ..................................   Passed    0.82 sec
+        Start 458: cli.mgl_decompile_midi
+        Start 515: governance.quality_gate_negative
+        Start 333: governance.round2_audit
+  5/201 Test #399: cli.generate .......................................   Passed    0.82 sec
+        Start 410: cli.export
+  6/201 Test #451: cli.mgl_format_out .................................   Passed    0.18 sec
+        Start 322: governance.baseline_negative
+  7/201 Test #473: cli.mgl_examples_out ...............................   Passed    0.18 sec
+        Start 321: governance.distribution
+  8/201 Test #436: cli.campaign_interrupted ...........................   Passed    0.14 sec
+        Start 361: research.round3_negative
+  9/201 Test #485: cli.mgl_corpus_song_b ..............................   Passed    0.28 sec
+ 10/201 Test #472: cli.mgl_schema_out .................................   Passed    0.17 sec
+        Start 514: governance.quality_gate
+        Start 320: governance.sbom
+ 11/201 Test #406: cli.generate_profile_metre_celtic_jig ..............   Passed    0.24 sec
+        Start 329: governance.threat_model_negative
+ 12/201 Test #484: cli.mgl_corpus_song_a ..............................   Passed    0.30 sec
+        Start 328: governance.architecture
+ 13/201 Test #480: cli.mgl_coverage_out ...............................   Passed    0.35 sec
+        Start 336: governance.round3_migration
+ 14/201 Test #458: cli.mgl_decompile_midi .............................   Passed    0.30 sec
+        Start 331: governance.protocol_negative
+ 15/201 Test #404: cli.generate_profile_metre_jazz_waltz ..............   Passed    0.48 sec
+        Start 337: governance.round3_migration_negative
+ 16/201 Test #408: cli.generate_profile_metre_synthwave ...............   Passed    0.52 sec
+        Start 362: docs.check
+ 17/201 Test  #61: cli.midi_export ....................................   Passed    1.60 sec
+        Start 338: governance.research_register
+ 18/201 Test #410: cli.export .........................................   Passed    4.56 sec
+        Start 351: governance.evaluation_protocol_negative
+ 19/201 Test #338: governance.research_register .......................   Passed   17.70 sec
+        Start 353: governance.provider_privacy_negative
+ 20/201 Test #351: governance.evaluation_protocol_negative ............   Passed   16.15 sec
+        Start 327: governance.architecture_negative
+ 21/201 Test #337: governance.round3_migration_negative ...............   Passed   21.83 sec
+        Start 342: governance.research_backlog_negative
+ 22/201 Test #362: docs.check .........................................   Passed   26.97 sec
+        Start 517: governance.offline_probe_negative
+ 23/201 Test #331: governance.protocol_negative .......................   Passed   27.81 sec
+        Start 355: governance.final_reconcile
+ 24/201 Test #328: governance.architecture ............................   Passed   28.45 sec
+        Start 330: governance.threat_model
+ 25/201 Test #353: governance.provider_privacy_negative ...............   Passed    9.84 sec
+        Start 402: cli.render
+ 26/201 Test #329: governance.threat_model_negative ...................   Passed   29.71 sec
+        Start 363: docs.check_negative
+ 27/201 Test #342: governance.research_backlog_negative ...............   Passed    8.50 sec
+        Start 518: governance.evidence_map_negative
+ 28/201 Test #402: cli.render .........................................   Passed    3.33 sec
+        Start   5: mcp.export_musicxml_xsd
+ 29/201 Test #327: governance.architecture_negative ...................   Passed   12.40 sec
+        Start 325: governance.active_scope
+ 30/201 Test #517: governance.offline_probe_negative ..................   Passed    6.03 sec
+        Start 326: governance.ci_evidence
+ 31/201 Test #355: governance.final_reconcile .........................   Passed    5.50 sec
+        Start 516: governance.offline_probe_selftest
+ 32/201 Test #320: governance.sbom ....................................   Passed   34.11 sec
+        Start 324: governance.active_scope_negative
+ 33/201 Test #330: governance.threat_model ............................   Passed    6.27 sec
+        Start 273: test_workspace_sqlite
+ 34/201 Test #516: governance.offline_probe_selftest ..................   Passed    1.57 sec
+        Start  58: cli.av_package
+ 35/201 Test #326: governance.ci_evidence .............................   Passed    2.00 sec
+        Start 323: governance.baseline_integrity
+ 36/201 Test #323: governance.baseline_integrity ......................   Passed    0.36 sec
+        Start  13: mcp.end_to_end
+ 37/201 Test   #5: mcp.export_musicxml_xsd ............................   Passed    3.78 sec
+        Start 332: governance.protocol
+ 38/201 Test  #58: cli.av_package .....................................   Passed    1.06 sec
+        Start 278: test_ws_cli
+ 39/201 Test #518: governance.evidence_map_negative ...................   Passed    5.98 sec
+ 40/201 Test  #13: mcp.end_to_end .....................................   Passed    0.85 sec
+        Start 285: test_document_workspace
+        Start 345: governance.workspace_schema_oracle
+ 41/201 Test #332: governance.protocol ................................   Passed    0.86 sec
+        Start 519: governance.evidence_map
+ 42/201 Test #519: governance.evidence_map ............................   Passed    0.58 sec
+        Start 274: test_workspace_writer
+ 43/201 Test #345: governance.workspace_schema_oracle .................   Passed    0.82 sec
+        Start 280: governance.workspace_sqlite_oracle
+ 44/201 Test #324: governance.active_scope_negative ...................   Passed    3.72 sec
+        Start 341: governance.research_backlog
+ 45/201 Test #341: governance.research_backlog ........................   Passed    0.27 sec
+        Start  12: mcp.stdio_interactive
+ 46/201 Test  #12: mcp.stdio_interactive ..............................   Passed    0.25 sec
+        Start 382: research.review_gate_negative
+ 47/201 Test #363: docs.check_negative ................................   Passed    8.61 sec
+        Start  11: mcp.stdio_noise
+ 48/201 Test #285: test_document_workspace ............................   Passed    2.27 sec
+        Start  23: core.workspace_identity_standalone
+ 49/201 Test #280: governance.workspace_sqlite_oracle .................   Passed    1.51 sec
+        Start 491: cli.mgl_patch_flow
+ 50/201 Test #382: research.review_gate_negative ......................   Passed    0.58 sec
+        Start 334: governance.owner_review
+ 51/201 Test #274: test_workspace_writer ..............................   Passed    1.69 sec
+        Start 347: governance.workspace_access
+ 52/201 Test  #11: mcp.stdio_noise ....................................   Passed    0.48 sec
+        Start 541: core.workspace_workbench_bridge_standalone
+ 53/201 Test #278: test_ws_cli ........................................   Passed    3.16 sec
+        Start  24: core.workspace_schema_standalone
+ 54/201 Test #273: test_workspace_sqlite ..............................   Passed    4.74 sec
+        Start 346: governance.workspace_envelope_oracle
+ 55/201 Test  #23: core.workspace_identity_standalone .................   Passed    0.80 sec
+ 56/201 Test #347: governance.workspace_access ........................   Passed    0.58 sec
+        Start 478: cli.mgl_examples_flag_usage
+        Start 476: cli.mgl_schema_stdout
+ 57/201 Test #334: governance.owner_review ............................   Passed    0.62 sec
+ 58/201 Test  #24: core.workspace_schema_standalone ...................   Passed    0.34 sec
+ 59/201 Test #541: core.workspace_workbench_bridge_standalone .........   Passed    0.49 sec
+        Start  76: cli.usage_exit_code
+        Start 335: governance.baseline_report
+        Start 475: cli.mgl_examples_drift
+ 60/201 Test  #76: cli.usage_exit_code ................................   Passed    0.04 sec
+        Start  64: cli.midi_export_reserved_lane
+ 61/201 Test #478: cli.mgl_examples_flag_usage ........................   Passed    0.07 sec
+ 62/201 Test #476: cli.mgl_schema_stdout ..............................   Passed    0.07 sec
+        Start  66: cli.midi_export_bad_map
+        Start  65: cli.midi_export_bad_profile
+ 63/201 Test #475: cli.mgl_examples_drift .............................   Passed    0.06 sec
+        Start 344: governance.workspace_adr_negative
+ 64/201 Test  #64: cli.midi_export_reserved_lane ......................   Passed    0.08 sec
+        Start 477: cli.mgl_schema_usage
+ 65/201 Test  #66: cli.midi_export_bad_map ............................   Passed    0.08 sec
+        Start  62: cli.midi_export_usage
+ 66/201 Test  #62: cli.midi_export_usage ..............................   Passed    0.01 sec
+        Start  63: cli.midi_export_missing_input
+ 67/201 Test #491: cli.mgl_patch_flow .................................   Passed    0.92 sec
+        Start 357: research.round3_mg305
+ 68/201 Test  #65: cli.midi_export_bad_profile ........................   Passed    0.12 sec
+        Start  75: cli.version
+ 69/201 Test #477: cli.mgl_schema_usage ...............................   Passed    0.06 sec
+        Start 545: core.workspace_library_standalone
+ 70/201 Test  #63: cli.midi_export_missing_input ......................   Passed    0.04 sec
+ 71/201 Test #335: governance.baseline_report .........................   Passed    0.19 sec
+        Start 350: governance.evaluation_protocol
+        Start 343: governance.workspace_adr
+ 72/201 Test  #75: cli.version ........................................   Passed    0.04 sec
+        Start 352: governance.provider_privacy
+ 73/201 Test #344: governance.workspace_adr_negative ..................   Passed    0.16 sec
+        Start 381: research.review_gate
+ 74/201 Test #545: core.workspace_library_standalone ..................   Passed    0.10 sec
+        Start   9: mcp.stdio_legacy
+ 75/201 Test #357: research.round3_mg305 ..............................   Passed    0.17 sec
+        Start  25: core.workspace_envelope_standalone
+ 76/201 Test #346: governance.workspace_envelope_oracle ...............   Passed    0.54 sec
+        Start  10: mcp.stdio_modern
+ 77/201 Test #343: governance.workspace_adr ...........................   Passed    0.20 sec
+        Start  27: core.workspace_service_standalone
+ 78/201 Test #350: governance.evaluation_protocol .....................   Passed    0.36 sec
+ 79/201 Test  #25: core.workspace_envelope_standalone .................   Passed    0.26 sec
+ 80/201 Test #352: governance.provider_privacy ........................   Passed    0.46 sec
+        Start 349: governance.workspace_access_negative_sql
+        Start 429: cli.generate_strategy_guitar_ii_guitar_voicing
+        Start  14: mcp.stdio_purity_negative
+ 81/201 Test #381: research.review_gate ...............................   Passed    0.44 sec
+        Start 359: research.round3_mg307
+ 82/201 Test   #9: mcp.stdio_legacy ...................................   Passed    0.43 sec
+        Start 414: cli.batch
+ 83/201 Test #429: cli.generate_strategy_guitar_ii_guitar_voicing .....   Passed    0.06 sec
+ 84/201 Test  #27: core.workspace_service_standalone ..................   Passed    0.35 sec
+        Start 443: cli.mgl_validate_missing_file
+        Start 360: research.round3_mg308
+ 85/201 Test  #14: mcp.stdio_purity_negative ..........................   Passed    0.20 sec
+        Start 544: core.workspace_legacy_import_standalone
+ 86/201 Test  #10: mcp.stdio_modern ...................................   Passed    0.71 sec
+ 87/201 Test #349: governance.workspace_access_negative_sql ...........   Passed    0.42 sec
+        Start 356: research.round3_mg304
+        Start 439: cli.mgl_validate_ok
+ 88/201 Test #359: research.round3_mg307 ..............................   Passed    0.45 sec
+ 89/201 Test #443: cli.mgl_validate_missing_file ......................   Passed    0.37 sec
+        Start  17: mcp.print_config
+        Start  18: mcp.print_config_refused
+ 90/201 Test #360: research.round3_mg308 ..............................   Passed    0.32 sec
+        Start   7: mcp.stdio_resources
+ 91/201 Test #414: cli.batch ..........................................   Passed    0.48 sec
+        Start 448: cli.mgl_format_check_loose
+ 92/201 Test #544: core.workspace_legacy_import_standalone ............   Passed    0.37 sec
+        Start 465: cli.mgl_compile_refused_score
+ 93/201 Test #448: cli.mgl_format_check_loose .........................   Passed    0.14 sec
+        Start  26: core.workspace_blob_standalone
+ 94/201 Test  #17: mcp.print_config ...................................   Passed    0.39 sec
+        Start  51: cli.strategies_filters
+ 95/201 Test #439: cli.mgl_validate_ok ................................   Passed    0.44 sec
+ 96/201 Test  #18: mcp.print_config_refused ...........................   Passed    0.36 sec
+ 97/201 Test #356: research.round3_mg304 ..............................   Passed    0.45 sec
+ 98/201 Test   #7: mcp.stdio_resources ................................   Passed    0.35 sec
+ 99/201 Test #465: cli.mgl_compile_refused_score ......................   Passed    0.25 sec
+100/201 Test #336: governance.round3_migration ........................   Passed   41.22 sec
+        Start 467: cli.mgl_inspect
+        Start 459: cli.mgl_decompile_project
+        Start 348: governance.workspace_access_negative
+        Start 358: research.round3_mg306
+        Start 463: cli.mgl_compile_missing_out
+        Start 447: cli.mgl_format_check_canonical
+101/201 Test  #51: cli.strategies_filters .............................   Passed    0.06 sec
+        Start 460: cli.mgl_validate_decompiled
+102/201 Test #467: cli.mgl_inspect ....................................   Passed    0.09 sec
+103/201 Test #459: cli.mgl_decompile_project ..........................   Passed    0.08 sec
+        Start  52: cli.strategies_bad_policy
+        Start 457: cli.mgl_compile_validates_midi
+104/201 Test  #26: core.workspace_blob_standalone .....................   Passed    0.15 sec
+105/201 Test #463: cli.mgl_compile_missing_out ........................   Passed    0.07 sec
+        Start  53: cli.preview_export
+        Start 462: cli.mgl_compile_bad_seed
+106/201 Test #447: cli.mgl_format_check_canonical .....................   Passed    0.07 sec
+        Start 441: cli.mgl_validate_parse_error
+107/201 Test  #52: cli.strategies_bad_policy ..........................   Passed    0.09 sec
+        Start 470: cli.mgl_inspect_with_base
+108/201 Test #348: governance.workspace_access_negative ...............   Passed    0.23 sec
+109/201 Test #358: research.round3_mg306 ..............................   Passed    0.23 sec
+110/201 Test  #53: cli.preview_export .................................   Passed    0.15 sec
+        Start 471: cli.mgl_revision_missing_project
+        Start 407: cli.generate_profile_metre_celtic_jig_check
+        Start  33: core.workspace_read_model_standalone
+111/201 Test #460: cli.mgl_validate_decompiled ........................   Passed    0.25 sec
+112/201 Test #462: cli.mgl_compile_bad_seed ...........................   Passed    0.22 sec
+113/201 Test #457: cli.mgl_compile_validates_midi .....................   Passed    0.24 sec
+114/201 Test #441: cli.mgl_validate_parse_error .......................   Passed    0.16 sec
+        Start   6: mcp.stdio_bad_grant
+        Start 450: cli.mgl_format_parse_error
+        Start 437: cli.campaign_resume
+        Start 469: cli.mgl_compile_with_base
+115/201 Test #470: cli.mgl_inspect_with_base ..........................   Passed    0.12 sec
+116/201 Test #471: cli.mgl_revision_missing_project ...................   Passed    0.12 sec
+117/201 Test #407: cli.generate_profile_metre_celtic_jig_check ........   Passed    0.12 sec
+        Start 461: cli.mgl_decompile_bad_midi
+        Start 401: cli.analyze
+        Start 464: cli.mgl_compile_semantic_error
+118/201 Test   #6: mcp.stdio_bad_grant ................................   Passed    0.06 sec
+        Start 428: cli.generate_strategy_piano_ii_piano_hands
+119/201 Test #450: cli.mgl_format_parse_error .........................   Passed    0.07 sec
+        Start  20: mcp.tool_catalog_current
+120/201 Test #437: cli.campaign_resume ................................   Passed    0.14 sec
+        Start 468: cli.mgl_inspect_semantic_error
+121/201 Test #428: cli.generate_strategy_piano_ii_piano_hands .........   Passed    0.15 sec
+122/201 Test  #33: core.workspace_read_model_standalone ...............   Passed    0.25 sec
+123/201 Test #469: cli.mgl_compile_with_base ..........................   Passed    0.19 sec
+        Start 442: cli.mgl_validate_semantic_error
+        Start 445: cli.mgl_usage_unknown_subcommand
+        Start 440: cli.mgl_validate_json_ok
+124/201 Test #464: cli.mgl_compile_semantic_error .....................   Passed    0.18 sec
+125/201 Test #461: cli.mgl_decompile_bad_midi .........................   Passed    0.19 sec
+        Start 444: cli.mgl_usage_no_subcommand
+        Start 405: cli.generate_profile_metre_jazz_waltz_check
+126/201 Test #401: cli.analyze ........................................   Passed    0.21 sec
+        Start 539: core.workspace_document_bridge_standalone
+127/201 Test #440: cli.mgl_validate_json_ok ...........................   Passed    0.22 sec
+128/201 Test  #20: mcp.tool_catalog_current ...........................   Passed    0.34 sec
+129/201 Test #442: cli.mgl_validate_semantic_error ....................   Passed    0.24 sec
+130/201 Test #405: cli.generate_profile_metre_jazz_waltz_check ........   Passed    0.22 sec
+131/201 Test #445: cli.mgl_usage_unknown_subcommand ...................   Passed    0.24 sec
+132/201 Test #468: cli.mgl_inspect_semantic_error .....................   Passed    0.25 sec
+133/201 Test #444: cli.mgl_usage_no_subcommand ........................   Passed    0.23 sec
+        Start   8: mcp.stdio_grant_project_mutate
+        Start 422: cli.generate_strategy_bass_bass_octave
+        Start 426: cli.generate_strategy_chords_hp_circle_of_fifths
+        Start 540: core.workspace_plan_bridge_standalone
+        Start 455: cli.mgl_compile_deterministic_midi
+        Start 432: cli.generate_strategy_unknown_id
+        Start 474: cli.mgl_schema_drift
+134/201 Test #422: cli.generate_strategy_bass_bass_octave .............   Passed    0.18 sec
+135/201 Test #426: cli.generate_strategy_chords_hp_circle_of_fifths ...   Passed    0.18 sec
+        Start 449: cli.mgl_format_json
+        Start 452: cli.mgl_format_check_written
+136/201 Test #539: core.workspace_document_bridge_standalone ..........   Passed    0.39 sec
+        Start  45: cli.pipeline_project
+137/201 Test   #8: mcp.stdio_grant_project_mutate .....................   Passed    0.29 sec
+        Start 446: cli.mgl_usage_unknown_option
+138/201 Test #474: cli.mgl_schema_drift ...............................   Passed    0.15 sec
+        Start 487: cli.mgl_fuzz_corpus
+139/201 Test #455: cli.mgl_compile_deterministic_midi .................   Passed    0.18 sec
+        Start 409: cli.generate_profile_metre_synthwave_check
+140/201 Test #432: cli.generate_strategy_unknown_id ...................   Passed    0.20 sec
+        Start 417: cli.presets
+141/201 Test #540: core.workspace_plan_bridge_standalone ..............   Passed    0.35 sec
+        Start  16: mcp.stdio_usage
+142/201 Test #417: cli.presets ........................................   Passed    0.12 sec
+143/201 Test #449: cli.mgl_format_json ................................   Passed    0.27 sec
+        Start 400: cli.validate_generated
+        Start 412: cli.catalog
+144/201 Test  #45: cli.pipeline_project ...............................   Passed    0.19 sec
+        Start  19: mcp.print_config_bad_host
+145/201 Test #409: cli.generate_profile_metre_synthwave_check .........   Passed    0.18 sec
+        Start  56: cli.preview_pins_bad
+146/201 Test #446: cli.mgl_usage_unknown_option .......................   Passed    0.22 sec
+        Start  54: cli.preview_pins
+147/201 Test #400: cli.validate_generated .............................   Passed    0.22 sec
+148/201 Test #452: cli.mgl_format_check_written .......................   Passed    0.48 sec
+149/201 Test #487: cli.mgl_fuzz_corpus ................................   Passed    0.37 sec
+        Start 423: cli.generate_strategy_drums_drums_four_on_floor
+        Start 420: cli.catalog_describe_unknown
+        Start 413: cli.prompt
+150/201 Test  #56: cli.preview_pins_bad ...............................   Passed    0.27 sec
+151/201 Test  #16: mcp.stdio_usage ....................................   Passed    0.37 sec
+152/201 Test  #19: mcp.print_config_bad_host ..........................   Passed    0.30 sec
+        Start 425: cli.generate_strategy_arpeggio_arp_up
+        Start 419: cli.catalog_describe
+        Start  55: cli.preview_reject
+153/201 Test  #54: cli.preview_pins ...................................   Passed    0.14 sec
+154/201 Test #423: cli.generate_strategy_drums_drums_four_on_floor ....   Passed    0.22 sec
+        Start 542: core.workspace_session_record_standalone
+        Start 431: cli.generate_strategy_two
+155/201 Test #420: cli.catalog_describe_unknown .......................   Passed    0.30 sec
+156/201 Test #413: cli.prompt .........................................   Passed    0.24 sec
+        Start 427: cli.generate_strategy_strings_ii_string_divisi
+        Start 466: cli.mgl_compile_unwritable
+157/201 Test #412: cli.catalog ........................................   Passed    0.55 sec
+158/201 Test #419: cli.catalog_describe ...............................   Passed    0.23 sec
+159/201 Test  #55: cli.preview_reject .................................   Passed    0.22 sec
+160/201 Test #425: cli.generate_strategy_arpeggio_arp_up ..............   Passed    0.24 sec
+        Start 456: cli.mgl_compile_deterministic_project
+        Start 482: cli.mgl_coverage_usage
+        Start 479: cli.mgl_examples_unwritable
+        Start 430: cli.generate_strategy_piano_cpx_florid
+161/201 Test #431: cli.generate_strategy_two ..........................   Passed    0.07 sec
+        Start 421: cli.generate_strategy_lead_contour_arch
+162/201 Test #542: core.workspace_session_record_standalone ...........   Passed    0.13 sec
+        Start 415: cli.bad_preset
+163/201 Test #427: cli.generate_strategy_strings_ii_string_divisi .....   Passed    0.10 sec
+        Start 411: cli.reproduce
+164/201 Test #456: cli.mgl_compile_deterministic_project ..............   Passed    0.15 sec
+165/201 Test #430: cli.generate_strategy_piano_cpx_florid .............   Passed    0.13 sec
+        Start 418: cli.presets_rejects_arguments
+        Start 483: cli.mgl_corpus_validate_song
+166/201 Test #415: cli.bad_preset .....................................   Passed    0.10 sec
+167/201 Test #482: cli.mgl_coverage_usage .............................   Passed    0.16 sec
+        Start 433: cli.generate_strategy_unknown_role
+        Start 438: cli.campaign_resume_missing
+168/201 Test #421: cli.generate_strategy_lead_contour_arch ............   Passed    0.15 sec
+169/201 Test #466: cli.mgl_compile_unwritable .........................   Passed    0.26 sec
+        Start 434: cli.generate_strategy_malformed
+        Start 490: cli.mgl_fuzz_missing_input
+170/201 Test #479: cli.mgl_examples_unwritable ........................   Passed    0.24 sec
+171/201 Test #418: cli.presets_rejects_arguments ......................   Passed    0.10 sec
+172/201 Test #433: cli.generate_strategy_unknown_role .................   Passed    0.09 sec
+        Start 488: cli.mgl_fuzz_usage
+        Start 424: cli.generate_strategy_pad_pad_voice_led
+        Start  43: cli.pipeline_run
+173/201 Test #438: cli.campaign_resume_missing ........................   Passed    0.11 sec
+174/201 Test #411: cli.reproduce ......................................   Passed    0.14 sec
+175/201 Test #483: cli.mgl_corpus_validate_song .......................   Passed    0.12 sec
+        Start  15: mcp.stdio_bad_root
+        Start 489: cli.mgl_fuzz_bad_iterations
+        Start  49: cli.strategies_search
+176/201 Test #434: cli.generate_strategy_malformed ....................   Passed    0.07 sec
+        Start  46: cli.pipeline_reject
+177/201 Test  #43: cli.pipeline_run ...................................   Passed    0.06 sec
+178/201 Test  #49: cli.strategies_search ..............................   Passed    0.04 sec
+179/201 Test #424: cli.generate_strategy_pad_pad_voice_led ............   Passed    0.08 sec
+        Start 416: cli.missing_file
+        Start  50: cli.strategies_pins
+        Start 481: cli.mgl_coverage_drift
+180/201 Test  #50: cli.strategies_pins ................................   Passed    0.04 sec
+        Start  47: cli.pipeline_reject_code
+181/201 Test  #46: cli.pipeline_reject ................................   Passed    0.11 sec
+182/201 Test #489: cli.mgl_fuzz_bad_iterations ........................   Passed    0.12 sec
+183/201 Test  #15: mcp.stdio_bad_root .................................   Passed    0.13 sec
+        Start 486: cli.mgl_corpus_reproduce
+184/201 Test #416: cli.missing_file ...................................   Passed    0.08 sec
+185/201 Test #488: cli.mgl_fuzz_usage .................................   Passed    0.16 sec
+186/201 Test #490: cli.mgl_fuzz_missing_input .........................   Passed    0.17 sec
+187/201 Test #481: cli.mgl_coverage_drift .............................   Passed    0.08 sec
+188/201 Test  #47: cli.pipeline_reject_code ...........................   Passed    0.06 sec
+189/201 Test #486: cli.mgl_corpus_reproduce ...........................   Passed    0.06 sec
+190/201 Test #361: research.round3_negative ...........................   Passed   46.92 sec
+191/201 Test #321: governance.distribution ............................   Passed   48.71 sec
+192/201 Test #325: governance.active_scope ............................   Passed   16.12 sec
+193/201 Test #514: governance.quality_gate ............................   Passed   77.81 sec
+194/201 Test #322: governance.baseline_negative .......................   Passed   87.46 sec
+195/201 Test #515: governance.quality_gate_negative ...................   Passed  153.34 sec
+196/201 Test #354: governance.final_reconcile_negative ................   Passed  155.09 sec
+197/201 Test #333: governance.round2_audit ............................   Passed  156.00 sec
+        Start 319: governance.ledger_validator
+198/201 Test #319: governance.ledger_validator ........................   Passed   10.21 sec
+        Start  28: core.workspace_writer_standalone
+199/201 Test  #28: core.workspace_writer_standalone ...................   Passed    1.61 sec
+        Start 279: workspace.ws_cli_process
+200/201 Test #279: workspace.ws_cli_process ...........................   Passed    1.22 sec
+        Start 277: test_workspace_lock
+201/201 Test #277: test_workspace_lock ................................   Passed    0.49 sec
+
+100% tests passed out of 201
+
+Total Test time (real) = 170.56 sec

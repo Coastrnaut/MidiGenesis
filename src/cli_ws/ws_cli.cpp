@@ -18,6 +18,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/library_index.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -37,6 +38,7 @@ const char* kAppVersion = "midigenesis_ws " MIDIGENESIS_VERSION;
 struct Args {
     std::vector<std::string> positional;
     std::map<std::string, std::string> opts;
+    std::map<std::string, std::vector<std::string>> all;  // every value of a repeatable option (--root)
     bool has(const std::string& k) const { return opts.count(k) > 0; }
     std::string get(const std::string& k, const std::string& d = {}) const {
         auto it = opts.find(k);
@@ -55,6 +57,7 @@ Args parseArgs(const std::vector<std::string>& a, std::size_t from) {
             std::string k = s.substr(2);
             if (!kFlags.count(k) && i + 1 < a.size()) out.opts[k] = a[++i];
             else out.opts[k] = "true";
+            out.all[k].push_back(out.opts[k]);
         } else {
             out.positional.push_back(s);
         }
@@ -567,6 +570,253 @@ int cmdImport(Ctx& c, const Args& a) {
     return kExitOk;
 }
 
+// ---------------- library (MG-334) ----------------
+constexpr std::size_t kMaxScanDirectories = 10000;
+
+std::string canonicalText(const fs::path& p) {
+    std::error_code ec;
+    fs::path c = fs::weakly_canonical(fs::absolute(p, ec), ec);
+    return pathToUtf8(ec ? p : c);
+}
+
+// Read-only sighting of one workspace directory (MG-332 read path plus the non-writing lock probe).
+Result<WorkspaceSighting> sightAt(const std::string& dir) {
+    auto store = openReadOnly(dir);
+    if (!store.ok()) return store.error();
+    auto svc = WorkspaceService::open(*store.value());
+    if (!svc.ok()) return svc.error();
+    auto s = sightWorkspace(svc.value(), canonicalText(pathFromUtf8(dir)));
+    if (!s.ok()) return s.error();
+    auto probe = probeLock(dir);
+    if (probe.ok() && !probe->held && probe->holder && !probe->holder->released) {
+        const std::string crash = "the previous session ended without closing the workspace";
+        s->interruptedReason = s->interrupted ? crash + "; " + s->interruptedReason : crash;
+        s->interrupted = true;
+    }
+    return s;
+}
+
+bool isLinkOrJunction(const fs::directory_entry& e) {
+    std::error_code ec;
+    const auto st = e.symlink_status(ec);
+    if (ec) return true;
+    return fs::is_symlink(st) || st.type() == fs::file_type::junction;
+}
+
+// Breadth-first scan below `root`; workspaces are not descended into; links and junctions are never followed.
+void scanRoot(const fs::path& root, int depth, std::vector<WorkspaceSighting>& seen, std::vector<UnreadableLocation>& bad) {
+    std::vector<std::pair<fs::path, int>> queue = {{root, 0}};
+    std::size_t visited = 0;
+    for (std::size_t q = 0; q < queue.size() && visited < kMaxScanDirectories; ++q, ++visited) {
+        const auto [dir, level] = queue[q];
+        std::error_code ec;
+        if (fs::is_regular_file(dir / kDatabaseFileName, ec)) {
+            auto s = sightAt(pathToUtf8(dir));
+            if (s.ok()) seen.push_back(s.value());
+            else bad.push_back({canonicalText(dir), s.error().code + ": " + s.error().message});
+            continue;
+        }
+        if (level >= depth) continue;
+        for (const auto& e : fs::directory_iterator(dir, fs::directory_options::skip_permission_denied, ec)) {
+            if (isLinkOrJunction(e)) continue;
+            std::error_code ec2;
+            if (e.is_directory(ec2)) queue.push_back({e.path(), level + 1});
+        }
+    }
+}
+
+Json entriesJson(const std::vector<LibraryEntry>& entries) {
+    LibraryIndex tmp;
+    tmp.entries = entries;
+    return libraryToJson(tmp)["entries"];
+}
+
+void printEntry(std::ostream& o, const LibraryEntry& e) {
+    o << e.title << "  [" << entryStateName(e.state) << "]  " << e.id.str() << "  versions " << e.versions << ", branches " << e.branches;
+    if (e.lastOpened) o << ", opened " << formatUtc(*e.lastOpened);
+    o << "\n    " << (e.path.empty() ? std::string("(several locations)") : e.path) << "\n";
+    for (const auto& p : e.otherPaths) o << "    copy: " << p << "\n";
+    if (e.interrupted) o << "    interrupted: " << e.interruptedReason << "\n";
+}
+
+int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
+    if (args.size() < 2) return usage(c.err);
+    const std::string verb = args[1];
+    const Args a = parseArgs(args, 2);
+    c.json = a.has("json");
+    if (!a.has("index")) return refuse(c, {"ws.cli.usage", "--index FILE is required (the library file; it can be rebuilt any time)"}, kExitUsage);
+    const std::string indexPath = a.get("index");
+    auto roots = [&]() {
+        std::vector<std::string> r;
+        auto it = a.all.find("root");
+        if (it != a.all.end()) r = it->second;
+        return r;
+    };
+    auto scanAll = [&](std::vector<WorkspaceSighting>& seen, std::vector<UnreadableLocation>& bad, std::vector<std::string>& absent, int depth) {
+        for (const auto& r : roots()) {
+            std::error_code ec;
+            if (!fs::is_directory(pathFromUtf8(r), ec)) {
+                absent.push_back(r);
+                continue;
+            }
+            scanRoot(pathFromUtf8(r), depth, seen, bad);
+        }
+    };
+    int depth = 4;
+    if (a.has("depth")) {
+        try {
+            depth = std::stoi(a.get("depth"));
+        } catch (...) {
+            depth = 0;
+        }
+        if (depth < 1 || depth > 8) return refuse(c, {"ws.cli.usage", "--depth must be 1..8"}, kExitUsage);
+    }
+
+    if (verb == "rebuild") {
+        if (roots().empty()) return refuse(c, {"ws.cli.usage", "give at least one --root folder to scan"}, kExitUsage);
+        std::optional<LibraryIndex> previous;
+        std::string previousNote;
+        auto prev = loadLibrary(indexPath);
+        if (prev.ok()) previous = prev.value();
+        else if (prev.error().code == "ws.library.corrupt") previousNote = "the previous library file was unreadable and was replaced";
+        std::vector<WorkspaceSighting> seen;
+        std::vector<UnreadableLocation> bad;
+        std::vector<std::string> absent;
+        scanAll(seen, bad, absent, depth);
+        if (absent.size() == roots().size()) return refuse(c, {"ws.cli.not_found", "none of the --root folders exists; the library was not changed"}, kExitIo);
+        LibraryIndex idx = rebuildLibrary(seen, bad, previous, utcNow());
+        if (auto s = saveLibrary(indexPath, idx); !s.ok()) return refuse(c, {"ws.cli.io", "cannot write the library file: " + s.error().message}, kExitIo);
+        std::size_t missing = 0, ambiguous = 0;
+        for (const auto& e : idx.entries) {
+            missing += e.state == EntryState::Missing;
+            ambiguous += e.state == EntryState::Ambiguous;
+        }
+        if (c.json) {
+            Json j = Json::object();
+            j["ok"] = true;
+            j["entries"] = Json(static_cast<std::uint64_t>(idx.entries.size()));
+            j["missing"] = Json(static_cast<std::uint64_t>(missing));
+            j["ambiguous"] = Json(static_cast<std::uint64_t>(ambiguous));
+            j["unreadable"] = Json(static_cast<std::uint64_t>(bad.size()));
+            Json ab = Json::array();
+            for (const auto& r : absent) ab.push(r);
+            j["absentRoots"] = ab;
+            j["note"] = previousNote;
+            c.out << j.dump(1) << "\n";
+        } else {
+            c.out << "library rebuilt: " << idx.entries.size() << " songs (" << missing << " missing, " << ambiguous << " in several places), "
+                  << bad.size() << " unreadable locations\n";
+            for (const auto& r : absent) c.out << "folder not found: " << r << "\n";
+            for (const auto& u : bad) c.out << "unreadable: " << u.path << " - " << u.error << "\n";
+            if (!previousNote.empty()) c.out << previousNote << "\n";
+            c.out << "no workspace was changed\n";
+        }
+        return kExitOk;
+    }
+
+    if (verb == "opened") {
+        if (a.positional.size() != 1) return usage(c.err);
+        LibraryIndex idx;
+        auto prev = loadLibrary(indexPath);
+        if (prev.ok()) idx = prev.value();
+        else if (prev.error().code != "ws.library.missing") return refuse(c, prev.error());
+        auto s = sightAt(a.positional[0]);
+        if (!s.ok()) return refuse(c, s.error());
+        recordOpened(idx, s.value(), utcNow());
+        if (auto st = saveLibrary(indexPath, idx); !st.ok()) return refuse(c, {"ws.cli.io", "cannot write the library file: " + st.error().message}, kExitIo);
+        if (c.json) {
+            Json j = Json::object();
+            j["ok"] = true;
+            j["workspace"] = s->id.str();
+            c.out << j.dump(1) << "\n";
+        } else {
+            c.out << "recorded opening of " << s->title << " (" << s->id.str() << ")\n";
+        }
+        return kExitOk;
+    }
+
+    auto loaded = loadLibrary(indexPath);
+    if (!loaded.ok()) return refuse(c, loaded.error());
+    LibraryIndex idx = loaded.value();
+
+    if (verb == "list") {
+        std::vector<LibraryEntry> shown = idx.entries;
+        if (a.has("recent")) {
+            std::size_t n = 10;
+            try {
+                n = static_cast<std::size_t>(std::stoul(a.get("recent")));
+            } catch (...) {
+                return refuse(c, {"ws.cli.usage", "--recent must be a number"}, kExitUsage);
+            }
+            shown = recentEntries(idx, n);
+        }
+        if (c.json) {
+            Json j = Json::object();
+            j["ok"] = true;
+            j["entries"] = entriesJson(shown);
+            Json us = Json::array();
+            for (const auto& u : idx.unreadable) {
+                Json x = Json::object();
+                x["path"] = u.path;
+                x["error"] = u.error;
+                us.push(x);
+            }
+            j["unreadable"] = us;
+            c.out << j.dump(1) << "\n";
+        } else {
+            for (const auto& e : shown) printEntry(c.out, e);
+            if (shown.empty()) c.out << "no songs listed\n";
+        }
+        return kExitOk;
+    }
+
+    if (verb == "resolve" || verb == "forget") {
+        if (a.positional.size() != 1) return usage(c.err);
+        auto id = WorkspaceId::parse(a.positional[0]);
+        if (!id.ok()) return refuse(c, {"ws.cli.usage", "not a workspace identity: " + id.error().message}, kExitUsage);
+        if (verb == "forget") {
+            if (!forgetEntry(idx, id.value())) return refuse(c, {"ws.cli.not_in_library", "that identity is not in the library"}, kExitRefused);
+            if (auto st = saveLibrary(indexPath, idx); !st.ok()) return refuse(c, {"ws.cli.io", st.error().message}, kExitIo);
+            if (c.json) c.out << "{\n \"ok\": true\n}\n";
+            else c.out << "removed from the library; the workspace itself was not touched\n";
+            return kExitOk;
+        }
+        std::vector<WorkspaceSighting> seen;
+        std::vector<UnreadableLocation> bad;
+        std::vector<std::string> absent;
+        scanAll(seen, bad, absent, depth);
+        IdAtPath at = [](const std::string& p) -> std::optional<WorkspaceId> {
+            auto store = openReadOnly(p);
+            if (!store.ok()) return std::nullopt;
+            auto svc = WorkspaceService::open(*store.value());
+            if (!svc.ok()) return std::nullopt;
+            return svc->info().id;
+        };
+        const Resolution r = resolveWorkspace(idx, id.value(), at, seen);
+        if (r.kind == ResolveKind::Moved || r.kind == ResolveKind::Missing) {
+            if (auto st = saveLibrary(indexPath, idx); !st.ok()) return refuse(c, {"ws.cli.io", st.error().message}, kExitIo);
+        }
+        if (c.json) {
+            Json j = Json::object();
+            j["ok"] = r.kind == ResolveKind::Found || r.kind == ResolveKind::Moved;
+            j["kind"] = std::string(resolveKindName(r.kind));
+            j["path"] = r.path;
+            Json cs = Json::array();
+            for (const auto& p : r.candidates) cs.push(p);
+            j["candidates"] = cs;
+            j["oldPathRejected"] = r.oldPathRejected;
+            j["message"] = r.message;
+            c.out << j.dump(1) << "\n";
+        } else {
+            c.out << resolveKindName(r.kind) << ": " << r.message << "\n";
+            if (!r.path.empty()) c.out << r.path << "\n";
+            for (const auto& p : r.candidates) c.out << "candidate: " << p << "\n";
+        }
+        return (r.kind == ResolveKind::Found || r.kind == ResolveKind::Moved) ? kExitOk : kExitRefused;
+    }
+    return usage(c.err);
+}
+
 // ---------------- command (shared contract) ----------------
 bool isWriteCommand(std::string_view name) {
     return name == "branch.create" || name == "change.commit" || name == "revision.restore" || name == "checkpoint.create";
@@ -650,6 +900,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "create") return cmdCreate(c, a);
         if (sub == "command") return cmdCommand(c, a, in);
         if (sub == "import") return cmdImport(c, a);
+        if (sub == "library") return cmdLibrary(c, args);
     } catch (const std::exception& e) {
         return refuse(c, {"ws.cli.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written"}, kExitIo);
     }
