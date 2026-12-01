@@ -188,3 +188,19 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_workspace_portable_transcripts PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_portable_transcripts PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-356: persistence end-to-end - a child process runs a song's life to each of 8 stages (brief, intent, dispatched,
+# receipt, candidate, approved, undone, edited), reports the acknowledged fingerprint and is killed; the reopened song
+# and its exported-then-imported copy must have the identical fingerprint and no request may be sent on reopen.
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    add_executable(workspace_e2e_child tools/workspace_e2e_child.cpp)
+    target_link_libraries(workspace_e2e_child PRIVATE mg_workspace_qt)
+    target_include_directories(workspace_e2e_child PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    mg_apply_flags(workspace_e2e_child)
+    mg_add_qtest(test_workspace_persistence_e2e workspace_qt/test_workspace_persistence_e2e.cpp)
+    target_link_libraries(test_workspace_persistence_e2e PRIVATE mg_workspace_qt)
+    target_include_directories(test_workspace_persistence_e2e PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    target_compile_definitions(test_workspace_persistence_e2e PRIVATE MG_E2E_CHILD="$<TARGET_FILE:workspace_e2e_child>")
+    add_dependencies(test_workspace_persistence_e2e workspace_e2e_child)
+    set_tests_properties(test_workspace_persistence_e2e PROPERTIES RUN_SERIAL TRUE)
+endif()
