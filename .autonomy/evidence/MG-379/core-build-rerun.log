@@ -1,0 +1,5 @@
+﻿MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc-core\src\Debug\mg_core.lib
+  workspace_persistent_undo_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-a2bcd5c1937cd151c\build\windows-msvc-core\tests\Debug\workspace_persistent_undo_core_check.exe

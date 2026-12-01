@@ -1,0 +1,14 @@
+# MG-392 red phase 2026-12-01T05:35:32Z at 90f2f1b5 (stub sources; tests written first; core-only Debug build)
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ae993ddbb57e86810/tests/CMakeLists.txt
+  shell_presentation_check.cpp
+  shell_presentation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ae993ddbb57e86810\build\windows-msvc-core\tests\Debug\shell_presentation_check.exe
+--- run
+shell_presentation_check.exe : CHECK failed: workspaceId(kWorkspaces[i]) == ids[i] 
+(C:\GIT\MidiGenesis\.claude\worktrees\agent-ae993ddbb57e86810\tests\core_standalone\shell_presentation_check.cpp:49)
+At line:1 char:376
++ ... EAD; $out = & ./build/windows-msvc-core/tests/Debug/shell_presentatio ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CHECK failed: w...n_check.cpp:49):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+exit 1

@@ -1,0 +1,4 @@
+categories: accessibility=26, algorithmic=20, api-spec=106, cognition=10, daw-practice=31, design-system=2, evaluation=27, format-spec=17, hci=36, legal-license=14, math-stochastic=24, mir-features=6, orchestration=2, protocol=9, rhythm=9, security=17, theory=7
+verification: abstract=37, bibliographic record=61, full text=24, official page=239, publisher page=2
+excluded candidates: 19
+OK: 363 sources, 165/165 features covered (140 by source, 25 by rationale)

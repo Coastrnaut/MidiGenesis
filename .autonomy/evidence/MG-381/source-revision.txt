@@ -1,0 +1,2 @@
+758c71ba3286b36d9561a8e84b0c335355ddf06e
+Evidence for MG-381 built on top of HEAD above plus the MG-381 working-tree changes committed with it. Full Release ctest 650/650; Qt-free core ctest 305/305.
