@@ -372,6 +372,7 @@ them to be non-empty.
 | S793 | Parallel tool use (Claude Platform documentation) | official page | 2026-12-01 | MG-496 |
 | S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
 | S800 | Prompting best practices: Structure prompts with XML tags (Claude Platform documentation) | official page | 2026-12-01 | MG-447 |
+| S801 | Naming Files, Paths, and Namespaces (Win32 apps) | official page | 2026-12-01 | MG-448 |
 
 ## URL equivalences
 
