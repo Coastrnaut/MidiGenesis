@@ -166,10 +166,18 @@ void RollGesture::move(const Scene& scene, const Viewport& vp, std::int64_t x, s
     preview_.deltaTick = preview_.deltaDuration = 0;
     preview_.deltaPitch = 0;
     if (!preview_.active) return;
+    // MG-417: snap the pressed note's start (Move) or end (Resize) from the total displacement (never accumulated).
+    const NoteItem* anchor = snapping() ? scene.findNote(pressNote_) : nullptr;
     if (pressKind_ == EditKind::Move) {
+        if (anchor) dt = snapTick(anchor->start + dt, snap_.division, *snapMap_) - anchor->start;
         preview_.deltaTick = std::clamp<Tick>(dt, -minStart, kMaxTick - maxEnd);
         preview_.deltaPitch = std::clamp(dp, kMinPitch - minPitch, kMaxPitch - maxPitch);
     } else {
+        if (anchor) {
+            Tick end = snapTick(anchor->end() + dt, snap_.division, *snapMap_);
+            if (end <= anchor->start) end = gridNext(anchor->start, snap_.division, *snapMap_);  // >= one grid step
+            dt = end - anchor->end();
+        }
         preview_.deltaDuration = std::clamp<Tick>(dt, 1 - minDur, kMaxTick - maxEnd);
     }
 }
@@ -253,6 +261,27 @@ GestureResult RollGesture::nudge(const Scene& scene, Tick deltaTick, int deltaPi
     }
     preview_ = DragPreview{};
     return r;
+}
+
+void RollGesture::setSnap(const SnapSettings& settings, const TimeMap* map) {
+    snap_ = settings;
+    snapMap_ = map;
+}
+
+GestureResult RollGesture::nudgeGrid(const Scene& scene, int steps) {
+    const Tick beat = snapMap_ ? snapMap_->ppq() : 480;
+    if (!snapping() || steps == 0) return nudge(scene, Tick(steps) * beat, 0);
+    // Anchor: the selected note with the earliest start (ties: lowest ID; the selection is ID-ordered).
+    const NoteItem* anchor = nullptr;
+    for (const auto& t : selection_)
+        if (const NoteItem* n = scene.findNote(t.noteId))
+            if (!anchor || n->start < anchor->start) anchor = n;
+    if (!anchor) return nudge(scene, 0, 0);
+    Tick pos = anchor->start;
+    for (int i = 0; i < std::abs(steps); ++i)
+        pos = steps > 0 ? gridNext(pos, snap_.division, *snapMap_)
+                        : (pos <= 0 ? 0 : gridFloor(pos - 1, snap_.division, *snapMap_));
+    return nudge(scene, pos - anchor->start, 0);
 }
 
 GestureResult RollGesture::changeVelocity(const Scene& scene, int deltaVelocity) {

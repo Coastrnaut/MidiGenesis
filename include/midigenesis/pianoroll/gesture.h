@@ -10,6 +10,7 @@
 #include "midigenesis/pianoroll/edit.h"
 #include "midigenesis/pianoroll/hittest.h"
 #include "midigenesis/pianoroll/scene.h"
+#include "midigenesis/pianoroll/snap.h"
 #include "midigenesis/pianoroll/viewport.h"
 
 namespace mg::roll {
@@ -68,6 +69,17 @@ public:
     GestureResult nudge(const Scene& scene, Tick deltaTick, int deltaPitch);
     GestureResult changeVelocity(const Scene& scene, int deltaVelocity);
 
+    // MG-417 grid snapping. With snapping active (snapActive(settings, override)) a drag puts the pressed note's start
+    // (Move) or end (Resize; at least one grid step long) on the grid position nearest to its original value plus the
+    // total pointer displacement; the whole selection moves by the same delta. `map` must outlive the gesture use.
+    void setSnap(const SnapSettings& settings, const TimeMap* map);
+    void setSnapOverride(bool held) { snapOverride_ = held; }  // Alt held: inverts snapping for this gesture
+    const SnapSettings& snapSettings() const { return snap_; }
+    bool snapping() const { return snapMap_ != nullptr && snapActive(snap_, snapOverride_); }
+    // Moves the selection by `steps` grid positions of its anchor (earliest start; ties lowest ID). None when it would
+    // change nothing. Without an active snap the step is one beat (as nudge()).
+    GestureResult nudgeGrid(const Scene& scene, int steps);
+
     // MG-415 overlap pick list. setScope/syncSelection/cancelPick close it; nothing here edits the song.
     bool picking() const { return !picks_.empty(); }
     const std::vector<PickEntry>& pickList() const { return picks_; }
@@ -97,6 +109,9 @@ private:
     std::size_t pickIndex_ = 0;
     bool pickAdditive_ = false;
     std::int64_t pickX_ = 0, pickY_ = 0;
+    SnapSettings snap_{};
+    const TimeMap* snapMap_ = nullptr;
+    bool snapOverride_ = false;
     void select(NoteTarget t, bool additive);
     NoteEdit makeEdit(EditKind kind) const;
 };

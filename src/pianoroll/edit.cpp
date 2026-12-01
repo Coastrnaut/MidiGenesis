@@ -53,6 +53,7 @@ std::size_t NoteEdit::trackCount() const {
 }
 
 std::string NoteEdit::label() const {
+    if (kind == EditKind::Timing) return "Quantize " + id(targets.size()) + (targets.size() == 1 ? " note" : " notes");
     const char* verb = kind == EditKind::Move ? "Move" : kind == EditKind::Resize ? "Resize" : kind == EditKind::Delete ? "Delete" : "Change velocity of";
     const std::size_t n = targets.size(), k = trackCount();
     return std::string(verb) + " " + id(n) + (n == 1 ? " note" : " notes") + " in " + id(k) + (k == 1 ? " track" : " tracks");
@@ -66,11 +67,19 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
     const bool noop = (e.kind == EditKind::Move && e.deltaTick == 0 && e.deltaPitch == 0) ||
                       (e.kind == EditKind::Resize && e.deltaDuration == 0) || (e.kind == EditKind::Velocity && e.deltaVelocity == 0);
     if (noop) return fail("pianoroll.edit_noop", "the edit changes nothing");
+    if (e.kind == EditKind::Timing) {
+        if (e.timings.size() != e.targets.size())
+            return fail("pianoroll.edit_timing_mismatch", "the timing edit names " + id(e.timings.size()) + " timings for " + id(e.targets.size()) + " notes");
+        for (std::size_t i = 0; i < e.targets.size(); ++i)
+            if (e.timings[i].noteId != e.targets[i].noteId)
+                return fail("pianoroll.edit_timing_mismatch", "timing " + id(i) + " is for note " + id(e.timings[i].noteId) + ", not " + id(e.targets[i].noteId));
+    }
     // Index the song once: note id -> (track, note).
     std::map<StableId, std::pair<const Track*, const Note*>> where;
     for (const auto& t : song.tracks)
         for (const auto& n : t.notes) where.emplace(n.id, std::make_pair(&t, &n));
     std::set<StableId> seen;
+    bool anyTimingChange = false;
     for (const auto& tg : e.targets) {
         if (!seen.insert(tg.noteId).second) return fail("pianoroll.edit_duplicate_target", "note " + id(tg.noteId) + " is named twice");
         if (!scope.contains(tg.trackId))
@@ -92,9 +101,16 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
             case EditKind::Resize: ok = n.duration + e.deltaDuration >= 1 && n.start + n.duration + e.deltaDuration <= kMaxTick; break;
             case EditKind::Velocity: ok = n.velocity + e.deltaVelocity >= 1 && n.velocity + e.deltaVelocity <= 127; break;
             case EditKind::Delete: break;
+            case EditKind::Timing: {
+                const NoteTiming& tm = e.timings[std::size_t(&tg - e.targets.data())];
+                ok = tm.start >= 0 && tm.duration >= 1 && tm.start + tm.duration <= kMaxTick;
+                if (tm.start != n.start || tm.duration != n.duration) anyTimingChange = true;
+                break;
+            }
         }
         if (!ok) return fail("pianoroll.edit_out_of_range", "note " + id(n.id) + " would leave the valid tick, pitch, length or velocity range");
     }
+    if (e.kind == EditKind::Timing && !anyTimingChange) return fail("pianoroll.edit_noop", "the edit changes nothing");
     return okStatus();
 }
 
@@ -104,6 +120,8 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
     for (const auto& tg : e.targets) ids.insert(tg.noteId);
     std::set<StableId> touched;
     for (const auto& tg : e.targets) touched.insert(tg.trackId);
+    std::map<StableId, const NoteTiming*> timing;
+    for (const auto& tm : e.timings) timing.emplace(tm.noteId, &tm);
     for (auto& t : song.tracks) {
         if (!touched.count(t.id)) continue;
         if (e.kind == EditKind::Delete) {
@@ -116,6 +134,7 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
                 case EditKind::Move: n.start += e.deltaTick; n.pitch += e.deltaPitch; break;
                 case EditKind::Resize: n.duration += e.deltaDuration; break;
                 case EditKind::Velocity: n.velocity += e.deltaVelocity; break;
+                case EditKind::Timing: n.start = timing.at(n.id)->start; n.duration = timing.at(n.id)->duration; break;
                 case EditKind::Delete: break;
             }
         }

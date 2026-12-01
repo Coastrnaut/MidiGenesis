@@ -43,12 +43,20 @@ EditScope focusScope(const Composition& song, const LayerOrder& order);
 
 inline constexpr std::size_t kMaxEditTargets = 100'000;
 
-enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity };
+// Timing (MG-417): sets each target's start and length to explicit values (quantize); one NoteTiming per target.
+enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing };
 
 struct NoteTarget {
     StableId noteId = 0;
     StableId trackId = 0;  // owning track when the gesture started; re-verified on apply
     bool operator==(const NoteTarget&) const = default;
+};
+
+struct NoteTiming {
+    StableId noteId = 0;
+    Tick start = 0;
+    Tick duration = 0;
+    bool operator==(const NoteTiming&) const = default;
 };
 
 struct NoteEdit {
@@ -58,6 +66,7 @@ struct NoteEdit {
     int deltaPitch = 0;       // Move
     Tick deltaDuration = 0;   // Resize
     int deltaVelocity = 0;    // Velocity
+    std::vector<NoteTiming> timings;  // Timing: timings[i].noteId == targets[i].noteId
     std::string scopeToken;   // EditScope::token() the gesture was made in
     std::size_t trackCount() const;  // distinct target tracks
     std::string label() const;       // undo label, e.g. "Move 3 notes in 2 tracks"
@@ -67,7 +76,8 @@ struct NoteEdit {
 // Errors (first failing target reported in the message; song never changed):
 // pianoroll.edit_empty, pianoroll.edit_too_large, pianoroll.edit_duplicate_target, pianoroll.edit_noop,
 // pianoroll.scope_changed (token differs), pianoroll.out_of_scope, pianoroll.note_missing,
-// pianoroll.note_track_mismatch, pianoroll.track_locked, pianoroll.note_locked, pianoroll.edit_out_of_range.
+// pianoroll.note_track_mismatch, pianoroll.track_locked, pianoroll.note_locked, pianoroll.edit_out_of_range,
+// pianoroll.edit_timing_mismatch (Timing: timings do not pair 1:1 with the targets).
 Status validateEdit(const Composition& song, const NoteEdit& edit, const EditScope& scope);
 Status applyEdit(Composition& song, const NoteEdit& edit, const EditScope& scope);
 

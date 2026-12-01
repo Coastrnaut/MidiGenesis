@@ -15,6 +15,7 @@
 #include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/palette.h"
+#include "midigenesis/pianoroll/snap.h"
 
 class QPainter;
 class QListWidget;
@@ -72,6 +73,17 @@ public:
     QString scopeDescription() const { return scopeText_; }
     // MG-415: overlap pick list ("Overlapping notes"); visible only while the gesture has an open list.
     QListWidget* pickListWidget() const { return pickList_; }
+    // MG-417 grid and snap (view state). The widget starts with snapping OFF (division 1/16) so existing editing is
+    // unchanged until the host enables it; Alt held during a gesture inverts snapping for that gesture. With snapping
+    // on, division lines are drawn and Left/Right nudge by one grid position.
+    void setSnapSettings(const mg::roll::SnapSettings& s);
+    const mg::roll::SnapSettings& snapSettings() const { return snap_; }
+    QString gridText() const;  // "Grid 1/16, snap on" / "Grid 1/8 triplet, snap off"
+    // MG-417 quantize preview overlay (read-only): dashed outlines at the previewed positions plus the summary in the
+    // accessible description. Cleared by clearQuantizePreview() and by any scene change.
+    void setQuantizePreview(const std::vector<mg::roll::QuantizeChange>& changes, const QString& summary);
+    void clearQuantizePreview();
+    const std::vector<mg::roll::QuantizeChange>& quantizePreviewChanges() const { return quantizePreview_; }
 
 signals:
     // MG-416: the viewport (scroll, zoom, size) changed; companion views (piano keyboard) re-read viewport().
@@ -105,6 +117,9 @@ private:
     void handle(const mg::roll::GestureResult& r);
     QListWidget* pickList_ = nullptr;
     QPoint pickAt_;
+    mg::roll::SnapSettings snap_{false, mg::roll::noteDivision(16)};
+    std::vector<mg::roll::QuantizeChange> quantizePreview_;
+    QString quantizeText_;
     void syncPickList();  // show/hide/refresh the list from the gesture's pick state
 };
 

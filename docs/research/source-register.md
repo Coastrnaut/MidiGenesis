@@ -2878,6 +2878,30 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Space press with isAutoRepeat() false starts audition; auto-repeated press and release events are ignored; the non-repeat release stops it.
 - Informs: MG-416
 
+**S562** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: 6.10 Using the Editing Grid; Editing MIDI 10.2.1 Grid Snapping, 10.5.5 Changing Note Length, 10.5.11 Quantizing Notes*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (Read-only fetches of the Arrangement View (6.10) and Editing MIDI (10.2.1, 10.5.5, 10.5.11; https://www.ableton.com/en/manual/editing-midi/) chapters on 2026-11-30 (MG-417).)
+
+- Claim (6.10 Using the Editing Grid; 10.2.1 Grid Snapping; 10.5.5 Changing Note Length; 10.5.11 Quantizing Notes): The editing grid is zoom-adaptive or fixed; shortcuts narrow or widen it (doubling or halving line density) and toggle triplet mode and snapping; holding a modifier while editing bypasses snapping (or enables it temporarily when the grid is off); edits move freely up to the first grid line and then snap, keeping the note's original offset from the grid; note lengths snap the same way; quantizing chooses a grid value, whether starts and/or ends snap and an amount that moves notes only part of the way.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; offset-keeping magnet snapping is a design alternative this feature does not adopt (absolute snapping is used for exactness and predictability); no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Musicians expect a selectable grid value with triplets, a snapping toggle, a temporary per-gesture override modifier and a quantize with start/end/strength options; showing the effect before applying it prevents surprises.
+- Alternatives: Magnet snapping that keeps the offset; zoom-adaptive grid only; quantize applied immediately without preview.
+- Test: core.pianoroll_snap (exact positions, idempotent snapping, drift, override, quantize preview and edit); test_layered_roll_snap (Alt override, snapped drag, quantize preview then apply as one undo step).
+- Decision: The roll offers bar, beat and note-value grids (1/1..1/64, dotted, tuplets) per bar of the variable meter; snapping is absolute to the nearest exact grid position, toggled globally and inverted by Alt for one gesture; quantize shows a read-only preview (count and overlay) before one undoable edit.
+- Informs: MG-417
+
+**S563** Fender Musical Instruments Corporation (2025 (online manual, current)). *Fender Studio Pro Manual: The Grid (Quantize Panel, Rhythmic Values, Swing, Quantize Note Starts/Ends)*. Fender Studio Pro reference manual (official). No DOI; <https://fenderstudiopromanual.fender.com/en/Content/Editing_Topics/The_Grid.htm>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual page on 2026-11-30 (MG-417).)
+
+- Claim (The Grid; Quantize Panel; Rhythmic Values; Quantize Note Starts; Quantize Note Ends; Quantize Range): In bar timebase the grid follows the quantize value, from whole notes to 64th notes, with straight, triplet (3 in the space of 2), quintuplet (5 in the space of 4) and septuplet (7 in the space of 8) groupings; quantize strength for note starts defaults to 100 percent (fully onto the grid) and lower values move notes partway; a separate end strength lengthens or shortens notes; a range limits which notes are quantized.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; swing and range are not adopted in this feature; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: General tuplet grids (n in the space of m) and separate start/end quantize with a strength percentage cover common editing needs; exact integer positions require computing each tuplet position from its index rather than by repeated addition.
+- Alternatives: Triplets only; float-based positions; strength fixed at 100 percent.
+- Test: core.pianoroll_snap (5:4 and 7:8 tuplets, 7:4 with non-integer steps, strength rounding, start/end options).
+- Decision: Grid divisions accept any tuplet n:m with 1..15 and dotted values; quantize options are starts, ends and strength 1..100 percent (rounded toward the grid).
+- Informs: MG-417
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3065,6 +3089,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-312 | S388, S389, S390, S391, S392, S393, S394, S395 |
 | MG-313 | S380, S327, S310, S396, S397, S398 |
 | MG-416 | S560, S561 |
+| MG-417 | S562, S563 |
 | MG-482 | S400, S401, S402, S403 |
 | MG-483 | S404, S405, S403 |
 | MG-484 | S406, S400 |
