@@ -5144,6 +5144,19 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-496: the gate report separates network evidence (transport counters) from model evidence (mock exchanges) and records the real smoke as owner-pending.
 - Informs: MG-496
 
+### Round 3 composer brief sources (MG-447)
+
+**S800** Anthropic (2026 (living documentation)). *Prompting best practices: Structure prompts with XML tags (Claude Platform documentation)*. platform.claude.com. No DOI; <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-447 research); the older use-xml-tags URL now serves this page)
+
+- Claim (General techniques: Structure prompts with XML tags): Prompts that mix instructions, context, examples and variable inputs are parsed more reliably when each kind of content is wrapped in its own clearly named section, which reduces misinterpretation.
+- Method: Official vendor documentation (prompt construction guidance).
+- Limitations / opposing findings: Vendor guidance about one provider's models, not a user study; says nothing about musician interfaces or local models.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Keeping the musician's free text separate from structured musical fields (genre, tempo, meter, duration, instruments, constraints) in one versioned record lets later payload builders label each part instead of concatenating them, and lets explicit fields override what the text says.
+- Alternatives: One free-text box only (rejected: fields cannot be validated or shown separately); concatenating fields into the prompt text (rejected: the stored brief could no longer be edited field by field).
+- Test: tests/core_standalone/composer_brief_check.cpp (round trip of every field; conversion oracle into the lead composer brief).
+- Decision: MG-447: the brief is a strict versioned record mg.composer.brief/1 with a prompt and separate optional structured fields.
+- Informs: MG-447
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5305,6 +5318,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-386 | S734 |
 | MG-494 | S790, S791, S792 (reused: S740, S556, S631, S651, S744) |
 | MG-496 | S793, S794 (reused: S584, S631, S651, S792) |
+| MG-447 | S800 (reused: S327, S641) |
 
 ## Excluded candidates (not counted)
 
