@@ -193,6 +193,7 @@ them to be non-empty.
 | S512 | The eyes have it: a task by data type taxonomy for information vi... | bibliographic record | 2026-11-30 | MG-436 |
 | S513 | Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2) | official page | 2026-11-30 | MG-433, MG-435 |
 | S514 | QAbstractScrollArea Class (Qt Widgets) | official page | 2026-11-30 | MG-436 |
+| S570 | Live 12 Reference Manual: Arrangement View (6.11 Using the ...Tim... | official page | 2026-11-30 | MG-437 |
 
 ## URL equivalences
 

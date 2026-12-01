@@ -3,7 +3,7 @@
 ```powershell
 cmake --preset windows-msvc
 cmake --build --preset windows-msvc-release -j 16
-ctest --preset windows-msvc-release -j 16 -R "test_section_edit|core.section_edit|test_section_edit_panel"
+ctest --preset windows-msvc-release -j 16 -R "core.section_edit|test_section_edit_panel"
 cmake --preset windows-msvc-core
 cmake --build --preset windows-msvc-core-debug -j 16
 ctest --preset windows-msvc-core-debug -R section_edit

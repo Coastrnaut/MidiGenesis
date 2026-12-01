@@ -2514,6 +2514,20 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Decision: Custom widget with model-owned integer viewport and a synchronized scroll bar; never a full-song-sized widget.
 - Informs: MG-436
 
+### Round 3 arrangement editing sources (MG-437..MG-441)
+
+**S570** Ableton AG (living document). *Live 12 Reference Manual: Arrangement View (6.11 Using the ...Time Commands; 6.1 Lock Envelopes)*. ableton.com Live 12 manual. No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-437 research); section 6.11 and the Lock Envelopes switch in 6.1 were read)
+
+- Claim (Section 6.11 'Using the ...Time Commands' (Cut Time, Paste Time, Duplicate Time, Delete Time, Insert Silence); section 6.1 Lock Envelopes switch): Unlike Cut/Copy/Paste, the time commands act on all tracks: Duplicate Time inserts a copy of the selected span and lengthens the arrangement, Delete Time and Cut Time remove the span and close the gap so later material moves earlier, Paste Time and Insert Silence insert time; time signature markers inside the span are affected too. A separate Lock Envelopes switch keeps automation at its song position while clips are moved.
+- Method: Vendor product documentation.
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; Live moves time signature markers and allows fragmentary bars, which MidiGenesis does not support; locked tracks are not discussed.
+- Provenance / licence: Ableton manual paraphrased; nothing copied.
+- Design hypothesis: Section edits should behave like whole-song time commands (all tracks move together, later material shifts), with an explicit option to leave material at its song position, analogous to Lock Envelopes.
+- Alternatives: Per-track section moves (rejected: desynchronises parts); marker-only edits as the only behaviour (kept as the explicit StayInPlace policy); moving meter changes with the span (deferred: refuse instead, section.meter_varies).
+- Test: tests/core_standalone/section_edit_check.cpp checkMove, checkDuplicate, checkResizeSplit (per-item oracle), checkStaleAndStructure (meter refusal, tempo notice).
+- Decision: MG-437: move/duplicate/resize/split act on every track with onset ownership; FollowSection or StayInPlace chosen separately for notes and harmony; meter must be uniform over the affected bars; tempo changes stay at their positions with a notice.
+- Informs: MG-437
+
 
 **S430** Stuart K. Card, Thomas P. Moran, Allen Newell (1980). *The Keystroke-Level Model for User Performance Time with Interactive Systems*. Communications of the ACM 23(7), 396-410. DOI 10.1145/358886.358895; <https://doi.org/10.1145/358886.358895>. Accessed 2026-11-30; verification: abstract (Read the first page of the scanned article in the Carnegie Mellon University Newell archive (the publisher page returned HTTP 403)).
 
@@ -3074,6 +3088,7 @@ Added 2026-11-30 for layered multi-track rendering, ghost notes, focus mode, exp
 | MG-434 | S510, S427 |
 | MG-435 | S510, S513 |
 | MG-436 | S510, S511, S512, S514 |
+| MG-437 | S570 |
 
 ## Excluded candidates (not counted)
 

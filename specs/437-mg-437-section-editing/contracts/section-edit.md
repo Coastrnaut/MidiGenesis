@@ -1,8 +1,8 @@
 # Contract: section edit API (Qt-free)
 
 ```cpp
-namespace mg::timeline {
-std::string songFingerprint(const Composition& c);
+namespace mg::arrange {
+// songFingerprint(c): existing, include/midigenesis/timeline/hierarchy.h
 Result<SectionEditPreview> previewSectionEdit(const Composition& c, const SectionEditRequest& r);
 Status commitSectionEdit(Composition& c, const SectionEditRequest& r, const std::string& expectedFingerprint);
 std::string sectionEditLabel(const Composition& c, const SectionEditRequest& r);
