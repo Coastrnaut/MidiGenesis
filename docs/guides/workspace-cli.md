@@ -32,6 +32,33 @@ Add `--json` to `create`, `info`, `history`, `validate` and `export` for one mac
 - `validate` never repairs. When it finds problems, keep the workspace as it is and export an intact version or
   restore a backup into a new workspace.
 
+## Importing legacy songs (MG-333)
+
+```text
+midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--json]
+```
+
+- SOURCE is a v1 `.mgproj` project, a `.mid`/`.midi` file or an MGL plan (`.mgl` text or `.json`). The format comes
+  from the extension unless `--format` is given.
+- `--journal` adds the old studio's recovery journal (`recovery.mgj`): its last complete snapshot becomes the draft
+  branch `recovered-journal` next to the imported project (compare and decide; nothing is merged). A journal alone
+  becomes the main version.
+- DIR must be new or empty. Every source is read and checked first; if anything fails, whatever the import created is
+  removed. Source files are never changed.
+- The imported version holds exactly the score the legacy reader produces (same content hash), keeps locks, and
+  records the format, the file name (not the folder) and the SHA-256 of the source. A canonical v1 project exported
+  back with `export` is byte-identical to the original.
+
+What is not imported (listed in the report under "not imported"):
+
+| Format | Not imported |
+|---|---|
+| `.mgproj` v1 | any field the score model does not read, by JSON Pointer path (for example `/tracks/0/colour`) |
+| MIDI | SysEx messages, unsupported meta events, note-offs without a note-on; dangling note-ons are closed at the track end; importer warnings are listed |
+| MGL | nothing (the plan is kept attached); compile warnings are listed |
+| Journal | earlier snapshots and a torn tail |
+| All | v1 undo history (never saved), journal timestamps, folder paths |
+
 ## Exit codes
 
 0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),
