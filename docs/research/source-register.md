@@ -1135,7 +1135,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: Describes Git's SHA-1 object format; MidiGenesis only borrows the header-plus-content idea.
 - Provenance / licence: Book text CC BY-NC-SA; paraphrased, nothing copied.
 - Decision: Blob hash = SHA-256 of 'mgblob1 <kind> <size>' NUL content, so identical payloads of one kind deduplicate and kinds cannot alias.
-- Informs: MG-321
+- Informs: MG-321, MG-363
 
 
 **S373** Git project (living document). *Git hash function transition*. git-scm.com. No DOI; <https://git-scm.com/docs/hash-function-transition>. Accessed 2026-11-30; verification: official page (https://git-scm.com/docs/hash-function-transition).
@@ -3478,6 +3478,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-440 | S573 |
 | MG-441 | S062, S310 |
 | MG-362 | S630, S631 |
+| MG-363 | S372 |
 
 ## Excluded candidates (not counted)
 

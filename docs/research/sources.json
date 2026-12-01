@@ -4228,7 +4228,8 @@
       "provenance_license": "Book text CC BY-NC-SA; paraphrased, nothing copied.",
       "decision": "Blob hash = SHA-256 of 'mgblob1 <kind> <size>' NUL content, so identical payloads of one kind deduplicate and kinds cannot alias.",
       "informs": [
-        "MG-321"
+        "MG-321",
+        "MG-363"
       ]
     },
     {
@@ -9336,6 +9337,11 @@
       "sources": [
         "S630",
         "S631"
+      ]
+    },
+    "MG-363": {
+      "sources": [
+        "S372"
       ]
     }
   },
