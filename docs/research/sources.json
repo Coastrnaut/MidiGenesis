@@ -12715,6 +12715,56 @@
       "informs": [
         "MG-564"
       ]
+    },
+    {
+      "id": "S922",
+      "category": "evaluation",
+      "title": "Finding and Reproducing Heisenbugs in Concurrent Programs",
+      "authors": "Madanlal Musuvathi, Shaz Qadeer, Thomas Ball, Gerard Basler, Piramanayagam Arumuga Nainar, Iulian Neamtiu",
+      "year": "2008",
+      "venue": "8th USENIX Symposium on Operating Systems Design and Implementation (OSDI '08), pp. 267-280",
+      "doi": "none",
+      "url": "https://www.usenix.org/conference/osdi-08/finding-and-reproducing-heisenbugs-concurrent-programs",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "Read-only fetch of the USENIX page and the paper's first page (abstract and introduction) on 2026-12-01 (MG-565 research)",
+      "claim": "Taking control of thread scheduling and systematically enumerating interleavings finds concurrency errors that stress testing misses and reproduces each erroneous interleaving exactly, without raising thread counts to provoke races.",
+      "locator": "Abstract; section 1 Introduction",
+      "method": "Tool paper with evaluation on large code bases.",
+      "limitations": "Only the abstract and introduction were read; the tool controls Win32 scheduling directly, which this project does not; preemption bounding is not used here.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Enumerating every interleaving of the person's and the assistant's steps on the single writer queue, each on a fresh copy of the song, checks the stale-approval rule deterministically and reproducibly.",
+      "alternatives": "Random stress only (kept as a complement, rejected as the sole method).",
+      "test": "tests/workspace_qt/test_fault_edit_race.cpp (everyInterleaving)",
+      "decision": "MG-565: all 21 interleavings of the two step sequences, with disjoint and colliding edits, are run deterministically.",
+      "informs": [
+        "MG-565"
+      ]
+    },
+    {
+      "id": "S923",
+      "category": "evaluation",
+      "title": "A Randomized Scheduler with Probabilistic Guarantees of Finding Bugs",
+      "authors": "Sebastian Burckhardt, Pravesh Kothari, Madanlal Musuvathi, Santosh Nagarakatte",
+      "year": "2010",
+      "venue": "Microsoft Research technical report MSR-TR-2010-3 (also ASPLOS 2010)",
+      "doi": "none",
+      "url": "https://www.microsoft.com/en-us/research/publication/a-randomized-scheduler-with-probabilistic-guarantees-of-finding-bugs/",
+      "access_date": "2026-12-01",
+      "verification_level": "abstract",
+      "verified_via": "Read-only fetch of the Microsoft Research publication page (abstract) on 2026-12-01 (MG-565 research)",
+      "claim": "With a bug's depth defined as the number of ordering constraints needed to trigger it, a randomized priority scheduler finds a depth-d bug in one run with n threads and k steps with probability at least 1/(n k^(d-1)); many common bugs have small depth.",
+      "locator": "Abstract",
+      "method": "Algorithm with a probabilistic guarantee and an empirical evaluation.",
+      "limitations": "Abstract only; this project uses seeded random delays with real threads rather than the priority scheduler, so the bound does not transfer exactly.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "design_hypothesis": "Seeded randomized runs with real threads complement the exhaustive two-actor enumeration; recorded seeds make every failing run reproducible.",
+      "alternatives": "Unseeded stress (rejected: not reproducible).",
+      "test": "tests/workspace_qt/test_fault_edit_race.cpp (randomizedThreads, seeds printed)",
+      "decision": "MG-565: 40 randomized runs with real threads and recorded seeds follow the deterministic enumeration.",
+      "informs": [
+        "MG-565"
+      ]
     }
   ],
   "feature_map": {
@@ -15207,6 +15257,12 @@
     "MG-564": {
       "sources": [
         "S921"
+      ]
+    },
+    "MG-565": {
+      "sources": [
+        "S922",
+        "S923"
       ]
     }
   },

@@ -1,0 +1,141 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>Automatic MOC and UIC for target test_fault_edit_race
+  test_fault_edit_race.cpp
+C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(5837,14): error C3889: call to object of class type 'std::equal_to<void>': no matching call operator found [C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\tests\test_fault_edit_race.vcxproj]
+  (compiling source file '../../../tests/workspace_qt/test_fault_edit_race.cpp')
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(881,31):
+      could be 'unknown-type std::equal_to<void>::operator ()(_Ty1 &&,_Ty2 &&) noexcept(<expr>) const'
+          C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(5837,14):
+          Failed to specialize function template 'unknown-type std::equal_to<void>::operator ()(_Ty1 &&,_Ty2 &&) noexcept(<expr>) const'
+              C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(5837,14):
+              With the following template arguments:
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(5837,14):
+                  '_Ty1=const `anonymous-namespace'::NoteRef &'
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(5837,14):
+                  '_Ty2=const `anonymous-namespace'::NoteRef &'
+              C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(883,41):
+              binary '==': no operator found which takes a left-hand operand of type 'const `anonymous-namespace'::NoteRef' (or there is no acceptable conversion)
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\utility(1036,39):
+                  could be 'bool std::operator ==(std::monostate,std::monostate) noexcept'
+                      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(883,41):
+                      'bool std::operator ==(std::monostate,std::monostate) noexcept': cannot convert argument 1 from 'const `anonymous-namespace'::NoteRef' to 'std::monostate'
+                          C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(883,41):
+                          No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\utility(1036,39):
+                  or 'bool std::operator ==(std::monostate,std::monostate) noexcept' [synthesized expression 'y == x']
+                      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(883,41):
+                      'bool std::operator ==(std::monostate,std::monostate) noexcept': cannot convert argument 1 from 'const `anonymous-namespace'::NoteRef' to 'std::monostate'
+                          C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(883,71):
+                          No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\thread(267,36):
+                  or 'bool std::operator ==(std::thread::id,std::thread::id) noexcept' [synthesized expression 'y == x']
+                      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(883,41):
+                      'bool std::operator ==(std::thread::id,std::thread::id) noexcept': cannot convert argument 1 from 'const `anonymous-namespace'::NoteRef' to 'std::thread::id'
+                          C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(883,71):
+                          No user-defined-conversion operator available that can perform this conversion, or the operator cannot be called
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\utility(560,27):
+                  or       'bool std::operator ==(const std::pair<_Ty1,_Ty2> &,const std::pair<_Uty1,_Uty2> &)'
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\utility(560,27):
+                  or 'bool std::operator ==(const std::pair<_Ty1,_Ty2> &,const std::pair<_Uty1,_Uty2> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(2095,30):
+                  or 'bool std::operator ==(const std::reverse_iterator<_BidIt> &,const std::reverse_iterator<_BidIt2> &) noexcept(<expr>)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(4641,30):
+                  or 'bool std::operator ==(const std::move_iterator<_Iter> &,const std::move_iterator<_Iter2> &) noexcept(<expr>)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\tuple(1026,27):
+                  or 'bool std::operator ==(const std::tuple<_Types...> &,const std::tuple<_Types...> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xmemory(1054,30):
+                  or 'bool std::operator ==(const std::allocator<_Ty> &,const std::allocator<_Other> &) noexcept' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(682,27):
+                  or 'bool std::operator ==(const std::optional<_Ty> &,const std::optional<_Ty2> &) noexcept(<expr>)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(798,27):
+                  or 'bool std::operator ==(const std::optional<_Ty> &,std::nullopt_t) noexcept' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(887,27):
+                  or 'bool std::operator ==(const std::optional<_Ty> &,const _Ty2 &) noexcept(<expr>)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\optional(896,27):
+                  or 'bool std::operator ==(const _Ty1 &,const std::optional<_Ty2> &) noexcept(<expr>)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\variant(1307,27):
+                  or 'bool std::operator ==(const std::variant<_Types...> &,const std::variant<_Types...> &) noexcept(<expr>)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\list(1890,17):
+                  or 'bool std::operator ==(const std::list<_Ty,_Alloc> &,const std::list<_Ty,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vector(2274,30):
+                  or 'bool std::operator ==(const std::vector<_Ty,_Alloc> &,const std::vector<_Ty,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\unordered_map(532,17):
+                  or 'bool std::operator ==(const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\unordered_map(903,17):
+                  or 'bool std::operator ==(const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\functional(1421,17):
+                  or 'bool std::operator ==(const std::function<_Fty> &,std::nullptr_t) noexcept' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(1911,17):
+                  or 'bool std::operator ==(const std::shared_ptr<_Ty> &,const std::shared_ptr<_Ty0> &) noexcept' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(1948,17):
+                  or 'bool std::operator ==(const std::shared_ptr<_Ty> &,std::nullptr_t) noexcept' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(3702,30):
+                  or 'bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,const std::unique_ptr<_Ty2,_Dx2> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory(3748,30):
+                  or 'bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,std::nullptr_t) noexcept' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\iterator(304,17):
+                  or 'bool std::operator ==(const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &,const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &) noexcept' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\iterator(486,17):
+                  or 'bool std::operator ==(const std::istreambuf_iterator<_Elem,_Traits> &,const std::istreambuf_iterator<_Elem,_Traits> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_string_view.hpp(1966,27):
+                  or 'bool std::operator ==(const std::basic_string_view<_Elem,_Traits>,const type_identity<std::basic_string_view<_Elem,_Traits>>::type) noexcept' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xstring(3390,30):
+                  or 'bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const std::basic_string<_Elem,_Traits,_Alloc> &) noexcept' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xstring(3396,30):
+                  or 'bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const _Elem *const ) noexcept' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\array(767,30):
+                  or 'bool std::operator ==(const std::array<_Ty,_Size> &,const std::array<_Ty,_Size> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\map(399,17):
+                  or 'bool std::operator ==(const std::map<_Kty,_Ty,_Pr,_Alloc> &,const std::map<_Kty,_Ty,_Pr,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\map(629,17):
+                  or 'bool std::operator ==(const std::multimap<_Kty,_Ty,_Pr,_Alloc> &,const std::multimap<_Kty,_Ty,_Pr,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\forward_list(1588,17):
+                  or 'bool std::operator ==(const std::forward_list<_Ty,_Alloc> &,const std::forward_list<_Ty,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\set(208,17):
+                  or 'bool std::operator ==(const std::set<_Kty,_Pr,_Alloc> &,const std::set<_Kty,_Pr,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\set(422,17):
+                  or 'bool std::operator ==(const std::multiset<_Kty,_Pr,_Alloc> &,const std::multiset<_Kty,_Pr,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\unordered_set(388,17):
+                  or 'bool std::operator ==(const std::unordered_set<_Kty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_set<_Kty,_Hasher,_Keyeq,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\unordered_set(731,17):
+                  or 'bool std::operator ==(const std::unordered_multiset<_Kty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_multiset<_Kty,_Hasher,_Keyeq,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\deque(1794,17):
+                  or 'bool std::operator ==(const std::deque<_Ty,_Alloc> &,const std::deque<_Ty,_Alloc> &)' [synthesized expression 'y == x']
+                  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(883,41):
+                  while trying to match the argument list '(const `anonymous-namespace'::NoteRef, const `anonymous-namespace'::NoteRef)'
+      C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(5837,14):
+      the template instantiation context (the oldest one first) is
+          C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\tests\workspace_qt\test_fault_edit_race.cpp(247,22):
+          see reference to function template instantiation 'bool std::operator ==<`anonymous-namespace'::NoteRef,std::less<`anonymous-namespace'::NoteRef>,std::allocator<`anonymous-namespace'::NoteRef>>(const std::set<`anonymous-namespace'::NoteRef,std::less<`anonymous-namespace'::NoteRef>,std::allocator<`anonymous-namespace'::NoteRef>> &,const std::set<`anonymous-namespace'::NoteRef,std::less<`anonymous-namespace'::NoteRef>,std::allocator<`anonymous-namespace'::NoteRef>> &)' being compiled
+          C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\set(210,17):
+          see reference to function template instantiation 'bool std::equal<std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_types<`anonymous-namespace'::NoteRef>>,std::_Iterator_base0>,std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_types<`anonymous-namespace'::NoteRef>>,std::_Iterator_base0>>(const _InIt1,const _InIt1,const _InIt2)' being compiled
+          with
+          [
+              _InIt1=std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_types<`anonymous-namespace'::NoteRef>>,std::_Iterator_base0>,
+              _InIt2=std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_types<`anonymous-namespace'::NoteRef>>,std::_Iterator_base0>
+          ]
+          C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility(5854,17):
+          see reference to function template instantiation 'bool std::equal<_InIt1,_InIt2,std::equal_to<void>>(const _InIt1,const _InIt1,const _InIt2,_Pr)' being compiled
+          with
+          [
+              _InIt1=std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_types<`anonymous-namespace'::NoteRef>>,std::_Iterator_base0>,
+              _InIt2=std::_Tree_unchecked_const_iterator<std::_Tree_val<std::_Tree_simple_types<`anonymous-namespace'::NoteRef>>,std::_Iterator_base0>,
+              _Pr=std::equal_to<void>
+          ]
+  
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  1>Automatic MOC and UIC for target test_fault_edit_race
+  test_fault_edit_race.cpp
+  test_fault_edit_race.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-aa2e56c0cdd6ee34e\build\windows-msvc\Release\test_fault_edit_race.exe
