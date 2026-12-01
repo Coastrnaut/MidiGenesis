@@ -51,7 +51,9 @@ struct SavedCandidate {
     BranchId origin;      // MG-382: the branch whose head the candidate was prepared on (pass to acceptStoredCandidate)
 };
 // Persists `candidate` as one agent_patch revision by agent:<agentRole> on a new draft branch "<stem>-<base sequence>"
-// (suffix -2, -3, ... when taken) forked at `head`. Errors: ws.service.*, ws.store.*, ws.workbench.name.
+// (suffix -2, -3, ... when taken) forked at `head`. MG-560: an empty draft of this stem already forked at `head` (left by
+// a process that stopped between creating the branch and committing) is reused instead of creating another.
+// Errors: ws.service.*, ws.store.*, ws.workbench.name.
 Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& head, const std::string& stem,
                                      const RevisionEnvelope& candidate, const std::string& agentRole, const std::string& reason,
                                      const std::string& scope = {}, const std::optional<ProviderRef>& provider = std::nullopt);

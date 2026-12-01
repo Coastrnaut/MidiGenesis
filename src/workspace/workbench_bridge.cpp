@@ -66,12 +66,31 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
         return Result<SavedCandidate>::fail("ws.service.not_permitted", "only the person can lock or unlock material");
     if (auto v = orch::lockViolations(head.envelope.score, candidate.score); !v.empty())
         return Result<SavedCandidate>::fail("ws.service.locked", "change alters locked material: " + v.front());
-    auto name = freeBranchName(service, stem, head.revision.sequence);
-    if (!name.ok()) return name.error();
-    auto branch = service.createBranch(name.value(), BranchKind::Draft, head.revision.id.str(), agent);
-    if (!branch.ok()) return branch.error();
+    // MG-560 (finding F3): a process that stopped between creating the draft branch and committing the candidate left an
+    // empty draft of this stem forked at `head`; reuse it rather than leaving it behind and creating another.
+    std::optional<std::string> leftover;
+    {
+        auto all = service.branches();
+        if (!all.ok()) return all.error();
+        const std::string base = sanitize(stem) + "-" + std::to_string(head.revision.sequence);
+        for (const auto& b : all.value())
+            if (b.kind == BranchKind::Draft && b.head && *b.head == head.revision.id && (b.name == base || b.name.rfind(base + "-", 0) == 0)) {
+                leftover = b.name;
+                break;
+            }
+    }
+    std::string branchName;
+    if (leftover) {
+        branchName = *leftover;
+    } else {
+        auto name = freeBranchName(service, stem, head.revision.sequence);
+        if (!name.ok()) return name.error();
+        auto branch = service.createBranch(name.value(), BranchKind::Draft, head.revision.id.str(), agent);
+        if (!branch.ok()) return branch.error();
+        branchName = branch->name;
+    }
     ChangeRequest req;
-    req.branch = branch->name;
+    req.branch = branchName;
     req.baseToken = head.token.str();  // the new branch's head is `head`
     req.proposed = candidate;
     req.kind = ChangeKind::AgentPatch;
@@ -80,7 +99,7 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     req.provider = provider;  // MG-378: the software agent the role acted through (labels only)
     auto c = service.commit(req, agent);
     if (!c.ok()) return c.error();
-    return SavedCandidate{branch->name, c->revision, c->token.contentHash, head.branch.id};
+    return SavedCandidate{branchName, c->revision, c->token.contentHash, head.branch.id};
 }
 
 Result<RevisionEnvelope> loadStoredCandidate(WorkspaceService& service, const RevisionId& revision, const std::string& hash) {

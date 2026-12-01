@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/session_service.h"
 
 // Startup recovery (MG-346). Contract: specs/346-mg-346-startup-recovery/contracts/startup-recovery.md.
@@ -29,6 +30,15 @@ namespace {
 bool unfinished(SessionStatus s) {
     return s == SessionStatus::Active || s == SessionStatus::Paused || s == SessionStatus::Interrupted;
 }
+// MG-560 (finding F2): plain request sessions (MG-339..341 journal-only sessions, policy without the mg.session/1
+// schema) are not orchestration sessions and are not loaded through the MG-359 service. A policy that is not a JSON
+// object, or that names the orchestration schema, is treated as an orchestration session so that damage is reported.
+bool orchestrationPolicy(const std::string& policy) {
+    auto j = Json::parse(policy);
+    if (!j.ok() || !j.value().isObject()) return true;
+    const Json& schema = j.value()["schema"];
+    return schema.isString() && schema.asString() == orch::kSessionPolicySchema;
+}
 bool resumable(orch::TaskState s) {
     using orch::TaskState;
     return s == TaskState::Running || s == TaskState::Interrupted || s == TaskState::Uncertain || s == TaskState::Ready ||
@@ -54,6 +64,7 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
     std::vector<std::string> unreadable;
     for (const auto& rec : list.value()) {
         if (!unfinished(rec.status)) continue;
+        if (!orchestrationPolicy(rec.policy)) continue;  // MG-560: a plain request session has no lifecycle to load
         auto view = sessions.load(rec.id);
         if (!view.ok()) {  // reported, never repaired or deleted here; the rest of the workspace still recovers
             unreadable.push_back(view.error().code);

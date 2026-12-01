@@ -10,6 +10,10 @@ if(COMMAND mg_add_qtest AND TARGET mg_gui AND TARGET mg_workspace_qt)
     target_link_libraries(fault_dispatch_child PRIVATE mg_qtsupport mg_workspace_qt mg_core Qt6::Core)
     target_include_directories(fault_dispatch_child PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
     mg_apply_flags(fault_dispatch_child)
+    add_executable(fault_candidate_child fault/fault_candidate_child.cpp)
+    target_link_libraries(fault_candidate_child PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    target_include_directories(fault_candidate_child PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    mg_apply_flags(fault_candidate_child)
 
     # MG-558: crash before dispatch (intent committed, dispatch mark committed, inside the chain before the transport).
     mg_add_qtest(test_crash_before_dispatch fault/test_crash_before_dispatch.cpp)
@@ -26,4 +30,13 @@ if(COMMAND mg_add_qtest AND TARGET mg_gui AND TARGET mg_workspace_qt)
     target_compile_definitions(test_crash_after_dispatch PRIVATE MG_FAULT_DISPATCH_CHILD="$<TARGET_FILE:fault_dispatch_child>")
     add_dependencies(test_crash_after_dispatch fault_dispatch_child)
     set_tests_properties(test_crash_after_dispatch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+
+    # MG-560: crash after candidate commit (provider receipt and MG-363 role candidate, killed after the durable write).
+    mg_add_qtest(test_crash_after_candidate fault/test_crash_after_candidate.cpp)
+    target_link_libraries(test_crash_after_candidate PRIVATE mg_gui mg_qtsupport mg_workspace_qt Qt6::Widgets)
+    target_include_directories(test_crash_after_candidate PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    target_compile_definitions(test_crash_after_candidate PRIVATE MG_FAULT_DISPATCH_CHILD="$<TARGET_FILE:fault_dispatch_child>"
+                                                                  MG_FAULT_CANDIDATE_CHILD="$<TARGET_FILE:fault_candidate_child>")
+    add_dependencies(test_crash_after_candidate fault_dispatch_child fault_candidate_child)
+    set_tests_properties(test_crash_after_candidate PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
 endif()
