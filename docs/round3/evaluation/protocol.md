@@ -221,6 +221,9 @@ Thresholds are WCAG 2.2 success criteria used as desktop design targets, not a c
 
 An unavailable tool or screen reader gives `not performed (reason)`, never `pass`.
 
+MG-540 prepares the owner's Narrator scripts (NR1..NR5) and high-contrast scripts (HC1..HC3) for W7, A3..A6 and A8 in
+[accessibility-review.md](accessibility-review.md); the results above stay pending until a record exists.
+
 ## Local instrumentation
 
 - Off by default and owner-started only. MidiGenesis has no telemetry and this protocol adds none.

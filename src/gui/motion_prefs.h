@@ -23,7 +23,8 @@ namespace mg::gui {
 inline constexpr Qt::UIEffect kMotionEffects[] = {Qt::UI_AnimateMenu,    Qt::UI_FadeMenu,    Qt::UI_AnimateCombo,
                                                   Qt::UI_AnimateTooltip, Qt::UI_FadeTooltip, Qt::UI_AnimateToolBox};
 
-// "Show animations in Windows"; true when unknown or not on Windows. A test value replaces the system reading.
+// "Show animations in Windows"; true when unknown or not on Windows. A test value replaces the system reading; true
+// while the test suite pins system preferences (system_prefs.h, MIDIGENESIS_TEST_SYSTEM_PREFS=neutral).
 bool systemAnimationsEnabled();
 void setSystemAnimationsForTest(std::optional<bool> value);
 

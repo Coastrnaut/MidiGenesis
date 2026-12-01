@@ -302,6 +302,13 @@ target_link_libraries(workspace_budget_link_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_budget_link_core_check)
 add_test(NAME core.workspace_budget_link_standalone COMMAND workspace_budget_link_core_check)
 set_tests_properties(core.workspace_budget_link_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_budget_link_check: OK")
+# MG-494: Qt-free resume/retry routing check (durable tool-loop crash matrix, one charge across journal and ledger with
+# an adopted reservation, budget renewal, resume overview and provider switch). Every preset.
+add_executable(resume_routing_core_check core_standalone/resume_routing_check.cpp)
+target_link_libraries(resume_routing_core_check PRIVATE mg_core)
+mg_apply_flags(resume_routing_core_check)
+add_test(NAME core.resume_routing_standalone COMMAND resume_routing_core_check)
+set_tests_properties(core.resume_routing_standalone PROPERTIES PASS_REGULAR_EXPRESSION "resume_routing_check: OK")
 # MG-512: Qt-free transport state check (one owner, preemption, seek/pause/stop, stale refusal), every preset.
 add_executable(transport_core_check core_standalone/transport_check.cpp)
 target_link_libraries(transport_core_check PRIVATE mg_core)
@@ -706,6 +713,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-340/MG-485 integration on real files (link column, both recoveries after reopen, single accounted total).
     mg_add_qtest(test_budget_link_sqlite workspace_qt/test_budget_link_sqlite.cpp)
     target_link_libraries(test_budget_link_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-494: interrupted durable tool loops and linked reservations on real files (close/reopen at every point).
+    mg_add_qtest(test_resume_routing_sqlite workspace_qt/test_resume_routing_sqlite.cpp)
+    target_link_libraries(test_resume_routing_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-372: retry policy on real files (chains, numbers, decisions and journal totals identical after reopen).
     mg_add_qtest(test_retry_policy_sqlite workspace_qt/test_retry_policy_sqlite.cpp)
     target_link_libraries(test_retry_policy_sqlite PRIVATE mg_workspace_qt)
@@ -733,6 +743,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-367: guided-mode decisions and plan approval on real files across close and reopen.
     mg_add_qtest(test_guided_sqlite workspace_qt/test_guided_sqlite.cpp)
     target_link_libraries(test_guided_sqlite PRIVATE mg_workspace_qt)
+    # MG-496: provider integration gate over a real project file with the curated MCP role tools (tests/qt glob adds it).
+    target_link_libraries(test_provider_integration_gate PRIVATE mg_workspace_qt mg_mcp)
     # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
     target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).
@@ -813,6 +825,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
     set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # Host-independent system preferences: builds studio windows and changes the application font.
+    set_tests_properties(test_system_prefs PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
     # MG-535: starts the studio window and changes the application font (text size).
     set_tests_properties(test_text_scale PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-536: starts studio windows and changes application-wide widget effects.
@@ -827,6 +841,13 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_studio_promotion PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
     # MG-389: the storage test starts the studio window (Tools > Storage and cleanup).
     set_tests_properties(test_studio_storage PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-539: activates studio windows and drives the first-song journey with key events only.
+    set_tests_properties(test_first_run_accessibility PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-540: builds both shells and compares the review document's expected announcements with the live studio.
+    set_tests_properties(test_accessibility_review PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-541: activates both shells and drives Tab, Shift+Tab and Space through every control.
+    set_tests_properties(test_accessibility_gate PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    target_compile_definitions(test_accessibility_review PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
 
     # MG-492: transcript controls dialog over a real SQLite workspace (tests/gui glob adds the target).
     target_link_libraries(test_transcript_controls PRIVATE mg_workspace_qt Qt6::Sql)
@@ -1011,6 +1032,16 @@ if(Python3_FOUND)
     set_tests_properties(governance.evaluation_protocol PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol: OK")
     add_test(NAME governance.evaluation_protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evaluation_protocol_check.py")
     set_tests_properties(governance.evaluation_protocol_negative PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol selftest: all [0-9]+ defects detected")
+    # MG-540: owner Narrator and high-contrast walkthrough (scripts, records, limitations; results only when recorded).
+    add_test(NAME governance.accessibility_review COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_review_check.py")
+    set_tests_properties(governance.accessibility_review PROPERTIES PASS_REGULAR_EXPRESSION "accessibility review: OK")
+    add_test(NAME governance.accessibility_review_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_review_check.py" --self-test)
+    set_tests_properties(governance.accessibility_review_negative PROPERTIES PASS_REGULAR_EXPRESSION "accessibility review selftest: all [0-9]+ defects detected")
+    # MG-541: no unsupported accessibility claim in docs, accessibility specs or user-visible studio strings.
+    add_test(NAME governance.accessibility_claims COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_claims_check.py")
+    set_tests_properties(governance.accessibility_claims PROPERTIES PASS_REGULAR_EXPRESSION "accessibility claims: OK")
+    add_test(NAME governance.accessibility_claims_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_claims_check.py" --self-test)
+    set_tests_properties(governance.accessibility_claims_negative PROPERTIES PASS_REGULAR_EXPRESSION "accessibility claims selftest: all [0-9]+ claims detected")
     # MG-495: provider privacy notice and review (recipients, unknown retention, no unattributed blanket privacy or
     # zero-retention claims) and its negative self-test.
     add_test(NAME governance.provider_privacy COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/provider_privacy_check.py")
@@ -1503,3 +1534,15 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_saving.cmake")
 
 # Round 3 Studio 2.0 shell (MG-392..MG-396): Qt-free shell checks in every preset; studio shell tests serial.
 include("${CMAKE_CURRENT_SOURCE_DIR}/shell.cmake")
+
+# Round 3 performance and large projects (MG-542..): measurement tools, report checkers and smoke passes.
+include("${CMAKE_CURRENT_SOURCE_DIR}/performance.cmake")
+
+# Host-independent studio tests (MG-535/MG-536 follow-up): without a stored choice the studio follows the Windows text
+# size and "Show animations in Windows". Every test of this directory pins those readings to the Windows defaults
+# (100 %, animations on) so results do not depend on the machine that runs them; tests that need system following
+# inject values or call setSystemPrefsModeForTest(Follow) (src/gui/system_prefs.h). Keep this block last.
+get_property(_mg_all_tests DIRECTORY PROPERTY TESTS)
+if(_mg_all_tests)
+    set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_TEST_SYSTEM_PREFS=neutral")
+endif()

@@ -132,3 +132,75 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_workspace_backup PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_backup PROPERTIES RUN_SERIAL TRUE)
 endif()
+
+# MG-352: migration safety - schema classification, mg.migration-backup/1 manifest and folder verification (Qt-free);
+# on real SQLite files a verified pre-migration safety copy in the old layout, failures injected at every migration
+# statement and a child killed inside the migration leave the original readable, newer schemas refused unchanged.
+add_executable(workspace_migration_safety_core_check core_standalone/workspace_migration_safety_check.cpp)
+target_link_libraries(workspace_migration_safety_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_migration_safety_core_check)
+add_test(NAME core.workspace_migration_safety_standalone COMMAND workspace_migration_safety_core_check)
+set_tests_properties(core.workspace_migration_safety_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_migration_safety_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    add_executable(workspace_migration_child tools/workspace_migration_child.cpp)
+    target_link_libraries(workspace_migration_child PRIVATE mg_workspace_qt)
+    mg_apply_flags(workspace_migration_child)
+    mg_add_qtest(test_workspace_migration workspace_qt/test_workspace_migration.cpp)
+    target_link_libraries(test_workspace_migration PRIVATE mg_workspace_qt Qt6::Sql)
+    target_compile_definitions(test_workspace_migration PRIVATE MG_MIGRATION_CHILD="$<TARGET_FILE:workspace_migration_child>")
+    add_dependencies(test_workspace_migration workspace_migration_child)
+    set_tests_properties(test_workspace_migration PROPERTIES RUN_SERIAL TRUE)
+endif()
+
+# MG-353: portable archive - container (CRC-32, round trip, format/overlap/limit refusals), mg.archive/1 manifest and
+# refusals before any file is written (Qt-free); real SQLite: one verified .mgarchive with the snapshot in the rollback
+# journal, every version, no transcripts, keys or paths; assets with licences; studio File > Export Portable Archive.
+add_executable(workspace_archive_core_check core_standalone/workspace_archive_check.cpp)
+target_link_libraries(workspace_archive_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_archive_core_check)
+add_test(NAME core.workspace_archive_standalone COMMAND workspace_archive_core_check)
+set_tests_properties(core.workspace_archive_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_archive_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_archive workspace_qt/test_workspace_archive.cpp)
+    target_link_libraries(test_workspace_archive PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_archive PROPERTIES RUN_SERIAL TRUE)
+endif()
+
+# MG-354: archive import - entry-name rules and at least 20 crafted hostile archives (traversal, absolute and drive paths,
+# device names, links and special files, folder entries, duplicates, encryption, compression, bombs, limits, manifest
+# and header problems) refused before anything is written (Qt-free); real SQLite: export then import into a new folder
+# equals the source, sources unchanged, existing target, tampered and newer-schema archives refused with nothing created.
+add_executable(workspace_archive_import_core_check core_standalone/workspace_archive_import_check.cpp)
+target_link_libraries(workspace_archive_import_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_archive_import_core_check)
+add_test(NAME core.workspace_archive_import_standalone COMMAND workspace_archive_import_core_check)
+set_tests_properties(core.workspace_archive_import_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_archive_import_check: OK")
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_archive_import workspace_qt/test_workspace_archive_import.cpp)
+    target_link_libraries(test_workspace_archive_import PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_archive_import PROPERTIES RUN_SERIAL TRUE)
+endif()
+
+# MG-355: portable transcript option - default archives carry no transcript bytes; "keep protected" keeps ciphertext only;
+# imported songs open without any key; another key is refused (test-only keyed cipher stands in for DPAPI).
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    mg_add_qtest(test_workspace_portable_transcripts workspace_qt/test_workspace_portable_transcripts.cpp)
+    target_link_libraries(test_workspace_portable_transcripts PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_portable_transcripts PROPERTIES RUN_SERIAL TRUE)
+endif()
+
+# MG-356: persistence end-to-end - a child process runs a song's life to each of 8 stages (brief, intent, dispatched,
+# receipt, candidate, approved, undone, edited), reports the acknowledged fingerprint and is killed; the reopened song
+# and its exported-then-imported copy must have the identical fingerprint and no request may be sent on reopen.
+if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
+    add_executable(workspace_e2e_child tools/workspace_e2e_child.cpp)
+    target_link_libraries(workspace_e2e_child PRIVATE mg_workspace_qt)
+    target_include_directories(workspace_e2e_child PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    mg_apply_flags(workspace_e2e_child)
+    mg_add_qtest(test_workspace_persistence_e2e workspace_qt/test_workspace_persistence_e2e.cpp)
+    target_link_libraries(test_workspace_persistence_e2e PRIVATE mg_workspace_qt)
+    target_include_directories(test_workspace_persistence_e2e PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+    target_compile_definitions(test_workspace_persistence_e2e PRIVATE MG_E2E_CHILD="$<TARGET_FILE:workspace_e2e_child>")
+    add_dependencies(test_workspace_persistence_e2e workspace_e2e_child)
+    set_tests_properties(test_workspace_persistence_e2e PROPERTIES RUN_SERIAL TRUE)
+endif()

@@ -3,6 +3,7 @@
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
+#include "button_space_guard.h"
 #include "shortcut_help.h"
 
 #include "midigenesis/export/production_midi.h"
@@ -44,6 +45,7 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
+#include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -560,10 +562,7 @@ void MainWindow::buildMenus() {
         QString p = QFileDialog::getOpenFileName(this, tr("Open project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
         if (!p.isEmpty()) openProject(p);
     });
-    act(file, tr("&Save"), "actionSave", QKeySequence::Save, [this] {
-        QString p = doc_->path().isEmpty() ? QFileDialog::getSaveFileName(this, tr("Save project"), QString(), tr("MidiGenesis projects (*.mgproj)")) : doc_->path();
-        if (!p.isEmpty()) saveProjectAs(p);
-    });
+    act(file, tr("&Save"), "actionSave", QKeySequence::Save, [this] { (void)saveCommand(); });
     act(file, tr("Export &bundle..."), "actionExportBundle", QKeySequence(), [this] {
         QString dir = QFileDialog::getExistingDirectory(this, tr("Export production bundle into"));
         if (dir.isEmpty()) return;
@@ -607,6 +606,27 @@ void MainWindow::buildMenus() {
         if (target.isEmpty()) return;
         QMessageBox::information(this, tr("Restore backup"), restoreBackup(backup, target));
     })->setStatusTip(tr("Check a backup completely and restore it into a new song workspace folder"));
+    // MG-353: one portable file of the whole song (verified; transcripts excluded; never replaces a file).
+    act(file, tr("Export Portable &Archive..."), "actionExportArchive", QKeySequence(), [this] {
+        if (!doc_->attached()) {
+            QMessageBox::information(this, tr("Export portable archive"), tr("Portable archives are made from a song workspace."));
+            return;
+        }
+        const QString target = QFileDialog::getSaveFileName(this, tr("Export portable archive"), QString(),
+                                                            tr("MidiGenesis archive (*.mgarchive)"), nullptr, QFileDialog::DontConfirmOverwrite);
+        if (target.isEmpty()) return;
+        QMessageBox::information(this, tr("Export portable archive"), exportArchive(target));
+    })->setStatusTip(tr("Save the whole song with its history as one verified .mgarchive file"));
+    // MG-354: a received archive becomes a NEW song workspace folder after every check passes (nothing is overwritten).
+    act(file, tr("&Import Portable Archive as New Workspace..."), "actionImportArchive", QKeySequence(), [this] {
+        const QString archive = QFileDialog::getOpenFileName(this, tr("Choose a portable archive"), QString(),
+                                                             tr("MidiGenesis archive (*.mgarchive)"));
+        if (archive.isEmpty()) return;
+        const QString target = QFileDialog::getSaveFileName(this, tr("New song workspace folder"), QString(), QString(), nullptr,
+                                                            QFileDialog::DontConfirmOverwrite);
+        if (target.isEmpty()) return;
+        QMessageBox::information(this, tr("Import portable archive"), importArchive(archive, target));
+    })->setStatusTip(tr("Check a portable archive completely and import it into a new song workspace folder"));
     act(file, tr("Backup S&tatus..."), "actionBackupStatus", QKeySequence(), [this] {
         const QString text = doc_->attached() ? doc_->backupStatusText() : tr("Backups are available for song workspaces.");
         QMessageBox::information(this, tr("Backup status"), text);
@@ -825,6 +845,7 @@ void MainWindow::buildMenus() {
     if (shell_) shell_->installMenus();  // MG-393: shell commands are part of the keyboard action map
     // MG-527: keyboard action map over every menu command and panel shortcut; user overrides are per-user settings.
     keymap_ = new KeyActionMap(this);
+    new ButtonSpaceGuard(this);  // MG-541: Space presses the focused button instead of running Play/Pause
     {
         std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
         const QStringList skipped = keymap_->load(*s);
@@ -1192,6 +1213,34 @@ void MainWindow::indexInLibrary(const QString& path, const QString& status) {
     libraryPanel_->refresh();
 }
 
+QString MainWindow::askSavePath() {
+    if (savePathProvider_) return savePathProvider_();
+    return QFileDialog::getSaveFileName(this, tr("Save project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+}
+
+bool MainWindow::saveCommand() {
+    if (doc_->attached()) {  // MG-539: every change is already a version; Save stores pending edits now
+        if (doc_->workspaceReadOnly()) {
+            statusBar()->showMessage(tr("Not saved: this song is open read-only."));
+            return false;
+        }
+        QString error;
+        if (doc_->hasPendingEdits() && !doc_->flushAutosave(&error)) {
+            statusBar()->showMessage(tr("Save failed: %1").arg(error));
+            return false;
+        }
+        statusBar()->showMessage(
+            tr("Saved: every change is stored as a version in the song workspace (revision %1).").arg(doc_->committedRevisionToken()));
+        return true;
+    }
+    const QString p = doc_->path().isEmpty() ? askSavePath() : doc_->path();
+    if (p.isEmpty()) {
+        statusBar()->showMessage(tr("Not saved: no file was chosen."));
+        return false;
+    }
+    return static_cast<bool>(saveProjectAs(p));
+}
+
 Status MainWindow::saveProjectAs(const QString& path) {
     auto st = doc_->save(path);
     statusBar()->showMessage(st ? tr("Saved %1").arg(path) : QString::fromStdString(st.error().message));
@@ -1305,6 +1354,29 @@ Status MainWindow::regenerateSelection(std::uint64_t seed) {
         return r ? okStatus() : Status(r.error());
     }, &err);
     return ok ? okStatus() : Status::fail("ui.regen", err.toStdString());
+}
+
+QString MainWindow::exportArchive(const QString& target) {
+    auto r = doc_->exportArchive(target);
+    if (!r.ok())
+        return tr("The archive was not written (%1): %2 The open song is unchanged.")
+            .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
+    return tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts excluded). "
+              "The open song is unchanged.")
+        .arg(static_cast<qulonglong>(r.value().snapshot.snapshot.revisions.size()))
+        .arg(static_cast<qulonglong>(r.value().bytes));
+}
+
+QString MainWindow::importArchive(const QString& archive, const QString& target) {
+    auto r = ws::importArchiveAsNewWorkspace(archive.toUtf8().toStdString(), target.toUtf8().toStdString(), ws::kDatabaseFileName,
+                                             ws::sqliteStoreOpener());
+    if (!r.ok())
+        return tr("The archive was not imported (%1): %2 Nothing was created and the open song is unchanged.")
+            .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
+    return tr("Imported %1 checked versions and %2 assets into a new song workspace folder. Open it as a song workspace to "
+              "continue there; the open song is unchanged.")
+        .arg(static_cast<qulonglong>(r.value().restore.versionsChecked))
+        .arg(static_cast<qulonglong>(r.value().assets));
 }
 
 QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {
@@ -1530,7 +1602,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         if (d == 2) { e->ignore(); return; }
         if (d == 0) {
             QString p = doc_->path();
-            if (p.isEmpty()) p = QFileDialog::getSaveFileName(this, tr("Save project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+            if (p.isEmpty()) p = askSavePath();
             if (p.isEmpty() || !doc_->save(p)) { e->ignore(); return; }
         }
     }

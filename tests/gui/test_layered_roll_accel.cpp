@@ -75,6 +75,7 @@ private slots:
     void softwareIsDefault();
     void everyRefusalKeepsSoftware();
     void sameDrawingRoutineAndOutput();
+    void axisLinesFillRasterPixels();
     void hitsIdenticalAcrossPathsAndContextLoss();
     void environmentPreference();
     void realProbeIsReported();
@@ -149,6 +150,40 @@ void TestLayeredRollAccel::sameDrawingRoutineAndOutput() {
     const QImage b = r.view.grab().toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
     QCOMPARE(b.size(), a.size());
     QVERIFY(b == a);
+}
+
+// MG-429 T012: an axis-aligned line is filled as exactly the pixels the raster engine's aliased drawLine covers (the
+// OpenGL engine strokes such a line one pixel left/up, rectangle fills are identical on both engines).
+void TestLayeredRollAccel::axisLinesFillRasterPixels() {
+    struct L {
+        int x1, y1, x2, y2;
+    };
+    const L lines[] = {{10, 0, 10, 39}, {10, 39, 10, 0}, {0, 7, 59, 7}, {59, 7, 0, 7}, {25, 5, 25, 5}, {30, 3, 30, 30}, {3, 20, 50, 20}};
+    int checked = 0;
+    for (int width : {1, 2, 3}) {
+        for (const L& l : lines) {
+            QImage stroked(64, 48, QImage::Format_ARGB32_Premultiplied), filled(64, 48, QImage::Format_ARGB32_Premultiplied);
+            stroked.fill(Qt::white);
+            filled.fill(Qt::white);
+            {
+                QPainter p(&stroked);
+                p.setRenderHint(QPainter::Antialiasing, false);
+                p.setPen(QPen(Qt::black, width));
+                p.drawLine(l.x1, l.y1, l.x2, l.y2);
+            }
+            const auto r = gui::axisLineRect(LineCmd{l.x1, l.y1, l.x2, l.y2}, width);
+            QVERIFY(r.has_value());
+            {
+                QPainter p(&filled);
+                p.fillRect(*r, Qt::black);
+            }
+            if (stroked != filled) qWarning("width %d line %d,%d-%d,%d differs", width, l.x1, l.y1, l.x2, l.y2);
+            QVERIFY(stroked == filled);
+            ++checked;
+        }
+    }
+    QCOMPARE(checked, 21);
+    QVERIFY(!gui::axisLineRect(LineCmd{0, 0, 5, 5}, 1).has_value());  // diagonal lines keep drawLine
 }
 
 void TestLayeredRollAccel::hitsIdenticalAcrossPathsAndContextLoss() {

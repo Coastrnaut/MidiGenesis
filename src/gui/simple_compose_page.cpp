@@ -1,6 +1,11 @@
 #include "simple_compose_page.h"
 
+#include <QAccessible>
 #include <QAction>
+#include <QFileInfo>
+#include <QKeyEvent>
+#include <QShowEvent>
+#include <QStatusBar>
 #include <QComboBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -13,6 +18,7 @@
 
 #include "accessible_naming.h"
 #include "focus_traversal.h"
+#include "keymap.h"
 #include "mainwindow.h"
 #include "document.h"
 #include "midigenesis/generators/song.h"
@@ -36,6 +42,12 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     f.setBold(true);
     title->setFont(f);
     lay->addWidget(title);
+    // MG-539: how to do it with the keyboard, read with the page (part of its text, not a tooltip).
+    guide_ = new QLabel(this);
+    guide_->setObjectName(QStringLiteral("simpleKeyboardGuide"));
+    guide_->setWordWrap(true);
+    guide_->setTextFormat(Qt::PlainText);
+    lay->addWidget(guide_);
     state_ = new QLabel(this);
     state_->setObjectName(QStringLiteral("simpleState"));
     state_->setWordWrap(true);
@@ -93,6 +105,12 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     cancel_->setAccessibleName(tr("Cancel creating"));
     next_ = new QPushButton(this);
     next_->setObjectName(QStringLiteral("simpleNext"));
+    alt_ = new QPushButton(this);
+    alt_->setObjectName(QStringLiteral("simpleAltNext"));
+    saveBtn_ = new QPushButton(tr("Save song"), this);
+    saveBtn_->setObjectName(QStringLiteral("simpleSave"));
+    saveBtn_->setAccessibleName(tr("Save song"));
+    saveBtn_->setToolTip(tr("Runs File > Save"));
     more_ = new QPushButton(tr("More options..."), this);
     more_->setObjectName(QStringLiteral("simpleMoreOptions"));
     more_->setAccessibleName(tr("More composition options"));
@@ -100,6 +118,8 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     row->addWidget(create_);
     row->addWidget(cancel_);
     row->addWidget(next_);
+    row->addWidget(alt_);
+    row->addWidget(saveBtn_);
     row->addStretch(1);
     row->addWidget(more_);
     lay->addLayout(row);
@@ -124,6 +144,13 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     connect(create_, &QPushButton::clicked, this, [this] { create(); });
     connect(cancel_, &QPushButton::clicked, this, [this] { cancelJob(); });
     connect(next_, &QPushButton::clicked, this, [this] { runNext(); });
+    connect(alt_, &QPushButton::clicked, this, [this] { runAlternative(); });
+    connect(saveBtn_, &QPushButton::clicked, this, [this] {
+        (void)w_->saveCommand();  // the same command as File > Save
+        refresh();
+    });
+    prompt_->installEventFilter(this);  // MG-539: Ctrl+Enter creates; Enter keeps typing line breaks
+    // Space on these buttons presses them: the application-wide ButtonSpaceGuard (MG-541) handles it.
     connect(more_, &QPushButton::clicked, this, [this] {
         if (auto* a = w_->findChild<QAction*>(QStringLiteral("actionCompose"))) a->trigger();
     });
@@ -131,6 +158,7 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     connect(w_->document(), &StudioDocument::changed, this, [this] { refresh(); });
     connect(w_->document(), &StudioDocument::saveStateChanged, this, [this] { refresh(); });  // MG-397: committed state
     FocusNavigator::normalizeTabKeys(this);
+    refreshGuide();
     briefChanged();
     exposeLabelTextTree(this);
 }
@@ -183,16 +211,72 @@ void SimpleComposePage::jobFinished(int id, const QString& state) {
     refresh();
 }
 
-void SimpleComposePage::runNext() {
+void SimpleComposePage::runNext() { perform(flow_.next().id); }
+
+void SimpleComposePage::runAlternative() {
     const auto n = flow_.next();
-    if (n.id == "create" || n.id == "retry") {
+    if (!n.altId.empty()) perform(n.altId);
+}
+
+void SimpleComposePage::focusDescriptionOnShow() {
+    focusOnShow_ = true;
+    if (isVisible()) QMetaObject::invokeMethod(this, [this] { showEvent(nullptr); }, Qt::QueuedConnection);
+}
+
+void SimpleComposePage::showEvent(QShowEvent* e) {
+    if (e) QWidget::showEvent(e);
+    if (!focusOnShow_) return;
+    // Deferred to the event loop so the window is visible and active when the focus moves.
+    QMetaObject::invokeMethod(this, [this] {
+        if (!focusOnShow_ || !isVisible()) return;
+        focusOnShow_ = false;
+        prompt_->setFocus(Qt::OtherFocusReason);
+    }, Qt::QueuedConnection);
+}
+
+bool SimpleComposePage::eventFilter(QObject* watched, QEvent* e) {
+    if (watched == prompt_ && e->type() == QEvent::KeyPress) {
+        auto* k = static_cast<QKeyEvent*>(e);
+        const bool enter = k->key() == Qt::Key_Return || k->key() == Qt::Key_Enter;
+        if (enter && (k->modifiers() & Qt::ControlModifier) && !(k->modifiers() & (Qt::AltModifier | Qt::ShiftModifier))) {
+            if (flow_.state() != mg::shell::FlowState::Creating) (void)create();
+            return true;  // never a line break
+        }
+    }
+    return QWidget::eventFilter(watched, e);
+}
+
+void SimpleComposePage::refreshGuide() {
+    if (KeyActionMap* map = w_->keyActionMap(); map && !guideConnected_) {  // the map is built after this page
+        guideConnected_ = true;
+        connect(map, &KeyActionMap::bindingsChanged, this, [this] { refreshGuide(); });
+    }
+    auto keyOf = [this](const char* id) {
+        KeyActionMap* map = w_->keyActionMap();
+        const KeyBinding* b = map ? map->find(QString::fromLatin1(id)) : nullptr;
+        return b && !b->key.isEmpty() ? b->key.toString(QKeySequence::NativeText).toStdString() : std::string();
+    };
+    const auto steps = mg::shell::keyboardGuide(QKeySequence(Qt::CTRL | Qt::Key_Return).toString(QKeySequence::NativeText).replace(
+                                                    QStringLiteral("Return"), QStringLiteral("Enter")).toStdString(),
+                                                keyOf("actionSave"), keyOf("actionKeyboardReference"));
+    guide_->setText(QString::fromStdString(mg::shell::guideText(steps)));
+}
+
+void SimpleComposePage::perform(const std::string& id) {
+    if (id == "create" || id == "retry") {
         create();
-    } else if (n.id == "listen") {
+    } else if (id == "listen") {
         if (auto* a = w_->findChild<QAction*>(QStringLiteral("actionPlay"))) a->trigger();
-        if (w_->transport()->isPlaying()) flow_.listened();
-    } else if (n.id == "edit") {
+        if (w_->transport()->isPlaying()) {
+            flow_.listened();
+        } else {
+            // MG-539: listening is optional; say in words that playback did not start and offer the other ways on.
+            const QString why = w_->statusBar() ? w_->statusBar()->currentMessage() : QString();
+            flow_.playbackUnavailable(why.toStdString());
+        }
+    } else if (id == "edit") {
         if (auto* shellView = w_->studioShell()) shellView->switchTo(mg::shell::Workspace::Edit, mg::shell::CommandSource::Button);
-    } else if (n.id == "cancel") {
+    } else if (id == "cancel") {
         cancelJob();
     } else {
         prompt_->setFocus();
@@ -214,6 +298,9 @@ void SimpleComposePage::refresh() {
     next_->setAccessibleName(QString::fromStdString(n.label));
     next_->setDefault(showNext);
     create_->setDefault(!showNext);
+    alt_->setVisible(!n.altId.empty());
+    alt_->setText(QString::fromStdString(n.altLabel));
+    alt_->setAccessibleName(QString::fromStdString(n.altLabel));
     if (creating) progress_->setText(tr("Job %1: %2.").arg(flow_.jobId()).arg(w_->jobs()->state(flow_.jobId())));
     else if (flow_.jobId() >= 0) progress_->setText(tr("Job %1: %2.").arg(flow_.jobId()).arg(w_->jobs()->state(flow_.jobId())));
     else progress_->setText(tr("No song is being created."));
@@ -233,8 +320,22 @@ void SimpleComposePage::refresh() {
         else
             save_->setText(tr("Every change is saved as a version in the song workspace (revision %1).").arg(head));
     }
+    else if (doc->dirty())
+        save_->setText(tr("Not saved to a file yet: use File > Save."));
+    else if (!doc->path().isEmpty())
+        save_->setText(tr("Saved to %1.").arg(QFileInfo(doc->path()).fileName()));
     else
-        save_->setText(doc->dirty() ? tr("Not saved to a file yet: use File > Save.") : tr("No unsaved changes."));
+        save_->setText(tr("No unsaved changes."));
+    // MG-539: a changed journey state is announced politely without moving focus (no sound needed).
+    if (state_->text() != lastState_) {
+        lastState_ = state_->text();
+        state_->setAccessibleDescription(lastState_);
+        if (QAccessible::isActive()) {
+            QAccessibleAnnouncementEvent ev(state_, lastState_);
+            ev.setPoliteness(QAccessible::AnnouncementPoliteness::Polite);
+            QAccessible::updateAccessibility(&ev);
+        }
+    }
 }
 
 }  // namespace mg::gui

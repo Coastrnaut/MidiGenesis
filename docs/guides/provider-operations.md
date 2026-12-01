@@ -521,3 +521,20 @@ One rule (`mg::ai::decideFailover`) decides what happens after a failure. The fa
     given consent for it. There is no "switch account" choice.
 - Only you can resolve a pause, once. AI roles and the system cannot.
 - Every other failure fails as before (MG-177).
+
+## Resume after an interruption (MG-494)
+
+- Nothing is sent when a project is reopened. `orch::resumeOverview` lists unresolved requests (never sent, outcome
+  unknown, answer incomplete), pending provider pauses and interrupted tool loops with the choices for each.
+- A request or tool-loop turn whose answer was lost may already have been charged. It is sent again only when you
+  choose retry and confirm the possible duplicate charge; the new answer may differ from the lost one (model answers
+  are not reproducible) and is marked as a new answer.
+- An interrupted tool loop resumes from its last saved step: saved model answers and tool results are reused, so only
+  turns that were never answered are requested. A tool that can change the project (propose) is never run twice; if its
+  result was lost the model is told so instead.
+- Switching an unfinished task to another provider is your decision, needs that provider's consent, and waits until
+  unknown outcomes of the task are decided. Renewing an exhausted budget opens a new budget period with limits you set;
+  earlier spending stays visible.
+- Chains used with the durable retry policy are built with `RetryOwner::DurablePolicy`: the shared pipeline then never
+  retries on its own, so every retry is a separate, recorded attempt. With a workspace budget each attempt's ledger
+  reservation is made first and linked to its journal entry, so it is charged once.

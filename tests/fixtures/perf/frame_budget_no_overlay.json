@@ -1,0 +1,570 @@
+{
+ "schema": "mg.frame.budget.v1",
+ "metadata": {
+  "cpu": "Example CPU (fixture)",
+  "logical_processors": 8,
+  "physical_memory_bytes": 17179869184,
+  "os": "Windows 11 (fixture)",
+  "compiler": "MSVC 194000000",
+  "qt": "6.11.1",
+  "build_config": "Release",
+  "platform": "windows",
+  "timestamp_utc": "2026-12-01T08:00:00Z",
+  "load_before": 0.1,
+  "load_after": 0.1,
+  "loaded_host": false,
+  "gl_renderer": "Example GPU (fixture)",
+  "gl_vendor": "Example",
+  "gl_version": "4.6",
+  "software_gl": false,
+  "remote_session": false,
+  "frames": 240,
+  "runs": 3
+ },
+ "targets_ms": [
+  16.7,
+  33.0
+ ],
+ "rows": [
+  {
+   "case": "song160",
+   "gesture": "scroll",
+   "path": "raster",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "song160",
+   "gesture": "scroll",
+   "path": "accelerated",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "song160",
+   "gesture": "zoom",
+   "path": "raster",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "song160",
+   "gesture": "zoom",
+   "path": "accelerated",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "song160",
+   "gesture": "overlay",
+   "path": "raster",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "song160",
+   "gesture": "overlay",
+   "path": "accelerated",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 3,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "notes100k",
+   "gesture": "scroll",
+   "path": "raster",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 14.399999999999999,
+     "max_ms": 24.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 15.399999999999999,
+     "max_ms": 25.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 16.4,
+     "max_ms": 26.0
+    }
+   ],
+   "p95_median_ms": 15.399999999999999,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "notes100k",
+   "gesture": "scroll",
+   "path": "accelerated",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 14.399999999999999,
+     "max_ms": 24.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 15.399999999999999,
+     "max_ms": 25.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 16.4,
+     "max_ms": 26.0
+    }
+   ],
+   "p95_median_ms": 15.399999999999999,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "notes100k",
+   "gesture": "zoom",
+   "path": "raster",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 14.399999999999999,
+     "max_ms": 24.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 15.399999999999999,
+     "max_ms": 25.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 16.4,
+     "max_ms": 26.0
+    }
+   ],
+   "p95_median_ms": 15.399999999999999,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "notes100k",
+   "gesture": "zoom",
+   "path": "accelerated",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 14.399999999999999,
+     "max_ms": 24.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 15.399999999999999,
+     "max_ms": 25.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 16.4,
+     "max_ms": 26.0
+    }
+   ],
+   "p95_median_ms": 15.399999999999999,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "notes100k",
+   "gesture": "overlay",
+   "path": "raster",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 14.399999999999999,
+     "max_ms": 24.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 15.399999999999999,
+     "max_ms": 25.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 16.4,
+     "max_ms": 26.0
+    }
+   ],
+   "p95_median_ms": 15.399999999999999,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 3,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "notes100k",
+   "gesture": "overlay",
+   "path": "accelerated",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 14.399999999999999,
+     "max_ms": 24.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 15.399999999999999,
+     "max_ms": 25.0
+    },
+    {
+     "p50_ms": 12.0,
+     "p95_ms": 16.4,
+     "max_ms": 26.0
+    }
+   ],
+   "p95_median_ms": 15.399999999999999,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": true,
+   "meets_33": true,
+   "overlay_batches": 3,
+   "digest": "fixture",
+   "frames": 240
+  },
+  {
+   "case": "notes1m",
+   "gesture": "scroll",
+   "path": "raster",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 72.0,
+     "max_ms": 120.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 73.0,
+     "max_ms": 121.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 74.0,
+     "max_ms": 122.0
+    }
+   ],
+   "p95_median_ms": 73.0,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": false,
+   "meets_33": false,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 24
+  },
+  {
+   "case": "notes1m",
+   "gesture": "scroll",
+   "path": "accelerated",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 72.0,
+     "max_ms": 120.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 73.0,
+     "max_ms": 121.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 74.0,
+     "max_ms": 122.0
+    }
+   ],
+   "p95_median_ms": 73.0,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": false,
+   "meets_33": false,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 24
+  },
+  {
+   "case": "notes1m",
+   "gesture": "zoom",
+   "path": "raster",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 72.0,
+     "max_ms": 120.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 73.0,
+     "max_ms": 121.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 74.0,
+     "max_ms": 122.0
+    }
+   ],
+   "p95_median_ms": 73.0,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": false,
+   "meets_33": false,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 24
+  },
+  {
+   "case": "notes1m",
+   "gesture": "zoom",
+   "path": "accelerated",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 72.0,
+     "max_ms": 120.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 73.0,
+     "max_ms": 121.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 74.0,
+     "max_ms": 122.0
+    }
+   ],
+   "p95_median_ms": 73.0,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": false,
+   "meets_33": false,
+   "overlay_batches": 0,
+   "digest": "fixture",
+   "frames": 24
+  },
+  {
+   "case": "notes1m",
+   "gesture": "overlay",
+   "path": "raster",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 72.0,
+     "max_ms": 120.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 73.0,
+     "max_ms": 121.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 74.0,
+     "max_ms": 122.0
+    }
+   ],
+   "p95_median_ms": 73.0,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": false,
+   "meets_33": false,
+   "overlay_batches": 3,
+   "digest": "fixture",
+   "frames": 24
+  },
+  {
+   "case": "notes1m",
+   "gesture": "overlay",
+   "path": "accelerated",
+   "status": "measured",
+   "runs": [
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 72.0,
+     "max_ms": 120.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 73.0,
+     "max_ms": 121.0
+    },
+    {
+     "p50_ms": 60.0,
+     "p95_ms": 74.0,
+     "max_ms": 122.0
+    }
+   ],
+   "p95_median_ms": 73.0,
+   "p95_spread_ms": 2.0,
+   "meets_16_7": false,
+   "meets_33": false,
+   "overlay_batches": 3,
+   "digest": "fixture",
+   "frames": 24
+  }
+ ]
+}

@@ -356,6 +356,32 @@ them to be non-empty.
 | S743 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-373 |
 | S744 | Event Sourcing | official page | 2026-12-01 | MG-374 |
 | S745 | Writing effective tools for agents - with agents | official page | 2026-12-01 | MG-375 |
+| S750 | PROCESS_MEMORY_COUNTERS_EX structure (psapi.h) | official page | 2026-12-01 | MG-542 |
+| S751 | GetSystemTimes function (processthreadsapi.h) | official page | 2026-12-01 | MG-542 |
+| S752 | Standard MIDI File (SMF) Format Description (fdd000119) | official page | 2026-12-01 | MG-543 |
+| S753 | PCG: A Family of Simple Fast Space-Efficient Statistically Good A... | publisher page | 2026-12-01 | MG-543 |
+| S754 | Measure performance with the RAIL model | official page | 2026-12-01 | MG-544, MG-545 |
+| S755 | Acquiring high-resolution time stamps | official page | 2026-12-01 | MG-544, MG-545 |
+| S756 | Response Times: The 3 Important Limits | official page | 2026-12-01 | MG-545 |
+| S757 | QCoreApplication Class (Qt 6): sendEvent and postEvent | official page | 2026-12-01 | MG-545 |
+| S758 | EXPLAIN QUERY PLAN | official page | 2026-12-01 | MG-546 |
+| S759 | The SQLite Query Optimizer Overview | official page | 2026-12-01 | MG-546 |
+| S770 | ALTER TABLE | official page | 2026-12-01 | MG-352 |
+| S771 | APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10 | official page | 2026-12-01 | MG-353, MG-354 |
+| S772 | Naming Files, Paths, and Namespaces | official page | 2026-12-01 | MG-354 |
+| S773 | A better zip bomb | abstract | 2026-12-01 | MG-354 |
+| S774 | Recommendation for Password-Based Key Derivation: Part 1: Storage... | abstract | 2026-12-01 | MG-355 |
+| S780 | Keyboard accessibility - Windows apps | official page | 2026-12-01 | MG-539 |
+| S781 | Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2) | official page | 2026-12-01 | MG-539, MG-541 |
+| S782 | Understanding Success Criterion 1.3.3: Sensory Characteristics (W... | official page | 2026-12-01 | MG-539 |
+| S783 | Contrast themes - Windows apps | official page | 2026-12-01 | MG-540 |
+| S784 | Change color contrast in Windows | official page | 2026-12-01 | MG-540 |
+| S785 | QEvent Class (Qt 6): QEvent::ShortcutOverride | official page | 2026-12-01 | MG-541 |
+| S790 | Non-Determinism of "Deterministic" LLM Settings | abstract | 2026-12-01 | MG-494 |
+| S791 | Idempotent requests (Stripe API reference) | official page | 2026-12-01 | MG-494 |
+| S792 | Events and Event History (Temporal documentation) | official page | 2026-12-01 | MG-494 |
+| S793 | Parallel tool use (Claude Platform documentation) | official page | 2026-12-01 | MG-496 |
+| S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
 | S800 | git-log: show commit logs | official page | 2026-12-01 | MG-387 |
 | S801 | Pro Git, section 5.3 Distributed Git - Maintaining a Project | official page | 2026-12-01 | MG-388 |
 | S802 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |

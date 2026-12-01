@@ -19,6 +19,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/backup_schedule.h"
 #include "midigenesis/workspace/disk_fault.h"
 
@@ -243,6 +244,9 @@ public:
     std::optional<ws::BackupStatus> backupStatus() const;
     QString backupStatusText() const;  // plain sentence, no paths; empty in legacy mode
     QString workspaceFolder() const;   // attached only
+    // MG-353: stores pending edits, then writes one verified portable archive of the song to the new file `target`
+    // (never over an existing file; transcripts excluded). Errors: doc.ws.no_workspace, ws.archive.*, ws.backup.*.
+    Result<ws::ArchiveReport> exportArchive(const QString& target);
 
     // ---- MG-350 disk failures ----
     // The unresolved save failure of the attached workspace, classified (kind, plain message, action); nullopt otherwise.

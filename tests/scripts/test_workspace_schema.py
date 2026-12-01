@@ -20,6 +20,7 @@ DDL2 = ROOT / "src" / "workspace" / "schema" / "0002_provider_budget.sql"
 DDL3 = ROOT / "src" / "workspace" / "schema" / "0003_provider_audit.sql"  # MG-490
 DDL4 = ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql"  # MG-491
 DDL6 = ROOT / "src" / "workspace" / "schema" / "0006_request_journal_provider_link.sql"  # MG-340/MG-485 link
+DDL7 = ROOT / "src" / "workspace" / "schema" / "0007_history_indexes.sql"  # MG-546 history lookup indexes
 FIX = ROOT / "tests" / "fixtures" / "workspace" / "schema"
 SCHEMA_CPP = ROOT / "src" / "workspace" / "schema.cpp"
 REQUIRED = ["schema_migrations", "workspace", "blobs", "revisions", "revision_parents", "branches", "sessions", "tasks",
@@ -209,6 +210,35 @@ class SchemaOracle(unittest.TestCase):
         self.assertIsNone(con.execute("select provider_attempt_id from request_journal").fetchone()[0])
         with self.assertRaises(sqlite3.DatabaseError):
             con.execute("update request_journal set provider_attempt_id = 'pat_missing'")
+        self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_migration_0007_history_indexes(self):
+        # MG-546: additive indexes; an existing schema-6 database upgrades in place with every row unchanged, and the
+        # four lookups that scanned or sorted a growing table now search an index without a temporary sort.
+        ddl5 = DDL5.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        ddl6 = DDL6.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        ddl7 = DDL7.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertIn(f'"{hashlib.sha256(ddl7.encode("utf-8")).hexdigest()}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                      "0007_history_indexes.sql changed: add a new migration instead of editing a released one")
+        for word in ("DROP ", "DELETE ", "UPDATE ", "ALTER ", "VACUUM"):
+            self.assertNotIn(word, ddl7.upper().replace("-- ", "#"), f"0007 must be additive ({word.strip()})")
+        con = seeded()
+        con.executescript("BEGIN;" + ddl5 + ddl6 + "COMMIT;")
+        tables = [r[0] for r in con.execute("select name from sqlite_master where type = 'table' and name not like 'sqlite_%'")]
+        before = {t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in tables}
+        con.executescript("BEGIN;" + ddl7 + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 7)
+        self.assertEqual({t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in tables}, before)
+        plans = {
+            "SELECT id FROM checkpoints WHERE branch_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1": "checkpoints_branch_created",
+            "SELECT payload FROM events WHERE kind = ? ORDER BY seq DESC LIMIT 1": "events_kind",
+            "SELECT id FROM proposals WHERE status = ? ORDER BY rowid LIMIT ?": "proposals_status",
+            "SELECT id FROM decisions ORDER BY created_at DESC, rowid DESC LIMIT ?": "decisions_created",
+        }
+        for sql, index in plans.items():
+            detail = " | ".join(r[3] for r in con.execute("EXPLAIN QUERY PLAN " + sql, ("x",) * sql.count("?")))
+            self.assertIn(index, detail, sql)
+            self.assertNotIn("TEMP B-TREE", detail, sql)
         self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
 
     def test_pinned_hash_matches(self):
