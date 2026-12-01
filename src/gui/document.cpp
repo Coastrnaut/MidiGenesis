@@ -4,8 +4,12 @@
 #include <QFileInfo>
 #include <QTimer>
 #include <algorithm>
+#include <map>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/timeline/selection_carry.h"
+#include "midigenesis/workspace/branch_switch.h"
+#include "midigenesis/workspace/revision_restore.h"
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/journal_maintenance.h"
@@ -264,10 +268,27 @@ void StudioDocument::setComposition(const Composition& c, const QString& label) 
     emit changed();
 }
 
-bool StudioDocument::approve(const Composition& c, const QString& baseToken, const QString& label, QString* error) {
+namespace {
+// MG-382: "" = branch unknown (no origin); otherwise a branch id.
+Result<std::optional<ws::BranchId>> originOf(const QString& originBranch) {
+    if (originBranch.isEmpty()) return std::optional<ws::BranchId>{};
+    auto id = ws::BranchId::parse(originBranch.toStdString());
+    if (!id.ok()) return Error{"ws.bridge.branch", "the branch this result was prepared for is not a branch id"};
+    return std::optional<ws::BranchId>(id.value());
+}
+}  // namespace
+
+bool StudioDocument::approve(const Composition& c, const QString& baseToken, const QString& label, QString* error,
+                             const QString& originBranch, const QString& providerProfile, const QString& providerModel) {
     if (ws_) {
+        auto origin = originOf(originBranch);
+        if (!origin.ok()) return fail(qs(origin.error().code), qs(origin.error().message), error);
+        if (auto g = ws::requireOrigin(ws_->bridge->head().branch, origin.value()); !g.ok())
+            return fail(qs(g.error().code), qs(g.error().message), error);  // before the pending edit is stored
         if (!flushPending(error)) return false;
-        auto r = ws_->bridge->approve(c, baseToken.toStdString(), label.toStdString());
+        auto r = ws_->bridge->approve(c, baseToken.toStdString(), label.toStdString(), origin.value(),
+                                      providerProfile.isEmpty() ? std::nullopt
+                                                                : ws::makeProviderRef(providerProfile.toStdString(), providerModel.toStdString()));
         if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
         ok();
         emit changed();
@@ -427,12 +448,17 @@ bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview,
 }
 
 bool StudioDocument::acceptStoredCandidate(const QString& revision, const QString& hash, const QString& baseToken, const QString& label,
-                                           QString* error) {
+                                           QString* error, const QString& originBranch) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
+    auto origin = originOf(originBranch);
+    if (!origin.ok()) return fail(qs(origin.error().code), qs(origin.error().message), error);
+    if (auto g = ws::requireOrigin(ws_->bridge->head().branch, origin.value()); !g.ok())
+        return fail(qs(g.error().code), qs(g.error().message), error);
     if (!flushPending(error)) return false;
     auto id = ws::RevisionId::parse(revision.toStdString());
     if (!id.ok()) return fail(qs(id.error().code), qs(id.error().message), error);
-    auto r = ws::acceptStoredCandidate(*ws_->bridge, id.value(), hash.toStdString(), baseToken.toStdString(), label.toStdString());
+    auto r = ws::acceptStoredCandidate(*ws_->bridge, id.value(), hash.toStdString(), baseToken.toStdString(), label.toStdString(),
+                                       origin.value());
     if (!r.ok()) {
         if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
         return fail(qs(r.error().code), qs(r.error().message), error);
@@ -538,6 +564,143 @@ void StudioDocument::onCheckpointTimer() {
 }
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title) { return attachImpl(dir, title, false); }
+
+std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source, const ws::MergeScope& scope, QString* error) {
+    if (!ws_) {
+        fail(QStringLiteral("doc.ws.no_workspace"), tr("Merging needs a song workspace."), error);
+        return std::nullopt;
+    }
+    auto s = ws::stageMerge(*ws_->service, ws_->bridge->head().branch.id.str(), source.toStdString(), scope);
+    if (!s.ok()) {
+        fail(qs(s.error().code), qs(s.error().message), error);
+        return std::nullopt;
+    }
+    ok();
+    return std::move(s).take();
+}
+
+bool StudioDocument::commitMerge(const ws::StagedMerge& staged, const std::vector<ws::ConflictResolution>& resolutions, const QString& label,
+                                 QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Merging needs a song workspace."), error);
+    if (auto g = ws::requireOrigin(ws_->bridge->head().branch, staged.target.id, staged.target.name); !g.ok())
+        return fail(qs(g.error().code), qs(g.error().message), error);
+    if (!flushPending(error)) return false;
+    ws::StagedMerge ready = staged;
+    if (!staged.clean()) {
+        auto r = ws::resolveConflicts(staged, resolutions);
+        if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
+        ready = std::move(r).take();
+    }
+    auto c = ws::commitMerge(*ws_->bridge, ready, label.toStdString());
+    if (!c.ok()) {
+        if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        return fail(qs(c.error().code), qs(c.error().message), error);
+    }
+    ok();
+    emit changed();
+    return true;
+}
+
+bool StudioDocument::previewRestore(const QString& target, QString* summary, QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Restoring needs a song workspace."), error);
+    auto p = ws::previewRestore(*ws_->service, ws_->bridge->head().branch.id.str(), target.toStdString());
+    if (!p.ok()) return fail(qs(p.error().code), qs(p.error().message), error);
+    if (summary) *summary = p->nothingToRestore ? tr("The chosen version has the same content as the current one.") : qs(p->summary);
+    ok();
+    return true;
+}
+
+bool StudioDocument::restoreVersion(const QString& target, QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Restoring needs a song workspace."), error);
+    if (!flushPending(error)) return false;
+    auto r = ws::restoreVersion(*ws_->bridge, target.toStdString(), "restore " + target.toStdString());
+    if (!r.ok()) {
+        if (r.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) emit changed();
+        return fail(qs(r.error().code), qs(r.error().message), error);
+    }
+    ok();
+    emit changed();
+    return true;
+}
+
+QList<StudioDocument::HistoryEntry> StudioDocument::historyEntries(int limit) const {
+    QList<HistoryEntry> out;
+    if (!ws_) return out;
+    auto h = ws_->service->history(ws_->bridge->head().branch.id.str(), static_cast<std::size_t>(std::clamp(limit, 1, 1000)));
+    if (!h.ok()) return out;
+    std::map<std::string, std::string> names;
+    if (auto n = ws_->service->namedVersions(); n.ok())
+        for (const auto& v : n.value()) names[v.revision.str()] += (names[v.revision.str()].empty() ? "" : ", ") + v.name;
+    for (const auto& r : h.value()) {
+        QString text = tr("Version %1: %2").arg(r.record.sequence).arg(qs(r.record.reason.substr(0, 80)));
+        if (auto it = names.find(r.record.id.str()); it != names.end()) text += tr(" (%1)").arg(qs(it->second));
+        out.push_back(HistoryEntry{qs(r.record.id.str()), text});
+    }
+    return out;
+}
+
+QStringList StudioDocument::versionNames() const {
+    QStringList out;
+    if (!ws_) return out;
+    auto names = ws_->service->namedVersions();
+    if (!names.ok()) return out;
+    for (const auto& n : names.value()) out << qs(n.name);
+    return out;
+}
+
+QString StudioDocument::activeBranch() const { return ws_ ? qs(ws_->bridge->head().branch.name) : QString(); }
+QString StudioDocument::activeBranchId() const { return ws_ ? qs(ws_->bridge->head().branch.id.str()) : QString(); }
+
+QStringList StudioDocument::branchNames() const {
+    QStringList out;
+    if (!ws_) return out;
+    auto all = ws_->service->branches();
+    if (!all.ok()) return out;
+    for (const auto& b : all.value())
+        if (!b.archived) out << qs(b.name);
+    return out;
+}
+
+bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* selection, QString* error) {
+    if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Branches exist only in a song workspace."), error);
+    if (branch == activeBranch() || branch == activeBranchId()) {  // no-op
+        ok();
+        return true;
+    }
+    // Read the target first (nothing is written when it is unknown, archived or unreadable).
+    auto target = ws::resolveSwitchTarget(*ws_->service, branch.toStdString());
+    if (!target.ok()) return fail(qs(target.error().code), qs(target.error().message), error);
+    // The person's work on the leaving branch stays there: transient preview dropped, pending edit stored, drafts kept.
+    cancelPreview();
+    if (!flushPending(error)) return false;
+    if (!ws_->bridge->readOnly() && ws_->checkpoints->nextDue()) {
+        auto saved = ws_->checkpoints->saveNow(clock_.elapsed());
+        emit saveStateChanged();
+        if (!saved.ok()) return fail(qs(saved.error().code), qs(saved.error().message), error);
+    }
+    auto bridge = ws::DocumentBridge::attach(*ws_->service, target->branch.id.str());
+    if (!bridge.ok()) return fail(qs(bridge.error().code), qs(bridge.error().message), error);
+    auto cps = ws::CheckpointScheduler::create(*ws_->service, target->branch.id.str(), &ws_->tracker, ws_->checkpoints->options(),
+                                               clock_.elapsed());
+    if (!cps.ok()) return fail(qs(cps.error().code), qs(cps.error().message), error);
+    const ws::AutosaveOptions autosaveOptions = ws_->autosave->options();
+    saveTimer_->stop();
+    ws_->autosave.reset();  // refers to the bridge
+    ws_->checkpoints.reset();
+    ws_->bridge.emplace(std::move(bridge).take());
+    ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
+    ws_->checkpoints.emplace(std::move(cps).take());
+    lastCarry_.reset();
+    if (selection) {
+        auto carried = std::make_shared<tl::CarriedSelection>(tl::carrySelection(tl::selectionStateOf(*selection), ws_->bridge->score()));
+        tl::applyCarried(*selection, *carried);
+        lastCarry_ = std::move(carried);
+    }
+    ok();
+    emit saveStateChanged();
+    emit changed();
+    return true;
+}
 
 const ws::RecoveryScan* StudioDocument::recoveryScan() const { return scan_.get(); }
 

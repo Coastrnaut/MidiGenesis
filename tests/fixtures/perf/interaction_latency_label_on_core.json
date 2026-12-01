@@ -1,0 +1,421 @@
+{
+ "schema": "mg.interaction.latency.v1",
+ "metadata": {
+  "cpu": "Example CPU (fixture)",
+  "logical_processors": 8,
+  "physical_memory_bytes": 17179869184,
+  "os": "Windows 11 (fixture)",
+  "compiler": "MSVC 194000000",
+  "qt": "6.11.1",
+  "build_config": "Release",
+  "platform": "windows",
+  "timestamp_utc": "2026-12-01T08:00:00Z",
+  "load_before": 0.1,
+  "load_after": 0.1,
+  "loaded_host": false,
+  "runs": 3
+ },
+ "target_ms": 100.0,
+ "rows": [
+  {
+   "case": "song160",
+   "interaction": "hit_test_core",
+   "samples": 10000,
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "target_applies": false,
+   "effects_verified": 30000,
+   "meets_100": true
+  },
+  {
+   "case": "song160",
+   "interaction": "click_select",
+   "samples": 200,
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "target_applies": true,
+   "effects_verified": 600,
+   "meets_100": true
+  },
+  {
+   "case": "song160",
+   "interaction": "drag_preview",
+   "samples": 500,
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "target_applies": true,
+   "effects_verified": 1500,
+   "meets_100": true
+  },
+  {
+   "case": "song160",
+   "interaction": "commit",
+   "samples": 20,
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "target_applies": true,
+   "effects_verified": 60,
+   "meets_100": true
+  },
+  {
+   "case": "song160",
+   "interaction": "durable_flush",
+   "samples": 20,
+   "runs": [
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 2.4,
+     "max_ms": 4.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 3.4,
+     "max_ms": 5.0
+    },
+    {
+     "p50_ms": 2.0,
+     "p95_ms": 4.4,
+     "max_ms": 6.0
+    }
+   ],
+   "p95_median_ms": 3.4,
+   "p95_spread_ms": 2.0000000000000004,
+   "target_applies": false,
+   "effects_verified": 60
+  },
+  {
+   "case": "notes100k",
+   "interaction": "hit_test_core",
+   "samples": 10000,
+   "runs": [
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 24.0,
+     "max_ms": 40.0
+    },
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 25.0,
+     "max_ms": 41.0
+    },
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 26.0,
+     "max_ms": 42.0
+    }
+   ],
+   "p95_median_ms": 25.0,
+   "p95_spread_ms": 2.0,
+   "target_applies": false,
+   "effects_verified": 30000
+  },
+  {
+   "case": "notes100k",
+   "interaction": "click_select",
+   "samples": 200,
+   "runs": [
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 24.0,
+     "max_ms": 40.0
+    },
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 25.0,
+     "max_ms": 41.0
+    },
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 26.0,
+     "max_ms": 42.0
+    }
+   ],
+   "p95_median_ms": 25.0,
+   "p95_spread_ms": 2.0,
+   "target_applies": true,
+   "effects_verified": 600,
+   "meets_100": true
+  },
+  {
+   "case": "notes100k",
+   "interaction": "drag_preview",
+   "samples": 500,
+   "runs": [
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 24.0,
+     "max_ms": 40.0
+    },
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 25.0,
+     "max_ms": 41.0
+    },
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 26.0,
+     "max_ms": 42.0
+    }
+   ],
+   "p95_median_ms": 25.0,
+   "p95_spread_ms": 2.0,
+   "target_applies": true,
+   "effects_verified": 1500,
+   "meets_100": true
+  },
+  {
+   "case": "notes100k",
+   "interaction": "commit",
+   "samples": 20,
+   "runs": [
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 24.0,
+     "max_ms": 40.0
+    },
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 25.0,
+     "max_ms": 41.0
+    },
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 26.0,
+     "max_ms": 42.0
+    }
+   ],
+   "p95_median_ms": 25.0,
+   "p95_spread_ms": 2.0,
+   "target_applies": true,
+   "effects_verified": 60,
+   "meets_100": true
+  },
+  {
+   "case": "notes100k",
+   "interaction": "durable_flush",
+   "samples": 20,
+   "runs": [
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 24.0,
+     "max_ms": 40.0
+    },
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 25.0,
+     "max_ms": 41.0
+    },
+    {
+     "p50_ms": 20.0,
+     "p95_ms": 26.0,
+     "max_ms": 42.0
+    }
+   ],
+   "p95_median_ms": 25.0,
+   "p95_spread_ms": 2.0,
+   "target_applies": false,
+   "effects_verified": 60
+  },
+  {
+   "case": "notes1m",
+   "interaction": "hit_test_core",
+   "samples": 10000,
+   "runs": [
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 144.0,
+     "max_ms": 240.0
+    },
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 145.0,
+     "max_ms": 241.0
+    },
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 146.0,
+     "max_ms": 242.0
+    }
+   ],
+   "p95_median_ms": 145.0,
+   "p95_spread_ms": 2.0,
+   "target_applies": false,
+   "effects_verified": 30000
+  },
+  {
+   "case": "notes1m",
+   "interaction": "click_select",
+   "samples": 200,
+   "runs": [
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 144.0,
+     "max_ms": 240.0
+    },
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 145.0,
+     "max_ms": 241.0
+    },
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 146.0,
+     "max_ms": 242.0
+    }
+   ],
+   "p95_median_ms": 145.0,
+   "p95_spread_ms": 2.0,
+   "target_applies": true,
+   "effects_verified": 600,
+   "meets_100": false
+  },
+  {
+   "case": "notes1m",
+   "interaction": "drag_preview",
+   "samples": 500,
+   "runs": [
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 144.0,
+     "max_ms": 240.0
+    },
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 145.0,
+     "max_ms": 241.0
+    },
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 146.0,
+     "max_ms": 242.0
+    }
+   ],
+   "p95_median_ms": 145.0,
+   "p95_spread_ms": 2.0,
+   "target_applies": true,
+   "effects_verified": 1500,
+   "meets_100": false
+  },
+  {
+   "case": "notes1m",
+   "interaction": "commit",
+   "samples": 20,
+   "runs": [
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 144.0,
+     "max_ms": 240.0
+    },
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 145.0,
+     "max_ms": 241.0
+    },
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 146.0,
+     "max_ms": 242.0
+    }
+   ],
+   "p95_median_ms": 145.0,
+   "p95_spread_ms": 2.0,
+   "target_applies": true,
+   "effects_verified": 60,
+   "meets_100": false
+  },
+  {
+   "case": "notes1m",
+   "interaction": "durable_flush",
+   "samples": 20,
+   "runs": [
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 144.0,
+     "max_ms": 240.0
+    },
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 145.0,
+     "max_ms": 241.0
+    },
+    {
+     "p50_ms": 120.0,
+     "p95_ms": 146.0,
+     "max_ms": 242.0
+    }
+   ],
+   "p95_median_ms": 145.0,
+   "p95_spread_ms": 2.0,
+   "target_applies": false,
+   "effects_verified": 60
+  }
+ ]
+}

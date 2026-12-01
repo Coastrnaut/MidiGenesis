@@ -333,12 +333,39 @@ them to be non-empty.
 | S707 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-350 |
 | S708 | TerminateProcess function (processthreadsapi.h) | official page | 2026-12-01 | MG-351 |
 | S709 | FlushFileBuffers function (fileapi.h) | official page | 2026-12-01 | MG-351 |
+| S710 | ListItem Control Type (UI Automation) | official page | 2026-12-01 | MG-530 |
+| S711 | QAccessibleInterface Class (Qt 6) | official page | 2026-12-01 | MG-530 |
+| S712 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-535 |
+| S713 | SystemParametersInfoW function (winuser.h): SPI_GETCLIENTAREAANIM... | official page | 2026-12-01 | MG-536 |
+| S714 | QAccessibleAnnouncementEvent Class (Qt 6) | official page | 2026-12-01 | MG-537 |
+| S715 | Keyboard (Windows UX guidelines for Win32 apps) | official page | 2026-12-01 | MG-538 |
 | S720 | Visibility of System Status (Usability Heuristic #1) | full text | 2026-12-01 | MG-397 |
 | S721 | Status Bars (Design basics), Windows app design guidelines | official page | 2026-12-01 | MG-397 |
 | S722 | Logic Pro 10.2.1 Help: Inspector | official page | 2026-12-01 | MG-398 |
 | S723 | Maintain Consistency and Adhere to Standards (Usability Heuristic... | full text | 2026-12-01 | MG-399 |
 | S724 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-400 |
 | S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
+| S730 | git-switch documentation (DESCRIPTION, OPTIONS --merge and --disc... | official page | 2026-12-01 | MG-382 |
+| S731 | git-diff documentation (OPTIONS -M/--find-renames similarity index) | official page | 2026-12-01 | MG-383 |
+| S732 | git-merge-file documentation (DESCRIPTION, OPTIONS) | official page | 2026-12-01 | MG-384 |
+| S733 | Visual Studio Code documentation: Merge conflicts (3-way merge ed... | official page | 2026-12-01 | MG-385 |
+| S734 | git-revert documentation (DESCRIPTION, EXAMPLES) | official page | 2026-12-01 | MG-386 |
+| S740 | Claude API errors (HTTP errors; Retries) | official page | 2026-12-01 | MG-372 |
+| S741 | RFC 9110 HTTP Semantics, section 9.2.2 Idempotent Methods | official page | 2026-12-01 | MG-372 |
+| S742 | Timeouts, retries, and backoff with jitter (Amazon Builders' Libr... | official page | 2026-12-01 | MG-372 |
+| S743 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-373 |
+| S744 | Event Sourcing | official page | 2026-12-01 | MG-374 |
+| S745 | Writing effective tools for agents - with agents | official page | 2026-12-01 | MG-375 |
+| S750 | PROCESS_MEMORY_COUNTERS_EX structure (psapi.h) | official page | 2026-12-01 | MG-542 |
+| S751 | GetSystemTimes function (processthreadsapi.h) | official page | 2026-12-01 | MG-542 |
+| S752 | Standard MIDI File (SMF) Format Description (fdd000119) | official page | 2026-12-01 | MG-543 |
+| S753 | PCG: A Family of Simple Fast Space-Efficient Statistically Good A... | publisher page | 2026-12-01 | MG-543 |
+| S754 | Measure performance with the RAIL model | official page | 2026-12-01 | MG-544, MG-545 |
+| S755 | Acquiring high-resolution time stamps | official page | 2026-12-01 | MG-544, MG-545 |
+| S756 | Response Times: The 3 Important Limits | official page | 2026-12-01 | MG-545 |
+| S757 | QCoreApplication Class (Qt 6): sendEvent and postEvent | official page | 2026-12-01 | MG-545 |
+| S758 | EXPLAIN QUERY PLAN | official page | 2026-12-01 | MG-546 |
+| S759 | The SQLite Query Optimizer Overview | official page | 2026-12-01 | MG-546 |
 | S770 | ALTER TABLE | official page | 2026-12-01 | MG-352 |
 | S771 | APPNOTE.TXT - .ZIP File Format Specification, version 6.3.10 | official page | 2026-12-01 | MG-353 |
 

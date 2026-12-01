@@ -72,8 +72,30 @@ void QPainterRollBackend::rects(DrawLayer layer, const DrawStyle& s, std::span<c
 
 void QPainterRollBackend::lines(DrawLayer layer, const DrawStyle& s, std::span<const LineCmd> cmds) {
     if (tee_) tee_->lines(layer, s, cmds);
-    p_.setPen(QPen(qcolor(s.stroke), outlineWidth(s.outline)));
-    for (const auto& c : cmds) p_.drawLine(c.x1, c.y1, c.x2, c.y2);
+    const int w = outlineWidth(s.outline);
+    const QColor colour = qcolor(s.stroke);
+    p_.setPen(QPen(colour, w));
+    for (const auto& c : cmds) {
+        // MG-429 T012: horizontal and vertical lines are filled as the exact pixel rectangle the raster engine covers
+        // for an aliased drawLine (axisLineRect). The OpenGL paint engine rasterizes an aliased line on a pixel edge one
+        // pixel to the left/top of the raster engine; rectangle fills are identical on both engines.
+        if (const auto r = axisLineRect(c, w)) p_.fillRect(*r, colour);
+        else p_.drawLine(c.x1, c.y1, c.x2, c.y2);
+    }
+}
+
+std::optional<QRect> axisLineRect(const LineCmd& c, int width) {
+    if (width < 1) return std::nullopt;
+    const int lo = width / 2;  // an even pen is centred on the pixel edge, an odd pen on the pixel to the right/below
+    if (c.x1 == c.x2) {
+        const int y0 = std::min(c.y1, c.y2), y1 = std::max(c.y1, c.y2);
+        return width == 1 ? QRect(c.x1, y0, 1, y1 - y0 + 1) : QRect(c.x1 - lo, y0 - lo, width, y1 - y0 + width);
+    }
+    if (c.y1 == c.y2) {
+        const int x0 = std::min(c.x1, c.x2), x1 = std::max(c.x1, c.x2);
+        return width == 1 ? QRect(x0, c.y1, x1 - x0 + 1, 1) : QRect(x0 - lo, c.y1 - lo, x1 - x0 + width, width);
+    }
+    return std::nullopt;
 }
 
 void QPainterRollBackend::texts(DrawLayer layer, const DrawStyle& s, std::span<const TextCmd> cmds) {
@@ -94,6 +116,7 @@ void paintDrawList(QPainter& painter, const DrawList& list, RenderBackend* tee) 
 }
 
 LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
+    installRollAccessibility();  // MG-530: notes as accessible items (before the first interface query)
     setObjectName("layeredPianoRoll");
     setAccessibleName(tr("Layered piano roll"));
     setAccessibleDescription(tr("Shows the notes of all visible tracks; the active track is drawn in front."));
@@ -215,6 +238,7 @@ void LayeredRollWidget::submitEdit(const NoteEdit& edit) {
 void LayeredRollWidget::setLayerOrder(const LayerOrder& order) {
     order_ = order;
     refreshLanes();
+    refreshRollAccessibility(*this, a11y_, true);  // MG-530: visibility changes the items
     update();
 }
 
@@ -235,6 +259,7 @@ void LayeredRollWidget::setTheme(const RenderTheme& theme) {
 void LayeredRollWidget::setLayerModel(const TrackLayerModel& model) {
     order_ = model.renderOrder();
     refreshLanes();
+    refreshRollAccessibility(*this, a11y_, true);  // MG-530
     update();
 }
 
@@ -589,7 +614,45 @@ void LayeredRollWidget::updateAccessibleText() {
     // MG-421: the drag in progress (operation, note count, signed amounts, constrained axis).
     if (gesture_.dragging()) d += QLatin1Char(' ') + QString::fromStdString(describePreview(gesture_.preview())) + QLatin1Char('.');
     setAccessibleDescription(d);
+    refreshRollAccessibility(*this, a11y_, true);  // MG-530: items, summary and events
     update();
+}
+
+// MG-530 ------------------------------------------------------------------------------------------------------------
+
+RollAccessState& LayeredRollWidget::accessState() const {
+    if (a11y_.dirty) refreshRollAccessibility(const_cast<LayeredRollWidget&>(*this), a11y_, false);
+    return a11y_;
+}
+
+void LayeredRollWidget::switchActiveTrack(int step) {
+    if (!scene_) return;
+    const StableId next = nextEditableLayer(*scene_, order_, order_.active, step);
+    if (next == 0) {
+        statusText_ = tr("No visible, editable track to switch to.");
+        updateAccessibleText();
+        return;
+    }
+    order_.active = next;
+    setDrawTrack(next);
+    if (gesture_.scope().mode == EditMode::Focus) {
+        if (song_) {
+            setEditScope(focusScope(*song_, order_));
+        } else {
+            EditScope s;
+            const TrackItems* t = scene_->track(next);
+            if (t && !t->trackLocked) s.tracks = {next};
+            setEditScope(s);
+        }
+    }
+    refreshLanes();
+    const NoteWording w = noteWording(*scene_, song_, next, timeMap_, pitchView_);
+    QString words = tr("track %1").arg(w.trackNumber);
+    if (!w.trackName.empty()) words += QLatin1Char(' ') + QString::fromStdString(w.trackName);
+    statusText_ = tr("Active track: %1.").arg(words);
+    if (gesture_.scope().empty()) statusText_ += QLatin1Char(' ') + modeText();
+    updateAccessibleText();
+    emit activeTrackChanged(next);
 }
 
 void LayeredRollWidget::syncPickList() {
@@ -1053,6 +1116,11 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
             return;
         }
     }
+    // MG-530: Alt+Down / Alt+Up switch the active track (before the plain pitch nudge, which ignored Alt).
+    if (e->modifiers() == Qt::AltModifier && (e->key() == Qt::Key_Down || e->key() == Qt::Key_Up)) {
+        switchActiveTrack(e->key() == Qt::Key_Down ? 1 : -1);
+        return;
+    }
     // MG-421 keyboard edge resizing (checked before the Ctrl selection keys): Alt+Shift+Left/Right move the end edge,
     // Alt+Ctrl+Left/Right the start edge, by one grid position (one beat without snapping); one edit per press.
     if (e->modifiers().testFlag(Qt::AltModifier) && (e->key() == Qt::Key_Left || e->key() == Qt::Key_Right)) {
@@ -1148,6 +1216,7 @@ void LayeredRollWidget::resizeEvent(QResizeEvent*) {
     if (glSurface_) glSurface_->setGeometry(rect());  // MG-429
     vp_.width = width();
     vp_.height = height();
+    refreshRollAccessibility(*this, a11y_, true);  // MG-530: the view size decides which notes are items
     emit viewportChanged();
 }
 

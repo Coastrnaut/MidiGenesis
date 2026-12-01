@@ -1,0 +1,213 @@
+// MG-537 accessible alerts (offscreen). A save failure on a real workspace (statement hook, as in MG-342), a provider
+// refusal and staged changes awaiting approval each raise exactly one announcement event through Qt's accessibility
+// update handler, with assertive or polite politeness. The same text appears in the status bar. Keyboard focus never
+// changes and no window opens. Identical repeats are not announced again, and the in-memory history keeps the last 20.
+// Qt events are counted; no screen reader is involved (MG-540).
+#include <QAccessible>
+#include <QApplication>
+#include <QLabel>
+#include <QLineEdit>
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "accessible_alerts.h"
+#include "composer_session.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+struct Event {
+    QAccessible::Event type;
+    QString text;
+    bool assertive = false;
+};
+std::vector<Event>* g_events = nullptr;
+void record(QAccessibleEvent* e) {
+    if (!g_events) return;
+    Event ev{e->type(), {}, false};
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    if (e->type() == QAccessible::Announcement) {
+        auto* a = static_cast<QAccessibleAnnouncementEvent*>(e);
+        ev.text = a->message();
+        ev.assertive = a->politeness() == QAccessible::AnnouncementPoliteness::Assertive;
+    }
+#endif
+    g_events->push_back(ev);
+}
+int announcements(const std::vector<Event>& ev) {
+    return int(std::count_if(ev.begin(), ev.end(), [](const Event& e) { return e.type == QAccessible::Announcement; }));
+}
+
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.manifestDir = QString(MG_FIXTURE_DIR) + "/../../models/manifests";
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.midiInputPortFactory = [] { return std::unique_ptr<qt::MidiInputPort>(new qt::MockMidiInputPort()); };
+    o.midiOutputPortFactory = [] { return std::unique_ptr<qt::MidiOutputPort>(new qt::MockMidiOutputPort()); };
+    return o;
+}
+Composition seed() {
+    Composition c;
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Keys";
+    t.notes.push_back({c.allocateId(), 0, 480, 60, 90});
+    c.tracks.push_back(t);
+    return c;
+}
+}  // namespace
+
+class TestAccessibleAlerts : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase() {
+        QAccessible::setActive(true);
+        QAccessible::installUpdateHandler(record);
+    }
+    void cleanupTestCase() {
+        QAccessible::installUpdateHandler(nullptr);
+        g_events = nullptr;
+    }
+    void classifierAndHistory();
+    void saveFailureIsAnnouncedWithoutFocus();
+    void providerRefusalAndApprovals();
+};
+
+void TestAccessibleAlerts::classifierAndHistory() {
+    static_assert(kAlertHistory == 20, "documented history size");
+    QCOMPARE(composerAlertLevel(QStringLiteral("Failed: provider timed out")), std::optional<AlertLevel>(AlertLevel::Assertive));
+    QCOMPARE(composerAlertLevel(QStringLiteral("Cannot start: there is no MGL plan.")), std::optional<AlertLevel>(AlertLevel::Assertive));
+    QCOMPARE(composerAlertLevel(QStringLiteral("Offline: provider unavailable (no key).")), std::optional<AlertLevel>(AlertLevel::Assertive));
+    QCOMPARE(composerAlertLevel(QStringLiteral("Offline: network use was not allowed; nothing is sent.")), std::optional<AlertLevel>(AlertLevel::Assertive));
+    QVERIFY(!composerAlertLevel(QStringLiteral("Running (offline)...")).has_value());
+    QVERIFY(!composerAlertLevel(QStringLiteral("Offline by default. Start a session from a brief.")).has_value());
+
+    QStatusBar bar;
+    QStringList shown;
+    AlertCenter c(&bar, [&](const QString& t) { shown << t; });
+    std::vector<Event> ev;
+    g_events = &ev;
+    c.post(AlertKind::Provider, AlertLevel::Assertive, QStringLiteral("Failed: x"));
+    c.post(AlertKind::Provider, AlertLevel::Assertive, QStringLiteral("Failed: x"));  // identical repeat: dropped
+    QCOMPARE(announcements(ev), 1);
+    QCOMPARE(shown, QStringList{QStringLiteral("Failed: x")});
+    for (int i = 0; i < 30; ++i) c.post(AlertKind::Approval, AlertLevel::Polite, QStringLiteral("n %1").arg(i));
+    g_events = nullptr;
+    QCOMPARE(int(c.history().size()), 20);
+    QCOMPARE(c.history().back().text, QStringLiteral("n 29"));
+}
+
+void TestAccessibleAlerts::saveFailureIsAnnouncedWithoutFocus() {
+    QTemporaryDir dir;
+    auto o = opts(dir);
+    o.workspaceDir = dir.filePath("alerts.mgworkspace");
+    MainWindow w(o);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    QVERIFY(w.alertCenter());
+    QVERIFY(w.document()->apply("seed", [](Composition& c) { c = seed(); return okStatus(); }));
+    QVERIFY(w.document()->flushAutosave());
+    auto* field = new QLineEdit(&w);  // stands for whatever the person is working in
+    field->show();
+    field->setFocus();
+    QApplication::processEvents();
+    QWidget* focusBefore = QApplication::focusWidget();
+    int focusChanges = 0;
+    QObject guard;
+    connect(qApp, &QApplication::focusChanged, &guard, [&](QWidget*, QWidget*) { ++focusChanges; });
+
+    QVERIFY(w.document()->apply("edit", [](Composition& c) { c.tracks[0].notes[0].pitch = 62; return okStatus(); }));
+    auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&w.document()->workspaceService()->store());
+    QVERIFY(sql);
+    sql->setStatementHookForTest([](const ws::StatementInfo& s) -> std::optional<Error> {
+        if (s.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "simulated I/O error"};
+        return std::nullopt;
+    });
+    std::vector<Event> ev;
+    g_events = &ev;
+    QVERIFY(!w.document()->flushAutosave());
+    QCOMPARE(w.document()->saveBadge().state, ws::BadgeState::Failed);
+    QCOMPARE(announcements(ev), 1);
+    const auto it = std::find_if(ev.begin(), ev.end(), [](const Event& e) { return e.type == QAccessible::Announcement; });
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    QVERIFY(it->assertive);
+    QVERIFY(it->text.startsWith(QStringLiteral("Save failed: ")));
+    QVERIFY(it->text.endsWith(QStringLiteral("Choose Edit > Retry save to try again.")));
+#endif
+    QCOMPARE(w.statusBar()->currentMessage(), w.alertCenter()->history().back().text);  // visible status text
+    QVERIFY(w.statusBar()->currentMessage().startsWith(QStringLiteral("Save failed: ")));
+    // The badge refreshes again with the same failure: no second announcement.
+    emit w.document()->saveStateChanged();
+    QCOMPARE(announcements(ev), 1);
+    // Recovery is announced politely.
+    sql->setStatementHookForTest({});
+    QVERIFY(w.document()->retrySave());
+    QCOMPARE(announcements(ev), 2);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    QVERIFY(!ev.back().assertive || ev.back().type != QAccessible::Announcement);
+#endif
+    QVERIFY(w.alertCenter()->history().back().text.startsWith(QStringLiteral("Saved again (version ")));
+    g_events = nullptr;
+    QCOMPARE(focusChanges, 0);
+    QCOMPARE(QApplication::focusWidget(), focusBefore);
+    QCOMPARE(QApplication::activeModalWidget(), nullptr);
+}
+
+void TestAccessibleAlerts::providerRefusalAndApprovals() {
+    QTemporaryDir dir;
+    MainWindow w(opts(dir));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.document()->setComposition(seed(), QStringLiteral("test"));
+    ComposerSessionService* svc = w.composerSession()->service();
+    svc->setProviderSupplier([] { return ComposerSessionService::ProviderAccess{nullptr, {}, QStringLiteral("no approved endpoint")}; });
+    QWidget* focusBefore = QApplication::focusWidget();
+    std::vector<Event> ev;
+    g_events = &ev;
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;  // asks for a provider that is unavailable: runs offline and says why
+    p.durationSeconds = 16;
+    p.maxSteps = 6;
+    QVERIFY(svc->startFromBrief(p));
+    svc->waitForRun();
+    QApplication::processEvents();
+    const auto& h = w.alertCenter()->history();
+    const auto provider = std::find_if(h.begin(), h.end(), [](const Alert& a) { return a.kind == AlertKind::Provider; });
+    QVERIFY(provider != h.end());
+    QCOMPARE(provider->level, AlertLevel::Assertive);
+    QVERIFY(provider->text.startsWith(QStringLiteral("Offline: provider unavailable")));
+    // The offline run staged changes that need approval: one polite count alert.
+    const auto approval = std::find_if(h.begin(), h.end(), [](const Alert& a) { return a.kind == AlertKind::Approval; });
+    QVERIFY(approval != h.end());
+    QCOMPARE(approval->level, AlertLevel::Polite);
+    QVERIFY(approval->text.contains(QStringLiteral("wait for your approval")));
+    QVERIFY(announcements(ev) >= 2);
+    // Reject every approvable change: "No changes wait".
+    for (int guard = 0; guard < 50; ++guard) {
+        const auto rows = svc->proposalRows();
+        int idx = -1;
+        for (int i = 0; i < int(rows.size()); ++i)
+            if (rows[std::size_t(i)].approvable) { idx = i; break; }
+        if (idx < 0) break;
+        QVERIFY(svc->rejectRow(idx));
+        svc->waitForRun();
+        QApplication::processEvents();
+    }
+    g_events = nullptr;
+    QCOMPARE(w.alertCenter()->history().back().kind, AlertKind::Approval);
+    QCOMPARE(w.alertCenter()->history().back().text, QStringLiteral("No changes wait for your approval."));
+    QCOMPARE(QApplication::focusWidget(), focusBefore);
+    QCOMPARE(QApplication::activeModalWidget(), nullptr);
+}
+
+QTEST_MAIN(TestAccessibleAlerts)
+#include "test_accessible_alerts.moc"

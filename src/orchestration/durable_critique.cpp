@@ -1,0 +1,505 @@
+// Durable critique-revision loop (MG-374). Contract: specs/374-mg-374-critique-revision-loop/contracts/durable-critique.md.
+#include "midigenesis/orchestration/durable_critique.h"
+
+#include <algorithm>
+#include <cmath>
+#include <utility>
+
+#include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/localization.h"
+#include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/state.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/workbench_bridge.h"
+
+namespace mg::orch {
+
+namespace {
+
+bool validLoopId(const std::string& s) {
+    if (s.empty() || s.size() > 48) return false;
+    auto lowerOrDigit = [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); };
+    if (!lowerOrDigit(s[0])) return false;
+    return std::all_of(s.begin(), s.end(), [&](char c) { return lowerOrDigit(c) || c == '_' || c == '-'; });
+}
+
+std::string stopName(IterationStop s) { return iterationStopName(s); }
+
+Json citationToJson(const CritiqueCitation& c) {
+    Json j = Json::object();
+    j["tool"] = c.tool;
+    j["metric"] = c.metric;
+    j["kind"] = c.kind;
+    j["track"] = c.track;
+    j["bar"] = c.bar;
+    j["bars"] = c.bars;
+    j["value"] = c.value;
+    j["typical"] = c.typical;
+    j["deviation"] = c.deviation;
+    return j;
+}
+
+CritiqueCitation citationFromJson(const Json& j) {
+    CritiqueCitation c;
+    c.tool = j["tool"].asString();
+    c.metric = j["metric"].asString();
+    c.kind = j["kind"].asString();
+    c.track = j["track"].asString();
+    c.bar = static_cast<int>(j["bar"].asInt(1));
+    c.bars = static_cast<int>(j["bars"].asInt(1));
+    c.value = j["value"].asDouble();
+    c.typical = j["typical"].asDouble();
+    c.deviation = j["deviation"].asDouble();
+    return c;
+}
+
+Json optionalString(const std::optional<std::string>& s) { return s ? Json(*s) : Json(); }
+std::optional<std::string> optionalFrom(const Json& j) {
+    if (j.isString()) return j.asString();
+    return std::nullopt;
+}
+
+Result<CritiqueLoopState> readState(ws::WorkspaceService& service, const ws::TaskId& task, const std::string& loop) {
+    using R = Result<CritiqueLoopState>;
+    auto rd = service.store().read();
+    if (!rd.ok()) return rd.error();
+    auto events = rd.value()->eventsFor(task.str());
+    if (!events.ok()) return events.error();
+    CritiqueLoopState st;
+    for (const auto& e : events.value()) {
+        if (e.kind != kCritiqueRoundEvent && e.kind != kCritiqueStoppedEvent) continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok()) return R::fail("orch.critique.record", "a critique record is not valid JSON");
+        if (j.value()["loop"].asString() != loop) continue;
+        if (e.kind == kCritiqueRoundEvent) {
+            auto r = critiqueRoundFromJson(j.value());
+            if (!r.ok()) return r.error();
+            st.rounds.push_back(std::move(r).take());
+        } else {
+            auto s = critiqueStopFromJson(j.value());
+            if (!s.ok()) return s.error();
+            st.stop = std::move(s).take();
+        }
+    }
+    std::sort(st.rounds.begin(), st.rounds.end(), [](const auto& a, const auto& b) { return a.round < b.round; });
+    for (std::size_t i = 0; i < st.rounds.size(); ++i)
+        if (st.rounds[i].round != static_cast<int>(i) + 1) return R::fail("orch.critique.record", "critique rounds are not numbered 1..n");
+    return st;
+}
+
+Status appendRecord(ws::WorkspaceService& service, const ws::TaskId& task, const char* kind, const Json& payload,
+                    const std::optional<std::string>& patchBytes, std::string* patchHash) {
+    auto evt = ws::processIdGenerator().next<ws::IdKind::Event>();
+    if (!evt.ok()) return evt.error();
+    auto tx = service.store().write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    Json p = payload;
+    if (patchBytes) {
+        auto put = w.writeBlobs().put(ws::BlobKind::Patch, *patchBytes);
+        if (!put.ok()) return put.error();
+        *patchHash = put.value().ref.hash;
+        p["patch_hash"] = *patchHash;
+    }
+    if (auto s = w.appendEvent(ws::EventRecord{evt.value(), kind, task.str(), p.dump(), ws::utcNow()}); !s.ok()) return s;
+    return w.commit();
+}
+
+const CriticFinding* findFinding(const CriticReport& report, const std::string& id) {
+    for (const auto& f : report.findings)
+        if (f.id == id) return &f;
+    return nullptr;
+}
+
+CritiqueCitation citationOf(const CriticFinding& f) {
+    return CritiqueCitation{"critic", f.metric, f.kind, f.track, f.bar, f.bars, f.value, f.typical, f.deviation};
+}
+
+}  // namespace
+
+Json critiqueRoundToJson(const CritiqueRoundRecord& r) {
+    Json j = Json::object();
+    j["schema"] = kCritiqueRoundSchema;
+    j["loop"] = r.loop;
+    j["round"] = r.round;
+    j["seed"] = static_cast<std::int64_t>(r.seed);
+    j["base_token"] = r.baseToken;
+    j["kept"] = r.kept;
+    j["reason"] = r.reason;
+    j["finding_id"] = r.findingId;
+    j["citation"] = citationToJson(r.citation);
+    j["load_before"] = r.loadBefore;
+    j["load_after"] = r.loadAfter;
+    j["findings_before"] = static_cast<std::int64_t>(r.findingsBefore);
+    j["findings_after"] = static_cast<std::int64_t>(r.findingsAfter);
+    j["deviation_before"] = r.deviationBefore;
+    j["deviation_after"] = r.deviationAfter;
+    Json od = Json::object();
+    for (const auto& [k, v] : r.objectiveDelta) od[k] = v;
+    j["objective_delta"] = od;
+    j["notes_added"] = r.notesAdded;
+    j["notes_removed"] = r.notesRemoved;
+    j["notes_modified"] = r.notesModified;
+    j["patch_hash"] = r.patchHash;
+    j["revision_after"] = r.revisionAfter;
+    j["candidate_branch"] = optionalString(r.candidateBranch);
+    j["candidate_revision"] = optionalString(r.candidateRevision);
+    j["candidate_hash"] = optionalString(r.candidateHash);
+    j["basis"] = kMeasurementBasis;
+    j["aesthetic_judgement"] = false;
+    return j;
+}
+
+Result<CritiqueRoundRecord> critiqueRoundFromJson(const Json& j) {
+    if (!j.isObject() || j["schema"].asString() != kCritiqueRoundSchema || j["aesthetic_judgement"].asBool(true))
+        return Result<CritiqueRoundRecord>::fail("orch.critique.record", "not an mg.critique.round/1 record");
+    CritiqueRoundRecord r;
+    r.loop = j["loop"].asString();
+    r.round = static_cast<int>(j["round"].asInt());
+    r.seed = static_cast<std::uint64_t>(j["seed"].asInt());
+    r.baseToken = j["base_token"].asString();
+    r.kept = j["kept"].asBool();
+    r.reason = j["reason"].asString();
+    r.findingId = j["finding_id"].asString();
+    r.citation = citationFromJson(j["citation"]);
+    r.loadBefore = j["load_before"].asDouble();
+    r.loadAfter = j["load_after"].asDouble();
+    r.findingsBefore = static_cast<std::size_t>(j["findings_before"].asInt());
+    r.findingsAfter = static_cast<std::size_t>(j["findings_after"].asInt());
+    r.deviationBefore = j["deviation_before"].asDouble();
+    r.deviationAfter = j["deviation_after"].asDouble();
+    if (j["objective_delta"].isObject())
+        for (const auto& [k, v] : j["objective_delta"].asObject()) r.objectiveDelta[k] = v.asDouble();
+    r.notesAdded = static_cast<int>(j["notes_added"].asInt());
+    r.notesRemoved = static_cast<int>(j["notes_removed"].asInt());
+    r.notesModified = static_cast<int>(j["notes_modified"].asInt());
+    r.patchHash = j["patch_hash"].asString();
+    r.revisionAfter = j["revision_after"].asString();
+    r.candidateBranch = optionalFrom(j["candidate_branch"]);
+    r.candidateRevision = optionalFrom(j["candidate_revision"]);
+    r.candidateHash = optionalFrom(j["candidate_hash"]);
+    return r;
+}
+
+Json critiqueStopToJson(const CritiqueStopRecord& s) {
+    Json j = Json::object();
+    j["schema"] = kCritiqueStoppedSchema;
+    j["loop"] = s.loop;
+    j["stop"] = s.stop;
+    j["detail"] = s.detail;
+    j["rounds"] = s.rounds;
+    j["kept"] = s.kept;
+    j["final_load"] = s.finalLoad;
+    j["final_findings"] = static_cast<std::int64_t>(s.finalFindings);
+    j["base_token"] = s.baseToken;
+    j["basis"] = kMeasurementBasis;
+    j["aesthetic_judgement"] = false;
+    return j;
+}
+
+Result<CritiqueStopRecord> critiqueStopFromJson(const Json& j) {
+    if (!j.isObject() || j["schema"].asString() != kCritiqueStoppedSchema || j["aesthetic_judgement"].asBool(true))
+        return Result<CritiqueStopRecord>::fail("orch.critique.record", "not an mg.critique.stopped/1 record");
+    CritiqueStopRecord s;
+    s.loop = j["loop"].asString();
+    s.stop = j["stop"].asString();
+    s.detail = j["detail"].asString();
+    s.rounds = static_cast<int>(j["rounds"].asInt());
+    s.kept = static_cast<int>(j["kept"].asInt());
+    s.finalLoad = j["final_load"].asDouble();
+    s.finalFindings = static_cast<std::size_t>(j["final_findings"].asInt());
+    s.baseToken = j["base_token"].asString();
+    return s;
+}
+
+DurableCritiqueLoop::DurableCritiqueLoop(ws::WorkspaceService& service) : service_(&service) {}
+
+Result<CritiqueLoopState> DurableCritiqueLoop::state(const ws::TaskId& task, const std::string& loop) { return readState(*service_, task, loop); }
+
+Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& config, int maxNewRounds, const std::atomic<bool>* cancel) {
+    using R = Result<CritiqueLoopState>;
+    if (!validLoopId(config.loop)) return R::fail("orch.critique.loop", "loop id must be [a-z0-9][a-z0-9_-]{0,47}");
+    if (auto bad = validateIterationOptions(config.options)) return R::fail("orch.critique.options", *bad);
+    if (config.options.provider) return R::fail("orch.critique.options", "the durable loop runs offline; provider commentary is not part of it");
+    if (service_->store().readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto st = readState(*service_, config.task, config.loop);
+    if (!st.ok()) return st.error();
+    const std::string baseToken = config.base.token.str();
+    for (const auto& r : st.value().rounds)
+        if (r.baseToken != baseToken) return R::fail("orch.critique.base", "loop " + config.loop + " was recorded on another base version");
+    if (st.value().stop) {
+        if (st.value().stop->baseToken != baseToken) return R::fail("orch.critique.base", "loop " + config.loop + " was recorded on another base version");
+        return st;
+    }
+    auto head = service_->snapshot(config.base.branch.name);
+    if (!head.ok()) return head.error();
+    if (head.value().token.str() != baseToken)
+        return R::fail("orch.critique.stale", "the base branch moved since the loop started; start a new loop on the current version");
+
+    const std::vector<IntentConstraint> constraints = config.base.envelope.constraints;
+    mgl::Project current;
+    current.plan = config.plan ? *config.plan : (config.base.envelope.plan ? *config.base.envelope.plan : mgl::Document{});
+    current.score = config.base.envelope.score;
+    // Event-sourced rebuild: replay the kept transactions on the base.
+    int stagnant = 0;
+    for (const auto& r : st.value().rounds) {
+        if (!r.kept) {
+            ++stagnant;
+            continue;
+        }
+        stagnant = 0;
+        auto rd = service_->store().read();
+        if (!rd.ok()) return rd.error();
+        auto bytes = rd.value()->blobs().get(r.patchHash, ws::BlobKind::Patch);
+        if (!bytes.ok()) return bytes.error();
+        auto loaded = mgl::loadTransactionJson(bytes.value());
+        if (!loaded.ok()) return R::fail("orch.critique.replay", "round " + std::to_string(r.round) + " patch does not load");
+        auto tx = *loaded.transaction;
+        tx.baseRevision = mgl::revisionOf(current);
+        if (!mgl::applyTransaction(current, tx).ok || mgl::revisionOf(current) != r.revisionAfter)
+            return R::fail("orch.critique.replay", "round " + std::to_string(r.round) + " does not reproduce its recorded version");
+    }
+
+    auto measureNow = [&](const mgl::Project& p) {
+        CriticInput in;
+        in.score = p.score;
+        in.constraints = constraints;
+        return critique(in, config.options.critic);
+    };
+    auto writeStop = [&](const std::string& stop, const std::string& detail, int rounds, int kept) -> Status {
+        const CriticReport rep = measureNow(current);
+        CritiqueStopRecord s{config.loop, stop, detail, rounds, kept, findingLoad(rep), rep.findings.size(), baseToken};
+        return appendRecord(*service_, config.task, kCritiqueStoppedEvent, critiqueStopToJson(s), std::nullopt, nullptr);
+    };
+    int round = static_cast<int>(st.value().rounds.size());
+    int kept = static_cast<int>(std::count_if(st.value().rounds.begin(), st.value().rounds.end(), [](const auto& r) { return r.kept; }));
+    for (int n = 0; n < maxNewRounds; ++n) {
+        const int r = round + 1;
+        if (r > config.options.maxRounds) {
+            if (auto s = writeStop(stopName(IterationStop::MaxRounds), std::to_string(config.options.maxRounds) + " round(s) run", round, kept); !s.ok())
+                return s.error();
+            break;
+        }
+        IterationOptions step = config.options;
+        step.maxRounds = 1;
+        step.patience = 1;
+        step.seed = config.options.seed + static_cast<std::uint64_t>(r);
+        const Snapshot snap = buildSnapshot(current, constraints, config.base.revision.sequence, 0);
+        const IterationResult res = iterateCritique(snap, step, cancel);
+        if (!res.ok()) return R::fail("orch.critique.options", res.error);
+        if (res.rounds.empty()) {
+            if (auto s = writeStop(stopName(res.stop), res.stopDetail, round, kept); !s.ok()) return s.error();
+            break;
+        }
+        const IterationRound& ir = res.rounds.front();
+        CritiqueRoundRecord rec;
+        rec.loop = config.loop;
+        rec.round = r;
+        rec.seed = step.seed;
+        rec.baseToken = baseToken;
+        rec.kept = ir.accepted;
+        rec.reason = ir.reason;
+        rec.findingId = ir.findingId;
+        const CriticReport before = measureNow(current);
+        if (const CriticFinding* f = findFinding(before, ir.findingId)) rec.citation = citationOf(*f);
+        rec.loadBefore = ir.before.load;
+        rec.loadAfter = ir.after.load;
+        rec.findingsBefore = ir.before.findings;
+        rec.findingsAfter = ir.after.findings;
+        rec.deviationBefore = ir.deviationBefore;
+        rec.deviationAfter = ir.deviationAfter;
+        for (const auto& [k, v] : ir.objectiveAfter) {
+            auto it = ir.objectiveBefore.find(k);
+            rec.objectiveDelta[k] = v - (it == ir.objectiveBefore.end() ? 0.0 : it->second);
+        }
+        rec.notesAdded = ir.notesAdded;
+        rec.notesRemoved = ir.notesRemoved;
+        rec.notesModified = ir.notesModified;
+        if (ir.accepted) {
+            mgl::Project next = current;
+            auto tx = ir.transaction;
+            tx.baseRevision = mgl::revisionOf(next);
+            if (!mgl::applyTransaction(next, tx).ok || mgl::revisionOf(next) != ir.after.revision)
+                return R::fail("orch.critique.replay", "round " + std::to_string(r) + " does not reproduce its measured version");
+            // The kept version as a candidate on its own draft branch, found again when already stored (no duplicate).
+            auto env = ws::envelopeWithScore(config.base.envelope, next.score, "critique round " + std::to_string(r));
+            if (!env.ok()) return env.error();
+            const std::string hash = ws::envelopeHash(env.value());
+            const std::string stem = "critique/" + config.loop + "/r" + std::to_string(r);
+            const std::string expectedName = stem + "-" + std::to_string(config.base.revision.sequence);
+            auto existing = service_->snapshot(expectedName);
+            if (existing.ok() && existing.value().revision.envelopeHash == hash) {
+                rec.candidateBranch = expectedName;
+                rec.candidateRevision = existing.value().revision.id.str();
+                rec.candidateHash = hash;
+            } else {
+                auto saved = ws::saveCandidate(*service_, config.base, stem, env.value(), "revision_specialist",
+                                               "critique round " + std::to_string(r) + " (measured symbolic delta, not a quality judgement)");
+                if (!saved.ok()) return saved.error();
+                rec.candidateBranch = saved.value().branch;
+                rec.candidateRevision = saved.value().revision.str();
+                rec.candidateHash = saved.value().hash;
+            }
+            current = std::move(next);
+            ++kept;
+            stagnant = 0;
+        } else {
+            ++stagnant;
+        }
+        rec.revisionAfter = mgl::revisionOf(current);
+        const std::string patchBytes = mgl::transactionToJson(ir.transaction).dump();
+        if (auto s = appendRecord(*service_, config.task, kCritiqueRoundEvent, critiqueRoundToJson(rec), patchBytes, &rec.patchHash); !s.ok())
+            return s.error();
+        round = r;
+        if (stagnant >= config.options.patience) {
+            if (auto s = writeStop(stopName(IterationStop::Stagnation), std::to_string(stagnant) + " consecutive rejected round(s)", round, kept);
+                !s.ok())
+                return s.error();
+            break;
+        }
+    }
+    return readState(*service_, config.task, config.loop);
+}
+
+// ---------------- citations ----------------
+
+Status verifyFindingCitation(const Composition& score, const CritiqueCitation& c, const std::vector<IntentConstraint>& constraints,
+                             const CriticOptions& options) {
+    CriticInput in;
+    in.score = score;
+    in.constraints = constraints;
+    const CriticReport rep = critique(in, options);
+    for (const auto& f : rep.findings) {
+        if (f.metric != c.metric || f.kind != c.kind || f.track != c.track || f.bar != c.bar || f.bars != c.bars) continue;
+        if (f.value != c.value) return Status::fail("orch.critique.citation", "value " + std::to_string(c.value) + " is not the measured value");
+        if (f.typical != c.typical) return Status::fail("orch.critique.citation", "typical value does not match the measurement");
+        if (f.deviation != c.deviation) return Status::fail("orch.critique.citation", "deviation does not match the measurement");
+        return okStatus();
+    }
+    return Status::fail("orch.critique.citation", "no measured finding for metric " + c.metric + " at bar " + std::to_string(c.bar));
+}
+
+Status verifyToolCitation(const Composition& score, const CritiqueCitation& c) {
+    auto loc = analysis::localizeMetric(score, c.metric);
+    if (!loc.ok()) return Status::fail("orch.critique.citation", "metric " + c.metric + " cannot be localized");
+    for (const auto& s : loc.value().slices) {
+        if (analysis::sliceKindName(s.kind) != c.kind || s.startBar != c.bar || s.endBar - s.startBar != c.bars) continue;
+        if (c.kind == "track" && s.label != c.track) continue;
+        if (s.unknown) return Status::fail("orch.critique.citation", "the cited slice is unknown");
+        if (s.value != c.value) return Status::fail("orch.critique.citation", "value does not match the localized measurement");
+        if (s.deviation != c.deviation) return Status::fail("orch.critique.citation", "deviation does not match the localized measurement");
+        return okStatus();
+    }
+    return Status::fail("orch.critique.citation", "no slice of kind " + c.kind + " at bar " + std::to_string(c.bar));
+}
+
+// ---------------- evaluation tools ----------------
+
+namespace {
+
+Json stringParamSchema(const char* name, const char* description) {
+    auto p = Json::parse(std::string(R"({"type":"object","properties":{")") + name + R"(":{"type":"string","description":")" + description +
+                         R"("}},"required":[")" + name + R"("],"additionalProperties":false})");
+    return p.ok() ? p.value() : Json::object();
+}
+
+Json basisFields(Json j) {
+    j["aesthetic_judgement"] = false;
+    j["basis"] = kMeasurementBasis;
+    return j;
+}
+
+ai::ToolOutcome okJson(const Json& j) { return ai::ToolOutcome{true, j.dump()}; }
+ai::ToolOutcome refuse(const std::string& message) { return ai::ToolOutcome{false, message}; }
+
+const analysis::MetricValue* findValue(const std::vector<analysis::MetricValue>& v, const std::string& id) {
+    for (const auto& x : v)
+        if (x.id == id) return &x;
+    return nullptr;
+}
+
+}  // namespace
+
+std::vector<ai::ClientTool> critiqueClientTools(const CritiqueToolContext& context) {
+    std::vector<ai::ClientTool> tools;
+    tools.push_back(ai::ClientTool{
+        {"evaluate_metrics", "Measure the symbolic metrics of one family on the current version (read only).",
+         stringParamSchema("family", "metric family, e.g. pitch"), true},
+        [context](const Json& in) {
+            if (!context.current) return refuse("no current version");
+            const std::string family = in["family"].asString();
+            Json items = Json::array();
+            for (const auto& v : analysis::computeSymbolicMetrics(*context.current)) {
+                const auto* spec = analysis::findMetricSpec(v.id);
+                if (!spec || spec->family != family) continue;
+                Json e = Json::object();
+                e["id"] = v.id;
+                if (!v.unknown && std::isfinite(v.value)) e["value"] = v.value;
+                e["unknown"] = v.unknown;
+                e["confidence"] = std::isfinite(v.confidence) ? v.confidence : 0.0;
+                items.push(e);
+            }
+            Json j = Json::object();
+            j["family"] = family;
+            j["metrics"] = items;
+            return okJson(basisFields(j));
+        }});
+    tools.push_back(ai::ClientTool{
+        {"evaluate_diagnose", "Localize one symbolic metric to bars, tracks and phrases of the current version (read only).",
+         stringParamSchema("metric", "registered symbolic metric id"), true},
+        [context](const Json& in) {
+            if (!context.current) return refuse("no current version");
+            auto loc = analysis::localizeMetric(*context.current, in["metric"].asString());
+            if (!loc.ok()) return refuse(loc.error().code);
+            // The known slices with the largest |deviation| (at most 10), each marked when MG-272 flags it.
+            const auto& slices = loc.value().slices;
+            std::vector<std::size_t> order;
+            for (std::size_t i = 0; i < slices.size(); ++i)
+                if (!slices[i].unknown) order.push_back(i);
+            std::stable_sort(order.begin(), order.end(),
+                             [&](std::size_t a, std::size_t b) { return std::abs(slices[a].deviation) > std::abs(slices[b].deviation); });
+            Json out = Json::array();
+            for (std::size_t k = 0; k < order.size() && k < 10; ++k) {
+                const auto& sl = slices[order[k]];
+                bool isFlagged = false;
+                for (const auto& f : loc.value().flagged) isFlagged = isFlagged || f.slice == order[k];
+                Json e = Json::object();
+                e["kind"] = analysis::sliceKindName(sl.kind);
+                e["label"] = sl.label;
+                e["start_bar"] = sl.startBar;
+                e["bars"] = sl.endBar - sl.startBar;
+                e["value"] = sl.value;
+                e["deviation"] = sl.deviation;
+                e["flagged"] = isFlagged;
+                out.push(e);
+            }
+            Json j = Json::object();
+            j["metric"] = loc.value().metricId;
+            j["slices"] = out;
+            return okJson(basisFields(j));
+        }});
+    tools.push_back(ai::ClientTool{
+        {"evaluate_compare", "Compare one symbolic metric between the previous and the current version (read only).",
+         stringParamSchema("metric", "registered symbolic metric id"), true},
+        [context](const Json& in) {
+            if (!context.current || !context.previous) return refuse("no previous version to compare with");
+            const std::string id = in["metric"].asString();
+            const auto a = analysis::computeSymbolicMetrics(*context.previous);
+            const auto b = analysis::computeSymbolicMetrics(*context.current);
+            const auto* va = findValue(a, id);
+            const auto* vb = findValue(b, id);
+            if (!va || !vb) return refuse("unknown metric " + id);
+            Json j = Json::object();
+            j["metric"] = id;
+            if (!va->unknown) j["previous"] = va->value;
+            if (!vb->unknown) j["current"] = vb->value;
+            if (!va->unknown && !vb->unknown) j["delta"] = vb->value - va->value;
+            return okJson(basisFields(j));
+        }});
+    return tools;
+}
+
+}  // namespace mg::orch
