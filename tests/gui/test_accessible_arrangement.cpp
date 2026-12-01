@@ -213,6 +213,20 @@ private slots:
         key(e.b.get(), Qt::Key_Right, Qt::ControlModifier);
         QCOMPARE(e.selB.activeTrack(), StableId(0));
         QVERIFY(!e.selB.range().has_value());
+        // A song whose timeline cannot be built (two tracks share an id): every new key is a safe no-op.
+        Composition broken = fixture();
+        broken.tracks[1].id = broken.tracks[0].id;
+        Pair b(broken);
+        QVERIFY(b.b->timeline() == nullptr);
+        for (auto k : {Qt::Key_Return, Qt::Key_Space})
+            key(b.b.get(), k);
+        for (auto m : {Qt::ControlModifier, Qt::ShiftModifier}) {
+            key(b.b.get(), Qt::Key_Right, m);
+            key(b.b.get(), Qt::Key_Down, m);
+        }
+        key(b.b.get(), Qt::Key_L, Qt::ControlModifier);
+        QVERIFY(!b.selB.range().has_value());
+        QVERIFY(b.b->statusText().startsWith("Timeline unavailable"));
     }
 
     void statusNamesCellAndStoredWork() {
@@ -271,7 +285,7 @@ private slots:
         QCOMPARE(grid->currentRow(), 1);
         QCOMPARE(panel.detailLines(), clickedLines);
         QVERIFY(!clicked.isEmpty());
-        QCOMPARE(grid->accessibleDescription(), QString::fromStdString(panel.arrangementListing()));
+        QCOMPARE(grid->accessibleDescription(), panel.arrangementListing());
     }
 
     void referenceEqualsParityTable() {
