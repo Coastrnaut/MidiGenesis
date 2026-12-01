@@ -10926,6 +10926,258 @@
       "informs": [
         "MG-375"
       ]
+    },
+    {
+      "id": "S750",
+      "category": "api-spec",
+      "title": "PROCESS_MEMORY_COUNTERS_EX structure (psapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2024-02-22)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-542 research); the Members section was read.",
+      "claim": "PeakWorkingSetSize is the peak working set in bytes; PagefileUsage and PrivateUsage are the commit charge (private memory committed for the process) and PeakPagefileUsage is the peak commit charge over the lifetime of the process.",
+      "locator": "Members: PeakWorkingSetSize, PagefileUsage, PeakPagefileUsage, PrivateUsage",
+      "method": "Platform API reference.",
+      "limitations": "Lifetime peaks cannot be reset per phase inside one process; working set depends on memory pressure from other processes; commit charge excludes shared/mapped memory such as DLL images.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Running each journey in its own short-lived process makes the lifetime peaks attributable to that journey, giving a comparable per-journey memory baseline.",
+      "alternatives": "In-process deltas (peaks not resettable); heap instrumentation (misses Qt and driver allocations); ETW traces (heavier, not needed for a baseline).",
+      "test": "perf.studio_baseline_smoke (positive peaks per journey); perf.studio_baseline_record (recorded reports)",
+      "decision": "MG-542: studio_baseline reports PeakWorkingSetSize and PeakPagefileUsage (peak private bytes) of one child process per journey.",
+      "informs": [
+        "MG-542"
+      ]
+    },
+    {
+      "id": "S751",
+      "category": "api-spec",
+      "title": "GetSystemTimes function (processthreadsapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025-08-15)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-542 research); parameters and remarks were read.",
+      "claim": "GetSystemTimes returns idle, kernel and user time in 100-ns ticks summed over all processors (of the caller's processor group above 64 processors); the kernel time includes the idle time.",
+      "locator": "Parameters lpIdleTime, lpKernelTime, lpUserTime; Remarks",
+      "method": "Platform API reference.",
+      "limitations": "System-wide busy fraction only (not which process); a 1 s sample before and after a run does not capture load changes during it; on machines with more than 64 processors only one processor group is summed.",
+      "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+      "design_hypothesis": "Recording the busy fraction 1 - idle/(kernel + user) before and after a run makes runs on a loaded host (concurrent builds) identifiable, so their timings are not mistaken for idle-host results.",
+      "alternatives": "PDH processor counters (more setup, same information); no load record (hides noise).",
+      "test": "perf.studio_baseline_checker (loaded_host must agree with the samples, threshold 0.5); recorded reports",
+      "decision": "MG-542: every baseline report carries load_before, load_after and loaded_host (> 0.5).",
+      "informs": [
+        "MG-542"
+      ]
+    },
+    {
+      "id": "S752",
+      "category": "format-spec",
+      "title": "Standard MIDI File (SMF) Format Description (fdd000119)",
+      "authors": "Library of Congress, Sustainability of Digital Formats",
+      "year": "living document (page updated 2025-06-10; description updated 2024-03-01)",
+      "venue": "Library of Congress, Digital Formats",
+      "doi": "none",
+      "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-543 research); identification, description and relationship sections read.",
+      "claim": "The Standard MIDI File is a wrapper format for MIDI sequence data: a header chunk identifies the track chunks that follow, and meta-events carry items such as track names and copyright notices; rendering and fidelity are those of the wrapped MIDI sequence data.",
+      "locator": "Identification and description; Relationship to other formats (MIDI_SD)",
+      "method": "Format description maintained by a national library (secondary to the MIDI Association specification RP-001, which is members-only).",
+      "limitations": "Status marked partial; it does not reproduce the chunk byte layout; the normative specification is the MIDI Association RP-001 document, not read here.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Writing stress cases as Standard MIDI Files makes them usable in other tools, and re-importing the bytes through the project's own reader proves that the note counts survive the interchange format.",
+      "alternatives": "Ship only the in-memory generator (not usable outside tests); MusicXML (much larger for 1M notes); project JSON (not readable by other tools).",
+      "test": "core.stress_fixtures (SMF export and re-import of notes100k, and notes1m in optimized builds: per-track counts); perf.stress_fixture_tool_write",
+      "decision": "MG-543: stress_fixture_tool writes any stress case as an SMF to a new path; the check re-imports SMF bytes and compares per-track counts.",
+      "informs": [
+        "MG-543"
+      ]
+    },
+    {
+      "id": "S753",
+      "category": "algorithmic",
+      "title": "PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation",
+      "authors": "Melissa E. O'Neill",
+      "year": "2014",
+      "venue": "Harvey Mudd College technical report HMC-CS-2014-0905",
+      "doi": "none",
+      "url": "https://www.pcg-random.org/paper.html",
+      "access_date": "2026-12-01",
+      "verification_level": "publisher page",
+      "verified_via": "One read-only fetch of the author's paper page on 2026-12-01 (MG-543 research); title, report number, abstract-level description and errata note read; full text not read.",
+      "claim": "PCG builds on a linear congruential generator, a base generator with weak statistical properties but other desirable ones (speed, small state), and improves output quality by permuting the LCG output.",
+      "locator": "Paper page: description and errata note",
+      "method": "Technical report proposing a generator family with empirical statistical testing.",
+      "limitations": "Statistical quality matters for simulation, not for test fixtures whose content is pinned by a fingerprint; full text not read here.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Stress fixtures need reproducibility and coverage of ranges, not statistical quality, so the MG-430 LCG (high bits) can stay; its exact output is pinned per case by a fingerprint, and keeping it preserves the content earlier evidence used.",
+      "alternatives": "PCG or mt19937 (better statistics, would change existing fixture content); stored fixture files.",
+      "test": "core.stress_fixtures (recorded fingerprints; same seed same content; different seed different content)",
+      "decision": "MG-543: the catalogue wraps the unchanged MG-430 generator; fingerprints are recorded per case.",
+      "informs": [
+        "MG-543"
+      ]
+    },
+    {
+      "id": "S754",
+      "category": "hci",
+      "title": "Measure performance with the RAIL model",
+      "authors": "Google, web.dev",
+      "year": "living document (no date shown on the page)",
+      "venue": "web.dev articles",
+      "doi": "none",
+      "url": "https://web.dev/articles/rail",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-544 research); response and animation sections read.",
+      "claim": "At 60 frames per second a frame has at most about 16 ms; the page advises keeping application work to about 10 ms per frame because the browser needs the remainder to render, and completing input-driven transitions within 100 ms so they feel immediate (handling input within 50 ms).",
+      "locator": "Animation (frame budget) and Response sections",
+      "method": "Practitioner performance model for web applications; the page itself recommends the newer Core Web Vitals.",
+      "limitations": "Written for browsers, not native Qt applications; the 10 ms split assumes a browser rendering pipeline; superseded for web metrics by Core Web Vitals.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "The 16.7 ms AutoCreator target must be read as total frame time; a work-only measurement at 16.7 ms leaves no margin for presentation, so the report names presentation as excluded and does not equate a met work target with smooth display.",
+      "alternatives": "Measure presented frames with a display pipeline probe (not available in a remote session); adopt a 10 ms work target (not the owner's stated target).",
+      "test": "perf.frame_budget_checker (labels from median p95 vs 16.7 / 33 ms); recorded report",
+      "decision": "MG-544: frame_budget_bench reports work-only visible-frame time against 16.7 ms and 33 ms and states that presentation is excluded.",
+      "informs": [
+        "MG-544",
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S755",
+      "category": "api-spec",
+      "title": "Acquiring high-resolution time stamps",
+      "authors": "Microsoft",
+      "year": "living document (page updated 2025-12-13)",
+      "venue": "Microsoft Learn, Win32 system information",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-544 research); guidance, FAQ and resolution sections read.",
+      "claim": "QueryPerformanceCounter is the recommended source for measuring short intervals on one system, with resolution of a microsecond or better on TSC-based systems; it is monotonic, unaffected by system time changes, and readings from one thread need no plus or minus one tick ordering allowance; GetTickCount64 has only 10-16 ms resolution.",
+      "locator": "Guidance for acquiring time stamps; General FAQ; Resolution, Precision, Accuracy, and Stability",
+      "method": "Platform documentation.",
+      "limitations": "Says nothing about scheduler preemption or load, which dominate frame-time variance on a shared host.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Timing frames with std::chrono::steady_clock (QPC on MSVC) on the UI thread gives sub-microsecond resolution, far below millisecond frame times; variance therefore comes from the workload and host load, which are reported.",
+      "alternatives": "GetTickCount64 (10-16 ms resolution, unusable for 16.7 ms targets); RDTSC directly (discouraged by the page).",
+      "test": "perf.frame_budget_smoke; recorded report",
+      "decision": "MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.",
+      "informs": [
+        "MG-544",
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S756",
+      "category": "hci",
+      "title": "Response Times: The 3 Important Limits",
+      "authors": "Jakob Nielsen (Nielsen Norman Group)",
+      "year": "1993 (excerpt from Usability Engineering; page updated 2014)",
+      "venue": "Nielsen Norman Group articles",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/response-times-3-important-limits/",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-545 research); the three limits and their explanation were read.",
+      "claim": "About 0.1 s is the limit for a response to feel instantaneous, as if the user manipulates the object directly; about 1 s keeps the user's flow of thought uninterrupted though the delay is noticed; about 10 s is the limit for keeping attention, beyond which progress feedback is needed.",
+      "locator": "The three response-time limits (0.1 s, 1 s, 10 s)",
+      "method": "Expert synthesis from earlier human-factors literature (Miller 1968; Card et al. 1991), not a new experiment.",
+      "limitations": "Rules of thumb, not measured thresholds for music editing; direct-manipulation perception of drag feedback may need tighter bounds; says nothing about how latency is measured.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Click selection, drag preview and visible commit on the roll should complete within 100 ms of the input arriving so they feel like direct manipulation; durable storage may lag behind visible feedback as long as its state is shown.",
+      "alternatives": "50 ms input handling (S754's stricter split); 1 s for commit (too loose for direct manipulation).",
+      "test": "perf.interaction_latency_checker (meets_100 only on click_select, drag_preview, commit); recorded report",
+      "decision": "MG-545: input feedback rows are labelled against 100 ms; durable flush and the core hit test are reported without that label.",
+      "informs": [
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S757",
+      "category": "api-spec",
+      "title": "QCoreApplication Class (Qt 6): sendEvent and postEvent",
+      "authors": "The Qt Company",
+      "year": "living document (Qt 6)",
+      "venue": "Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qcoreapplication.html#sendEvent",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-545 research); sendEvent and postEvent descriptions read.",
+      "claim": "sendEvent delivers an event synchronously through notify() to the receiver and returns the handler's result when it has run, without deleting the event; postEvent queues a heap event for later delivery by the event loop.",
+      "locator": "QCoreApplication::sendEvent; QCoreApplication::postEvent",
+      "method": "Framework API documentation.",
+      "limitations": "Synchronous delivery skips the operating system's input queue and any events queued ahead, so measured times exclude OS input latency and queue waits.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Delivering real mouse events with sendEvent and ending with a synchronous repaint measures exactly the application's own input-to-frame work through the same handler path user input takes.",
+      "alternatives": "OS-level input injection (SendInput: adds OS queueing, needs foreground focus, unreliable in a remote session); postEvent plus event loop (adds unrelated queued work).",
+      "test": "perf.interaction_latency_smoke; recorded report (effect checks)",
+      "decision": "MG-545: interaction_latency_bench delivers QMouseEvents with sendEvent and ends each sample with QWidget::repaint.",
+      "informs": [
+        "MG-545"
+      ]
+    },
+    {
+      "id": "S758",
+      "category": "api-spec",
+      "title": "EXPLAIN QUERY PLAN",
+      "authors": "SQLite project",
+      "year": "living document",
+      "venue": "sqlite.org documentation",
+      "doi": "none",
+      "url": "https://www.sqlite.org/eqp.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-546 research); table and index lookups, temporary sorting and the format caveat were read.",
+      "claim": "EXPLAIN QUERY PLAN reports one line per table access: SCAN visits all rows (possibly in index order), SEARCH visits a subset through an index or the rowid; USING INDEX / USING COVERING INDEX name the index; USE TEMP B-TREE FOR ORDER BY means the rows are sorted in a temporary b-tree, which an index can often avoid. The output format is for interactive analysis and has changed between versions.",
+      "locator": "Sections on table and index scans, temporary sorting B-trees; introductory caveat",
+      "method": "Engine documentation.",
+      "limitations": "Format not a stable interface (changed in 3.24.0 and 3.36.0); the check therefore records the SQLite version and tolerates wording; a plan shows access paths, not times.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "A statement whose plan searches an index (no full SCAN of a growing table, no temporary sort of it) keeps its cost bounded by the rows it returns as history grows; the plan is the engine's own evidence.",
+      "alternatives": "Time lookups at two sizes only (cannot tell an index from a fast scan at small sizes); read the schema by hand (misses the planner's actual choice).",
+      "test": "perf.workspace_scale_smoke and perf.workspace_scale_record (every profiled statement indexed); test_workspace_schema.py test_migration_0007_history_indexes",
+      "decision": "MG-546: workspace_scale_bench records EXPLAIN QUERY PLAN for the store's growing-table statements; scans and sorts found on schema 6 are fixed by migration 0007.",
+      "informs": [
+        "MG-546"
+      ]
+    },
+    {
+      "id": "S759",
+      "category": "api-spec",
+      "title": "The SQLite Query Optimizer Overview",
+      "authors": "SQLite project",
+      "year": "living document",
+      "venue": "sqlite.org documentation",
+      "doi": "none",
+      "url": "https://www.sqlite.org/optoverview.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-546 research); sections 2, 2.1, 10 and 10.1 were read.",
+      "claim": "Index columns are usable for WHERE terms as a left-most prefix constrained by equality (the right-most usable column may carry an inequality); the planner can satisfy ORDER BY from an index to avoid sorting and weighs that against other uses of indexes.",
+      "locator": "Section 2 (WHERE clause analysis), 2.1 (index term usage examples), 10 (ORDER BY optimizations), 10.1 (partial ORDER BY via index)",
+      "method": "Engine documentation.",
+      "limitations": "Describes the planner in general; whether a given statement uses a given index is confirmed only by its plan (S758).",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "design_hypothesis": "Indexing the equality column first and the ORDER BY column second (rowid is implied in every index) lets the planner both find and order the rows from the index, removing the scan and the temporary sort.",
+      "alternatives": "Rewrite the queries (changes store code paths in several places); cache results in memory (unbounded growth, stale reads).",
+      "test": "test_workspace_schema.py test_migration_0007_history_indexes (plans use the new indexes, no TEMP B-TREE)",
+      "decision": "MG-546: migration 0007 adds checkpoints(branch_id, created_at), events(kind), proposals(status) and decisions(created_at).",
+      "informs": [
+        "MG-546"
+      ]
     }
   ],
   "feature_map": {
@@ -13128,6 +13380,38 @@
     "MG-386": {
       "sources": [
         "S734"
+      ]
+    },
+    "MG-542": {
+      "sources": [
+        "S750",
+        "S751"
+      ]
+    },
+    "MG-543": {
+      "sources": [
+        "S752",
+        "S753"
+      ]
+    },
+    "MG-544": {
+      "sources": [
+        "S754",
+        "S755"
+      ]
+    },
+    "MG-545": {
+      "sources": [
+        "S754",
+        "S755",
+        "S756",
+        "S757"
+      ]
+    },
+    "MG-546": {
+      "sources": [
+        "S758",
+        "S759"
       ]
     }
   },
