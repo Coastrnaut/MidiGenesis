@@ -1,0 +1,131 @@
+// Composer session record (MG-330). See include/midigenesis/workspace/session_record.h.
+#include "midigenesis/workspace/session_record.h"
+
+#include <algorithm>
+#include <cstdint>
+
+namespace mg::ws {
+
+namespace {
+
+template <class T>
+Result<T> fail(const char* code, std::string m) {
+    return Result<T>::fail(code, std::move(m));
+}
+
+bool text(const Json& o, const char* key, std::string& out, std::size_t max = kMaxSessionText) {
+    if (!o.contains(key)) return true;
+    if (!o[key].isString()) return false;
+    out = o[key].asString();
+    return out.size() <= max;
+}
+
+bool integer(const Json& o, const char* key, std::int64_t lo, std::int64_t hi, std::int64_t& out) {
+    if (!o.contains(key)) return true;
+    if (!o[key].isInt()) return false;
+    out = o[key].asInt();
+    return out >= lo && out <= hi;
+}
+
+}  // namespace
+
+Json sessionRecordToJson(const SessionRecord& r) {
+    Json j = Json::object();
+    j["schema"] = Json(kSessionRecordSchema);
+    j["origin"] = Json(r.origin);
+    j["genre"] = Json(r.genre);
+    j["duration_seconds"] = Json(static_cast<std::int64_t>(r.durationSeconds));
+    j["seed"] = Json(static_cast<std::int64_t>(r.seed));
+    j["max_steps"] = Json(static_cast<std::int64_t>(r.maxSteps));
+    j["provider_calls"] = Json(static_cast<std::int64_t>(r.providerCalls));
+    j["provider_mode"] = Json(r.providerMode);
+    j["status"] = Json(r.status);
+    j["base_token"] = Json(r.baseToken);
+    j["note"] = Json(r.note);
+    JsonArray tasks;
+    for (const auto& t : r.tasks) {
+        Json o = Json::object();
+        o["role"] = Json(t.role);
+        o["status"] = Json(t.status);
+        tasks.push_back(std::move(o));
+    }
+    j["tasks"] = Json(std::move(tasks));
+    JsonArray props;
+    for (const auto& p : r.proposals) {
+        Json o = Json::object();
+        o["id"] = Json(p.id);
+        o["role"] = Json(p.role);
+        o["summary"] = Json(p.summary);
+        o["status"] = Json(p.status);
+        o["base_token"] = Json(p.baseToken);
+        o["candidate_revision"] = p.candidateRevision ? Json(p.candidateRevision->str()) : Json();
+        o["candidate_hash"] = Json(p.candidateHash);
+        o["candidate_branch"] = Json(p.candidateBranch);
+        props.push_back(std::move(o));
+    }
+    j["proposals"] = Json(std::move(props));
+    return j;
+}
+
+Result<SessionRecord> sessionRecordFromJson(const Json& j) {
+    using R = Result<SessionRecord>;
+    if (!j.isObject() || !j["schema"].isString() || j["schema"].asString() != kSessionRecordSchema)
+        return fail<SessionRecord>("ws.session.schema", "not a composer session record (mg.composer.session/1)");
+    SessionRecord r;
+    std::int64_t dur = 0, seed = 1, steps = 0, calls = 0;
+    if (!text(j, "origin", r.origin, 16) || !text(j, "genre", r.genre, 64) || !text(j, "provider_mode", r.providerMode, 256) ||
+        !text(j, "status", r.status, 32) || !text(j, "base_token", r.baseToken, 256) || !text(j, "note", r.note) ||
+        !integer(j, "duration_seconds", 0, 100000, dur) || !integer(j, "seed", 0, INT64_MAX, seed) ||
+        !integer(j, "max_steps", 0, 10000, steps) || !integer(j, "provider_calls", 0, 10000, calls))
+        return R::fail("ws.session.field", "a session record field has the wrong type or is out of range");
+    if (r.origin != "brief" && r.origin != "plan") return R::fail("ws.session.field", "origin must be brief or plan");
+    r.durationSeconds = static_cast<int>(dur);
+    r.seed = static_cast<std::uint64_t>(seed);
+    r.maxSteps = static_cast<int>(steps);
+    r.providerCalls = static_cast<int>(calls);
+    if (j.contains("tasks")) {
+        if (!j["tasks"].isArray()) return R::fail("ws.session.field", "tasks must be an array");
+        if (j["tasks"].asArray().size() > kMaxSessionTasks) return R::fail("ws.session.limit", "too many tasks");
+        for (const auto& t : j["tasks"].asArray()) {
+            SessionTask st;
+            if (!t.isObject() || !text(t, "role", st.role, 64) || !text(t, "status", st.status, 32))
+                return R::fail("ws.session.field", "a task is malformed");
+            r.tasks.push_back(std::move(st));
+        }
+    }
+    if (j.contains("proposals")) {
+        if (!j["proposals"].isArray()) return R::fail("ws.session.field", "proposals must be an array");
+        if (j["proposals"].asArray().size() > kMaxSessionProposals) return R::fail("ws.session.limit", "too many proposals");
+        for (const auto& p : j["proposals"].asArray()) {
+            SessionProposalRecord pr;
+            std::string rev;
+            if (!p.isObject() || !text(p, "id", pr.id, 64) || !text(p, "role", pr.role, 64) || !text(p, "summary", pr.summary) ||
+                !text(p, "status", pr.status, 32) || !text(p, "base_token", pr.baseToken, 256) ||
+                !text(p, "candidate_hash", pr.candidateHash, 128) || !text(p, "candidate_branch", pr.candidateBranch, 256))
+                return R::fail("ws.session.field", "a proposal is malformed");
+            if (p.contains("candidate_revision") && !p["candidate_revision"].isNull()) {
+                if (!p["candidate_revision"].isString()) return R::fail("ws.session.field", "candidate_revision must be text");
+                auto id = RevisionId::parse(p["candidate_revision"].asString());
+                if (!id.ok()) return R::fail("ws.session.field", "candidate_revision is not a revision id");
+                pr.candidateRevision = id.value();
+            }
+            r.proposals.push_back(std::move(pr));
+        }
+    }
+    return r;
+}
+
+Result<SessionRecord> parseSessionRecord(std::string_view textIn) {
+    auto j = Json::parse(textIn);
+    if (!j.ok()) return Result<SessionRecord>::fail("ws.session.schema", "the session record is not JSON");
+    return sessionRecordFromJson(j.value());
+}
+
+SessionRecord markInterrupted(SessionRecord r) {
+    for (auto& t : r.tasks)
+        if (t.status == "queued" || t.status == "running") t.status = "interrupted";
+    if (r.status == "running" || r.status == "created" || r.status == "planning") r.status = "interrupted";
+    return r;
+}
+
+}  // namespace mg::ws

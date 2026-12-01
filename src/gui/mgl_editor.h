@@ -67,6 +67,11 @@ public:
     QStringList completeAtCursor();
     // Moves the caret to the location of a diagnostics row.
     void activateDiagnostic(int row);
+    // MG-328: saves the editor text as the workspace draft "mgl.source" (never the accepted plan); refused without a
+    // workspace. planStateText() describes the accepted/detached plan and whether the editor text is an uncompiled draft.
+    bool saveDraft();
+    QString planStateText() const;
+    QPushButton* saveDraftButton() const { return saveDraftBtn_; }
 
     const std::vector<mgl::Diagnostic>& diagnostics() const { return diags_; }
     bool hasCurrentPreview() const;
@@ -85,7 +90,9 @@ private:
     QPlainTextEdit* text_;
     QListWidget* list_;
     QPlainTextEdit* preview_;
-    QPushButton *checkBtn_, *formatBtn_, *previewBtn_, *applyBtn_, *completeBtn_;
+    QPushButton *checkBtn_, *formatBtn_, *previewBtn_, *applyBtn_, *completeBtn_, *saveDraftBtn_;
+    QLabel* planState_;           // MG-328
+    QString previewToken_;        // MG-328: document revision token at the last preview
     QSpinBox* seed_;
     QLabel* status_;
     QTimer* debounce_;
@@ -103,6 +110,7 @@ private:
     void refuse(const std::string& code, const std::string& message, const std::string& hint = {});
     void setStatus(const QString& s);
     void insertCompletion(const QString& text);
+    void refreshPlanState();
 };
 
 }  // namespace mg::gui

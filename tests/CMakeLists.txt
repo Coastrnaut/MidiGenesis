@@ -1157,3 +1157,6 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/pianoroll.cmake")
 
 # Round 3 arrangement timeline read model (MG-432..MG-436): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/timeline.cmake")
+
+# Round 3 workspace bridges (MG-327..MG-331): document, MGL, workbench, composer session and MCP bridges.
+include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_bridges.cmake")
