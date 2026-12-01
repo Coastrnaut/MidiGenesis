@@ -74,6 +74,8 @@
         "action:actionThemeHighContrast",
         "action:actionReducedMotion",
         "action:actionInstrumentPreview",
+        "action:actionInstrumentBrowser",
+        "action:actionTrackMixer",
         "action:actionComposerWorkbench",
         "action:actionSaveLayout"
       ]
@@ -329,6 +331,30 @@
       "shows_dock": "dock:instrumentPreviewDock"
     },
     {
+      "id": "action:actionInstrumentBrowser",
+      "menu": "menu:View",
+      "text": "Instrument browser",
+      "objectName": "actionInstrumentBrowser",
+      "mnemonic": "",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:instrumentBrowserDock"
+    },
+    {
+      "id": "action:actionTrackMixer",
+      "menu": "menu:View",
+      "text": "Track mixer",
+      "objectName": "actionTrackMixer",
+      "mnemonic": "",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": "dock:trackMixerDock"
+    },
+    {
       "id": "action:actionComposerWorkbench",
       "menu": "menu:View",
       "text": "Composer workbench",
@@ -409,7 +435,9 @@
         "dock:dockEvaluation",
         "dock:dockJobs",
         "dock:dockVariations",
-        "dock:instrumentPreviewDock"
+        "dock:instrumentBrowserDock",
+        "dock:instrumentPreviewDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": false,
@@ -431,7 +459,9 @@
         "dock:dockEvaluation",
         "dock:dockJobs",
         "dock:dockQuality",
-        "dock:instrumentPreviewDock"
+        "dock:instrumentBrowserDock",
+        "dock:instrumentPreviewDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": false,
@@ -514,7 +544,9 @@
         "dock:dockJobs",
         "dock:dockQuality",
         "dock:dockVariations",
-        "dock:instrumentPreviewDock"
+        "dock:instrumentBrowserDock",
+        "dock:instrumentPreviewDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": false,
@@ -560,7 +592,6 @@
         "control:dockMgl/mglPreviewButton",
         "control:dockMgl/mglApply",
         "control:dockMgl/mglComplete",
-        "control:dockMgl/mglSaveDraft",
         "control:dockMgl/mglSeed",
         "control:dockMgl/mglPreview",
         "control:dockMgl/mglDiagnostics",
@@ -700,7 +731,9 @@
         "dock:dockEvaluation",
         "dock:dockJobs",
         "dock:dockQuality",
-        "dock:dockVariations"
+        "dock:dockVariations",
+        "dock:instrumentBrowserDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": false,
@@ -716,6 +749,7 @@
         "control:instrumentPreviewDock/previewPlay",
         "control:instrumentPreviewDock/previewStop",
         "control:instrumentPreviewDock/previewApplyProgram",
+        "control:instrumentPreviewDock/instrumentSource",
         "control:instrumentPreviewDock/fluidLibraryPath",
         "control:instrumentPreviewDock/fluidLibraryBrowse",
         "control:instrumentPreviewDock/soundFontPath",
@@ -723,7 +757,64 @@
         "control:instrumentPreviewDock/soundFontLicense",
         "control:instrumentPreviewDock/soundFontApprover",
         "control:instrumentPreviewDock/soundFontApprove",
-        "control:instrumentPreviewDock/backendApply"
+        "control:instrumentPreviewDock/backendApply",
+        "control:instrumentPreviewDock/approvedSoundFonts"
+      ]
+    },
+    {
+      "id": "dock:instrumentBrowserDock",
+      "title": "Instrument browser",
+      "objectName": "instrumentBrowserDock",
+      "area": "bottom",
+      "tab_group": [
+        "dock:dockEvaluation",
+        "dock:dockJobs",
+        "dock:dockQuality",
+        "dock:dockVariations",
+        "dock:instrumentPreviewDock",
+        "dock:trackMixerDock"
+      ],
+      "visible": true,
+      "raised": false,
+      "panel_type": "mg::gui::InstrumentBrowserPanel",
+      "accessible_name": "Instrument browser",
+      "closable": true,
+      "floatable": true,
+      "menu_action": "action:actionInstrumentBrowser",
+      "controls": [
+        "control:instrumentBrowserDock/instrumentSearch",
+        "control:instrumentBrowserDock/instrumentFamily",
+        "control:instrumentBrowserDock/instrumentResults",
+        "control:instrumentBrowserDock/instrumentPreviewPitch",
+        "control:instrumentBrowserDock/instrumentPreviewPitchButton",
+        "control:instrumentBrowserDock/instrumentStopPreview",
+        "control:instrumentBrowserDock/instrumentTrack",
+        "control:instrumentBrowserDock/instrumentSetTrack"
+      ]
+    },
+    {
+      "id": "dock:trackMixerDock",
+      "title": "Track mixer",
+      "objectName": "trackMixerDock",
+      "area": "bottom",
+      "tab_group": [
+        "dock:dockEvaluation",
+        "dock:dockJobs",
+        "dock:dockQuality",
+        "dock:dockVariations",
+        "dock:instrumentBrowserDock",
+        "dock:instrumentPreviewDock"
+      ],
+      "visible": true,
+      "raised": false,
+      "panel_type": "mg::gui::TrackMixerPanel",
+      "accessible_name": "Track mixer",
+      "closable": true,
+      "floatable": true,
+      "menu_action": "action:actionTrackMixer",
+      "controls": [
+        "control:trackMixerDock/mixerTable",
+        "control:trackMixerDock/mixerResetPreview"
       ]
     },
     {
@@ -735,7 +826,9 @@
         "dock:dockEvaluation",
         "dock:dockQuality",
         "dock:dockVariations",
-        "dock:instrumentPreviewDock"
+        "dock:instrumentBrowserDock",
+        "dock:instrumentPreviewDock",
+        "dock:trackMixerDock"
       ],
       "visible": true,
       "raised": true,
@@ -1907,20 +2000,6 @@
       "focusable": true
     },
     {
-      "id": "control:dockMgl/mglSaveDraft",
-      "owner": "dock:dockMgl",
-      "type": "QPushButton",
-      "kind": "button",
-      "text": "Save draft",
-      "tool_tip": "",
-      "accessible_name": "Save plan draft",
-      "has_object_name": true,
-      "has_accessible_name": true,
-      "enabled": false,
-      "hidden": false,
-      "focusable": true
-    },
-    {
       "id": "control:dockMgl/mglSeed",
       "owner": "dock:dockMgl",
       "type": "QSpinBox",
@@ -2831,6 +2910,20 @@
       "focusable": true
     },
     {
+      "id": "control:instrumentPreviewDock/instrumentSource",
+      "owner": "dock:instrumentPreviewDock",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "Automatic: original oscillator instruments (FluidSynth is not configured).",
+      "accessible_name": "Instrument source for previews and playback",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:instrumentPreviewDock/fluidLibraryPath",
       "owner": "dock:instrumentPreviewDock",
       "type": "QLineEdit",
@@ -2939,6 +3032,160 @@
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentPreviewDock/approvedSoundFonts",
+      "owner": "dock:instrumentPreviewDock",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Approved SoundFonts with license and approver",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentBrowserDock/instrumentSearch",
+      "owner": "dock:instrumentBrowserDock",
+      "type": "QLineEdit",
+      "kind": "line",
+      "text": "Name, family or number, e.g. strings, sax, 41",
+      "tool_tip": "",
+      "accessible_name": "Search General MIDI instruments",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentBrowserDock/instrumentFamily",
+      "owner": "dock:instrumentBrowserDock",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Instrument family filter",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentBrowserDock/instrumentResults",
+      "owner": "dock:instrumentBrowserDock",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Matching General MIDI programs",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentBrowserDock/instrumentPreviewPitch",
+      "owner": "dock:instrumentBrowserDock",
+      "type": "QSpinBox",
+      "kind": "spin",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Audition pitch (MIDI note number)",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentBrowserDock/instrumentPreviewPitchButton",
+      "owner": "dock:instrumentBrowserDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Audition pitch",
+      "tool_tip": "",
+      "accessible_name": "Audition the selected instrument at the pitch",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentBrowserDock/instrumentStopPreview",
+      "owner": "dock:instrumentBrowserDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Stop",
+      "tool_tip": "",
+      "accessible_name": "Stop the instrument audition",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentBrowserDock/instrumentTrack",
+      "owner": "dock:instrumentBrowserDock",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Track to receive the instrument",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentBrowserDock/instrumentSetTrack",
+      "owner": "dock:instrumentBrowserDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Set track instrument",
+      "tool_tip": "",
+      "accessible_name": "Set the selected track's instrument (one undo step)",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:trackMixerDock/mixerTable",
+      "owner": "dock:trackMixerDock",
+      "type": "QTableWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Track mixer strips",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:trackMixerDock/mixerResetPreview",
+      "owner": "dock:trackMixerDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Reset preview-only values",
+      "tool_tip": "",
+      "accessible_name": "Reset preview-only trim and preview mute",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
       "hidden": false,
       "focusable": true
     },
@@ -3845,6 +4092,8 @@
       "action:actionThemeHighContrast",
       "action:actionReducedMotion",
       "action:actionInstrumentPreview",
+      "action:actionInstrumentBrowser",
+      "action:actionTrackMixer",
       "action:actionComposerWorkbench",
       "action:actionSaveLayout",
       "action:actionAbout"
@@ -3913,9 +4162,9 @@
   },
   "counts": {
     "menus": 7,
-    "actions": 23,
-    "docks": 14,
-    "controls": 182,
+    "actions": 25,
+    "docks": 16,
+    "controls": 193,
     "dialogs": 18
   }
 }

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <numeric>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -43,6 +44,17 @@ struct BarPosition {
     Tick tickInBar = 0;
 };
 
+// MG-513 musical position: 0-based bar, beat (the meter's denominator note) and tick within the beat.
+struct MusicalPosition {
+    int bar = 0;
+    int beat = 0;
+    Tick tick = 0;
+    bool operator==(const MusicalPosition&) const = default;
+};
+// "bar.beat.tick" with 1-based bar and beat and a 0-based tick, e.g. "3.1.0".
+std::string formatPosition(const MusicalPosition& p);
+Result<MusicalPosition> parsePosition(std::string_view text);  // time.bad_position
+
 class TimeMap {
 public:
     explicit TimeMap(int ppq = 480);
@@ -70,6 +82,16 @@ public:
     Tick secondsToTick(double seconds) const;
     Rational tickToQuarters(Tick tick) const { return Rational(tick, ppq_); }
     Tick quartersToTick(const Rational& q) const;
+
+    // MG-513 exact conversions (additive: the functions above are unchanged and keep their results).
+    // Exact elapsed microseconds (stepwise integer tempo map); throws std::invalid_argument for a negative tick and
+    // std::overflow_error ("time.overflow") instead of returning a wrong value.
+    Rational tickToMicros(Tick tick) const;
+    Tick microsToTickExact(const Rational& micros) const;  // largest tick whose exact time <= micros (floor)
+    Tick microsToTick(std::int64_t micros) const;          // floor; <= 0 gives 0
+    MusicalPosition positionAt(Tick tick) const;           // throws std::invalid_argument for a negative tick
+    Result<Tick> tickAt(const MusicalPosition& p) const;   // time.bad_position
+    MusicalPosition positionAtSeconds(double seconds) const;  // floor to the microsecond, then to the tick
 
     Status validate() const;
 

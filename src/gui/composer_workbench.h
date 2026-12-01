@@ -25,15 +25,15 @@ class QTabWidget;
 class QTableWidget;
 class QTreeWidget;
 
-namespace mg::qt { class PreviewPlayer; }
+namespace mg::qt { class TransportService; }
 
 namespace mg::gui {
 
 class ComposerWorkbench : public QWidget {
     Q_OBJECT
 public:
-    // `player` may be null (the panel then owns a logical player for audition).
-    ComposerWorkbench(StudioDocument* doc, qt::PreviewPlayer* player, QWidget* parent = nullptr);
+    // `transport` is the studio's single transport (MG-512); null = the panel owns a private logical one.
+    ComposerWorkbench(StudioDocument* doc, qt::TransportService* transport, QWidget* parent = nullptr);
 
     // Plan tab
     bool loadPlanText(const QString& text, std::uint64_t seed);  // one undo step; diagnostics and no change on failure
@@ -82,7 +82,7 @@ signals:
 
 private:
     StudioDocument* doc_;
-    qt::PreviewPlayer* player_;
+    qt::TransportService* transport_;
     QTabWidget* tabs_;
     QPlainTextEdit *planView_, *planInput_, *diagnostics_, *compareView_;
     QTreeWidget* outline_;
