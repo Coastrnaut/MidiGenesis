@@ -6,6 +6,9 @@ approved compatible HTTPS host). Every provider request goes through the same gu
 (networking policy, consent, TLS, no redirects). Mock providers only exercise protocols; they are never
 reported as real model results. Real-model validation is owner-run (MG-181).
 
+For a task-oriented overview (local or cloud, modes, role routing, what is saved when, interrupted work), read the
+[AI composer guide](ai-composer.md) first.
+
 ## One provider pipeline for every request (MG-482)
 
 Every part of the studio that can ask a model uses the same pipeline from one shared provider factory: Compose
