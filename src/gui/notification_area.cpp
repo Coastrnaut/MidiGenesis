@@ -41,6 +41,7 @@ NotificationHub::NotificationHub(MainWindow* window) : QObject(window), w_(windo
                                           w_->jobs()->errorText(id).toStdString()));
     });
     connect(w_->jobs(), &JobManager::jobStarted, this, [this](int) { emit changed(); });
+    connect(w_->jobs(), &JobManager::jobStateChanged, this, [this](int, const QString&) { emit changed(); });  // MG-547
     connect(w_->statusBar(), &QStatusBar::messageChanged, this, [this](const QString& text) {
         if (!text.trimmed().isEmpty()) center_.post(mg::shell::statusNotice(text.trimmed().toStdString()));
     });

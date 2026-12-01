@@ -14,9 +14,14 @@ import sys
 from pathlib import Path
 
 SCHEMA = "mg.interaction.latency.v1"
+# v2 (MG-547 drag-release fix): adds store_ui_block (longest single UI-thread event-processing stretch between the
+# release and the durable commit, i.e. what the person feels while the version is stored; 100 ms target applies) and
+# metadata autosave_debounce_ms / store_off_ui_thread.
+SCHEMA_V2 = "mg.interaction.latency.v2"
 CASES = ("song160", "notes100k", "notes1m")
 INTERACTIONS = ("hit_test_core", "click_select", "drag_preview", "commit", "durable_flush")
-TARGETED = ("click_select", "drag_preview", "commit")
+INTERACTIONS_V2 = INTERACTIONS + ("store_ui_block",)
+TARGETED = ("click_select", "drag_preview", "commit", "store_ui_block")
 TARGET_MS = 100.0
 META_STR = ("cpu", "os", "compiler", "qt", "build_config", "platform", "timestamp_utc")
 PERSONAL = re.compile(r"(?i)([a-z]:\\users\\|/home/|/users/[^/]+/|[\w.+-]+@[\w-]+\.[\w.]+)")
@@ -40,9 +45,17 @@ def _strings(v):
 
 def check_report(data, record):
     errs = []
-    if not isinstance(data, dict) or data.get("schema") != SCHEMA:
-        return [f"schema must be {SCHEMA}"]
+    if not isinstance(data, dict) or data.get("schema") not in (SCHEMA, SCHEMA_V2):
+        return [f"schema must be {SCHEMA} or {SCHEMA_V2}"]
+    v2 = data["schema"] == SCHEMA_V2
+    interactions = INTERACTIONS_V2 if v2 else INTERACTIONS
     meta = data.get("metadata") if isinstance(data.get("metadata"), dict) else {}
+    if v2:
+        d = meta.get("autosave_debounce_ms")
+        if not isinstance(d, int) or isinstance(d, bool) or not 0 <= d <= 2000:
+            errs.append("metadata.autosave_debounce_ms must be 0..2000")
+        if not isinstance(meta.get("store_off_ui_thread"), bool):
+            errs.append("metadata.store_off_ui_thread must be a boolean")
     for k in META_STR:
         if not isinstance(meta.get(k), str) or not meta[k].strip():
             errs.append(f"metadata.{k} missing")
@@ -65,7 +78,7 @@ def check_report(data, record):
     if not cases:
         errs.append("no rows")
     for c in cases:
-        for i in INTERACTIONS:
+        for i in interactions:
             n = keys.count((c, i))
             if n != 1:
                 errs.append(f"row {c}/{i} must appear exactly once (found {n})")
@@ -74,7 +87,7 @@ def check_report(data, record):
             errs.append("row is not an object")
             continue
         name = f"{r.get('case')}/{r.get('interaction')}"
-        if r.get("case") not in CASES or r.get("interaction") not in INTERACTIONS:
+        if r.get("case") not in CASES or r.get("interaction") not in interactions:
             errs.append(f"unknown row {name}")
             continue
         samples = r.get("samples")
@@ -118,6 +131,11 @@ SELFTEST = {
     "interaction_latency_bad_label.json": (False, False),
     "interaction_latency_label_on_core.json": (False, False),
     "interaction_latency_unverified.json": (False, False),
+    # MG-547 (schema v2, from the recorded drag-release fix report)
+    "interaction_latency_v2_valid.json": (True, True),
+    "interaction_latency_v2_missing_store_row.json": (False, False),
+    "interaction_latency_v2_bad_store_label.json": (False, False),
+    "interaction_latency_v2_no_store_mode.json": (False, False),
 }
 
 

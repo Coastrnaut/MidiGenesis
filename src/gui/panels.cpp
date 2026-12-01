@@ -5,6 +5,7 @@
 #include "editors.h"
 #include "accessible_naming.h"
 #include "focus_traversal.h"
+#include "off_ui_thread.h"
 #include <memory>
 #include <QSignalBlocker>
 #include <QSettings>
@@ -31,7 +32,6 @@
 #include <QTableWidget>
 #include <QTimer>
 #include <QVBoxLayout>
-#include <QtConcurrent/QtConcurrent>
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/qt/keyfile.h"
@@ -273,7 +273,7 @@ void QualityDashboard::rank() {
 }
 
 // ---------------- MG-116 ----------------
-JobManager::JobManager(QWidget* parent) : QWidget(parent) {
+JobManager::JobManager(QWidget* parent, mg::jobs::SchedulerOptions options) : QWidget(parent) {
     setObjectName("jobManager");
     setAccessibleName(tr("Job manager"));
     table_ = new QTableWidget(this); nameTableCornerButton(table_);
@@ -282,13 +282,27 @@ JobManager::JobManager(QWidget* parent) : QWidget(parent) {
     table_->setHorizontalHeaderLabels({tr("Job"), tr("State"), tr("Progress")});
     auto* lay = new QVBoxLayout(this);
     lay->addWidget(table_);
+    if (auto s = mg::jobs::JobScheduler::start(options); s.ok()) scheduler_ = std::move(s).take();  // MG-547
 }
+// MG-547: running jobs are asked to stop, waiting jobs are cancelled without running, workers are joined. Answers they
+// post to this object are discarded with it.
 JobManager::~JobManager() {
-    for (auto& [id, j] : jobs_) { j.cancel->store(true); if (j.watcher) j.watcher->waitForFinished(); }
+    for (auto& [id, j] : jobs_) j.cancel->store(true);
+    scheduler_.reset();
 }
+std::size_t JobManager::workerCount() const { return scheduler_ ? scheduler_->stats().workers : 0; }
+mg::jobs::SchedulerStats JobManager::schedulerStats() const { return scheduler_ ? scheduler_->stats() : mg::jobs::SchedulerStats{}; }
 int JobManager::start(const QString& name, JobFn fn, int timeoutMs, int retries) {
     int id = next_++;
-    jobs_[id] = {name, std::move(fn), std::make_shared<std::atomic<bool>>(false), std::make_shared<std::atomic<int>>(0), "queued", retries, timeoutMs, nullptr};
+    Job job;
+    job.name = name;
+    job.fn = std::move(fn);
+    job.cancel = std::make_shared<std::atomic<bool>>(false);
+    job.progress = std::make_shared<std::atomic<int>>(0);
+    job.state = "queued";
+    job.retries = retries;
+    job.timeoutMs = timeoutMs;
+    jobs_[id] = std::move(job);
     table_->insertRow(table_->rowCount());
     launch(id);
     emit jobStarted(id);
@@ -296,29 +310,78 @@ int JobManager::start(const QString& name, JobFn fn, int timeoutMs, int retries)
 }
 void JobManager::launch(int id) {
     Job& j = jobs_[id];
-    j.state = "running";
+    j.state = "queued";  // MG-547: until a worker actually starts it
     j.cancel->store(false);
-    auto* w = new QFutureWatcher<QString>(this);
-    j.watcher = w;
+    const int attempt = ++j.attempt;
     auto cancel = j.cancel;
     auto progress = j.progress;
     JobFn fn = j.fn;
-    connect(w, &QFutureWatcher<QString>::finished, this, [this, id, w] {
-        Job& jj = jobs_[id];
-        QString err = w->result();
-        if (jj.state == "timeout" || jj.cancel->load()) { if (jj.state != "timeout") jj.state = "cancelled"; }
-        else if (err.isEmpty()) { jj.state = "done"; jj.progress->store(100); }
-        else if (jj.retries > 0) { --jj.retries; refreshRow(id); launch(id); return; }
-        else { jj.state = "failed"; jj.error = err; }
+    auto result = std::make_shared<QString>();
+    Result<std::uint64_t> sub = scheduler_ ? scheduler_->submit(
+        j.name.toStdString(), mg::jobs::Priority::Normal,
+        [this, id, attempt, fn, cancel, progress, result](const mg::jobs::CancelToken&) {
+            QMetaObject::invokeMethod(this, [this, id, attempt] { onStarted(id, attempt); }, Qt::QueuedConnection);
+            *result = fn(JobContext{cancel.get(), progress.get()});
+        },
+        [this, id, attempt, result](std::uint64_t, mg::jobs::JobState final, const std::string& error) {
+            const QString text = final == mg::jobs::JobState::Failed ? QString::fromStdString(error) : *result;
+            QMetaObject::invokeMethod(this, [this, id, attempt, final, text] { onDone(id, attempt, final, text); }, Qt::QueuedConnection);
+        }) : Result<std::uint64_t>::fail("jobs.stopped", "the job list is closed");
+    if (!sub.ok()) {  // refused at once: shown as failed with the reason (reported after start() returned)
+        const QString why = sub.error().code == "jobs.queue.full" ? tr("Too many jobs are waiting; try again when one has finished.")
+                                                                  : tr("The job list is closed.");
+        QMetaObject::invokeMethod(this, [this, id, attempt, why] { onDone(id, attempt, mg::jobs::JobState::Failed, why); },
+                                  Qt::QueuedConnection);
         refreshRow(id);
-        emit jobFinished(id, jj.state);
-    });
-    w->setFuture(QtConcurrent::run([fn, cancel, progress] { return fn(JobContext{cancel.get(), progress.get()}); }));
+        return;
+    }
+    j.task = sub.value();
     if (j.timeoutMs > 0)
-        QTimer::singleShot(j.timeoutMs, this, [this, id] { Job& jj = jobs_[id]; if (jj.state == "running") { jj.state = "timeout"; jj.cancel->store(true); } });
+        QTimer::singleShot(j.timeoutMs, this, [this, id, attempt] {
+            Job& jj = jobs_[id];
+            if (jj.attempt == attempt && (jj.state == "running" || jj.state == "queued")) {
+                jj.state = "timeout";
+                jj.cancel->store(true);
+                if (scheduler_) scheduler_->cancel(jj.task);
+                refreshRow(id);
+            }
+        });
     refreshRow(id);
 }
-void JobManager::cancel(int id) { auto it = jobs_.find(id); if (it != jobs_.end()) it->second.cancel->store(true); }
+void JobManager::onStarted(int id, int attempt) {
+    auto it = jobs_.find(id);
+    if (it == jobs_.end() || it->second.attempt != attempt || it->second.state != "queued") return;
+    it->second.state = "running";
+    refreshRow(id);
+    emit jobStateChanged(id, it->second.state);
+}
+void JobManager::onDone(int id, int attempt, mg::jobs::JobState final, const QString& result) {
+    auto it = jobs_.find(id);
+    if (it == jobs_.end() || it->second.attempt != attempt) return;  // an earlier attempt (retried)
+    Job& jj = it->second;
+    if (jj.state == "timeout" || jj.cancel->load() || final == mg::jobs::JobState::Cancelled) {
+        if (jj.state != "timeout") jj.state = "cancelled";  // a late result of a cancelled job is discarded
+    } else if (final == mg::jobs::JobState::Done && result.isEmpty()) {
+        jj.state = "done";
+        jj.progress->store(100);
+    } else if (jj.retries > 0 && scheduler_) {
+        --jj.retries;
+        refreshRow(id);
+        launch(id);
+        return;
+    } else {
+        jj.state = "failed";
+        jj.error = result.isEmpty() ? tr("The job failed.") : result;
+    }
+    refreshRow(id);
+    emit jobFinished(id, jj.state);
+}
+void JobManager::cancel(int id) {
+    auto it = jobs_.find(id);
+    if (it == jobs_.end()) return;
+    it->second.cancel->store(true);
+    if (scheduler_ && it->second.task) scheduler_->cancel(it->second.task);  // a waiting job never runs
+}
 QString JobManager::state(int id) const { auto it = jobs_.find(id); return it == jobs_.end() ? QString() : it->second.state; }
 QString JobManager::name(int id) const { auto it = jobs_.find(id); return it == jobs_.end() ? QString() : it->second.name; }
 QString JobManager::errorText(int id) const { auto it = jobs_.find(id); return it == jobs_.end() ? QString() : it->second.error; }
@@ -784,7 +847,10 @@ QString ModelManager::testConnection() {
         return testResult_->text();
     }
     qt::ProviderChain& p = *built.value();
-    auto r = p.complete("You are a connectivity check for a local music tool.", "Reply with the single word OK.");
+    // MG-547: the request runs on a worker thread; this thread keeps painting until it returns.
+    using Reply = decltype(p.complete(std::string(), std::string()));
+    auto r = runOffUiThread<Reply>(
+        [&p] { return p.complete("You are a connectivity check for a local music tool.", "Reply with the single word OK."); });
     if (r.ok) testResult_->setText(tr("Connected to %1 (model '%2', %3 ms). Reply is shown only as a connectivity check.")
                                        .arg(QString::fromStdString(p.name()), QString::fromStdString(r.model)).arg(p.adapterElapsedMs()));
     else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
