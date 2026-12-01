@@ -1,0 +1,28 @@
+== MG-570 red phase: the self-test against a stub whose manifest, list and CI rules find nothing (scripts/_mg570_redstub.py, deleted afterwards) (2026-12-01T21:02:59Z)
+$ python -I scripts/_mg570_redstub.py --self-test
+self-test: defect 'dirty worktree' not detected
+self-test: defect 'short commit' not detected
+self-test: defect 'unknown commit' not detected
+self-test: defect 'step exit code' not detected
+self-test: defect 'log hash mismatch' not detected
+self-test: defect 'missing core step' not detected
+self-test: defect 'missing release tests' not detected
+self-test: defect 'missing configure' not detected
+self-test: defect 'core build not core preset' not detected
+self-test: defect 'test not in log (missing)' not detected
+self-test: defect 'extra test in log' not detected
+self-test: defect 'list of other revision' not detected
+self-test: defect 'summary count mismatch' not detected
+self-test: defect 'skipped test' not detected
+self-test: defect 'not run test' not detected
+self-test: defect 'disabled test' not detected
+self-test: defect 'failed summary' not detected
+self-test: defect 'ci failure' not detected
+self-test: defect 'ci other commit' not detected
+self-test: defect 'ci in progress' not detected
+self-test: defect 'ci job failed' not detected
+self-test: defect 'ci test step missing' not detected
+self-test: defect 'ci no run' not detected
+self-test: verification without a ctest -N list or CI passed
+gate_evidence_check self-test: 24 undetected
+exit 1

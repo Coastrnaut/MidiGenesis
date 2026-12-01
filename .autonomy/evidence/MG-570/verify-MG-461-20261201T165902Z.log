@@ -1,0 +1,13 @@
+MG-461 20261201T165902Z at 10b70b669f5f214a8bbad957b470e74fde90dbe6: tests {'test-release': 837, 'core-test': 389}
+REFUSED ci: run 46697726807 conclusion failure
+REFUSED ci: job build-test failure (steps: Test Release (headless))
+REFUSED ci: step 'Test Release (headless)' failure
+REFUSED ci test log: summary 99% passed, 3 failed
+REFUSED ci test log: not passed: test_accessibility_review, test_accessible_alerts, test_layered_roll_accessibility
+REFUSED ci test log: not-run/skipped/failed line: 389/837 Test #391: test_layered_roll_accessibility ....................***Exception: SegFault  0.81 sec
+REFUSED ci test log: not-run/skipped/failed line: 763/837 Test #355: test_accessibility_review ..........................***Failed    0.56 sec
+REFUSED ci test log: not-run/skipped/failed line: 764/837 Test #356: test_accessible_alerts .............................***Exception: SegFault  0.73 sec
+REFUSED ci test log: not-run/skipped/failed line: 355 - test_accessibility_review (Failed)
+REFUSED ci test log: not-run/skipped/failed line: 356 - test_accessible_alerts (SEGFAULT)
+REFUSED ci test log: not-run/skipped/failed line: 391 - test_layered_roll_accessibility (SEGFAULT)
+exit 1

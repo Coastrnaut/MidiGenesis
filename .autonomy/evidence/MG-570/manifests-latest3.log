@@ -1,0 +1,4 @@
+manifest .autonomy/evidence/MG-546/20261201T130438Z/manifest.json: MG-546 20261201T130438Z at b3ad3daf1ca6908bc7e5cd0d84fe1a9781396609 (core-test 363, test-release 769)
+manifest .autonomy/evidence/MG-541/20261201T150724Z/manifest.json: MG-541 20261201T150724Z at d6ad356d49161a4c60860d354930a5df7e8d8d17 (core-test 368, test-release 789)
+manifest .autonomy/evidence/MG-461/20261201T165902Z/manifest.json: MG-461 20261201T165902Z at 10b70b669f5f214a8bbad957b470e74fde90dbe6 (core-test 389, test-release 837)
+gate_evidence_check manifests: OK (3 manifest(s))
