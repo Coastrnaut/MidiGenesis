@@ -247,6 +247,7 @@ them to be non-empty.
 | S650 | git-merge-base: find as good common ancestors as possible for a m... | official page | 2026-11-30 | MG-377 |
 | S651 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-377 |
 | S652 | Pro Git, section 10.2 Git Internals - Git Objects | official page | 2026-11-30 | MG-377, MG-381 |
+| S653 | PROV-DM: The PROV Data Model (W3C Recommendation) | official page | 2026-11-30 | MG-378 |
 
 ## URL equivalences
 

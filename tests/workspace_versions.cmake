@@ -9,3 +9,12 @@ target_link_libraries(workspace_revision_graph_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_revision_graph_core_check)
 add_test(NAME core.workspace_revision_graph_standalone COMMAND workspace_revision_graph_core_check)
 set_tests_properties(core.workspace_revision_graph_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_graph_check: OK")
+
+# MG-378: revision metadata - author type, role, operation, base/result hashes, merge parents, restored target, scope,
+# rationale and optional provider labels for every version; oracle table over all operation kinds, provider label
+# validation, no transcript/key/e-mail text stored, conflicting records and derived metadata for earlier versions.
+add_executable(workspace_revision_metadata_core_check core_standalone/workspace_revision_metadata_check.cpp)
+target_link_libraries(workspace_revision_metadata_core_check PRIVATE mg_core)
+mg_apply_flags(workspace_revision_metadata_core_check)
+add_test(NAME core.workspace_revision_metadata_standalone COMMAND workspace_revision_metadata_core_check)
+set_tests_properties(core.workspace_revision_metadata_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_metadata_check: OK")

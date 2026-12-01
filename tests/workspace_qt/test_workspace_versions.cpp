@@ -114,6 +114,44 @@ private slots:
         QVERIFY(g.ok());
         QVERIFY(g->nearestCommonAncestor(v[3], v[4]) == v[1]);
     }
+
+    // MG-378: attribution (author type, role, operation, base/result hashes, provider labels) survives reopening.
+    void metadataAfterReopen() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        RevisionId proposal, edit;
+        const ProviderRef qwen{"prof_local_qwen", "qwen/qwen3.8-27b"};
+        {
+            auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+            QVERIFY(store.ok());
+            auto svc = WorkspaceService::create(*store.value(), "Meta");
+            QVERIFY(svc.ok());
+            auto e = svc->commit(change(svc->snapshot("main").value(), scoreWith(0)), Actor::user());
+            QVERIFY(e.ok());
+            edit = e->revision;
+            QVERIFY(svc->createBranch("ideas", BranchKind::Draft, "main", Actor::user()).ok());
+            auto req = change(svc->snapshot("ideas").value(), scoreWith(4), ChangeKind::AgentPatch);
+            req.provider = qwen;
+            auto a = svc->commit(req, Actor::agent("melody"));
+            QVERIFY(a.ok());
+            proposal = a->revision;
+        }
+        auto store = SqliteWorkspaceStore::open(utf8(dbPath(dir)));
+        QVERIFY(store.ok());
+        auto svc = WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        auto m = svc->revisionMetadata(proposal.str());
+        QVERIFY2(m.ok(), m.ok() ? "" : m.error().message.c_str());
+        QVERIFY(m->recorded && m->authorType == ActorKind::Agent && m->role == "melody" && m->operation == "agent_patch");
+        QVERIFY(m->provider && *m->provider == qwen);
+        QVERIFY(m->baseRevision == edit);
+        QCOMPARE(m->resultHash, svc->snapshotAt(proposal.str())->revision.envelopeHash);
+        auto u = svc->revisionMetadata(edit.str());
+        QVERIFY(u.ok() && u->authorType == ActorKind::User && u->operation == "manual_edit" && !u->provider);
+        auto g = svc->graph();
+        QVERIFY(g.ok());
+        for (const auto& rec : g->records()) QVERIFY(svc->revisionMetadata(rec.id.str()).ok());
+    }
 };
 
 QTEST_GUILESS_MAIN(TestWorkspaceVersions)

@@ -46,6 +46,18 @@ enum class ChangeKind { ManualEdit, LockChange, MglCompile, Undo, Redo, Restore,
 std::string_view changeKindName(ChangeKind k);
 std::optional<ChangeKind> changeKindFromName(std::string_view name);
 
+// MG-378: the software agent (provider profile and model) an agent role acted through. Labels only: never credentials,
+// prompts or transcripts. profile: 1..64 of [A-Za-z0-9._:-]; model: 1..128 printable ASCII without space, '@' or
+// backslash; neither may start with "sk-" (any case). Errors: ws.service.provider.
+inline constexpr std::size_t kMaxProviderProfileBytes = 64;
+inline constexpr std::size_t kMaxProviderModelBytes = 128;
+struct ProviderRef {
+    std::string profile;  // opaque MG-483 profile id
+    std::string model;    // display label
+    bool operator==(const ProviderRef&) const = default;
+};
+Status validateProviderRef(const ProviderRef& p);
+
 // MG-338: a decision recorded in the same transaction as the version it produced. Only `approve` may name a proposal
 // (which must be pending and becomes approved); `reject` is not a commit decision (it creates no version).
 struct DecisionInput {
@@ -63,6 +75,8 @@ struct ChangeRequest {
     std::string scope;       // <= 2000 bytes
     std::vector<RevisionId> mergeParents;  // Merge only: additional parents, distinct, existing, <= 7
     std::optional<DecisionInput> decision;  // MG-338
+    std::optional<ProviderRef> provider;      // MG-378: agent_patch and approval only (ws.service.provider)
+    std::optional<RevisionId> restoreTarget;  // MG-378: restore kinds only; content must equal it (ws.service.restore)
 };
 
 struct StagedChange {
@@ -93,6 +107,27 @@ struct Snapshot {
 struct RevisionSummary {
     RevisionRecord record;
     RevisionToken token;
+};
+
+// MG-378: attribution of one version, recorded in the same transaction as the version (the revision.committed event) and
+// cross-checked against the version record when read. Never contains transcripts, prompts or credentials.
+struct RevisionMetadata {
+    RevisionId revision;
+    std::uint64_t sequence = 0;
+    BranchId branch;
+    ActorKind authorType = ActorKind::User;
+    std::string role;    // agents only
+    std::string author;  // Actor label as stored with the version
+    std::string operation;  // "create" or changeKindName
+    std::optional<RevisionId> baseRevision;
+    std::optional<std::string> baseHash;
+    std::string resultHash;
+    std::vector<RevisionId> mergeParents;
+    std::optional<RevisionId> target;  // restore, undo, redo
+    std::string scope, rationale;
+    std::optional<ProviderRef> provider;
+    UtcTime createdAt;
+    bool recorded = false;  // false: derived from the version record (initial version, or saved before MG-378)
 };
 
 struct CheckpointInfo {
@@ -146,6 +181,10 @@ public:
     // findings and, with `content`, re-verifies every version's component hashes; it never writes or repairs.
     Result<RevisionGraph> graph();
     Result<GraphReport> verifyGraph(bool content = false);
+
+    // MG-378 metadata of any retained version (one read snapshot). Errors: ws.service.revision (unknown or malformed id),
+    // ws.service.metadata (recorded metadata disagrees with the version record, or several commit records), ws.store.*.
+    Result<RevisionMetadata> revisionMetadata(std::string_view revision);
 
     WorkspaceStore& store() { return *store_; }
 

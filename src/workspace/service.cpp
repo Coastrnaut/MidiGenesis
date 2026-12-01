@@ -95,6 +95,19 @@ std::set<std::string> lockKeys(const orch::LockSummary& l) {
 
 Result<RevisionId> parseRevision(std::string_view text) { return RevisionId::parse(text); }
 
+std::string_view actorKindName(ActorKind k) {
+    switch (k) {
+        case ActorKind::User: return "user";
+        case ActorKind::Agent: return "agent";
+        case ActorKind::System: return "system";
+    }
+    return "user";
+}
+
+bool startsWithKeyPrefix(std::string_view s) {
+    return s.size() >= 3 && (s[0] == 's' || s[0] == 'S') && (s[1] == 'k' || s[1] == 'K') && s[2] == '-';
+}
+
 }  // namespace
 
 std::string Actor::label() const {
@@ -127,6 +140,21 @@ std::optional<ChangeKind> changeKindFromName(std::string_view name) {
                          ChangeKind::Restore, ChangeKind::AgentPatch, ChangeKind::Merge, ChangeKind::Approval, ChangeKind::Constraints})
         if (changeKindName(k) == name) return k;
     return std::nullopt;
+}
+
+Status validateProviderRef(const ProviderRef& p) {
+    auto bad = [](std::string m) { return Status::fail("ws.service.provider", std::move(m)); };
+    if (p.profile.empty() || p.profile.size() > kMaxProviderProfileBytes) return bad("provider profile must be 1..64 characters");
+    for (char c : p.profile)
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == ':' || c == '-'))
+            return bad("provider profile allows letters, digits and . _ : - only");
+    if (p.model.empty() || p.model.size() > kMaxProviderModelBytes) return bad("model label must be 1..128 characters");
+    for (char c : p.model) {
+        const auto u = static_cast<unsigned char>(c);
+        if (u <= 0x20 || u >= 0x7f || c == '@' || c == '\\') return bad("model label allows printable ASCII without spaces, @ or backslash");
+    }
+    if (startsWithKeyPrefix(p.profile) || startsWithKeyPrefix(p.model)) return bad("provider labels must not look like keys");
+    return okStatus();
 }
 
 struct WorkspaceService::Prepared {
@@ -264,6 +292,13 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     } else if (!req.mergeParents.empty()) {
         return R::fail("ws.service.merge", "additional parents are only allowed for kind merge");
     }
+    if (req.provider) {
+        if (req.kind != ChangeKind::AgentPatch && req.kind != ChangeKind::Approval)
+            return R::fail("ws.service.provider", "provider details are recorded only for agent proposals and approvals");
+        if (auto s = validateProviderRef(*req.provider); !s.ok()) return s.error();
+    }
+    if (req.restoreTarget && !isRestoreKind(req.kind))
+        return R::fail("ws.service.restore", "a restored target is only recorded for restore, undo and redo");
     auto encoded = encodeEnvelope(req.proposed);  // validates the envelope invariants
     if (!encoded.ok()) return encoded.error();
 
@@ -311,6 +346,13 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         auto r = rd.revision(p);
         if (!r.ok()) return r.error();
         if (!r.value()) return R::fail("ws.service.merge", "merge parent " + p.str() + " does not exist");
+    }
+    if (req.restoreTarget) {
+        auto t = rd.revision(*req.restoreTarget);
+        if (!t.ok()) return t.error();
+        if (!t.value()) return R::fail("ws.service.revision", "no revision " + req.restoreTarget->str());
+        if (t.value()->envelopeHash != encoded->envelope.hash)
+            return R::fail("ws.service.restore", "the proposed content differs from the restored version");
     }
     Prepared out{branch.value(), head.value(), std::move(encoded).take(), false};
     out.noop = out.encoded.envelope.hash == out.head.envelopeHash;
@@ -380,10 +422,28 @@ Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, cons
         if (d.proposal)
             if (auto s = w.setProposalStatus(*d.proposal, ProposalStatus::Pending, ProposalStatus::Approved, t); !s.ok()) return s.error();
     }
+    // MG-378 metadata, recorded with the version in the same transaction.
+    Json merged = Json::array();
+    for (const auto& m : request.mergeParents) merged.push(Json(m.str()));
+    Json provider;
+    if (request.provider) {
+        provider = Json::object();
+        provider["profile"] = Json(request.provider->profile);
+        provider["model"] = Json(request.provider->model);
+    }
     std::string payload = eventPayload(caller, {{"branch", Json(p->branch.id.str())},
                                                 {"kind", Json(std::string(changeKindName(request.kind)))},
                                                 {"revision", Json(r.id.str())},
-                                                {"sequence", Json(r.sequence)}});
+                                                {"sequence", Json(r.sequence)},
+                                                {"meta", Json(1)},
+                                                {"author_type", Json(std::string(actorKindName(caller.kind)))},
+                                                {"role", Json(caller.kind == ActorKind::Agent ? caller.role : std::string())},
+                                                {"base_revision", Json(p->head.id.str())},
+                                                {"base_hash", Json(p->head.envelopeHash)},
+                                                {"result_hash", Json(r.envelopeHash)},
+                                                {"merge_parents", merged},
+                                                {"target", request.restoreTarget ? Json(request.restoreTarget->str()) : Json()},
+                                                {"provider", provider}});
     if (decId) {  // only commits that carry a decision name it (existing payloads unchanged)
         Json j = Json::parse(payload).value();
         j["decision"] = decId->str();
@@ -409,6 +469,7 @@ Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::str
     req.kind = kind;
     req.reason = std::move(reason);
     req.scope = "restore " + t->revision.id.str();
+    req.restoreTarget = t->revision.id;
     return commit(req, caller);
 }
 
@@ -534,6 +595,85 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     auto rd = store_->read();
     if (!rd.ok()) return rd.error();
     return verifyRevisionGraph(*rd.value(), content);
+}
+
+Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view revision) {
+    using R = Result<RevisionMetadata>;
+    auto id = parseRevision(revision);
+    if (!id.ok()) return R::fail("ws.service.revision", "malformed revision id");
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto& reader = *rd.value();
+    auto rec = findRevision(reader, id.value());
+    if (!rec.ok()) return rec.error();
+    const RevisionRecord& r = rec.value();
+    auto mismatch = [&](const std::string& what) { return R::fail("ws.service.metadata", "metadata of " + r.id.str() + ": " + what); };
+    RevisionMetadata m;
+    m.revision = r.id;
+    m.sequence = r.sequence;
+    m.branch = r.branch;
+    m.author = r.author;
+    m.rationale = r.reason;
+    m.scope = r.scope;
+    m.createdAt = r.createdAt;
+    m.resultHash = r.envelopeHash;
+    if (r.author == "user") m.authorType = ActorKind::User;
+    else if (r.author == "system") m.authorType = ActorKind::System;
+    else if (r.author.rfind("agent:", 0) == 0 && r.author.size() > 6) {
+        m.authorType = ActorKind::Agent;
+        m.role = r.author.substr(6);
+    } else {
+        return mismatch("unknown author '" + r.author + "'");
+    }
+    if (!r.parents.empty()) {
+        auto base = findRevision(reader, r.parents.front());
+        if (!base.ok()) return base.error();
+        m.baseRevision = base->id;
+        m.baseHash = base->envelopeHash;
+        m.mergeParents.assign(r.parents.begin() + 1, r.parents.end());
+    }
+    auto events = reader.eventsFor(r.id.str());
+    if (!events.ok()) return events.error();
+    std::vector<const EventRecord*> commits;
+    for (const auto& e : events.value())
+        if (e.kind == "revision.committed") commits.push_back(&e);
+    if (commits.size() > 1) return mismatch("several commit records");
+    if (commits.empty()) {
+        if (!r.parents.empty()) return mismatch("no commit record");
+        m.operation = "create";  // the initial version is written with workspace.created
+        return m;
+    }
+    auto j = Json::parse(commits.front()->payload);
+    if (!j.ok() || !j->isObject()) return mismatch("unreadable commit record");
+    const Json& p = j.value();
+    m.operation = p["kind"].asString();
+    if (!changeKindFromName(m.operation)) return mismatch("unknown operation '" + m.operation + "'");
+    if (p["actor"].asString() != r.author) return mismatch("author differs");
+    if (p.contains("branch") && p["branch"].asString() != r.branch.str()) return mismatch("branch differs");
+    if (!p.contains("meta")) {
+        m.recorded = false;  // saved before MG-378: derived from the record and the recorded operation
+        return m;
+    }
+    m.recorded = true;
+    if (p["author_type"].asString() != actorKindName(m.authorType) || p["role"].asString() != m.role) return mismatch("author type differs");
+    if (!m.baseRevision || p["base_revision"].asString() != m.baseRevision->str()) return mismatch("base revision differs");
+    if (p["base_hash"].asString() != *m.baseHash) return mismatch("base hash differs");
+    if (p["result_hash"].asString() != r.envelopeHash) return mismatch("result hash differs");
+    const Json& merged = p["merge_parents"];
+    if (!merged.isArray() || merged.size() != m.mergeParents.size()) return mismatch("merge parents differ");
+    for (std::size_t i = 0; i < m.mergeParents.size(); ++i)
+        if (merged.asArray()[i].asString() != m.mergeParents[i].str()) return mismatch("merge parents differ");
+    if (p["target"].isString()) {
+        auto t = parseRevision(p["target"].asString());
+        if (!t.ok()) return mismatch("malformed target");
+        m.target = t.value();
+    }
+    if (p["provider"].isObject()) {
+        ProviderRef pr{p["provider"]["profile"].asString(), p["provider"]["model"].asString()};
+        if (!validateProviderRef(pr).ok()) return mismatch("invalid provider labels");
+        m.provider = std::move(pr);
+    }
+    return m;
 }
 
 }  // namespace mg::ws

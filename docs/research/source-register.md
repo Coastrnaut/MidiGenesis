@@ -3489,6 +3489,17 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Decision: MG-377: revision nodes are immutable records named by the content hash of their canonical envelope with ordered parent links; the graph check recomputes every component hash and compares it with the record. MG-381: a new branch only adds a head that names an existing version, so all content blobs stay shared.
 - Informs: MG-377, MG-381
 
+**S653** L. Moreau and P. Missier (eds.), W3C Provenance Working Group (2013 (Recommendation of 30 April 2013)). *PROV-DM: The PROV Data Model (W3C Recommendation)*. W3C Technical Report. No DOI; <https://www.w3.org/TR/prov-dm/>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-378 research); sections 2.1 and 5.1-5.3 read (the first two thirds of the page).).
+
+- Claim (Sections 2.1.1-2.1.3 (overview); 5.1.3 Generation; 5.2.1 Derivation; 5.3.1 Agent types; 5.3.2 Attribution; 5.3.3 Association; 5.3.4 Delegation): Provenance is modelled with entities, activities that generate or use them, and agents that bear responsibility; generation, derivation (an update yielding a new entity), attribution of an entity to an agent and association of an agent with an activity are distinct relations, and agents may be persons, organizations or software agents, possibly acting on behalf of another agent.
+- Limitations / opposing findings: A general provenance vocabulary, not a music or version-control standard; MidiGenesis does not emit PROV serializations, it borrows the distinctions. The last third of the page was not read.
+- Provenance / licence: W3C document (W3C document licence) paraphrased; nothing copied.
+- Design hypothesis: Separating attribution (who), activity (operation) and derivation (base and result) lets every accepted change be traced without a raw provider transcript.
+- Alternatives: Free-text author strings only (rejected: not machine-checkable); store the provider transcript as provenance (rejected: transcripts are optional, off by default and private).
+- Test: core.workspace_revision_metadata_standalone
+- Decision: MG-378: every version records who is responsible (author type person/agent/system and role), the operation that produced it, what it was derived from (base revision and hash) and its result hash; a provider profile and model are recorded only as the software agent an agent role acted through, never as the author, and never with credentials or transcripts.
+- Informs: MG-378
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3751,6 +3762,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-336 | S596 |
 | MG-377 | S650, S651, S652 |
 | MG-381 | S652 |
+| MG-378 | S653 |
 
 ## Excluded candidates (not counted)
 
