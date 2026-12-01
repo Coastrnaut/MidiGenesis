@@ -990,3 +990,6 @@ endif()
 
 # Round 3 layered piano roll model and render contract (MG-407..MG-410): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/pianoroll.cmake")
+
+# Round 3 arrangement timeline read model (MG-432..MG-436): Qt-free checks in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/timeline.cmake")

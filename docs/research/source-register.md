@@ -2298,7 +2298,49 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 - Limitations / opposing findings: Web-content guidance applied to a desktop canvas as a design target, not a conformance claim; does not address categorical palettes with many hues.
 - Provenance / licence: Cited and paraphrased only.
 - Decision: Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.
-- Informs: MG-410
+- Informs: MG-410, MG-434
+
+### Round 3 timeline sources (MG-432..MG-436)
+
+**S510** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Arrangement View (6.1 Layout, 6.2 Navigation and Zooming, 6.4 Locators, 6.9 Selecting Clips and Time)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/arrangement-view/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-432).)
+
+- Claim (6.1 Layout (Arrangement Overview, track lanes, locators); 6.2 Navigation and Zooming (zoom to time selection, +/- keys, Follow); 6.4 Launching the Arrangement with Locators; 6.9 Selecting Clips and Time): Clips sit in per-track lanes stacked vertically; an Overview strip shows the whole arrangement with an outline of the visible part that can be dragged to scroll or zoom and double-clicked to show everything; a key zooms to the current time selection and another steps back through zoom states; +/- zoom around the selection; Follow keeps the playback position in view and pauses while the user scrolls or edits; locators are named points that can be jumped to; dragging in the background selects a timespan, shift-click extends it.
+- Limitations / opposing findings: One commercial DAW's documented behaviour, not usability evidence; locators are points, not sections with lengths; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Decision: Timeline shows section markers above coloured track lanes with derived per-section clips; navigation offers fit song, fit section/selection, anchored zoom, scroll and a minimap with a visible-window rectangle; follow mode is suspended by manual scrolling.
+- Informs: MG-432, MG-433, MG-434, MG-435, MG-436
+
+**S511** Andy Cockburn; Amy Karlson; Benjamin B. Bederson (2009). *A review of overview+detail, zooming, and focus+context interfaces*. ACM Computing Surveys 41(1), 1-31. DOI 10.1145/1456650.1456652; <https://doi.org/10.1145/1456650.1456652>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata and abstract fetched on 2026-11-30 (MG-432); the publisher page refused automated access (HTTP 403), full text not read.)
+
+- Claim (Abstract (four approaches: overview+detail, zooming, focus+context, cue-based techniques)): Interfaces that let users move between focused and contextual views fall into four approaches: overview+detail separates the views spatially, zooming separates them in time, focus+context shows the focus inside the context, and cue-based techniques highlight or suppress items.
+- Limitations / opposing findings: Only the abstract was read; the paper's empirical comparisons were not checked; survey classification is not evidence that this layout is usable.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Use overview+detail (timeline + minimap above the roll) plus linear zoom; reject fisheye distortion because exact tick/bar positions must stay linear.
+- Informs: MG-432, MG-436
+
+**S512** Ben Shneiderman (1996). *The eyes have it: a task by data type taxonomy for information visualizations*. Proceedings 1996 IEEE Symposium on Visual Languages, pp. 336-343. DOI 10.1109/VL.1996.545307; <https://doi.org/10.1109/VL.1996.545307>. Accessed 2026-11-30; verification: bibliographic record (Crossref metadata fetched on 2026-11-30 (MG-436); no abstract in the record and full text not read.)
+
+- Claim (Bibliographic record only (title, proceedings, pages)): Bibliographic record of the paper that proposes a task-by-data-type taxonomy for information visualisation (widely cited for the overview, zoom and filter, details-on-demand mantra; that content was not re-read in this pass).
+- Limitations / opposing findings: Only the bibliographic record was verified; the mantra is cited from the paper's title context and secondary familiarity, not re-read; no empirical evidence.
+- Provenance / licence: Cited only.
+- Decision: Initial timeline view fits the whole song; one action fits a section or selection.
+- Informs: MG-436
+
+**S513** W3C Web Accessibility Initiative (AG Working Group) (2023 (Understanding WCAG 2.2, current)). *Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2)*. W3C WAI Understanding documents. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the Understanding page on 2026-11-30 (MG-435).)
+
+- Claim (Success Criterion text (Level AA); Intent; Examples (slider track click, adjacent text input)): Functionality that uses dragging must also be operable by a single pointer without dragging unless dragging is essential; people using trackballs, head pointers or eye gaze find dragging hard; clicking a slider track or typing a value are acceptable alternatives.
+- Limitations / opposing findings: Web-content criterion applied to a desktop widget as a design target, not a conformance claim.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Every range selection is reachable by click, shift-click and keyboard; drag is an optional shortcut.
+- Informs: MG-433, MG-435
+
+**S514** The Qt Company (2026 (Qt 6.12.1 documentation)). *QAbstractScrollArea Class (Qt Widgets)*. doc.qt.io Qt 6. No DOI; <https://doc.qt.io/qt-6/qabstractscrollarea.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the class page on 2026-11-30 (MG-436).)
+
+- Claim (Detailed Description (viewport, scroll bars, subclass responsibilities, scrollContentsBy, painting the viewport)): A scroll area has a central viewport with scroll bars that appear when content exceeds it; subclasses must set scroll bar range, value and page step, react to scroll bar changes, paint the viewport according to the values and call update on the viewport; programmatic scrolling should go through the scroll bars.
+- Limitations / opposing findings: Describes the toolkit contract only; scroll bar values are int, so very long songs need pixel ranges within int.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Custom widget with model-owned integer viewport and a synchronized scroll bar; never a full-song-sized widget.
+- Informs: MG-436
 
 ## Feature-to-evidence map (MG-137..MG-301)
 
@@ -2495,6 +2537,11 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 | MG-408 | S420, S424, S425, S428 |
 | MG-409 | S426 |
 | MG-410 | S427, S388, S390, S391 |
+| MG-432 | S510, S511 |
+| MG-433 | S510, S513 |
+| MG-434 | S510, S427 |
+| MG-435 | S510, S513 |
+| MG-436 | S510, S511, S512, S514 |
 
 ## Excluded candidates (not counted)
 
@@ -2516,3 +2563,6 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 | Initial survey R19: Briot, Hadjeres & Pachet, Deep Learning Techniques for Music Generation | Not re-verified; out of active scope (no neural training). |
 | Initial survey R20: Empirical study on perception of AI-generated music (CIKM 2022) | Not re-verified in the MG-140 pass. |
 | Cubase Pro 16 help: Handling Several MIDI Parts (Steinberg) | Automated retrieval (2026-11-30, MG-409) returned only the site navigation, not the article body; not relied on. |
+| Logic Pro User Guide: Arrangement markers overview (Apple) | Automated retrieval (2026-11-30, MG-432) returned only the guide's table of contents, not the article body; not relied on. |
+| Cubase Pro 14 help: Arranger Track (Steinberg) | Automated retrieval (2026-11-30, MG-432) returned only the site navigation, not the article body; not relied on. |
+| Bitwig Studio user guide: arranger chapter | Guessed URL returned HTTP 404 (2026-11-30, MG-432); not searched further. |
