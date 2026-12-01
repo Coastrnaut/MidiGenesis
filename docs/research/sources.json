@@ -2107,6 +2107,7 @@
         "MG-158",
         "MG-195",
         "MG-295",
+        "MG-446",
         "MG-513"
       ]
     },
@@ -3220,7 +3221,8 @@
         "MG-304",
         "MG-310",
         "MG-313",
-        "MG-441"
+        "MG-441",
+        "MG-444"
       ]
     },
     {
@@ -3460,7 +3462,8 @@
       "alternatives": "Unbounded backups (storage growth); destructive revert without confirmation; deletable main line.",
       "test": "MG-380/MG-386/MG-389 tests: named versions share blobs; automatic backups are bounded and listed newest first; restore asks for confirmation and creates a new revision; deleting the main branch is refused.",
       "informs": [
-        "MG-306"
+        "MG-306",
+        "MG-442"
       ]
     },
     {
@@ -6297,6 +6300,7 @@
       "test": "tests/gui/test_studio.cpp transportOwnership; tests/unit/test_tempo_position.cpp fixture round trips.",
       "decision": "MG-512: a single shared transport; MG-513: the transport reports bar/beat/tick derived from the exact tempo and meter map; meter changes stay bar-anchored (no fragmentary bars) as a documented difference.",
       "informs": [
+        "MG-442",
         "MG-512",
         "MG-513"
       ]
@@ -6773,7 +6777,8 @@
         "MG-433",
         "MG-434",
         "MG-435",
-        "MG-436"
+        "MG-436",
+        "MG-445"
       ]
     },
     {
@@ -8372,6 +8377,132 @@
       "decision": "Scale guides use a dotted pattern, chord guides a diagonal pattern, tonic and root rows a thick outline, and each region a text label (\"Key: C major\", chord symbol); the accessible description states the key and chord at the reference position.",
       "informs": [
         "MG-425"
+      ]
+    },
+    {
+      "id": "S620",
+      "category": "daw-practice",
+      "title": "Logic Pro X User Guide (10.4): Edit arrangement markers",
+      "authors": "Apple Inc.",
+      "year": "2018 (Logic Pro X 10.4 guide, archived help page)",
+      "venue": "help.apple.com, Logic Pro X User Guide",
+      "doi": "none",
+      "url": "https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcpf7c0a3d7.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-442 research); the current support.apple.com version of the same article returned only the guide's table of contents and is not relied on.",
+      "method": "Vendor documentation read for interaction conventions; no product testing.",
+      "locator": "Edit arrangement markers: move, copy, replace and delete arrangement markers; note on locked tracks",
+      "claim": "Moving or copying an arrangement marker moves or copies everything in that section of the project - all regions, markers on every track and automation points; dropping a marker onto another swaps the two sections with their content; deleting or moving a marker closes the gap; locked tracks should be unlocked before editing arrangement markers.",
+      "limitations": "Describes an older Logic Pro version's product behaviour, not an evaluation of usability; MidiGenesis re-arranges into a new alternative instead of editing the project in place.",
+      "provenance_license": "Apple documentation paraphrased; no text, artwork or UI copied.",
+      "decision": "MG-442: a template section receives all material owned by its source section (notes, controller events, chords, key context on every track); adaptation fails closed and lists the locks it would break instead of skipping locked tracks.",
+      "design_hypothesis": "Musicians expect section-level rearrangement to carry every track's material, and a lock to stop it rather than be silently bypassed.",
+      "alternatives": "Notes-only rearrangement (rejected: harmony and controllers desynchronise); skipping locked tracks silently (rejected: hidden partial result).",
+      "test": "tests/core_standalone/arrangement_templates_check.cpp (placement oracle; lock refusals)",
+      "informs": [
+        "MG-442",
+        "MG-443"
+      ]
+    },
+    {
+      "id": "S621",
+      "category": "daw-practice",
+      "title": "Fender Studio Pro manual: Lock Tracks or Events",
+      "authors": "Fender Musical Instruments Corporation",
+      "year": "2026 (living manual)",
+      "venue": "fenderstudiopromanual.fender.com",
+      "doi": "none",
+      "url": "https://fenderstudiopromanual.fender.com/en/Content/Editing_Topics/Lock_Track_Lock_Event.htm",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-443 research).",
+      "method": "Vendor documentation read for interaction conventions; no product testing.",
+      "locator": "Track Lock; Event Lock (Time Lock, Edit Lock); how locks are shown; what remains allowed on a locked track",
+      "claim": "A locked track blocks adding, deleting, recording and pasting events and arranger moves, while mute, solo, reorder, colour and rename stay allowed; event locks separately block moving in time (time lock) and changing contents (edit lock); locks are shown with small icons; locking is recorded in undo history.",
+      "limitations": "Describes one product's behaviour, not a usability evaluation; MidiGenesis protects time ranges rather than whole events and uses one strict lock per region.",
+      "provenance_license": "Fender documentation paraphrased; no text, artwork or UI copied.",
+      "decision": "MG-443: a region lock refuses any change to protected material (add, delete, move, resize, alter) inside an exact range, leaves visibility and mixing untouched, is shown with a lock glyph and text (not colour alone), and adding or removing it is one undo step by the person.",
+      "design_hypothesis": "Musicians expect a lock to block content changes but not playback or mixing, and to see it with a non-colour cue.",
+      "alternatives": "Separate time and edit locks per region (deferred); hiding or muting locked material (rejected: locks are about protection, not visibility).",
+      "test": "tests/core_standalone/region_locks_check.cpp (boundary matrix); tests/gui/test_region_lock_panel.cpp",
+      "informs": [
+        "MG-443"
+      ]
+    },
+    {
+      "id": "S622",
+      "category": "hci",
+      "title": "Progress Indicators Make a Slow System Less Insufferable",
+      "authors": "Katie Sherwin, Nielsen Norman Group",
+      "year": "2014",
+      "venue": "nngroup.com",
+      "doi": "none",
+      "url": "https://www.nngroup.com/articles/progress-indicators/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-444 research).",
+      "method": "Practitioner guidance article from a usability research firm; not a controlled study.",
+      "locator": "Wait-Animation Progress Indicators (looped vs percent-done); Conclusion",
+      "claim": "Percent-done indicators suit long waits, and a count of processed items (for example 3 of 50) helps users judge progress when step durations vary; inaccurate time estimates damage credibility, and indicators that race ahead then stall frustrate users.",
+      "limitations": "About waiting for system operations, not about AI task status; guidance, not experimental evidence.",
+      "provenance_license": "Article paraphrased; nothing copied.",
+      "decision": "MG-444: the agent overlay shows stored status words and exact counts (proposals, candidates, notes added/removed/changed) and never a percentage, progress bar or time estimate, because agent work has no measured duration.",
+      "design_hypothesis": "Exact counts and stored states keep the overlay credible where an estimated percentage would mislead.",
+      "alternatives": "Per-task percentage or estimated remaining time (rejected: no measured basis; violates the acceptance gate).",
+      "test": "tests/core_standalone/agent_overlay_check.cpp (no '%' in any text; counts equal hand-computed values)",
+      "informs": [
+        "MG-444"
+      ]
+    },
+    {
+      "id": "S623",
+      "category": "hci",
+      "title": "Considerations for Visualizing Comparison",
+      "authors": "Michael Gleicher (University of Wisconsin-Madison Graphics Group)",
+      "year": "2025",
+      "venue": "pages.graphics.cs.wisc.edu (Visualization Snacks)",
+      "doi": "none",
+      "url": "https://pages.graphics.cs.wisc.edu/VisSnacks/papers/comparison",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-445 research); the 2011 journal article (DOI 10.1177/1473871611416549) returned HTTP 403 and is not relied on.",
+      "method": "Author's own summary page of his comparison framework papers; not an empirical study.",
+      "locator": "Discussion of the three comparative design categories",
+      "claim": "Comparison designs fall into juxtaposition (separate views with their own coordinate systems), superposition (items overlaid in one shared coordinate system) and explicit encoding (the relationship computed and shown directly); the author notes the categories are loosely defined and the underlying concepts matter more than the labels.",
+      "limitations": "A summary page, not the peer-reviewed article; no task-performance data for timeline comparison.",
+      "provenance_license": "Paraphrased; nothing copied.",
+      "decision": "MG-445: offer side by side (juxtaposition on one shared tick axis with synchronized scroll and zoom), overlay (the after timeline with differences drawn in the same coordinates) and an explicit text list of differences in both modes.",
+      "design_hypothesis": "Combining juxtaposition with explicit encoding lets the musician see where and what changed without editing either version.",
+      "alternatives": "Text-only diff (rejected: no spatial overview); overlay only (rejected: dense tracks occlude each other).",
+      "test": "tests/gui/test_timeline_compare_panel.cpp (synchronized viewports, overlay); tests/core_standalone/timeline_compare_check.cpp",
+      "informs": [
+        "MG-445"
+      ]
+    },
+    {
+      "id": "S624",
+      "category": "api-spec",
+      "title": "PROV-DM: The PROV Data Model",
+      "authors": "Luc Moreau, Paolo Missier (eds.), W3C Provenance Working Group",
+      "year": "2013",
+      "venue": "W3C Recommendation, 30 April 2013",
+      "doi": "none",
+      "url": "https://www.w3.org/TR/prov-dm/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-446 research); sections 2.1.1-2.1.3 read.",
+      "method": "Standards document read for concepts; no implementation of PROV serialization.",
+      "locator": "Section 2.1 (overview): 2.1.1 entity, activity, generation; 2.1.2 derivation; 2.1.3 agent, attribution, association",
+      "claim": "Provenance is described with entities (things), activities (that act on entities over time) and agents (bearing responsibility); generation links an entity to the activity that produced it, derivation links an entity to a pre-existing entity, and attribution ascribes an entity to an agent.",
+      "limitations": "A data model, not a requirement for version control; MidiGenesis stores author, reason, parents and fork points in its own schema and does not export PROV.",
+      "provenance_license": "W3C document paraphrased; nothing copied.",
+      "decision": "MG-446: branch provenance is checked after restart as generation (each version's commit), attribution (author: the person or agent:<role>) and derivation (the alternative's fork point and the candidate's parent).",
+      "design_hypothesis": "Checking who made which version from which version proves provenance better than branch names alone.",
+      "alternatives": "Branch-name checks only (rejected: names do not prove authorship or derivation).",
+      "test": "tests/core_standalone/arrangement_integration_check.cpp (provenance after restart); tests/gui/test_arrangement_integration.cpp",
+      "informs": [
+        "MG-446"
       ]
     }
   ],
@@ -10166,6 +10297,37 @@
       "sources": [
         "S618",
         "S619"
+      ]
+    },
+    "MG-442": {
+      "sources": [
+        "S322",
+        "S481",
+        "S620"
+      ]
+    },
+    "MG-443": {
+      "sources": [
+        "S620",
+        "S621"
+      ]
+    },
+    "MG-444": {
+      "sources": [
+        "S310",
+        "S622"
+      ]
+    },
+    "MG-445": {
+      "sources": [
+        "S510",
+        "S623"
+      ]
+    },
+    "MG-446": {
+      "sources": [
+        "S085",
+        "S624"
       ]
     }
   },
