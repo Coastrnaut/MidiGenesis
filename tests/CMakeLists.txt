@@ -530,7 +530,7 @@ if(MIDIGENESIS_BUILD_QT)
         add_dependencies(${n} sample_extension)
     endforeach()
     # MG-512: suites that start the studio window and drive its single transport run serially.
-    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_layered_roll_audition_bridge PROPERTIES RUN_SERIAL TRUE)
 
     # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
     set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)

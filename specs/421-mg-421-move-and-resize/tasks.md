@@ -58,7 +58,7 @@
 - [X] T019 [P] Add sources S610, S611 to docs/research/sources.json, docs/research/source-register.md, docs/round3/research/research-review.md; write docs/round3/research/move-and-resize.md; run `python -I scripts/research_check.py`
 - [X] T020 Release build + `ctest -R "core\.pianoroll_|test_layered_roll"`, core-only build + core ctest, -j 16; save .autonomy/evidence/MG-421/verification.log
 - [X] T021 Commit MG-421 (scoped; no attribution)
-- [ ] T022 Separate commit: `TransportAuditionOutput` in src/gui/roll_audition_bridge.{h,cpp} forwarding the layered-roll keyboard AuditionOutput to the MG-520 KeyAuditioner; tests/gui/test_layered_roll_audition_bridge.cpp with the logical transport (press -> transport owner "key audition", release/focus loss/hide/another owner -> stopped; no device claims)
+- [X] T022 Separate commit: `TransportAuditionOutput` in src/gui/roll_audition_bridge.{h,cpp} forwarding the layered-roll keyboard AuditionOutput to the MG-520 KeyAuditioner; tests/gui/test_layered_roll_audition_bridge.cpp with the logical transport (press -> transport owner "key audition", release/focus loss/hide/another owner -> stopped; no device claims)
 
 ## Dependencies
 
