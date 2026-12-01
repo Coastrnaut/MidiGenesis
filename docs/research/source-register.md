@@ -3644,6 +3644,30 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 - Informs: MG-446
 
 
+### Round 3 session mode sources (MG-367)
+
+**S680** Eric Horvitz (1999). *Principles of Mixed-Initiative User Interfaces*. Proceedings of CHI '99, ACM SIGCHI Conference on Human Factors in Computing Systems, Pittsburgh, PA. DOI 10.1145/302979.303030; <https://erichorvitz.com/chi99horvitz.pdf>. Accessed 2026-12-01; verification: full text (One read-only fetch of the author's PDF on 2026-12-01 (MG-367 research); pages 1-2 read (the twelve critical factors).).
+
+- Claim (Section 'Principles for mixed-initiative UI', critical factors (6) efficient direct invocation and termination, (7) minimizing the cost of poor guesses, (9) agent-user collaboration to refine results): Automated services coupled with direct manipulation work best when users can directly invoke or terminate the service, when poor guesses are cheap to reject, and when users can complete or refine what the agent produced.
+- Limitations / opposing findings: Written for a scheduling assistant in 1999; no measurement of approval workflows; the principles are design heuristics, not quantified effects.
+- Provenance / licence: Author's copy paraphrased; nothing copied.
+- Design hypothesis: Approve / reject / revise with no canonical write on reject keeps the cost of a poor agent guess at one decision.
+- Alternatives: Auto-apply with undo (rejected: the canonical version would change before the person decided).
+- Test: tests/unit/test_guided_mode.cpp (three-candidate scenario); tests/core_standalone/guided_mode_check.cpp
+- Decision: MG-367: every proposed patch is approved, rejected or sent back for revision by the person; a rejection writes nothing. MG-370/MG-371: pause and cancel are direct, immediate controls (factor 6).
+- Informs: MG-367
+
+**S681** Raja Parasuraman, Thomas B. Sheridan, Christopher D. Wickens (2000). *A model for types and levels of human interaction with automation*. IEEE Transactions on Systems, Man, and Cybernetics, Part A: Systems and Humans 30(3), 286-297. DOI 10.1109/3468.844354; <https://doi.org/10.1109/3468.844354>. Accessed 2026-12-01; verification: bibliographic record (Bibliographic records and a research-index synopsis read on 2026-12-01 (MG-367 research); the publisher page returned no readable content and the full text was not read.).
+
+- Claim (Model overview (as summarized by the bibliographic record): four functions - information acquisition, information analysis, decision/action selection, action implementation - each automatable at levels from fully manual to fully automatic): Automation can be applied separately to acquiring information, analysing it, selecting a decision and implementing the action, each at its own level from manual to fully automatic.
+- Limitations / opposing findings: Only the bibliographic record and a synopsis were read; level definitions and the paper's evaluative criteria are not relied on.
+- Provenance / licence: Bibliographic facts only; nothing copied.
+- Design hypothesis: Separating 'generate a candidate' (automated) from 'select and implement the canonical change' (the person) gives three modes with one invariant: main changes only by the person.
+- Alternatives: One global automation switch (rejected: it cannot express collaborative staging on a protected draft).
+- Test: tests/unit/test_guided_mode.cpp; MG-368/MG-369 mode tests
+- Decision: MG-367/MG-368/MG-369: the three session modes differ in who selects and implements a canonical change: guided keeps selection and implementation with the person for every patch; collaborative automates staging on a draft but not promotion; autonomous automates the whole draft but never promotion to main.
+- Informs: MG-367
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3969,6 +3993,7 @@ Added 2026-11-30 for the durability policy, atomic revision commit, durable prop
 | MG-364 | S633 |
 | MG-365 | S634 |
 | MG-366 | S634, S520 |
+| MG-367 | S680, S681 |
 
 ## Excluded candidates (not counted)
 

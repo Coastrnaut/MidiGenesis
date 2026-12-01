@@ -8607,6 +8607,56 @@
         "MG-365",
         "MG-366"
       ]
+    },
+    {
+      "id": "S680",
+      "category": "hci",
+      "title": "Principles of Mixed-Initiative User Interfaces",
+      "authors": "Eric Horvitz",
+      "year": "1999",
+      "venue": "Proceedings of CHI '99, ACM SIGCHI Conference on Human Factors in Computing Systems, Pittsburgh, PA",
+      "doi": "10.1145/302979.303030",
+      "url": "https://erichorvitz.com/chi99horvitz.pdf",
+      "access_date": "2026-12-01",
+      "verification_level": "full text",
+      "verified_via": "One read-only fetch of the author's PDF on 2026-12-01 (MG-367 research); pages 1-2 read (the twelve critical factors).",
+      "method": "Position paper with a worked system (LookOut); principles derived from design experience, not a controlled study.",
+      "locator": "Section 'Principles for mixed-initiative UI', critical factors (6) efficient direct invocation and termination, (7) minimizing the cost of poor guesses, (9) agent-user collaboration to refine results",
+      "claim": "Automated services coupled with direct manipulation work best when users can directly invoke or terminate the service, when poor guesses are cheap to reject, and when users can complete or refine what the agent produced.",
+      "limitations": "Written for a scheduling assistant in 1999; no measurement of approval workflows; the principles are design heuristics, not quantified effects.",
+      "provenance_license": "Author's copy paraphrased; nothing copied.",
+      "decision": "MG-367: every proposed patch is approved, rejected or sent back for revision by the person; a rejection writes nothing. MG-370/MG-371: pause and cancel are direct, immediate controls (factor 6).",
+      "design_hypothesis": "Approve / reject / revise with no canonical write on reject keeps the cost of a poor agent guess at one decision.",
+      "alternatives": "Auto-apply with undo (rejected: the canonical version would change before the person decided).",
+      "test": "tests/unit/test_guided_mode.cpp (three-candidate scenario); tests/core_standalone/guided_mode_check.cpp",
+      "informs": [
+        "MG-367"
+      ]
+    },
+    {
+      "id": "S681",
+      "category": "hci",
+      "title": "A model for types and levels of human interaction with automation",
+      "authors": "Raja Parasuraman, Thomas B. Sheridan, Christopher D. Wickens",
+      "year": "2000",
+      "venue": "IEEE Transactions on Systems, Man, and Cybernetics, Part A: Systems and Humans 30(3), 286-297",
+      "doi": "10.1109/3468.844354",
+      "url": "https://doi.org/10.1109/3468.844354",
+      "access_date": "2026-12-01",
+      "verification_level": "bibliographic record",
+      "verified_via": "Bibliographic records and a research-index synopsis read on 2026-12-01 (MG-367 research); the publisher page returned no readable content and the full text was not read.",
+      "method": "Conceptual model paper (not read in full here).",
+      "locator": "Model overview (as summarized by the bibliographic record): four functions - information acquisition, information analysis, decision/action selection, action implementation - each automatable at levels from fully manual to fully automatic",
+      "claim": "Automation can be applied separately to acquiring information, analysing it, selecting a decision and implementing the action, each at its own level from manual to fully automatic.",
+      "limitations": "Only the bibliographic record and a synopsis were read; level definitions and the paper's evaluative criteria are not relied on.",
+      "provenance_license": "Bibliographic facts only; nothing copied.",
+      "decision": "MG-367/MG-368/MG-369: the three session modes differ in who selects and implements a canonical change: guided keeps selection and implementation with the person for every patch; collaborative automates staging on a draft but not promotion; autonomous automates the whole draft but never promotion to main.",
+      "design_hypothesis": "Separating 'generate a candidate' (automated) from 'select and implement the canonical change' (the person) gives three modes with one invariant: main changes only by the person.",
+      "alternatives": "One global automation switch (rejected: it cannot express collaborative staging on a protected draft).",
+      "test": "tests/unit/test_guided_mode.cpp; MG-368/MG-369 mode tests",
+      "informs": [
+        "MG-367"
+      ]
     }
   ],
   "feature_map": {
@@ -10458,6 +10508,12 @@
       "sources": [
         "S520",
         "S634"
+      ]
+    },
+    "MG-367": {
+      "sources": [
+        "S680",
+        "S681"
       ]
     }
   },
