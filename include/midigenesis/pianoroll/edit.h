@@ -45,7 +45,8 @@ inline constexpr std::size_t kMaxEditTargets = 100'000;
 
 // Timing (MG-417): sets each target's start and length to explicit values (quantize); one NoteTiming per target.
 // Create (MG-420): adds new notes (`creations`, no targets); IDs are allocated from the song when applied.
-enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing, Create };
+// ResizeStart (MG-421): adds `deltaTick` to each target's start and subtracts it from its length (end fixed).
+enum class EditKind : std::uint8_t { Move, Resize, Delete, Velocity, Timing, Create, ResizeStart };
 
 struct NoteTarget {
     StableId noteId = 0;
@@ -72,7 +73,7 @@ struct NewNote {
 struct NoteEdit {
     EditKind kind = EditKind::Move;
     std::vector<NoteTarget> targets;
-    Tick deltaTick = 0;       // Move
+    Tick deltaTick = 0;       // Move, ResizeStart
     int deltaPitch = 0;       // Move
     Tick deltaDuration = 0;   // Resize
     int deltaVelocity = 0;    // Velocity
@@ -88,7 +89,8 @@ struct NoteEdit {
 // pianoroll.edit_empty, pianoroll.edit_too_large, pianoroll.edit_duplicate_target, pianoroll.edit_noop,
 // pianoroll.scope_changed (token differs), pianoroll.out_of_scope, pianoroll.note_missing,
 // pianoroll.note_track_mismatch, pianoroll.track_locked, pianoroll.note_locked, pianoroll.edit_out_of_range,
-// pianoroll.edit_timing_mismatch (Timing: timings do not pair 1:1 with the targets).
+// pianoroll.edit_timing_mismatch (Timing: timings do not pair 1:1 with the targets),
+// pianoroll.edit_nonpositive_length (MG-421: a Resize or ResizeStart would leave a note shorter than one tick).
 // Create: pianoroll.edit_empty, pianoroll.edit_too_large, pianoroll.scope_changed, pianoroll.track_missing,
 // pianoroll.out_of_scope, pianoroll.track_locked, pianoroll.create_out_of_range.
 Status validateEdit(const Composition& song, const NoteEdit& edit, const EditScope& scope);

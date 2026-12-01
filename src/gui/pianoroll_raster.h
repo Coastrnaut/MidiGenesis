@@ -149,6 +149,12 @@ private:
     QString quantizeText_;
     mg::roll::WheelNavigator wheel_;
     bool keyboardAnchor(std::int64_t& x, std::int64_t& y) const;  // pointer over the roll -> true
+    // MG-421 move and resize: Shift during a drag constrains a move to one axis; hovering a start/end handle shows a
+    // resize cursor and hint; Alt+Shift+Left/Right resize the end edge and Alt+Ctrl+Left/Right the start edge; Escape
+    // and focus loss cancel a drag and restore the selection from before the press (no edit).
+    void updateHover(const QPoint& p);
+    void cancelGesture();
+    bool hoverHint_ = false;
     void syncPickList();  // show/hide/refresh the list from the gesture's pick state
 };
 

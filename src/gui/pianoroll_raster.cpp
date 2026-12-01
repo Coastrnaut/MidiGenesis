@@ -97,6 +97,7 @@ LayeredRollWidget::LayeredRollWidget(QWidget* parent) : QWidget(parent) {
     setAccessibleDescription(tr("Shows the notes of all visible tracks; the active track is drawn in front."));
     setAttribute(Qt::WA_OpaquePaintEvent);
     setFocusPolicy(Qt::StrongFocus);  // MG-413: Delete and Escape reach the roll
+    setMouseTracking(true);           // MG-421: hovering a start/end handle shows a resize cursor and a hint
     // MG-415: keyboard-operable pick list for overlapping notes (hidden until a press is ambiguous).
     pickList_ = new QListWidget(this);
     pickList_->setObjectName(QStringLiteral("overlapPickList"));
@@ -118,7 +119,7 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     scene_ = std::move(scene);
     timeMap_ = tm;
     order_ = scene_ ? LayerOrder::fromScene(*scene_) : LayerOrder{};
-    gesture_.cancel();
+    cancelGesture();  // MG-421: a song change ends a drag (pre-press selection restored)
     gesture_.setSnap(snap_, timeMap_);
     if (scene_) gesture_.syncSelection(*scene_);
     quantizePreview_.clear();  // MG-417: a preview never survives a song change
@@ -313,6 +314,7 @@ DrawList LayeredRollWidget::currentDrawList() const {
 }
 
 void LayeredRollWidget::setEditScope(const EditScope& scope) {
+    cancelGesture();  // MG-421: a scope change ends a drag (pre-press selection restored, selectionChanged emitted)
     gesture_.setScope(scope);
     syncPickList();
     if (scope.empty()) {
@@ -343,6 +345,8 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
+    // MG-421: the drag in progress (operation, note count, signed amounts, constrained axis).
+    if (gesture_.dragging()) d += QLatin1Char(' ') + QString::fromStdString(describePreview(gesture_.preview())) + QLatin1Char('.');
     setAccessibleDescription(d);
     update();
 }
@@ -452,22 +456,73 @@ void LayeredRollWidget::mousePressEvent(QMouseEvent* e) {
 }
 
 void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
-    if (!scene_ || !gesture_.pressed()) return;
+    if (!scene_) return;
     const QPoint p = floorPoint(e->position());
+    if (!gesture_.pressed()) {
+        updateHover(p);
+        return;
+    }
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
+    gesture_.setConstrain(e->modifiers().testFlag(Qt::ShiftModifier));  // MG-421: Shift during the drag
     gesture_.move(*scene_, vp_, p.x(), p.y());  // preview only
+    if (gesture_.dragging()) {
+        statusText_ = QString::fromStdString(describePreview(gesture_.preview()));
+        updateAccessibleText();
+    }
     update();
+}
+
+void LayeredRollWidget::updateHover(const QPoint& p) {
+    // MG-421: a handle under the pointer (editable note of the edit scope) shows a horizontal resize cursor and says
+    // which edge a drag changes. Nothing else changes.
+    HitPart part = HitPart::None;
+    if (!gesture_.scope().empty()) {
+        const HitPolicy pol = gesture_.scope().mode == EditMode::Focus ? HitPolicy::ActiveTrackOnly : HitPolicy::AllEditable;
+        for (const auto& c : hitTest(*scene_, order_, vp_, p.x(), p.y(), pol).candidates)
+            if (c.editable && gesture_.scope().contains(c.trackId)) {
+                part = c.part;
+                break;
+            }
+    }
+    if (part == HitPart::ResizeStart || part == HitPart::ResizeEnd) {
+        setCursor(Qt::SizeHorCursor);
+        const QString hint = part == HitPart::ResizeStart ? tr("Drag to change the start of the note (the end stays).")
+                                                          : tr("Drag to change the end of the note (the start stays).");
+        if (statusText_ != hint) {
+            hoverHint_ = true;
+            statusText_ = hint;
+            updateAccessibleText();
+        }
+    } else {
+        unsetCursor();
+        if (hoverHint_) {
+            hoverHint_ = false;
+            statusText_ = selectionText();
+            updateAccessibleText();
+        }
+    }
+}
+
+void LayeredRollWidget::cancelGesture() {
+    // MG-421: a cancelled drag writes nothing and restores the selection from before the press.
+    if (gesture_.cancel()) {
+        statusText_ = selectionText();
+        emit selectionChanged();
+    }
+    updateAccessibleText();
 }
 
 void LayeredRollWidget::mouseReleaseEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton || !scene_) return;
     const QPoint p = floorPoint(e->position());
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
+    gesture_.setConstrain(e->modifiers().testFlag(Qt::ShiftModifier));
     handle(gesture_.release(*scene_, vp_, p.x(), p.y()));
     gesture_.setSnapOverride(false);
 }
 
 void LayeredRollWidget::setTool(RollTool tool) {
+    cancelGesture();  // MG-421
     gesture_.setTool(tool);
     modeText_ = scopeModeText_;
     if (tool == RollTool::Draw)
@@ -563,8 +618,7 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     if (e->key() == Qt::Key_Escape) {
         // MG-419: Escape first cancels a gesture in progress; otherwise it clears the selection.
         if (gesture_.pressed()) {
-            gesture_.cancel();
-            update();
+            cancelGesture();
         } else {
             handle(gesture_.clearSelection());
         }
@@ -580,6 +634,19 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) && e->modifiers().testFlag(Qt::ControlModifier)) {
         handle(gesture_.createAtCursor(*scene_, vp_));
         return;
+    }
+    // MG-421 keyboard edge resizing (checked before the Ctrl selection keys): Alt+Shift+Left/Right move the end edge,
+    // Alt+Ctrl+Left/Right the start edge, by one grid position (one beat without snapping); one edit per press.
+    if (e->modifiers().testFlag(Qt::AltModifier) && (e->key() == Qt::Key_Left || e->key() == Qt::Key_Right)) {
+        const int steps = e->key() == Qt::Key_Right ? 1 : -1;
+        if (e->modifiers().testFlag(Qt::ShiftModifier) && !e->modifiers().testFlag(Qt::ControlModifier)) {
+            handle(gesture_.resizeEdge(*scene_, RollGesture::Edge::End, steps));
+            return;
+        }
+        if (e->modifiers().testFlag(Qt::ControlModifier) && !e->modifiers().testFlag(Qt::ShiftModifier)) {
+            handle(gesture_.resizeEdge(*scene_, RollGesture::Edge::Start, steps));
+            return;
+        }
     }
     // MG-419 keyboard selection (checked before the nudge keys so Ctrl+arrows never move notes).
     if (e->modifiers().testFlag(Qt::ControlModifier)) {
@@ -624,8 +691,7 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
 }
 
 void LayeredRollWidget::focusOutEvent(QFocusEvent* e) {
-    gesture_.cancel();  // a drag never survives focus loss
-    update();
+    cancelGesture();  // a drag never survives focus loss (MG-421: the selection from before the press returns)
     QWidget::focusOutEvent(e);
 }
 

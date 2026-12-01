@@ -123,3 +123,12 @@ target_link_libraries(pianoroll_create_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_create_check)
 add_test(NAME core.pianoroll_create COMMAND pianoroll_create_check)
 set_tests_properties(core.pianoroll_create PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_create_check: OK" TIMEOUT 300)
+
+# MG-421: move and resize - ResizeStart edit and the non-positive length refusal, start/end handles against a pixel
+# oracle, Shift axis constraint, start-handle end-fixed property, randomized cancellation (song bytes and selection
+# restored, no edit), randomized locks and lock races (no locked note changed, no length below one tick), keyboard edges.
+add_executable(pianoroll_move_check core_standalone/pianoroll_move_check.cpp)
+target_link_libraries(pianoroll_move_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_move_check)
+add_test(NAME core.pianoroll_move COMMAND pianoroll_move_check)
+set_tests_properties(core.pianoroll_move PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_move_check: OK" TIMEOUT 300)

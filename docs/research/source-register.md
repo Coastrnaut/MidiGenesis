@@ -3202,6 +3202,30 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 - Decision: Default length = one grid step of the current division at the start position (snap on) or one beat (snap off); default velocity = the last velocity the musician set or used on the active track's notes (falls back to 100); Alt places and sizes without snapping.
 - Informs: MG-420
 
+**S610** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, 10.5.4 Moving Notes and 10.5.5 Changing Note Length*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Read-only fetch of the manual chapter on 2026-11-30 (MG-421); sections 10.5.4 and 10.5.5 read.)
+
+- Claim (10.5.4 Moving Notes; 10.5.5 Changing Note Length): Notes move in time or pitch by dragging or with arrow keys, snapping to the grid unless it is off, with a modifier for unsnapped nudges; length changes by dragging either the left or the right edge of a note, snapping once the edge passes a grid line unless a modifier is held, and Shift with the arrow keys lengthens or shortens selected notes by the grid. The section does not document an axis-constraint modifier or cancelling a drag in progress.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: One commercial DAW's documented behaviour; no usability evidence; Shift+arrows already nudge in this roll, so the keyboard mapping differs; drag cancellation is not described (undo only); no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: Giving every note a start handle and an end handle that snap like the move, plus a keyboard equivalent per edge, lets musicians fix either boundary without moving the note.
+- Alternatives: End handle only (status quo); a separate trim tool; Shift+arrows for resizing (conflicts with the existing nudge keys).
+- Test: core.pianoroll_move (hit-part pixel oracle, start-handle end-fixed property, keyboard edges equal one-step drags); test_layered_roll_move.
+- Decision: Notes at least 8 px wide get 4 px start and end handles (narrower notes keep the existing end-handle rule); start-handle drags change start and length with the end fixed, snapped for the pressed note; Alt+Shift+Left/Right resize the end and Alt+Ctrl+Left/Right the start by one grid step (one beat without snapping); Escape and focus loss cancel a drag without any write.
+- Informs: MG-421
+
+**S611** Apple Inc. (2016 (Logic Pro X 10.2.1 help, still published)). *Logic Pro X User Guide: Move notes in the Piano Roll Editor*. Apple Logic Pro User Guide (official help). No DOI; <https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa905f117.html>. Accessed 2026-11-30; verification: official page (Read-only fetch of the help page on 2026-11-30 (MG-421).)
+
+- Claim (Page 'Move notes in the Piano Roll Editor' (Limit Dragging to One Direction; help tag while dragging)): Dragging notes shows a help tag with the time position and the signed pitch change; an editing preference limits dragging to one direction, chosen by the direction in which the drag starts and kept until the mouse button is released, to avoid accidental transposition or timing changes; finer movement is available with modifiers.
+- Method: Vendor product documentation (behaviour description).
+- Limitations / opposing findings: Older (10.2.1) help page of one commercial DAW; the lock to the first direction needs a release to change axis; not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Design hypothesis: An axis constraint while dragging prevents accidental transposition when moving in time (and vice versa), and a live text of the change lets the musician confirm the result before release.
+- Alternatives: A persistent preference locking to the first direction until release; no constraint (status quo).
+- Test: core.pianoroll_move (>= 2,000 constrained drags change only the dominant axis and equal the free move on it; descriptions); test_layered_roll_move (Shift drag, status and accessible text).
+- Decision: Shift held during a move drag constrains it to the axis with the larger pixel displacement since the press (ties: time), re-evaluated on every move so the musician can switch without releasing; the status line and accessible description state the operation, count and signed amounts, with 'time only' or 'pitch only'.
+- Informs: MG-421
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -3426,6 +3450,7 @@ Added 2026-11-30 for the piano keyboard, grid and snap, zoom and pan, selection 
 | MG-413 | S502, S504, S426, S500 |
 | MG-414 | S505, S501, S502, S504, S426 |
 | MG-415 | S503, S505 |
+| MG-421 | S610, S611 |
 | MG-432 | S510, S511 |
 | MG-433 | S510, S513 |
 | MG-434 | S510, S427 |
