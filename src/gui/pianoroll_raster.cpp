@@ -366,7 +366,7 @@ DrawList LayeredRollWidget::currentDrawList() const {
             return label;
         };
     }
-    DrawList dl = buildDrawList(*scene_, order_, vp_, theme, timeMap_, gesture_.selectedIds());
+    DrawList dl = buildDrawListCached(gridCache_, *scene_, order_, vp_, theme, timeMap_, gesture_.selectedIds());  // MG-430
     // MG-413: transient drag preview (dashed outlines in the Overlay layer); never written to the song.
     const std::vector<PixelRect> preview = previewRects(*scene_, vp_, gesture_.preview());
     if (!preview.empty()) {

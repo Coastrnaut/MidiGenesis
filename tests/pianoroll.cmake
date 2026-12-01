@@ -207,6 +207,15 @@ mg_apply_flags(pianoroll_backend_check)
 add_test(NAME core.pianoroll_backend COMMAND pianoroll_backend_check)
 set_tests_properties(core.pianoroll_backend PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_backend_check: OK" TIMEOUT 300)
 
+# MG-430: large-score indexing - deterministic 100k-note fixture, 200 views against a brute-force reference (draw list
+# digest), examined fraction <= 5%, 10,000 hit tests against a full scan, O(1) note/track lookups, bounded grid cache
+# (2,000 view sequences, cached == fresh), timings with the host CPU (sanity bounds only; distributions -> evidence).
+add_executable(pianoroll_stress_check core_standalone/pianoroll_stress_check.cpp)
+target_link_libraries(pianoroll_stress_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_stress_check)
+add_test(NAME core.pianoroll_stress COMMAND pianoroll_stress_check)
+set_tests_properties(core.pianoroll_stress PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_stress_check: OK" TIMEOUT 900)
+
 # MG-429/MG-430 rendering benchmark (evidence tool run natively by hand); CTest runs a smoke pass on the offscreen
 # platform only (no timing claims from CTest).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)

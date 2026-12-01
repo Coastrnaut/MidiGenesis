@@ -262,6 +262,8 @@ them to be non-empty.
 | S665 | Logic Pro X User Guide: Control how windows change as the playhea... | official page | 2026-12-01 | MG-428 |
 | S666 | GetSystemMetrics function (winuser.h): SM_REMOTESESSION and SM_RE... | official page | 2026-12-01 | MG-429 |
 | S667 | Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, s... | official page | 2026-12-01 | MG-429 |
+| S668 | QPainter Class (Qt 6): Performance section | official page | 2026-12-01 | MG-430 |
+| S669 | Nested Containment List (NCList): a new algorithm for acceleratin... | abstract | 2026-12-01 | MG-430 |
 
 ## URL equivalences
 

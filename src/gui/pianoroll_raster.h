@@ -25,6 +25,7 @@
 #include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/pianoroll/playhead.h"
 #include "midigenesis/pianoroll/proposal.h"
+#include "midigenesis/pianoroll/render_cache.h"
 #include "midigenesis/pianoroll/snap.h"
 
 class QPainter;
@@ -184,6 +185,7 @@ public:
     QString renderPathText() const { return QString::fromStdString(decision_.text); }
     bool isAccelerated() const { return glSurface_ != nullptr; }
     QWidget* renderSurface() const { return glSurface_; }
+    const mg::roll::GridCache& gridCache() const { return gridCache_; }  // MG-430 (hits/misses for diagnostics)
     void simulateContextLossForTest();
     void setPitchView(bool on);
     bool pitchView() const { return pitchView_; }
@@ -256,6 +258,7 @@ private:
     QStringList proposalLines_;
     QString proposalNotice_;
     std::uint64_t sceneFingerprint_ = 0;
+    mutable mg::roll::GridCache gridCache_;  // MG-430: bounded cache of background rows and grid lines
     mg::roll::RenderPreference renderPref_ = mg::roll::RenderPreference::Off;  // MG-429
     mg::roll::BackendDecision decision_;
     QWidget* glSurface_ = nullptr;
