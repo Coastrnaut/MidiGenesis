@@ -10,4 +10,6 @@ if(WIN32)
     target_link_libraries(mg_qtsupport PRIVATE Advapi32)
     # MG-180: Windows data protection (CryptProtectData/CryptUnprotectData) for encrypted session audits.
     target_link_libraries(mg_qtsupport PRIVATE Crypt32)
+    # MG-521/523: native MIDI 1.0 input/output (midiIn*/midiOut*, mmeapi.h) in the Windows SDK.
+    target_link_libraries(mg_qtsupport PRIVATE Winmm)
 endif()

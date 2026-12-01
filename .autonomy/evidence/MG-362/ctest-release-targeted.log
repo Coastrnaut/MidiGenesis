@@ -1,0 +1,22 @@
+﻿source: bf1649728256684ddf0b5d2aa11f1caf7fbeafc3 + working tree (MG-362 implementation)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab1e448ec467df7ff/build/windows-msvc
+    Start  80: core.result_ingestion
+    Start 226: test_result_ingestion
+    Start 225: test_response_isolation
+    Start 236: test_structured
+    Start 273: test_response_isolation_chain
+    Start 277: test_structured_claude
+    Start 329: test_workbench_workspace
+    Start 572: core.mcp_song_workspace_standalone
+1/8 Test #226: test_result_ingestion ................   Passed    0.32 sec
+2/8 Test #225: test_response_isolation ..............   Passed    0.28 sec
+3/8 Test #236: test_structured ......................   Passed    0.24 sec
+4/8 Test #273: test_response_isolation_chain ........   Passed    0.20 sec
+5/8 Test #277: test_structured_claude ...............   Passed    0.16 sec
+6/8 Test  #80: core.result_ingestion ................   Passed    0.33 sec
+7/8 Test #572: core.mcp_song_workspace_standalone ...   Passed    0.05 sec
+8/8 Test #329: test_workbench_workspace .............   Passed    0.21 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   0.48 sec

@@ -1,0 +1,25 @@
+﻿source: c097861497f9eee4809fb522ed97fe51f3e8c8ff + working tree; src/orchestration/edit_sync.cpp is the red-phase stub
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab1e448ec467df7ff/build/windows-msvc
+    Start  84: core.edit_sync
+    Start 116: test_edit_sync
+1/2 Test  #84: core.edit_sync ...................***Failed  Required regular expression not found. Regex=[edit_sync_check: OK
+]  0.07 sec
+CHECK failed: doc.edit(c, "seed").ok() (C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e448ec467df7ff\tests\core_standalone\edit_sync_check.cpp:32)
+
+2/2 Test #116: test_edit_sync ...................Exit code 0xc0000409***Exception:   0.40 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.54 sec
+
+The following tests FAILED:
+	 84 - core.edit_sync (Failed)
+	116 - test_edit_sync (Exit code 0xc0000409)
+ctest : Errors while running CTest
+At line:1 char:742
++ ... phase.log"; ctest --preset windows-msvc-release -j 16 -R "edit_sync"  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
