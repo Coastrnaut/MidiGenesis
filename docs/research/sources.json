@@ -4476,7 +4476,8 @@
       "decision": "Design token checker computes WCAG contrast for every text/background and UI pair; minimum control size 24 px; colour is always paired with a non-colour cue.",
       "informs": [
         "MG-311",
-        "MG-312"
+        "MG-312",
+        "MG-410"
       ]
     },
     {
@@ -4518,7 +4519,8 @@
       "provenance_license": "Principle cited; palette values not copied; MidiGenesis track colours are original values chosen and checked by script.",
       "decision": "Original 12-colour track palette spaced in hue and lightness, verified by simulated-deficiency distance check, always paired with track number/name label and pattern.",
       "informs": [
-        "MG-312"
+        "MG-312",
+        "MG-410"
       ]
     },
     {
@@ -4539,7 +4541,8 @@
       "provenance_license": "Numeric matrices cited as published scientific data and used in an independent check script.",
       "decision": "Design token checker requires every pair of track palette colours to remain separated (minimum distance) under all three simulated dichromacies.",
       "informs": [
-        "MG-312"
+        "MG-312",
+        "MG-410"
       ]
     },
     {
@@ -5097,6 +5100,218 @@
       "test": "Checker requires S419 cited in the local notice and 'unknown' retention for local servers.",
       "informs": [
         "MG-495"
+      ]
+    },
+    {
+      "id": "S420",
+      "category": "api-spec",
+      "title": "QPainter Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6 documentation, current)",
+      "venue": "Qt documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qpainter.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the class reference page",
+      "claim": "The raster (software) and OpenGL 2 backends are the performance-focused paths; solid or two-colour gradient rectangle fills, simple transforms (translation, scaling, right-angle rotation), unsmoothed pixmap drawing and rectangular clipping are listed as fast; on the raster engine coordinates beyond roughly plus or minus 2^15 are not guaranteed to render because short integers are used internally; logical coordinates map to device coordinates through the combined window, viewport and world transform.",
+      "locator": "Detailed Description: Performance; Coordinate Transformations; Limitations",
+      "limitations": "Reference documentation without benchmark data; the stated limits apply to the raster engine; other operations must be benchmarked on the target system.",
+      "provenance_license": "Cited and paraphrased only; no documentation text or code copied.",
+      "decision": "The draw list uses only solid rectangle fills, lines and text in integer viewport-relative coordinates clipped to [-64, extent+64], so no backend receives coordinates near the raster limit; patterns are optional overlays, not the main fill path.",
+      "informs": [
+        "MG-407",
+        "MG-408"
+      ]
+    },
+    {
+      "id": "S421",
+      "category": "api-spec",
+      "title": "QOpenGLWidget Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6 documentation, current)",
+      "venue": "Qt documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qopenglwidget.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the class reference page",
+      "claim": "QOpenGLWidget is a QWidget subclass that can be painted with QPainter inside paintGL (raw OpenGL only between beginNativePainting and endNativePainting); its context can be destroyed and recreated when the widget moves to another top-level window, so resources are created in initializeGL and released with the context current; transparent QOpenGLWidgets do not show widgets underneath; composition happens on the GUI thread.",
+      "locator": "Detailed Description: Painting Techniques; Resource Initialization and Cleanup; Limitations and Other Considerations; Threading",
+      "limitations": "Driver quality, remote desktop and virtual machines determine whether acceleration is available; documentation gives no performance figures.",
+      "provenance_license": "Cited and paraphrased only.",
+      "decision": "The optional accelerated backend is a QOpenGLWidget that opens a QPainter in paintGL and calls the same paintDrawList as the raster widget; no GPU resources are owned by the scene, so context loss needs no scene rebuild; raster stays the always-available fallback. Not implemented in MG-407.",
+      "informs": [
+        "MG-407"
+      ]
+    },
+    {
+      "id": "S422",
+      "category": "api-spec",
+      "title": "2D Painting Example (Qt OpenGL)",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6 documentation, current)",
+      "venue": "Qt documentation, examples",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qtopengl-2dpainting-example.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the example page",
+      "claim": "One helper object holds brushes, pens and fonts and a paint function taking a QPainter; a plain QWidget and a QOpenGLWidget both call that function from paintEvent, so the drawing code is written once and only the widget class changes, with hardware acceleration depending on the OpenGL driver.",
+      "locator": "Overview; Helper class; Widget and GLWidget class definitions",
+      "limitations": "Toy animation example; no large data sets, culling or measurements.",
+      "provenance_license": "Cited and paraphrased only; example code not copied.",
+      "decision": "paintDrawList(QPainter&, const DrawList&) is the single paint routine; raster widget, offscreen images, recorded pictures and a future accelerated widget all call it.",
+      "informs": [
+        "MG-407"
+      ]
+    },
+    {
+      "id": "S423",
+      "category": "api-spec",
+      "title": "Graphics View Framework (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6 documentation, current)",
+      "venue": "Qt documentation, overviews",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/graphicsview.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the overview page",
+      "claim": "Graphics View keeps one item object per graphic, indexes items with a BSP tree for fast discovery by point or rectangle, returns items in descending stacking order, and maps between view (pixel), scene and item coordinate systems; the page claims real-time visualisation of large scenes but gives no benchmark conditions.",
+      "locator": "Introduction; The Graphics View Architecture: The Scene; The Graphics View Coordinate System; Performance",
+      "limitations": "Large-scene claim is unquantified; floating-point scene coordinates; per-item objects.",
+      "provenance_license": "Cited and paraphrased only.",
+      "decision": "Rejected as the roll model: per-note objects and floating scene coordinates conflict with the Round 3 rule of no unbounded per-note objects and with integer ticks; its ideas (spatial index, topmost-first discovery, explicit view/scene mapping) are reused in a Qt-free interval index and hit test.",
+      "informs": [
+        "MG-407"
+      ]
+    },
+    {
+      "id": "S424",
+      "category": "api-spec",
+      "title": "Coordinate System (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6 documentation, current)",
+      "venue": "Qt documentation, overviews",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/coordsys.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the overview page",
+      "claim": "QPainter draws in logical coordinates converted to physical device coordinates through window-viewport conversion and a world transform; the default unit is one pixel; aliased one-pixel pens render to the right and below the mathematical point; QRect right() and bottom() are one less than the true edge, so QRectF is recommended for exact edges.",
+      "locator": "Rendering (Logical Representation, Aliased Painting, Anti-aliased Painting); Transformations; Window-Viewport Conversion",
+      "limitations": "Does not cover high-DPI device pixel ratios (see the High DPI page).",
+      "provenance_license": "Cited and paraphrased only.",
+      "decision": "Draw-list rectangles are half-open integer rectangles in device-independent pixels with no world transform; the Qt backend fills them with fillRect (no pen) so edges match the hit-test rectangle exactly.",
+      "informs": [
+        "MG-407",
+        "MG-408"
+      ]
+    },
+    {
+      "id": "S425",
+      "category": "api-spec",
+      "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+      "authors": "David Goldberg",
+      "year": "1991",
+      "venue": "ACM Computing Surveys 23(1) (edited reprint as Appendix D of the Oracle/Sun Numerical Computation Guide)",
+      "doi": "10.1145/103162.103163",
+      "url": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+      "access_date": "2026-11-30",
+      "verification_level": "full text",
+      "verified_via": "Live retrieval of the edited reprint; the ACM publisher page refused automated access",
+      "claim": "Rounding error is the characteristic feature of floating-point computation: most real results must be rounded, many simple decimal values such as 0.1 are not exactly representable in binary, error is bounded relative to magnitude (ulps, machine epsilon) so absolute spacing grows with the exponent, and subtracting nearby rounded values can cancel catastrophically; equality comparisons of computed values are unreliable.",
+      "locator": "Rounding Error (Floating-point Formats; Relative Error and Ulps; Cancellation); The IEEE Standard",
+      "limitations": "General numerical analysis tutorial; says nothing about graphics or music software; the reprint is edited.",
+      "provenance_license": "Cited and paraphrased only; no text copied.",
+      "decision": "Positions are integer ticks and integer pixels with a rational zoom (num/den) and floor/ceil integer division; no floating point in the forward or inverse mapping, so long songs have no drift and pixel-to-tick-to-pixel round trips are exact by construction.",
+      "informs": [
+        "MG-408"
+      ]
+    },
+    {
+      "id": "S426",
+      "category": "hci",
+      "title": "Live 12 Reference Manual: Editing MIDI, section 10.8 Multi-Clip Editing (incl. 10.8.1 Focus Mode)",
+      "authors": "Ableton AG",
+      "year": "2026 (Live 12 manual, current)",
+      "venue": "Ableton Live 12 Reference Manual (official)",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/editing-midi/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the manual chapter",
+      "claim": "Notes of several selected clips can be shown and edited together in one MIDI note editor, each clip identified by a coloured loop bar; with Focus mode on only the active clip's notes are coloured and editing affects only that clip while the others are shown in grey; with Focus off all notes keep their clip colour and edits apply to all selected clips; velocity and chance editors work on the foreground clip only.",
+      "locator": "10.8 Multi-Clip Editing; 10.8.1 Focus Mode; 10.8.2 and 10.8.3",
+      "limitations": "Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied.",
+      "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+      "decision": "Layer model keeps one active track edited by default and other visible tracks as context, with per-layer editable flags for an explicit multi-track editing policy; non-colour cues are required in addition (MG-410) because grey-versus-colour alone would encode state only in colour.",
+      "informs": [
+        "MG-409"
+      ]
+    },
+    {
+      "id": "S427",
+      "category": "accessibility",
+      "title": "Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)",
+      "authors": "W3C Web Accessibility Initiative (AG Working Group)",
+      "year": "2023 (Understanding WCAG 2.2, current)",
+      "venue": "W3C WAI Understanding documents",
+      "doi": "none",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the Understanding page",
+      "claim": "Colour must not be the only visual means of conveying information, indicating an action, prompting a response or distinguishing an element; another visual cue such as shape, pattern or a text label is needed; a colour difference that also has 3:1 lightness contrast counts as an additional distinction; sufficient techniques include colour plus pattern (G111) and colour plus text (G14).",
+      "locator": "Intent; Success Criterion text and notes; Examples; Sufficient Techniques Situations A and B",
+      "limitations": "Web-content guidance applied to a desktop canvas as a design target, not a conformance claim; does not address categorical palettes with many hues.",
+      "provenance_license": "Cited and paraphrased only.",
+      "decision": "Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.",
+      "informs": [
+        "MG-410"
+      ]
+    },
+    {
+      "id": "S428",
+      "category": "api-spec",
+      "title": "High DPI (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026 (Qt 6 documentation, current)",
+      "venue": "Qt documentation, overviews",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/highdpi.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the overview page",
+      "claim": "Qt applications work in device-independent pixels mapped to physical pixels by a floating-point device pixel ratio (for example 1.75 on Windows with 25 percent steps); window, widget and event geometry use device-independent pixels; low-level drawing code must account for the ratio; a rounding policy can limit fractional factors when artifacts appear.",
+      "locator": "Conceptual Model; Drawing; Device Independent Screen Geometry; Configuring (Windows)",
+      "limitations": "No dedicated guidance on artifacts at fractional scales beyond the rounding policy.",
+      "provenance_license": "Cited and paraphrased only.",
+      "decision": "The roll's integer coordinates are device-independent pixels; the device pixel ratio is applied only by QPainter at paint time, never stored in the musical mapping, so the same tick/pixel mapping and hit tests hold at any DPI.",
+      "informs": [
+        "MG-408"
+      ]
+    },
+    {
+      "id": "S429",
+      "category": "api-spec",
+      "title": "QRhiWidget Class (Qt 6.8)",
+      "authors": "The Qt Company",
+      "year": "2024 (Qt 6.8 documentation)",
+      "venue": "Qt documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qrhiwidget.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "Live retrieval of the class reference page",
+      "claim": "QRhiWidget, introduced in Qt 6.7, is the portable counterpart of QOpenGLWidget over the QRhi abstraction (OpenGL, Vulkan, Metal, Direct3D 11 and 12; Direct3D 11 default on Windows); the QRhi classes carry no source or binary compatibility guarantee and are tied to the Qt version they were written against; one window uses one graphics API.",
+      "locator": "Detailed Description; Member Type Documentation (Api); setApi",
+      "limitations": "Requires a newer Qt than the 6.5 baseline; limited API compatibility.",
+      "provenance_license": "Cited and paraphrased only.",
+      "decision": "Research only: not mandated; the backend interface stays independent of the GPU API so a QRhiWidget backend could be added after an owner-approved Qt baseline change.",
+      "informs": [
+        "MG-407"
       ]
     },
     {
@@ -6783,6 +6998,37 @@
         "S418",
         "S419"
       ]
+    },
+    "MG-407": {
+      "sources": [
+        "S420",
+        "S421",
+        "S422",
+        "S423",
+        "S424",
+        "S429"
+      ]
+    },
+    "MG-408": {
+      "sources": [
+        "S420",
+        "S424",
+        "S425",
+        "S428"
+      ]
+    },
+    "MG-409": {
+      "sources": [
+        "S426"
+      ]
+    },
+    "MG-410": {
+      "sources": [
+        "S388",
+        "S390",
+        "S391",
+        "S427"
+      ]
     }
   },
   "excluded": [
@@ -6845,6 +7091,10 @@
     {
       "candidate": "Initial survey R20: Empirical study on perception of AI-generated music (CIKM 2022)",
       "reason": "Not re-verified in the MG-140 pass."
+    },
+    {
+      "candidate": "Cubase Pro 16 help: Handling Several MIDI Parts (Steinberg)",
+      "reason": "Automated retrieval (2026-11-30, MG-409) returned only the site navigation, not the article body; not relied on."
     }
   ]
 }

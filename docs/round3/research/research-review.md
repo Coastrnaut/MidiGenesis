@@ -120,6 +120,16 @@ them to be non-empty.
 | S417 | LM Studio: Offline Operation | official page | 2026-11-30 | MG-495 |
 | S418 | LM Studio: Serve on Local Network | official page | 2026-11-30 | MG-495 |
 | S419 | LM Studio: Server Settings | official page | 2026-11-30 | MG-495 |
+| S420 | QPainter Class (Qt 6) | official page | 2026-11-30 | MG-407, MG-408 |
+| S421 | QOpenGLWidget Class (Qt 6) | official page | 2026-11-30 | MG-407 |
+| S422 | 2D Painting Example (Qt OpenGL) | official page | 2026-11-30 | MG-407 |
+| S423 | Graphics View Framework (Qt 6) | official page | 2026-11-30 | MG-407 |
+| S424 | Coordinate System (Qt 6) | official page | 2026-11-30 | MG-407, MG-408 |
+| S425 | What Every Computer Scientist Should Know About Floating-Point Ar... | full text | 2026-11-30 | MG-408 |
+| S426 | Live 12 Reference Manual: Editing MIDI, section 10.8 Multi-Clip E... | official page | 2026-11-30 | MG-409 |
+| S427 | Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2) | official page | 2026-11-30 | MG-410 |
+| S428 | High DPI (Qt 6) | official page | 2026-11-30 | MG-408 |
+| S429 | QRhiWidget Class (Qt 6.8) | official page | 2026-11-30 | MG-407 |
 | S450 | QPainter Class (Qt 6 documentation): Performance and paint devices | official page | 2026-11-30 | MG-316 |
 | S451 | QOpenGLWidget Class (Qt 6 documentation) | official page | 2026-11-30 | MG-316 |
 | S452 | 2D Painting Example (Qt OpenGL, Qt 6 documentation) | official page | 2026-11-30 | MG-316 |

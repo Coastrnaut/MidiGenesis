@@ -1368,7 +1368,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: Written for web content; used as desktop design targets only; meeting computed ratios is not a conformance claim.
 - Provenance / licence: W3C document cited and paraphrased; formula reimplemented independently.
 - Decision: Design token checker computes WCAG contrast for every text/background and UI pair; minimum control size 24 px; colour is always paired with a non-colour cue.
-- Informs: MG-311, MG-312
+- Informs: MG-311, MG-312, MG-410
 
 **S389** W3C WAI (2026 (updated 4 October 2026)). *Understanding Success Criterion 1.4.11: Non-text Contrast*. W3C WAI Understanding WCAG 2.2. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html>. Accessed 2026-11-30; verification: official page (Live retrieval).
 
@@ -1384,7 +1384,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The palette values appear only as an image on the page (not copied); simulation is approximate; no consultation with colour-blind users has been performed for this project.
 - Provenance / licence: Principle cited; palette values not copied; MidiGenesis track colours are original values chosen and checked by script.
 - Decision: Original 12-colour track palette spaced in hue and lightness, verified by simulated-deficiency distance check, always paired with track number/name label and pattern.
-- Informs: MG-312
+- Informs: MG-312, MG-410
 
 **S391** Gustavo M. Machado, Manuel M. Oliveira, Leandro A. F. Fernandes (2009). *A Physiologically-based Model for Simulation of Color Vision Deficiency*. IEEE Transactions on Visualization and Computer Graphics 15(6):1291-1298. DOI 10.1109/TVCG.2009.113; <https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the authors' project page with the published simulation matrices).
 
@@ -1392,7 +1392,7 @@ language features; counted separately from the Round 2 totals above. Feature not
 - Limitations / opposing findings: The project page does not state whether matrices apply to linear or gamma-encoded RGB; we apply them to linearised sRGB as a heuristic screen, not a model of any individual's vision.
 - Provenance / licence: Numeric matrices cited as published scientific data and used in an independent check script.
 - Decision: Design token checker requires every pair of track palette colours to remain separated (minimum distance) under all three simulated dichromacies.
-- Informs: MG-312
+- Informs: MG-312, MG-410
 
 **S392** The Qt Company (Qt 6 (living document)). *QPalette Class*. doc.qt.io. No DOI; <https://doc.qt.io/qt-6/qpalette.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference).
 
@@ -2216,6 +2216,90 @@ Round 3 entries carry the extra fields method, alternatives and test and inform 
 - Test: Checker requires S419 cited in the local notice and 'unknown' retention for local servers.
 - Informs: MG-495
 
+### Round 3 piano roll sources (MG-407..MG-410)
+
+Added 2026-11-30 for the layered piano roll scene, viewport, track layers and track palette; feature notes: docs/round3/research/.
+
+**S420** The Qt Company (2026 (Qt 6 documentation, current)). *QPainter Class (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qpainter.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference page).
+
+- Claim (Detailed Description: Performance; Coordinate Transformations; Limitations): The raster (software) and OpenGL 2 backends are the performance-focused paths; solid or two-colour gradient rectangle fills, simple transforms (translation, scaling, right-angle rotation), unsmoothed pixmap drawing and rectangular clipping are listed as fast; on the raster engine coordinates beyond roughly plus or minus 2^15 are not guaranteed to render because short integers are used internally; logical coordinates map to device coordinates through the combined window, viewport and world transform.
+- Limitations / opposing findings: Reference documentation without benchmark data; the stated limits apply to the raster engine; other operations must be benchmarked on the target system.
+- Provenance / licence: Cited and paraphrased only; no documentation text or code copied.
+- Decision: The draw list uses only solid rectangle fills, lines and text in integer viewport-relative coordinates clipped to [-64, extent+64], so no backend receives coordinates near the raster limit; patterns are optional overlays, not the main fill path.
+- Informs: MG-407, MG-408
+
+**S421** The Qt Company (2026 (Qt 6 documentation, current)). *QOpenGLWidget Class (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qopenglwidget.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference page).
+
+- Claim (Detailed Description: Painting Techniques; Resource Initialization and Cleanup; Limitations and Other Considerations; Threading): QOpenGLWidget is a QWidget subclass that can be painted with QPainter inside paintGL (raw OpenGL only between beginNativePainting and endNativePainting); its context can be destroyed and recreated when the widget moves to another top-level window, so resources are created in initializeGL and released with the context current; transparent QOpenGLWidgets do not show widgets underneath; composition happens on the GUI thread.
+- Limitations / opposing findings: Driver quality, remote desktop and virtual machines determine whether acceleration is available; documentation gives no performance figures.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: The optional accelerated backend is a QOpenGLWidget that opens a QPainter in paintGL and calls the same paintDrawList as the raster widget; no GPU resources are owned by the scene, so context loss needs no scene rebuild; raster stays the always-available fallback. Not implemented in MG-407.
+- Informs: MG-407
+
+**S422** The Qt Company (2026 (Qt 6 documentation, current)). *2D Painting Example (Qt OpenGL)*. Qt documentation, examples. No DOI; <https://doc.qt.io/qt-6/qtopengl-2dpainting-example.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the example page).
+
+- Claim (Overview; Helper class; Widget and GLWidget class definitions): One helper object holds brushes, pens and fonts and a paint function taking a QPainter; a plain QWidget and a QOpenGLWidget both call that function from paintEvent, so the drawing code is written once and only the widget class changes, with hardware acceleration depending on the OpenGL driver.
+- Limitations / opposing findings: Toy animation example; no large data sets, culling or measurements.
+- Provenance / licence: Cited and paraphrased only; example code not copied.
+- Decision: paintDrawList(QPainter&, const DrawList&) is the single paint routine; raster widget, offscreen images, recorded pictures and a future accelerated widget all call it.
+- Informs: MG-407
+
+**S423** The Qt Company (2026 (Qt 6 documentation, current)). *Graphics View Framework (Qt 6)*. Qt documentation, overviews. No DOI; <https://doc.qt.io/qt-6/graphicsview.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the overview page).
+
+- Claim (Introduction; The Graphics View Architecture: The Scene; The Graphics View Coordinate System; Performance): Graphics View keeps one item object per graphic, indexes items with a BSP tree for fast discovery by point or rectangle, returns items in descending stacking order, and maps between view (pixel), scene and item coordinate systems; the page claims real-time visualisation of large scenes but gives no benchmark conditions.
+- Limitations / opposing findings: Large-scene claim is unquantified; floating-point scene coordinates; per-item objects.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Rejected as the roll model: per-note objects and floating scene coordinates conflict with the Round 3 rule of no unbounded per-note objects and with integer ticks; its ideas (spatial index, topmost-first discovery, explicit view/scene mapping) are reused in a Qt-free interval index and hit test.
+- Informs: MG-407
+
+**S424** The Qt Company (2026 (Qt 6 documentation, current)). *Coordinate System (Qt 6)*. Qt documentation, overviews. No DOI; <https://doc.qt.io/qt-6/coordsys.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the overview page).
+
+- Claim (Rendering (Logical Representation, Aliased Painting, Anti-aliased Painting); Transformations; Window-Viewport Conversion): QPainter draws in logical coordinates converted to physical device coordinates through window-viewport conversion and a world transform; the default unit is one pixel; aliased one-pixel pens render to the right and below the mathematical point; QRect right() and bottom() are one less than the true edge, so QRectF is recommended for exact edges.
+- Limitations / opposing findings: Does not cover high-DPI device pixel ratios (see the High DPI page).
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Draw-list rectangles are half-open integer rectangles in device-independent pixels with no world transform; the Qt backend fills them with fillRect (no pen) so edges match the hit-test rectangle exactly.
+- Informs: MG-407, MG-408
+
+**S429** The Qt Company (2024 (Qt 6.8 documentation)). *QRhiWidget Class (Qt 6.8)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qrhiwidget.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the class reference page).
+
+- Claim (Detailed Description; Member Type Documentation (Api); setApi): QRhiWidget, introduced in Qt 6.7, is the portable counterpart of QOpenGLWidget over the QRhi abstraction (OpenGL, Vulkan, Metal, Direct3D 11 and 12; Direct3D 11 default on Windows); the QRhi classes carry no source or binary compatibility guarantee and are tied to the Qt version they were written against; one window uses one graphics API.
+- Limitations / opposing findings: Requires a newer Qt than the 6.5 baseline; limited API compatibility.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Research only: not mandated; the backend interface stays independent of the GPU API so a QRhiWidget backend could be added after an owner-approved Qt baseline change.
+- Informs: MG-407
+
+**S425** David Goldberg (1991). *What Every Computer Scientist Should Know About Floating-Point Arithmetic*. ACM Computing Surveys 23(1) (edited reprint as Appendix D of the Oracle/Sun Numerical Computation Guide). DOI 10.1145/103162.103163; <https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html>. Accessed 2026-11-30; verification: full text (Live retrieval of the edited reprint; the ACM publisher page refused automated access).
+
+- Claim (Rounding Error (Floating-point Formats; Relative Error and Ulps; Cancellation); The IEEE Standard): Rounding error is the characteristic feature of floating-point computation: most real results must be rounded, many simple decimal values such as 0.1 are not exactly representable in binary, error is bounded relative to magnitude (ulps, machine epsilon) so absolute spacing grows with the exponent, and subtracting nearby rounded values can cancel catastrophically; equality comparisons of computed values are unreliable.
+- Limitations / opposing findings: General numerical analysis tutorial; says nothing about graphics or music software; the reprint is edited.
+- Provenance / licence: Cited and paraphrased only; no text copied.
+- Decision: Positions are integer ticks and integer pixels with a rational zoom (num/den) and floor/ceil integer division; no floating point in the forward or inverse mapping, so long songs have no drift and pixel-to-tick-to-pixel round trips are exact by construction.
+- Informs: MG-408
+
+**S428** The Qt Company (2026 (Qt 6 documentation, current)). *High DPI (Qt 6)*. Qt documentation, overviews. No DOI; <https://doc.qt.io/qt-6/highdpi.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the overview page).
+
+- Claim (Conceptual Model; Drawing; Device Independent Screen Geometry; Configuring (Windows)): Qt applications work in device-independent pixels mapped to physical pixels by a floating-point device pixel ratio (for example 1.75 on Windows with 25 percent steps); window, widget and event geometry use device-independent pixels; low-level drawing code must account for the ratio; a rounding policy can limit fractional factors when artifacts appear.
+- Limitations / opposing findings: No dedicated guidance on artifacts at fractional scales beyond the rounding policy.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: The roll's integer coordinates are device-independent pixels; the device pixel ratio is applied only by QPainter at paint time, never stored in the musical mapping, so the same tick/pixel mapping and hit tests hold at any DPI.
+- Informs: MG-408
+
+**S426** Ableton AG (2026 (Live 12 manual, current)). *Live 12 Reference Manual: Editing MIDI, section 10.8 Multi-Clip Editing (incl. 10.8.1 Focus Mode)*. Ableton Live 12 Reference Manual (official). No DOI; <https://www.ableton.com/en/manual/editing-midi/>. Accessed 2026-11-30; verification: official page (Live retrieval of the manual chapter).
+
+- Claim (10.8 Multi-Clip Editing; 10.8.1 Focus Mode; 10.8.2 and 10.8.3): Notes of several selected clips can be shown and edited together in one MIDI note editor, each clip identified by a coloured loop bar; with Focus mode on only the active clip's notes are coloured and editing affects only that clip while the others are shown in grey; with Focus off all notes keep their clip colour and edits apply to all selected clips; velocity and chance editors work on the foreground clip only.
+- Limitations / opposing findings: Product documentation of one commercial DAW; describes behaviour, not usability evidence; no UI copied.
+- Provenance / licence: Cited and paraphrased only; no text, artwork or UI assets copied.
+- Decision: Layer model keeps one active track edited by default and other visible tracks as context, with per-layer editable flags for an explicit multi-track editing policy; non-colour cues are required in addition (MG-410) because grey-versus-colour alone would encode state only in colour.
+- Informs: MG-409
+
+**S427** W3C Web Accessibility Initiative (AG Working Group) (2023 (Understanding WCAG 2.2, current)). *Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)*. W3C WAI Understanding documents. No DOI; <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>. Accessed 2026-11-30; verification: official page (Live retrieval of the Understanding page).
+
+- Claim (Intent; Success Criterion text and notes; Examples; Sufficient Techniques Situations A and B): Colour must not be the only visual means of conveying information, indicating an action, prompting a response or distinguishing an element; another visual cue such as shape, pattern or a text label is needed; a colour difference that also has 3:1 lightness contrast counts as an additional distinction; sufficient techniques include colour plus pattern (G111) and colour plus text (G14).
+- Limitations / opposing findings: Web-content guidance applied to a desktop canvas as a design target, not a conformance claim; does not address categorical palettes with many hues.
+- Provenance / licence: Cited and paraphrased only.
+- Decision: Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.
+- Informs: MG-410
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2407,6 +2491,11 @@ Round 3 entries carry the extra fields method, alternatives and test and inform 
 | MG-484 | S406, S400 |
 | MG-316 | S450, S451, S452, S453, S454, S456, S457, S458, S459, S460, S461, S463, S464, S465 |
 
+| MG-407 | S420, S421, S422, S423, S424, S429 |
+| MG-408 | S420, S424, S425, S428 |
+| MG-409 | S426 |
+| MG-410 | S427, S388, S390, S391 |
+
 ## Excluded candidates (not counted)
 
 | Candidate | Reason |
@@ -2426,3 +2515,4 @@ Round 3 entries carry the extra fields method, alternatives and test and inform 
 | Initial survey R12: Pachet research notes page | Not re-verified; primary papers S045/S046 used instead. |
 | Initial survey R19: Briot, Hadjeres & Pachet, Deep Learning Techniques for Music Generation | Not re-verified; out of active scope (no neural training). |
 | Initial survey R20: Empirical study on perception of AI-generated music (CIKM 2022) | Not re-verified in the MG-140 pass. |
+| Cubase Pro 16 help: Handling Several MIDI Parts (Steinberg) | Automated retrieval (2026-11-30, MG-409) returned only the site navigation, not the article body; not relied on. |
