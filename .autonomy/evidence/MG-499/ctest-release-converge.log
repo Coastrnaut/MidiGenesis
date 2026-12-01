@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc
+    Start 442: test_side_by_side_panel
+    Start 768: core.compare_sync
+1/2 Test #768: core.compare_sync ................   Passed    0.01 sec
+2/2 Test #442: test_side_by_side_panel ..........   Passed    0.21 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.32 sec

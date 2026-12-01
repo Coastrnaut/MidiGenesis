@@ -12220,6 +12220,31 @@
       "informs": [
         "MG-498"
       ]
+    },
+    {
+      "id": "S882",
+      "category": "hci",
+      "title": "Staging and committing changes (Review changes with the diff editor)",
+      "authors": "Microsoft, Visual Studio Code documentation",
+      "year": "2025",
+      "venue": "Visual Studio Code documentation",
+      "doi": "none",
+      "url": "https://code.visualstudio.com/docs/sourcecontrol/staging-commits",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-499 research)",
+      "claim": "The diff editor compares two versions side by side when there is room and inline when narrow, offers next/previous change navigation and collapsing of unchanged regions, and provides an accessible diff viewer for screen readers that presents changes as a unified list navigated by keyboard.",
+      "locator": "Review changes with the diff editor: Choose a diff layout; Accessible diff viewer",
+      "method": "Official product documentation.",
+      "limitations": "Text files in a code editor; synchronized scrolling and music semantics are not covered; describes one product, not evidence of usability.",
+      "provenance_license": "Documentation paraphrased; nothing copied.",
+      "design_hypothesis": "Two complete versions shown together, moving as one, with a keyboard-navigable textual equivalent (the MG-498 change list and the roll's accessible note list), let the musician compare without editing either version.",
+      "alternatives": "Overlay only (kept separately as MG-498); two independent unsynchronized rolls (rejected: positions drift apart).",
+      "test": "tests/core_standalone/compare_sync_check.cpp; tests/gui/test_side_by_side_panel.cpp (synchronized navigation by pointer API and keyboard)",
+      "decision": "MG-499: base and candidate rolls share scroll, zoom and row height and map selections by stable ID; both refuse edits; promotion is a confirmed request to the existing approval path.",
+      "informs": [
+        "MG-499"
+      ]
     }
   ],
   "feature_map": {
@@ -14620,6 +14645,11 @@
     "MG-498": {
       "sources": [
         "S881"
+      ]
+    },
+    "MG-499": {
+      "sources": [
+        "S882"
       ]
     }
   },

@@ -5579,6 +5579,20 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Decision: MG-498: changes are matched by stable note ID; a moved note is one 'Changed: start' or 'Changed: track' entry with before -> after values, a ~ cue and a word label.
 - Informs: MG-498
 
+### Round 3 side-by-side roll source (MG-499)
+
+**S882** Microsoft, Visual Studio Code documentation (2025). *Staging and committing changes (Review changes with the diff editor)*. Visual Studio Code documentation. No DOI; <https://code.visualstudio.com/docs/sourcecontrol/staging-commits>. Accessed 2026-12-01; verification: official page (One read-only page fetch on 2026-12-01 (MG-499 research))
+
+- Claim (Review changes with the diff editor: Choose a diff layout; Accessible diff viewer): The diff editor compares two versions side by side when there is room and inline when narrow, offers next/previous change navigation and collapsing of unchanged regions, and provides an accessible diff viewer for screen readers that presents changes as a unified list navigated by keyboard.
+- Method: Official product documentation.
+- Limitations / opposing findings: Text files in a code editor; synchronized scrolling and music semantics are not covered; describes one product, not evidence of usability.
+- Provenance / licence: Documentation paraphrased; nothing copied.
+- Design hypothesis: Two complete versions shown together, moving as one, with a keyboard-navigable textual equivalent (the MG-498 change list and the roll's accessible note list), let the musician compare without editing either version.
+- Alternatives: Overlay only (kept separately as MG-498); two independent unsynchronized rolls (rejected: positions drift apart).
+- Test: tests/core_standalone/compare_sync_check.cpp; tests/gui/test_side_by_side_panel.cpp (synchronized navigation by pointer API and keyboard)
+- Decision: MG-499: base and candidate rolls share scroll, zoom and row height and map selections by stable ID; both refuse edits; promotion is a confirmed request to the existing approval path.
+- Informs: MG-499
+
 ### Round 3 features (sources added so far)
 
 | Feature | Sources or rationale |
@@ -5765,6 +5779,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-451 | S806, S807 (reused: S310) |
 | MG-497 | S880 (reused: S812) |
 | MG-498 | S881 (reused: S427) |
+| MG-499 | S882 (reused: S427) |
 
 ## Excluded candidates (not counted)
 

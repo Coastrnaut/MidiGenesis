@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a32b142dbe05b8601/build/windows-msvc-core
+    Start 388: core.note_diff
+    Start 389: core.compare_sync
+1/2 Test #388: core.note_diff ...................   Passed    0.08 sec
+2/2 Test #389: core.compare_sync ................   Passed    0.09 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.22 sec
