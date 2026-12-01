@@ -50,7 +50,7 @@ tests/core_standalone/workspace_history_search_check.cpp
 tests/workspace_alternatives.cmake         (core test registration)
 src/gui/history_search_dialog.{h,cpp}, src/gui/mainwindow.cpp, src/gui/document.{h,cpp}
 tests/gui/test_studio_history_search.cpp
-docs/round3/research/mg-387-history-search.md, docs/research/sources.json, source-register.md (S800)
+docs/round3/research/mg-387-history-search.md, docs/research/sources.json, source-register.md (S870)
 docs/round3/ux/* (inventory, capability map), docs/guides/keyboard.md (if present)
 ```
 

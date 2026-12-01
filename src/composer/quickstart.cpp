@@ -1,0 +1,322 @@
+// Quick-start flow (MG-448). Contract: specs/448-mg-448-quick-start-flow/contracts/quickstart.md.
+#include "midigenesis/composer/quickstart.h"
+
+#include <array>
+#include <cctype>
+#include <set>
+
+#include "midigenesis/mgl/ast.h"
+#include "midigenesis/workspace/plan_bridge.h"
+
+namespace mg::composer {
+
+namespace {
+
+Error err(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
+
+std::string lowerAscii(std::string_view s) {
+    std::string o(s);
+    for (char& c : o) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return o;
+}
+
+bool sameRef(const ai::ProfileReference& a, const ai::ProfileReference& b) {
+    return a.id == b.id && a.kind == b.kind && a.origin == b.origin && a.model == b.model;
+}
+
+bool reservedChar(unsigned char c) {
+    return c < 0x20 || c == 0x7F || c == '<' || c == '>' || c == ':' || c == '"' || c == '/' || c == '\\' || c == '|' ||
+           c == '?' || c == '*';
+}
+
+// CON, PRN, AUX, NUL, COM1..9, LPT1..9 (and the superscript digit forms), with or without an extension.
+bool reservedDeviceName(std::string_view name) {
+    std::string base = lowerAscii(name.substr(0, name.find('.')));
+    while (!base.empty() && base.back() == ' ') base.pop_back();
+    static const std::set<std::string, std::less<>> fixed = {"con", "prn", "aux", "nul"};
+    if (fixed.count(base)) return true;
+    if (base.size() >= 4 && (base.rfind("com", 0) == 0 || base.rfind("lpt", 0) == 0)) {
+        const std::string rest = base.substr(3);
+        if (rest.size() == 1 && rest[0] >= '1' && rest[0] <= '9') return true;
+        if (rest == "\xC2\xB9" || rest == "\xC2\xB2" || rest == "\xC2\xB3") return true;
+    }
+    return false;
+}
+
+// Truncates to at most `chars` UTF-8 code points.
+std::string truncateChars(const std::string& s, std::size_t chars) {
+    std::size_t n = 0, i = 0;
+    while (i < s.size()) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        const std::size_t len = c < 0x80 ? 1 : (c >> 5) == 6 ? 2 : (c >> 4) == 14 ? 3 : 4;
+        if (n == chars) break;
+        i += len;
+        ++n;
+    }
+    return s.substr(0, std::min(i, s.size()));
+}
+
+std::string trimNameEnds(std::string s) {
+    while (!s.empty() && (s.back() == ' ' || s.back() == '.')) s.pop_back();
+    std::size_t b = 0;
+    while (b < s.size() && s[b] == ' ') ++b;
+    return s.substr(b);
+}
+
+std::vector<std::string> components(std::string_view path) {
+    std::vector<std::string> out;
+    std::string cur;
+    for (char c : path) {
+        if (c == '\\' || c == '/') {
+            if (!cur.empty()) out.push_back(cur);
+            cur.clear();
+        } else {
+            cur.push_back(c);
+        }
+    }
+    if (!cur.empty()) out.push_back(cur);
+    return out;
+}
+
+bool syncFolderName(const std::string& comp) {
+    const std::string l = lowerAscii(comp);
+    return l == "onedrive" || l.rfind("onedrive - ", 0) == 0 || l == "dropbox" || l == "google drive" || l == "icloud drive" ||
+           l == "iclouddrive" || l == "box";
+}
+
+}  // namespace
+
+bool QuickStartDraft::operator==(const QuickStartDraft& o) const {
+    return title == o.title && brief == o.brief && sameRef(provider, o.provider) && parent == o.parent && planNow == o.planNow;
+}
+
+std::string quickStartToText(const QuickStartDraft& d) {
+    Json j = Json::object();
+    j["schema"] = kQuickStartSchema;
+    j["title"] = d.title;
+    j["brief"] = briefToJson(d.brief);
+    j["provider"] = ai::referenceToJson(d.provider);
+    j["parent"] = d.parent;
+    j["plan_now"] = d.planNow;
+    return j.dump();
+}
+
+Result<QuickStartDraft> parseQuickStart(std::string_view text) {
+    Json::Limits lim;
+    lim.maxBytes = 256u * 1024u;
+    lim.maxDepth = 8;
+    auto parsed = Json::parse(text, lim);
+    if (!parsed.ok() || !parsed.value().isObject()) return err("composer.quickstart.json", "the kept new-song draft is not readable");
+    const Json& j = parsed.value();
+    if (!j["schema"].isString() || j["schema"].asString() != kQuickStartSchema)
+        return err("composer.quickstart.schema", std::string("not a new-song draft of schema ") + kQuickStartSchema);
+    static const std::set<std::string, std::less<>> known = {"schema", "title", "brief", "provider", "parent", "plan_now"};
+    for (const auto& [k, v] : j.asObject()) {
+        (void)v;
+        if (!known.count(k)) return err("composer.quickstart.unknown", "unknown draft field '" + k.substr(0, 64) + "'");
+    }
+    if (!j["title"].isString() || !j["parent"].isString() || !j["plan_now"].isBool() || !j["brief"].isObject() || !j["provider"].isObject())
+        return err("composer.quickstart.field", "the new-song draft has a missing or mistyped field");
+    QuickStartDraft d;
+    d.title = j["title"].asString();
+    d.parent = j["parent"].asString();
+    if (d.title.size() > kMaxTitleBytes || d.parent.size() > kMaxParentBytes || !mgl::isValidUtf8(d.title) || !mgl::isValidUtf8(d.parent))
+        return err("composer.quickstart.limit", "the title or folder of the new-song draft is too long or not valid text");
+    d.planNow = j["plan_now"].asBool();
+    auto b = parseBrief(j["brief"].dump());
+    if (!b.ok()) return b.error();
+    d.brief = std::move(b).take();
+    auto r = ai::referenceFromJson(j["provider"]);
+    if (!r.ok()) return r.error();
+    d.provider = std::move(r).take();
+    return d;
+}
+
+std::string proposeFolderName(std::string_view title) {
+    std::string s;
+    for (unsigned char c : title) s.push_back(reservedChar(c) ? '-' : static_cast<char>(c));
+    if (!mgl::isValidUtf8(s)) s.clear();
+    s = trimNameEnds(s);
+    s = trimNameEnds(truncateChars(s, kMaxFolderChars));
+    if (s.empty()) return kUntitledFolder;
+    if (reservedDeviceName(s)) {
+        const auto dot = s.find('.');
+        const std::string stem = dot == std::string::npos ? s : s.substr(0, dot);
+        const std::string ext = dot == std::string::npos ? std::string() : s.substr(dot);
+        s = truncateChars(stem + " song" + ext, kMaxFolderChars);
+    }
+    return s;
+}
+
+LocationCheck checkLocation(std::string_view parent, std::string_view folder, const LocationFacts& facts) {
+    LocationCheck c;
+    c.folder = std::string(folder);
+    std::string p(parent);
+    const bool unc = p.size() >= 2 && (p[0] == '\\' || p[0] == '/') && (p[1] == '\\' || p[1] == '/');
+    const bool drive = p.size() >= 3 && std::isalpha(static_cast<unsigned char>(p[0])) && p[1] == ':' && (p[2] == '\\' || p[2] == '/');
+    while (p.size() > (drive ? 3u : 0u) && (p.back() == '\\' || p.back() == '/')) p.pop_back();
+    c.path = p.empty() ? c.folder : ((p.back() == '\\' || p.back() == '/') ? p + c.folder : p + "\\" + c.folder);
+    auto problem = [&](const char* code, std::string msg) { c.problems.push_back({code, std::move(msg)}); };
+    auto warning = [&](const char* code, std::string msg) { c.warnings.push_back({code, std::move(msg)}); };
+    const auto comps = components(p);
+    bool dotted = false;
+    for (const auto& comp : comps)
+        if (comp == "." || comp == "..") dotted = true;
+    if ((!unc && !drive) || dotted || (unc && comps.size() < 2))
+        problem("composer.location.relative", "Choose a full folder location (a drive such as C:\\ or a network share).");
+    if (c.folder.empty()) problem("composer.location.empty", "The song folder needs a name.");
+    else {
+        bool bad = !mgl::isValidUtf8(c.folder);
+        for (unsigned char ch : c.folder) bad = bad || reservedChar(ch);
+        if (bad || c.folder.back() == ' ' || c.folder.back() == '.')
+            problem("composer.location.chars", "The folder name contains characters Windows cannot use, or ends with a space or a period.");
+        else if (reservedDeviceName(c.folder))
+            problem("composer.location.reserved", "'" + c.folder + "' is a name Windows reserves for devices.");
+    }
+    for (std::size_t i = drive ? 1 : (unc ? 0 : 0); i < comps.size(); ++i) {
+        if (drive && i == 0) continue;
+        if (reservedDeviceName(comps[i]) && comps[i] != "." && comps[i] != "..") {
+            problem("composer.location.reserved", "The location contains '" + comps[i] + "', a name Windows reserves for devices.");
+            break;
+        }
+    }
+    if (c.path.size() > kMaxWorkspacePathBytes)
+        problem("composer.location.too_long", "The song folder path is longer than " + std::to_string(kMaxWorkspacePathBytes) +
+                                                  " characters; choose a shorter location or name.");
+    if (facts.targetIsWorkspace)
+        problem("composer.location.workspace_exists", "That folder already holds a song; open it instead or choose another name.");
+    else if (facts.targetExists && facts.targetNonEmpty)
+        problem("composer.location.occupied", "That folder already exists and is not empty; nothing is ever mixed into it. Choose another name.");
+    if (unc)
+        warning("composer.location.network_share", "This is a network share: the live song database is safest on a local disk; use archive export to move songs.");
+    for (const auto& comp : comps)
+        if (syncFolderName(comp)) {
+            warning("composer.location.sync_folder", "'" + comp + "' is a synchronised folder: syncing a live song database can damage it; prefer a local folder and archive export.");
+            break;
+        }
+    return c;
+}
+
+std::vector<ProviderOption> providerOptions(const ai::ProviderProfileRegistry& reg) {
+    std::vector<ProviderOption> out;
+    const auto& off = ai::offlineProviderProfile();
+    out.push_back({off.id, "Offline (native algorithms)", ai::providerKindName(off.kind), "", false, true});
+    for (const auto& p : reg.all()) {
+        if (p.id == off.id) continue;
+        ProviderOption o;
+        o.id = p.id;
+        o.label = p.label.empty() ? ai::providerKindName(p.kind) : p.label;
+        o.kind = ai::providerKindName(p.kind);
+        o.model = p.model;
+        o.remote = p.caps.remote || p.kind == ai::ProviderKind::Claude;
+        out.push_back(std::move(o));
+    }
+    return out;
+}
+
+Result<ai::ProviderProfile> resolveProvider(const ai::ProfileReference& ref, const ai::ProviderProfileRegistry& reg) {
+    if (auto v = ai::validateProfileReference(ref); !v.ok()) return err("composer.provider.reference", v.error().message);
+    const ai::ProviderProfile* p = reg.find(ref.id);
+    if (!p) return err("composer.provider.missing", ai::describeMissingProfile(ref));
+    return *p;
+}
+
+std::string providerChoiceText(const ai::ProfileReference& ref) {
+    Json j = Json::object();
+    j["schema"] = kProviderChoiceSchema;
+    j["reference"] = ai::referenceToJson(ref);
+    return j.dump();
+}
+
+Result<ai::ProfileReference> parseProviderChoice(std::string_view text) {
+    Json::Limits lim;
+    lim.maxBytes = 16u * 1024u;
+    lim.maxDepth = 6;
+    auto parsed = Json::parse(text, lim);
+    if (!parsed.ok() || !parsed.value().isObject()) return err("composer.provider.json", "the stored provider choice is not readable");
+    const Json& j = parsed.value();
+    if (!j["schema"].isString() || j["schema"].asString() != kProviderChoiceSchema)
+        return err("composer.provider.schema", std::string("not a provider choice of schema ") + kProviderChoiceSchema);
+    auto r = ai::referenceFromJson(j["reference"]);
+    if (!r.ok()) return err("composer.provider.reference", r.error().message);
+    return std::move(r).take();
+}
+
+std::string_view quickStartStepName(QuickStartStep s) {
+    switch (s) {
+        case QuickStartStep::Brief: return "brief";
+        case QuickStartStep::Provider: return "provider";
+        case QuickStartStep::Location: return "location";
+        case QuickStartStep::Review: return "review";
+    }
+    return "brief";
+}
+
+Status QuickStartFlow::next(const QuickStartDraft& d, const ai::ProviderProfileRegistry& reg, const LocationFacts& facts) {
+    if (state_ != QuickStartState::Editing || step_ == QuickStartStep::Review)
+        return Status::fail("composer.quickstart.state", "there is no further step");
+    switch (step_) {
+        case QuickStartStep::Brief: {
+            bool badTitle = d.title.size() > kMaxTitleBytes || !mgl::isValidUtf8(d.title);
+            for (unsigned char c : d.title) badTitle = badTitle || c < 0x20 || c == 0x7F;
+            if (badTitle) return Status::fail("composer.quickstart.title", "The title must be at most 128 characters without control characters.");
+            if (briefIsEmpty(d.brief)) return Status::fail("composer.brief.empty", "Describe the song or set at least one musical field first.");
+            if (auto st = validateBrief(d.brief); !st.ok()) return st;
+            step_ = QuickStartStep::Provider;
+            return okStatus();
+        }
+        case QuickStartStep::Provider: {
+            auto r = resolveProvider(d.provider, reg);
+            if (!r.ok()) return r.error();
+            step_ = QuickStartStep::Location;
+            return okStatus();
+        }
+        case QuickStartStep::Location: {
+            const auto c = checkLocation(d.parent, proposeFolderName(d.title), facts);
+            if (!c.ok()) return Status::fail(c.problems.front().code, c.problems.front().message);
+            step_ = QuickStartStep::Review;
+            return okStatus();
+        }
+        case QuickStartStep::Review: break;
+    }
+    return Status::fail("composer.quickstart.state", "there is no further step");
+}
+
+void QuickStartFlow::back() {
+    if (state_ != QuickStartState::Editing) return;
+    if (step_ == QuickStartStep::Review) step_ = QuickStartStep::Location;
+    else if (step_ == QuickStartStep::Location) step_ = QuickStartStep::Provider;
+    else if (step_ == QuickStartStep::Provider) step_ = QuickStartStep::Brief;
+}
+
+void QuickStartFlow::cancel() {
+    if (state_ == QuickStartState::Editing) state_ = QuickStartState::Cancelled;
+}
+
+void QuickStartFlow::created() { state_ = QuickStartState::Created; }
+
+Result<ws::CheckpointRecord> storeNewSongDrafts(const QuickStartDraft& d, const DraftBundleSaver& save) {
+    if (auto st = validateBrief(d.brief); !st.ok()) return st.error();
+    std::vector<std::pair<std::string, std::string>> kv = {{kBriefDraftKey, canonicalBriefText(d.brief)},
+                                                           {kProviderDraftKey, providerChoiceText(d.provider)}};
+    auto r = save(kv);
+    if (!r.ok())
+        return err("composer.quickstart.save", "The new song's brief and provider choice were not saved (" + r.error().code + ": " +
+                                                   r.error().message + "); nothing was started.");
+    return r;
+}
+
+Result<ws::CheckpointRecord> storeNewSongDrafts(ws::WorkspaceService& service, std::string_view branch, const QuickStartDraft& d) {
+    const std::string br(branch);
+    auto saver = [&](const std::vector<std::pair<std::string, std::string>>& kv) -> Result<ws::CheckpointRecord> {
+        auto bundle = ws::latestDrafts(service, br);
+        if (!bundle.ok()) return bundle.error();
+        ws::DraftBundle b = std::move(bundle).take();
+        for (const auto& [k, v] : kv)
+            if (auto st = b.set(k, v); !st.ok()) return st.error();
+        return service.checkpoint(br, ws::CheckpointReason::Manual, b.dump(), ws::Actor::user());
+    };
+    return storeNewSongDrafts(d, saver);
+}
+
+}  // namespace mg::composer

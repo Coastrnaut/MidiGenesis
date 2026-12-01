@@ -8,7 +8,8 @@
                 "include/midigenesis/core", "include/midigenesis/midi", "include/midigenesis/theory", "include/midigenesis/generators", "include/midigenesis/ai",
                 "include/midigenesis/analysis", "include/midigenesis/evolution", "include/midigenesis/export", "include/midigenesis/mgl", "include/midigenesis/orchestration",
                 "src/arrange", "include/midigenesis/arrange",
-                "src/workspace", "src/pianoroll", "src/timeline", "include/midigenesis/workspace", "include/midigenesis/pianoroll", "include/midigenesis/timeline"],
+                "src/workspace", "src/pianoroll", "src/timeline", "include/midigenesis/workspace", "include/midigenesis/pianoroll", "include/midigenesis/timeline",
+                "src/composer", "include/midigenesis/composer"],
       "targets": ["mg_core"]
     },
     "storage": {"paths": ["src/workspace_qt", "include/midigenesis/workspace_qt"], "targets": ["mg_workspace_qt"]},

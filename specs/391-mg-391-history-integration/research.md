@@ -1,6 +1,6 @@
 # Research: MG-391 History integration
 
-No new source: the gate exercises decisions already sourced in MG-377..MG-390 (S650..S657, S730..S734, S800..S804).
+No new source: the gate exercises decisions already sourced in MG-377..MG-390 (S650..S657, S730..S734, S870..S874).
 Round 3 note: docs/round3/research/mg-391-history-integration.md.
 
 ## Decision 1: Seeded random operations with invariants after every step

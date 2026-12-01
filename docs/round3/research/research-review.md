@@ -345,6 +345,14 @@ them to be non-empty.
 | S723 | Maintain Consistency and Adhere to Standards (Usability Heuristic... | full text | 2026-12-01 | MG-399 |
 | S724 | Understanding Success Criterion 4.1.3: Status Messages (WCAG 2.2) | official page | 2026-12-01 | MG-400 |
 | S725 | Windows Terminal Command Palette | official page | 2026-12-01 | MG-401 |
+| S760 | QSplitter Class (Qt 6) | official page | 2026-12-01 | MG-402 |
+| S761 | Screen sizes and breakpoints for responsive design (Windows apps) | official page | 2026-12-01 | MG-402 |
+| S762 | Icons in Windows apps | official page | 2026-12-01 | MG-403 |
+| S763 | QIconEngine Class (Qt 6) | official page | 2026-12-01 | MG-403 |
+| S764 | UPSERT (SQLite SQL language) | official page | 2026-12-01 | MG-404 |
+| S765 | Store and retrieve settings and other app data (Windows apps) | official page | 2026-12-01 | MG-404 |
+| S766 | Positioning Objects on Multiple Display Monitors (Win32 apps) | official page | 2026-12-01 | MG-405 |
+| S767 | QScreen Class (Qt 6) | official page | 2026-12-01 | MG-405 |
 | S730 | git-switch documentation (DESCRIPTION, OPTIONS --merge and --disc... | official page | 2026-12-01 | MG-382 |
 | S731 | git-diff documentation (OPTIONS -M/--find-renames similarity index) | official page | 2026-12-01 | MG-383 |
 | S732 | git-merge-file documentation (DESCRIPTION, OPTIONS) | official page | 2026-12-01 | MG-384 |
@@ -382,11 +390,26 @@ them to be non-empty.
 | S792 | Events and Event History (Temporal documentation) | official page | 2026-12-01 | MG-494 |
 | S793 | Parallel tool use (Claude Platform documentation) | official page | 2026-12-01 | MG-496 |
 | S794 | Mocks Aren't Stubs | official page | 2026-12-01 | MG-496 |
-| S800 | git-log: show commit logs | official page | 2026-12-01 | MG-387 |
-| S801 | Pro Git, section 5.3 Distributed Git - Maintaining a Project | official page | 2026-12-01 | MG-388 |
-| S802 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |
-| S803 | git-gc: cleanup unnecessary files and optimize the local reposito... | official page | 2026-12-01 | MG-389 |
-| S804 | git-bundle: move objects and refs by archive | official page | 2026-12-01 | MG-390 |
+| S768 | QSettings Class (Qt 6) | official page | 2026-12-01 | MG-406 |
+| S769 | QMainWindow Class (Qt 6) | official page | 2026-12-01 | MG-406 |
+| S800 | Prompting best practices: Structure prompts with XML tags (Claude... | official page | 2026-12-01 | MG-447, MG-449 |
+| S801 | Naming Files, Paths, and Namespaces (Win32 apps) | official page | 2026-12-01 | MG-448 |
+| S802 | Trojan Source: Invisible Vulnerabilities | abstract | 2026-12-01 | MG-449 |
+| S803 | UTS #55: Unicode Source Code Handling (Version 2, Revision 5) | official page | 2026-12-01 | MG-449 |
+| S804 | Right to erasure (UK GDPR guidance) | official page | 2026-12-01 | MG-450 |
+| S805 | SQL Language Expressions: The LIKE, GLOB, REGEXP, MATCH, and extr... | official page | 2026-12-01 | MG-450 |
+| S806 | Designing Creative AI Partners with COFI: A Framework for Modelin... | abstract | 2026-12-01 | MG-451 |
+| S807 | People + AI Guidebook: Explainability + Trust | official page | 2026-12-01 | MG-451 |
+| S810 | Preventing User Errors: Avoiding Conscious Mistakes | official page | 2026-12-01 | MG-452 |
+| S811 | Ableton Live 12 Reference Manual: MIDI Tools | official page | 2026-12-01 | MG-453 |
+| S812 | Reviewing proposed changes in a pull request (GitHub Docs) | official page | 2026-12-01 | MG-454 |
+| S813 | Language Models Don't Always Say What They Think: Unfaithful Expl... | abstract | 2026-12-01 | MG-455 |
+| S814 | PROV-DM: The PROV Data Model | official page | 2026-12-01 | MG-456 |
+| S870 | git-log: show commit logs | official page | 2026-12-01 | MG-387 |
+| S871 | Pro Git, section 5.3 Distributed Git - Maintaining a Project | official page | 2026-12-01 | MG-388 |
+| S872 | SQLite: VACUUM | official page | 2026-12-01 | MG-389 |
+| S873 | git-gc: cleanup unnecessary files and optimize the local reposito... | official page | 2026-12-01 | MG-389 |
+| S874 | git-bundle: move objects and refs by archive | official page | 2026-12-01 | MG-390 |
 
 ## URL equivalences
 

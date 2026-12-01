@@ -27,5 +27,5 @@
 
 ## Phase 5: Docs and verification
 
-- [X] T011 [P] Source S804, docs/round3/research/mg-390-portable-history.md
+- [X] T011 [P] Source S874, docs/round3/research/mg-390-portable-history.md
 - [X] T012 Release build, targeted ctest (incl. existing backup/restore/archive suites), core build and core ctest; evidence README

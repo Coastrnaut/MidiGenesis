@@ -30,7 +30,7 @@
 
 - [X] T012 src/gui/storage_dialog.{h,cpp}, StudioDocument storage methods, Tools > Storage and cleanup..., budget level in the status bar after attach when approaching or over
 - [X] T013 tests/gui/test_studio_storage.cpp (real SQLite workspace cleanup, integrity report clean, reopen; window command) RUN_SERIAL
-- [X] T014 [P] Sources S802, S803; docs/round3/research/mg-389-history-storage-budget.md; keyboard.md, capability map, UX inventory
+- [X] T014 [P] Sources S872, S873; docs/round3/research/mg-389-history-storage-budget.md; keyboard.md, capability map, UX inventory
 - [X] T015 Release build, targeted ctest, Qt-free core build and core ctest; evidence README
 
 ## Dependencies

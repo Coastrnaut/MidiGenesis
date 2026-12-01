@@ -1,6 +1,6 @@
 # Research: MG-388 Candidate promotion
 
-Source S801 (Pro Git 5.3, Distributed Git - Maintaining a Project) is registered in docs/research/sources.json and
+Source S871 (Pro Git 5.3, Distributed Git - Maintaining a Project) is registered in docs/research/sources.json and
 docs/research/source-register.md; Round 3 note: docs/round3/research/mg-388-candidate-promotion.md. S652 (content
 addressing) and S656 (branch creation) inform the alternative path.
 
@@ -9,14 +9,14 @@ addressing) and S656 (branch creation) inform the alternative path.
 - **Decision**: A candidate stays on its draft branch; promotion either names it as an alternative or stages it against
   the target; the target changes only on the person's acceptance.
 - **Rationale**: Maintainers try contributed work in a topic branch so it can be adjusted or abandoned without disturbing
-  the main line, and merge only after review (S801).
+  the main line, and merge only after review (S871).
 - **Alternatives considered**: Applying candidates straight to main (no review step; violates section 6).
 
 ## Decision 2: Review against the common ancestor
 
 - **Decision**: The staged patch is the MG-384 three-way merge from the nearest common ancestor.
 - **Rationale**: Comparing a topic with its merge base shows only the topic's own changes; a plain two-way diff misleads
-  once histories diverged (S801).
+  once histories diverged (S871).
 - **Alternatives considered**: Two-way overwrite with the candidate score (would revert later main edits).
 
 ## Decision 3: Keep the candidate's identity

@@ -318,6 +318,36 @@ struct WorkspaceService::Prepared {
 
 UtcTime WorkspaceService::now() const { return clock_ ? clock_() : utcNow(); }
 
+namespace {
+Status checkViewPreference(std::string_view scope, std::string_view key, std::optional<std::string_view> value) {
+    if (scope.empty() || scope.size() > 64) return Status::fail("ws.service.view_scope", "a view preference scope has 1 to 64 bytes");
+    if (key.empty() || key.size() > 128) return Status::fail("ws.service.view_key", "a view preference key has 1 to 128 bytes");
+    if (value && value->size() > 4096) return Status::fail("ws.service.view_value", "a view preference value has at most 4096 bytes");
+    return okStatus();
+}
+}  // namespace
+
+Result<std::optional<std::string>> WorkspaceService::viewPreference(std::string_view scope, std::string_view key) {
+    if (auto st = checkViewPreference(scope, key, std::nullopt); !st.ok()) return st.error();
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return rd.value()->viewPreference(scope, key);
+}
+
+Status WorkspaceService::setViewPreference(std::string_view scope, std::string_view key, std::string_view value) {
+    if (auto st = checkViewPreference(scope, key, value); !st.ok()) return st;
+    if (store_->readOnly()) return Status::fail("ws.service.read_only", "workspace is open read-only");
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return Status::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    // Only the view row: no revision, no event, no decision (the music history never records view changes).
+    if (auto st = w.putViewPreference(scope, key, value, now()); !st.ok()) return st;
+    return w.commit();
+}
+
 Result<WorkspaceService> WorkspaceService::create(WorkspaceStore& store, std::string title, IdGenerator& ids, Clock clock) {
     if (store.readOnly()) return fail<WorkspaceService>("ws.service.read_only", "workspace storage is read-only");
     auto identity = newProjectIdentity(ids, std::move(title));

@@ -399,6 +399,7 @@ private slots:
         {  // Turn the file back into a schema-4 workspace (test-only tampering through a separate connection).
             Raw raw(dbPath(dir));
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE request_journal")));
+            QVERIFY(raw.exec(QStringLiteral("DROP TABLE prompt_history")));  // MG-450 (0008)
             for (const char* idx : {"checkpoints_branch_created", "events_kind", "proposals_status", "decisions_created"})  // MG-546 (0007)
                 QVERIFY(raw.exec(QStringLiteral("DROP INDEX %1").arg(QLatin1String(idx))));
             QVERIFY(raw.exec(QStringLiteral("DELETE FROM schema_migrations WHERE version > 4")));
@@ -419,6 +420,7 @@ private slots:
         {
             Raw raw(dbPath(dir2));
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE request_journal")));
+            QVERIFY(raw.exec(QStringLiteral("DROP TABLE prompt_history")));  // MG-450 (0008)
             for (const char* idx : {"checkpoints_branch_created", "events_kind", "proposals_status", "decisions_created"})  // MG-546 (0007)
                 QVERIFY(raw.exec(QStringLiteral("DROP INDEX %1").arg(QLatin1String(idx))));
             QVERIFY(raw.exec(QStringLiteral("DELETE FROM schema_migrations WHERE version > 4")));

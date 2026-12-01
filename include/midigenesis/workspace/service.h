@@ -267,6 +267,11 @@ public:
     // history.cleanup record, all in one transaction. Returns the removed plan. Errors: ws.service.read_only,
     // ws.service.not_permitted, ws.cleanup.empty, ws.cleanup.ineligible, ws.cleanup.changed, ws.store.*.
     Result<CleanupPlan> cleanupCandidates(const std::vector<RevisionId>& revisions, std::string_view code, const Actor& caller);
+    // MG-404 view preferences: a person's view of a song (scope e.g. "branch:<id>", key e.g. "shell.view"). Never a
+    // revision, event or decision; reading works read-only. Errors: ws.service.view_scope (1..64 bytes),
+    // ws.service.view_key (1..128), ws.service.view_value (<= 4096 bytes), ws.service.read_only, ws.store.*.
+    Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key);
+    Status setViewPreference(std::string_view scope, std::string_view key, std::string_view value);
 
     WorkspaceStore& store() { return *store_; }
 

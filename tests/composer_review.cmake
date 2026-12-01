@@ -1,0 +1,46 @@
+# Round 3 AI composer workspace - plan editing and review (MG-452..MG-456). Included from tests/CMakeLists.txt. Qt-free
+# checks link only mg_core and run in every preset including core-only; the Qt panel tests live in tests/gui.
+
+# MG-452: plan editing - validation matrix, preview oracle (bar ranges, estimate, default plan graph, disabled kinds with
+# inherited prerequisites), durable save/stale/reject/alternative/start, person-only and read-only refusals, reopen,
+# damaged revisions, no versions/sessions/attempts from editing, 64-section preview timing.
+add_executable(plan_editing_check core_standalone/plan_editing_check.cpp)
+target_link_libraries(plan_editing_check PRIVATE mg_core)
+mg_apply_flags(plan_editing_check)
+add_test(NAME core.plan_editing COMMAND plan_editing_check)
+set_tests_properties(core.plan_editing PROPERTIES PASS_REGULAR_EXPRESSION "plan_editing_check: OK" TIMEOUT 300)
+
+# MG-453: region instructions - scope oracle (ticks across a metre change, in-scope/sounding/omitted notes, locks,
+# chords), payload holds exactly the scoped notes, field diagnostics, result patch matrix (boundary ticks, chosen notes,
+# other tracks, locks, region locks), person-only durable records, reopen, read-only, damaged records, 100k timing.
+add_executable(region_instructions_check core_standalone/region_instructions_check.cpp)
+target_link_libraries(region_instructions_check PRIVATE mg_core)
+mg_apply_flags(region_instructions_check)
+add_test(NAME core.region_instructions COMMAND region_instructions_check)
+set_tests_properties(core.region_instructions PROPERTIES PASS_REGULAR_EXPRESSION "region_instructions_check: OK" TIMEOUT 300)
+
+# MG-454: approval inbox - plans, undecided candidates and milestones across sessions sorted by stage and scope (oracle),
+# person-only durable decisions through the mode decisions, gone and stale refusals, exact compare that stores nothing,
+# reopen identical, no provider attempts.
+add_executable(approval_inbox_check core_standalone/approval_inbox_check.cpp)
+target_link_libraries(approval_inbox_check PRIVATE mg_core)
+mg_apply_flags(approval_inbox_check)
+add_test(NAME core.approval_inbox COMMAND approval_inbox_check)
+set_tests_properties(core.approval_inbox PROPERTIES PASS_REGULAR_EXPRESSION "approval_inbox_check: OK" TIMEOUT 300)
+
+# MG-455: proposal detail - provenance, per-note changes with bar and beat, exact changed region, measures (unknown kept
+# unknown), linked audit rows, stale base; rationale records validated, idempotent, honestly labelled (never reasoning).
+add_executable(proposal_detail_check core_standalone/proposal_detail_check.cpp)
+target_link_libraries(proposal_detail_check PRIVATE mg_core)
+mg_apply_flags(proposal_detail_check)
+add_test(NAME core.proposal_detail COMMAND proposal_detail_check)
+set_tests_properties(core.proposal_detail PROPERTIES PASS_REGULAR_EXPRESSION "proposal_detail_check: OK" TIMEOUT 300)
+
+# MG-456: inline correction - person-only requests, child candidates of the same task and base (parent byte-identical,
+# lineage link, chain), refusals outside the instruction / task scope / locks / equal results storing nothing, native
+# corrections skipping locked notes, approval of the child, reopen, read-only.
+add_executable(inline_correction_check core_standalone/inline_correction_check.cpp)
+target_link_libraries(inline_correction_check PRIVATE mg_core)
+mg_apply_flags(inline_correction_check)
+add_test(NAME core.inline_correction COMMAND inline_correction_check)
+set_tests_properties(core.inline_correction PROPERTIES PASS_REGULAR_EXPRESSION "inline_correction_check: OK" TIMEOUT 300)

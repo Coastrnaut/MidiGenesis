@@ -28,6 +28,7 @@ public:
     // Replaces the removal confirmation dialog (tests). Receives the confirmation text; returns true to remove.
     void setConfirmer(std::function<bool(const QString&)> confirmer) { confirmer_ = std::move(confirmer); }
     void setTheme(roll::Theme t) { theme_ = t; }
+    roll::Theme theme() const { return theme_; }  // MG-403
     StableId selectedTrack() const;
     QString statusText() const;
 
