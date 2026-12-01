@@ -1,0 +1,131 @@
+// Single writer queue (MG-324). See include/midigenesis/workspace/writer_queue.h.
+#include "midigenesis/workspace/writer_queue.h"
+
+#include <utility>
+
+namespace mg::ws {
+
+Result<std::unique_ptr<WriterQueue>> WriterQueue::start(StoreFactory factory, WriterQueueOptions options) {
+    using R = Result<std::unique_ptr<WriterQueue>>;
+    if (options.maxQueued < 1 || options.maxQueued > 65536) return R::fail("ws.queue.options", "maxQueued must be 1..65536");
+    if (!factory) return R::fail("ws.queue.options", "a storage factory is required");
+    std::unique_ptr<WriterQueue> q(new WriterQueue());
+    q->maxQueued_ = options.maxQueued;
+    std::promise<Status> opened;
+    auto openedFuture = opened.get_future();
+    q->thread_ = std::thread(&WriterQueue::run, q.get(), std::move(factory), std::move(opened));
+    q->writerId_ = q->thread_.get_id();
+    Status s = openedFuture.get();
+    if (!s.ok()) {
+        q->thread_.join();  // the thread has already returned
+        q->stopping_ = true;
+        return s.error();
+    }
+    return q;
+}
+
+void WriterQueue::run(StoreFactory factory, std::promise<Status> opened) {
+    // The store and the service are created, used and destroyed on this thread only.
+    std::shared_ptr<WorkspaceStore> store;
+    std::optional<WorkspaceService> service;
+    {
+        auto st = factory();
+        if (!st.ok()) {
+            opened.set_value(st.error());
+            return;
+        }
+        store = std::move(st).take();
+        auto svc = WorkspaceService::open(*store);
+        if (!svc.ok()) {
+            opened.set_value(svc.error());
+            return;
+        }
+        service.emplace(std::move(svc).take());
+    }
+    opened.set_value(okStatus());
+    for (;;) {
+        Job job;
+        {
+            std::unique_lock lock(mutex_);
+            wake_.wait(lock, [&] { return stopping_ || !jobs_.empty(); });
+            if (jobs_.empty()) break;  // stopping and drained
+            job = std::move(jobs_.front());
+            jobs_.pop_front();
+        }
+        job(&*service, nullptr);  // the job catches its own exceptions (see submit)
+        {
+            std::lock_guard lock(mutex_);
+            ++completed_;
+        }
+    }
+    service.reset();
+    store.reset();
+}
+
+std::optional<Error> WriterQueue::enqueue(Job job) {
+    {
+        std::lock_guard lock(mutex_);
+        if (stopping_) return Error{"ws.queue.stopped", "the workspace writer has stopped"};
+        if (jobs_.size() >= maxQueued_) return Error{"ws.queue.full", "the workspace writer queue is full"};
+        jobs_.push_back(std::move(job));
+    }
+    wake_.notify_one();
+    return std::nullopt;
+}
+
+void WriterQueue::stop() {
+    {
+        std::lock_guard lock(mutex_);
+        stopping_ = true;
+    }
+    wake_.notify_all();
+    if (thread_.joinable() && std::this_thread::get_id() != writerId_) thread_.join();
+}
+
+WriterQueue::~WriterQueue() { stop(); }
+
+std::size_t WriterQueue::pending() const {
+    std::lock_guard lock(mutex_);
+    return jobs_.size();
+}
+
+std::uint64_t WriterQueue::completed() const {
+    std::lock_guard lock(mutex_);
+    return completed_;
+}
+
+std::future<Result<CommitResult>> WriterQueue::commit(ChangeRequest request, Actor caller) {
+    return submit<CommitResult>([request = std::move(request), caller = std::move(caller)](WorkspaceService& s) {
+        return s.commit(request, caller);
+    });
+}
+
+std::future<Result<CommitResult>> WriterQueue::restore(std::string branch, std::string baseToken, std::string target, ChangeKind kind,
+                                                       std::string reason, Actor caller) {
+    return submit<CommitResult>([=](WorkspaceService& s) { return s.restore(branch, baseToken, target, kind, reason, caller); });
+}
+
+std::future<Result<BranchRecord>> WriterQueue::createBranch(std::string name, BranchKind kind, std::string from, Actor caller) {
+    return submit<BranchRecord>([=](WorkspaceService& s) { return s.createBranch(name, kind, from, caller); });
+}
+
+std::future<Result<CheckpointRecord>> WriterQueue::checkpoint(std::string branch, CheckpointReason reason, std::optional<std::string> draft,
+                                                              Actor caller) {
+    return submit<CheckpointRecord>([=](WorkspaceService& s) { return s.checkpoint(branch, reason, draft, caller); });
+}
+
+std::future<Result<Snapshot>> WriterQueue::snapshot(std::string branch) {
+    return submit<Snapshot>([branch = std::move(branch)](WorkspaceService& s) { return s.snapshot(branch); });
+}
+
+Result<ReaderService> openReader(const StoreFactory& factory) {
+    if (!factory) return Result<ReaderService>::fail("ws.queue.options", "a storage factory is required");
+    auto st = factory();
+    if (!st.ok()) return st.error();
+    std::shared_ptr<WorkspaceStore> store = std::move(st).take();
+    auto svc = WorkspaceService::open(*store);
+    if (!svc.ok()) return svc.error();
+    return ReaderService{std::move(store), std::move(svc).take()};
+}
+
+}  // namespace mg::ws
