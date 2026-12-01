@@ -530,6 +530,14 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `simpleMoreOptions` | control | Studio 2.0 shell, Compose workspace (Simple mode) | Compose | AI-first | Compose tab > More options; also Ctrl+G | 1 | Opens Generate > Compose (model planning with consent) |
 | `actionToggleLevel` | action | View > Professional level (Studio 2.0 shell) | Global | Both | Header Professional button, Ctrl+Shift+L or View menu | 1 | MG-395; changes panels only, never the song |
 | `actionResetLayout` | action | View > Reset layout (Studio 2.0 shell) | Global | Both | View menu > Reset layout | 2 | Default panels for the current workspace and level |
+| `actionFoldLeft` | action | View > Panel areas > Fold left panels (Studio 2.0 shell) | Global | Both | Ctrl+F7 or View menu > Panel areas | 1 | MG-402; again brings back the same panels |
+| `actionFoldRight` | action | View > Panel areas > Fold right panels (Studio 2.0 shell) | Global | Both | Ctrl+F8 or View menu > Panel areas | 1 | MG-402 |
+| `actionFoldBottom` | action | View > Panel areas > Fold bottom panels (Studio 2.0 shell) | Global | Both | Ctrl+F9 or View menu > Panel areas | 1 | MG-402 |
+| `actionFocusEditor` | action | View > Panel areas > Focus on editor (Studio 2.0 shell) | Global | Both | Ctrl+F11 or View menu > Panel areas | 1 | MG-402; folds all three areas, again restores them |
+| `menuPanelAreas` | control | View > Panel areas (Studio 2.0 shell) | Global | Both | View menu | 1 | MG-402 submenu of the fold commands |
+| `editSplitter` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab; drag the dividers | 1 | MG-402 strip, roll and lanes; roll never collapses; sizes per level |
+| `transportRow` | control | Studio 2.0 shell header, under the workspace tabs | Global | Both | Always visible in the Studio 2.0 shell | 0 | MG-402 row of the global transport (`globalTransport`) |
+| `rollRow` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab | 1 | MG-402 hosts `pianoKeyboard` and `layeredPianoRoll` in the splitter |
 | `actionShowTrackManager` | action | View > Panels > Track manager (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-395 |
 | `actionShowSectionEdit` | action | View > Panels > Section inspector (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-395 |
 | `actionShowHarmonyLane` | action | View > Panels > Harmony lane (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-395 |

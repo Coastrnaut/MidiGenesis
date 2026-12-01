@@ -9,12 +9,14 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
+#include <array>
 #include <memory>
 #include <vector>
 
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/shell/commands.h"
 #include "midigenesis/shell/presentation.h"
+#include "midigenesis/shell/responsive.h"
 #include "midigenesis/timeline/navigation.h"
 #include "midigenesis/timeline/selection.h"
 
@@ -26,8 +28,10 @@ class QSplitter;
 class QStackedWidget;
 class QTabBar;
 class QTabWidget;
+class QTimer;
 class QToolButton;
 class QWidget;
+class QDockWidget;
 
 namespace mg::gui {
 
@@ -91,6 +95,21 @@ public:
     NotificationHub* notifications() const { return notifications_; }
     NotificationBanner* banner() const { return banner_; }
 
+    // ---- MG-402 responsive layout ----
+    // Edit page splitter: arrangement strip (0), roll with its keyboard (1, never collapsible), velocity lane (2),
+    // expression lane (3). Sizes are a per-level view preference.
+    QSplitter* editSplitter() const { return editSplitter_; }
+    static constexpr int editSplitterRollIndex() { return 1; }
+    void saveEditSplitter();
+    // Panel areas: folding hides the area's open docks and remembers them (and which were in front); unfolding shows
+    // exactly those again. View preference per workspace and level; never changes the song or the transport.
+    bool folded(mg::shell::PanelArea a) const { return fold_.folded(a); }
+    const mg::shell::FoldState& foldState() const { return fold_; }
+    void toggleFold(mg::shell::PanelArea a);
+    void toggleFocusEditor();
+    // View > Panels and showPanel(): a panel in a folded area unfolds that area first.
+    void unfoldForPanel(const QString& dockName);
+
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
 
@@ -137,6 +156,24 @@ private:
     void consolidateDocks();                     // MG-399
     bool redirectPanel(const QString& oldDock);  // MG-399
     void applyLayout(bool force = false);
+    // MG-402
+    QSplitter* editSplitter_ = nullptr;
+    QTimer* splitterSave_ = nullptr;
+    QTimer* fitTimer_ = nullptr;
+    mg::shell::FoldState fold_;
+    std::array<int, 3> foldExtent_{};  // last known extent of each area (for the automatic unfold check)
+    std::array<bool, 3> pinned_{};     // areas the musician brought back after an automatic fold
+    bool eventFilter(QObject* watched, QEvent* event) override;
+    std::vector<QDockWidget*> openDocksIn(mg::shell::PanelArea a) const;
+    int areaExtent(mg::shell::PanelArea a) const;
+    void foldArea(mg::shell::PanelArea a, mg::shell::FoldMode mode);
+    void unfoldArea(mg::shell::PanelArea a);
+    void saveFoldState();
+    void loadFoldState();
+    void refreshFoldActions();
+    void applyEditSplitter();
+    void defaultEditSplitter();
+    void fitToWindow();
     // Edit
     QTabWidget* editViews_ = nullptr;
     QPointer<LayeredRollWidget> roll_;

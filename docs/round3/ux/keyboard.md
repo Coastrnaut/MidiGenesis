@@ -137,6 +137,10 @@ transport stay as they are.
 | `actionTransportLoop` | Transport > Loop | window | Ctrl+L | Ctrl+L or Alt+N, L |
 | `actionToggleLevel` | View > Professional level | window | Ctrl+Shift+L | Ctrl+Shift+L or Alt+V, A |
 | `actionResetLayout` | View > Reset layout | window | none | Alt+V, E |
+| `actionFoldLeft` | View > Panel areas > Fold left panels | window | Ctrl+F7 | Ctrl+F7 or Alt+V, N, L |
+| `actionFoldRight` | View > Panel areas > Fold right panels | window | Ctrl+F8 | Ctrl+F8 or Alt+V, N, R |
+| `actionFoldBottom` | View > Panel areas > Fold bottom panels | window | Ctrl+F9 | Ctrl+F9 or Alt+V, N, B |
+| `actionFocusEditor` | View > Panel areas > Focus on editor | window | Ctrl+F11 | Ctrl+F11 or Alt+V, N, F |
 | `actionShowTrackManager` | View > Panels > Track manager | window | none | Alt+V, P, R |
 | `actionShowSectionEdit` | View > Panels > Section inspector | window | none | Alt+V, P, I |
 | `actionShowHarmonyLane` | View > Panels > Harmony lane | window | none | Alt+V, P, H |
@@ -155,3 +159,7 @@ failed and runs Edit > Retry save. In this shell View > Panels > Models and Prov
 dock on the matching tab, and Composer session / View > Composer workbench open the AI composer dock (MG-399); the
 keys and access paths are unchanged. The notification banner under the header (MG-400) never takes focus; its
 buttons are reached with Tab, and View > Panels > Notifications shows the history and details.
+View > Panel areas (MG-402) folds the left, right or bottom panel area (Ctrl+F7, Ctrl+F8, Ctrl+F9) or all three
+(Focus on editor, Ctrl+F11); the same command again brings back exactly the panels that were open. Opening a panel
+of a folded area from View > Panels unfolds that area. The Edit page dividers between the arrangement strip, the roll
+and the lanes are pointer controls; their keyboard equivalents are the fold commands and the Simple level.

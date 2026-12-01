@@ -10251,6 +10251,56 @@
       "informs": [
         "MG-401"
       ]
+    },
+    {
+      "id": "S760",
+      "category": "api-spec",
+      "title": "QSplitter Class (Qt 6)",
+      "authors": "The Qt Company",
+      "year": "2026",
+      "venue": "Qt 6 documentation, Qt Widgets module (page shows Qt 6.12.1)",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qsplitter.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-402 research); Detailed Description, childrenCollapsible, setCollapsible, saveState/restoreState and Security Considerations read.",
+      "method": "Official API documentation read; behaviour reproduced in an automated widget test.",
+      "locator": "Detailed Description (resizing between minimum size hint and maximum size; saving layouts); Properties: childrenCollapsible; setCollapsible(); setSizes(); Security Considerations (restoreState checks only format and version)",
+      "claim": "Splitter children resize between their minimum size hint and maximum size; collapsible children can be dragged to zero, and collapsibility can be set per child; saveState returns a versioned byte array and restoreState reports failure; restoreState validates only the outer format and version, so it should receive only state the same application saved.",
+      "limitations": "API reference, not a usability study; behaviour of the installed Qt 6 version is what the test exercises; saved state is a per-user view preference, never shared input.",
+      "provenance_license": "Qt documentation paraphrased; nothing copied.",
+      "decision": "MG-402: the Edit page parts share one vertical splitter; the roll child is not collapsible and keeps a 640x300 minimum; the strip and lanes may collapse; sizes are saved per level and a failed restore keeps the default sizes.",
+      "design_hypothesis": "A resizable, persistent split lets the musician give the roll more room on a 720-pixel-high window without losing the strip or lanes.",
+      "alternatives": "Fixed heights (current: wastes room on small windows); one dock per lane (more window chrome).",
+      "test": "tests/gui/test_responsive_layout.cpp (editSplitter)",
+      "informs": [
+        "MG-402"
+      ]
+    },
+    {
+      "id": "S761",
+      "category": "design-system",
+      "title": "Screen sizes and breakpoints for responsive design (Windows apps)",
+      "authors": "Microsoft",
+      "year": "2026",
+      "venue": "Microsoft Learn, Windows apps design guidance (page dated 2026-07-13)",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-402 research); Breakpoints and Effective pixels and scale factor read.",
+      "method": "Platform design guidance read; applied as logical window sizes in automated scale runs.",
+      "locator": "Introduction (design for the app window, not the screen); Breakpoints table (large class from 1008 effective pixels, PC window sizes 1366x768 and 1920x1080); Effective pixels and scale factor (scaling plateaus 100% to 400%)",
+      "claim": "Design for a few width classes of the app window rather than for every screen; sizes are in effective pixels that the system scales by plateaus such as 100%, 150% and 200%, so a layout defined in effective pixels holds at every scale.",
+      "limitations": "Written for XAML apps; Qt Widgets uses logical pixels with the toolkit scale factor, which the tests use as the equivalent; the 1280x720 floor is a project choice, not from the source.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+      "decision": "MG-402: the shell guarantees its critical controls at 1280x720 logical pixels at 100/150/200% scale; smaller windows fold panel areas (bottom, right, left) instead of clipping; no fixed minimum window size.",
+      "design_hypothesis": "Defining the guarantee in logical window size covers 1280x720 at 100%, 1920x1080 at 150% and 2560x1440 at 200% with one test.",
+      "alternatives": "A hard 1280x720 minimum window size (rejected: prevents snapping the window to half of a 1920-wide screen); per-scale layouts.",
+      "test": "tests/gui/test_responsive_layout.cpp (criticalControlsAt1280x720 at QT_SCALE_FACTOR 1, 1.5 and 2)",
+      "informs": [
+        "MG-402"
+      ]
     }
   ],
   "feature_map": {
@@ -12350,6 +12400,12 @@
     "MG-401": {
       "sources": [
         "S725"
+      ]
+    },
+    "MG-402": {
+      "sources": [
+        "S760",
+        "S761"
       ]
     }
   },

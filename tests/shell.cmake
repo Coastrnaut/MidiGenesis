@@ -71,13 +71,33 @@ mg_apply_flags(shell_palette_check)
 add_test(NAME core.shell_palette COMMAND shell_palette_check)
 set_tests_properties(core.shell_palette PROPERTIES PASS_REGULAR_EXPRESSION "shell_palette_check: OK" TIMEOUT 300)
 
+# MG-402: responsive layout policy (fold text round trip, auto fold/unfold planner vs brute force, critical table, keys).
+add_executable(shell_responsive_check core_standalone/shell_responsive_check.cpp)
+target_link_libraries(shell_responsive_check PRIVATE mg_core)
+mg_apply_flags(shell_responsive_check)
+add_test(NAME core.shell_responsive COMMAND shell_responsive_check)
+set_tests_properties(core.shell_responsive PROPERTIES PASS_REGULAR_EXPRESSION "shell_responsive_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Suites that start the studio window (and its single transport) run serially.
     foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode
                                     test_global_transport test_project_header
-                                    test_context_inspector test_dock_consolidation test_notifications test_command_palette)
+                                    test_context_inspector test_dock_consolidation test_notifications test_command_palette
+                                    test_responsive_layout)
         if(TEST ${_mg_shell_test})
-            set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+            set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
         endif()
     endforeach()
+    # MG-402: the responsive layout suite again at 150% and 200% toolkit scale (offscreen), as MG-534 does.
+    if(TEST test_responsive_layout)
+        set_tests_properties(test_responsive_layout PROPERTIES ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1")
+        foreach(_scale "150;1.5" "200;2")
+            list(GET _scale 0 _pct)
+            list(GET _scale 1 _factor)
+            add_test(NAME test_responsive_layout_${_pct} COMMAND test_responsive_layout)
+            set_tests_properties(test_responsive_layout_${_pct} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+                ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_factor}")
+        endforeach()
+    endif()
 endif()
