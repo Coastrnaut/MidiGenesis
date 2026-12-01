@@ -829,6 +829,13 @@ Result<std::vector<TranscriptInfo>> transcriptInfosOf(Result<QSqlQuery> q) {
     }
     return out;
 }
+// MG-404 view preferences (bound parameters only).
+Result<std::optional<std::string>> readViewPreference(const Impl& impl, std::string_view scope, std::string_view key) {
+    auto q = runSql(impl, "SELECT value FROM view_preferences WHERE scope = ? AND key = ?", {text(std::string(scope)), text(std::string(key))});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<std::string>{};
+    return std::optional<std::string>(q.value().value(0).toString().toStdString());
+}
 Result<std::optional<TranscriptSettingsRecord>> readTranscriptSettings(const Impl& impl) {
     auto q = runSql(impl, "SELECT enabled, retention_days, updated_at FROM transcript_settings WHERE singleton = 1");
     if (!q.ok()) return q.error();
@@ -1042,7 +1049,10 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
     Result<std::vector<TaskRecord>> tasks(const SessionId& id) override { return readTasks(impl_, id); }              \
     Result<std::optional<TaskRecord>> task(const TaskId& id) override { return readTask(impl_, id); }                 \
     Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override { return readTaskDependencies(impl_, id); } \
-    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); }
+    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); } \
+    Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key) override {               \
+        return readViewPreference(impl_, scope, key);                                                                    \
+    }
 
 class SqlReader final : public StoreReader {
 public:
@@ -1337,6 +1347,14 @@ public:
         if (!q.ok()) return q.error();
         if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "audit row missing or already linked");
         return okStatus();
+    }
+    Status putViewPreference(std::string_view scope, std::string_view key, std::string_view value, UtcTime at) override {
+        if (done_) return closed();
+        // One UPSERT on the (scope, key) primary key (S764); the schema's CHECKs enforce the column limits.
+        return statusOf(runSql(impl_,
+                               "INSERT INTO view_preferences (scope, key, value, updated_at) VALUES (?, ?, ?, ?) "
+                               "ON CONFLICT (scope, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+                               {text(std::string(scope)), text(std::string(key)), text(std::string(value)), timeText(at)}));
     }
     Status putTranscriptSettings(const TranscriptSettingsRecord& t) override {
         if (done_) return closed();

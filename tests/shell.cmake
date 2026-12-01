@@ -94,12 +94,19 @@ if(Python3_FOUND)
     set_tests_properties(docs.artwork PROPERTIES PASS_REGULAR_EXPRESSION "artwork check: [0-9]+ source files scanned, 16 original icons, 0 defects")
 endif()
 
+# MG-404: session view restore (view text codec, damaged texts, reconcile, per-branch view preferences without a revision).
+add_executable(shell_view_session_check core_standalone/shell_view_session_check.cpp)
+target_link_libraries(shell_view_session_check PRIVATE mg_core)
+mg_apply_flags(shell_view_session_check)
+add_test(NAME core.shell_view_session COMMAND shell_view_session_check)
+set_tests_properties(core.shell_view_session PROPERTIES PASS_REGULAR_EXPRESSION "shell_view_session_check: OK" TIMEOUT 300)
+
 if(MIDIGENESIS_BUILD_QT)
     # Suites that start the studio window (and its single transport) run serially.
     foreach(_mg_shell_test IN ITEMS test_shell_presentation test_workspace_switcher test_simple_mode test_professional_mode
                                     test_global_transport test_project_header
                                     test_context_inspector test_dock_consolidation test_notifications test_command_palette
-                                    test_responsive_layout test_theme_tokens)
+                                    test_responsive_layout test_theme_tokens test_session_view_restore)
         if(TEST ${_mg_shell_test})
             set_tests_properties(${_mg_shell_test} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
         endif()

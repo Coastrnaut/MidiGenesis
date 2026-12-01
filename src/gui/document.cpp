@@ -350,6 +350,7 @@ Status StudioDocument::load(const QString& path) {
     dirty_ = false;
     ++legacySeq_;
     emit changed();
+    emit projectOpened();  // MG-404
     return okStatus();
 }
 
@@ -625,6 +626,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     dirty_ = false;
     ok();
     emit changed();
+    emit projectOpened();  // MG-404
     return okStatus();
 }
 

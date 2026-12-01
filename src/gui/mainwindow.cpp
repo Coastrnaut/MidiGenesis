@@ -114,6 +114,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     }
     // ---- end MG-327 ----
     if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
+    if (shell_) (void)shell_->restoreViewSession();  // MG-404: this song's own view (overrides the per-user choice)
 }
 
 MainWindow::~MainWindow() {
@@ -879,6 +880,7 @@ bool MainWindow::checkRecovery() {
 }
 
 Status MainWindow::openProject(const QString& path) {
+    if (shell_) (void)shell_->saveViewSession();  // MG-404: the open song keeps its view before another one opens
     auto st = doc_->load(path);
     statusBar()->showMessage(st ? tr("Opened %1").arg(path) : tr("Could not open project: %1").arg(QString::fromStdString(st.error().message)));
     return st;
@@ -1249,6 +1251,7 @@ void MainWindow::updateSaveBadge() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    if (shell_) (void)shell_->saveViewSession();  // MG-404: the song's view, before the workspace closes
     if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
         const auto stopDispatch = [this] {
             if (session_ && session_->service()->isRunning()) session_->service()->cancel();
