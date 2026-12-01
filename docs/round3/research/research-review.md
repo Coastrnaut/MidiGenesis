@@ -153,7 +153,7 @@ them to be non-empty.
 | S456 | AI-Assisted Music Production: A User Study on Text-to-Music Models | full text | 2026-11-30 | MG-316 |
 | S457 | Supporting Creative Ownership through Deep Learning-Based Music Var... | full text | 2026-11-30 | MG-316 |
 | S458 | CredWriteW function (wincred.h) | official page | 2026-11-30 | MG-316 |
-| S459 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-316, MG-352 |
+| S459 | Atomic Commit In SQLite | official page | 2026-11-30 | MG-316, MG-352, MG-356 |
 | S460 | Model Context Protocol specification 2025-06-18: Transports | official page | 2026-11-30 | MG-316 |
 | S461 | LM Studio: OpenAI Compatibility Endpoints | official page | 2026-11-30 | MG-316 |
 | S463 | Response Times: The 3 Important Limits | official page | 2026-11-30 | MG-316 |

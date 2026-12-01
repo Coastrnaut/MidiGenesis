@@ -5920,7 +5920,8 @@
       "decision": "Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.",
       "informs": [
         "MG-316",
-        "MG-352"
+        "MG-352",
+        "MG-356"
       ]
     },
     {
@@ -13568,6 +13569,11 @@
       "sources": [
         "S774",
         "S454"
+      ]
+    },
+    "MG-356": {
+      "sources": [
+        "S459"
       ]
     }
   },

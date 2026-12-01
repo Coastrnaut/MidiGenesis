@@ -2106,7 +2106,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Alternatives: Promise zero data loss (unsupported).
 - Test: MG-351/MG-337 tests: process-kill matrix passes; power-loss results reported separately with the actual hardware; documentation contains no hardware-level zero-loss promise.
 - Decision: Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.
-- Informs: MG-316, MG-352
+- Informs: MG-316, MG-352, MG-356
 
 **S460** Model Context Protocol project (Anthropic and contributors) (2025 (protocol revision 2025-06-18)). *Model Context Protocol specification 2025-06-18: Transports*. modelcontextprotocol.io specification. No DOI; <https://modelcontextprotocol.io/specification/2025-06-18/basic/transports>. Accessed 2026-11-30; verification: official page (Read-only fetch of the specification page on 2026-11-30 (MG-316); read stdio and Streamable HTTP sections.).
 
@@ -5306,6 +5306,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 | MG-353 | S771, S700 |
 | MG-354 | S772, S773, S771 |
 | MG-355 | S774, S454 |
+| MG-356 | S459 |
 
 ## Excluded candidates (not counted)
 
