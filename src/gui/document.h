@@ -19,6 +19,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/backup_schedule.h"
 #include "midigenesis/workspace/disk_fault.h"
 
@@ -208,6 +209,12 @@ public:
     bool hasPendingEdits() const;
     // Stores the pending copy now. False (with lastErrorCode) when the store failed or was refused.
     bool flushAutosave(QString* error = nullptr);
+    // MG-547 (fix of the MG-545 drag-release measurement): with a debounce > 0 on a writable durable workspace, due
+    // edits are stored on the workspace writer thread (own connection); the UI thread only hands the copy over and
+    // applies the answer. Actions that need the stored head (undo, approvals, export, token) wait for it. The badge says
+    // "Saving..." while a store is in flight and never "Saved" before the commit.
+    bool storesOffUiThread() const;
+    bool storeInFlight() const;
     bool retrySave(QString* error = nullptr);
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
@@ -253,6 +260,10 @@ private:
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     void armSaveTimer();
     void onSaveTimer();
+    void pumpStore();                              // MG-547: hands a due copy to the writer thread
+    void startStore(ws::AsyncStoreJob job);
+    void onStoreFinished(std::uint64_t ticket);    // queued from the writer thread
+    ws::FlushResult settleStore(bool fromFlush);   // waits for the store in flight and applies its answer
     void onCheckpointTimer();  // MG-343
 
     Composition comp_;

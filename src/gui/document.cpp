@@ -18,6 +18,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
+#include "midigenesis/workspace/writer_queue.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
@@ -29,6 +30,11 @@ namespace mg::gui {
 
 // Owned in destruction-safe order: the bridge refers to the service, the service to the store; the lock outlives both.
 struct StudioDocument::WorkspaceLink {
+    // MG-547: the workspace writer thread with its own connection; stores completed edits off the UI thread (debounce
+    // > 0). Null for a read-only or non-durable workspace or when it could not start (then stores stay synchronous).
+    std::unique_ptr<ws::WriterQueue> writer;
+    std::optional<std::future<Result<ws::StoredEdit>>> store;  // the store in flight
+    std::uint64_t storeTicket = 0;
     std::unique_ptr<ws::ProjectLock> lock;  // null when opened read-only (another instance holds it)
     std::unique_ptr<ws::SqliteWorkspaceStore> store;
     std::optional<ws::WorkspaceService> service;
@@ -40,6 +46,8 @@ struct StudioDocument::WorkspaceLink {
     std::optional<ws::BackupScheduler> backups;          // MG-348: refers to store
     QString dir;                                         // absolute workspace folder
     ~WorkspaceLink() {
+        if (writer) writer->stop();  // MG-547: a store in flight finishes (durably) before anything closes
+        writer.reset();
         journal.reset();  // joins the maintenance thread (closes its connection there) before anything else
         backups.reset();
         checkpoints.reset();
@@ -74,7 +82,11 @@ StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     });
 }
 
-StudioDocument::~StudioDocument() = default;
+// MG-547: the writer is stopped (a store in flight completes durably) while this object is still whole; its answer is
+// not applied any more.
+StudioDocument::~StudioDocument() {
+    if (ws_ && ws_->writer) ws_->writer->stop();
+}
 
 const Composition& StudioDocument::comp() const { return ws_ ? ws_->autosave->shown() : comp_; }
 bool StudioDocument::attached() const { return ws_ != nullptr; }
@@ -88,11 +100,7 @@ bool StudioDocument::dirty() const { return ws_ ? ws_->autosave->hasPending() : 
 // store fails the stored head's token is returned and work prepared against it is refused as stale later.
 QString StudioDocument::revisionToken() const {
     if (!ws_) return QStringLiteral("legacy-%1").arg(legacySeq_);
-    if (ws_->autosave->hasPending()) {
-        saveTimer_->stop();
-        ws_->autosave->flush();
-        emit const_cast<StudioDocument*>(this)->saveStateChanged();
-    }
+    if (ws_->autosave->hasPending()) (void)const_cast<StudioDocument*>(this)->flushPending(nullptr);
     return qs(ws_->bridge->token());
 }
 
@@ -122,10 +130,11 @@ bool StudioDocument::commitEdit(const Composition& next, const QString& label, Q
     auto r = ws_->autosave->completed(next, label.toStdString(), clock_.elapsed());
     emit saveStateChanged();
     switch (r.outcome) {
-        case ws::FlushOutcome::Nothing:  // pending: shown now, stored after the debounce
-            armSaveTimer();
+        case ws::FlushOutcome::Nothing:  // pending: shown now, stored after the debounce (MG-547: on the writer thread)
             ok();
             emit changed();
+            pumpStore();
+            armSaveTimer();
             return true;
         case ws::FlushOutcome::NoChange:  // nothing changed: not a failure, no version
             ok();
@@ -147,13 +156,78 @@ bool StudioDocument::commitEdit(const Composition& next, const QString& label, Q
 bool StudioDocument::flushPending(QString* error) {
     if (!ws_ || !ws_->autosave->hasPending()) return true;
     saveTimer_->stop();
+    if (ws_->autosave->asyncStore()) {
+        // MG-547: an action that needs the stored head waits for the writer (the store in flight, then the rest now).
+        if (ws_->store) {
+            auto r = settleStore(true);
+            if (r.outcome == ws::FlushOutcome::Refused || r.outcome == ws::FlushOutcome::Failed) {
+                const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
+                return fail(qs(e.code), qs(e.message), error);
+            }
+        }
+        if (!ws_->autosave->hasPending()) return true;
+        if (auto job = ws_->autosave->takeDue(clock_.elapsed(), true)) startStore(std::move(*job));
+        if (ws_->store) {
+            auto r = settleStore(true);
+            if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) return true;
+            const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
+            return fail(qs(e.code), qs(e.message), error);
+        }
+        return !ws_->autosave->hasPending() ||
+               fail(QStringLiteral("ws.autosave.flush"), tr("Pending edits were not stored."), error);
+    }
     auto r = ws_->autosave->flush();
     emit saveStateChanged();
-    if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) return true;
+    if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) {
+        if (r.shownReplaced) emit changed();  // observers re-read the stored head
+        return true;
+    }
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
     if (e.code == "ws.service.stale") ws_->bridge->refresh();
     emit changed();
     return fail(qs(e.code), qs(e.message), error);
+}
+
+// ---- MG-547 asynchronous store (fix of the MG-545 drag-release measurement) ----
+
+void StudioDocument::pumpStore() {
+    if (!ws_ || !ws_->writer || ws_->store || !ws_->autosave->asyncStore()) return;
+    if (auto job = ws_->autosave->takeDue(clock_.elapsed())) startStore(std::move(*job));
+}
+
+void StudioDocument::startStore(ws::AsyncStoreJob job) {
+    const std::uint64_t ticket = job.ticket;
+    ws_->storeTicket = ticket;
+    // The writer thread runs the store against its own connection; its answer is applied on this (UI) thread.
+    ws_->store = ws_->writer->submit<ws::StoredEdit>([this, job = std::move(job)](ws::WorkspaceService& service) {
+        auto r = ws::storeEdit(service, job);
+        QMetaObject::invokeMethod(this, [this, t = job.ticket] { onStoreFinished(t); }, Qt::QueuedConnection);
+        return r;
+    });
+    emit saveStateChanged();  // "Saving..."
+}
+
+void StudioDocument::onStoreFinished(std::uint64_t ticket) {
+    if (!ws_ || !ws_->store || ticket != ws_->storeTicket) return;  // already applied (an action waited for it)
+    (void)settleStore(false);
+    pumpStore();  // edits completed meanwhile may already be due
+    armSaveTimer();
+}
+
+ws::FlushResult StudioDocument::settleStore(bool fromFlush) {
+    ws::FlushResult r;
+    if (!ws_ || !ws_->store) return r;
+    auto result = ws_->store->get();  // ready (or ready within microseconds) unless an action waits on purpose
+    ws_->store.reset();
+    r = ws_->autosave->finishAsync(ws_->storeTicket, std::move(result));
+    emit saveStateChanged();
+    if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) {
+        if (!fromFlush) ok();
+    } else if (r.error) {
+        lastErrorCode_ = qs(r.error->code);
+    }
+    if (r.shownReplaced) emit changed();
+    return r;
 }
 
 void StudioDocument::armSaveTimer() {
@@ -170,6 +244,11 @@ void StudioDocument::armSaveTimer() {
 // A coarse timer may wake early (Qt CoarseTimer, up to 5% of the interval): tick() stores only when due, else re-arm.
 void StudioDocument::onSaveTimer() {
     if (!ws_) return;
+    if (ws_->autosave->asyncStore()) {  // MG-547: hand the due copy to the writer thread; never store here
+        pumpStore();
+        if (!ws_->store) armSaveTimer();
+        return;
+    }
     auto r = ws_->autosave->tick(clock_.elapsed());
     if (r.outcome == ws::FlushOutcome::Nothing) {
         armSaveTimer();
@@ -178,6 +257,7 @@ void StudioDocument::onSaveTimer() {
     emit saveStateChanged();
     if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) {
         ok();
+        if (r.shownReplaced) emit changed();  // observers re-read the stored head (no reference to a freed copy)
         return;
     }
     if (r.error) {
@@ -195,8 +275,12 @@ Status StudioDocument::setAutosaveOptions(const ws::AutosaveOptions& options) {
     if (!a.ok()) return a.error();
     ws_->autosave.reset();
     ws_->autosave.emplace(std::move(a).take());
+    ws_->autosave->setAsyncStore(ws_->writer && options.debounceMs > 0);  // MG-547
     return okStatus();
 }
+
+bool StudioDocument::storesOffUiThread() const { return ws_ && ws_->autosave->asyncStore(); }
+bool StudioDocument::storeInFlight() const { return ws_ && ws_->store.has_value(); }
 
 bool StudioDocument::hasPendingEdits() const { return ws_ && ws_->autosave->hasPending(); }
 bool StudioDocument::flushAutosave(QString* error) { return flushPending(error); }
@@ -204,6 +288,13 @@ bool StudioDocument::flushAutosave(QString* error) { return flushPending(error);
 bool StudioDocument::retrySave(QString* error) {
     if (!ws_) return true;
     saveTimer_->stop();
+    if (ws_->autosave->asyncStore()) {  // MG-547: the explicit retry stores through the writer and waits for it
+        if (flushPending(error)) {
+            ok();
+            return true;
+        }
+        return false;
+    }
     auto r = ws_->autosave->retry();
     emit saveStateChanged();
     if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange || r.outcome == ws::FlushOutcome::Nothing) {
@@ -409,6 +500,8 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
     saveTimer_->stop();
     checkpointTimer_->stop();
     journalTimer_->stop();
+    // MG-547: the store in flight is awaited first; the pending rest is then stored by the shutdown sequence itself.
+    if (ws_->store) (void)settleStore(true);
     ws::ShutdownInputs in;
     in.service = &*ws_->service;
     in.autosave = &*ws_->autosave;
@@ -684,11 +777,13 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
                                                clock_.elapsed());
     if (!cps.ok()) return fail(qs(cps.error().code), qs(cps.error().message), error);
     const ws::AutosaveOptions autosaveOptions = ws_->autosave->options();
+    const bool asyncStore = ws_->autosave->asyncStore();
     saveTimer_->stop();
     ws_->autosave.reset();  // refers to the bridge
     ws_->checkpoints.reset();
     ws_->bridge.emplace(std::move(bridge).take());
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
+    ws_->autosave->setAsyncStore(asyncStore);
     ws_->checkpoints.emplace(std::move(cps).take());
     lastCarry_.reset();
     if (selection) {
@@ -783,6 +878,14 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
             return std::shared_ptr<ws::WorkspaceStore>(std::move(s).take());
         });
         if (m.ok()) link->journal = std::move(m).take();
+        // MG-547: the writer thread (own connection) that stores completed edits off the UI thread once a debounce is
+        // configured. Failure to start keeps synchronous stores (no edit is lost either way).
+        auto w = ws::WriterQueue::start([dbPath]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+            auto s = ws::SqliteWorkspaceStore::open(dbPath, ws::SqliteOptions{});
+            if (!s.ok()) return s.error();
+            return std::shared_ptr<ws::WorkspaceStore>(std::move(s).take());
+        });
+        if (w.ok()) link->writer = std::move(w).take();
     }
     // MG-348: backups of this song (default folder <workspace>/backups; a read-only opener backs up only on request).
     link->dir = QDir(dir).absolutePath();
