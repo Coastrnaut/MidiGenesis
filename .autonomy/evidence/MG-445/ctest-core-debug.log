@@ -1,0 +1,25 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a3139ac6dc0c37cfe/build/windows-msvc-core
+      Start 314: core.arrangement_templates
+      Start 315: core.region_locks
+      Start 316: core.agent_overlay
+      Start 298: core.timeline_hierarchy
+      Start 299: core.timeline_readonly
+      Start 300: core.timeline_markers
+      Start 301: core.timeline_lanes
+      Start 302: core.timeline_range
+      Start 303: core.timeline_navigation
+      Start 317: core.timeline_compare
+ 1/10 Test #315: core.region_locks ................   Passed    1.83 sec
+ 2/10 Test #299: core.timeline_readonly ...........   Passed    1.28 sec
+ 3/10 Test #316: core.agent_overlay ...............   Passed    1.62 sec
+ 4/10 Test #301: core.timeline_lanes ..............   Passed    0.68 sec
+ 5/10 Test #300: core.timeline_markers ............   Passed    0.99 sec
+ 6/10 Test #317: core.timeline_compare ............   Passed    0.45 sec
+ 7/10 Test #302: core.timeline_range ..............   Passed    1.55 sec
+ 8/10 Test #314: core.arrangement_templates .......   Passed    4.13 sec
+ 9/10 Test #303: core.timeline_navigation .........   Passed    5.80 sec
+10/10 Test #298: core.timeline_hierarchy ..........   Passed    7.09 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =   8.33 sec
