@@ -1,0 +1,177 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/build/windows-msvc
+      Start 439: core.regression_repin_clean
+      Start  81: test_composer_workbench_core
+      Start  27: core.transport_standalone
+      Start   1: core.standalone
+      Start   2: core.mgl_standalone
+      Start   3: core.provider_routing
+      Start   4: core.mcp_standalone
+      Start  21: core.orchestration_standalone
+      Start  22: core.composer_workbench_standalone
+      Start  23: core.workspace_identity_standalone
+      Start  24: core.workspace_schema_standalone
+      Start  25: core.workspace_envelope_standalone
+      Start  26: core.workspace_blob_standalone
+      Start  28: core.provider_ops
+      Start  29: core.cloud_regression
+      Start  30: core.evaluation_standalone
+ 1/86 Test #439: core.regression_repin_clean ............   Passed    1.80 sec
+ 2/86 Test  #81: test_composer_workbench_core ...........   Passed    1.79 sec
+      Start 442: core.regression_repin_new
+      Start  34: core.key_accounts
+ 3/86 Test  #27: core.transport_standalone ..............   Passed    1.90 sec
+ 4/86 Test   #1: core.standalone ........................   Passed    1.85 sec
+ 5/86 Test   #3: core.provider_routing ..................   Passed    1.66 sec
+ 6/86 Test   #2: core.mgl_standalone ....................   Passed    1.75 sec
+ 7/86 Test  #22: core.composer_workbench_standalone .....   Passed    0.94 sec
+ 8/86 Test  #24: core.workspace_schema_standalone .......   Passed    0.64 sec
+ 9/86 Test  #25: core.workspace_envelope_standalone .....   Passed    0.56 sec
+10/86 Test  #23: core.workspace_identity_standalone .....   Passed    0.71 sec
+11/86 Test  #26: core.workspace_blob_standalone .........   Passed    0.47 sec
+12/86 Test  #28: core.provider_ops ......................   Passed    0.40 sec
+      Start  35: core.generator_pipeline
+      Start  41: core.strategy_browser
+      Start  50: core.visual_feed
+      Start 100: test_instrument_idioms
+      Start 151: test_mgl_editor_support
+      Start 244: test_studio_prefs
+      Start 248: test_composer_session
+      Start 250: test_consent_dialog
+      Start 251: test_evaluation
+      Start 252: test_generator_browser
+13/86 Test #151: test_mgl_editor_support ................   Passed    0.93 sec
+14/86 Test #100: test_instrument_idioms .................   Passed    1.04 sec
+15/86 Test #244: test_studio_prefs ......................   Passed    0.86 sec
+16/86 Test #250: test_consent_dialog ....................   Passed    0.19 sec
+      Start 254: test_key_file_panel
+      Start 255: test_mgl_editor
+      Start 256: test_provider_entrypoints
+      Start 257: test_provider_panel
+17/86 Test  #34: core.key_accounts ......................   Passed    1.87 sec
+18/86 Test  #29: core.cloud_regression ..................   Passed    2.12 sec
+19/86 Test  #30: core.evaluation_standalone .............   Passed    2.02 sec
+20/86 Test  #35: core.generator_pipeline ................   Passed    1.76 sec
+21/86 Test  #41: core.strategy_browser ..................   Passed    1.57 sec
+22/86 Test  #50: core.visual_feed .......................   Passed    1.37 sec
+23/86 Test  #21: core.orchestration_standalone ..........   Passed    3.13 sec
+24/86 Test   #4: core.mcp_standalone ....................   Passed    3.37 sec
+25/86 Test #442: core.regression_repin_new ..............   Passed    1.92 sec
+26/86 Test #251: test_evaluation ........................   Passed    0.37 sec
+27/86 Test #252: test_generator_browser .................   Passed    0.29 sec
+      Start 258: test_provider_studio
+      Start 259: test_streaming_studio
+      Start 270: governance.sbom
+      Start 271: governance.distribution
+      Start 272: governance.baseline_negative
+      Start 273: governance.baseline_integrity
+      Start 274: governance.active_scope_negative
+      Start 275: governance.active_scope
+      Start 276: governance.ci_evidence
+      Start 277: governance.architecture_negative
+      Start 278: governance.architecture
+28/86 Test #248: test_composer_session ..................   Passed    1.21 sec
+      Start 279: governance.threat_model_negative
+29/86 Test #254: test_key_file_panel ....................   Passed    1.06 sec
+      Start 280: governance.threat_model
+30/86 Test #255: test_mgl_editor ........................   Passed    1.11 sec
+      Start 281: governance.protocol_negative
+31/86 Test #256: test_provider_entrypoints ..............   Passed    1.17 sec
+      Start 282: governance.protocol
+32/86 Test #273: governance.baseline_integrity ..........   Passed    1.13 sec
+      Start 283: governance.round2_audit
+33/86 Test #276: governance.ci_evidence .................   Passed    1.39 sec
+      Start 284: governance.owner_review
+34/86 Test #259: test_streaming_studio ..................   Passed    1.65 sec
+      Start 285: governance.baseline_report
+35/86 Test #274: governance.active_scope_negative .......   Passed    1.63 sec
+      Start 286: governance.round3_migration
+36/86 Test #284: governance.owner_review ................   Passed    0.28 sec
+      Start 287: governance.round3_migration_negative
+37/86 Test #285: governance.baseline_report .............   Passed    0.19 sec
+      Start 288: governance.research_register
+38/86 Test #282: governance.protocol ....................   Passed    0.92 sec
+      Start 291: governance.research_backlog
+39/86 Test #257: test_provider_panel ....................   Passed    2.24 sec
+      Start 292: governance.research_backlog_negative
+40/86 Test #291: governance.research_backlog ............   Passed    0.30 sec
+      Start 293: governance.workspace_adr
+41/86 Test #293: governance.workspace_adr ...............   Passed    0.13 sec
+      Start 294: governance.workspace_adr_negative
+42/86 Test #294: governance.workspace_adr_negative ......   Passed    0.12 sec
+      Start 295: governance.workspace_schema_oracle
+43/86 Test #295: governance.workspace_schema_oracle .....   Passed    0.30 sec
+      Start 296: governance.workspace_envelope_oracle
+44/86 Test #296: governance.workspace_envelope_oracle ...   Passed    0.16 sec
+      Start 297: governance.final_reconcile_negative
+45/86 Test #280: governance.threat_model ................   Passed    3.24 sec
+      Start 298: governance.final_reconcile
+46/86 Test #277: governance.architecture_negative .......   Passed    4.58 sec
+      Start 305: docs.check
+47/86 Test #275: governance.active_scope ................   Passed    5.00 sec
+      Start 306: docs.check_negative
+48/86 Test #292: governance.research_backlog_negative ...   Passed    3.37 sec
+      Start 334: core.metric_baseline
+49/86 Test #334: core.metric_baseline ...................   Passed    0.14 sec
+      Start 335: core.metric_freeze_refuses
+50/86 Test #335: core.metric_freeze_refuses .............   Passed    0.02 sec
+      Start 336: core.metric_catalog_target
+51/86 Test #336: core.metric_catalog_target .............   Passed    0.10 sec
+      Start 437: core.regression_library
+52/86 Test #437: core.regression_library ................   Passed    0.92 sec
+      Start 438: core.regression_selftest
+53/86 Test #298: governance.final_reconcile .............   Passed    2.75 sec
+      Start 440: core.regression_repin_no_reason
+54/86 Test #440: core.regression_repin_no_reason ........   Passed    0.08 sec
+      Start 441: core.regression_repin_empty_reason
+55/86 Test #441: core.regression_repin_empty_reason .....   Passed    0.03 sec
+      Start 443: core.regression_repin_exists
+56/86 Test #258: test_provider_studio ...................   Passed    6.92 sec
+      Start 444: core.regression_check_missing_pins
+57/86 Test #443: core.regression_repin_exists ...........   Passed    0.04 sec
+      Start 452: core.planner_inline_forms
+58/86 Test #444: core.regression_check_missing_pins .....   Passed    0.08 sec
+      Start 453: core.quality_probe
+59/86 Test #452: core.planner_inline_forms ..............   Passed    0.16 sec
+60/86 Test #288: governance.research_register ...........   Passed    5.23 sec
+      Start 454: governance.quality_gate
+      Start 455: governance.quality_gate_negative
+61/86 Test #453: core.quality_probe .....................   Passed    0.08 sec
+      Start 456: governance.offline_probe_selftest
+62/86 Test #438: core.regression_selftest ...............   Passed    1.27 sec
+      Start 457: governance.offline_probe_negative
+63/86 Test #306: docs.check_negative ....................   Passed    3.25 sec
+      Start 458: governance.evidence_map_negative
+64/86 Test #456: governance.offline_probe_selftest ......   Passed    1.32 sec
+      Start 459: governance.evidence_map
+65/86 Test #459: governance.evidence_map ................   Passed    0.24 sec
+      Start 461: core.fluidsynth_standalone
+66/86 Test #461: core.fluidsynth_standalone .............   Passed    0.06 sec
+67/86 Test #281: governance.protocol_negative ...........   Passed    8.23 sec
+68/86 Test #278: governance.architecture ................   Passed    9.03 sec
+69/86 Test #279: governance.threat_model_negative .......   Passed    9.35 sec
+70/86 Test #287: governance.round3_migration_negative ...   Passed    7.87 sec
+71/86 Test #458: governance.evidence_map_negative .......   Passed    2.03 sec
+72/86 Test #270: governance.sbom ........................   Passed   10.73 sec
+73/86 Test #286: governance.round3_migration ............   Passed    9.86 sec
+74/86 Test #457: governance.offline_probe_negative ......   Passed    4.47 sec
+75/86 Test #305: docs.check .............................   Passed   10.83 sec
+76/86 Test #271: governance.distribution ................   Passed   16.17 sec
+77/86 Test #272: governance.baseline_negative ...........   Passed   29.34 sec
+78/86 Test #454: governance.quality_gate ................   Passed   28.91 sec
+79/86 Test #283: governance.round2_audit ................   Passed   76.43 sec
+80/86 Test #297: governance.final_reconcile_negative ....   Passed   83.20 sec
+81/86 Test #455: governance.quality_gate_negative .......   Passed   79.83 sec
+      Start 260: test_studio
+82/86 Test #260: test_studio ............................   Passed    2.39 sec
+      Start 249: test_composer_workbench
+83/86 Test #249: test_composer_workbench ................   Passed    0.77 sec
+      Start 253: test_instrument_preview
+84/86 Test #253: test_instrument_preview ................   Passed    0.79 sec
+      Start  53: core.production_midi
+85/86 Test  #53: core.production_midi ...................   Passed    0.09 sec
+      Start 269: governance.ledger_validator
+86/86 Test #269: governance.ledger_validator ............   Passed    5.48 sec
+
+100% tests passed out of 86
+
+Total Test time (real) = 100.31 sec

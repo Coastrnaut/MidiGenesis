@@ -11,6 +11,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/export/instrument_source.h"
 
 namespace mg::qt {
 
@@ -39,6 +40,8 @@ struct AudioBackendSettings {
     QString library;    // audio/fluidsynthLibrary
     QString soundFont;  // audio/soundFont
     double gain = 0.6;  // audio/fluidsynthGain, 0.05..2.0
+    // MG-514 audio/instrumentSource: automatic (default, the MG-294 behaviour), oscillator or fluidsynth.
+    exporter::InstrumentSource source = exporter::InstrumentSource::Automatic;
     bool configured() const { return !library.isEmpty() || !soundFont.isEmpty(); }
     static AudioBackendSettings load(QSettings& s);
     void save(QSettings& s) const;
@@ -58,8 +61,18 @@ struct BackendResolution {
     QString reason;  // human-readable
     QString fluidVersion;
     QString soundFontSha256;
+    // MG-514 explicit source choice and visible fallback.
+    exporter::InstrumentSource requested = exporter::InstrumentSource::Automatic;
+    bool fellBack = false;   // the requested FluidSynth (explicit, or a configured automatic) could not be used
+    QString banner;          // always set: what plays and, on fallback, why
+    QString cause;           // the FluidSynth cause without the "using the oscillator" suffix
+    QString soundFontLicense, soundFontApprover;  // from the recorded approval, when FluidSynth is used
 };
-// Manifests that do not exist are skipped; unparsable manifests are treated as having no approvals.
+// Manifests that do not exist are skipped; unparsable manifests are treated as having no approvals. With
+// source=oscillator nothing external is loaded or read (instrument.oscillator_selected).
 BackendResolution resolveBackend(const AudioBackendSettings& s, const QStringList& manifestFiles);
+// MG-514: the approved SoundFonts of the given manifests (rights as recorded by the musician; missing or unparsable
+// manifests contribute nothing), deduplicated by SHA-256.
+std::vector<exporter::SoundFontRights> approvedSoundFonts(const QStringList& manifestFiles);
 
 }  // namespace mg::qt

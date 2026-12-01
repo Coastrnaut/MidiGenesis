@@ -2105,7 +2105,8 @@
         "MG-157",
         "MG-158",
         "MG-195",
-        "MG-295"
+        "MG-295",
+        "MG-513"
       ]
     },
     {
@@ -2956,7 +2957,8 @@
       "provenance_license": "MIDI Association page; facts paraphrased, nothing copied or committed.",
       "decision": "MG-295 refuses lanes and articulation controllers on 0, 32, 6, 38, 96-101 and 120-127; the cc-basic profile uses undefined controller 20.",
       "informs": [
-        "MG-295"
+        "MG-295",
+        "MG-516"
       ]
     },
     {
@@ -2977,7 +2979,8 @@
       "provenance_license": "MIDI Association page; paraphrased, not committed.",
       "decision": "Lane value ranges (0..127; pitch bend -8192..8191 written as value+8192, LSB first) and the independent reader's message lengths follow this summary.",
       "informs": [
-        "MG-295"
+        "MG-295",
+        "MG-515"
       ]
     },
     {
@@ -6232,6 +6235,152 @@
       "informs": [
         "MG-323"
       ]
+    },
+    {
+      "id": "S480",
+      "category": "api-spec",
+      "title": "QAudioSink Class (Qt Multimedia 6)",
+      "authors": "The Qt Company",
+      "year": "living document",
+      "venue": "doc.qt.io Qt 6 documentation",
+      "doi": "none",
+      "url": "https://doc.qt.io/qt-6/qaudiosink.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-512 research)",
+      "claim": "suspend() pauses processing while keeping buffered data and resume() continues from the pre-suspend state; stop() releases the system resource and sets the stopped state; reset() halts output immediately and discards buffered data; every state change is reported through stateChanged, and errors leave the sink stopped.",
+      "locator": "Section 'State and error handling' and the member function documentation of start, stop, suspend, resume, reset and stateChanged",
+      "limitations": "Living documentation for the current Qt 6 release; the project's Qt 6 baseline may differ in minor details (for example the QAudio/QtAudio namespace rename noted on the page). No device behaviour was measured.",
+      "provenance_license": "Qt documentation (GFDL) paraphrased; nothing copied.",
+      "design_hypothesis": "A single transport that maps pause to 'keep position, stop pulling frames' and stop to 'release output and reset to start' gives consistent semantics regardless of which panel started playback.",
+      "alternatives": "Each panel driving its own sink (rejected: competing output ownership); pause implemented as stop plus remembered position (rejected: needless device restarts).",
+      "test": "tests/qt/test_transport_service.cpp seekPauseStopMirrorPlayer, preemptionStopsAndNotifiesFirst; tests/unit/test_transport_state.cpp identicalScriptForEveryOwner.",
+      "decision": "MG-512: one TransportService owns the only preview player; pause keeps the position, stop releases output and returns to 0, and every state change is signalled so the studio shows the actual owner and state.",
+      "informs": [
+        "MG-512"
+      ]
+    },
+    {
+      "id": "S481",
+      "category": "daw-practice",
+      "title": "Live 12 Reference Manual, chapter 6 Arrangement View (6.3 Transport and Playback, 6.5 Time Signature Changes)",
+      "authors": "Ableton AG",
+      "year": "living document",
+      "venue": "ableton.com Live 12 manual",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/arrangement-view/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-512 and MG-513 research); sections 6.3 and 6.5 were read",
+      "claim": "The Arrangement Position fields show the play position in bars, beats and sixteenths and can be edited; double-clicking Stop (or Home on Windows) returns the insert marker to the start position. Time signature markers can be placed anywhere, are not quantized and may create fragmentary bars; the meter can also be changed at the current play location.",
+      "locator": "Sections 6.3 'Transport and Playback' and 6.5 'Time Signature Changes'",
+      "limitations": "Vendor manual describing one commercial DAW; it shows a convention, not a usability result. MidiGenesis anchors meter changes to bar boundaries (MG-011) and does not support fragmentary bars.",
+      "provenance_license": "Ableton manual paraphrased; nothing copied.",
+      "design_hypothesis": "Musicians expect one shared transport with a musical position (bar.beat.tick) next to clock time, and a stop that returns to the start.",
+      "alternatives": "Per-view transports (rejected: conflicting ownership); showing seconds only (rejected for MG-513: loses musical orientation under variable tempo/meter).",
+      "test": "tests/gui/test_studio.cpp transportOwnership; tests/unit/test_tempo_position.cpp fixture round trips.",
+      "decision": "MG-512: a single shared transport; MG-513: the transport reports bar/beat/tick derived from the exact tempo and meter map; meter changes stay bar-anchored (no fragmentary bars) as a documented difference.",
+      "informs": [
+        "MG-512",
+        "MG-513"
+      ]
+    },
+    {
+      "id": "S482",
+      "category": "api-spec",
+      "title": "FluidSynth API reference: MIDI Channel Messages",
+      "authors": "FluidSynth project",
+      "year": "living document",
+      "venue": "fluidsynth.org API documentation",
+      "doi": "none",
+      "url": "https://www.fluidsynth.org/api/group__midi__messages.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-514/MG-515 research)",
+      "claim": "fluid_synth_all_notes_off moves every voice on a channel (or all channels with -1) into its release phase; fluid_synth_all_sounds_off stops them immediately without release; fluid_synth_program_change selects program 0..127 on a channel; fluid_synth_cc sends a controller 0..127 with value 0..127.",
+      "locator": "Group 'MIDI Channel Messages': fluid_synth_all_notes_off, fluid_synth_all_sounds_off, fluid_synth_program_change, fluid_synth_cc",
+      "limitations": "API reference of the current FluidSynth 2.x; MidiGenesis renders offline through a run-time loaded library and tests use an original substitute library, never FluidSynth itself.",
+      "provenance_license": "FluidSynth documentation paraphrased; nothing copied or bundled.",
+      "design_hypothesis": "Instrument choice is a per-channel program selected before rendering; previews that render complete note-on/note-off pairs offline end in silence by construction.",
+      "alternatives": "Live synthesis with streamed note-ons (rejected for now: stuck notes on interruption need all-notes-off handling and a real-time thread).",
+      "test": "tests/gui/test_instrument_preview.cpp sourceSelectorRightsAndVisibleFallback; tests/unit/test_instrument_browser.cpp pitchPreviewEndsInSilence.",
+      "decision": "MG-514: FluidSynth remains an optional, explicitly selected source with oscillator fallback; MG-515: pitch auditions are offline one-note renders that always end in silence, and any new claim or stop silences the shared transport.",
+      "informs": [
+        "MG-514",
+        "MG-515"
+      ]
+    },
+    {
+      "id": "S483",
+      "category": "api-spec",
+      "title": "FluidSynth API reference: SoundFont Management",
+      "authors": "FluidSynth project",
+      "year": "living document",
+      "venue": "fluidsynth.org API documentation",
+      "doi": "none",
+      "url": "https://www.fluidsynth.org/api/group__soundfont__management.html",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-514 research)",
+      "claim": "A SoundFont must be loaded into the synth before any sound is produced; fluid_synth_sfload stacks the loaded font on top, rejects structurally defective files and returns an ID or FLUID_FAILED; unloading is deferred while voices still use the samples.",
+      "locator": "Group 'SoundFont Management', Detailed Description; fluid_synth_sfload and fluid_synth_sfunload",
+      "limitations": "Describes loading mechanics only; says nothing about SoundFont licensing, which remains the musician's recorded decision (MG-294 approval manifest).",
+      "provenance_license": "FluidSynth documentation paraphrased; nothing copied or bundled.",
+      "design_hypothesis": "Without a loaded, approved SoundFont FluidSynth cannot sound, so an explicit FluidSynth choice must fall back visibly to the built-in oscillator rather than fail playback.",
+      "alternatives": "Fail playback when FluidSynth is selected but unusable (rejected: hides the music behind configuration); silent automatic fallback (rejected: the musician would not know why it sounds different).",
+      "test": "tests/qt/test_fluidsynth_loader.cpp explicitFluidSynthFallsBackVisibly, oscillatorChoiceLoadsNoLibrary; tests/unit/test_instrument_source.cpp decisionTable.",
+      "decision": "MG-514: three explicit instrument sources (automatic, oscillator, FluidSynth); an unusable FluidSynth choice plays with the oscillator under a visible banner naming the cause; the oscillator choice never loads the external library; rights shown only from recorded approvals.",
+      "informs": [
+        "MG-514"
+      ]
+    },
+    {
+      "id": "S484",
+      "category": "format-spec",
+      "title": "General MIDI Level 1",
+      "authors": "MIDI Association",
+      "year": "living page",
+      "venue": "midi.org",
+      "doi": "none",
+      "url": "https://midi.org/?p=1417",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-515 research)",
+      "claim": "Under MIDI, sounds are selected by program number rather than by a description of the sound; General MIDI Level 1 assigns a specific instrument name to each program number, but the specification does not define the acoustic characteristics of each named sound.",
+      "locator": "Page 'General MIDI Level 1' (sections 'General MIDI', 'Level 1')",
+      "limitations": "Overview page; the full GM1 document (sound set table, percussion map) is a member download and was not fetched. The 16 family groupings and program names used are the existing project table already used by production MIDI export (MG-295).",
+      "provenance_license": "MIDI Association page paraphrased; nothing copied or committed.",
+      "design_hypothesis": "An instrument browser can promise names and numbers but not timbre: the same program sounds different on the oscillator and on any SoundFont.",
+      "alternatives": "Describing the expected sound of each program (rejected: not defined by GM1 and backend-dependent).",
+      "test": "tests/unit/test_instrument_browser.cpp programListAndFamilies, search; tests/gui/test_instrument_browser.cpp dockSearchAndAccessibleNames.",
+      "decision": "MG-515: the browser lists the 128 GM1 program names with 1-based numbers and families and makes no timbre claim; auditions use the musician's current instrument source (MG-514).",
+      "informs": [
+        "MG-515"
+      ]
+    },
+    {
+      "id": "S485",
+      "category": "daw-practice",
+      "title": "Live 12 Reference Manual, chapter 18 Mixing (18.1 The Live Mixer, 18.6 Soloing and Cueing)",
+      "authors": "Ableton AG",
+      "year": "living document",
+      "venue": "ableton.com Live 12 manual",
+      "doi": "none",
+      "url": "https://www.ableton.com/en/manual/mixing/",
+      "access_date": "2026-11-30",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-11-30 (MG-516 research); sections 18.1 and 18.6 were read",
+      "claim": "Turning off a track's Track Activator mutes its output; the Solo switch solos a track by muting all others, exclusive by default, with Ctrl-click or the Exclusive Solo option allowing several soloed tracks; each track has volume and pan controls; Solo in Place and the Cue mode let a track be previewed without changing what the main output plays, the Track Activator still deciding whether a track is heard at the Main output.",
+      "locator": "Section 18.1 'The Live Mixer' (items 2-5) and section 18.6 'Soloing and Cueing'",
+      "limitations": "Vendor manual for one commercial DAW: a convention, not a usability result. Cue mode needs dedicated hardware outputs; MidiGenesis has a single preview output.",
+      "provenance_license": "Ableton manual paraphrased; nothing copied.",
+      "design_hypothesis": "Musicians expect mute and solo as monitoring controls where mute wins and several solos may combine, and expect preview-only monitoring adjustments to stay separate from what the main output (here: the song and its export) contains.",
+      "alternatives": "Exclusive solo by default (deferred to a preference: the existing render rule combines solos); storing preview trims in the song (rejected: monitoring would leak into exports).",
+      "test": "tests/unit/test_mixer.cpp soloMuteTruthTable, soloRenderEqualsMuteRender, previewMixNeverReachesSongOrExport; tests/gui/test_track_mixer.cpp songValuesAreOneUndoStepEach, previewValuesNeverTouchTheSong.",
+      "decision": "MG-516: mute/solo are song playback flags with the combining-solo, mute-wins rule shown in words per track; MIDI volume/pan are tick-0 CC7/CC10 song values written to exported MIDI; trim and preview mute are session-only preview values never saved or exported.",
+      "informs": [
+        "MG-516"
+      ]
     }
   ],
   "feature_map": {
@@ -7665,6 +7814,37 @@
         "S442",
         "S443",
         "S444"
+      ]
+    },
+    "MG-512": {
+      "sources": [
+        "S480",
+        "S481"
+      ]
+    },
+    "MG-513": {
+      "sources": [
+        "S085",
+        "S481"
+      ]
+    },
+    "MG-514": {
+      "sources": [
+        "S482",
+        "S483"
+      ]
+    },
+    "MG-515": {
+      "sources": [
+        "S151",
+        "S482",
+        "S484"
+      ]
+    },
+    "MG-516": {
+      "sources": [
+        "S150",
+        "S485"
       ]
     }
   },

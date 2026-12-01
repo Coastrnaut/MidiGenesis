@@ -1,0 +1,73 @@
+﻿# MG-515 second red phase: stale read-ahead audio after stop (PcmSource buffered, unfixed); 2026-11-30T19:33:05.3041504-05:00
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  1>
+  1>
+  mock_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\Release\mock_worker.exe
+  adversarial_worker.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\Release\adversarial_worker.exe
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\src\Release\mg_core.lib
+  1>Automatic MOC and UIC for target mg_qtsupport
+  playback.cpp
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>Automatic MOC and UIC for target test_transport_service
+  test_transport_service.cpp
+  test_transport_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\Release\test_transport_service.exe
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>
+  1>
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\Release\sample_extension.exe
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\src\Release\mg_core.lib
+  1>
+  1>
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\src\Release\mg_mcp.lib
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>
+  mg_gui.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\src\gui\Release\mg_gui.lib
+  1>
+  test_instrument_browser_panel.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\build\windows-msvc\Release\test_instrument_browser_panel.exe
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab998cf51e27abf00/build/windows-msvc
+    Start 260: test_instrument_browser_panel
+1/2 Test #260: test_instrument_browser_panel ....***Failed    0.48 sec
+
+    Start 253: test_transport_service
+2/2 Test #253: test_transport_service ...........***Failed    0.13 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.70 sec
+
+The following tests FAILED:
+	253 - test_transport_service (Failed)
+	260 - test_instrument_browser_panel (Failed)
+ctest : Errors while running CTest
+At line:1 char:695
++ ... l *>> $log; ctest --preset windows-msvc-release -R "test_transport_se ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ctest 8
+********* Start testing of TestTransportService *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestTransportService::initTestCase()
+PASS   : TestTransportService::claimRendersAndPlays()
+PASS   : TestTransportService::preemptionStopsAndNotifiesFirst()
+PASS   : TestTransportService::sameKeyDoesNotRerender()
+PASS   : TestTransportService::emptyCompositionRefusedPreviousKept()
+PASS   : TestTransportService::renderFailureLeavesNoOwner()
+PASS   : TestTransportService::seekPauseStopMirrorPlayer()
+PASS   : TestTransportService::invalidationScopes()
+PASS   : TestTransportService::musicalPositionFollowsMap()
+FAIL!  : TestTransportService::stopLeavesNoBufferedAudio() 'nextReadSilent(s)' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\agent-ab998cf51e27abf00\tests\qt\test_transport_service.cpp(160) : failure location
+PASS   : TestTransportService::stoppedAtEndIsDetected()
+PASS   : TestTransportService::cleanupTestCase()
+Totals: 11 passed, 1 failed, 0 skipped, 0 blacklisted, 72ms
+********* Finished testing of TestTransportService *********
