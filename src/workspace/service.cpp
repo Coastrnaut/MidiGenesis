@@ -184,6 +184,73 @@ Result<std::uint64_t> depthOf(StoreReader& rd, const std::optional<RevisionId>& 
 
 Json refJson(const std::optional<RevisionId>& r) { return r ? Json(r->str()) : Json(); }
 
+// ---------------- MG-380 named versions ----------------
+std::string asciiLower(std::string s) {
+    for (auto& c : s)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    return s;
+}
+
+bool validUtf8(std::string_view s) {
+    std::size_t i = 0;
+    while (i < s.size()) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        std::size_t len = 0;
+        std::uint32_t cp = 0;
+        if (c < 0x80) {
+            ++i;
+            continue;
+        } else if ((c & 0xE0) == 0xC0) {
+            len = 2;
+            cp = c & 0x1F;
+        } else if ((c & 0xF0) == 0xE0) {
+            len = 3;
+            cp = c & 0x0F;
+        } else if ((c & 0xF8) == 0xF0) {
+            len = 4;
+            cp = c & 0x07;
+        } else {
+            return false;
+        }
+        if (i + len > s.size()) return false;
+        for (std::size_t k = 1; k < len; ++k) {
+            const auto cc = static_cast<unsigned char>(s[i + k]);
+            if ((cc & 0xC0) != 0x80) return false;
+            cp = (cp << 6) | (cc & 0x3F);
+        }
+        if ((len == 2 && cp < 0x80) || (len == 3 && cp < 0x800) || (len == 4 && (cp < 0x10000 || cp > 0x10FFFF)) ||
+            (cp >= 0xD800 && cp <= 0xDFFF))
+            return false;
+        i += len;
+    }
+    return true;
+}
+
+// Active names of one snapshot: fold of the naming events in order.
+Result<std::vector<NamedVersion>> activeNames(StoreReader& rd, const WorkspaceId& workspace) {
+    using R = Result<std::vector<NamedVersion>>;
+    auto events = rd.eventsFor(workspace.str());
+    if (!events.ok()) return events.error();
+    std::vector<NamedVersion> out;
+    for (const auto& e : events.value()) {
+        if (e.kind != "version.named" && e.kind != "version.unnamed") continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok() || !j->isObject()) return R::fail("ws.service.metadata", "unreadable naming record " + e.id.str());
+        const std::string name = j.value()["name"].asString();
+        const std::string key = asciiLower(name);
+        auto it = std::find_if(out.begin(), out.end(), [&](const NamedVersion& n) { return asciiLower(n.name) == key; });
+        if (e.kind == "version.unnamed") {
+            if (it != out.end()) out.erase(it);
+            continue;
+        }
+        auto rev = RevisionId::parse(j.value()["revision"].asString());
+        if (!rev.ok()) return R::fail("ws.service.metadata", "naming record " + e.id.str() + " names no version");
+        if (it != out.end()) out.erase(it);  // never written by the service (it refuses reuse); latest wins if damaged
+        out.push_back({name, rev.value(), j.value()["envelope_hash"].asString(), j.value()["actor"].asString(), e.createdAt, e.id});
+    }
+    return out;
+}
+
 bool startsWithKeyPrefix(std::string_view s) {
     return s.size() >= 3 && (s[0] == 's' || s[0] == 'S') && (s[1] == 'k' || s[1] == 'K') && s[2] == '-';
 }
@@ -825,6 +892,111 @@ Result<UndoState> WorkspaceService::undoState(std::string_view branch) {
         st.redoDepth = static_cast<std::size_t>(n->depth);
     }
     return st;
+}
+
+Result<std::string> normalizeVersionName(std::string_view name) {
+    using R = Result<std::string>;
+    std::size_t b = 0, e = name.size();
+    while (b < e && name[b] == ' ') ++b;
+    while (e > b && name[e - 1] == ' ') --e;
+    std::string out(name.substr(b, e - b));
+    if (out.empty() || out.size() > kMaxVersionNameBytes) return R::fail("ws.version.name", "version names are 1..128 bytes");
+    if (hasControl(out)) return R::fail("ws.version.name", "version names cannot contain control characters");
+    if (!validUtf8(out)) return R::fail("ws.version.name", "version names must be valid UTF-8");
+    return out;
+}
+
+Result<NamedVersion> WorkspaceService::nameVersion(std::string_view revision, std::string_view name, const Actor& caller) {
+    using R = Result<NamedVersion>;
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    if (caller.kind != ActorKind::User) return R::fail("ws.service.not_permitted", "only the person names versions");
+    auto clean = normalizeVersionName(name);
+    if (!clean.ok()) return clean.error();
+    auto rid = parseRevision(revision);
+    if (!rid.ok()) return R::fail("ws.service.revision", "malformed revision id");
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto rec = findRevision(w, rid.value());
+    if (!rec.ok()) return rec.error();
+    // Uniqueness is decided inside the single write transaction (a concurrent naming is serialized behind it).
+    auto active = activeNames(w, info_.id);
+    if (!active.ok()) return active.error();
+    const std::string key = asciiLower(clean.value());
+    for (const auto& n : active.value())
+        if (asciiLower(n.name) == key)
+            return R::fail("ws.version.exists", "the name '" + n.name + "' already names " + n.revision.str() + "; remove it first");
+    NamedVersion out{clean.value(), rec->id, rec->envelopeHash, caller.label(), now(), evtId.value()};
+    Json j = Json::object();
+    j["actor"] = Json(out.author);
+    j["name"] = Json(out.name);
+    j["revision"] = Json(out.revision.str());
+    j["envelope_hash"] = Json(out.envelopeHash);
+    EventRecord ev{out.event, "version.named", info_.id.str(), j.dump(), out.createdAt};
+    if (auto st = w.appendEvent(ev); !st.ok()) return st.error();
+    if (auto st = w.commit(); !st.ok()) return st.error();
+    return out;
+}
+
+Status WorkspaceService::removeVersionName(std::string_view name, const Actor& caller) {
+    if (store_->readOnly()) return Status::fail("ws.service.read_only", "workspace is open read-only");
+    if (caller.kind != ActorKind::User) return Status::fail("ws.service.not_permitted", "only the person removes version names");
+    auto clean = normalizeVersionName(name);
+    if (!clean.ok()) return clean.error();
+    auto evtId = ids_->next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return Status::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto active = activeNames(w, info_.id);
+    if (!active.ok()) return active.error();
+    const std::string key = asciiLower(clean.value());
+    auto it = std::find_if(active->begin(), active->end(), [&](const NamedVersion& n) { return asciiLower(n.name) == key; });
+    if (it == active->end()) return Status::fail("ws.version.unknown", "no version is named '" + clean.value() + "'");
+    Json j = Json::object();
+    j["actor"] = Json(caller.label());
+    j["name"] = Json(it->name);
+    j["revision"] = Json(it->revision.str());
+    EventRecord ev{evtId.value(), "version.unnamed", info_.id.str(), j.dump(), now()};
+    if (auto st = w.appendEvent(ev); !st.ok()) return st.error();
+    return w.commit();
+}
+
+Result<std::vector<NamedVersion>> WorkspaceService::namedVersions() {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    return activeNames(*rd.value(), info_.id);
+}
+
+Result<NamedVersion> WorkspaceService::findVersionName(std::string_view name) {
+    using R = Result<NamedVersion>;
+    auto clean = normalizeVersionName(name);
+    if (!clean.ok()) return clean.error();
+    auto all = namedVersions();
+    if (!all.ok()) return all.error();
+    const std::string key = asciiLower(clean.value());
+    for (const auto& n : all.value())
+        if (asciiLower(n.name) == key) return n;
+    return R::fail("ws.version.unknown", "no version is named '" + clean.value() + "'");
+}
+
+Result<Snapshot> WorkspaceService::snapshotNamed(std::string_view name) {
+    using R = Result<Snapshot>;
+    auto n = findVersionName(name);
+    if (!n.ok()) return n.error();
+    auto snap = snapshotAt(n->revision.str());
+    if (!snap.ok()) return snap.error();
+    if (snap->revision.envelopeHash != n->envelopeHash)
+        return R::fail("ws.version.content", "version '" + n->name + "' no longer has the content it was named with");
+    return snap;
 }
 
 }  // namespace mg::ws
