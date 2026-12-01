@@ -123,3 +123,26 @@ target_link_libraries(pianoroll_create_check PRIVATE mg_core)
 mg_apply_flags(pianoroll_create_check)
 add_test(NAME core.pianoroll_create COMMAND pianoroll_create_check)
 set_tests_properties(core.pianoroll_create PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_create_check: OK" TIMEOUT 300)
+
+# MG-426: drum lanes - GM1 percussion names (committed oracle table + independent Python oracle), channel-only
+# classification over random tracks (invalid channels, drums-role notices, audition channel), lane rows equal to the
+# keyboard rows, no pitch-name labels, label threshold, scene channel/role.
+add_executable(pianoroll_drums_check core_standalone/pianoroll_drums_check.cpp)
+target_link_libraries(pianoroll_drums_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_drums_check)
+add_test(NAME core.pianoroll_drums COMMAND pianoroll_drums_check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/pianoroll/gm_percussion_oracle.txt")
+set_tests_properties(core.pianoroll_drums PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_drums_check: OK" TIMEOUT 300)
+if(Python3_EXECUTABLE)
+    add_test(NAME core.pianoroll_drums_oracle
+             COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_drums_oracle.py" $<TARGET_FILE:pianoroll_drums_check>)
+    set_tests_properties(core.pianoroll_drums_oracle PROPERTIES PASS_REGULAR_EXPRESSION "drums oracle: 384 values compared, 0 mismatches" TIMEOUT 300)
+endif()
+
+# MG-427: proposal overlay - diff by stable note ID against a brute-force oracle (600 random pairs), FR-009 order, lock
+# marks, invalid inputs, content fingerprints (identical rebuild equal, 1,200 single-field mutations differ), overlay
+# styles/culling/hidden layers with drawnNotes and hit tests unchanged, committed text fixture, measured 100k diff time.
+add_executable(pianoroll_proposal_check core_standalone/pianoroll_proposal_check.cpp)
+target_link_libraries(pianoroll_proposal_check PRIVATE mg_core)
+mg_apply_flags(pianoroll_proposal_check)
+add_test(NAME core.pianoroll_proposal COMMAND pianoroll_proposal_check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/pianoroll/proposal_text.txt")
+set_tests_properties(core.pianoroll_proposal PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_proposal_check: OK" TIMEOUT 300)
