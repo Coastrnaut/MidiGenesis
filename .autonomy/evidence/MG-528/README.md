@@ -34,3 +34,5 @@ user could not leave it backwards. It now moves focus on Tab and Shift+Tab, whic
 Limitations: everything ran on the offscreen platform at device pixel ratio 1. A real Windows desktop, Narrator and
 high-DPI scaling were not exercised (MG-540). Outline contrast is not measured (MG-533). Floating panels are excluded
 from regions and keep Qt's per-window Tab order. Automation is not user research.
+
+Post-merge (main 5895357, merge 8241aa4): `post-merge/ctest-release-targeted.log` is the 89/89 run taken with MG-529 on top. The run before the merge commit was recorded showed governance stale-source failures, because the merge was still uncommitted. It is superseded.

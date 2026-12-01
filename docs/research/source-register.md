@@ -2414,6 +2414,29 @@ Added 2026-11-30 for the keyboard action map, focus traversal and accessible nam
 - Decision: MG-528: named regions in visual order, F6/Shift+F6 commands, item views leave on Tab and navigate with arrows, and the custom canvases draw a 2 px focus outline.
 - Informs: MG-528
 
+**S496** Microsoft (2026 (page dated 2026-08-29)). *Expose basic accessibility information (Windows apps)*. Microsoft Learn, Windows apps documentation. No DOI; <https://learn.microsoft.com/en-us/windows/apps/design/accessibility/basic-accessibility-information>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-529 research)).
+
+- Claim (sections 'Accessible name', 'Role and value' (note on repeating role terms), 'Accessible description (optional)', 'Accessible names from dynamic data'): Every element that conveys meaning or supports interaction needs an accessible name; buttons take it from visible text and image-only buttons need an explicit text equivalent of the action. Names must not repeat the role or type, because screen readers append the control type. The name is the short primary identifier; extra context belongs in the description, read on demand. Names produced from dynamic data must be checked after the data is bound.
+- Limitations / opposing findings: WinUI/XAML guidance; Qt Widgets reach UI Automation through Qt's own bridge. No measurement of comprehension.
+- Provenance / licence: Official documentation paraphrased; nothing copied.
+- Design hypothesis: Short, unique, type-free names plus descriptions for context make each control identifiable by ear.
+- Alternatives: Keep fixed captions as names (rejected: hides the status); put everything in the name (rejected: long, repetitive announcements).
+- Test: tests/gui/test_accessible_naming.cpp plantedDefectsAreReported, windowScanHasNoDefects, statusLabelsSpeakTheirText, trackRowsAreSpoken.
+- Decision: MG-529: the scan requires a non-empty, letter-bearing name that does not end with the control type; status captions move to the description so the live text is the name; track rows get spoken descriptions built from the song data.
+- Informs: MG-529
+
+
+**S497** The Qt Company (living page (Qt 6.11)). *QWidget Class: accessibleName and accessibleDescription (Qt 6)*. Qt documentation. No DOI; <https://doc.qt.io/qt-6/qwidget.html>. Accessed 2026-11-30; verification: official page (One read-only page fetch on 2026-11-30 (MG-529 research); only the accessibleName, accessibleDescription and focusPolicy entries were read).
+
+- Claim (Property Documentation: accessibleName, accessibleDescription): accessibleName is the primary name assistive technology announces and must be set when the widget shows no text; it is empty by default. accessibleDescription conveys what the widget does, adds context to a short name and falls back to the tool tip when empty.
+- Limitations / opposing findings: Property reference; how Qt combines the property with visible text for each widget type is defined by QAccessible interfaces, which the scan reads directly instead of assuming.
+- Provenance / licence: Qt documentation (GFDL) paraphrased; nothing copied.
+- Design hypothesis: Reading the exposed name rather than the property avoids false passes and false failures.
+- Alternatives: Property-only checks as in the MG-119 smoke (kept as a subset).
+- Test: tests/gui/test_accessible_naming.cpp plantedDefectsAreReported (label.hidden); tests/gui/test_studio.cpp accessibilitySmoke.
+- Decision: MG-529: an explicit accessibleName on a text label replaces its text, so the label naming policy moves captions into accessibleDescription; the scan judges QAccessibleInterface::text(Name), the value actually exposed.
+- Informs: MG-529
+
 ## Feature-to-evidence map (MG-137..MG-301)
 
 | Feature | Sources or rationale |
@@ -2611,6 +2634,7 @@ Added 2026-11-30 for the keyboard action map, focus traversal and accessible nam
 | MG-410 | S427, S388, S390, S391 |
 | MG-527 | S490, S491, S492, S493 |
 | MG-528 | S491, S494, S495 |
+| MG-529 | S496, S497 |
 
 | MG-314 | S430, S431, S432, S433, S434 |
 

@@ -90,6 +90,20 @@ class UxInventoryTest(unittest.TestCase):
         self.assertIn("control:dockB/QToolButton#1", g["controls_without_object_name"])
         self.assertEqual(g["duplicate_shortcuts"], [{"sequence": "Ctrl+N", "ids": ["action:actionNew", "action:actionSave"]}])
 
+    def test_actionable_spoken_names(self):  # MG-529
+        d = live()
+        d["controls"][0]["spoken_name"] = "Run the selected strategy"
+        d["controls"][1]["spoken_name"] = "+"
+        d["controls"].append({"owner": "dockA", "key": "saveBtn", "type": "QPushButton", "text": "Save button",
+                              "spoken_name": "Save button", "accessible_name": "", "has_object_name": True,
+                              "has_accessible_name": False, "enabled": True})
+        d["controls"].append({"owner": "dockA", "key": "blank", "type": "QPushButton", "text": "", "spoken_name": "",
+                              "accessible_name": "", "has_object_name": True, "has_accessible_name": False,
+                              "enabled": True})
+        g = ux.build(d, self.tmp)["gaps"]["controls_without_actionable_name"]
+        self.assertEqual(sorted(g), ["control:dockA/blank", "control:dockA/saveBtn", "control:dockB/QToolButton#1"])
+        self.assertIn("controls without an actionable spoken name", ux.render_md(ux.build(d, self.tmp)))
+
     def test_duplicate_mnemonics(self):
         d = live()
         d["menus"][1]["mnemonic"] = "F"

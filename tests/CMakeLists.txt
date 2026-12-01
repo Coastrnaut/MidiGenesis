@@ -389,6 +389,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
     # MG-528: activates the studio window and its dialogs and drives Tab/F6 through every control.
     set_tests_properties(test_focus_traversal PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-529: builds the studio window and its dialogs and scans every widget's accessible name.
+    set_tests_properties(test_accessible_naming PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
 
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
     if(WIN32)

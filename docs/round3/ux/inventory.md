@@ -132,6 +132,7 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 - **duplicate mnemonics** (0): none
 - **local shortcuts shadowing a menu mnemonic** (0): none
 - **controls without accessible name and without visible text**: 0 of 185 (listed per owner below)
+- **controls without an actionable spoken name** (MG-529): 0 of 185
 - **controls without internal object name**: 29 of 185
 
 ## Controls by owner
@@ -405,7 +406,7 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 | Id | Type | Text / tabs | Accessible name | Object name | Hidden |
 |---|---|---|---|---|---|
 | `control:KeyboardShortcutsDialog/keymapTable` | QTableWidget |  | Commands and their shortcuts | yes | no |
-| `control:KeyboardShortcutsDialog/QLineEdit:Press shortcut` | QLineEdit | Press shortcut |  | no | no |
+| `control:KeyboardShortcutsDialog/QLineEdit:Press shortcut` | QLineEdit | Press shortcut | New shortcut key | no | no |
 | `control:KeyboardShortcutsDialog/keymapAssign` | QPushButton | Assign | Assign the new key to the selected command | yes | no |
 | `control:KeyboardShortcutsDialog/keymapClear` | QPushButton | Clear | Remove the shortcut of the selected command | yes | no |
 | `control:KeyboardShortcutsDialog/keymapReset` | QPushButton | Reset all | Reset every shortcut to its default | yes | no |

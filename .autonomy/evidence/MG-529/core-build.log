@@ -1,0 +1,98 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/src/CMakeLists.txt
+  sample_extension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\Debug\sample_extension.exe
+  drawlist.cpp
+  grid.cpp
+  hittest.cpp
+  layers.cpp
+  naming.cpp
+  palette.cpp
+  scene.cpp
+  viewport.cpp
+  design_tokens_embedded.cpp
+  Generating Code...
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\src\Debug\mg_core.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/src/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  pianoroll_scene_check.cpp
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\src\Debug\mg_mcp.lib
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\core_standalone_check.exe
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\visual_feed_check.exe
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\key_accounts_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\pipeline_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/src/CMakeLists.txt
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\catalog_tool.exe
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\fluidsynth_core_check.exe
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\metric_tool.exe
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\regression_tool.exe
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\profile_tool.exe
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\mgl_core_check.exe
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\lab_tool.exe
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\evaluation_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\quality_probe.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  pianoroll_palette_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\planner_forms_check.exe
+  pianoroll_viewport_check.cpp
+  workspace_blob_check.cpp
+  midigenesis_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\src\Debug\midigenesis_mcp.exe
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\validity_tool.exe
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\study_tool.exe
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\strategy_browser_check.exe
+  provider_routing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\provider_routing_check.exe
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\mcp_export_dump.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\mcp_core_check.exe
+  workspace_envelope_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\workspace_envelope_core_check.exe
+  workspace_identity_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\workspace_identity_core_check.exe
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\cloud_regression_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\provider_ops_check.exe
+  composer_workbench_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\composer_workbench_core_check.exe
+  workspace_schema_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\workspace_schema_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\compare_tool.exe
+  pianoroll_layers_check.cpp
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  production_midi_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\production_midi_check.exe
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\orchestration_core_check.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/src/CMakeLists.txt
+  pianoroll_scene_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\pianoroll_scene_check.exe
+  midigenesis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\src\Debug\midigenesis.exe
+  Building Custom Rule C:/GIT/MidiGenesis/.claude/worktrees/agent-ab11e4d789775cb6f/tests/CMakeLists.txt
+  pianoroll_viewport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\pianoroll_viewport_check.exe
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\baseline_tool.exe
+  pianoroll_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\pianoroll_palette_check.exe
+  workspace_blob_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\workspace_blob_core_check.exe
+  pianoroll_layers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\agent-ab11e4d789775cb6f\build\windows-msvc-core\tests\Debug\pianoroll_layers_check.exe
