@@ -158,6 +158,10 @@ public:
     void setCloseDecider(std::function<int()> f) { closeDecider_ = std::move(f); }  // 0 save, 1 discard, 2 cancel
     QLabel* saveBadgeLabel() { return saveBadge_; }  // MG-342
     QAction* retrySaveAction() { return retrySave_; }
+    // MG-349: verifies `backupDir` completely and restores it into the new folder `target` (never over anything).
+    // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore
+    // Backup as New Workspace... after its two folder prompts.
+    QString restoreBackup(const QString& backupDir, const QString& target);
     bool checkRecovery();
     Status openProject(const QString& path);
     QString statusText() const;
@@ -232,6 +236,10 @@ private:
     class QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
     QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure
     void updateSaveBadge();
+    class QLabel* backupLabel_ = nullptr;  // MG-348: backup status (last success, sticky failure, next due, space)
+    QTimer* backupTimer_ = nullptr;        // MG-348: scheduled backup check every 60 s while a workspace is attached
+    void updateBackupStatus();
+    void startBackups();
     qt::TransportService* transport_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
     InstrumentBrowserPanel* instrumentBrowser_ = nullptr;  // MG-515

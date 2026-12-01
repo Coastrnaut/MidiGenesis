@@ -18,6 +18,8 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/workspace/backup_schedule.h"
+#include "midigenesis/workspace/disk_fault.h"
 
 namespace mg::ws {
 class DocumentBridge;
@@ -164,6 +166,24 @@ public:
     ws::SaveBadge saveBadge() const;
     // MG-397: the MG-337 tracker view (attached); legacy: a default (clean) view - legacy mode has no tracker.
     ws::SaveView saveView() const;
+
+
+    // ---- MG-348 backups (attached workspace only; doc.ws.no_workspace in legacy mode) ----
+    // The scheduler is created at attach with the default policy (root <workspace>/backups; scheduled backups off for a
+    // read-only opener). An empty root in `policy` means the default. Backups never write the live song.
+    Status configureBackups(ws::BackupPolicy policy);
+    Result<std::optional<ws::BackupInfo>> tickBackups();  // a scheduled backup when due (the studio calls it every 60 s)
+    Result<ws::BackupInfo> backupNow(ws::BackupReason reason, const QString& label);
+    std::optional<ws::BackupStatus> backupStatus() const;
+    QString backupStatusText() const;  // plain sentence, no paths; empty in legacy mode
+    QString workspaceFolder() const;   // attached only
+
+    // ---- MG-350 disk failures ----
+    // The unresolved save failure of the attached workspace, classified (kind, plain message, action); nullopt otherwise.
+    std::optional<ws::DiskFault> saveFault() const;
+    // Writes the music shown now (including an unsaved change) as a new .mgproj in `folder` (never the song folder,
+    // never over an existing file). Works in both modes; changes nothing in the workspace. Errors: ws.recovery.*.
+    Status saveRecoveryCopy(const QString& folder, QString* writtenPath = nullptr);
     bool criticalPersistenceAvailable() const;  // false while a storage failure is unresolved (pauses paid work)
     // Transient previews (drag/resize): shown by comp(), never stored. Attached mode only; no-ops in legacy mode.
     void beginPreview(const Composition& preview);
@@ -174,6 +194,7 @@ signals:
     void changed();
     void saveStateChanged();  // MG-342: the save badge may have changed
     void journalLarge(qint64 bytes);  // MG-344: the journal stayed at or above the warning size after maintenance
+    void backupStatusChanged();       // MG-348
 
 private:
     struct WorkspaceLink;

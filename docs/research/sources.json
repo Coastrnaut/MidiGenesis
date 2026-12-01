@@ -10103,6 +10103,256 @@
       ]
     },
     {
+      "id": "S700",
+      "category": "api-spec",
+      "title": "VACUUM (SQLite SQL language reference): VACUUM with an INTO clause",
+      "authors": "SQLite developers (Hipp et al.)",
+      "year": "living document",
+      "venue": "SQLite documentation (sqlite.org)",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lang_vacuum.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-347 research)",
+      "claim": "VACUUM INTO writes a new database file that is a consistent snapshot of the original while leaving the original unchanged; the target must not exist or must be empty; when the source uses synchronous NORMAL or FULL the output is flushed to storage after it is written; an unplanned shutdown during the command can leave the output incomplete; compared with the backup API it produces a minimal copy without deleted content.",
+      "locator": "2.1 VACUUM with an INTO clause; 3 How VACUUM works",
+      "method": "Vendor engine documentation (living document).",
+      "limitations": "The page does not state how the snapshot interacts with the write-ahead log beyond the consistency guarantee, nor whether an open transaction on the same connection blocks VACUUM INTO specifically; both are measured by MG-347's tests on this host's engine version.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied or committed.",
+      "design_hypothesis": "An engine-written snapshot into a new file is consistent with every committed transaction, including those still in the write-ahead journal, without copying the live file.",
+      "alternatives": "Copying workspace.sqlite with its -wal/-shm files (rejected: inconsistent, S368); the C online backup API (not reachable through the Qt SQL driver, ADR 0001 decision B); re-serializing rows through the store port (rejected: a second format to keep in sync with migrations).",
+      "test": "tests/workspace_qt/test_workspace_backup.cpp backupWithActiveJournalRestoresEqual (journal size > 0, held reader, manifest equals recomputed, restored copy equals every live version)",
+      "decision": "MG-347: SqliteWorkspaceStore::snapshotInto runs VACUUM INTO a staging file, refuses an existing target, and verification (integrity, foreign keys, blob hashes, summary) runs before the backup is published.",
+      "informs": [
+        "MG-347"
+      ]
+    },
+    {
+      "id": "S701",
+      "category": "api-spec",
+      "title": "MoveFileExW function (winbase.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2018-12-05)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-347 research)",
+      "claim": "MoveFileEx moves a file or a directory with its children; a directory can only be moved within the same drive; without the replace flag an existing destination makes the move fail, and even with it an existing destination directory is reported as an error; the write-through flag only affects moves performed as copy and delete.",
+      "locator": "Parameters: lpNewFileName; dwFlags table (MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH)",
+      "method": "Vendor API documentation (living document).",
+      "limitations": "The page does not promise that a rename is durable across power loss; it documents API semantics, not file-system journaling. std::filesystem::rename is the portable call used; its Windows behavior for directories follows this API.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Publishing a fully written and verified staging folder by one same-volume directory rename makes a backup appear complete or not at all, and can never replace an existing backup.",
+      "alternatives": "Writing directly into the final folder (rejected: a crash leaves a folder that looks like a backup); copying the staged files into place (rejected: not atomic, can overwrite).",
+      "test": "tests/core_standalone/workspace_backup_check.cpp checkFailuresPublishNothing and checkCreateAndList (no staging folder left, existing name refused)",
+      "decision": "MG-347: backups are staged in <root>/.staging-<name>/ (same volume as the root) and published by renaming to <root>/<name>/; staging folders are never listed and are removed on any failure.",
+      "informs": [
+        "MG-347"
+      ]
+    },
+    {
+      "id": "S702",
+      "category": "algorithmic",
+      "title": "Removing backup snapshots (restic documentation)",
+      "authors": "restic authors",
+      "year": "living document (stable docs)",
+      "venue": "restic documentation (restic.readthedocs.io)",
+      "doi": "none",
+      "url": "https://restic.readthedocs.io/en/stable/060_forget.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-348 research)",
+      "claim": "forget removes snapshot references by id or by a retention policy, while prune deletes only data that no remaining snapshot references; keep options (last n, hourly, daily, weekly, monthly, yearly, within a duration, tags) are combined so that a snapshot is kept when any option keeps it; the documentation recommends a dry run before forgetting and a repository check afterwards, and refuses policies that would remove everything.",
+      "locator": "Removing snapshots according to a policy; Removing backup snapshots (forget vs prune); Security considerations in append-only mode",
+      "method": "Open-source backup tool documentation (living document).",
+      "limitations": "Describes a deduplicating repository of many snapshots, not a song workspace; its retention semantics are a design reference, not a standard. Calendar-period options are not adopted here.",
+      "provenance_license": "restic documentation (BSD-2-Clause project) paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Separating 'which backups to keep' (keep-last count, quota) from 'which data may disappear' (only data held elsewhere) prevents a retention policy from silently deleting unique history.",
+      "alternatives": "Calendar tiers (hourly/daily/weekly) as in restic or Time Machine (deferred); deleting by age only (rejected: may delete unique history).",
+      "test": "tests/core_standalone/workspace_backup_schedule_check.cpp checkPolicyAndPlan (independent no-version-lost oracle) and checkUniqueHistoryKept",
+      "decision": "MG-348: scheduled backups rotate by keep-last count (default 7) and a byte quota, oldest first; a backup is removed only when every version id it lists is in the live song or in a backup that stays; named, manual and unreadable backups are never removed.",
+      "informs": [
+        "MG-348"
+      ]
+    },
+    {
+      "id": "S703",
+      "category": "hci",
+      "title": "Back up your Mac with Time Machine (Apple Support)",
+      "authors": "Apple",
+      "year": "living document",
+      "venue": "Apple Support (support.apple.com)",
+      "doi": "none",
+      "url": "https://support.apple.com/en-us/104984",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-348 research)",
+      "claim": "Time Machine keeps hourly backups for the past 24 hours, daily backups for the past month and weekly backups for all previous months, and deletes the oldest backups when the backup disk is full.",
+      "locator": "Learn about backup frequency and duration",
+      "method": "Vendor end-user documentation (living document).",
+      "limitations": "Consumer whole-disk backup; the page states behavior without design rationale or failure reporting details.",
+      "provenance_license": "Apple documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Musicians expect daily automatic backups without configuration; deleting the oldest backups when space runs out is the familiar behavior that this project deliberately replaces with a visible over-quota status when the oldest backups hold unique history.",
+      "alternatives": "Delete oldest when full like Time Machine (rejected: autocreator.md section 5 forbids silent deletion of unique history); no automatic backups (rejected: daily safety net expected).",
+      "test": "tests/core_standalone/workspace_backup_schedule_check.cpp checkSchedulerOverDays (one per day, catch-up) and checkFailureVisibleAndQuota (over quota shown, nothing unknown deleted)",
+      "decision": "MG-348: a scheduled backup is due 24 hours after the newest scheduled backup (1..168 h), caught up at the next tick after a missed day; when over the quota and nothing may be removed, the status says so and nothing is deleted.",
+      "informs": [
+        "MG-348"
+      ]
+    },
+    {
+      "id": "S704",
+      "category": "format-spec",
+      "title": "Database File Format (SQLite): 1.3 The Database Header",
+      "authors": "SQLite developers (Hipp et al.)",
+      "year": "living document",
+      "venue": "SQLite documentation (sqlite.org)",
+      "doi": "none",
+      "url": "https://www.sqlite.org/fileformat2.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-349 research)",
+      "claim": "Every SQLite database starts with the 16-byte header string 'SQLite format 3' followed by a NUL byte; the header records the page size, a file change counter, the user version number (set by PRAGMA user_version and unused by SQLite itself) and an application id (set by PRAGMA application_id) that identifies the owning application.",
+      "locator": "1.3 The Database Header; 1.3.1 Magic Header String; 1.3.14 User Version Number; 1.3.15 Application ID",
+      "method": "Vendor file-format specification (living document).",
+      "limitations": "Describes the file layout only; it says nothing about whether a file with a valid header holds consistent application data.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Checking the identity and schema version recorded with a backup before opening it, plus the adapter's application-id and newer-schema refusal, stops a backup from another application or a newer MidiGenesis from being restored.",
+      "alternatives": "Opening the file and relying on queries to fail (rejected: later failures would be harder to explain and could happen after copying).",
+      "test": "tests/core_standalone/workspace_restore_check.cpp and tests/workspace_qt/test_workspace_restore.cpp (newer schema refused with ws.restore.schema before anything is opened or copied)",
+      "decision": "MG-349: verifyBackupForRestore refuses a manifest whose schema version is outside 1..kSchemaVersion; the SQLite adapter keeps refusing other applications' files (application id) and newer schemas.",
+      "informs": [
+        "MG-349"
+      ]
+    },
+    {
+      "id": "S705",
+      "category": "api-spec",
+      "title": "git-fsck documentation",
+      "authors": "Git project",
+      "year": "living document",
+      "venue": "Git reference manual (git-scm.com)",
+      "doi": "none",
+      "url": "https://git-scm.com/docs/git-fsck",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-349 research)",
+      "claim": "git fsck verifies object hashes and that objects referenced from reachable objects exist, reporting hash mismatches and missing objects; a connectivity-only check skips reading blobs and therefore cannot detect blob corruption; fsck cannot repair corrupt objects and points to backups or other copies.",
+      "locator": "DESCRIPTION; OPTIONS (--connectivity-only, --full); DISCUSSION",
+      "method": "Open-source tool documentation (living document).",
+      "limitations": "Git's object model differs from the workspace's revision envelopes; the page is a design analogy for content-addressed history, not a requirement.",
+      "provenance_license": "Git documentation (GPL-2.0 project documentation) paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Hash checks of each stored blob do not prove that every version's referenced content exists; reading every version completely (envelope plus every referenced blob) does.",
+      "alternatives": "Engine integrity check and blob re-hash only (rejected: an envelope reference is not a foreign key); sampling versions (rejected: a missing old version would go unnoticed).",
+      "test": "tests/workspace_qt/test_workspace_restore.cpp damagedBackupsRefused (a score blob removed and the manifest rewritten to match: refused)",
+      "decision": "MG-349: restore verification decodes every stored version of the backup copy with all content it refers to before anything is copied; one failure refuses the restore (ws.restore.content).",
+      "informs": [
+        "MG-349"
+      ]
+    },
+    {
+      "id": "S706",
+      "category": "api-spec",
+      "title": "System Error Codes (0-499) (WinError.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2025-07-14)",
+      "venue": "Microsoft Learn, Win32 documentation",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-350 research)",
+      "claim": "Windows reports access denied (5), write protected media (19), device write faults (29), sharing violations when another process uses a file (32), lock violations on a locked region (33), and a full disk (39 handle disk full, 112 not enough space) as distinct system error codes.",
+      "locator": "ERROR_ACCESS_DENIED, ERROR_WRITE_PROTECT, ERROR_WRITE_FAULT, ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION, ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL",
+      "method": "Vendor API reference (living document).",
+      "limitations": "Lists codes and one-line descriptions only; how SQLite maps them to its own result codes is not covered here (the adapter maps SQLite primary result codes).",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Many operating-system causes lead to the same user action, so four user-facing kinds (full, permission, locked, I/O) plus corrupt and other give actionable messages.",
+      "alternatives": "Showing raw error codes (rejected: not actionable); one generic 'save failed' message (rejected: hides what to do).",
+      "test": "tests/core_standalone/workspace_disk_fault_check.cpp checkClassification; tests/workspace_qt/test_workspace_disk_faults.cpp",
+      "decision": "MG-350: classifyStoreFailure maps ws.store.disk_full / permission / busy / io / corrupt to plain messages and actions without paths; the save badge tooltip shows them with the retry and recovery-copy actions.",
+      "informs": [
+        "MG-350"
+      ]
+    },
+    {
+      "id": "S707",
+      "category": "api-spec",
+      "title": "File Locking And Concurrency In SQLite Version 3",
+      "authors": "SQLite developers (Hipp et al.)",
+      "year": "living document",
+      "venue": "SQLite documentation (sqlite.org)",
+      "doi": "none",
+      "url": "https://www.sqlite.org/lockingv3.html",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-350 research)",
+      "claim": "SQLite uses shared, reserved, pending and exclusive locks; a writer that cannot obtain the reserved lock because another connection holds it gets SQLITE_BUSY while readers continue; hot journals are rolled back on the next open; databases can be corrupted by unreliable locking or flushes and by deleted hot journals.",
+      "locator": "3.0 Locking; 4.0-4.1 Rollback and hot journals; 5.0 Writing to a database file; 6.0 How To Corrupt Your Database Files",
+      "method": "Vendor engine documentation (living document).",
+      "limitations": "Written for the rollback journal; in WAL mode the write lock is still exclusive between writers but readers do not block the writer.",
+      "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied or committed.",
+      "design_hypothesis": "A second connection holding the write lock reproduces 'another program holds the song file' for real: the store's busy timeout expires and the save fails as locked without touching stored history.",
+      "alternatives": "Simulating busy in the statement hook (kept only for the I/O case).",
+      "test": "tests/workspace_qt/test_workspace_disk_faults.cpp lockedByAnotherConnection",
+      "decision": "MG-350: locked-file failures are injected with a real second connection holding BEGIN IMMEDIATE; the failed save stays failed until an explicit retry after the lock is released.",
+      "informs": [
+        "MG-350"
+      ]
+    },
+    {
+      "id": "S708",
+      "category": "api-spec",
+      "title": "TerminateProcess function (processthreadsapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2025-12-30)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-351 research)",
+      "claim": "TerminateProcess unconditionally ends a process and all its threads; global state of DLLs may be left inconsistent; pending I/O is cancelled or completed before the process object exits; a process terminating itself does not return from the call, and a process cannot prevent its own termination.",
+      "locator": "Remarks",
+      "method": "Vendor API reference (living document).",
+      "limitations": "Termination leaves the operating system's file cache intact; it does not model power loss or drive write caches.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Terminating the helper from inside the statement hook at each statement boundary reproduces a crash at exact transaction points without any clean-up code running.",
+      "alternatives": "Random-time external kills only (kept for between-save kills; they cannot target statement boundaries); debugger breakpoints (rejected: not a crash).",
+      "test": "tests/workspace_qt/test_workspace_powerloss.cpp terminationAtEveryStatement and repeatedKillsBetweenSaves",
+      "decision": "MG-351: the powerloss helper calls TerminateProcess on itself before and after every statement of one save; the evidence states that this is process termination, not a power cut.",
+      "informs": [
+        "MG-351"
+      ]
+    },
+    {
+      "id": "S709",
+      "category": "api-spec",
+      "title": "FlushFileBuffers function (fileapi.h)",
+      "authors": "Microsoft",
+      "year": "living document (page dated 2018-12-05)",
+      "venue": "Microsoft Learn, Win32 API reference",
+      "doi": "none",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers",
+      "access_date": "2026-12-01",
+      "verification_level": "official page",
+      "verified_via": "One read-only page fetch on 2026-12-01 (MG-351 research)",
+      "claim": "Writes normally go to an operating-system buffer that is written to the device later; FlushFileBuffers writes a file's buffered data to the device; frequent flushing is inefficient because of disk caching, and critical data needs unbuffered, write-through I/O.",
+      "locator": "Remarks",
+      "method": "Vendor API reference (living document).",
+      "limitations": "Says nothing about drives that acknowledge a flush before the data is on persistent media; that behavior (S368) can only be checked with real power cuts.",
+      "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+      "design_hypothesis": "Durability against power loss depends on flushes reaching persistent media, which process-termination tests cannot observe; power-cut evidence must be separate and is not claimed.",
+      "alternatives": "Claiming power-loss safety from process-kill results (rejected: autocreator.md section 5 forbids it).",
+      "test": "None (explains why no hardware result is produced); tests/workspace_qt/test_workspace_powerloss.cpp documents the process-level scope",
+      "decision": "MG-351: evidence separates process termination, simulated write failures and the optional, not performed, owner power-cut procedure.",
+      "informs": [
+        "MG-351"
+      ]
+    },
+    {
       "id": "S720",
       "category": "hci",
       "title": "Visibility of System Status (Usability Heuristic #1)",
@@ -12350,6 +12600,36 @@
     "MG-401": {
       "sources": [
         "S725"
+      ]
+    },
+    "MG-347": {
+      "sources": [
+        "S700",
+        "S701"
+      ]
+    },
+    "MG-348": {
+      "sources": [
+        "S702",
+        "S703"
+      ]
+    },
+    "MG-349": {
+      "sources": [
+        "S704",
+        "S705"
+      ]
+    },
+    "MG-350": {
+      "sources": [
+        "S706",
+        "S707"
+      ]
+    },
+    "MG-351": {
+      "sources": [
+        "S708",
+        "S709"
       ]
     }
   },

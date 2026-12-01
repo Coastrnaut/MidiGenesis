@@ -1,0 +1,107 @@
+#pragma once
+// Backup creation (MG-347). Contract: specs/347-mg-347-backup-creation/contracts/backup.md; decision: autocreator.md
+// section 5 item 5 ("Backups use online backup/consistent snapshot, verify hashes and integrity, never copy only live
+// DB"; "excludes keys and raw transcripts by default") and docs/round3/adr/0001-workspace.md "Durability and backup".
+// A backup is a consistent snapshot written by the store itself into a new file (SQLite: VACUUM INTO), never a copy of
+// the live database file. createBackup stages it in <root>/.staging-<name>/, scrubs the export-excluded transcript tables
+// from the copy only (unless asked to keep them), hashes the file, opens the copy read-only through the caller's opener,
+// runs the store's integrity report, recomputes the snapshot summary from the copy, checks the workspace identity, writes
+// manifest.json (mg.backup/1), re-hashes the file and publishes by renaming the staging folder to <root>/<name>/. Any
+// failure removes the staging folder; nothing is ever overwritten and the live store is never written. Part of mg_core:
+// no Qt, no network.
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/utc_time.h"
+
+namespace mg::ws {
+
+inline constexpr const char* kBackupManifestSchema = "mg.backup/1";
+inline constexpr const char* kBackupDatabaseFile = "backup.sqlite";
+inline constexpr const char* kBackupManifestFile = "manifest.json";
+inline constexpr const char* kBackupDirectoryName = "backups";  // default root: <workspace>/backups
+inline constexpr std::size_t kMaxBackupLabelBytes = 120;
+inline constexpr std::size_t kMaxManifestBytes = 64u * 1024u * 1024u;
+
+enum class BackupReason { Manual, Scheduled, Named };
+std::string_view backupReasonName(BackupReason r);  // manual | scheduled | named
+std::optional<BackupReason> backupReasonFromName(std::string_view name);
+
+struct BackupBranch {
+    std::string name, id, head;  // head empty when the branch has none
+    bool operator==(const BackupBranch&) const = default;
+};
+
+struct SnapshotSummary {
+    std::string workspaceId;
+    int schemaVersion = 0;
+    std::vector<BackupBranch> branches;  // sorted by name
+    std::vector<std::string> revisions;  // version ids in sequence order
+    std::size_t blobCount = 0;
+    std::string blobDigest;              // SHA-256 hex over the sorted blob hashes joined by "\n"
+    std::size_t events = 0, candidates = 0, proposals = 0, decisions = 0, sessions = 0, tasks = 0;
+    bool operator==(const SnapshotSummary&) const = default;
+};
+
+struct BackupManifest {
+    std::string backupId;  // = folder name
+    UtcTime createdAt;
+    BackupReason reason = BackupReason::Manual;
+    std::string label;
+    std::string file = kBackupDatabaseFile;
+    std::string fileSha256;
+    std::uint64_t fileBytes = 0;
+    std::vector<std::string> excluded;  // tables scrubbed from the copy
+    SnapshotSummary snapshot;
+    bool operator==(const BackupManifest&) const = default;
+};
+
+std::string manifestToJson(const BackupManifest& m);              // canonical bytes (sorted keys)
+Result<BackupManifest> manifestFromJson(std::string_view text);  // ws.backup.manifest
+// Reads identity, branches and the store inventory. Errors: ws.store.not_supported (no inventory), ws.store.*.
+Result<SnapshotSummary> summarizeSnapshot(StoreReader& reader);
+
+// Opens a database file as a workspace store (SQLite adapter: sqliteStoreOpener() in sqlite_store.h).
+using StoreOpener = std::function<Result<std::unique_ptr<WorkspaceStore>>(const std::string& path, bool readOnly)>;
+
+struct BackupRequest {
+    std::string root;                  // created when missing; must be a directory
+    BackupReason reason = BackupReason::Manual;
+    std::string label;                 // manifest only, never in paths; <= 120 bytes, no control characters
+    bool includeTranscripts = false;   // default: workspaceExportExclusions() scrubbed from the copy
+    std::optional<UtcTime> now;        // default utcNow()
+    std::optional<std::string> name;   // test only: the folder name (still refused when it exists)
+};
+struct BackupInfo {
+    std::string directory;  // <root>/<name>
+    BackupManifest manifest;
+};
+
+// Errors: ws.backup.root, ws.backup.label, ws.backup.exists, ws.backup.io, ws.backup.integrity, ws.backup.identity,
+// ws.backup.mismatch, ws.store.not_supported, ws.store.busy, ws.store.*. Messages carry no absolute paths.
+Result<BackupInfo> createBackup(WorkspaceStore& live, const BackupRequest& request, const StoreOpener& open);
+// Re-checks a published backup folder: manifest readable, exactly the two files, file hash and size, the store's
+// integrity report on a read-only open, and the summary recomputed from the copy equal to the manifest's.
+// Errors: ws.backup.manifest, ws.backup.missing, ws.backup.hash, ws.backup.integrity, ws.backup.mismatch, ws.store.*.
+Result<BackupManifest> verifyBackupFolder(const std::string& directory, const StoreOpener& open);
+
+struct BackupListing {
+    std::string directory;
+    std::optional<BackupManifest> manifest;
+    std::optional<Error> problem;  // unreadable manifest: listed as invalid, never skipped
+};
+// Published folders (staging folders are not listed), ordered by name (= creation time). A missing root is empty.
+Result<std::vector<BackupListing>> listBackups(const std::string& root);
+
+// Folder name for a backup created at `t`: yyyymmddThhmmssmmmZ-<8 lowercase hex>.
+std::string backupFolderName(UtcTime t, std::uint32_t random);
+
+}  // namespace mg::ws

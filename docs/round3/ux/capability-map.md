@@ -52,6 +52,11 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionExportBundle` | action | File > Export bundle | Global | Both | File menu > Export > Production bundle; AI-first Export step | 2 |  |
 | `actionExportProductionMidi` | action | File > Export production MIDI | Global | Both | File menu > Export > Production MIDI; AI-first Export step | 2 |  |
 | `actionExportAssistant` | action | File > Guided export... | Global | Both | File menu > Guided export; AI-first Export step | 1 | MG-524: guided export reusing the production export; every file listed first; replace only after confirmation |
+| `actionBackupNow` | action | File > Back Up Now | Global | Both | File menu > Back Up Now | 1 | MG-348: verified backup of the song workspace (MG-347 snapshot) |
+| `actionBackupNamed` | action | File > Create Named Backup... | Global | Both | File menu > Create Named Backup | 1 | MG-348: named backups are never removed automatically |
+| `actionRestoreBackup` | action | File > Restore Backup as New Workspace... | Global | Both | File menu > Restore Backup as New Workspace | 2 | MG-349: complete check before opening; restores into a new folder only, the open song is unchanged |
+| `actionBackupStatus` | action | File > Backup Status... | Global | Both | File menu > Backup Status; backup status label tooltip | 1 | MG-348: last success, sticky failure, next scheduled backup, space |
+| `backupStatusLabel` | control | Status bar (backup status) | Global | Both | Always visible with a song workspace; Tab focus reads "Backup status: ..." | 0 | MG-348: backup ok / backup failed / no backup yet |
 | `exportAssistantDialog` | control | Guided export dialog | Global | Both | File menu > Guided export | 1 | MG-524 choices, destination, file plan |
 | `exportSongMidi` | control | Guided export dialog | Global | Both | File menu > Guided export > Full song MIDI | 1 | MG-524 |
 | `exportTrackMidi` | control | Guided export dialog | Global | Both | File menu > Guided export > One MIDI file per track | 1 | MG-524 |
@@ -73,6 +78,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionPlay` | action | Transport > Play/Pause (Space) | Global | Both | Header transport Play button or Space | 0 | Common transport |
 | `actionQuit` | action | File > Quit (Ctrl+Q, MG-527) | Global | Both | File menu > Quit or Ctrl+Q; window close (Alt+F4) | 1 | Unsaved-changes dialog guards it |
 | `actionRedo` | action | Edit > Redo (Ctrl+Y) | History | Both | Edit menu or Ctrl+Y from any workspace | 1 |  |
+| `actionSaveRecoveryCopy` | action | Edit > Save Recovery Copy... | Global | Both | Edit menu; save status badge tooltip after a save failure | 1 | MG-350: the music shown now as a new project file outside the song folder; never overwrites |
 | `actionRetrySave` | action | Edit > Retry save (enabled only after a failed save) | Global | Both | Edit menu or the save status badge tooltip after a save failure | 1 | MG-342: explicit retry; no automatic retry loop |
 | `actionReducedMotion` | action | View > Reduce motion | Global | Both | View menu > Reduce motion; Settings > Appearance | 2 |  |
 | `actionRegenerate` | action | Generate > Regenerate selection (Ctrl+R) | Edit | Both | Select notes or bars, then Ctrl+R or context menu > Regenerate | 2 |  |

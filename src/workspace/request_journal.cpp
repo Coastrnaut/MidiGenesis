@@ -5,7 +5,9 @@
 #include <algorithm>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/orchestration/task_lifecycle.h"
 #include "midigenesis/workspace/provider_budget.h"
 
 namespace mg::ws {
@@ -77,6 +79,85 @@ std::string payload(std::initializer_list<std::pair<const char*, Json>> fields) 
     j["actor"] = "system";
     for (const auto& [k, v] : fields) j[k] = v;
     return j.dump();
+}
+
+// ---- Integration with the MG-357 task lifecycle and the MG-359 session service ----
+// A task of an orchestration session (session policy mg.session/1) has exactly one authority for its state: the replay
+// of its append-only task.transition events, with tasks.status as the projection. The journal therefore never writes
+// such a task's status directly: it appends the lifecycle move (permitted actor per the MG-357 table, next sequence)
+// and the projection in the caller's transaction, or, when no legal move exists, leaves the task alone and records the
+// outcome as a journal fact only. Tasks outside orchestration sessions (ad-hoc journal tasks with no lifecycle history)
+// keep the MG-339..341 projection.
+enum class TaskEffect { Legacy, Moved, Unchanged, NoLegalMove, KeptByCaller };
+
+std::string_view taskEffectName(TaskEffect e) {
+    switch (e) {
+        case TaskEffect::Legacy: return "legacy";
+        case TaskEffect::Moved: return "moved";
+        case TaskEffect::Unchanged: return "unchanged";
+        case TaskEffect::NoLegalMove: return "no_legal_move";
+        case TaskEffect::KeptByCaller: return "kept_by_caller";
+    }
+    return "legacy";
+}
+
+Result<bool> lifecycleManaged(StoreReader& rd, const SessionId& session) {
+    auto s = rd.session(session);
+    if (!s.ok()) return s.error();
+    if (!s.value()) return false;
+    auto policy = Json::parse(s.value()->policy);
+    return policy.ok() && policy.value().isObject() && policy.value()["schema"].asString() == orch::kSessionPolicySchema;
+}
+
+bool sessionClosed(SessionStatus s) { return s == SessionStatus::Completed || s == SessionStatus::Cancelled; }
+
+struct TaskMove {
+    orch::TaskState to = orch::TaskState::Queued;
+    orch::TaskActor actor = orch::TaskActor::systemActor();
+    std::string reason;
+    TaskStatus legacyStatus = TaskStatus::Queued;  // ad-hoc tasks only
+    std::string legacyReason;
+};
+
+// Applies `m` inside the open transaction. Errors: orch.session.corrupt (an orchestration session that does not replay:
+// nothing is written), ws.store.*.
+Result<TaskEffect> driveTask(StoreTransaction& w, IdGenerator& ids, const TaskRecord& task, const TaskMove& m, UtcTime t) {
+    auto managed = lifecycleManaged(w, task.session);
+    if (!managed.ok()) return managed.error();
+    if (!managed.value()) {
+        if (auto s = w.setTaskStatus(task.id, m.legacyStatus, m.legacyReason, t); !s.ok()) return s.error();
+        return TaskEffect::Legacy;
+    }
+    auto view = orch::loadSessionFrom(w, task.session);
+    if (!view.ok()) return view.error();
+    const orch::SessionTaskView* tv = view.value().task(task.id);
+    if (!tv) return fail<TaskEffect>("orch.session.corrupt", "task is missing from its session");
+    if (tv->state == m.to) return TaskEffect::Unchanged;
+    const SessionStatus st = view.value().record.status;
+    if (sessionClosed(st)) return TaskEffect::NoLegalMove;
+    if ((st == SessionStatus::Paused || st == SessionStatus::Interrupted) && m.actor.kind != orch::TaskActorKind::User &&
+        !(m.actor.kind == orch::TaskActorKind::System && m.to == orch::TaskState::Cancelled))
+        return TaskEffect::NoLegalMove;  // the same rule as SessionService::transition
+    if (!orch::checkTaskTransition(tv->state, m.to, m.actor).ok()) return TaskEffect::NoLegalMove;
+    auto tr = orch::makeTaskTransition(task.id, tv->transitionCount() + 1, tv->state, m.to, m.actor, m.reason);
+    if (!tr.ok()) return tr.error();
+    auto evtId = ids.next<IdKind::Event>();
+    if (!evtId.ok()) return evtId.error();
+    const TaskStatus projected = taskStatusFromName(orch::workspaceStatusOf(m.to)).value_or(TaskStatus::Failed);
+    if (auto s = w.setTaskStatus(task.id, projected, tr.value().reason, t); !s.ok()) return s.error();
+    EventRecord ev{evtId.value(), "task.transition", task.id.str(), orch::taskTransitionToJson(tr.value()).dump(), t};
+    if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
+    return TaskEffect::Moved;
+}
+
+// Adds the lifecycle effect to a journal event payload (orchestration tasks only: ad-hoc payloads stay as they were).
+std::string withEffect(std::string payloadText, TaskEffect e) {
+    if (e == TaskEffect::Legacy) return payloadText;
+    auto j = Json::parse(payloadText);
+    if (!j.ok()) return payloadText;
+    Json out = j.value();
+    out["task_lifecycle"] = Json(std::string(taskEffectName(e)));
+    return out.dump();
 }
 
 }  // namespace
@@ -154,11 +235,17 @@ Result<Receipt> RequestJournal::recordReceipt(const ReceiptInput& in) {
     if (auto s = w.insertProposal(prop); !s.ok()) return s.error();
     if (auto s = w.transitionAttempt(in.attempt, DispatchState::Dispatched, DispatchState::Completed, in.usage, responseHash, t); !s.ok())
         return s.error();
-    if (auto s = w.setTaskStatus(chk->task.id, TaskStatus::WaitingReview, chk->task.reason, t); !s.ok()) return s.error();
+    // Lifecycle: running -> waiting_approval (submit_for_review) or uncertain -> waiting_approval (reconcile), by the system.
+    auto effect = driveTask(w, *ids_, chk->task,
+                            {orch::TaskState::WaitingApproval, orch::TaskActor::systemActor(), "result received (" + in.attempt.str() + ")",
+                             TaskStatus::WaitingReview, chk->task.reason},
+                            t);
+    if (!effect.ok()) return effect.error();
     if (auto s = markResponse(w, in.attempt, ResponseState::Complete, t); !s.ok()) return s.error();  // MG-341
     EventRecord ev{evtId.value(), "candidate.received", cand.id.str(),
-                   payload({{"attempt", Json(in.attempt.str())}, {"candidate", Json(cand.id.str())}, {"proposal", Json(prop.id.str())},
-                            {"task", Json(chk->task.id.str())}}),
+                   withEffect(payload({{"attempt", Json(in.attempt.str())}, {"candidate", Json(cand.id.str())}, {"proposal", Json(prop.id.str())},
+                                       {"task", Json(chk->task.id.str())}}),
+                              effect.value()),
                    t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
@@ -177,10 +264,12 @@ Status RequestJournal::recordFailure(const AttemptId& attempt, const std::string
     if (!chk.ok()) return chk.error();
     const UtcTime t = now();
     if (auto s = w.transitionAttempt(attempt, DispatchState::Dispatched, DispatchState::Failed, usage, std::nullopt, t); !s.ok()) return s;
-    if (auto s = w.setTaskStatus(chk->task.id, TaskStatus::Failed, "response failed validation: " + code, t); !s.ok()) return s;
+    const std::string why = "response failed validation: " + code;
+    auto effect = driveTask(w, *ids_, chk->task, {orch::TaskState::Failed, orch::TaskActor::systemActor(), why, TaskStatus::Failed, why}, t);
+    if (!effect.ok()) return effect.error();
     if (auto s = markResponse(w, attempt, ResponseState::Complete, t); !s.ok()) return s;  // MG-341
     EventRecord ev{evtId.value(), "attempt.failed", attempt.str(),
-                   payload({{"attempt", Json(attempt.str())}, {"code", Json(code)}, {"task", Json(chk->task.id.str())}}), t};
+                   withEffect(payload({{"attempt", Json(attempt.str())}, {"code", Json(code)}, {"task", Json(chk->task.id.str())}}), effect.value()), t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s;
     return w.commit();
 }
@@ -203,10 +292,17 @@ Result<RecoveryReport> RequestJournal::recover() {
         if (!evtId.ok()) return evtId.error();
         if (auto s = w.transitionAttempt(a.id, DispatchState::Dispatched, DispatchState::Uncertain, a.usage, std::nullopt, t); !s.ok())
             return s.error();
-        if (auto s = w.setTaskStatus(a.task, TaskStatus::Uncertain, "request outcome unknown after restart", t); !s.ok()) return s.error();
+        auto task = w.task(a.task);
+        if (!task.ok()) return task.error();
+        if (!task.value()) return R::fail("ws.journal.not_found", "no task " + a.task.str());
+        const std::string why = "request outcome unknown after restart";
+        // Lifecycle: running -> uncertain (mark_uncertain, system); a task the session service already moved stays.
+        auto effect = driveTask(w, *ids_, *task.value(), {orch::TaskState::Uncertain, orch::TaskActor::systemActor(), why, TaskStatus::Uncertain, why}, t);
+        if (!effect.ok()) return effect.error();
         EventRecord ev{evtId.value(), "attempt.uncertain", a.id.str(),
-                       payload({{"attempt", Json(a.id.str())}, {"reason", Json("dispatched without a committed result")},
-                                {"task", Json(a.task.str())}}),
+                       withEffect(payload({{"attempt", Json(a.id.str())}, {"reason", Json("dispatched without a committed result")},
+                                           {"task", Json(a.task.str())}}),
+                                  effect.value()),
                        t};
         if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
         report.markedUncertain.push_back(a.id);
@@ -389,8 +485,49 @@ Result<DispatchPermit> RequestJournal::beginDispatch(const AttemptId& attempt) {
     if (auto s = w.transitionAttempt(attempt, DispatchState::Intent, DispatchState::Dispatched, a.value()->usage, std::nullopt, t); !s.ok())
         return s.error();
     if (auto s = w.updateJournalEntry(entry); !s.ok()) return s.error();
-    if (auto s = w.setTaskStatus(a.value()->task, TaskStatus::Running, "", t); !s.ok()) return s.error();
-    EventRecord ev{evtId.value(), "attempt.dispatched", attempt.str(), payload({{"attempt", Json(attempt.str())}}), t};
+    auto task = w.task(a.value()->task);
+    if (!task.ok()) return task.error();
+    if (!task.value()) return R::fail("ws.journal.not_found", "no task " + a.value()->task.str());
+    auto managed = lifecycleManaged(w, task.value()->session);
+    if (!managed.ok()) return managed.error();
+    std::string dispatchedPayload = payload({{"attempt", Json(attempt.str())}});
+    if (!managed.value()) {
+        if (auto s = w.setTaskStatus(task.value()->id, TaskStatus::Running, "", t); !s.ok()) return s.error();
+    } else {
+        // An orchestration task is sent only while it is running (or ready: the system starts it here) in an active
+        // session; nothing is sent for a queued, waiting, finished, paused or interrupted task.
+        auto view = orch::loadSessionFrom(w, task.value()->session);
+        if (!view.ok()) return view.error();
+        const orch::SessionTaskView* tv = view.value().task(task.value()->id);
+        if (!tv) return R::fail("orch.session.corrupt", "task is missing from its session");
+        if (view.value().record.status != SessionStatus::Active)
+            return R::fail("ws.journal.task_state", "the orchestration session is " + std::string(sessionStatusName(view.value().record.status)) +
+                                                        "; nothing is sent until it is active");
+        std::uint32_t count = tv->transitionCount();
+        TaskEffect effect = TaskEffect::Unchanged;
+        if (tv->state == orch::TaskState::Ready) {
+            auto moved = driveTask(w, *ids_, *task.value(),
+                                   {orch::TaskState::Running, orch::TaskActor::systemActor(), "request dispatched (" + attempt.str() + ")",
+                                    TaskStatus::Running, ""},
+                                   t);
+            if (!moved.ok()) return moved.error();
+            effect = moved.value();
+            if (effect == TaskEffect::Moved) ++count;
+        }
+        if (tv->state != orch::TaskState::Running && effect != TaskEffect::Moved)
+            return R::fail("ws.journal.task_state", "the task is " + std::string(orch::taskStateName(tv->state)) +
+                                                        "; a request is sent only for a running task");
+        // MG-359 dispatch intent after the current transition count: the restart rule then marks the task uncertain.
+        auto intentEvt = ids_->next<IdKind::Event>();
+        if (!intentEvt.ok()) return intentEvt.error();
+        Json ip = Json::object();
+        ip["afterSequence"] = Json(static_cast<std::int64_t>(count));
+        ip["attempt"] = Json(attempt.str());
+        if (auto s = w.appendEvent(EventRecord{intentEvt.value(), "task.dispatch_intent", task.value()->id.str(), ip.dump(), t}); !s.ok())
+            return s.error();
+        dispatchedPayload = withEffect(dispatchedPayload, effect);
+    }
+    EventRecord ev{evtId.value(), "attempt.dispatched", attempt.str(), dispatchedPayload, t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
     return DispatchPermit(attempt, entry.requestDigest);
@@ -511,10 +648,12 @@ Status RequestJournal::recordIncomplete(const AttemptId& attempt, const std::str
     if (!chk.ok()) return chk.error();
     const UtcTime t = now();
     if (auto s = w.transitionAttempt(attempt, DispatchState::Dispatched, DispatchState::Failed, usage, std::nullopt, t); !s.ok()) return s;
-    if (auto s = w.setTaskStatus(chk->task.id, TaskStatus::Failed, "incomplete response: " + code, t); !s.ok()) return s;
+    const std::string why = "incomplete response: " + code;
+    auto effect = driveTask(w, *ids_, chk->task, {orch::TaskState::Failed, orch::TaskActor::systemActor(), why, TaskStatus::Failed, why}, t);
+    if (!effect.ok()) return effect.error();
     if (auto s = markResponse(w, attempt, ResponseState::Incomplete, t); !s.ok()) return s;
     EventRecord ev{evtId.value(), "attempt.incomplete", attempt.str(),
-                   payload({{"attempt", Json(attempt.str())}, {"code", Json(code)}, {"task", Json(chk->task.id.str())}}), t};
+                   withEffect(payload({{"attempt", Json(attempt.str())}, {"code", Json(code)}, {"task", Json(chk->task.id.str())}}), effect.value()), t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s;
     return w.commit();
 }
@@ -566,6 +705,7 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
                                                 std::string(outcomeName(c->outcome)) + " request");
     const UtcTime t = now();
     ResolveResult result{choice, attempt, std::nullopt, evtId.value()};
+    TaskEffect taskEffect = TaskEffect::Legacy;  // Send moves no task
     if (choice == Resolution::Retry) {
         if (c->entry->billable && !options.acknowledgePossibleDuplicateCharge)
             return R::fail("ws.journal.confirmation", "retrying may charge again; the person must acknowledge the possible duplicate charge");
@@ -583,8 +723,16 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
         JournalEntry ne{na.id, c->entry->billable, digest, attempt, std::nullopt, ResponseState::None, std::nullopt, std::nullopt, t, t};
         if (auto s = w.insertAttempt(na); !s.ok()) return s.error();
         if (auto s = w.insertJournalEntry(ne); !s.ok()) return s.error();
-        if (!options.keepTaskStatus)
-            if (auto s = w.setTaskStatus(a.value()->task, TaskStatus::Queued, "explicit retry of " + attempt.str(), t); !s.ok()) return s.error();
+        // Lifecycle (the person's move): uncertain -> queued (retry_uncertain), failed -> queued (retry),
+        // interrupted -> queued (resume). keepTaskStatus: the caller (MG-370/371 pause, cancel) moves the task itself.
+        if (options.keepTaskStatus) {
+            taskEffect = TaskEffect::KeptByCaller;
+        } else {
+            const std::string why = "explicit retry of " + attempt.str();
+            auto effect = driveTask(w, *ids_, *task.value(), {orch::TaskState::Queued, orch::TaskActor::user(), why, TaskStatus::Queued, why}, t);
+            if (!effect.ok()) return effect.error();
+            taskEffect = effect.value();
+        }
         EventRecord iev{intentEvt.value(), "attempt.intent", na.id.str(),
                         payload({{"billable", Json(ne.billable)}, {"reserved_micros", Json(reserve)}, {"retry_of", Json(attempt.str())},
                                  {"task", Json(na.task.str())}}),
@@ -595,8 +743,17 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
         if (a.value()->state == DispatchState::Intent || a.value()->state == DispatchState::Uncertain)
             if (auto s = w.transitionAttempt(attempt, a.value()->state, DispatchState::Cancelled, a.value()->usage, std::nullopt, t); !s.ok())
                 return s.error();
-        if (!options.keepTaskStatus)
-            if (auto s = w.setTaskStatus(a.value()->task, TaskStatus::Cancelled, "abandoned by the person", t); !s.ok()) return s.error();
+        if (options.keepTaskStatus) {
+            taskEffect = TaskEffect::KeptByCaller;  // the caller moves the task through its session (MG-370/371)
+        } else {
+            auto task = w.task(a.value()->task);
+            if (!task.ok()) return task.error();
+            if (!task.value()) return R::fail("ws.journal.not_found", "no task " + a.value()->task.str());
+            const std::string why = "abandoned by the person";
+            auto effect = driveTask(w, *ids_, *task.value(), {orch::TaskState::Cancelled, orch::TaskActor::user(), why, TaskStatus::Cancelled, why}, t);
+            if (!effect.ok()) return effect.error();
+            taskEffect = effect.value();
+        }
     }
     JournalEntry entry = *c->entry;
     entry.resolution = choice;
@@ -604,10 +761,11 @@ Result<ResolveResult> RequestJournal::resolve(const AttemptId& attempt, Resoluti
     entry.updatedAt = t;
     if (auto s = w.updateJournalEntry(entry); !s.ok()) return s.error();
     EventRecord ev{evtId.value(), "attempt.resolved", attempt.str(),
-                   payload({{"attempt", Json(attempt.str())}, {"by", Json(actor.label())},
-                            {"outcome", Json(std::string(outcomeName(c->outcome)))},
-                            {"resolution", Json(std::string(resolutionName(choice)))},
-                            {"retry_attempt", result.retryAttempt ? Json(result.retryAttempt->str()) : Json()}}),
+                   withEffect(payload({{"attempt", Json(attempt.str())}, {"by", Json(actor.label())},
+                                       {"outcome", Json(std::string(outcomeName(c->outcome)))},
+                                       {"resolution", Json(std::string(resolutionName(choice)))},
+                                       {"retry_attempt", result.retryAttempt ? Json(result.retryAttempt->str()) : Json()}}),
+                              taskEffect),
                    t};
     if (auto s = w.appendEvent(ev); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();

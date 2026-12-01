@@ -33,8 +33,11 @@ struct StudioDocument::WorkspaceLink {
     std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
     std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
     std::unique_ptr<ws::JournalMaintainer> journal;      // MG-344: own thread and connection; never the studio's
+    std::optional<ws::BackupScheduler> backups;          // MG-348: refers to store
+    QString dir;                                         // absolute workspace folder
     ~WorkspaceLink() {
         journal.reset();  // joins the maintenance thread (closes its connection there) before anything else
+        backups.reset();
         checkpoints.reset();
         autosave.reset();
         bridge.reset();
@@ -618,6 +621,15 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         });
         if (m.ok()) link->journal = std::move(m).take();
     }
+    // MG-348: backups of this song (default folder <workspace>/backups; a read-only opener backs up only on request).
+    link->dir = QDir(dir).absolutePath();
+    {
+        ws::BackupPolicy bp;
+        bp.root = QDir(link->dir).filePath(QStringLiteral("backups")).toStdString();
+        bp.enabled = !link->bridge->readOnly();
+        auto sched = ws::BackupScheduler::create(*link->store, ws::sqliteStoreOpener(), bp);
+        if (sched.ok()) link->backups.emplace(std::move(sched).take());
+    }
     ws_ = std::move(link);
     checkpointTimer_->start();
     if (ws_->journal) journalTimer_->start();
@@ -625,6 +637,58 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     dirty_ = false;
     ok();
     emit changed();
+    return okStatus();
+}
+
+// ---------------- MG-348 backups ----------------
+
+Status StudioDocument::configureBackups(ws::BackupPolicy policy) {
+    if (!ws_ || !ws_->backups) return Status::fail("doc.ws.no_workspace", "backups apply to a song workspace");
+    if (policy.root.empty()) policy.root = QDir(ws_->dir).filePath(QStringLiteral("backups")).toStdString();
+    auto st = ws_->backups->setPolicy(std::move(policy));
+    emit backupStatusChanged();
+    return st;
+}
+
+Result<std::optional<ws::BackupInfo>> StudioDocument::tickBackups() {
+    if (!ws_ || !ws_->backups) return Error{"doc.ws.no_workspace", "backups apply to a song workspace"};
+    auto r = ws_->backups->tick(ws::utcNow());
+    emit backupStatusChanged();
+    return r;
+}
+
+Result<ws::BackupInfo> StudioDocument::backupNow(ws::BackupReason reason, const QString& label) {
+    if (!ws_ || !ws_->backups) return Error{"doc.ws.no_workspace", "backups apply to a song workspace"};
+    auto r = ws_->backups->backupNow(ws::utcNow(), reason, label.toStdString());
+    emit backupStatusChanged();
+    return r;
+}
+
+std::optional<ws::BackupStatus> StudioDocument::backupStatus() const {
+    if (!ws_ || !ws_->backups) return std::nullopt;
+    return ws_->backups->status();
+}
+
+QString StudioDocument::backupStatusText() const {
+    if (!ws_ || !ws_->backups) return {};
+    return qs(ws::describeBackupStatus(ws_->backups->status(), ws::utcNow()));
+}
+
+QString StudioDocument::workspaceFolder() const { return ws_ ? ws_->dir : QString(); }
+
+// ---------------- MG-350 disk failures ----------------
+
+std::optional<ws::DiskFault> StudioDocument::saveFault() const {
+    if (!ws_) return std::nullopt;
+    const ws::SaveView v = ws_->tracker.view();
+    if (v.state != ws::SaveState::Failed || !v.error) return std::nullopt;
+    return ws::classifyStoreFailure(*v.error);
+}
+
+Status StudioDocument::saveRecoveryCopy(const QString& folder, QString* writtenPath) {
+    auto r = ws::writeRecoveryCopy(folder.toStdString(), comp(), ws::utcNow(), workspaceFolder().toStdString());
+    if (!r.ok()) return r.error();
+    if (writtenPath) *writtenPath = qs(r.value());
     return okStatus();
 }
 

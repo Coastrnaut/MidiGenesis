@@ -1,0 +1,10 @@
+********* Start testing of TestWorkspaceBackup *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestWorkspaceBackup::initTestCase()
+QINFO  : TestWorkspaceBackup::backupWithActiveJournalRestoresEqual() MG-347 backup of 106 versions (journal 4190072 bytes) created and verified in 36 ms
+PASS   : TestWorkspaceBackup::backupWithActiveJournalRestoresEqual()
+PASS   : TestWorkspaceBackup::corruptionAndTamperingRejected()
+PASS   : TestWorkspaceBackup::readOnlyOpenerAndTranscriptOptIn()
+PASS   : TestWorkspaceBackup::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 553ms
+********* Finished testing of TestWorkspaceBackup *********

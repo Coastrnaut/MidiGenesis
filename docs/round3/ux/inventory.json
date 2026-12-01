@@ -25,6 +25,10 @@
         "action:actionExportBundle",
         "action:actionExportProductionMidi",
         "action:actionExportAssistant",
+        "action:actionBackupNow",
+        "action:actionBackupNamed",
+        "action:actionRestoreBackup",
+        "action:actionBackupStatus",
         "action:actionQuit"
       ]
     },
@@ -35,7 +39,8 @@
       "actions": [
         "action:actionUndo",
         "action:actionRedo",
-        "action:actionRetrySave"
+        "action:actionRetrySave",
+        "action:actionSaveRecoveryCopy"
       ]
     },
     {
@@ -198,6 +203,54 @@
       "shows_dock": ""
     },
     {
+      "id": "action:actionBackupNow",
+      "menu": "menu:File",
+      "text": "Back Up Now",
+      "objectName": "actionBackupNow",
+      "mnemonic": "U",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Write a verified copy of the song's whole history to its backup folder",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionBackupNamed",
+      "menu": "menu:File",
+      "text": "Create Named Backup...",
+      "objectName": "actionBackupNamed",
+      "mnemonic": "C",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Keep a named backup that is never removed automatically",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionRestoreBackup",
+      "menu": "menu:File",
+      "text": "Restore Backup as New Workspace...",
+      "objectName": "actionRestoreBackup",
+      "mnemonic": "R",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Check a backup completely and restore it into a new song workspace folder",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionBackupStatus",
+      "menu": "menu:File",
+      "text": "Backup Status...",
+      "objectName": "actionBackupStatus",
+      "mnemonic": "T",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "",
+      "shows_dock": ""
+    },
+    {
       "id": "action:actionQuit",
       "menu": "menu:File",
       "text": "Quit",
@@ -243,6 +296,18 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionSaveRecoveryCopy",
+      "menu": "menu:Edit",
+      "text": "Save Recovery Copy...",
+      "objectName": "actionSaveRecoveryCopy",
+      "mnemonic": "Y",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Write the music shown now to a new project file in another folder",
       "shows_dock": ""
     },
     {
@@ -1437,6 +1502,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Choose a backup folder",
+      "kind": "live",
+      "class": "QFileDialog",
+      "title": "Choose a backup folder",
+      "modal": true,
+      "entries": [
+        "action:actionRestoreBackup"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Export evaluation",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -1535,6 +1614,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Folder for the recovery copy",
+      "kind": "live",
+      "class": "QFileDialog",
+      "title": "Folder for the recovery copy",
+      "modal": true,
+      "entries": [
+        "action:actionSaveRecoveryCopy"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Load key file",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -1545,6 +1638,20 @@
       ],
       "files": [
         "src/gui/panels.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QFileDialog:New song workspace folder",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "New song workspace folder",
+      "modal": true,
+      "entries": [
+        "action:actionRestoreBackup"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
       ],
       "controls": []
     },
@@ -1620,6 +1727,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QInputDialog:Named backup",
+      "kind": "live",
+      "class": "QInputDialog",
+      "title": "Named backup",
+      "modal": true,
+      "entries": [
+        "action:actionBackupNamed"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -1645,6 +1766,20 @@
       "modal": true,
       "entries": [
         "action:actionAbout"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Backup status",
+      "kind": "live",
+      "class": "QMessageBox",
+      "title": "Backup status",
+      "modal": true,
+      "entries": [
+        "action:actionBackupStatus"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -1687,6 +1822,20 @@
       "modal": true,
       "entries": [
         "startup"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Restore backup",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Restore backup",
+      "modal": true,
+      "entries": [
+        "action:actionRestoreBackup"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -5194,7 +5343,12 @@
       "action:actionExportBundle",
       "action:actionExportProductionMidi",
       "action:actionExportAssistant",
+      "action:actionBackupNow",
+      "action:actionBackupNamed",
+      "action:actionRestoreBackup",
+      "action:actionBackupStatus",
       "action:actionRetrySave",
+      "action:actionSaveRecoveryCopy",
       "action:actionMakeVariations",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -5274,6 +5428,7 @@
       "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
       "dialog:QFileDialog:Load key file",
+      "dialog:QFileDialog:New song workspace folder",
       "dialog:QFileDialog:Save alternative as new song",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Generate with extension",
@@ -5281,6 +5436,7 @@
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Recover",
+      "dialog:QMessageBox:Restore backup",
       "dialog:QMessageBox:Start a new composer session",
       "dialog:QMessageBox:Unsaved changes",
       "dialog:TranscriptControlsDialog"
@@ -5288,9 +5444,9 @@
   },
   "counts": {
     "menus": 8,
-    "actions": 53,
+    "actions": 58,
     "docks": 16,
     "controls": 216,
-    "dialogs": 28
+    "dialogs": 34
   }
 }

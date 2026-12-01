@@ -323,6 +323,16 @@ them to be non-empty.
 | S692 | Understanding Success Criterion 1.4.3: Contrast (Minimum) (WCAG 2.2) | official page | 2026-12-01 | MG-533 |
 | S693 | High DPI Desktop Application Development on Windows | official page | 2026-12-01 | MG-534 |
 | S694 | Text scaling (Windows apps) | official page | 2026-12-01 | MG-534 |
+| S700 | VACUUM (SQLite SQL language reference): VACUUM with an INTO clause | official page | 2026-12-01 | MG-347 |
+| S701 | MoveFileExW function (winbase.h) | official page | 2026-12-01 | MG-347 |
+| S702 | Removing backup snapshots (restic documentation) | official page | 2026-12-01 | MG-348 |
+| S703 | Back up your Mac with Time Machine (Apple Support) | official page | 2026-12-01 | MG-348 |
+| S704 | Database File Format (SQLite): 1.3 The Database Header | official page | 2026-12-01 | MG-349 |
+| S705 | git-fsck documentation | official page | 2026-12-01 | MG-349 |
+| S706 | System Error Codes (0-499) (WinError.h) | official page | 2026-12-01 | MG-350 |
+| S707 | File Locking And Concurrency In SQLite Version 3 | official page | 2026-12-01 | MG-350 |
+| S708 | TerminateProcess function (processthreadsapi.h) | official page | 2026-12-01 | MG-351 |
+| S709 | FlushFileBuffers function (fileapi.h) | official page | 2026-12-01 | MG-351 |
 | S720 | Visibility of System Status (Usability Heuristic #1) | full text | 2026-12-01 | MG-397 |
 | S721 | Status Bars (Design basics), Windows app design guidelines | official page | 2026-12-01 | MG-397 |
 | S722 | Logic Pro 10.2.1 Help: Inspector | official page | 2026-12-01 | MG-398 |
