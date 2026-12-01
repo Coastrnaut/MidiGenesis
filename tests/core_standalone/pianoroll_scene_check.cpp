@@ -123,7 +123,7 @@ int checkBuild() {
     auto e3 = Scene::build(c, 2);
     CHECK(!e3.ok() && e3.error().code == "pianoroll.too_many_notes");
     CHECK(Scene::build(c, 3).ok());
-    CHECK(kMaxSceneNotes == 2'000'000);
+    static_assert(kMaxSceneNotes == 2'000'000, "default scene bound (FR-013)");
 
     // Rebuild after a change reflects only the new snapshot.
     Composition c2 = c;

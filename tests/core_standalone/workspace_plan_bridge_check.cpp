@@ -1,0 +1,181 @@
+// Qt-free MGL bridge check (MG-328): links only mg_core and runs in every preset including core-only.
+// Manual edits detach an attached plan and remove the score's plan mirror (no plan-driven path can rebuild music from
+// it), lock-only gestures keep the plan attached, compiles are explicit versions prepared against a token (stale and
+// invalid refused, undo restores the hand-edited version), and drafts are bounded and never become the accepted plan.
+#include <cstdio>
+#include <optional>
+#include <string>
+
+#include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/plan_bridge.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+#define CODE(r, c) ([&](const auto& res_) { return !res_.ok() && res_.error().code == (c); }(r))
+
+namespace {
+using namespace mg::ws;
+
+const char* kPlan =
+    "MGL 1\nCOMPOSITION \"Plan bridge\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n";
+
+std::string canonical(const mg::Composition& c) { return mg::toJson(c).dump(); }
+
+mg::Composition handEdit(mg::Composition c) {
+    for (auto& t : c.tracks)
+        if (!t.notes.empty()) {
+            t.notes.front().pitch += 1;
+            break;
+        }
+    return c;
+}
+
+struct Fixture {
+    MemoryWorkspaceStore store;
+    std::optional<WorkspaceService> svc;
+    std::optional<DocumentBridge> bridge;
+    Fixture() {
+        svc.emplace(WorkspaceService::create(store, "plan").take());
+        bridge.emplace(DocumentBridge::attach(*svc).take());
+    }
+};
+
+int checkCompileAttachesAndEditDetaches() {
+    Fixture f;
+    auto& b = *f.bridge;
+    CompileRequest req{kPlan, 7, b.token(), "compile"};
+    auto c = compilePlan(b, req);
+    CHECK(c.ok());
+    CHECK(b.head().envelope.planState == PlanState::Attached);
+    auto view = planViewOf(b.head().envelope);
+    CHECK(view.state == PlanState::Attached && !view.planText.empty() && view.detachReason.empty());
+    CHECK(b.score().metadata.at(kPlanMirrorKey) == view.planText);  // mirror equals the attached plan
+    auto h = f.svc->history("main", 1);
+    CHECK(h.ok() && h->front().record.author == "user");
+    // The workbench sees the plan while attached.
+    CHECK(mg::orch::wb::planState(b.score()).project.has_value());
+    CHECK(!mg::orch::wb::offlineProposals(b.score(), 1).proposals.empty());
+
+    // A hand edit detaches, keeps the edit exactly and removes the mirror.
+    mg::Composition edited = handEdit(b.score());
+    CHECK(b.edit(edited, "nudge").ok());
+    CHECK(b.head().envelope.planState == PlanState::Detached);
+    CHECK(b.head().envelope.detachReason == "manual edit: nudge");
+    CHECK(!b.score().metadata.count(kPlanMirrorKey));
+    edited.metadata.erase(kPlanMirrorKey);
+    CHECK(canonical(b.score()) == canonical(edited));
+    CHECK(b.head().envelope.plan.has_value());  // reference kept
+    // No plan-driven path can rebuild music now.
+    const std::string before = canonical(b.score());
+    auto set = mg::orch::wb::offlineProposals(b.score(), 1);
+    CHECK(set.proposals.empty());
+    mg::orch::wb::Proposal fake;
+    fake.id = "p1";
+    auto pv = mg::orch::wb::preview(b.score(), fake, false);
+    CHECK(!pv.ok && !pv.diagnostics.empty() && pv.diagnostics.front().code == "workbench.no_plan");
+    CHECK(canonical(b.score()) == before);
+    // Further edits keep the first reason.
+    CHECK(b.edit(handEdit(b.score()), "second").ok());
+    CHECK(b.head().envelope.detachReason == "manual edit: nudge");
+    return 0;
+}
+
+int checkLockOnlyKeepsAttached() {
+    Fixture f;
+    auto& b = *f.bridge;
+    CHECK(compilePlan(b, {kPlan, 3, b.token(), "compile"}).ok());
+    mg::Composition locked = b.score();
+    locked.tracks.front().locked = true;
+    CHECK(sameMusic(locked, b.score()));
+    CHECK(b.edit(locked, "lock lead").ok());
+    CHECK(b.head().envelope.planState == PlanState::Attached);
+    CHECK(b.score().metadata.count(kPlanMirrorKey) == 1);
+    // A compile over the locked track keeps it (compiler lock rules) or refuses; never alters it silently.
+    const auto lead = b.score().tracks.front();
+    auto again = compilePlan(b, {kPlan, 99, b.token(), "recompile"});
+    if (again.ok()) {
+        CHECK(b.score().tracks.front().notes == lead.notes);
+    } else {
+        CHECK(again.error().code == "ws.plan.invalid" || again.error().code == "ws.service.locked");
+    }
+    return 0;
+}
+
+int checkCompileRefusalsAndUndo() {
+    Fixture f;
+    auto& b = *f.bridge;
+    const std::string t0 = b.token();
+    CHECK(compilePlan(b, {kPlan, 1, t0, "compile"}).ok());
+    CHECK(b.edit(handEdit(b.score()), "hand").ok());
+    const std::string handScore = canonical(b.score());
+    const std::string tHand = b.token();
+    // Stale: prepared against t0.
+    CHECK(CODE(compilePlan(b, {kPlan, 2, t0, "stale"}), "ws.service.stale"));
+    CHECK(b.token() == tHand);
+    // Invalid plan.
+    auto bad = compilePlan(b, {"MGL 1\nTRACK {", 1, tHand, "bad"});
+    CHECK(CODE(bad, "ws.plan.invalid") && bad.error().message.find("not compiled") != std::string::npos);
+    CHECK(CODE(compilePlan(b, {std::string(kMaxDraftTextBytes + 1, 'x'), 1, tHand, "big"}), "ws.plan.too_large"));
+    CHECK(CODE(compilePlan(b, {kPlan, 1, "", "no token"}), "ws.bridge.token"));
+    // Explicit compile over the detached plan: a new version, attached; undo restores the hand-edited version exactly.
+    CHECK(compilePlan(b, {kPlan, 5, tHand, "recompile"}).ok());
+    CHECK(b.head().envelope.planState == PlanState::Attached);
+    auto h = f.svc->history("main", 1);
+    CHECK(h.ok() && h->front().record.reason == "recompile");
+    CHECK(b.undo().ok());
+    CHECK(canonical(b.score()) == handScore && b.head().envelope.planState == PlanState::Detached);
+    // Read-only.
+    f.store.setReadOnly(true);
+    CHECK(CODE(compilePlan(b, {kPlan, 5, b.token(), "ro"}), "ws.service.read_only"));
+    return 0;
+}
+
+int checkDrafts() {
+    Fixture f;
+    auto& svc = *f.svc;
+    auto empty = latestDrafts(svc, "main");
+    CHECK(empty.ok() && empty->all().empty());
+    const std::string before = f.bridge->token();
+    CHECK(saveDraft(svc, "main", "mgl.source", "MGL 1\n// work in progress\n").ok());
+    CHECK(saveDraft(svc, "main", "composer.session", "{\"x\":1}").ok());
+    auto d = latestDrafts(svc, "main");
+    CHECK(d.ok() && d->get("mgl.source") == std::string("MGL 1\n// work in progress\n") && d->get("composer.session"));
+    // A draft never changes the song or its plan.
+    auto snap = svc.snapshot("main");
+    CHECK(snap.ok() && snap->token.str() == before && snap->envelope.planState == PlanState::None);
+    // Round trip and validation.
+    auto parsed = DraftBundle::parse(d->dump());
+    CHECK(parsed.ok() && parsed->dump() == d->dump());
+    DraftBundle bb;
+    CHECK(CODE(bb.set("Bad Key", "x"), "ws.draft.key"));
+    CHECK(CODE(bb.set("", "x"), "ws.draft.key"));
+    CHECK(CODE(bb.set("k", std::string(kMaxDraftTextBytes + 1, 'a')), "ws.draft.limit"));
+    for (int i = 0; i < 4; ++i) CHECK(bb.set("k" + std::to_string(i), std::string(kMaxDraftTextBytes, 'a')).ok());
+    CHECK(CODE(bb.set("k9", "x"), "ws.draft.limit"));
+    CHECK(CODE(DraftBundle::parse("{\"schema\":\"other/1\"}"), "ws.draft.schema"));
+    CHECK(CODE(DraftBundle::parse("not json"), "ws.draft.schema"));
+    // A foreign (non-bundle) draft is ignored, then replaced by a bundle on save.
+    CHECK(svc.checkpoint("main", CheckpointReason::Manual, std::string("plain text"), Actor::user()).ok());
+    auto ignored = latestDrafts(svc, "main");
+    CHECK(ignored.ok() && ignored->all().empty());
+    CHECK(saveDraft(svc, "main", "mgl.source", "x").ok());
+    CHECK(latestDrafts(svc, "main")->get("mgl.source") == std::string("x"));
+    return 0;
+}
+
+}  // namespace
+
+int main() {
+    int fails = 0;
+    fails += checkCompileAttachesAndEditDetaches();
+    fails += checkLockOnlyKeepsAttached();
+    fails += checkCompileRefusalsAndUndo();
+    fails += checkDrafts();
+    if (fails) {
+        std::fprintf(stderr, "workspace_plan_bridge_check: %d group(s) failed\n", fails);
+        return 1;
+    }
+    std::printf("workspace_plan_bridge_check: OK\n");
+    return 0;
+}

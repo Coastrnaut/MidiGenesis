@@ -193,6 +193,17 @@ them to be non-empty.
 | S512 | The eyes have it: a task by data type taxonomy for information vi... | bibliographic record | 2026-11-30 | MG-436 |
 | S513 | Understanding Success Criterion 2.5.7: Dragging Movements (WCAG 2.2) | official page | 2026-11-30 | MG-433, MG-435 |
 | S514 | QAbstractScrollArea Class (Qt Widgets) | official page | 2026-11-30 | MG-436 |
+| S520 | Optimistic Offline Lock (Patterns of Enterprise Application Archi... | official page | 2026-11-30 | MG-327 |
+| S521 | QUndoStack Class (Qt 6) | official page | 2026-11-30 | MG-327 |
+| S522 | Language Server Protocol Specification 3.17, Text Document Synchr... | official page | 2026-11-30 | MG-328 |
+| S523 | RFC 9110 HTTP Semantics, section 13.1.1 If-Match | full text | 2026-11-30 | MG-327, MG-329 |
+| S524 | Model/View Programming (Qt 6) | official page | 2026-11-30 | MG-330 |
+| S525 | Model Context Protocol specification 2026-07-28: Server Tools | official page | 2026-11-30 | MG-331 |
+| S530 | Partial Indexes | official page | 2026-11-30 | MG-485 |
+| S531 | Rate limits (Claude Platform documentation) | official page | 2026-11-30 | MG-485, MG-493 |
+| S532 | Logging Cheat Sheet (OWASP Cheat Sheet Series) | official page | 2026-11-30 | MG-490 |
+| S533 | CryptUnprotectData function (dpapi.h) | official page | 2026-11-30 | MG-491 |
+| S534 | PRAGMA secure_delete (SQLite pragma statements) | official page | 2026-11-30 | MG-491 |
 | S540 | Loudness Metering: 'EBU Mode' metering to supplement EBU R 128 lo... | full text | 2026-11-30 | MG-517 |
 | S541 | Live 12 Reference Manual, 38 Computer Audio Resources and Strateg... | official page | 2026-11-30 | MG-518 |
 | S542 | QCache Class (Qt Core, Qt 6) | official page | 2026-11-30 | MG-518 |
