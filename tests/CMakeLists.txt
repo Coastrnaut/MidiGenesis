@@ -693,6 +693,8 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_audio_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
     # MG-531: arrangement timeline views and the overlay panel over an on-disk workspace (one window activates focus).
     set_tests_properties(test_accessible_arrangement PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+    # MG-533: studio windows switch themes and audit the live palette.
+    set_tests_properties(test_contrast_audit PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
 
     # MG-527: builds and activates the studio window and drives menus with key events; must not share focus with others.
     set_tests_properties(test_keyboard_action_map PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
