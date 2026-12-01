@@ -438,6 +438,13 @@ mg_apply_flags(result_ingestion_check)
 add_test(NAME core.result_ingestion COMMAND result_ingestion_check)
 set_tests_properties(core.result_ingestion PROPERTIES PASS_REGULAR_EXPRESSION "result_ingestion_check: OK")
 
+# MG-363: Qt-free candidate storage check (every preset incl. core-only).
+add_executable(candidate_store_check core_standalone/candidate_store_check.cpp)
+target_link_libraries(candidate_store_check PRIVATE mg_core)
+mg_apply_flags(candidate_store_check)
+add_test(NAME core.candidate_store COMMAND candidate_store_check)
+set_tests_properties(core.candidate_store PROPERTIES PASS_REGULAR_EXPRESSION "candidate_store_check: OK")
+
 if(MIDIGENESIS_BUILD_QT)
     function(mg_add_qtest name)
         add_executable(${name} ${ARGN})
@@ -487,6 +494,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-490: provider audit on real files (restart, exact result link, candidate link, no text, v2 upgrade).
     mg_add_qtest(test_provider_audit_sqlite workspace_qt/test_provider_audit_sqlite.cpp)
     target_link_libraries(test_provider_audit_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-363: candidate storage on real files (close, reopen, list, load, approve; transcripts disabled).
+    mg_add_qtest(test_candidate_store_sqlite workspace_qt/test_candidate_store_sqlite.cpp)
+    target_link_libraries(test_candidate_store_sqlite PRIVATE mg_workspace_qt)
     # MG-491: Windows DPAPI transcript cipher and the vault on real workspace files (tests/qt glob adds the target).
     target_link_libraries(test_transcript_dpapi PRIVATE mg_workspace_qt)
     # MG-325: per-project lock with two real processes (workspace_lock_holder is the other app instance).

@@ -1,0 +1,44 @@
+﻿source: de1fc2eb73586cc7953c4b4a5fd1eb28ffa12bf7 + working tree; src/orchestration/candidate_store.cpp is the red-phase stub (every entry point fails cand.unimplemented)
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ab1e448ec467df7ff/build/windows-msvc
+    Start 94: test_candidate_store
+1/1 Test #94: test_candidate_store .............***Failed    0.27 sec
+A crash occurred in C:\GIT\MidiGenesis\.claude\worktrees\agent-ab1e448ec467df7ff\build\windows-msvc\Release\test_candidate_store.exe.
+Function time: 2ms Total time: 9ms
+
+Exception address: 0x00007FFD7F60569A
+Exception code   : 0xe06d7363
+Nearby symbol    : RaiseException
+
+Stack:
+#  1: QTest::CrashHandler::prepareStackTrace() - 0x00007FFD200A9F50
+#  2: UnhandledExceptionFilter() - 0x00007FFD7F64F8B0
+#  3: strncpy() - 0x00007FFD8237C790
+#  4: _C_specific_handler() - 0x00007FFD823376A0
+#  5: _chkstk() - 0x00007FFD8237AAA0
+#  6: RtlWow64GetCurrentMachine() - 0x00007FFD822D6330
+#  7: RtlRaiseException() - 0x00007FFD82229DB0
+#  8: RaiseException() - 0x00007FFD7F605610
+#  9: Unable to obtain symbol
+# 10: RtlCaptureContext2() - 0x00007FFD82336D40
+# 11: QTest::qRun() - 0x00007FFD2008B5B0
+# 12: QTest::qExec() - 0x00007FFD20088B60
+# 13: Unable to obtain symbol
+# 14: Unable to obtain symbol
+# 15: BaseThreadInitThunk() - 0x00007FFD8006DD90
+# 16: RtlUserThreadStart() - 0x00007FFD822D9C30
+
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.56 sec
+
+The following tests FAILED:
+	 94 - test_candidate_store (Failed)
+ctest : Errors while running CTest
+At line:1 char:745
++ ... phase.log"; ctest --preset windows-msvc-release -R "test_candidate_st ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Errors while running CTest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

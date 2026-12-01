@@ -80,7 +80,7 @@ them to be non-empty.
 | S369 | Limits In SQLite | official page | 2026-11-30 | MG-319, MG-321 |
 | S370 | RFC 8785: JSON Canonicalization Scheme (JCS) | official page | 2026-11-30 | MG-320 |
 | S371 | FIPS 180-4 Secure Hash Standard (SHS) | official page | 2026-11-30 | MG-320, MG-321 |
-| S372 | Pro Git, 10.2 Git Internals - Git Objects | official page | 2026-11-30 | MG-321 |
+| S372 | Pro Git, 10.2 Git Internals - Git Objects | official page | 2026-11-30 | MG-321, MG-363 |
 | S373 | Git hash function transition | official page | 2026-11-30 | MG-321 |
 | S374 | SQLite Over a Network, Caveats and Considerations | official page | 2026-11-30 | MG-317 |
 | S375 | SQLite As An Application File Format | official page | 2026-11-30 | MG-317 |
