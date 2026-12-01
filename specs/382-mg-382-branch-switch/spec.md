@@ -163,6 +163,8 @@ save failure; the switch is refused and A's pending edit is still pending.
   not by colour only.
 - **FR-011**: Existing behaviour is preserved: opening a workspace starts on main; stale and lock checks of approvals are
   unchanged; work without a recorded branch keeps the existing stale-check behaviour.
+- **FR-012**: Switching involves no provider, network request, dispatch or approval; messages contain branch names and
+  ids only (no paths, prompts or credentials).
 
 ### Key Entities
 
