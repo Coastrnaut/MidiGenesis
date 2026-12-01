@@ -1,0 +1,9 @@
+# MG-393 red phase 2026-12-01 (after ceda53bb; tests written first; stub src/shell/switcher.cpp; core-only Debug build)
+  mg_core.vcxproj -> build\windows-msvc-core\src\Debug\mg_core.lib
+  shell_switcher_check.vcxproj -> build\windows-msvc-core\tests\Debug\shell_switcher_check.exe
+--- run
+CHECK failed: workspaceForDigit(workspaceDigit(w)) == w (tests\core_standalone\shell_switcher_check.cpp:31)
+exit 1
+--- tests/gui/test_workspace_switcher.cpp written before the shell: it references MainWindow::Options::shell,
+MainWindow::studioShell(), MainWindow::shellName() and gui::StudioShell, none of which existed at this point
+(the Qt test target could not compile until T006/T007).

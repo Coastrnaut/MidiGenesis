@@ -1,0 +1,87 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-ae993ddbb57e86810/build/windows-msvc
+      Start 423: ux.capability_map
+      Start 424: ux.capability_map_negative
+      Start 428: ux.wireframes_negative
+      Start 426: ux.glossary_negative
+      Start 432: ux.trust_language_negative
+      Start 393: ux.task_analysis_negative
+      Start 331: test_layered_roll_keyboard
+      Start 332: test_layered_roll_move
+      Start 433: ux.usability_baseline_negative
+      Start 427: ux.wireframes
+      Start 363: ux.inventory_negative
+      Start 333: test_layered_roll_multiedit
+      Start 425: ux.glossary
+      Start 334: test_layered_roll_navigation
+      Start 431: ux.trust_language
+      Start 392: ux.task_analysis
+ 1/41 Test #331: test_layered_roll_keyboard ..............   Passed    0.21 sec
+      Start 328: test_layered_roll_create
+ 2/41 Test #332: test_layered_roll_move ..................   Passed    0.23 sec
+      Start 617: core.shell_switcher
+ 3/41 Test #333: test_layered_roll_multiedit .............   Passed    0.22 sec
+      Start 314: test_document_workspace
+ 4/41 Test #423: ux.capability_map .......................   Passed    0.42 sec
+      Start 335: test_layered_roll_overlap
+ 5/41 Test #334: test_layered_roll_navigation ............   Passed    0.29 sec
+      Start 329: test_layered_roll_focus
+ 6/41 Test #617: core.shell_switcher .....................   Passed    0.22 sec
+      Start 327: test_layered_roll_clipboard
+ 7/41 Test #427: ux.wireframes ...........................   Passed    0.45 sec
+ 8/41 Test #425: ux.glossary .............................   Passed    0.40 sec
+      Start 616: core.shell_presentation
+      Start 336: test_layered_roll_raster
+ 9/41 Test #392: ux.task_analysis ........................   Passed    0.42 sec
+      Start 351: test_timeline_view
+10/41 Test #328: test_layered_roll_create ................   Passed    0.31 sec
+      Start 337: test_layered_roll_selection
+11/41 Test #431: ux.trust_language .......................   Passed    0.49 sec
+      Start 330: test_layered_roll_guides
+12/41 Test #616: core.shell_presentation .................   Passed    0.13 sec
+      Start 338: test_layered_roll_snap
+13/41 Test #335: test_layered_roll_overlap ...............   Passed    0.35 sec
+      Start 358: test_layered_roll_navigation_scale125
+14/41 Test #329: test_layered_roll_focus .................   Passed    0.35 sec
+15/41 Test #336: test_layered_roll_raster ................   Passed    0.24 sec
+      Start 360: test_layered_roll_navigation_scale200
+      Start 359: test_layered_roll_navigation_scale150
+16/41 Test #327: test_layered_roll_clipboard .............   Passed    0.36 sec
+17/41 Test #338: test_layered_roll_snap ..................   Passed    0.21 sec
+18/41 Test #337: test_layered_roll_selection .............   Passed    0.32 sec
+19/41 Test #363: ux.inventory_negative ...................   Passed    0.80 sec
+20/41 Test #359: test_layered_roll_navigation_scale150 ...   Passed    0.14 sec
+21/41 Test #330: test_layered_roll_guides ................   Passed    0.30 sec
+22/41 Test #360: test_layered_roll_navigation_scale200 ...   Passed    0.16 sec
+23/41 Test #314: test_document_workspace .................   Passed    0.60 sec
+24/41 Test #358: test_layered_roll_navigation_scale125 ...   Passed    0.20 sec
+25/41 Test #351: test_timeline_view ......................   Passed    0.42 sec
+26/41 Test #433: ux.usability_baseline_negative ..........   Passed    1.23 sec
+27/41 Test #393: ux.task_analysis_negative ...............   Passed    3.81 sec
+28/41 Test #432: ux.trust_language_negative ..............   Passed    4.21 sec
+29/41 Test #426: ux.glossary_negative ....................   Passed    5.56 sec
+30/41 Test #428: ux.wireframes_negative ..................   Passed    6.69 sec
+31/41 Test #424: ux.capability_map_negative ..............   Passed   12.90 sec
+      Start 365: ux.usability_baseline
+32/41 Test #365: ux.usability_baseline ...................   Passed   25.92 sec
+      Start 364: ux.inventory_drift
+33/41 Test #364: ux.inventory_drift ......................   Passed    1.48 sec
+      Start 350: test_studio
+34/41 Test #350: test_studio .............................   Passed    2.28 sec
+      Start 357: test_workspace_switcher
+35/41 Test #357: test_workspace_switcher .................   Passed    2.33 sec
+      Start 318: test_focus_traversal
+36/41 Test #318: test_focus_traversal ....................   Passed    1.10 sec
+      Start 325: test_keyboard_action_map
+37/41 Test #325: test_keyboard_action_map ................   Passed    0.91 sec
+      Start 348: test_shell_presentation
+38/41 Test #348: test_shell_presentation .................   Passed    0.24 sec
+      Start 323: test_key_audition
+39/41 Test #323: test_key_audition .......................   Passed    0.44 sec
+      Start 310: test_accessible_naming
+40/41 Test #310: test_accessible_naming ..................   Passed    0.41 sec
+      Start 326: test_layered_roll_audition_bridge
+41/41 Test #326: test_layered_roll_audition_bridge .......   Passed    0.17 sec
+
+100% tests passed out of 41
+
+Total Test time (real) =  48.30 sec
