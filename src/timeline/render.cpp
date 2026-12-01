@@ -50,6 +50,28 @@ DrawStyle fill(Rgba c, Rgba stroke = {}, Outline o = Outline::None) {
     return s;
 }
 
+// MG-435 visible scope: translucent focus band plus a Thick outline over the marker row and each scoped lane, and the
+// scope text in the marker-row header cell (fitted; the full text is the view's status/accessible text).
+void drawRange(Builder& b, const TimelineFrame& f, const TimelineLayout& l, const roll::Viewport& cv, const TimelineTheme& th) {
+    if (!f.range) return;
+    const roll::PixelRect band = rangeBand(*f.range, cv);
+    const std::int64_t x0 = std::max<std::int64_t>(band.x, -1), x1 = std::min<std::int64_t>(band.x + band.w, cv.width + 1);
+    Rgba tint = th.focus;
+    tint.a = 56;
+    auto row = [&](std::int64_t y, std::int64_t h) {
+        if (x1 <= x0 || y >= l.height) return;
+        b.rect(DrawLayer::Selection, fill(tint), band.x + l.headerWidth, y, band.w, h);
+        b.rect(DrawLayer::Selection, fill(Rgba{0, 0, 0, 0}, th.focus, Outline::Thick), band.x + l.headerWidth, y, band.w, h);
+    };
+    row(l.markerRowY(), l.markerRowHeight - 1);
+    if (f.timeline)
+        for (std::size_t i = 0; i < f.timeline->lanes().size(); ++i)
+            if (std::binary_search(f.range->tracks.begin(), f.range->tracks.end(), f.timeline->lanes()[i].trackId))
+                row(l.lanesY() + std::int64_t(i) * l.laneHeight, l.laneHeight);
+    const std::string t = fitLabel(f.rangeText, l.headerWidth - 8);
+    if (!t.empty()) b.text(DrawLayer::Label, th.text, 4, l.markerRowY() + 4, t);
+}
+
 }  // namespace
 
 roll::Viewport TimelineLayout::canvasViewport(const roll::Viewport& vp) const {
@@ -94,7 +116,7 @@ roll::DrawList buildTimelineDrawList(const TimelineFrame& f, const TimelineLayou
     // marker row
     const int my = l.markerRowY();
     b.rect(DrawLayer::Grid, fill(th.grid), 0, my + l.markerRowHeight - 1, l.width, 1);
-    b.text(DrawLayer::Label, th.text, 4, my + 4, "Sections");
+    if (!f.range) b.text(DrawLayer::Label, th.text, 4, my + 4, "Sections");  // the scope text replaces it (MG-435)
     if (f.markers && !f.markers->empty()) {
         const auto& ms = *f.markers;
         for (std::size_t i : markerDrawOrder(ms)) {
@@ -123,6 +145,7 @@ roll::DrawList buildTimelineDrawList(const TimelineFrame& f, const TimelineLayou
     const std::vector<TrackLane>* lanes = f.timeline ? &f.timeline->lanes() : nullptr;
     if (!lanes || lanes->empty()) {
         b.text(DrawLayer::Label, th.text, hx + 4, l.lanesY() + 4, "No tracks");
+        drawRange(b, f, l, cv, th);
         return b.dl;
     }
     const roll::TrackPalette& pal = f.palette ? *f.palette : roll::TrackPalette::builtin();
@@ -170,6 +193,7 @@ roll::DrawList buildTimelineDrawList(const TimelineFrame& f, const TimelineLayou
         else if (selected)
             b.rect(DrawLayer::Selection, fill(Rgba{0, 0, 0, 0}, th.focus, Outline::Thin), 0, top, l.width, l.laneHeight);
     }
+    drawRange(b, f, l, cv, th);
     return b.dl;
 }
 

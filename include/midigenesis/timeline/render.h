@@ -14,6 +14,7 @@
 #include "midigenesis/pianoroll/viewport.h"
 #include "midigenesis/timeline/hierarchy.h"
 #include "midigenesis/timeline/markers.h"
+#include "midigenesis/timeline/range.h"
 
 namespace mg::tl {
 
@@ -59,6 +60,9 @@ struct TimelineFrame {
     const roll::TrackLayerModel* layers = nullptr;
     StableId activeTrack = 0;
     std::vector<StableId> selectedTracks;
+    // MG-435 visible scope: band over the marker row and the scoped lanes, plus its text in the row header cell.
+    const RangeScope* range = nullptr;
+    std::string rangeText;
 };
 
 // Label fitted to `px` pixels (truncated with "..."), empty when px < kMinLabelPx.

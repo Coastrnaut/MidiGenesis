@@ -31,3 +31,11 @@ target_link_libraries(timeline_lanes_check PRIVATE mg_core)
 mg_apply_flags(timeline_lanes_check)
 add_test(NAME core.timeline_lanes COMMAND timeline_lanes_check)
 set_tests_properties(core.timeline_lanes PROPERTIES PASS_REGULAR_EXPRESSION "timeline_lanes_check: OK" TIMEOUT 300)
+
+# MG-435: range scopes - exact ticks and IDs vs a brute-force oracle, refusals, stale/remap, scope document,
+# shared-selection range notifications and the visible scope band.
+add_executable(timeline_range_check core_standalone/timeline_range_check.cpp)
+target_link_libraries(timeline_range_check PRIVATE mg_core)
+mg_apply_flags(timeline_range_check)
+add_test(NAME core.timeline_range COMMAND timeline_range_check)
+set_tests_properties(core.timeline_range PROPERTIES PASS_REGULAR_EXPRESSION "timeline_range_check: OK" TIMEOUT 300)

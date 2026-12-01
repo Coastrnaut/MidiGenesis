@@ -177,6 +177,68 @@ private slots:
         QCOMPARE(QString::fromStdString(toJson(doc.comp()).dump()), QString::fromStdString(before));
     }
 
+    void rangeSelectionWithoutDragging() {
+        StudioDocument doc;
+        doc.setComposition(fixture(), "fixture");
+        const std::string before = toJson(doc.comp()).dump();
+        mg::tl::SharedSelection sel;
+        int notes = 0;
+        sel.subscribe([&](const mg::tl::SharedSelection&) { ++notes; });
+        ArrangementTimelineView view(&doc);
+        view.resize(760, 200);
+        view.setSelectionModel(&sel);
+        QSignalSpy spy(&view, &ArrangementTimelineView::rangeSelected);
+        const auto& lay = view.layout();
+        const auto cv = lay.canvasViewport(view.viewport());
+        const auto& tm = doc.comp().timeMap;
+        // marker click -> the section's scope over all tracks
+        const auto& m = view.markers()[1];
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier,
+                          QPoint(int(lay.headerWidth + cv.xOfTick(m.begin) + 2), lay.markerRowY() + 5));
+        QVERIFY(sel.range().has_value());
+        QCOMPARE(sel.range()->begin, m.begin);
+        QCOMPARE(sel.range()->end, m.end);
+        QCOMPARE(sel.range()->tracks.size(), std::size_t(3));
+        QCOMPARE(spy.count(), 1);
+        // lane click on bar 2 then shift-click on bar 5 (0-based) of lane 1 == selectBars(2, 6, {track 1})
+        const StableId t1 = doc.comp().tracks[1].id;
+        auto xBar = [&](int bar) { return int(lay.headerWidth + cv.xOfTick(tm.barToTick(bar)) + 3); };
+        const int y1 = mg::tl::laneTop(lay, 1) + 5;
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, QPoint(xBar(2), y1));
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::ShiftModifier, QPoint(xBar(5), y1));
+        const auto want = mg::tl::selectBars(*view.timeline(), doc.comp(), 2, 6, {t1}).take();
+        QVERIFY(sel.range().has_value());
+        QVERIFY(*sel.range() == want);
+        QVERIFY2(view.statusText().contains("selected: Bars 3-6"), qPrintable(view.statusText()));
+        QVERIFY(view.accessibleDescription().contains("selected: Bars 3-6"));
+        // keyboard: click bar 2, Shift+Right twice -> bars 2..4 (0-based), same as the pointer path
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, QPoint(xBar(2), y1));
+        QTest::keyClick(&view, Qt::Key_Right, Qt::ShiftModifier);
+        QTest::keyClick(&view, Qt::Key_Right, Qt::ShiftModifier);
+        QVERIFY(*sel.range() == mg::tl::selectBars(*view.timeline(), doc.comp(), 2, 5, {t1}).value());
+        QTest::keyClick(&view, Qt::Key_Left, Qt::ShiftModifier);
+        QVERIFY(*sel.range() == mg::tl::selectBars(*view.timeline(), doc.comp(), 2, 4, {t1}).value());
+        // Ctrl+click adds lane 2; a lane range then covers both selected tracks
+        const StableId t2 = doc.comp().tracks[2].id;
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::ControlModifier, QPoint(xBar(1), mg::tl::laneTop(lay, 2) + 5));
+        QVERIFY(sel.isSelected(t1) && sel.isSelected(t2));
+        QVERIFY(*sel.range() == mg::tl::selectBars(*view.timeline(), doc.comp(), 1, 2, {t1, t2}).value());
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, QPoint(xBar(2), y1));  // plain click: back to one track
+        QCOMPARE(sel.tracks().size(), std::size_t(1));
+        // Escape clears with exactly one notification
+        const int n0 = notes;
+        QTest::keyClick(&view, Qt::Key_Escape);
+        QVERIFY(!sel.range().has_value());
+        QCOMPARE(notes, n0 + 1);
+        // a document change remaps a live scope to the new snapshot (fingerprint follows)
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, QPoint(xBar(2), y1));
+        QVERIFY(doc.apply("nudge", [](Composition& c) { c.tracks[1].notes[0].pitch += 1; return okStatus(); }));
+        QVERIFY(sel.range().has_value());
+        QVERIFY(mg::tl::validateScope(*sel.range(), doc.comp()).ok());
+        QCOMPARE(QString::fromStdString(toJson(doc.comp()).dump()).size() > 0, true);
+        QVERIFY(toJson(doc.comp()).dump() != before);  // only the explicit document edit changed the song
+    }
+
     void laneColoursFollowRollTheme() {
         StudioDocument doc;
         doc.setComposition(fixture(), "fixture");

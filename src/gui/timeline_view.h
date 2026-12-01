@@ -45,6 +45,7 @@ public:
 signals:
     void sectionActivated(int section, qint64 begin, qint64 end);
     void trackActivated(quint64 trackId);
+    void rangeSelected(qint64 begin, qint64 end);
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -67,7 +68,7 @@ private:
     mg::tl::TimelineTheme theme_;
     std::optional<std::size_t> focused_;
     // MG-434
-    void selectLane(std::size_t lane);
+    void selectLane(std::size_t lane, bool additive = false);
     std::unique_ptr<mg::roll::Scene> scene_;
     mg::tl::SharedSelection* selection_ = nullptr;
     std::size_t selectionToken_ = 0;
@@ -75,6 +76,12 @@ private:
     QString syncMessage_;
     QString laneStatus_;
     mg::roll::Theme rollTheme_ = mg::roll::Theme::Light;
+    // MG-435
+    void setScope(mg::Result<mg::tl::RangeScope> r);
+    int anchorBar_ = -1;
+    int focusBar_ = -1;
+    std::vector<StableId> scopeTracks_;
+    QString rangeStatus_;
 };
 
 }  // namespace mg::gui
